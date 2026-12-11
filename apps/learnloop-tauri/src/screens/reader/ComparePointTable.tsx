@@ -1,4 +1,4 @@
-// Reader CA4: the comparison table by point (ux_reader_compare_ask_v1 §5, X3-X5; K13, K16).
+// The comparison table by point.
 //
 // A row per point, a column per book, the learner's column last:
 //
@@ -11,7 +11,7 @@
 //
 // The three voices never share a box. Keep, a row's take (`t`), a take on the
 // whole comparison, hide row (`-`) and remove live here (CompareKeep renders
-// nothing for a table by point). The keys (§5.5) are checked against the
+// nothing for a table by point). The keys are checked against the
 // comparing posture's: arrows / Home / End move the roving focus (it starts on
 // the first row header and moves only on the learner's key), Space peeks a
 // cell's passage, `o` opens its book there, ↵ expands a quote or opens a
@@ -22,8 +22,8 @@
 // Narrow (below the app's 1,040 px breakpoint, or a pane too narrow for two
 // columns) the grid becomes cards by point with the same keys; *by book* (`v`,
 // remembered per device) is one card per book. Nothing here takes focus
-// unasked, animates or counts things to read (G54-G58); the one announcement is
-// "Comparison ready: N points" once the table is there (§15 Q7).
+// unasked, animates or counts things to read; the one announcement is
+// "Comparison ready: N points" once the table is there.
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type RefObject } from "react";
 import { api } from "../../api/client";
 import type { CompareTableDto, ComparePointCellDto, ComparePointDto, KeptComparisonDto, KeepTakeDto } from "../../api/dto";
@@ -76,7 +76,7 @@ export interface CompareGridActions {
   onOpen?: (target: { sourceId: string | null; extractionId: string; spanId: string }) => void;
   /** A view no book fills: a library ask on it (its words, the comparison's question). */
   onWhereElse?: (words: string, question: string | null) => void;
-  /** §5.3: re-run a v1 comparison by point (one paid comparison, named first). */
+  /** Re-run a v1 comparison by point (one paid comparison, named first). */
   onCompareAgain?: (table: CompareTableDto) => void;
 }
 
@@ -159,7 +159,7 @@ export function ComparePointTable({ table }: { table: CompareTableDto }) {
   }, [takeOpen]);
   const paneWidth = useWidth(frameRef);
   const windowWidth = useWindowWidth();
-  // Hide row (Codex review F3): the rows the learner wants hidden now
+  // Hide row: the rows the learner wants hidden now
   // (`desired`, changed at once by every press), the server's after the last
   // reply (`confirmed`), and one request at a time, each sending the latest
   // wanted set; a reply shows only when no later hide is waiting.
@@ -167,7 +167,7 @@ export function ComparePointTable({ table }: { table: CompareTableDto }) {
   const confirmed = useRef<string[]>(hidden);
   const queue = useRef<Promise<unknown>>(Promise.resolve());
   const hidesWaiting = useRef(0);
-  // Scoped verify N1: the first Keep is in flight (a hide pressed now waits
+  // The first Keep is in flight (a hide pressed now waits
   // its turn behind it), and whether a keep is there when that turn comes.
   const keeping = useRef(false);
   const keptNow = useRef<KeptComparisonDto | null>(kept);
@@ -188,7 +188,7 @@ export function ComparePointTable({ table }: { table: CompareTableDto }) {
   // The roving focus: rows are points (by point) or books (by book).
   const byBook = layout === "by_book";
   const shownPoints = points.filter((point) => !hidden.includes(point.id));
-  // By book (Codex review F4): one card per book, then the learner's card
+  // By book: one card per book, then the learner's card
   // (their take on each point), so `t` there has a box to open.
   const youCard = byBook && Boolean(keepCtx);
   const rowCount = byBook ? columns.length + (youCard ? 1 : 0) : points.length;
@@ -198,7 +198,7 @@ export function ComparePointTable({ table }: { table: CompareTableDto }) {
     return point && hidden.includes(point.id) ? 1 : 2 + columns.length;
   };
   useEffect(() => {
-    // Codex review F8: the roving focus always names a cell that is there (a
+    // The roving focus always names a cell that is there (a
     // row hidden, a layout switched, a reply that changed the rows); when the
     // focused cell went away, the grid's focus follows to the clamped cell.
     const row = Math.min(focus.row, Math.max(rowCount - 1, 0));
@@ -222,7 +222,7 @@ export function ComparePointTable({ table }: { table: CompareTableDto }) {
 
   const takesOf = (target: Target) => (kept?.takes ?? []).filter((take) => (target === "comparison" ? take.about === "comparison" : take.pointId === target));
 
-  /** One keep request at a time, in the order pressed (Codex review F3). */
+  /** One keep request at a time, in the order pressed. */
   const serial = <T,>(job: () => Promise<T>): Promise<T> => {
     const next = queue.current.then(job, job);
     queue.current = next.catch(() => undefined);
@@ -262,8 +262,8 @@ export function ComparePointTable({ table }: { table: CompareTableDto }) {
 
   const keep = async () => {
     if (!canKeep || kept || keeping.current) return;
-    // A take written on a row that is hidden now stays in its row, unsent
-    // (Codex review F2): Keep leaves that row out, so its take would have
+    // A take written on a row that is hidden now stays in its row, unsent:
+    // Keep leaves that row out, so its take would have
     // nothing kept to sit on. Showing the row sends it.
     const rowsHidden = desired.current;
     const entries = Object.entries(drafts).filter(([, text]) => text.trim());
@@ -290,7 +290,7 @@ export function ComparePointTable({ table }: { table: CompareTableDto }) {
     void serial(async () => {
       const want = desired.current;
       if (!keptNow.current) {
-        // N1: the Keep this hide waited on failed, so there is nothing kept to
+        // The Keep this hide waited on failed, so there is nothing kept to
         // change; the row stays as the learner left it and goes with the next keep.
         hidesWaiting.current -= 1;
         if (hidesWaiting.current === 0) setHidden(want);
@@ -334,7 +334,7 @@ export function ComparePointTable({ table }: { table: CompareTableDto }) {
     desired.current = next;
     setHidden(next);
     // After a keep, hiding supersedes the row's proposals; showing proposes it
-    // again. During the first Keep (N1) the press waits its turn behind it, so
+    // again. During the first Keep the press waits its turn behind it, so
     // the Keep's reply never undoes it.
     if ((kept || keeping.current) && canKeep) syncHidden();
   };
@@ -365,11 +365,11 @@ export function ComparePointTable({ table }: { table: CompareTableDto }) {
     setTakeText("");
   };
 
-  /** Curriculum C2's *use as my take*: the note's quote as the take on the whole comparison
-   *  (RW4d's own write); before a keep it waits with the keep, as a typed take does. */
+  /** A note's *use as my take*: the note's quote as the take on the whole comparison
+   *  (the kept comparison's own write); before a keep it waits with the keep, as a typed take does. */
   const takeFromNote = async (text: string): Promise<NoteTakeOutcome> => {
     if (kept && canKeep) {
-      // Marked used only once saved (Codex review F11); a failure says why and keeps the action.
+      // Marked used only once saved; a failure says why and keeps the action.
       const saved = await serial(() => send({ takes: [{ text, about: "comparison" }] }, "Couldn't keep your take from your note."));
       return saved ? "kept" : "failed";
     }
@@ -455,7 +455,7 @@ export function ComparePointTable({ table }: { table: CompareTableDto }) {
       case "-":
         if (point && !byBook) {
           handled();
-          // Hiding collapses the row to its header: the focus goes there (F8).
+          // Hiding collapses the row to its header: the focus goes there.
           moved.current = true;
           setFocus({ row: focus.row, col: 0 });
           toggleHidden(point.id);
@@ -647,7 +647,7 @@ export function ComparePointTable({ table }: { table: CompareTableDto }) {
     );
   };
 
-  /** The learner's cell on a row: their takes, or a pressable "add your take" (F4). */
+  /** The learner's cell on a row: their takes, or a pressable "add your take". */
   const youOrAdd = (point: ComparePointDto, empty: ReactNode = null): ReactNode => youCell(point.id) ?? (
     keepCtx && !notFound(point) ? (
       <button type="button" tabIndex={-1} style={{ ...quietStyle, alignSelf: "flex-start" }} data-add-take={point.id}

@@ -1,6 +1,5 @@
-// Reader workbench RW7a: the Guide's "your path" card (spec §10.1; UX §4.11,
-// Moment 0, W1). Shown only while the prompt contract carries readingPaths;
-// absent, the Guide is today's (the goal card). Display only.
+// The Guide's "your path" card. Shown only while the prompt contract carries readingPaths;
+// absent, the Guide shows the goal card. Display only.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useWhenLive } from "../desks/lifecycle";
 import { api } from "../../api/client";
@@ -34,7 +33,7 @@ export interface ReadingPathCardProps {
   extractionId: string;
   /** Moves the page to a section (ordinary reading navigation). */
   onJump: (spanId: string) => void;
-  /** Reader CA6b: present, a jump names its section too, and goes here
+  /** Present, a jump names its section too, and goes here
    *  instead (side by side's second pane moves by section). */
   onJumpSection?: (spanId: string, sectionId: string) => void;
   /** "Try it": the exercise in the workbench through the usual import, the
@@ -44,7 +43,7 @@ export interface ReadingPathCardProps {
   /** Bumped by Orient's "what matters here?": the card scrolls into view. */
   focusToken?: number;
   /** What the path depends on, as the Reader sees it (readingPathRefreshKey):
-   *  when it changes the mounted card reads the path again (Codex review F3). */
+   *  when it changes the mounted card reads the path again. */
   refreshKey?: string;
   map?: ReadingPathMapContext & { onOpenPassage: (spanId: string, continueReading: boolean) => void };
 }

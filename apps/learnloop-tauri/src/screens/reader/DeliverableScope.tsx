@@ -1,4 +1,4 @@
-// Deliverable curriculum C0b (spec §5.1-§5.4; Codex review F4): making a deliverable from
+// Deliverables: making a deliverable from
 // the learner's own words, and reviewing what those words resolved to.
 //
 // * DeliverableEntry: under the Guide's path card while no deliverable names this book:
@@ -9,7 +9,7 @@
 //   the phrases not in the library yet with *add it* / *no* (a topic is created only on the
 //   learner's yes); *not this…* and *add…* as text boxes (learner text over delete buttons);
 //   the resolution's receipt on demand; "How deep for this?" while it is unanswered; with a
-//   syllabus in the library (curriculum C3), "from your syllabus" attaches one whole.
+//   syllabus in the library, "from your syllabus" attaches one whole.
 //
 // Display only: the server resolves, validates and writes; this module words the result.
 import { useCallback, useEffect, useState } from "react";
@@ -27,7 +27,7 @@ const INPUT = {
   border: `1px solid ${COLOR.borderStrong}`,
 } as const;
 
-/** RW7a's depths (the server's labels; the same three as the path card's). */
+/** The reading path's depths (the server's labels; the same three as the path card's). */
 export const SCOPE_DEPTHS: Array<{ id: ReadingPathDepth; label: string }> = [
   { id: "get_the_idea", label: "get the idea" },
   { id: "learn_to_use_it", label: "learn to use it" },
@@ -64,7 +64,7 @@ export const SCOPE_COPY = {
   nothingYet: "Nothing resolved yet: say what you need below.",
   subject: "a new topic goes in",
   chooseSubject: "choose a subject…",
-  /** UX-7: the server could not file a new topic and there is no subject to pick. */
+  /** The server could not file a new topic and there is no subject to pick. */
   noSubjectYet: "Couldn't add this topic yet: your library has nothing to file it under. Add a book, then try again.",
   pastPapers: "on your past papers",
   pastPapersTitle: "your past papers or problem sets test this topic (LearnLoop read which topics, never their questions)",
@@ -96,11 +96,11 @@ export function DeliverableScopePanel({ scope, onChanged, onError }: Deliverable
   const [receipt, setReceipt] = useState(false);
   const [notThis, setNotThis] = useState("");
   const [add, setAdd] = useState("");
-  // The subject a new topic joins (Codex re-review F16): asked when the server cannot
+  // The subject a new topic joins: asked when the server cannot
   // infer one (its subjectId null, or its no_subject refusal), then sent with add it.
   const [subjectId, setSubjectId] = useState("");
   const [askSubject, setAskSubject] = useState(false);
-  // Curriculum C3 (spec §5.2; Codex review F5): a syllabus in the library is attached whole
+  // A syllabus in the library is attached whole
   // as a passage input (no selection: the server reads every span and records them).
   const [syllabusId, setSyllabusId] = useState("");
   const syllabi = scope.syllabi ?? [];
@@ -145,7 +145,7 @@ export function DeliverableScopePanel({ scope, onChanged, onError }: Deliverable
       onChanged(out.scope);
     } catch (error) {
       if (getCommandError(error)?.code === "no_subject") {
-        // UX-7 (audit beginner-1 #54): the picker shows only with subjects to pick; with
+        // The picker shows only with subjects to pick; with
         // none, say so in place rather than leave *add it* doing nothing.
         if (subjects.length > 0) setAskSubject(true);
         else setNotice(SCOPE_COPY.noSubjectYet);

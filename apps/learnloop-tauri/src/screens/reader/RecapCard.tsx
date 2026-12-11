@@ -1,4 +1,4 @@
-// "Last time here" (reader workbench RW6a; spec §9.1; UX §4.8, W1, W12, S10):
+// "Last time here":
 // the compact card at the head of the Guide when a source is opened again.
 // Continue at, Still open, Unfinished, Worth a second look, Since last time.
 // Threads to pick up, never debt: headings carry no counts, nothing is
@@ -26,15 +26,15 @@ export interface RecapCardProps {
   /** An inquiry's passage, with a way back (its crumb). */
   onOpenInquiry: (rootExchangeId: string, spanId: string) => void;
   onSetStatus: (rootExchangeId: string, resolution: "resolved") => void;
-  /** "revisit once": the RW1a test_me_later chip (absent where it can't run). */
+  /** "revisit once": the inquiry's test_me_later chip (absent where it can't run). */
   onRevisit?: (rootExchangeId: string) => void;
   /** The inquiry already has its revisit (the Ask chip's state, shared). */
   revisited?: (rootExchangeId: string) => boolean;
   onResume: (sessionId: string) => void;
-  /** RW6b: undo a scheduled check (with the learner's optional reason). */
+  /** Undo a scheduled check (with the learner's optional reason). */
   onUndoFollowup?: (commitmentId: string, reason: string | null) => Promise<unknown> | void;
   onUndoAllFollowups?: (digestId: string, reason: string | null) => Promise<unknown> | void;
-  /** RW6b: undo a retirement ("No longer needed … · undo"), or an undo. */
+  /** Undo a retirement ("No longer needed … · undo"), or an undo. */
   onRestoreFollowup?: (commitmentId: string) => Promise<unknown> | void;
 }
 
@@ -57,7 +57,7 @@ export function RecapLink({ children, onClick, label }: { children: ReactNode; o
   );
 }
 
-/** The learner's own words, in their voice (UX §3.4: amber quote marks). */
+/** The learner's own words, in their voice (amber quote marks). */
 export function Quoted({ text }: { text: string }) {
   return (
     <span data-voice="learner">
@@ -136,7 +136,7 @@ export function RecapCard({
       {unfinished.length > 0 ? (
         <Section title={RECAP_COPY.unfinished}>
           {unfinished.map((line) => {
-            // An abandoned problem keeps its steps (spec §5.4): it says it was
+            // An abandoned problem keeps its steps: it says it was
             // set aside, and its link reopens it through the same resume.
             const abandoned = line.status === "abandoned";
             return (
@@ -201,7 +201,7 @@ export function RecapCard({
           onRestore={onRestoreFollowup}
         />
       ) : null}
-      {/* RW6b part 2: the narrative, collapsed, never the first thing shown. */}
+      {/* The narrative, collapsed, never the first thing shown. */}
       <DigestNarrative narrative={recap.narrative} />
     </section>
   );

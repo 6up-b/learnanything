@@ -1,6 +1,4 @@
-// Reader workbench: the Reader's working posture (spec §5.1 "the split"; UX
-// S1, W5, W8, W15), split out of ReaderScreen before RW2b added the ladder
-// (RW2a friction note 5). The book's cover while it is hidden, the
+// The Reader's working posture (the split): the book's cover while it is hidden, the
 // resizable separator, and the workbench pane at the remembered width (or
 // stacked below the 1,040 px breakpoint). The workbench itself (steps,
 // checks, the help ladder) is the shared Workbench component the practice
@@ -16,7 +14,7 @@ import { MIN_WORKBENCH_WIDTH, SPLIT_STEP, clampSplitWidth } from "../workbench/s
 import type { ActiveWorkbench, ReaderWorkbench } from "./useReaderWorkbench";
 import { useListenerHub } from "../desks/lifecycle";
 
-/** The palette's ask while a problem is open (UX Phase 2 fix round 3). */
+/** The palette's ask while a problem is open. */
 export const WORKING_ASK_WAITS = "Ask the tutor is beside the book. Leave for now (your steps are kept) and Ask opens.";
 
 export function ReaderWorkingPosture({
@@ -39,28 +37,28 @@ export function ReaderWorkingPosture({
   bookHidden: boolean;
   sourceShown: boolean;
   practiceSessionId: string | null;
-  /** Leave and Abandon carry the generation the workbench was shown in (R5). */
+  /** Leave and Abandon carry the generation the workbench was shown in. */
   onLeave: (session: WorkbenchSessionDto, generation: number) => void;
   onAbandoned: (session: WorkbenchSessionDto, generation: number) => void;
-  /** RW2b: "compare with the book" peeks its passage in the source pane. */
-  /** RW2c review F1: ``target`` names the passage's book when the workbench knows it. */
+  /** "Compare with the book" peeks its passage in the source pane. */
+  /** ``target`` names the passage's book when the workbench knows it. */
   onPeekPassage: (spanId: string, target?: PassageTarget) => void;
   onError: (message: string) => void;
-  /** UX Phase 2 fix round 3: the palette asked for the tutor while this
+  /** The palette asked for the tutor while this
    *  problem is open. Ask sits beside the book, which this posture hides, so
    *  a line says how to get there; leaving is the learner's call. */
   askWaiting?: { onDismiss: () => void } | null;
-  /** Reader CA3, Codex review F1: the selection's "how do my other books treat
+  /** The selection's "how do my other books treat
    *  this?" while this problem is open. The comparison would read the books
    *  under the reading policy beside a hidden pane, so nothing runs (nothing is
    *  paid for) until the learner leaves; a line says so. */
   compareWaiting?: { text: string; onDismiss: () => void } | null;
 }) {
   const hub = useListenerHub();
-  // Reader CA2 (§7.1, §7.6): asking about a step no longer means leaving the
+  // Asking about a step does not mean leaving the
   // problem. With the panel on and the problem bound to an item, Ask opens
   // inline under the focused step; the palette's Ask opens it too, instead of
-  // the "leave for now" line. Codex review F10: no practice session is needed
+  // the "leave for now" line. No practice session is needed
   // from here; the server binds the question to the workbench, its attempt
   // key and the practice session its submit will use.
   const itemId = active.session.practiceItemId;
@@ -75,7 +73,7 @@ export function ReaderWorkingPosture({
   return (
     <>
       {bookHidden && sourceShown ? (
-        // W8: the book hidden so this can be the learner's own attempt.
+        // The book hidden so this can be the learner's own attempt.
         <div
           data-testid="workbench-book-cover"
           style={{
@@ -161,7 +159,7 @@ export function ReaderWorkingPosture({
           practiceSessionId={practiceSessionId}
           schedulerCandidateId={active.schedulerCandidateId}
           planPresentationId={active.planPresentationId}
-          // R5: the workbench's own callbacks carry the generation it was
+          // The workbench's own callbacks carry the generation it was
           // shown in, so a late one after Leave or a book change is dropped.
           onSession={(next) => wbCtl.update(next, active.generation)}
           onLeave={(session) => onLeave(session, active.generation)}
@@ -181,8 +179,8 @@ export function ReaderWorkingPosture({
                   practiceItemId: itemId,
                   ...(practiceSessionId !== null ? { sessionId: practiceSessionId } : {}),
                   // The open problem is one attempt until it is submitted:
-                  // resuming it is not a reattempt (§7.3). Codex review F6:
-                  // its key is the server's (the same in every host).
+                  // resuming it is not a reattempt. Its key is
+                  // the server's (the same in every host).
                   workbenchSessionId: active.session.sessionId,
                   ...(stepNumber !== null ? { aboutStep: stepNumber } : {}),
                   stepsCount,

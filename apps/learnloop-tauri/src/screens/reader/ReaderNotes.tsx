@@ -1,4 +1,4 @@
-// Curriculum C2 (spec §10.2, §10.3; UX §3.4's third voice): the learner's own notes (C2b: the
+// The learner's own notes (the
 // vault's own, their Reader notes and captured notes), linked to the passages and topics they
 // discuss, always in the learner's voice (›):
 //
@@ -7,12 +7,12 @@
 //   Pressing it opens the note(s) under the passage; Esc or *close* folds them.
 // * PathLineNotes: "your note from 3 Oct" on a deliverable path line.
 // * NotesTakeBand: Compare's *your take* band lists the notes linked to the compared
-//   passages, each with *use as my take* (RW4d's own take, quoting the note).
+//   passages, each with *use as my take* (the kept comparison's own take, quoting the note).
 // * NoteLinkPicker: *link one of your notes…* from the Reader's passage menu: the notes for the
 //   passage's section, or a search of the learner's own words, by exact words or (only while the
 //   vault's embeddings are on: the contract's `meaning`) by meaning.
 //
-// Curriculum C5 (spec §10.2, UX §4.10): with the learner's opt-in (the contract's
+// With the learner's opt-in (the contract's
 // `gaps`, Settings), every notes surface also says *where this goes*: a linked note may be
 // read for gaps in their understanding, which only steers what to suggest. Without the
 // opt-in nothing here changes.
@@ -66,12 +66,12 @@ export function noteLabel(link: NoteLinkDto): string {
   return [NOTES_COPY.yourNote, where, link.note.dateLabel].filter(Boolean).join(" · ");
 }
 
-/** UI refresh cadence while the background linking runs or waits for its model
- *  (Codex review F4). `keep`: how often a screen asks again, never a model parameter. */
+/** UI refresh cadence while the background linking runs or waits for its model.
+ *  `keep`: how often a screen asks again, never a model parameter. */
 export const NOTES_POLL_MS = { running: 3_000, waiting: 60_000 } as const;
 
 /** Keep the cards of links hidden this session that a refresh no longer lists, where they
- *  were (Codex review F5: *undo* must survive the refresh a hide starts). */
+ *  were (*undo* must survive the refresh a hide starts). */
 export function retainHidden(previous: readonly NoteLinkDto[], next: readonly NoteLinkDto[],
   hidden: ReadonlyMap<string, HiddenNote>): NoteLinkDto[] {
   const listed = new Set(next.map((link) => link.linkId));
@@ -147,9 +147,9 @@ export function NoteCard({ link, isHidden, onHide, onUndo, extra }: {
   );
 }
 
-/** *ⓘ where this goes* (UX §4.10). `always`: the picker's own disclosure (C2), shown
- *  whatever the opt-in says; otherwise only with the opt-in on (curriculum C5), so the
- *  notes surfaces are today's exactly without it. */
+/** *ⓘ where this goes*. `always`: the picker's own disclosure, shown
+ *  whatever the opt-in says; otherwise only with the opt-in on, so the
+ *  notes surfaces show none of it without the opt-in. */
 export function NotesWhereThisGoes({ ctx, always = false }: { ctx: NotesContextValue | null; always?: boolean }) {
   const [why, setWhy] = useState(false);
   const gaps = Boolean(ctx?.settings.gaps);
@@ -230,7 +230,7 @@ export function NoteMarkButton({ mark, surface = "text", below = false }: { mark
 const NO_MARKS: ReadonlyMap<string, NoteMark> = new Map();
 const NO_HIDDEN: ReadonlyMap<string, HiddenNote> = new Map();
 
-/** A reading's marks as read now, with the cards hidden this session kept in place (F5):
+/** A reading's marks as read now, with the cards hidden this session kept in place:
  *  a passage whose last note was hidden keeps its › and the hidden card's *undo*. */
 export function mergeMarks(previous: ReadonlyMap<string, NoteMark>, next: readonly NoteMark[],
   hidden: ReadonlyMap<string, HiddenNote>): Map<string, NoteMark> {
@@ -320,7 +320,7 @@ export function PathLineNotes({ notes }: { notes: NoteLinkDto[] }) {
 
 /** The notes of one deliverable's path, by topic (and the background linking started once
  *  a day). While that linking runs (or waits for its model) the path is read again
- *  (Codex review F4: `NOTES_POLL_MS`); when it finishes, every surface reads its notes
+ *  (`NOTES_POLL_MS`); when it finishes, every surface reads its notes
  *  again (the reading's › marks too). */
 export function usePathNotes(goalId: string | null, ready: boolean) {
   const ctx = useNotes();
@@ -394,13 +394,13 @@ export function NotesTakeBand({ keys, onUse, busy = false }: {
   const passages = useMemo(() => passagesOfKeys(keys), [keysKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const enabled = Boolean(ctx?.settings.enabled) && passages.length > 0;
   const revision = ctx?.revision ?? 0;
-  // Another comparison: nothing of it was used yet (Codex review F11).
+  // Another comparison: nothing of it was used yet.
   useEffect(() => { setUsed([]); setUsing(null); }, [keysKey]);
   const use = async (link: NoteLinkDto) => {
     if (!link.takeText || using) return;
     setUsing(link.linkId);
     try {
-      // Marked used only once the take is kept (Codex review F11); a failure keeps the action.
+      // Marked used only once the take is kept; a failure keeps the action.
       if ((await onUse(link.takeText)) === "kept") setUsed((value) => [...value, link.linkId]);
     } finally {
       setUsing(null);
@@ -445,7 +445,7 @@ export function NoteLinkPicker({ extractionId, spanId, onClose, onError }: {
   const [hits, setHits] = useState<NoteHitDto[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [linked, setLinked] = useState<string[]>([]);
-  // C2b: by meaning only while the vault's embeddings are on (the contract's `meaning`); otherwise
+  // By meaning only while the vault's embeddings are on (the contract's `meaning`); otherwise
   // the toggle is not shown at all and every search is by exact words.
   const meaningOffered = Boolean(ctx?.settings.meaning);
   const [byMeaning, setByMeaning] = useState(false);

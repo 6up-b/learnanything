@@ -1,5 +1,4 @@
-// Reading while LearnLoop gets the book ready (docs/specs/ux_learnloop_v1.md
-// §6.3, wireframe W2; coordination item K2). The Reader opens on the original
+// Reading while LearnLoop gets the book ready. The Reader opens on the original
 // PDF at once; one quiet line in the header says what is happening; the
 // features that need the book's text say when, in place. As soon as the text
 // is ready the full Reader takes over at the same book.
@@ -33,7 +32,7 @@ export function PreparingView({
   /** The way back to the Library, where there is one (a desk window's way out is closing it). */
   onBack?: () => void;
   /** The text is ready: open the full Reader on this (refreshed) card, at
-   *  the page and place the learner has scrolled to (review F8). */
+   *  the page and place the learner has scrolled to. */
   onReady: (card: SourceLibraryCard, position: ReadingPosition | null) => void;
   onError: (message: string) => void;
 }) {
@@ -89,7 +88,7 @@ export function PreparingView({
   const noun = current.kindNoun ?? card.kindNoun ?? "book";
   const line = current.statusLine?.text ?? `Getting this ${noun} ready`;
   // Still being prepared, or stopped (a scan, a failed import): a stopped book
-  // says so with its one action and promises nothing (usability round 1, U7).
+  // says so with its one action and promises nothing.
   const working = !current.statusLine || current.statusLine.tone === "working";
   const statusLine = current.statusLine;
   const runAction = (kind: SourceActionKind) => {
@@ -97,7 +96,7 @@ export function PreparingView({
     // with the pages and cost named (re-read safety). Marking exam material
     // sends back the reading and the proposal it showed; if either changed
     // meanwhile the sidecar marks nothing and returns a fresh confirmation,
-    // which is asked again (exam protection by extraction identity, F4).
+    // which is asked again (exam protection by extraction identity).
     const ask = (result: SourceActionResultDto): Promise<unknown> | undefined => {
       const confirmation = result.needsConfirmation ? result.confirmation : undefined;
       if (!confirmation || !window.confirm([confirmation.title, ...confirmation.lines].join("\n"))) return undefined;

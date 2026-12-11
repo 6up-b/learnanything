@@ -1,11 +1,11 @@
-// The intent box (reader workbench RW1b; spec §4.2; UX §4.1, W2): a small box
+// The intent box: a small box
 // under the selection -- "what do you want to do with this?" -- with its key row,
 // the routed line once an action is chosen (with "change"), the model-action
-// states (W14) and, on Tab, the palette grouped by the five intentions plus Mark.
+// states and, on Tab, the palette grouped by the five intentions plus Mark.
 // Highlight and note show as buttons under the words before any list opens, and
 // what is typed narrows the list to the actions it names.
 // Presentational: useIntentBox owns the behaviour. No animation, no modal, and
-// focus moves only on the learner's key (W12).
+// focus moves only on the learner's key.
 import { COLOR, FONT_MONO } from "../../components/term";
 import type { ReaderIntentActionDto } from "../../api/dto";
 import { filterPalette, firstChoices, INTENT_COPY, onlyNamesAnAction, routedLine } from "./intentPalette";
@@ -34,7 +34,7 @@ export function IntentBox({ box }: { box: IntentBoxController }) {
       ref={box.boxRef}
       data-intent-box=""
       data-above={position.above ? "" : undefined}
-      // The box sits over the text column without taking it over (U2): a
+      // The box sits over the text column without taking it over: a
       // learner-requested element, closed by Esc or a click elsewhere.
       style={{
         position: "absolute", zIndex: 30, top: position.top, left: position.left, width: 360, maxWidth: "calc(100% - 16px)", boxSizing: "border-box",
@@ -112,7 +112,7 @@ function FirstChoices({ box }: { box: IntentBoxController }) {
   );
 }
 
-// The palette as a context menu (owner, Dec 7: "tabular like right click"):
+// The palette as a context menu:
 // one column of full-width rows under each intention's header, separated by
 // rules, the row under the pointer or the keys lit (app.css `.ll-intent-menu`).
 // ↑↓ move row by row, ←→ jump to the previous or next intention.

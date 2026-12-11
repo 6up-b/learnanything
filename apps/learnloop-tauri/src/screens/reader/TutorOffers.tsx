@@ -1,14 +1,14 @@
-// RW1c's offers under a Reader tutor answer (spec §4.6, D44, G59; UX §4.2).
+// The offers under a Reader tutor answer.
 //
 // Offers, not actions: every button here is something the learner presses;
 // LearnLoop shows, serves, schedules, imports and opens nothing on its own.
 //
-// * The sources spec's requests: "practice this" (S0's deterministic request,
+// * The sources service's requests: "practice this" (its deterministic request,
 //   or the tutor's own find_practice), "from your books: …" (a passage
 //   request) and "how do your books treat this?" (a comparison), each with
 //   the tutor's one-line reason, labelled as LearnLoop's.
 // * The Reader's own: "try the next step first" on a cited derivation or
-//   worked example (RW1b's next-step question at that line), and RW5b's
+//   worked example (active reading's next-step question at that line), and
 //   "make this explorable" on a cited equation or figure the tutor's own
 //   answer judged explorable (the press builds the figure under its passage;
 //   the button itself calls nothing).
@@ -22,29 +22,29 @@
 // whose books could not be checked (the verification unavailable, over its
 // budget, cancelled), keeps its button, says so, and runs again on the press.
 // "Practise" on a proposal is the only thing that serves it (the Reader's
-// working posture, D40).
+// working posture).
 //
-// The lookups and presses belong to the exchange, not to this component
-// (Codex review F6): collapsing an answer and opening it again shows what was
+// The lookups and presses belong to the exchange, not to this component:
+// collapsing an answer and opening it again shows what was
 // fetched and pressed, and runs nothing again. The impression names exactly
-// the proposals rendered (F4).
+// the proposals rendered.
 //
-// RW4b's hook (docs/reviews/reader-workbench-RW4b.md §5): with `exercises`
+// Textbook exercises (docs/reviews/reader-workbench-RW4b.md §5): with `exercises`
 // (library_exercises on), a practice offer's textbook exercises show after its
-// items through the same ProposalExercises block as RW4a's "practice this
+// items through the same ProposalExercises block as the library answer's "practice this
 // question", and a lookup whose only proposals are exercises is ready (so
 // "nothing … fits" shows only when the block has nothing either). Without
-// `exercises` the offers are RW1c's, unchanged.
+// `exercises` the offers show without them.
 //
-// RW4d: a shown comparison can be kept (CompareKeep, under the table), only
+// A shown comparison can be kept (CompareKeep, under the table), only
 // while the Reader provides its compareKeep context; without it nothing more
 // renders.
 //
-// Reader CA3 (`onCompare`, present only while compare from anywhere is on and
+// With `onCompare` (present only while compare from anywhere is on and
 // the comparing posture can open): "how do your books treat this?" is one more
 // door of the one comparison request: the press opens the comparing posture's
 // table beside the book (anchored on the passage the question was asked on),
-// and the offer says so; nothing runs here. Absent: today's inline table.
+// and the offer says so; nothing runs here. Absent: the inline table.
 import { useEffect, useReducer } from "react";
 import { api } from "../../api/client";
 import type {
@@ -72,12 +72,12 @@ export const OFFER_COPY = {
   nextStep: "try the next step first",
   makeExplorable: "make this explorable",
   explorableBuilding: "building an interactive version under the passage",
-  /** RW5d P1: the tutor's figure goal (AI-written), a button the learner presses (D28). */
+  /** The tutor's figure goal (AI-written), a button the learner presses. */
   showMe: "show me:",
   showMeAiWritten: "(AI-written)",
   looking: "looking in your books",
   comparing: "comparing",
-  /** CA3: the comparison opened beside the book. */
+  /** The comparison opened beside the book. */
   compareOpened: "compared beside the book ▸",
   nothing: "nothing in your practice or books fits this yet",
   failed: "Couldn't look that up — press to try again.",
@@ -105,7 +105,7 @@ interface Lookup {
   phase: "loading" | "ready" | "empty" | "failed" | "unchecked";
   items?: OfferItem[];
   proposalId?: string | null;
-  /** RW4b: the landed proposal (its textbook exercises), for ProposalExercises. */
+  /** The landed proposal (its textbook exercises), for ProposalExercises. */
   practice?: FindPracticeResultDto;
   passages?: SourcePassageDto[];
   run?: SourceToolRunDto;
@@ -177,24 +177,24 @@ export interface TutorOffersProps {
   buttons?: ReaderTutorButtonDto[];
   /** Serve a proposal (the Reader's working posture); absent: no "practise". */
   onPracticePick?: ((item: OfferItem, proposalId: string | null) => void) | null;
-  /** RW1b's next-step question at a cited line; absent: no such button. */
+  /** Active reading's next-step question at a cited line; absent: no such button. */
   onTryNextStep?: ((spanId: string) => void) | null;
-  /** RW5b: build the figure of a cited block the tutor judged explorable;
+  /** Build the figure of a cited block the tutor judged explorable;
    *  absent: no such button. */
   onMakeExplorable?: ((spanId: string, offerRef: string) => void) | null;
-  /** RW5d P1: build the tutor's figure goal (the press is the grant; the server
+  /** Build the tutor's figure goal (the press is the grant; the server
    *  checks the goal against the stored answer). Absent: no such button. */
   onShowMe?: ((goal: string, offerRef: string) => void) | null;
-  /** RW5b (Codex review F1): the judgment an explorable press names, the
+  /** The judgment an explorable press names, the
    *  answer's QUESTION event (where the tutor's view is stored), never
    *  `exchangeId` (its reader_answer_submitted interaction event, which the
    *  server cannot resolve to the judgment). Absent: no such button. */
   offerRef?: string | null;
   /** Where the exchange's offer state lives (the screen's; else a module default). */
   store?: TutorOfferStore;
-  /** RW4b: the textbook-exercise view (absent while library_exercises is off). */
+  /** The textbook-exercise view (absent while library_exercises is off). */
   exercises?: LibraryExercisesProps | null;
-  /** Reader CA3: open the comparison beside the book (the one request); absent: today's inline table. */
+  /** Open the comparison beside the book (the one request); absent: the inline table. */
   onCompare?: ((request: { question: string; toolCallId: string | null }) => void) | null;
 }
 
@@ -233,7 +233,7 @@ function offersFor(props: TutorOffersProps): Offer[] {
     }
   }
   if (props.onShowMe && props.offerRef) {
-    // RW5d P1: at most one figure goal per answer (its label is the goal).
+    // At most one figure goal per answer (its label is the goal).
     const goal = (props.buttons ?? []).find((button) => button.kind === "show_me" && button.label.trim());
     if (goal) {
       offers.push({ key: `show_me:${props.exchangeId}`, kind: "show_me", label: OFFER_COPY.showMe, reason: null,
@@ -253,7 +253,7 @@ function uncheckedBecause(status: string): string | null {
 }
 
 /** A practice or passage result counts as found-or-nothing only when its call
- *  succeeded; any other status is an unchecked result (Codex review F5). */
+ *  succeeded; any other status is an unchecked result. */
 function succeeded(status: string | undefined): boolean {
   return status === undefined || status === "" || status === "ok" || status === "cached";
 }
@@ -264,7 +264,7 @@ function practiceLookup(items: OfferItem[], proposalId: string | null, status: s
   const kept = practice ? { practice } : {};
   if (visible.length) return { phase: "ready", items: visible, proposalId, run, ...kept };
   if (!succeeded(status)) return { phase: "unchecked", because: uncheckedBecause(status ?? ""), run };
-  // RW4b: exercises only (the view on) is a result; the block says what it shows.
+  // Exercises only (the view on) is a result; the block says what it shows.
   if (practice?.sourceExercises?.length) return { phase: "ready", items: [], proposalId, run, practice };
   return { phase: "empty", items: [], proposalId, run };
 }
@@ -324,7 +324,7 @@ export function compareTableFromRun(run: SourceToolRunDto): CompareTableDto {
   };
 }
 
-/** `withExercises`: RW4b's view is on, so the lookup keeps its proposal. */
+/** `withExercises`: the textbook-exercise view is on, so the lookup keeps its proposal. */
 async function runLookup(offer: Offer, withExercises: boolean): Promise<Lookup> {
   if (offer.kind === "practice" && offer.practice) {
     const result: FindPracticeResultDto = await api.findPractice({ ...offer.practice.request, caller: offer.practice.caller });
@@ -450,7 +450,7 @@ export function TutorOffers(props: TutorOffersProps) {
       return;
     }
     if (opensBeside && offer.request) {
-      // CA3: the same comparison as every other door, beside the book.
+      // The same comparison as every other door, beside the book.
       state.pressed = new Set(state.pressed).add(offer.key);
       notify(state);
       const query = offer.request.arguments?.query;
@@ -483,7 +483,7 @@ export function TutorOffers(props: TutorOffersProps) {
           );
         }
         if (offer.kind === "compare" && props.onCompare && isPressed && !lookup) {
-          // CA3: the comparison is beside the book; pressing again opens it again.
+          // The comparison is beside the book; pressing again opens it again.
           return (
             <span key={offer.key} data-offer={offer.kind} data-offer-pressed="">
               <button type="button" onClick={() => press(offer)} style={buttonStyle}>{OFFER_COPY.compareOpened}</button>
@@ -491,7 +491,7 @@ export function TutorOffers(props: TutorOffersProps) {
           );
         }
         if ((offer.kind === "make_explorable" || offer.kind === "show_me") && isPressed) {
-          // RW5b: the build shows under its passage (RW5a's pending line), not here.
+          // The build shows under its passage (the figure's pending line), not here.
           return (
             <span key={offer.key} data-offer={offer.kind} data-offer-pressed="">
               <MeaningLabel>{OFFER_COPY.explorableBuilding}</MeaningLabel>
@@ -586,7 +586,7 @@ function OfferResult({ offer, lookup, onPracticePick, exercises, extractionId }:
   return (
     <ModelVoice note="how your books treat this · LearnLoop's comparison">
       {lookup.table ? <CompareTable table={lookup.table} /> : null}
-      {/* RW4d: keep the tutor's comparison (renders nothing while keep is off). */}
+      {/* Keep the tutor's comparison (renders nothing while keep is off). */}
       {lookup.table && offer.toolCallId ? (
         <CompareKeep table={lookup.table} target={{ toolCallId: offer.toolCallId, extractionId }} />
       ) : null}

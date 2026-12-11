@@ -1,8 +1,8 @@
-// RW4b: the textbook exercises of one practice proposal, wherever the Reader
-// lists practice proposals (spec §7.4; UX §4.5, §4.6). Self-contained so a
-// surface adds it with one element after its items: RW4a's "practice this
-// question" (LibraryAnswer) today; RW1c's tutor offers at the landing
-// (docs/reviews/reader-workbench-RW4b.md, "The RW1c hook").
+// The textbook exercises of one practice proposal, wherever the Reader
+// lists practice proposals. Self-contained so a
+// surface adds it with one element after its items: the library answer's "practice this
+// question" (LibraryAnswer) and the tutor's offers at the landing
+// (docs/reviews/reader-workbench-RW4b.md).
 //
 // It asks the server which of the proposal's exercises may be shown and how
 // (the sources service's exposure rule; held-out material left out), shows

@@ -1,4 +1,4 @@
-// The detour strip (reader workbench RW1a; UX §4.2, W3): one line between the
+// The detour strip: one line between the
 // header and the body, only while a detour exists. Every crumb is a button;
 // the first is always the reading position from before the detour.
 //   ↩ Mixtures ¶3 › why weighted by p? › conditioning on a coin flip   alt+← back
@@ -6,7 +6,7 @@ import { COLOR, FONT_MONO } from "../../components/term";
 import { hasDetour, type ReturnStack } from "./returnStack";
 
 //
-// Reader CA5: a peek at another book's section from the Guide adds a last crumb
+// A peek at another book's section from the Guide adds a last crumb
 // (`› peek Axler §5.A`). It is display only, never a return-stack entry (a peek
 // crumb into another book would make Alt+→ open that book); with no detour the
 // strip shows for it alone, its first crumb the place the peek came from.

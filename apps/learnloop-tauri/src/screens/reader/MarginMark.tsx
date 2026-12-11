@@ -1,5 +1,5 @@
-// Reader workbench RW3a: a margin mark and its popover, and the Guide's
-// footer control for the marks' density (spec §6.1; UX §3.4, §4.4, §7).
+// A margin mark and its popover, and the Guide's
+// footer control for the marks' density.
 //
 // A thin mark in the gutter (`◌┆`), quiet by construction: drawn with a CSS
 // glyph (no text node, so a selection or a marquee never quotes it), never
@@ -9,7 +9,7 @@
 // returns focus to the mark. Every action is the learner's; a switched-off
 // action is absent, never disabled.
 //
-// A mark counts as shown when the learner could see it (review F6): once at
+// A mark counts as shown when the learner could see it: once at
 // least half of it is in the reading area (the webview's intersection, so a
 // mark below the fold, or on a page not reached, is never "shown"), or when
 // the learner hovers, focuses or opens it.
@@ -40,21 +40,21 @@ export interface MarginMarkProps {
   onOffEverywhere: () => void;
   /** The mark came into the learner's view (or was hovered, focused or
    *  opened); the controller counts it once per visit. `planId`: the cue plan
-   *  the sighting was made under (RW3b; null while discovery is off). */
+   *  the sighting was made under (null while discovery is off). */
   onSeen?: (planId?: string | null) => void;
-  /** RW3b: the cue plan served now (absent or null while discovery is off).
+  /** The cue plan served now (absent or null while discovery is off).
    *  Its observer is rebuilt for each plan and a sighting is sent under the
-   *  plan its observer was built for, never a later one (Codex verify F22). */
+   *  plan its observer was built for, never a later one. */
   planId?: string | null;
-  /** RW3b: "try the next step first" on a try-first cue (RW1b's next-step
-   *  question at that line); absent: no such action (W11). */
+  /** "Try the next step first" on a try-first cue (active reading's next-step
+   *  question at that line); absent: no such action. */
   onTryFirst?: () => void;
 }
 
 /** At least this share of the mark in view counts as seen. */
 const SEEN_THRESHOLD = 0.5;
 
-/** The label over the learner's own words a gap was named from (RW3b). */
+/** The label over the learner's own words a gap was named from. */
 function yourWords(kind: string | null | undefined): string {
   const labels: Record<string, string> = DISCOVERED_COPY.yourWords;
   return labels[kind ?? ""] ?? DISCOVERED_COPY.yourWords.other;
@@ -101,14 +101,14 @@ export function MarginMark({
   const seen = () => onSeenRef.current?.(planRef.current);
 
   // Shown means seen: the mark's own visibility in the reading area, not its
-  // placement (review F6). Without IntersectionObserver only the learner's
+  // placement. Without IntersectionObserver only the learner's
   // hover, focus or click counts.
   useEffect(() => {
     const node = markRef.current;
     if (!node || typeof IntersectionObserver === "undefined") return;
     if (planId === null) {
-      // Discovery off: RW3a's observer, verbatim, a delivery the browser had
-      // buffered before the disconnect included (Codex verify F23).
+      // Discovery off: a single observer, a delivery the browser had
+      // buffered before the disconnect included.
       const observer = new IntersectionObserver(
         (entries) => {
           if (!entries.some((entry) => entry.isIntersecting && entry.intersectionRatio >= SEEN_THRESHOLD)) return;
@@ -120,7 +120,7 @@ export function MarginMark({
       observer.observe(node);
       return () => observer.disconnect();
     }
-    // RW3b, discovery on (Codex verify F22): one observer generation per cue
+    // Discovery on: one observer generation per cue
     // plan. Its callback is bound, in this closure, to the plan it was built
     // for and to that render's onSeen; a callback delivered after its
     // observer was disconnected is discarded, and the next plan's observer
@@ -152,7 +152,7 @@ export function MarginMark({
     markRef.current?.focus({ preventScroll: true });
   };
   const earlier = cue.earlier;
-  // RW3b: a cue LearnLoop's model found (absent while discovery is off).
+  // A cue LearnLoop's model found (absent while discovery is off).
   const discovered = cue.foundBy === "model";
   const tryFirst = discovered && cue.kind === "try_first" && onTryFirst ? onTryFirst : null;
   const onPage = surface === "pdf";
@@ -291,7 +291,7 @@ export function MarginMark({
                   {DISCOVERED_COPY.quoteLabel}: “{cue.quote}”
                 </span>
               ) : null}
-              {/* The earlier work the target was read from (Codex review F12): the
+              {/* The earlier work the target was read from: the
                   cited answer and the question it answered, and the learner's own
                   words a gap was named from, in the learner's voice. */}
               {earlier.attemptId ? (
@@ -438,7 +438,7 @@ export function CueFooter({
   receipts: readonly CueReceipt[];
   onDensity: (density: CueDensity) => void;
   onTurnOnBook: () => void;
-  /** RW3b: discovered cues are on (the legend names their marks too). */
+  /** Discovered cues are on (the legend names their marks too). */
   discovered?: { tryFirst: boolean } | null;
 }) {
   const [legend, setLegend] = useState(false);

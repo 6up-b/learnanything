@@ -1,11 +1,11 @@
-// Deliverable curriculum C0b: the Guide's path card shows a deliverable's slice for the
-// open book (spec §7.5) when a deliverable's path names it: its core, prerequisite and
+// The Guide's path card shows a deliverable's slice for the
+// open book when a deliverable's path names it: its core, prerequisite and
 // alternate sections here, labelled; "not needed for <deliverable>"; one line per topic
-// whose primary is in another book; the learner's overrides (§7.3) and "Am I ready?"
-// (§8.5). "this book alone" shows RW7a's own card. With curriculum.enabled off (the RPC
-// refuses), the slot is RW7a's card exactly: today's Guide. With no deliverable naming this
-// book, RW7a's card and, under it, the way to make a deliverable or review yours (§5;
-// Codex review F4). Display only.
+// whose primary is in another book; the learner's overrides and "Am I ready?".
+// "this book alone" shows the reading path's own card. With curriculum.enabled off (the RPC
+// refuses), the slot is the reading path's card alone. With no deliverable naming this
+// book, the reading path's card and, under it, the way to make a deliverable or review yours.
+// Display only.
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useWhenLive } from "../desks/lifecycle";
 import { api } from "../../api/client";
@@ -38,7 +38,7 @@ const NONE: DeliverableSliceDto = { extractionId: "", status: "none" };
 
 export interface GuidePathSlotProps {
   extractionId: string;
-  /** RW7a's card for this book (null when reading_paths is off). */
+  /** The reading path's card for this book (null when reading_paths is off). */
   readingPathCard: ReactNode | null;
   onJump: (spanId: string) => void;
   onError: (message: string) => void;
@@ -46,7 +46,7 @@ export interface GuidePathSlotProps {
   refreshKey?: string;
 }
 
-/** The Guide's path slot: the deliverable's slice when one names this book, else RW7a's card. */
+/** The Guide's path slot: the deliverable's slice when one names this book, else the reading path's card. */
 export function GuidePathSlot({ extractionId, readingPathCard, onJump, onError, refreshKey = "" }: GuidePathSlotProps) {
   const [slice, setSlice] = useState<DeliverableSliceDto | null>(null);
   const [alone, setAlone] = useState(false);
@@ -62,8 +62,8 @@ export function GuidePathSlot({ extractionId, readingPathCard, onJump, onError, 
       if (shown.current !== asked) return;
       setSlice({ ...NONE, extractionId: asked });
       setRefused(true);
-      // The switch off (or the Reader off) is today's Guide, silently; any other refusal
-      // is reported, and the card stays RW7a's.
+      // The switch off (or the Reader off) leaves the Guide as it is, silently; any other refusal
+      // is reported, and the card stays the reading path's.
       const code = getCommandError(error)?.code;
       if (code && !QUIET_CODES.has(code)) onError(errorMessage(error, "Couldn't load your deliverable's path."));
     }
@@ -102,8 +102,8 @@ export function GuidePathSlot({ extractionId, readingPathCard, onJump, onError, 
 
   if (slice === null) return null;
   if (!sliceShown(slice)) {
-    // Refused (the switch off): RW7a's card exactly. Otherwise RW7a's card, then the way to
-    // make a deliverable or review yours (Codex review F4).
+    // Refused (the switch off): the reading path's card alone. Otherwise that card, then the way to
+    // make a deliverable or review yours.
     if (refused) return <>{readingPathCard}</>;
     return (
       <>
@@ -120,7 +120,7 @@ export function GuidePathSlot({ extractionId, readingPathCard, onJump, onError, 
       </div>
     );
   }
-  // Keyed by the deliverable (Codex re-review F17): when a correction makes the Guide pick
+  // Keyed by the deliverable: when a correction makes the Guide pick
   // another deliverable for this book, the card starts fresh, so an open scope panel never
   // edits the previous one and its late answers land nowhere.
   return (
@@ -140,7 +140,7 @@ export interface DeliverableSliceCardProps {
   onJump: (spanId: string) => void;
   onError: (message: string) => void;
   onReload: (params?: { retry?: boolean; judge?: boolean }) => Promise<void> | void;
-  /** "this book alone": RW7a's own card (null when it is off). */
+  /** "this book alone": the reading path's own card (null when it is off). */
   onAlone: (() => void) | null;
 }
 
@@ -154,7 +154,7 @@ export function DeliverableSliceCard({ slice, onJump, onError, onReload, onAlone
   const [scopeOpen, setScopeOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const goalId = slice.goal?.id ?? "";
-  // Curriculum C2: "your note from 3 Oct" on a line (absent while the notes are off).
+  // "Your note from 3 Oct" on a line (absent while the notes are off).
   const pathNotes = usePathNotes(goalId || null, slice.status === "ready" || slice.status === "stale");
 
   const act = async (work: () => Promise<unknown>, failure: string, reload: { judge: boolean } = { judge: false }) => {
@@ -179,7 +179,7 @@ export function DeliverableSliceCard({ slice, onJump, onError, onReload, onAlone
     }
   };
 
-  // A scope change asks for the judgment it owes (Codex review F9): the slice reads with
+  // A scope change asks for the judgment it owes: the slice reads with
   // judge on, so a topic added since is placed and polled until its path is current.
   const scopeChanged = (next: DeliverableScopeDto) => {
     setScope(next);

@@ -1,4 +1,4 @@
-// The reconnect line (reader workbench RW1a; spec §4.1; UX §4.2, W4).
+// The reconnect line.
 //
 // After a branch is marked done, or when the learner returns to the root
 // passage through the detour strip or Alt+←, one quiet line asks about the

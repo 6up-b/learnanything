@@ -1,11 +1,11 @@
-// Reader CA5: "also in your books" (ux_reader_compare_ask_v1 §6.2, §6.3, §6.5).
+// "Also in your books".
 //
 // One dim line in the Guide, directly under the section's progress: the other
-// books' sections whose judged coverage (C0a/C0b's section_coverage, read
+// books' sections whose judged coverage (the curriculum's section_coverage, read
 // through reader.correspondents) names one of this section's LOs, by name and
 // never by count ("also in Axler §5.A, Lay §5.1 ▸", ending "and others ▸" when
 // the names don't fit). It is there only when the read reports judged
-// coverage: an unchecked search hit never puts it on screen (CA5a's pressed
+// coverage: an unchecked search hit never puts it on screen (the pressed
 // "find this section in my other books" stays for that case), and with nothing
 // there is nothing (no ghost line, no "none found").
 //
@@ -17,22 +17,22 @@
 // the first, with "also: …" on focus. No line carries a model-written pair
 // relation (the index has none; `c` runs the comparison).
 //
-// Keys on the list: ↑↓ move, Space peek (CA5a's protected peek RPC, each
+// Keys on the list: ↑↓ move, Space peek (the find list's protected peek RPC, each
 // block shown recorded as exposure), ↵ go there (the Reader's source detour:
 // return stack, crumb, Alt+←), s side by side (only while the Reader passes
-// CA6's entry: a seam until then), c compare (CA3's one request anchored on
-// this section, as CA5a's compare does), Esc closes the peek, then folds.
+// side by side's entry), c compare (compare from anywhere's one request anchored
+// on this section, as the find list's compare does), Esc closes the peek, then folds.
 //
-// Corrections in each line's ⋯: "not about this" (CA5a's one durable
+// Corrections in each line's ⋯: "not about this" (the find list's one durable
 // operation, naming the LOs the line is listed under, with undo) and "also
-// about…" (C0b's resolver: curriculum.also_about). The block's ⋯ hides the
+// about…" (the curriculum's resolver: curriculum.also_about). The block's ⋯ hides the
 // line for this book or everywhere (the vault's config; Settings brings it
 // back), leaving nothing behind. Shown in skim mode: a table of contents is
 // what skimming across books needs. Never in the working posture (the Reader
 // does not mount it there). Nothing here calls a model.
 //
-// RW5d P4a (figures follow the section): a line whose section holds a figure
-// the learner kept there (the read lists it only while CA5's switch and
+// Figures follow the section: a line whose section holds a figure
+// the learner kept there (the read lists it only while this line's switch and
 // figures are on) offers "◇▸ interactive version from Lay §5.1" under it;
 // pressing it shows the figure under the passage being read here, its home
 // named (the Reader's onOpenFigure; absent: no offer).
@@ -54,7 +54,7 @@ export const ALSO_COPY = {
   treatment: { introduces: "introduces it", develops: "develops it", applies: "uses it", mentions: "mentions it" } as Record<string, string>,
   linkedByYou: "you linked it",
   notationSpoken: "LearnLoop's note (AI-written)",
-  /** The peek header's roles (§12.3), the coverage judge's and RW4e's proposals: the model's reading. */
+  /** The peek header's roles, the coverage judge's and the passage-role proposals: the model's reading. */
   rolesLabel: "model's reading",
   kept: "you compared these",
   read: "read",
@@ -75,9 +75,9 @@ export const ALSO_COPY = {
   compare: "compare",
   sideBySide: "side by side",
   closePeek: "esc close",
-  /** RW5d P4a: a kept figure of the line's section ("◇▸ interactive version from Lay §5.1"). */
+  /** A kept figure of the line's section ("◇▸ interactive version from Lay §5.1"). */
   figureFrom: "interactive version from",
-  /** RW5d P4a: a followed figure its own book no longer lists (held out, switched off, gone). */
+  /** A followed figure its own book no longer lists (held out, switched off, gone). */
   figureGone: "That figure isn't shown now: its own book no longer lists it.",
   keys: { peek: "space peek", go: "↵ go there", side: "s side by side", compare: "c compare", fix: "⋯ not about this" },
 } as const;
@@ -86,7 +86,7 @@ export const ALSO_COPY = {
 const LINE_CHARS = 46;
 
 
-/** "you compared these: different notation" from what the learner kept (RW4d's fine labels). */
+/** "you compared these: different notation" from what the learner kept (the kept comparisons' fine labels). */
 export function keptWords(kept: CorrespondentKeptDto[] | undefined): string | null {
   if (!kept || kept.length === 0) return null;
   const relations = [...new Set(kept.flatMap((entry) => entry.relations ?? []))].map((label) => label.replace(/_/g, " "));
@@ -143,12 +143,12 @@ export function roleWords(roles: string[] | undefined): string | null {
   return words.length ? words.join(", ") : null;
 }
 
-/** A correction's name for its retry: the operation, its section pair and every LO it names (Codex review F1). */
+/** A correction's name for its retry: the operation, its section pair and every LO it names. */
 export function notAboutAct(line: AlsoLine): string {
   return `not_about:${[...new Set(line.learningObjectIds)].sort().join(",")}`;
 }
 
-/** RW5d P4a: a followed figure's offer, naming its home (book and section). */
+/** A followed figure's offer, naming its home (book and section). */
 export function figureOfferWords(hit: Pick<CorrespondentSectionDto, "sourceTitle" | "title">): string {
   return `◇▸ ${ALSO_COPY.figureFrom} ${bookShort(hit.sourceTitle)} §${sectionShort(hit.title)}`;
 }
@@ -167,7 +167,7 @@ export function lineNames(lines: AlsoLine[]): { names: string[]; more: boolean }
   return { names, more: false };
 }
 
-// Shared with CA5a's list (one crumb for either list's peek).
+// Shared with the find list (one crumb for either list's peek).
 export { bookShort, sectionShort };
 export type AlsoPeekCrumb = PeekCrumb;
 
@@ -179,17 +179,17 @@ export interface AlsoInBooksProps {
   onHide: (scope: "book" | "everywhere") => void;
   /** The source detour to the section (return stack, crumb, Alt+←). */
   onGoThere: (target: { sourceId: string; extractionId: string; spanId: string }) => void;
-  /** CA3's one request anchored on this section, with the other section's book (null: comparing is off). */
+  /** The one compare request anchored on this section, with the other section's book (null: comparing is off). */
   onCompare: ((hit: CorrespondentSectionDto) => void) | null;
-  /** Reader CA6's entry (absent until CA6 wires it: `s` does nothing and is not offered). */
+  /** Side by side's entry (absent: `s` does nothing and is not offered). */
   onSideBySide?: ((hit: CorrespondentSectionDto) => void) | null;
-  /** RW5d P4a: show a kept figure of the line's section here (absent or null: figures are off, no offer). */
+  /** Show a kept figure of the line's section here (absent or null: figures are off, no offer). */
   onOpenFigure?: ((figure: CorrespondentFigureDto, hit: CorrespondentSectionDto) => void) | null;
   /** The detour strip's `› peek Axler §5.A` (null when no peek is open). */
   onPeekChange?: (crumb: AlsoPeekCrumb | null) => void;
   /** Whether the line is on screen (the Reader offers `x` only then). */
   onAvailableChange?: (available: boolean) => void;
-  /** A correction landed: the section's coverage changed (CA5a's action may be due). */
+  /** A correction landed: the section's coverage changed (the find list's action may be due). */
   onCoverageChanged?: () => void;
   onError: (message: string) => void;
   /** The Reader's `x`: each new nonzero value opens the list and focuses its first line. */
@@ -282,7 +282,7 @@ export function AlsoInBooks({
   const lines = useMemo(() => groups.flatMap((group) => group.lines), [groups]);
   const liveLines = lines.filter((line) => !gone.has(line.key));
   // A line corrected away keeps its undo even when a reread (after "also
-  // about…") no longer lists it (Codex review F3): drawn under the LO it was
+  // about…") no longer lists it: drawn under the LO it was
   // listed under, or after the groups when that LO is gone from the answer.
   const listed = useMemo(() => new Set(lines.map((line) => line.key)), [lines]);
   const orphans = [...gone.entries()].filter(([key]) => !listed.has(key));
@@ -358,7 +358,7 @@ export function AlsoInBooks({
     setPeek({ key, hit, view: null });
     logCorrespondentAct("corresponding_section_peeked", extractionId, sectionId, hit, "also_list");
     try {
-      // CA5a's protected peek: protection read now, the section's own blocks, each one shown recorded.
+      // The find list's protected peek: protection read now, the section's own blocks, each one shown recorded.
       const { peek: shown } = await api.readerCorrespondentPeek({ extractionId: hit.extractionId, sectionId: hit.sectionId });
       if (token.current !== mine) return;
       setPeek((current) => (current?.key === key ? { key, hit, view: shown } : current));
@@ -447,7 +447,7 @@ export function AlsoInBooks({
     const mine = token.current;
     setAlsoAbout({ key: line.key, text: words, phase: "sending", message: null });
     try {
-      // C0b's resolver: the learner's words to one LO, written as C0a's is_about correction.
+      // The curriculum's resolver: the learner's words to one LO, written as an is_about correction.
       const result = await api.curriculumAlsoAbout({ extractionId: line.hit.extractionId, sectionId: line.hit.sectionId, text: words });
       if (token.current !== mine) return;
       const message = result.status === "corrected"
@@ -648,7 +648,7 @@ export function AlsoInBooks({
                     {[treatment, kept, hit.read ? ALSO_COPY.read : null].filter(Boolean).join(" · ")}
                   </MeaningLabel>
                   {onOpenFigure && hit.figures?.length ? hit.figures.map((figure, index, all) => (
-                    // RW5d P4a: the learner's own figure from that section, named by its home.
+                    // The learner's own figure from that section, named by its home.
                     <button
                       key={figure.figureId}
                       type="button"
@@ -733,7 +733,7 @@ export function AlsoInBooks({
             <span style={HEAD}>{ALSO_COPY.peekHead}</span>
             <span style={{ fontFamily: FONT_MONO, fontSize: 10, color: COLOR.textDim }}>§ {peek.hit.sourceTitle} · {clip(sectionWords(peek.hit.title), 50)}</span>
             {peekRoles ? (
-              // The roles the section plays (§12.3): the coverage judge's and RW4e's proposals, the model's reading.
+              // The roles the section plays: the coverage judge's and the passage-role proposals, the model's reading.
               <span data-also-peek-roles="" data-voice="model" style={{ fontFamily: FONT_MONO, fontSize: 10, color: COLOR.purpleText }}>
                 {peekRoles} ({ALSO_COPY.rolesLabel})
               </span>

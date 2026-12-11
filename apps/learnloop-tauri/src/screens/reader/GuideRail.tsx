@@ -1,5 +1,4 @@
-// The Reader rail's Guide tab (RW1a split of ReaderScreen; a move, not a
-// redesign): the reading guide, contents, "worth a second look", the section
+// The Reader rail's Guide tab: the reading guide, contents, "worth a second look", the section
 // quick checks, and the offline demo's fixture question.
 import { useCallback, useEffect, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
 import { api } from "../../api/client";
@@ -73,29 +72,29 @@ export interface GuideRailProps {
   guideLoading: boolean;
   currentGuideSection: ReaderGuideSectionDto | null;
   currentSectionProgress: number;
-  /** How much of the current section the learner has read (UX Phase 1): the
+  /** How much of the current section the learner has read: the
    *  bar under its name, not where the reading marker stands. */
   currentSectionRead?: number;
   /** Passages read per section (monotone): Contents ticks a section only
-   *  when it was read through (UX Phase 1 usability round 1, U3). */
+   *  when it was read through. */
   sectionSeen?: Record<string, number>;
   /** Whether the learner has moved the page themselves since the book opened
-   *  or their last jump (UX Phase 1 usability round 2). */
+   *  or their last jump. */
   readingMoved?: boolean;
   currentQuestionOpen: boolean;
   boundaryChecksAvailable: boolean;
   authoringSections: string[];
   /** Sections whose check took too long to write: they say so, with Try
-   *  again (UX Phase 1, §10 item 1.10). */
+   *  again. */
   timedOutSections?: string[];
   retryQuickCheck?: (sectionId: string) => void;
   revealedSections: string[];
   completedSections: string[];
   dismissedSections?: string[];
-  /** Quick checks the learner answered this visit (UX Phase 1 round 2). */
+  /** Quick checks the learner answered this visit. */
   answeredSections?: string[];
   setAnsweredSections?: Dispatch<SetStateAction<string[]>>;
-  /** The check a section break asked to open: started at once (U5). */
+  /** The check a section break asked to open: started at once. */
   focusQuickCheck?: string | null;
   annotatedSpans: Set<string>;
   openQuestionSections: ReaderGuideSectionDto[];
@@ -134,15 +133,15 @@ export interface GuideRailProps {
   sendQuestionControl: (control: string) => void | Promise<void>;
   disposition: ReaderDisposition | null;
   chooseDisposition: (d: ReaderDisposition) => void | Promise<void>;
-  /** RW3a: the margin marks' density control, legend and receipt (absent when cues are off). */
+  /** The margin marks' density control, legend and receipt (absent when cues are off). */
   footer?: ReactNode;
-  /** RW6a: "Last time here" and Wrap up at the head of the Guide (absent when off). */
+  /** "Last time here" and Wrap up at the head of the Guide (absent when off). */
   header?: ReactNode;
-  /** RW7a: the reading path card, in place of the goal card (absent when off: today's Guide). */
+  /** The reading path card, in place of the goal card (absent when off). */
   path?: ReactNode;
-  /** Reader CA5a: "find this section in my other books", in the footer (absent when off: today's Guide). */
+  /** "Find this section in my other books", in the footer (absent when off). */
   findSection?: ReactNode;
-  /** Reader CA5: "also in your books", directly under the section's progress (absent when off). */
+  /** "Also in your books", directly under the section's progress (absent when off). */
   alsoInBooks?: ReactNode;
 }
 
@@ -213,8 +212,8 @@ export function GuideRail({
   const sectionRead = currentSectionRead ?? currentSectionProgress;
   return (
     <div style={{ display: visible ? "block" : "none" }}>
-      {/* Open quick checks come first, before any optional guide material (UX Phase 1 usability round 1, U5; the
-          first evening's controls above the fold). */}
+      {/* Open quick checks come first, before any optional guide material (so the
+          first evening's controls stay above the fold). */}
       <QuickChecks
         extractionId={extractionId}
         available={boundaryChecksAvailable}
@@ -336,7 +335,7 @@ export function GuideRail({
           <div style={{ display: "flex", flexDirection: "column", marginBottom: 4 }}>
             {guidePlan!.sections.map((section) => {
               // Ticked only when read through (or its check done), never
-              // because the learner jumped past it (usability round 1, U3).
+              // because the learner jumped past it.
               const readThrough = completedSections.includes(section.id)
                 || (sectionSeen[section.id] ?? 0) >= section.spanIds.length;
               const state = section.id === currentGuideSection?.id ? "current" : readThrough ? "read" : "upcoming";
@@ -361,7 +360,7 @@ export function GuideRail({
                     {sectionWords(section.label)}
                   </span>
                   {/* Said in words, and only while the check is still to do
-                      (usability round 2: an unexplained "?" sat after ✓). */}
+                      (rather than an unexplained "?" after ✓). */}
                   {section.question && !completedSections.includes(section.id) && !dismissedSections.includes(section.id)
                     && !answeredSections.includes(section.id) ? (
                     <span style={{ flexShrink: 0, fontSize: 9, color: COLOR.purpleText }}>quick check</span>
@@ -507,7 +506,7 @@ export function SectionBoundaryOffer({
 
 /** The section's own controls, in the section's card where its other actions live: "I've read this section" until
  *  the backend has the section finished, then "Section finished" (or what the finish started, in the Reader's posture:
- *  a still mark, never a moving one: G54) and the way on: "Read the next section", or "Back to Today" at the end of
+ *  a still mark, never a moving one) and the way on: "Read the next section", or "Back to Today" at the end of
  *  the book. */
 type SectionFinish = "writing" | "waiting" | "done";
 
@@ -692,7 +691,7 @@ export function AuthoredQuestionCard({
         <MeaningLabel>optional · self-check, never a grade</MeaningLabel>
       </div>
       <MeaningLabel style={{ lineHeight: 1.5 }}>{question.reason}</MeaningLabel>
-      {/* An AI-written question: LearnLoop's model's voice (W2). */}
+      {/* An AI-written question: LearnLoop's model's voice. */}
       <ModelVoice first note="a quick check from this section">
         <MarkdownMath value={question.prompt} />
       </ModelVoice>
@@ -715,7 +714,7 @@ export function AuthoredQuestionCard({
           />
           <CheckActions>
             {/* Enter is a new line (answers can need several); the button
-                names the key that really sends (usability round 1, U6). */}
+                names the key that really sends. */}
             <PrimaryButton onClick={() => void submit()} disabled={busy || !response.trim()}>compare with the source · ctrl+↵</PrimaryButton>
             <SecondaryButton onClick={onDismiss} disabled={busy}>skip</SecondaryButton>
           </CheckActions>
@@ -723,7 +722,7 @@ export function AuthoredQuestionCard({
       ) : (
         <>
           {/* The learner's own answer stays beside the intended one: there is
-              something to compare (UX Phase 1 usability round 1, U6). */}
+              something to compare. */}
           <LearnerVoice label="your answer">
             <div style={{ whiteSpace: "pre-wrap" }}>{response.trim()}</div>
           </LearnerVoice>
@@ -1059,7 +1058,7 @@ function FocusedButton({ label, onClick }: { label: string; onClick: () => void 
 }
 
 /** The open quick checks and authored questions of some sections, and what the closed ones showed (this visit). The
- *  Guide shows them first; a desk window with no Guide on screen shows each under its section (spec §21.1). */
+ *  Guide shows them first; a desk window with no Guide on screen shows each under its section. */
 export function QuickChecks({
   extractionId, available, sections, focusQuickCheck = null, onJump: peek, setDismissedSections, setAnsweredSections,
   completeSection, revealSection, onError,

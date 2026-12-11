@@ -1,9 +1,8 @@
-// The Ask rail's clarification threads (ported from
-// origin/feat/reader-clarification-branches, cf2cbe77; reader workbench RW1a).
+// The Ask rail's clarification threads.
 //
 // Exchanges render as a tree from their durable parent links; missing or
-// corrupt links read as roots and cycles are never followed. RW1a adds, on
-// top of the branch's contract: the three voices (your question ›, the
+// corrupt links read as roots and cycles are never followed. On top of the
+// tree: the three voices (your question ›, the
 // model's answer ◇, cited passages §), inquiry status chips on each root
 // (open · resolved · revisit once · make it something I can do · dismissed,
 // and reopen), "done" on a branch, the inquiry's reconnect line and quick
@@ -33,24 +32,24 @@ export interface ReaderExchange {
   answerMode: ReaderAnswerMode;
   citations: TutorCitationDto[];
   createdAt: string | null;
-  /** RW1a: the exchange's tutor question and its learner-owned resolution. */
+  /** The exchange's tutor question and its learner-owned resolution. */
   questionEventId?: string | null;
   resolution?: InquiryResolution | null;
-  /** RW1c: the answer's modes (absent while reader_tutor.retrieval_enabled is off). */
+  /** The answer's modes (absent while reader_tutor.retrieval_enabled is off). */
   tutor?: ReaderTutorViewDto | null;
-  /** RW1c: the offers a freshly landed answer carries (never restored from history). */
+  /** The offers a freshly landed answer carries (never restored from history). */
   offers?: ExchangeOffers | null;
-  /** Reader CA6b: asked about a passage of side by side's second pane, the
+  /** Asked about a passage of side by side's second pane, the
    *  book beside the open one (its follow-ups keep that book; its passage is
    *  shown there, not jumped to in the open book). Absent: the open book. */
   about?: AskAbout | null;
 }
 
-/** Reader CA6b: the other book an Ask was about (side by side's second pane). */
-/** Reader CA6b: the book an exchange is about (its SourceIdentity, fix round 5). */
+/** The other book an Ask was about (side by side's second pane). */
+/** The book an exchange is about (its SourceIdentity). */
 export interface AskAbout extends SourceIdentity {
   extractionId: string;
-  /** That book and the revision it was read in (Codex review F1): a
+  /** That book and the revision it was read in: a
    *  commitment made on the thread ("revisit once", "make it something I can
    *  do") goes to that book, never the open one. */
   sourceId: string;
@@ -59,7 +58,7 @@ export interface AskAbout extends SourceIdentity {
   label: string;
 }
 
-/** Reader CA6b: the rail's line for an Ask about the book beside. */
+/** The rail's line for an Ask about the book beside. */
 /** "§ from the book": the selection's quote. One that holds a formula (as `$…$`, once, from its TeX) is drawn with
  *  it; one with none, which every quote saved before formulas were taken that way is, is the stored text as it was. */
 function BookQuote({ quote }: { quote: string }) {
@@ -81,16 +80,16 @@ interface Props {
   onToggle: (id: string) => void;
   onFollowUp: (exchange: ReaderExchange) => void;
   onShowPassage: (spanId: string) => void;
-  /** RW1a: set a root's inquiry status (reopen is "open"). */
+  /** Set a root's inquiry status (reopen is "open"). */
   onSetStatus?: (root: ReaderExchange, resolution: InquiryResolution) => void;
-  /** RW1a: mark a branch done (its own question resolved); asks the reconnect line. */
+  /** Mark a branch done (its own question resolved); asks the reconnect line. */
   onBranchDone?: (branch: ReaderExchange) => void;
-  /** RW1a: "revisit once" (test_me_later) or "make it something I can do" (help_me_remember) on the root's anchor. */
+  /** "Revisit once" (test_me_later) or "make it something I can do" (help_me_remember) on the root's anchor. */
   onCommit?: (root: ReaderExchange, preset: InquiryCommitment) => void;
   committed?: (root: ReaderExchange) => Set<InquiryCommitment>;
-  /** RW1a: what shows at the top of an inquiry (its reconnect line and quick check). */
+  /** What shows at the top of an inquiry (its reconnect line and quick check). */
   renderInquiryTop?: (root: ReaderExchange) => ReactNode;
-  /** RW1c: another way, that didn't help and the offers (absent while reader_tutor is off). */
+  /** Another way, that didn't help and the offers (absent while reader_tutor is off). */
   tutor?: TutorRailProps;
 }
 
@@ -161,7 +160,7 @@ export function ReaderAskBranches({
       onFollowUp(exchange);
     } else if (event.key === "p") {
       event.preventDefault();
-      // A thread about the book beside has no passage in this book (CA6b fix round 4), as its button says.
+      // A thread about the book beside has no passage in this book, as its button says.
       if (!exchange.about) onShowPassage(exchange.spanId);
     } else if (event.key === "r") {
       event.preventDefault();
@@ -265,7 +264,7 @@ export function ReaderAskBranches({
                   <span aria-hidden="true">§ </span>source: {citation.label ? plainMathLine(citationWords(citation.label)) : citation.spanId}
                 </button>
               ) : citation.sourceId && tutor?.onOpenPassage ? (
-                // RW1c (Codex review F9): a passage from another book opens there.
+                // A passage from another book opens there.
                 <button type="button" key={index} data-open-citation="" style={buttonStyle} onClick={() => tutor.onOpenPassage?.({
                   extractionId: citation.extractionId, spanId: citation.spanId, sourceId: citation.sourceId,
                 })}>

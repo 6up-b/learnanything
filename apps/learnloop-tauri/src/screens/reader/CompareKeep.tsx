@@ -1,7 +1,7 @@
-// RW4d: syntopic reading, kept (spec §7.8; UX §4.5, §4.10, W10).
+// Syntopic reading, kept.
 //
-// Under a compare table (RW4a's, or the tutor's comparison in RW1c's offers)
-// the three voices sit in visibly separate bands (W2, B 261):
+// Under a compare table (the library answer's, or the tutor's comparison in its offers)
+// the three voices sit in visibly separate bands:
 //
 //   § what each source says — the table above, each line quoting its source;
 //   ◇ how LearnLoop reads the relations — each pair's relation, labelled as
@@ -12,10 +12,10 @@
 // relations, never a concept edge, facet merge, prerequisite or LO change);
 // "remove" supersedes them. Nothing is kept until the press. Without the
 // Reader's `compareKeep` context (reader_compare.keep_enabled off) this
-// renders nothing, so the table is RW4a's and the tutor's offer RW1c's.
-// Reader CA4: under a table by point this renders nothing either; the grid
+// renders nothing, so the table and the tutor's offer show without it.
+// Under a table by point this renders nothing either; the grid
 // (ComparePointTable) holds keep, its takes by row and hide row.
-// Nothing here takes focus, animates or opens a modal (G54).
+// Nothing here takes focus, animates or opens a modal.
 import { useEffect, useState, type ComponentType } from "react";
 import { api } from "../../api/client";
 import type { CompareTableDto, KeptComparisonDto } from "../../api/dto";
@@ -47,7 +47,7 @@ export const KEEP_COPY = {
   reopen: "reopen ⇄",
 } as const;
 
-/** The sources spec's fine relation labels, in plain words (§3.4 item 15). */
+/** The sources service's fine relation labels, in plain words. */
 export const FINE_LABELS: Record<string, string> = {
   equivalent: "the same claim",
   different_assumptions: "different assumptions",
@@ -131,19 +131,19 @@ export function CompareKeep({ table, target }: { table: CompareTableDto; target:
   const [failure, setFailure] = useState<string | null>(null);
   const [why, setWhy] = useState(false);
   useEffect(() => { setKept(table.kept ?? null); }, [table.kept, table.comparisonId]);
-  // Reader CA4: a table by point keeps, takes and hides rows in its own grid.
+  // A table by point keeps, takes and hides rows in its own grid.
   if (byPoint(table)) return null;
   if (!ctx || !allowed) return null;
   if (table.status !== "ok" || !table.comparisonId) return null;
   // Two rows are needed to keep a new comparison; a keep that exists (one
   // source's lines may have left its passage before Keep) keeps its takes and
-  // its remove whatever it retained (Codex review F8).
+  // its remove whatever it retained.
   if (table.rows.length < 2 && !table.kept && !kept && phase !== "removed") return null;
   const comparisonId = table.comparisonId;
   const pairs = relationPairs(table);
 
-  /** Keep the comparison (with a take): true once it is saved (C2's *use as my take*
-   *  waits for it, Codex review F11). */
+  /** Keep the comparison (with a take): true once it is saved (a note's *use as my take*
+   *  waits for it). */
   const keep = async (withTake: boolean, noteText?: string): Promise<boolean> => {
     const chosen = targets.find((entry) => entry.value === about) ?? targets[0];
     const text = (noteText ?? take).trim();
@@ -156,9 +156,9 @@ export function CompareKeep({ table, target }: { table: CompareTableDto; target:
         // is in. When another row keeps this comparison (the service reused
         // it), the sidecar finds that keep itself and records this ask as its
         // contributor, so its passages stay in the comparison's provenance
-        // (Codex verify of RW4d fix round 5, F1; never kept twice). The
+        // (never kept twice). The
         // comparison shown goes with it: a take on an older kept comparison
-        // stays on it (Codex review F2).
+        // stays on it.
         ...("askId" in target ? { askId: target.askId, comparisonId } : { toolCallId: target.toolCallId, extractionId: target.extractionId }),
         takes,
       });
@@ -205,8 +205,8 @@ export function CompareKeep({ table, target }: { table: CompareTableDto; target:
         {kept?.takes.length ? kept.takes.map((entry) => (
           <LearnerVoice key={entry.id} label="your take">{entry.learnerText}</LearnerVoice>
         )) : null}
-        {/* Curriculum C2: the notes linked to these passages; *use as my take* keeps one as
-            your take (RW4d's own write, quoting the note), on the passages chosen below. */}
+        {/* The notes linked to these passages; *use as my take* keeps one as
+            your take (the kept comparison's own write, quoting the note), on the passages chosen below. */}
         <NotesTakeBand keys={table.rows.map((row) => row.key)} busy={phase === "pending"}
           onUse={async (text) => ((await keep(true, text)) ? "kept" : "failed")} />
         <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
@@ -256,7 +256,7 @@ export function CompareKeep({ table, target }: { table: CompareTableDto; target:
 }
 
 /** A kept comparison's table again (from ⇄, or "you compared these on …"):
- *  rebuilt from the stored comparison, no model call. `Table` is RW4a's
+ *  rebuilt from the stored comparison, no model call. `Table` is the library answer's
  *  CompareTable (passed in, so this file does not import the answer). */
 export function KeptComparisonView({
   askId,

@@ -1,5 +1,4 @@
-// The Reader rail's Notes tab (RW1a split of ReaderScreen; a move, not a
-// redesign): capture and the palette, exercise import, "make your own
+// The Reader rail's Notes tab: capture and the palette, exercise import, "make your own
 // practice", background requests, the commitment arc and the annotations.
 import type { Dispatch, ReactNode, SetStateAction } from "react";
 import type { ReaderArcDto, ReaderCoachLintDto, ReaderExerciseImportResult, ReaderRenderBlockDto, SourceIdentity } from "../../api/dto";
@@ -11,8 +10,8 @@ import { clip, placedSpanIds, selectionNodes, type MarginAnnotation, type Reader
 import { MeaningLabel, ModelVoice } from "./voices";
 import { parseRequestError, parseRequestResult, type BackgroundRequest, type SynthesizedObject } from "./useReaderRequests";
 
-// The three visible primitives / nine presets (§5.2). Only the three commit presets
-// are P1 commit-class; Ask and Mark never create commitments (§15.2).
+// The three visible primitives / nine presets. Only the three commit presets
+// are commit-class; Ask and Mark never create commitments.
 // Naming: the "request" group runs in the BACKGROUND (demand-paged synthesis,
 // results land in this rail) — deliberately distinct from the ask tab, which
 // answers immediately about the selected span.
@@ -49,9 +48,9 @@ export interface ExerciseImportState {
   quote: string;
   result: ReaderExerciseImportResult | null;
   error: string | null;
-  /** The passages the exercise was selected from (RW2a's workbench anchor). */
+  /** The passages the exercise was selected from (the workbench's anchor). */
   spanIds?: string[];
-  /** Reader CA6b fix rounds 4-5: the book, revision and reading the exercise
+  /** The book, revision and reading the exercise
    *  was imported from (side by side's second book, for one imported there):
    *  its "work through this" opens in that book. Required. */
   identity: SourceIdentity;
@@ -86,11 +85,11 @@ export interface NotesRailProps {
   exerciseImport: ExerciseImportState | null;
   setExerciseImport: Dispatch<SetStateAction<ExerciseImportState | null>>;
   exerciseImportActive: boolean;
-  /** RW2a: "work through this" on the selection (absent while the workbench is off). */
+  /** "Work through this" on the selection (absent while the workbench is off). */
   onWorkThrough?: () => void;
-  /** Teacher TE1: "Teach me this" on the selection (absent while lessons are off). */
+  /** "Teach me this" on the selection (absent while lessons are off). */
   onTeachMe?: () => void;
-  /** RW2a: "work through this" on an imported exercise. */
+  /** "Work through this" on an imported exercise. */
   onWorkThroughItem?: (item: ReaderExerciseImportResult["items"][number]) => void;
   // make your own practice
   authoringOpen: boolean;
@@ -145,9 +144,9 @@ export interface NotesRailProps {
    *  protection decides): the reason. Highlights, notes and marks stay; no
    *  action that would show it to a model is offered. */
   protectionMessage?: string | null;
-  /** RW1b: active reading's card, at the head of Notes while one is open. */
+  /** Active reading's card, at the head of Notes while one is open. */
   header?: ReactNode;
-  /** followups-nov1c D: "scope my deliverable from this passage" (a model action: shown
+  /** "Scope my deliverable from this passage" (a model action: shown
    *  only where the selection offers model actions). */
   scopeAction?: ReactNode;
 }

@@ -1,9 +1,9 @@
-// Curriculum C5 (spec_deliverable_curriculum_v1 §10.2, §12 C5; owner Q9): the opt-in for
+// The opt-in for
 // the learner's linked notes to steer suggestions. Off by default; on, LearnLoop's model reads a
 // note they linked (never one they hid) for gaps in their understanding, as tier-2 learner text
-// (C2b: like their other questions and answers): it only ever steers what to suggest, never
+// (like their other questions and answers): it only ever steers what to suggest, never
 // grades. Shown only where the notes are (the Reader's prompt contract carries `notes`:
-// notes.enabled on); absent otherwise (W11: no disabled control).
+// notes.enabled on); absent otherwise (no disabled control).
 import { useEffect, useState, type CSSProperties } from "react";
 import { api } from "../../api/client";
 import type { NotesContractDto } from "../../api/dto";

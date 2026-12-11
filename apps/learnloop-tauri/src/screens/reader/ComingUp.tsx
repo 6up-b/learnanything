@@ -1,9 +1,8 @@
-// "Coming up" (reader workbench RW6b part 1; spec §9.3; UX §4.8-4.9, S15,
-// D36; wireframe W12): the scheduled checks on your own as a calm, dated
+// "Coming up": the scheduled checks on your own as a calm, dated
 // timeline -- never a list of counts. Each line has its date, its purpose,
 // about how long it takes, *why* (the purpose and LearnLoop's estimate, never
-// a verified fact, W2) and *undo*; the section has *undo all*. Undo takes an
-// optional reason ("why? (optional)", W5), which is calibration data about
+// a verified fact) and *undo*; the section has *undo all*. Undo takes an
+// optional reason ("why? (optional)"), which is calibration data about
 // whether the check was worth its minutes. The next three by date show, then
 // "later ▸" with no number. Nothing takes focus or opens a modal.
 import { useState, type CSSProperties } from "react";

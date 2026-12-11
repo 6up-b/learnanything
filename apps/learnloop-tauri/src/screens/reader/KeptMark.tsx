@@ -1,13 +1,13 @@
-// RW4d (spec §7.8; UX §3.4): ⇄ in the margin beside a passage with a
+// ⇄ in the margin beside a passage with a
 // comparison the learner kept. The learner's own mark (like ? and ✎): it is
 // outside the cue budget and never counted by the density setting. Pressing
 // it reopens the kept table under the passage (no model call); Esc or
 // *close* folds it again. Nothing opens, moves focus or animates unasked.
 //
 // A passage in more than one kept comparison lists them all, each by its
-// question and its date, and opens the one picked (Codex review F9). On the
+// question and its date, and opens the one picked. On the
 // original PDF the mark sits in the page's overlay gutter (below a cue mark
-// when the passage has one) and the table opens beside it (Codex review F10).
+// when the passage has one) and the table opens beside it.
 import { useState } from "react";
 import type { KeptMarkDto } from "../../api/dto";
 import { COLOR, FONT_MONO } from "../../components/term";

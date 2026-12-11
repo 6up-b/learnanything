@@ -1,5 +1,5 @@
-// The contract every model-backed Reader action follows (reader workbench W14;
-// UX §4.0; gate G56): seven states, rendered the same way at the action's
+// The contract every model-backed Reader action follows: seven states,
+// rendered the same way at the action's
 // landing place. Reading, selecting and typing continue through all of them;
 // nothing here moves focus, animates or opens a modal.
 //
@@ -86,7 +86,7 @@ export function ModelActionState({
   if (phase === "pending") {
     body = (
       <>
-        {/* The app's one waiting mark (components/Waiting.tsx), still: the Reader never animates (G54). */}
+        {/* The app's one waiting mark (components/Waiting.tsx), still: the Reader never animates. */}
         <WaitMark still /> {verb}…
         {typeof usuallySeconds === "number" && usuallySeconds > 0 ? ` · usually about ${Math.round(usuallySeconds)} s` : null}
         {onCancel ? (

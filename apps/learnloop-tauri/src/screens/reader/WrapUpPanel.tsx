@@ -1,4 +1,4 @@
-// Wrap up (reader workbench RW6a; spec §9.1, D16, D34; UX §4.8): an optional
+// Wrap up: an optional
 // session-ending synthesis under a minute. Three short lists from the typed
 // session summary -- resolved, still open, worth reinforcing -- each line with
 // one action the same chip takes elsewhere (resolve, keep open, revisit once,
@@ -24,7 +24,7 @@ export interface WrapUpPanelProps {
   /** An action already taken for this line (revisit once: the Ask chip's
    *  shared state), shown done and not offered again. */
   isDone?: (line: ReaderWrapUpInquiryLineDto, action: ReaderWrapUpActionDto) => boolean;
-  /** RW6b: worth reinforcing lists the checks coming up with their dates, each with undo. */
+  /** Worth reinforcing lists the checks coming up with their dates, each with undo. */
   followups?: Pick<ComingUpProps, "onUndo" | "onUndoAll" | "onRestore">;
 }
 
@@ -121,7 +121,7 @@ export function WrapUpPanel({ wrapUp, where, onAction, onClose, isDone, followup
         </div>
       ) : null}
       {wrapUp.comingUp && followups ? <ComingUp comingUp={wrapUp.comingUp} {...followups} /> : null}
-      {/* RW6b part 2: the narrative sits collapsed at the foot when ready. */}
+      {/* The narrative sits collapsed at the foot when ready. */}
       <DigestNarrative narrative={wrapUp.narrative} />
     </section>
   );

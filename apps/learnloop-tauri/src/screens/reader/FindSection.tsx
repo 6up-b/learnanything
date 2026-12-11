@@ -1,37 +1,36 @@
-// Reader CA5a: "find this section in my other books" (ux_reader_compare_ask_v1
-// §6.2, §6.3, X7). A pressed action in the Guide's footer over C0a's
+// "Find this section in my other books": a pressed action in the Guide's footer over
 // reader.correspondents: for a section with no judged coverage, the live search
 // hits grouped by book, each line "found by search, not checked" and never a
 // treatment word. Peek opens the section's first blocks in the rail
 // (reader.correspondent_peek: protection read again, the hit's own section's
-// blocks only, each one shown recorded as exposure: Codex review F1, F2), go
+// blocks only, each one shown recorded as exposure), go
 // there opens the book at the section (a detour: Alt+← comes back), compare
 // runs the library compare path on both sections' passages, and "not about
-// this" is one durable operation (reader.correspondent_dismiss: C0a's learner
+// this" is one durable operation (reader.correspondent_dismiss: a learner
 // row per LO of this section and a section-pair verdict, in one transaction,
 // idempotent by its operation id, with an undo of its own; a section with no
-// LO gets the pair verdict only: Codex review F3, F6).
+// LO gets the pair verdict only).
 //
 // Every request is tied to the section (and, for a search, the press) it was
 // made from: a late answer for another section, a folded list or an older
-// press never lands (Codex review F4, F7).
+// press never lands.
 //
 // Hidden when the section already has judged coverage (its one-line entry is
-// CA5's, not built yet), when it is protected, and whenever the quiet read
+// "also in your books"), when it is protected, and whenever the quiet read
 // fails. Pressing it is the only read that searches; nothing here calls a
 // model, and the correction and the peek's exposure record are the only
-// writes. Unchecked hits never appear unasked (§6.5). Off (no
+// writes. Unchecked hits never appear unasked. Off (no
 // `correspondence` in the prompt contract) the Reader never mounts this, so
-// the Guide is exactly as before.
+// the Guide shows no such action.
 //
-// Reader CA5: the quiet read is shared with the one-line "also in your books"
+// The quiet read is shared with the one-line "also in your books"
 // (one request per crossing), `refreshKey` asks it again (after that line's
 // last correspondent is corrected away, this action may be due), and peeks and
-// go there record CA5a's deferred salience-only events.
-// Reader CA6: `s` (and *side by side* on a line, *read side by side* in a
+// go there record the deferred salience-only events.
+// `s` (and *side by side* on a line, *read side by side* in a
 // peek's header) opens the hit in side by side, while the Reader passes
 // `onSideBySide` (reader.side_by_side.enabled). Peeks and go there record
-// through CA5's correspondenceEvents.ts (one definition of the events).
+// through correspondenceEvents.ts (one definition of the events).
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { api } from "../../api/client";
 import type { CorrespondentPeekDto, CorrespondentSectionDto, CorrespondentsDto } from "../../api/dto";
@@ -82,12 +81,12 @@ export interface FindSectionProps {
   onGoThere: (target: { sourceId: string; extractionId: string; spanId: string }) => void;
   /** Compares this section's passage with the hit's (null: comparing is off). */
   onCompare: ((hit: CorrespondentSectionDto) => void) | null;
-  /** Reader CA6: opens the hit side by side (absent: side by side is off). */
+  /** Opens the hit side by side (absent: side by side is off). */
   onSideBySide?: ((hit: CorrespondentSectionDto) => void) | null;
   onError: (message: string) => void;
-  /** Reader CA5: a change asks the quiet read again (the section's coverage was corrected). */
+  /** A change asks the quiet read again (the section's coverage was corrected). */
   refreshKey?: number;
-  /** Reader CA5 (Codex review F4): the detour strip's `› peek Axler §5.A` (null when no peek is open). */
+  /** The detour strip's `› peek Axler §5.A` (null when no peek is open). */
   onPeekChange?: (crumb: PeekCrumb | null) => void;
   /** The detour strip's crumb: each new nonzero value closes the peek. */
   closePeekToken?: number;
@@ -117,7 +116,7 @@ export function bookShort(title: string): string {
   return head.length > 20 ? `${head.slice(0, 20).trimEnd()}…` : head;
 }
 
-/** The detour strip's display-only crumb for a peek (`› peek Axler §5.A`, §6.3). */
+/** The detour strip's display-only crumb for a peek (`› peek Axler §5.A`). */
 export interface PeekCrumb {
   label: string;
 }
@@ -178,7 +177,7 @@ export function FindSection({
     setQuiet(null);
     quietCorrespondents(extractionId, sectionId).then((view) => {
       if (token.current !== mine) return;
-      // Judged coverage is CA5's one-line entry (not built yet): no action then;
+      // Judged coverage has the one-line entry ("also in your books"): no action then;
       // a protected section has none at all.
       setQuiet({ sectionId, show: view.status !== "judged" && view.status !== "withheld" });
     }).catch(() => {
@@ -197,7 +196,7 @@ export function FindSection({
     api.readerCorrespondents({ extractionId, sectionId, searchFallback: true }).then((view) => {
       if (!live()) return;
       if (view.status === "judged" || view.status === "withheld") {
-        // Coverage was judged meanwhile (or the section is protected now): CA5's, not this list.
+        // Coverage was judged meanwhile (or the section is protected now): the one-line entry's, not this list.
         setQuiet({ sectionId, show: false });
         setPressed(null);
         return;
@@ -209,7 +208,7 @@ export function FindSection({
   }, [extractionId, sectionId]);
 
   const fold = useCallback(() => {
-    // A search still on its way never reopens the list (Codex review F7).
+    // A search still on its way never reopens the list.
     search.current += 1;
     setPressed(null);
     setPeek(null);
@@ -276,7 +275,7 @@ export function FindSection({
     onSideBySide(hit);
   }, [onSideBySide]);
 
-  /** One correction as one operation; it lands only on the section it was made from (F4). */
+  /** One correction as one operation; it lands only on the section it was made from. */
   const runOperation = useCallback(async (key: string, act: string, request: (operationId: string) => Promise<unknown>, landed: () => void) => {
     if (!sectionId || busyKey) return;
     const mine = token.current;

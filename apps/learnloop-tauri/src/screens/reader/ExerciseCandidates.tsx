@@ -1,6 +1,6 @@
-// Reader workbench RW4b: the candidate card (spec §7.4; UX §4.6), shared by
-// every Reader surface that lists practice proposals (RW4a's "practice this
-// question" today; RW1c's tutor offers at the landing, one line).
+// The candidate card, shared by
+// every Reader surface that lists practice proposals (the library answer's "practice this
+// question"; the tutor's offers at the landing, one line).
 //
 // Each card: the exercise's own words (a § source passage, verbatim, never its
 // solution), source and page, the honest line (verbatim · the answer is
@@ -54,7 +54,7 @@ export function ExerciseCandidates({
           <SourceVoice source={null} locator={exerciseLocator(candidate) || null}>
             <MarkdownMath value={clip(candidate.statement)} />
           </SourceVoice>
-          {/* Reader CA1: the exercise's own blocks, cropped from the page (free). */}
+          {/* The exercise's own blocks, cropped from the page (free). */}
           <BlocksAsPrinted extractionId={candidate.extractionId} spanIds={candidate.spanIds} altText={candidate.statement} />
           <MeaningLabel style={{ fontSize: 10 }}>{keyStatusLine(null)}</MeaningLabel>
           {candidate.exposure.exposed && candidate.exposure.label ? (

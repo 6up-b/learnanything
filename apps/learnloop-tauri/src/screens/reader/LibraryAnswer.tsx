@@ -1,5 +1,4 @@
-// The comparing posture's content (reader workbench RW4a; spec §7.3; UX §4.5,
-// W9, W10): a library answer, sources first. The header says how the passages
+// The comparing posture's content: a library answer, sources first. The header says how the passages
 // were found and that the notes are LearnLoop's model's; each passage is a §
 // excerpt with its locator and, when ready, one ◇ line on what it contributes
 // (peek · pin · open); prerequisites and applications from the concept graph
@@ -7,29 +6,29 @@
 // one row per source, each cell quoting its own source, no consensus) or put
 // to the tutor ("answers only from these N passages"). "Practice this
 // question" lists proposals; picking one is a learner pick the plan serves.
-// RW4b: with `exercises` (library_exercises on), the proposals' textbook
-// exercises show beside the items as RW4b's candidate cards, and "nothing
+// With `exercises` (library_exercises on), the proposals' textbook
+// exercises show beside the items as candidate cards, and "nothing
 // fits" offers "find an exercise in my sources" while the fallback is on;
-// without it the block renders exactly as RW4a's.
-// RW4e: a passage whose role LearnLoop's model proposed carries it in its
+// without it the block shows the items alone.
+// A passage whose role LearnLoop's model proposed carries it in its
 // locator as "counterexample (model's label)" (roleLabel.ts); without one the
-// locator is RW4a's.
-// RW5b: a passage the organizer's own judgment called explorable (an equation
+// locator is the plain one.
+// A passage the organizer's own judgment called explorable (an equation
 // or a figure; note.explorable, present only while figures.offers_enabled is
 // on) carries "make this explorable"; pressing it builds the figure under that
 // passage in its book (the button itself calls nothing).
-// Reader CA3 (libraryAsk.compareScope on): a comparison with no library answer
+// With libraryAsk.compareScope on: a comparison with no library answer
 // renders as CompareScopeView; the ask box's reading shows its pending line;
 // an answer offers "compare these books ▸" (its books, no pins), and a reading
 // that failed offers comparing all the books on the words; that comparison
 // has every door's controls (CompareScopeBody: the routed line, refine,
-// previous, the tutor about the comparison shown; Codex review F5), while
-// pins keep RW4a's/RW4d's table and their tutor. Off, the answer is RW4a's/RW4d's.
-// Reader CA4 (libraryAsk.compareByPoint on): a comparison by point (v2) renders
+// previous, the tutor about the comparison shown), while
+// pins keep their own table and tutor. Off, the answer has only those.
+// With libraryAsk.compareByPoint on: a comparison by point (v2) renders
 // as ComparePointTable (a row per point, a column per book); a v1 comparison
-// renders by book as today, with "compare again by point ▸" where a library
+// renders by book, with "compare again by point ▸" where a library
 // question can re-run it; the grid's Space and o peek and open a cell's passage.
-// Nothing here takes focus, animates or opens a modal (G54).
+// Nothing here takes focus, animates or opens a modal.
 import { useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import type { CompareTableDto, LibraryHitDto, LibraryNoteDto, ProposedItemDto } from "../../api/dto";
 import { COLOR, FONT_MONO } from "../../components/term";
@@ -48,7 +47,7 @@ import { readableTitle } from "../../app/todayCause";
 import { plainMathLine } from "../../render/mathSnippet";
 
 /** A source's name as the learner reads it: a source with no display title arrives as its file: URI
- *  (the sidecar keeps that title for its hashes), shown as the file's name in words (owner, Dec 7). */
+ *  (the sidecar keeps that title for its hashes), shown as the file's name in words. */
 function named(title: string | null | undefined): string | null {
   return title ? readableTitle(title) : null;
 }
@@ -65,13 +64,13 @@ const linkStyle = {
   textUnderlineOffset: 2,
 } as const;
 
-/** How an offer's press ended (fix round 2, F9): the Reader settles it on what
+/** How an offer's press ended: the Reader settles it on what
  *  happened, never at dispatch, so "building" never outlives its build. */
 export type ExplorableOutcome =
   | "built" // the figure is under its passage
   | "not_built" // the build was refused, failed or did not verify
   | "stopped" // the build was cancelled (or its book closed)
-  | "another_reading" // the book opened on another reading (Codex review F6)
+  | "another_reading" // the book opened on another reading
   | "another_book" // another book opened before the hit's
   | "replaced" // another offer was pressed while this one waited for its book
   | "not_opened" // the hit's book did not open
@@ -126,7 +125,7 @@ function HitBlock({
   onExplorable?: (() => Promise<ExplorableOutcome> | void) | null;
 }) {
   // "building" once pressed, until the Reader says how it ended: built, or
-  // back to the button with what happened (fix round 2, F9).
+  // back to the button with what happened.
   const [offer, setOffer] = useState<"idle" | "building" | ExplorableOutcome>("idle");
   const pressOffer = () => {
     if (!onExplorable) return;
@@ -201,7 +200,7 @@ function uncheckedBecause(verification: CompareTableDto["verification"]): string
   return null;
 }
 
-/** The comparison table: by point (Reader CA4, a v2 comparison) or by book (today's). */
+/** The comparison table: by point (a v2 comparison) or by book. */
 export function CompareTable({ table }: { table: CompareTableDto }) {
   if (byPoint(table)) return <ComparePointTable table={table} />;
   return <CompareTableByBook table={table} />;
@@ -209,10 +208,10 @@ export function CompareTable({ table }: { table: CompareTableDto }) {
 
 export const COMPARE_AGAIN_COPY = { again: "compare again by point ▸", cost: "runs one comparison" } as const;
 
-/** W10, display only (RW4d adds keep): one row per source; differences kept. A
+/** Display only (CompareKeep adds keep): one row per source; differences kept. A
  *  source whose passages could not be checked is a possible match, never read
- *  as "one source" (Codex review F9). Reader CA4: the layout of a v1
- *  comparison (§5.3), which no label calls old; where a library question can
+ *  as "one source". The layout of a v1
+ *  comparison, which no label calls old; where a library question can
  *  re-run it by point, "compare again by point ▸" says it runs one comparison. */
 export function CompareTableByBook({ table }: { table: CompareTableDto }) {
   const unverified = table.unverifiedSources ?? [];
@@ -228,7 +227,7 @@ export function CompareTableByBook({ table }: { table: CompareTableDto }) {
         </span>
       ) : null}
       {table.requestedPerspectives?.length ? (
-        // RW4d: the perspectives asked for, and those no source covers.
+        // The perspectives asked for, and those no source covers.
         <span data-perspectives="" style={{ display: "flex", flexDirection: "column", gap: 2 }}>
           <MeaningLabel style={{ fontSize: 11 }}>perspectives: {table.requestedPerspectives.join(", ")}</MeaningLabel>
           {table.missingPerspectives?.length ? (
@@ -295,25 +294,25 @@ export function LibraryAnswer({
   onReword = null,
 }: {
   ctl: LibraryAskController;
-  /** CA3: "change" on the routed line reopens the ask box with these words (absent: no "change"). */
+  /** "Change" on the routed line reopens the ask box with these words (absent: no "change"). */
   onReword?: ((words: string) => void) | null;
   /** Open a hit in the left pane (a crumb: Alt+← comes back). */
   onOpenHit: ((hit: LibraryHitDto) => void) | null;
-  /** RW5b: build an offered figure of a hit (`offerRef`: this library question). Absent: no offer shown. */
+  /** Build an offered figure of a hit (`offerRef`: this library question). Absent: no offer shown. */
   onMakeExplorable?: ((hit: LibraryHitDto, offerRef: string) => Promise<ExplorableOutcome> | void) | null;
   /** A learner pick of a practice proposal (the plan serves it). */
   onPracticePick: ((item: ProposedItemDto, proposalId: string | null) => void) | null;
   onClose: () => void;
-  /** RW4b (absent while library_exercises is off: the block is RW4a's). */
+  /** The textbook exercises (absent while library_exercises is off). */
   exercises?: LibraryExercisesProps | null;
 }) {
   const [question, setQuestion] = useState("");
-  // RW4d: the requested perspectives (typed, comma-separated) and a reopened kept comparison.
+  // The requested perspectives (typed, comma-separated) and a reopened kept comparison.
   const [perspectives, setPerspectives] = useState("");
   const [reopened, setReopened] = useState<string | null>(null);
   const state = ctl.state;
   if (!state) return null;
-  // CA4: what the grid's keys reach (Space peeks, o opens, a view no book
+  // What the grid's keys reach (Space peeks, o opens, a view no book
   // fills asks the library, a v1 table re-runs by point); absent while off.
   const gridActions: CompareGridActions | null = ctl.byPoint ? {
     onPeek: ({ spanKey, sourceTitle }) => void ctl.peek(spanKey, sourceTitle),
@@ -322,7 +321,7 @@ export function LibraryAnswer({
     onWhereElse: ctl.whereElse,
   } : null;
   if (state.direct) {
-    // CA3: a comparison from a door with no library answer.
+    // A comparison from a door with no library answer.
     return (
       <CompareGridActionsContext.Provider value={gridActions}>
         <CompareScopeView ctl={ctl} onClose={onClose} onReword={onReword} onPracticePick={onPracticePick} Table={CompareTable} />
@@ -330,7 +329,7 @@ export function LibraryAnswer({
     );
   }
   if (state.scope?.phase === "pending") {
-    // CA3: the ask box's words are being read for named books (pressed, so it may take a moment).
+    // The ask box's words are being read for named books (pressed, so it may take a moment).
     return (
       <section aria-label="ask your library" data-library-answer="" style={{ display: "flex", flexDirection: "column", gap: 12, padding: "16px 18px" }}>
         <span style={headStyle}>{LIBRARY_COPY.title}</span>
@@ -340,10 +339,10 @@ export function LibraryAnswer({
     );
   }
   const ask = state.ask.value;
-  // CA3: a comparison of the answer's books (not its pins) shows every door's controls (F5).
+  // A comparison of the answer's books (not its pins) shows every door's controls.
   const scopedCompare = ctl.scopeOn && Boolean(state.chips) && Boolean(state.lastCompare)
     && state.lastCompare?.door !== "pins";
-  // CA3: the answer's own books, for "compare these books ▸".
+  // The answer's own books, for "compare these books ▸".
   const answerSources = new Set((ask?.hits ?? []).flatMap((hit) => (hit.sourceId ? [hit.sourceId] : [])));
   const notes = new Map((state.notes.value?.notes ?? []).map((note) => [note.key, note]));
   const notesPhase = state.notes.phase;
@@ -391,8 +390,8 @@ export function LibraryAnswer({
   };
   const prerequisites = ask?.expansions.find((expansion) => expansion.expansion === "prerequisites");
   const perspectiveList = () => perspectives.split(",").map((value) => value.trim()).filter(Boolean);
-  // The pins' comparison (and CA5a's two sections, CA3 off): under the hits,
-  // or (follow-ups Oct 31) on its own when a section comparison's ask found no
+  // The pins' comparison (and the find list's two sections, with compare from anywhere
+  // off): under the hits, or on its own when a section comparison's ask found no
   // hits, so a comparison that runs is always on screen (its table or a line
   // saying it could not compare).
   const pinsCompare = state.compare.phase !== "idle" ? (
@@ -411,7 +410,7 @@ export function LibraryAnswer({
     </ModelActionState>
   ) : null;
   // The tutor over the pins: its box, then its pending line, cancel, answer or
-  // failure. Under the hits, or (Codex review F1, follow-ups Oct 31) beside a
+  // failure. Under the hits, or beside a
   // section comparison whose ask found none, since Ctrl+↵ asks the tutor about
   // those pins too and a request that runs is always on screen.
   const pinsTutor = (
@@ -463,7 +462,7 @@ export function LibraryAnswer({
       ) : null}
     </>
   );
-  // The comparing keys (UX §3.5), only while focus is inside the answer (never
+  // The comparing keys, only while focus is inside the answer (never
   // on the reading surface): ↑ ↓ move between passages · Space peek · p pin ·
   // o open · c compare pinned · Ctrl+↵ ask the tutor about pinned.
   const onKeyDown = (event: ReactKeyboardEvent<HTMLElement>) => {
@@ -544,7 +543,7 @@ export function LibraryAnswer({
               {ask.sourceCount} source{ask.sourceCount === 1 ? "" : "s"} · {ask.passageCount} passage{ask.passageCount === 1 ? "" : "s"} · {LIBRARY_COPY.found(ask.basis)} · {LIBRARY_COPY.notesBy}
             </MeaningLabel>
             {ctl.scopeOn && state.compareAllWords ? (
-              // CA3: the ask box couldn't read which books were named (§4.3).
+              // The ask box couldn't read which books were named.
               <button type="button" data-compare-all="" onClick={ctl.compareAll} style={{ ...linkStyle, textDecoration: "none", textAlign: "left" }}>
                 {SCOPE_COPY.compareAll(state.compareAllWords)}
               </button>
@@ -572,8 +571,8 @@ export function LibraryAnswer({
             ) : null}
             {ask.hits.length === 0 ? <MeaningLabel style={{ fontSize: 12 }}>{LIBRARY_COPY.nothing}</MeaningLabel> : null}
             {ask.hits.length === 0 && state.intent.kind === "compare" && !scopedCompare && (pinsCompare || state.pinned.length > 0) ? (
-              // CA5a with CA3 off: the two sections' comparison runs on its own pins, found or not;
-              // the tutor over those pins shows here too, even once the comparison is cancelled.
+              // The find list's two sections, with compare from anywhere off: their comparison runs on its own
+              // pins, found or not; the tutor over those pins shows here too, even once the comparison is cancelled.
               <div data-sections-compare="" style={{ borderTop: `1px solid ${COLOR.border}`, paddingTop: 10, display: "flex", flexDirection: "column", gap: 10 }}>
                 <MeaningLabel style={{ fontSize: 11 }}>{LIBRARY_COPY.sectionsCompared}</MeaningLabel>
                 {pinsCompare}
@@ -581,7 +580,7 @@ export function LibraryAnswer({
               </div>
             ) : null}
             {ctl.keep && ask.comparedOn?.length ? (
-              // RW4d: a kept comparison already holds some of these passages.
+              // A kept comparison already holds some of these passages.
               <div data-compared-on="" style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                 {ask.comparedOn.map((entry) => (
                   <MeaningLabel key={entry.askId} style={{ fontSize: 11 }}>
@@ -632,7 +631,7 @@ export function LibraryAnswer({
               <div style={{ borderTop: `1px solid ${COLOR.border}`, paddingTop: 10, display: "flex", flexDirection: "column", gap: 10 }}>
                 <div style={{ display: "flex", gap: 14, flexWrap: "wrap", alignItems: "baseline" }}>
                   {ctl.settings?.compare && ctl.keep?.perspectives && ctl.canCompare ? (
-                    // RW4d: "a geometric view", "an application" (W10's perspectives field).
+                    // "a geometric view", "an application" (the perspectives field).
                     <label style={{ display: "flex", gap: 6, alignItems: "baseline", fontFamily: FONT_MONO, fontSize: 10, color: COLOR.textDim }}>
                       perspectives:
                       <input
@@ -645,7 +644,7 @@ export function LibraryAnswer({
                     </label>
                   ) : null}
                   {ctl.scopeOn && answerSources.size >= 2 ? (
-                    // CA3: all the books in the answer, no pins needed.
+                    // All the books in the answer, no pins needed.
                     <button type="button" onClick={ctl.compareBooks} style={linkStyle}>{SCOPE_COPY.compareBooks}</button>
                   ) : null}
                   {ctl.settings?.compare ? (
@@ -659,8 +658,8 @@ export function LibraryAnswer({
                 </div>
                 <span style={{ fontFamily: FONT_MONO, fontSize: 10, color: COLOR.textDim }}>↑↓ move · space peek · p pin · o open · c compare pinned · ctrl+↵ ask the tutor about pinned</span>
                 {scopedCompare ? (
-                  // CA3: "compare these books" has every door's controls (F5); the
-                  // routed line shows as soon as the books are known (§4.2).
+                  // "compare these books" has every door's controls; the
+                  // routed line shows as soon as the books are known.
                   <CompareScopeBody ctl={ctl} onReword={null} onPracticePick={onPracticePick} Table={CompareTable}
                     practice={false} kept="Your question and the books are kept." />
                 ) : pinsCompare}

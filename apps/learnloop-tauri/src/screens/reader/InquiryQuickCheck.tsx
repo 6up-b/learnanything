@@ -1,4 +1,4 @@
-// The reconnect line's quick check (reader workbench RW1a; spec §4.1, D43).
+// The reconnect line's quick check.
 //
 // One formative question about the inquiry's root passage, written by the
 // quick-check producer in the background. The learner answers in their own
@@ -74,7 +74,7 @@ export function InquiryQuickCheck({
   }
   if (question.status === "dismissed") {
     // Set aside earlier ("don't bring this back"): it never comes back, but a
-    // press of "quick check" still lands somewhere (W14).
+    // press of "quick check" still lands somewhere.
     return <MeaningLabel>You set this quick check aside; it won’t come back.</MeaningLabel>;
   }
   const answered = question.status === "answered" || question.status === "escalated";

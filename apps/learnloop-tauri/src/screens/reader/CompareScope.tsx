@@ -1,4 +1,4 @@
-// Reader CA3: compare from anywhere (ux_reader_compare_ask_v1 §4.2-§4.4, X1, X2; K12, K16).
+// Compare from anywhere.
 //
 // * `ScopeLine`, the routed line: "→ comparing · your passage · [Axler ×]
 //   [Strang ×] + add a book · on: eigenvalues · change". The chips are visible
@@ -10,19 +10,19 @@
 // * `CompareScopeView`: a comparison with no library answer (the selection
 //   verb, the ask box's comparison, the tutor's offer): its header and
 //   question over `CompareScopeBody`.
-// * `CompareScopeBody`, every door's comparison controls (Codex review F5: a
-//   library answer's "compare these books" has them too): the routed line,
-//   the table at once (today's comparison view; CA4 redraws it by point), the
+// * `CompareScopeBody`, every door's comparison controls (a library answer's
+//   "compare these books" has them too): the routed line,
+//   the table at once (the comparison view, or the table by point), the
 //   refine box (`/`: other books change the chips, a view becomes a requested
-//   perspective; at the views' bound the learner picks one to remove, F8),
+//   perspective; at the views' bound the learner picks one to remove),
 //   "previous ▸" (the earlier table, never paid for twice, shown whatever the
-//   state of the one replacing it: pending, failed or cancelled, F7), the tutor
+//   state of the one replacing it: pending, failed or cancelled), the tutor
 //   about this comparison (Ctrl+↵, over the passages shown) and "practice this".
 //
-// Reader CA4: `+` opens "+ add a book" (the grid's key map, §5.5), and a
+// `+` opens "+ add a book" (the grid's key map), and a
 // comparison with no library answer shows the grid's Space peek (`PeekPanel`).
 //
-// Nothing here takes focus unasked, animates or counts things to read (G54-G58).
+// Nothing here takes focus unasked, animates or counts things to read.
 // The refine box and the picker take the cursor only on the learner's own key.
 import { useEffect, useRef, useState, type ComponentType, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import type { CompareTableDto, LibraryBookDto, ProposedItemDto, SpanViewDto } from "../../api/dto";
@@ -72,7 +72,7 @@ function leftOut(dropped: Array<Record<string, unknown>>): Array<[string, number
  *  the books the comparison found, without the anchor's own (it is "your passage"). */
 export function shownBooks(chips: ScopeChips, table: CompareTableDto | null): LibraryBookDto[] {
   if (chips.books.length) return chips.books;
-  // Every book removed is an empty choice, never "every book" (Codex review F2).
+  // Every book removed is an empty choice, never "every book".
   if (chips.emptied) return [];
   const books: LibraryBookDto[] = [];
   for (const row of table?.rows ?? []) {
@@ -118,9 +118,9 @@ export function AddBook({ library, chosen, onAdd, keepOpen = false, openSignal =
   library: LibraryBookDto[];
   chosen: string[];
   onAdd: (book: LibraryBookDto) => void;
-  /** The learner removed every book (their press): the picker stays open (F2). */
+  /** The learner removed every book (their press): the picker stays open. */
   keepOpen?: boolean;
-  /** CA4: `+` in the table (the learner's key) opens the picker. */
+  /** `+` in the table (the learner's key) opens the picker. */
   openSignal?: number;
 }) {
   const [open, setOpen] = useState(keepOpen);
@@ -198,7 +198,7 @@ export function ScopeLine({ chips, table, library, onBooks, onReword, addSignal 
   library: LibraryBookDto[];
   onBooks: (books: LibraryBookDto[]) => void;
   onReword: (() => void) | null;
-  /** CA4: `+` in the table opens "+ add a book". */
+  /** `+` in the table opens "+ add a book". */
   addSignal?: number;
 }) {
   const books = shownBooks(chips, table);
@@ -280,7 +280,7 @@ export function RefineBox({ ctl, open, onClose }: { ctl: LibraryAskController; o
       {refine?.phase === "pending" ? <ModelActionState phase="pending" verb={SCOPE_COPY.refining} /> : null}
       {refine?.phase === "failed" && refine.failure ? <MeaningLabel style={{ fontSize: 11 }}>{refine.failure}</MeaningLabel> : null}
       {limit ? (
-        // Codex review F8 (§5.4): the bound, shown only when reached; nothing is removed unasked.
+        // The bound, shown only when reached; nothing is removed unasked.
         <div data-view-limit="" role="group" aria-label="choose a view to remove" style={{ display: "flex", flexDirection: "column", gap: 4 }}>
           <MeaningLabel style={{ fontSize: 11 }}>{SCOPE_COPY.viewLimit(limit.views.length)}</MeaningLabel>
           <span style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "baseline" }}>
@@ -298,7 +298,7 @@ export function RefineBox({ ctl, open, onClose }: { ctl: LibraryAskController; o
   );
 }
 
-/** A comparison with no library answer: the whole comparing pane (CA3). */
+/** A comparison with no library answer: the whole comparing pane. */
 export function CompareScopeView({ ctl, onClose, onReword, onPracticePick, Table }: {
   ctl: LibraryAskController;
   onClose: () => void;
@@ -307,7 +307,7 @@ export function CompareScopeView({ ctl, onClose, onReword, onPracticePick, Table
   onPracticePick: ((item: ProposedItemDto, proposalId: string | null) => void) | null;
   Table: ComponentType<{ table: CompareTableDto }>;
 }) {
-  // Codex re-review F11: the focusable region carries the shortcuts (`/`,
+  // The focusable region carries the shortcuts (`/`,
   // Ctrl+↵); the body it holds shares its state and leaves the keys to it.
   const controls = useCompareControls(ctl);
   const state = ctl.state;
@@ -329,7 +329,7 @@ export function CompareScopeView({ ctl, onClose, onReword, onPracticePick, Table
 
 /** The comparison controls' own state and shortcuts: `/` opens refine,
  *  Ctrl+↵ asks the tutor about the comparison shown. Whoever is focusable
- *  carries `onKeyDown` (Codex re-review F11): the region, or the controls. */
+ *  carries `onKeyDown`: the region, or the controls. */
 export function useCompareControls(ctl: LibraryAskController) {
   const [refineOpen, setRefineOpen] = useState(false);
   const [showPrevious, setShowPrevious] = useState(false);
@@ -351,7 +351,7 @@ export function useCompareControls(ctl: LibraryAskController) {
       event.stopPropagation();
       setRefineOpen(true);
     } else if (event.key === "+" && table && ctl.byPoint) {
-      // CA4 (§5.5): "+ add a book" (the picker takes the cursor on this key).
+      // "+ add a book" (the picker takes the cursor on this key).
       event.preventDefault();
       event.stopPropagation();
       setAddSignal((value) => value + 1);
@@ -362,7 +362,7 @@ export function useCompareControls(ctl: LibraryAskController) {
 
 export type CompareControls = ReturnType<typeof useCompareControls>;
 
-/** Every door's comparison controls (Codex review F5): the routed line, the
+/** Every door's comparison controls: the routed line, the
  *  table, refine, previous, the tutor about the comparison shown, practice. */
 export function CompareScopeBody({ ctl, onReword, onPracticePick, Table, practice = true,
   kept = "Your question and the books are kept.", controls }: {
@@ -385,21 +385,21 @@ export function CompareScopeBody({ ctl, onReword, onPracticePick, Table, practic
   const table = state.compare.value;
   const previous = state.previous ?? [];
   const earlier = previous[previous.length - 1] ?? null;
-  // The tutor's answer here is the one about this comparison (F5, F6).
+  // The tutor's answer here is the one about this comparison.
   const tutor = state.tutorBasis === "comparison" ? state.tutor : null;
   const reword = onReword && state.chips.words !== null ? () => {
     const words = ctl.reword();
     if (words !== null) onReword(words);
   } : null;
   return (
-    // Codex re-review F11: focusability and the shortcuts stay together, on
+    // Focusability and the shortcuts stay together, on
     // the host's region (hosted) or on these controls.
     <div data-compare-controls="" {...(hosted ? {} : { onKeyDown, tabIndex: -1 })}
       style={{ display: "flex", flexDirection: "column", gap: 12, outline: "none" }}>
       <ScopeLine chips={state.chips} table={table} library={state.library ?? []} onBooks={ctl.setBooks} onReword={reword}
         addSignal={addSignal} />
       {earlier ? (
-        // F7: the earlier table, whatever the state of the one replacing it.
+        // The earlier table, whatever the state of the one replacing it.
         showPrevious ? (
           <div data-previous-comparison="" aria-label={SCOPE_COPY.previousLabel} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             <button type="button" style={linkStyle} onClick={() => setShowPrevious(false)}>{SCOPE_COPY.hidePrevious}</button>
@@ -474,7 +474,7 @@ export function CompareScopeBody({ ctl, onReword, onPracticePick, Table, practic
             </ModelVoice>
           ) : null}
           {tutor.value?.droppedPins?.length ? (
-            // Codex re-review F10: a passage the tutor's context budget (or a filter) left out is said.
+            // A passage the tutor's context budget (or a filter) left out is said.
             <MeaningLabel style={{ fontSize: 11 }}>
               {leftOut(tutor.value.droppedPins).map(([reason, count]) => SCOPE_COPY.tutorLeftOut(count, reason)).join(" · ")}
             </MeaningLabel>

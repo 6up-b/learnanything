@@ -1,5 +1,4 @@
-// Adaptive difficulty AD2+AD3 (spec_adaptive_difficulty_v1 §5.12, §12; D21):
-// now and then, one more thing to try at the end of a section, the Reader's
+// Adaptive difficulty: now and then, one more thing to try at the end of a section, the Reader's
 // randomized dose arm. At a completed section the sidecar draws (its row with
 // every exact chance is written before anything is shown) whether to offer
 // one more worked example or one quick question; most sections show nothing.
@@ -12,8 +11,8 @@
 // this helps you". With `reading_dose_offers` off the sidecar offers nothing
 // and the Reader is unchanged.
 //
-// A taken extra question is the exact question the draw chose (Codex review
-// F6): the Reader tells the sidecar which check the section already shows
+// A taken extra question is the exact question the draw chose: the Reader
+// tells the sidecar which check the section already shows
 // (`showingQuestionId`, never in the draw's support), and on "yes" this shows
 // the chosen question itself, answered like any quick check, so the answer is
 // the extra the offer delivered (its reading opportunity names the offer).
@@ -69,7 +68,7 @@ export function DoseOffer(props: DoseOfferProps) {
   const [why, setWhy] = useState(false);
   const [extra, setExtra] = useState<OfferedQuestion | null>(null);
   const decided = useRef(new Set<string>());
-  // On a desk the draw (and its delivery) waits until its window is on screen (review fix round, major 6).
+  // On a desk the draw (and its delivery) waits until its window is on screen.
   const paused = useWindowPaused();
 
   useEffect(() => {

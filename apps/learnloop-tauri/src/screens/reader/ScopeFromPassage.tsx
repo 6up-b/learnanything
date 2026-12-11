@@ -1,10 +1,10 @@
-// followups-nov1c D: the Reader's selection action "scope my deliverable from this
+// The Reader's selection action "scope my deliverable from this
 // passage". It sends the selected passage to the existing scope input
 // (curriculum.set_scope, kind "passage", with the selection's spans): the passage joins the
 // deliverable's earlier scope inputs, and the resolver reads them all again, in order (its
 // description, earlier passages, an attached syllabus, the learner's words), and replaces
-// the scope; a later input may drop a topic an earlier one brought in. Honest copy says so
-// (Codex review F3), and the learner reviews the result in the Guide.
+// the scope; a later input may drop a topic an earlier one brought in. Honest copy says so,
+// and the learner reviews the result in the Guide.
 //
 // Shown only with a deliverable to scope (curriculum.deliverables answers: absent while the
 // curriculum is off) and a selection that offers model actions: NotesRail hides it with
@@ -53,7 +53,7 @@ export function ScopeFromPassage({ extractionId, spanIds, disabled = false, onEr
       alive = false;
     };
   }, []);
-  // Never a whole document: an empty span list would read a syllabus whole (C3), so the
+  // Never a whole document: an empty span list would read a syllabus whole, so the
   // action needs a selection's spans.
   if (!extractionId || spanIds.length === 0 || !deliverables || deliverables.length === 0) return null;
   const scope = async (goalId: string) => {

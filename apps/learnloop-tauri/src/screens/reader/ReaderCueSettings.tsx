@@ -1,6 +1,6 @@
-// Reader workbench RW3a: margin marks in Settings ("cues off everywhere also
-// from Settings", spec §6.1). The same density the Guide's footer sets, kept
-// in the vault's [cues] config; absent when cues are switched off (W11: no
+// Margin marks in Settings (cues can be turned off everywhere from here too).
+// The same density the Guide's footer sets, kept
+// in the vault's [cues] config; absent when cues are switched off (no
 // disabled control) or the sidecar does not know them.
 import { useEffect, useState, type CSSProperties } from "react";
 import { api } from "../../api/client";

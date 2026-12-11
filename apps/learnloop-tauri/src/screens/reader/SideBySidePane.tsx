@@ -1,5 +1,4 @@
-// Reader CA6: side by side's second pane, and the narrow window's peek sheet
-// (ux_reader_compare_ask_v1 §6.4, X9).
+// Side by side's second pane, and the narrow window's peek sheet.
 //
 //   § Axler · 5.C Eigenspaces…        follow along ● (^⇧L)   ✕
 //   (no matching section here · stays put)
@@ -8,17 +7,17 @@
 //
 // The pane says when it leads (the learner last scrolled, clicked or selected
 // in it) and when it found no matching section and stays put. Nothing in it
-// animates or takes focus on its own (C5): a follow-along move swaps the
+// animates or takes focus on its own: a follow-along move swaps the
 // section and puts the pane at its top, instantly. Selecting in it offers
 // highlight and note, which go to this pane's own book (reader.capture on its
-// reading), and CA3's selection verb, naming the other pane's book. The
+// reading), and the compare selection verb, naming the other pane's book. The
 // learner's own highlights and notes in this book are marked in the margin.
 //
-// Reader CA6b: with the intent box on (reader_intent), selecting here shows
+// With the intent box on (reader_intent), selecting here shows
 // the intent box exactly as in the main pane, its actions acting on this
 // pane's book, reading and selection (screens/reader/useSidePane); the
 // one-line bar above is then the box's palette. The pane also draws, as the
-// Reader alone would, RW3a/RW3b's margin cues for this book in its gutter
+// Reader alone would, the margin cues for this book in its gutter
 // (static, out of the text column), figures under their passages, the
 // next-step fold and the active-reading card.
 import { forwardRef, useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
@@ -50,29 +49,29 @@ export interface PaneSelection {
 
 export interface SideBySidePaneProps {
   ctl: SideBySide;
-  /** The main pane's book (CA3's verb names it as the source). */
+  /** The main pane's book (the compare verb names it as the source). */
   otherTitle: string;
-  /** CA3's "how do my other books treat this?" on a selection here (null: off). */
+  /** "How do my other books treat this?" on a selection here (null: off). */
   onCompareSelection: ((selection: PaneSelection) => void) | null;
   /** The pane's share of the width (two panes, a flex grow against the main pane's); ignored by the sheet. */
   grow?: number;
   /** Highlight and note on a selection here, saved to this pane's book (null: not offered, as in the peek sheet). */
   onCaptured?: ((kind: "highlight" | "annotate") => void) | null;
   onError?: (message: string) => void;
-  /** Reader CA6b: the intent box on a selection here (null: off, CA6's bar instead). */
+  /** The intent box on a selection here (null: off, the pane's own bar instead). */
   intent?: { box: IntentBoxController; onSelection: (selection: PaneSelection | null) => void } | null;
-  /** Reader CA6b: the cue mark in a passage's gutter (null: none). */
+  /** The cue mark in a passage's gutter (null: none). */
   marginFor?: ((spanId: string) => ReactNode) | null;
-  /** Reader CA6b: what lands under a passage (its figures). */
+  /** What lands under a passage (its figures). */
   under?: ((spanId: string) => ReactNode) | null;
-  /** Reader CA6b: the next-step fold over this book's following lines. */
+  /** The next-step fold over this book's following lines. */
   fold?: { spans: ReadonlySet<string>; line: ReactNode } | null;
-  /** Reader CA6b: the active-reading card for a selection here, under the text
-   *  (and, re-review F7, this book's reading path after "what matters here?"). */
+  /** The active-reading card for a selection here, under the text
+   *  (and this book's reading path after "what matters here?"). */
   card?: ReactNode;
-  /** Reader CA6b: a line under the text (a cue preference's receipt). */
+  /** A line under the text (a cue preference's receipt). */
   foot?: ReactNode;
-  /** Reader CA6b: bumps when a capture made through the intent box should re-read the margin marks. */
+  /** Bumps when a capture made through the intent box should re-read the margin marks. */
   marksVersion?: number;
 }
 
@@ -149,7 +148,7 @@ export const SideBySidePane = forwardRef<HTMLDivElement, SideBySidePaneProps>(fu
   const [saving, setSaving] = useState(false);
   const target = ctl.target;
   const section = ctl.section && target && ctl.section.sectionId === target.sectionId ? ctl.section : null;
-  // Fix round 6 (verify finding 3): the selection and the unfinished note
+  // The selection and the unfinished note
   // live in side by side's controller (kept while a comparison unmounts this
   // pane), for the section they were made in.
   const draftKey = section ? `${section.extractionId}::${section.sectionId}` : null;
@@ -281,7 +280,7 @@ export const SideBySidePane = forwardRef<HTMLDivElement, SideBySidePaneProps>(fu
           if (!picked) setNoting(null);
           intent?.onSelection(picked);
         }}
-        // CA6b: the box sits over this pane's text (positioned in it); the gutter holds the cue marks.
+        // The box sits over this pane's text (positioned in it); the gutter holds the cue marks.
         style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: marginFor ? "14px 24px 14px 34px" : "14px 24px", display: "flex", flexDirection: "column", gap: 10, outline: "none", position: "relative" }}
       >
         {intent ? <IntentBox box={intent.box} /> : null}
@@ -305,7 +304,7 @@ export const SideBySidePane = forwardRef<HTMLDivElement, SideBySidePaneProps>(fu
                     ...(block.blockType === "SectionHeader" ? { fontWeight: 600 } : {}),
                     // The learner's own highlight or note here: a quiet margin mark, as in the main pane.
                     ...(marks.has(block.spanId) ? { borderLeft: `2px solid ${COLOR.amber}`, paddingLeft: 8, marginLeft: -10 } : {}),
-                    // CA6b: a cue mark sits in the gutter beside its passage, as in the main pane.
+                    // A cue mark sits in the gutter beside its passage, as in the main pane.
                     ...(cue ? { position: "relative" as const } : {}),
                   }}
                 >

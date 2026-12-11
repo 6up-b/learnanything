@@ -1,5 +1,4 @@
-// The Reader's YouTube watch mode (owner request 2026-07-20), moved out of
-// ReaderScreen by the RW3a hook extraction (a move, no behaviour change).
+// The Reader's YouTube watch mode.
 import { Fragment, forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type ReactNode } from "react";
 import type { ReaderRenderBlockDto, ReaderWatchPlanDto } from "../../api/dto";
 import { COLOR, Card, Faint, FONT_MONO, Meta, Pill } from "../../components/term";
@@ -18,12 +17,12 @@ const CUE_LOOKAHEAD_S = 0.15;
 // Until then the player's reports are from before the seek. A seek whose
 // landing is never reported (the learner moved the player with YouTube's own
 // controls) stops waiting after a while: the next report is where the player
-// is, a placement too (reading-hardening Codex review 2, F2).
+// is, a placement too.
 const SEEK_LANDING_EARLY_S = CUE_LOOKAHEAD_S;
 const SEEK_LANDING_LATE_S = 2.5;
 const SEEK_LANDING_WAIT_MS = 10_000;
 
-// ── YouTube watch mode (owner request 2026-07-20) ───────────────────────────
+// ── YouTube watch mode ──────────────────────────────────────────────────────
 // Embedded privacy-enhanced player (CSP already allows youtube-nocookie.com;
 // controlled via the widget postMessage protocol — no external script). Playback
 // drives the transcript position; the learner may pause and ask at any moment.
@@ -120,8 +119,8 @@ function regroup(cues: TranscriptCue[], groups: string[][]): TranscriptSection[]
   });
 }
 
-/** The desks' goal lens over a transcript (RD6): a group's classes and gutter mark by its cues, a head at the top of
- *  the transcript, and the path's ranges as segments on a track under the player. Absent, the panel is as before. */
+/** The desks' goal lens over a transcript: a group's classes and gutter mark by its cues, a head at the top of
+ *  the transcript, and the path's ranges as segments on a track under the player. Absent, the panel draws no lens. */
 export interface WatchLens {
   className?: (spanIds: string[]) => string | undefined;
   mark?: (spanIds: string[]) => ReactNode;
@@ -131,8 +130,8 @@ export interface WatchLens {
   segments?: string[][];
 }
 
-/** The desks' video window (RD10): accepted chapters' ticks on the scrub track, a side panel under the player (the
- *  suggested chapters), and the player's clock (follow-along, the timestamp key). Absent, the panel is as before. */
+/** The desks' video window: accepted chapters' ticks on the scrub track, a side panel under the player (the
+ *  suggested chapters), and the player's clock (follow-along, the timestamp key). Absent: none of them. */
 export interface VideoExtras {
   ticks?: Array<{ t: number; title: string }>;
   side?: ReactNode;
@@ -163,17 +162,17 @@ export const YouTubeWatchPanel = forwardRef<WatchPanelHandle, {
   onSeek: (spanId: string | null) => void;
   onAskSpan: (spanId: string | null) => void;
   onTagMenu: (request: TagMenuRequest) => void;
-  /** RW1a: the reconnect line under the transcript passage holding this cue. */
+  /** The reconnect line under the transcript passage holding this cue. */
   inlineNote?: { spanId: string; node: ReactNode } | null;
-  /** RW3a: margin marks by cue span, drawn in the passage's time column. */
+  /** Margin marks by cue span, drawn in the passage's time column. */
   marks?: ReadonlyMap<string, ReactNode> | null;
-  /** RW1b: "let me try the next step" -- these cues' words are folded while
+  /** "Let me try the next step" -- these cues' words are folded while
    *  the learner tries, under ``line`` (the dotted rule with "show"), as in the
-   *  text view (spec §4.2, UX S5: every source kind; review F9). */
+   *  text view (every source kind folds the same way). */
   fold?: { spans: ReadonlySet<string>; line: ReactNode } | null;
-  /** The goal lens (the desks' RD6), or none. */
+  /** The goal lens (the desks'), or none. */
   lens?: WatchLens | null;
-  /** The desks' video window extras (RD10), or none. */
+  /** The desks' video window extras, or none. */
   video?: VideoExtras | null;
 }>(function YouTubeWatchPanel({
   plan,
@@ -203,7 +202,7 @@ export const YouTubeWatchPanel = forwardRef<WatchPanelHandle, {
   // playback.
   const playingRef = useRef<boolean | null>(null);
   const seekUntilRef = useRef(0);
-  // The seek this panel made last (reading-hardening Codex review 2, F2):
+  // The seek this panel made last:
   // where it goes, when, and the time the player reported on landing. Until it
   // lands, a report is from before it (a message sent before the seek can
   // arrive after it) and reaches neither the transcript nor the Reader.
@@ -362,7 +361,7 @@ export const YouTubeWatchPanel = forwardRef<WatchPanelHandle, {
     const seek = seekRef.current;
     // A seek still on its way tells the Reader nothing: it already knows the
     // place (onSeek). The cue it lands on is a placement, never watching;
-    // only playing on from there is (reading-hardening Codex review 2, F2).
+    // only playing on from there is.
     if (!seek || seek.landing !== null) {
       const placement = placementRef.current;
       placementRef.current = undefined;
@@ -514,7 +513,7 @@ export const YouTubeWatchPanel = forwardRef<WatchPanelHandle, {
               <div className="vtrack" {...(lens?.segments ? { "data-goal-track": "" } : {})}>
                 <div className="ln" />
                 {(video?.ticks ?? []).map((tick) => (
-                  // An accepted chapter's tick (spec §7.9).
+                  // An accepted chapter's tick.
                   <div key={`ch-${tick.t}`} className="ch" data-chapter-tick={tick.t} title={tick.title}
                     style={{ left: `${Math.min(100, tick.t / duration * 100).toFixed(2)}%` }} />
                 ))}

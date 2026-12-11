@@ -1,4 +1,4 @@
-// RW1c: a Reader tutor answer in its three modes (spec §4.6; UX §4.2, W3).
+// A Reader tutor answer in its three modes.
 //
 // In this order: "From your books" (a § excerpt, quote-verified on the
 // server, when one directly answers), LearnLoop's explanation (◇, grounded,
@@ -8,8 +8,8 @@
 // theirs. Under it: "another way · that didn't help…" and the offers.
 //
 // With no `tutor` on the exchange (reader_tutor.retrieval_enabled off, or an
-// exchange from before RW1c) and no offers, or with no RW1c controls from the
-// contract (both switches off), this is exactly the answer of before: one
+// exchange saved without a tutor view) and no offers, or with no tutor controls from the
+// contract (both switches off), this is the plain answer: one
 // model voice.
 import { useState } from "react";
 import type { PracticeRequestDto, ReaderTutorButtonDto, SourceToolRequestDto } from "../../api/dto";
@@ -49,30 +49,30 @@ export interface ExchangeOffers {
   buttons?: ReaderTutorButtonDto[];
 }
 
-/** RW1c's controls, present only while the contract names them. */
+/** The tutor's controls, present only while the contract names them. */
 export interface TutorRailProps {
   anotherWay: boolean;
   offers: boolean;
   busy: boolean;
   onAnotherWay?: (exchange: ReaderExchange) => void;
   onDidntHelp?: (exchange: ReaderExchange, text: string) => void;
-  /** Each offer handler is told the exchange it is on (Reader CA6b fix round
-   *  4: an answer about side by side's second book acts on that book). */
+  /** Each offer handler is told the exchange it is on (an answer about
+   *  side by side's second book acts on that book). */
   onPracticePick?: ((item: OfferItem, proposalId: string | null, exchange: ReaderExchange) => void) | null;
   onTryNextStep?: ((spanId: string, exchange: ReaderExchange) => void) | null;
-  /** RW5b: "make this explorable" on a cited block the tutor judged explorable (absent: not offered). */
+  /** "Make this explorable" on a cited block the tutor judged explorable (absent: not offered). */
   onMakeExplorable?: ((spanId: string, offerRef: string, exchange: ReaderExchange) => void) | null;
-  /** RW5d P1: "show me" the tutor's figure goal (absent: not offered). */
+  /** "Show me" the tutor's figure goal (absent: not offered). */
   onShowMe?: ((goal: string, offerRef: string, exchange: ReaderExchange) => void) | null;
-  /** Reader CA3: "how do your books treat this?" opens the comparing posture's
-   *  table (the one request), anchored on this exchange's passage. Absent: today's inline table. */
+  /** "How do your books treat this?" opens the comparing posture's
+   *  table (the one request), anchored on this exchange's passage. Absent: the inline table. */
   onCompare?: ((request: { question: string; toolCallId: string | null }, exchange: ReaderExchange) => void) | null;
   /** Open a passage the answer quotes or cites: this source peeks at it,
    *  another book opens as a detour (Alt+← comes back). Absent: not offered. */
   onOpenPassage?: ((passage: TutorPassageRef) => void) | null;
   /** The screen's exchange-scoped offer state (lookups survive a collapse). */
   offerStore?: TutorOfferStore;
-  /** RW4b: a practice offer's textbook exercises (absent while library_exercises is off). */
+  /** A practice offer's textbook exercises (absent while library_exercises is off). */
   exercises?: LibraryExercisesProps | null;
 }
 
@@ -82,9 +82,9 @@ const linkStyle = {
 };
 
 export function TutorAnswer({ exchange, tutor }: { exchange: ReaderExchange; tutor?: TutorRailProps }) {
-  // RW1c's parts render only while the contract supplies its controls (fix
-  // round 5, R4): with both switches off a saved RW1c answer is the one model
-  // voice of before, even if an exchange still carries its view.
+  // The tutor's parts render only while the contract supplies its controls:
+  // with both switches off a saved tutor answer is the one plain model
+  // voice, even if an exchange still carries its view.
   const view = tutor ? exchange.tutor ?? null : null;
   const [unclearOpen, setUnclearOpen] = useState(false);
   const [unclear, setUnclear] = useState("");

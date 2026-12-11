@@ -1,6 +1,5 @@
-// The Reader rail's Ask tab (RW1a split of ReaderScreen; a move, not a
-// redesign): the composer with its answer mode, and the saved exchanges, as
-// clarification threads (reader_inquiry on) or today's flat list (off).
+// The Reader rail's Ask tab: the composer with its answer mode, and the saved exchanges, as
+// clarification threads (reader_inquiry on) or a flat list (off).
 import type { Dispatch, MutableRefObject, ReactNode, SetStateAction } from "react";
 import type { ReaderAnswerMode, ReaderRenderBlockDto } from "../../api/dto";
 import { COLOR, Card, Dim, Faint, FONT_MONO, Pill, SectionHeader, TermSelect } from "../../components/term";
@@ -34,20 +33,20 @@ export interface AskRailProps {
   setParentExchange: Dispatch<SetStateAction<ReaderExchange | null>>;
   answerMode: ReaderAnswerMode;
   changeAnswerMode: (next: string) => void | Promise<void>;
-  /** Reader CA2 (§7.4, §15 Q5): the per-source mode select retires into the
+  /** The per-source mode select retires into the
    *  help style (one vocabulary, one stored preference) while the panel is
-   *  on; this control replaces it. Absent: the mode select, as before. */
+   *  on; this control replaces it. Absent: the mode select. */
   helpStyleControl?: ReactNode;
-  /** Reader CA2 (§7.1; Codex review F11): the one Ask panel's keys while it
+  /** The one Ask panel's keys while it
    *  is on: ↵ sends, ⇧↵ a new line, ^↵ sends too. Off: ↵ is a new line and
-   *  ^↵ sends, as before. */
+   *  ^↵ sends. */
   enterSends?: boolean;
   question: string;
   setQuestion: Dispatch<SetStateAction<string>>;
   askComposerVersion: number;
   askComposerRef: MutableRefObject<HTMLTextAreaElement | null>;
   ask: () => void | Promise<void>;
-  /** "try again" under a failed answer: that request, explicitly (Reader CA6b re-review F10); absent, `ask`. */
+  /** "try again" under a failed answer: that request, explicitly; absent, `ask`. */
   retryAsk?: () => void;
   history: ReaderExchange[];
   visibleAskHistory: ReaderExchange[];
@@ -60,7 +59,7 @@ export interface AskRailProps {
   setAskFindQuery: Dispatch<SetStateAction<string>>;
   askFindInputRef: MutableRefObject<HTMLInputElement | null>;
   jumpToSpan: (spanId: string) => void;
-  // RW1a (reader_inquiry on): a peek is a detour; the Ask's model states; the
+  // With reader_inquiry on: a peek is a detour; the Ask's model states; the
   // inquiry's status, commitments, branch "done" and its reconnect line.
   peekPassage?: (spanId: string) => void;
   askPhase?: ModelActionPhase;
@@ -75,29 +74,29 @@ export interface AskRailProps {
    *  LearnLoop's models, or the whole reading is held back (exam protection
    *  decides): the reason, and no Ask is offered. */
   protectionMessage?: string | null;
-  /** RW1c: the tutor looks things up (its pending line says so) and its
+  /** The tutor looks things up (its pending line says so) and its
    *  controls under answers; absent while reader_tutor is off. */
   lookingUp?: boolean;
   tutor?: TutorRailProps;
-  /** RW1c (Codex review F8): the visible personalized chip while the tutor
+  /** The visible personalized chip while the tutor
    *  looks things up; absent: no chip (retrieval off). */
   personalized?: { on: boolean; onToggle: (on: boolean) => void } | null;
-  /** RW5d P1: "show me ▸" (Alt+↵) sends the box's words as a figure goal, and
+  /** "Show me ▸" (Alt+↵) sends the box's words as a figure goal, and
    *  the thread's show-me lines; absent while figures.show_me_enabled is off. */
   showMe?: {
     lines: ShowMeLine[];
     onShowMe: () => void;
     /** "open": expands the figure under its passage and goes there with a
-     *  "back to where I was" crumb (spec §6.2). */
+     *  "back to where I was" crumb. */
     onOpen: (figure: FigureViewDto) => void;
     /** A cited passage's `§` chip: peeks in this book, opens another as a detour
-     *  (RW1c's citations; Codex review F8). Absent: the chips are text. */
+     *  (the tutor's citations). Absent: the chips are text. */
     onPeekPassage?: ((passage: FigurePassageDto) => void) | null;
     onDismiss: (key: string) => void;
   } | null;
-  /** Reader CA6b: an empty Enter in side by side's second pane opened the
+  /** An empty Enter in side by side's second pane opened the
    *  composer on that pane's selection: its book and words, and a way back to
-   *  the open book's passage. Absent: the open book's grounding, as before. */
+   *  the open book's passage. Absent: the open book's grounding. */
   composerAbout?: { label: string; quote: string; onClear: () => void } | null;
 }
 
@@ -125,7 +124,7 @@ function ShowMeThreadLine({ line, showMe }: { line: ShowMeLine; showMe: NonNulla
       {line.state === "landed" && line.figure ? (
         <>
           {line.figure.grounding === "retrieved" && (line.figure.passages ?? []).length && showMe.onPeekPassage ? (
-            // The cited passages are § chips that peek, as RW1c's citations do (spec §6.2).
+            // The cited passages are § chips that peek, as the tutor's citations do.
             <span>
               {SHOW_ME_COPY.landed} · {SHOW_ME_COPY.fromYourBooks}{" "}
               {(line.figure.passages ?? []).map((passage, index) => (
@@ -286,8 +285,8 @@ export function AskRail({
                 value={question}
                 onChange={(e) => setQuestion(e.target.value)}
                 onKeyDown={(e) => {
-                  // A keyboard path to Ask (RW1a), on either rail: Enter is a
-                  // new line, ctrl+Enter sends (UX Phase 1 usability round 1, U6).
+                  // A keyboard path to Ask, on either rail: Enter is a
+                  // new line, ctrl+Enter sends.
                   if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
                     e.preventDefault();
                     void ask();
@@ -295,7 +294,7 @@ export function AskRail({
                     e.preventDefault();
                     void ask();
                   } else if (showMe && isShowMeKey(e)) {
-                    // RW5d P1: the words go as a figure goal instead of a question.
+                    // The words go as a figure goal instead of a question.
                     e.preventDefault();
                     if (question.trim()) showMe.onShowMe();
                   }
@@ -428,7 +427,7 @@ export function AskRail({
                   style={{ display: "flex", alignItems: "baseline", gap: 7, width: "100%", border: 0, background: "transparent", color: COLOR.text, fontFamily: FONT_MONO, padding: 0, textAlign: "left", cursor: "pointer" }}
                 >
                   <span style={{ color: COLOR.purpleText, flexShrink: 0 }}>{expanded ? "▼" : "▶"}</span>
-                  {/* The question once (UX Phase 1 usability round 2: it was
+                  {/* The question once (never
                       printed twice): plain and clipped while collapsed --
                       clipping mid-$ would break KaTeX -- and in full, with its
                       maths, in the learner's voice below when open. */}

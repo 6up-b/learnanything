@@ -1,13 +1,13 @@
-// The comparing posture (reader workbench RW4a; UX §3.1, §4.5, W9): the
+// The comparing posture: the
 // library answer beside the open source, at half the window, resizable and
 // remembered on this device (never under 480 px). Ctrl+Shift+F opens it with
 // an ask box (the learner's key, so the box may take focus); Esc peels one
 // layer (the peek, then the posture). The source keeps its place.
-// Reader CA4 (`libraryAsk.compareByPoint`): below the app's 1,040 px
-// breakpoint the posture stacks (`stacked`: the comparison above the book, as
-// UX §3.1 asks), and a resized window re-clamps the remembered width; off, the
-// pane is RW4a's (side by side, its width computed once at mount).
-// Owner, Dec 7: on the desks the posture lives inside a window far narrower
+// With `libraryAsk.compareByPoint`: below the app's 1,040 px
+// breakpoint the posture stacks (`stacked`: the comparison above the book),
+// and a resized window re-clamps the remembered width; off, the
+// pane sits side by side, its width computed once at mount.
+// On the desks the posture lives inside a window far narrower
 // than the app, so it measures the row it shares with the book (`rowWidth`),
 // not the app window: a row too narrow for both columns always stacks, and the
 // split never takes more than the row leaves the book.
@@ -55,8 +55,8 @@ export function useRowWidth(ref: RefObject<HTMLElement | null>, enabled: boolean
   return enabled ? width : null;
 }
 
-/** Reader CA4: whether the comparing posture stacks now, re-read on resize; always false while `enabled` is
- *  false. With `byPoint` (CA4 on) it stacks below the app's breakpoint; on or off, it stacks when the row
+/** Whether the comparing posture stacks now, re-read on resize; always false while `enabled` is
+ *  false. With `byPoint` it stacks below the app's breakpoint; on or off, it stacks when the row
  *  (`rowWidth`, else the app window) cannot hold the answer and a readable book column side by side. */
 export function useComparingStacked(enabled: boolean, rowWidth: number | null = null, byPoint = true): boolean {
   const [windowWidth, setWindowWidth] = useState(() => window.innerWidth);
@@ -88,7 +88,7 @@ export function LibraryPane({
 }: {
   /** The row's width the pane shares with the book (null: the app window's). */
   rowWidth?: number | null;
-  /** CA4: stacked above the book (the window below the breakpoint). */
+  /** Stacked above the book (the window below the breakpoint). */
   stacked?: boolean;
   ctl: LibraryAskController;
   /** The ask box's text while composing (null: an answer is shown). */
@@ -98,11 +98,11 @@ export function LibraryPane({
   onOpenHit: ((hit: LibraryHitDto) => void) | null;
   onPracticePick: ((item: ProposedItemDto, proposalId: string | null) => void) | null;
   onClose: () => void;
-  /** RW4b's candidate view (absent while library_exercises is off). */
+  /** The candidate view (absent while library_exercises is off). */
   exercises?: LibraryExercisesProps | null;
-  /** RW5b: an offered figure's press (absent while figures.offers_enabled is off). */
+  /** An offered figure's press (absent while figures.offers_enabled is off). */
   onMakeExplorable?: ((hit: LibraryHitDto, offerRef: string) => Promise<ExplorableOutcome> | void) | null;
-  /** CA3: "change" on the ask box's routed line reopens the box with these words. */
+  /** "Change" on the ask box's routed line reopens the box with these words. */
   onReword?: ((words: string) => void) | null;
 }) {
   const [preferred, setWidth] = useState(() => clampSplitWidth(readWidth() ?? Math.floor((rowWidth ?? window.innerWidth) / 2), rowWidth ?? window.innerWidth));
@@ -112,7 +112,7 @@ export function LibraryPane({
   const reclamp = ctl.byPoint;
   const hub = useListenerHub();
   useEffect(() => {
-    // CA4: a resized window re-clamps the pane (RW4a computed it once, at mount).
+    // A resized window re-clamps the pane (off, its width is computed once, at mount).
     if (!reclamp) return undefined;
     const onResize = () => setWidth((current) => clampSplitWidth(current, window.innerWidth));
     return hub.listen("window", "resize", onResize);

@@ -1,10 +1,10 @@
-// followups-nov1c C (curriculum C2 ruling R5): Settings lists the note links the learner
+// Settings lists the note links the learner
 // hid (one tap, "hide", beside a › mark or on a path line), so one can be brought back
 // after the reading changed, when the reading's own undo is long gone. One row per hidden
 // link: the note's title and heading, its date, where it was linked and who linked it,
 // with "show again" (notes.decide keep: the learner's own word again). The note's text and
 // where it lives are never shown here. Absent while nothing is hidden, or with the notes
-// switched off or tend absent (the RPC refuses; W11: no disabled control).
+// switched off or tend absent (the RPC refuses; no disabled control).
 import { useEffect, useState, type CSSProperties } from "react";
 import { api } from "../../api/client";
 import type { HiddenNoteDto } from "../../api/dto";
@@ -60,8 +60,8 @@ export function HiddenNotesSettings({
       await api.notesDecide({ linkId: entry.linkId, choice: "keep" });
       setHidden((current) => (current ?? []).filter((other) => other.linkId !== entry.linkId));
       // Who made the link, by its origin (the server's rule: a model's link keeps its topic,
-      // learningObjectId), never by its target: a model can link a note to a passage too
-      // (Codex review F4), and keeping that only lifts the hide.
+      // learningObjectId), never by its target: a model can link a note to a passage too,
+      // and keeping that only lifts the hide.
       onToast(entry.learningObjectId ? HIDDEN_NOTES_COPY.shownByModel : HIDDEN_NOTES_COPY.shownByYou);
     } catch (error) {
       setRefused(errorMessage(error));

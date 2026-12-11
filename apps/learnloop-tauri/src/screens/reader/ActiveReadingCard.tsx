@@ -1,8 +1,7 @@
-// Active reading's card in the rail (reader workbench RW1b; spec §4.2; UX §4.3,
-// §4.10): the question, the learner's answer box, the book's (or the model's)
+// Active reading's card in the rail: the question, the learner's answer box, the book's (or the model's)
 // answer beside theirs, the three-way self-check, "reconstruct this later"'s
 // receipt with undo, and "another way to see this". Formative only: no grade,
-// no attempt; the voices say whose words each line is (W2).
+// no attempt; the voices say whose words each line is.
 import type { InquirySelfCheck } from "../../api/dto";
 import { COLOR, FONT_MONO } from "../../components/term";
 import { PrimaryButton, SecondaryButton } from "../../components/goldenpath/shared";
@@ -46,7 +45,7 @@ export function foldLine(count: number): string {
   return count === 1 ? ACTIVE_COPY.foldedOne : ACTIVE_COPY.foldedMany(count);
 }
 
-/** The fold's dotted rule with "show" (UX S5), shared by the text view and a
+/** The fold's dotted rule with "show", shared by the text view and a
  *  video's transcript so every source kind folds the same way. */
 export function NextStepFoldLine({ ctl }: { ctl: ActiveReadingController }) {
   return (
@@ -113,7 +112,7 @@ function QuestionBody({ ctl, sourceTitle, onShowPassage }: {
   const active = ctl.active!;
   const question = active.question!;
   const copy = ACTIVE_COPY[active.style];
-  // Fix round 5 (finding 3): the draft lives in the controller, not here.
+  // The draft lives in the controller, not here.
   const response = active.draft;
   const setResponse = ctl.setDraft;
   const answered = question.status === "answered" || question.status === "escalated";
@@ -211,7 +210,7 @@ function QuestionBody({ ctl, sourceTitle, onShowPassage }: {
   );
 }
 
-/** "add to practice" (spec §4.2): the answered question becomes one practice
+/** "add to practice": the answered question becomes one practice
  *  item through the quick check's own escalation; answering alone makes none. */
 function PracticeLine({ ctl }: { ctl: ActiveReadingController }) {
   const active = ctl.active!;

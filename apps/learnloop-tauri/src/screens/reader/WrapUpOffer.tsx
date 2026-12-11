@@ -1,5 +1,4 @@
-// The wrap-up offer where the learner lands (reader workbench RW6a; spec
-// §9.1, UX S11, §4.12): after leaving a source with activity, one dim line on
+// The wrap-up offer where the learner lands: after leaving a source with activity, one dim line on
 // Today or the library -- "Reading wrap-up ready — under a minute ▸" -- for
 // one view. It never blocks, never takes focus and is not a modal: pressed,
 // Wrap up opens in place; Esc closes it. Whether to offer is the sidecar's
@@ -51,7 +50,7 @@ export function WrapUpOffer({ armed, onError }: WrapUpOfferProps) {
     try {
       result = await api.readerWrapUp({ extractionId: offer.extractionId });
     } catch (error) {
-      // Nothing shown, nothing recorded: the offer stands (review F7).
+      // Nothing shown, nothing recorded: the offer stands.
       onError(errorMessage(error));
       return;
     }

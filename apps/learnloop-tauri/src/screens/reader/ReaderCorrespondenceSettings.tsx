@@ -1,8 +1,8 @@
-// Reader CA5: Settings brings "also in your books" back (ux_reader_compare_ask_v1
-// §6.2: "Hidden leaves nothing behind. Settings brings it back."). One row per
+// Settings brings "also in your books" back (hiding it leaves nothing behind
+// on the page). One row per
 // thing the learner hid from the line's ⋯ (everywhere, or for a book, by
 // name), each with "show again". Absent when nothing is hidden or the feature
-// is switched off (W11: no disabled control).
+// is switched off (no disabled control).
 import { useEffect, useState, type CSSProperties } from "react";
 import { api } from "../../api/client";
 import type { CorrespondencePreferencesDto } from "../../api/dto";

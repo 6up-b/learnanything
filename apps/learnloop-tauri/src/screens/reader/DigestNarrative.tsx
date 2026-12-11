@@ -1,15 +1,14 @@
-// The session narrative (reader workbench RW6b part 2; spec §9.2; UX §4.8,
-// W14): at most 120 words LearnLoop's model wrote once from what the learner
+// The session narrative: at most 120 words LearnLoop's model wrote once from what the learner
 // did (the session's typed summary, never their words). Always collapsed at
 // first -- "▸ summary written by LearnLoop's model from what you did" -- and
 // never the first thing shown; it sits at the foot of "Last time here" and of
 // Wrap up. In LearnLoop's model's voice, never a source of a filled mark (no
-// ● or ◌ here). Its waiting and failure states are W14's, in place: pending,
+// ● or ◌ here). Its waiting and failure states show in place: pending,
 // failed (no retry: one narrative per session), unreachable and capped (it is
 // retried at the next Today build; the lists above are complete without it).
 // Switched off it is absent: the sidecar sends nothing and nothing renders.
 // While it is pending the surface showing it re-reads it; a re-read that
-// fails (fix round 4) shows W14's offline state when the sidecar is down, or
+// fails shows the offline state when the sidecar is down, or
 // says the summary could not be checked, with "try again", until a read
 // succeeds (the surface's other content stays as it was).
 import { useState, type CSSProperties } from "react";
