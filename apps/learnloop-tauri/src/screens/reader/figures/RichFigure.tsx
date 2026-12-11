@@ -77,7 +77,7 @@ export function manimCheckLine(check: FigureManimCheckDto): string {
   return `${check.function} ${property} ${settings}`;
 }
 
-/** "Not right?" on an animation: the note (and, unless "try a different kind
+/** "Not right?" on an animation, whose note (and, unless "try a different kind
  * of figure" is ticked, this version's program) goes to the animation writer. */
 export function ManimNotRight({ onRevise }: { onRevise: (note: string, differentKind: boolean) => void }) {
   const [open, setOpen] = useState(false);
