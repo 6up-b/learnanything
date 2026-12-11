@@ -1,5 +1,5 @@
-// Deliverable curriculum C0b: the Guide's slice of a deliverable's path (spec §7.5),
-// its overrides (§7.3) and "Am I ready?" (§8.5).
+// The Guide's slice of a deliverable's path,
+// its overrides and "Am I ready?".
 //
 // Display only: the server decides every label (code keeps "already shown" honest)
 // and every check; this module only words the choices and decides when to read again.
@@ -51,7 +51,7 @@ export function shouldPollSlice(slice: DeliverableSliceDto | null): boolean {
   return slice.status === "judging" || slice.status === "pending" || Boolean(slice.covering);
 }
 
-/** Whether the slice takes the Guide's path card (else RW7a's card shows, today's Guide). */
+/** Whether the slice takes the Guide's path card (else the reading path's card shows). */
 export function sliceShown(slice: DeliverableSliceDto | null): boolean {
   return slice !== null && slice.status !== "none";
 }

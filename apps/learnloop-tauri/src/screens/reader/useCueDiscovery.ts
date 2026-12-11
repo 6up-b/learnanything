@@ -1,5 +1,4 @@
-// Reader workbench RW3b: discovered cues, found in the background (spec §6.2
-// item 5, W12; in-session updates §5.2).
+// Discovered cues, found in the background.
 //
 // When the guide plan says discovery is on, the Reader asks the sidecar to
 // look for the open source's missing cue links (`reader.cue_discovery`): the
@@ -11,20 +10,20 @@
 // when the plan's `targetsKey` changes -- a new or resolved target in the
 // session -- so only that target's links are computed.
 //
-// Codex review F7: what was asked and what was answered are kept apart. A
+// What was asked and what was answered are kept apart. A
 // job that answers for other targets than the ones the Reader now has (the
 // sidecar joined a search already running for older targets), or that was
 // cancelled (a reload), is asked again for the current ones, a few times at
-// most. F8: while the plan says background work can still name a target (a
+// most. While the plan says background work can still name a target (a
 // learner-text gap being read), the plan is re-read with growing pauses, so
 // a gap that lands asks for discovery in the same session. Nothing here shows
 // anything by itself, and a failure is quiet: the marks the plan has stay.
 //
-// Codex verify F16: every request names this open of the source, an id
+// Every request names this open of the source, an id
 // minted once per open. The sidecar keeps one judge call budget per open, so a
 // re-ask or a new target mid-open draws on what the open's earlier jobs left.
 //
-// Reader CA6b (final verify F11, F12): the open's lifetime is tracked apart
+// The open's lifetime is tracked apart
 // from whether a reading is shown. A new open -- a new id, with nothing asked
 // yet and a fresh budget -- comes only when the open source's identity
 // changes (another source, including a direct replacement: A, then B, then A
@@ -44,9 +43,9 @@ import { newActivityId } from "./activity";
 export const DISCOVERY_POLL_MS: readonly number[] = [1_500, 3_000, 5_000, 10_000];
 /** A job not done after this many reads is left; the next open asks again. */
 export const DISCOVERY_MAX_READS = 60;
-/** Asks again for the same targets at most this many times (F7). */
+/** Asks again for the same targets at most this many times. */
 export const DISCOVERY_MAX_REASKS = 3;
-/** While targets are pending: the first plan re-read, then growing to the cap (F8). */
+/** While targets are pending: the first plan re-read, then growing to the cap. */
 export const TARGETS_PENDING_POLL_MS = 4_000;
 export const TARGETS_PENDING_POLL_MAX_MS = 60_000;
 
@@ -54,7 +53,7 @@ export interface CueDiscoveryInput {
   /** The reading discovery runs on now; null while none is shown (a pause
    *  while `openKey` still names an open, else no open). */
   extractionId: string | null;
-  /** Reader CA6b: the identity of the source open (side by side's second
+  /** The identity of the source open (side by side's second
    *  pane: its book while side by side is open). A change, or null, ends the
    *  open. Absent: `extractionId` (the main pane, whose reading is its open). */
   openKey?: string | null;
@@ -80,7 +79,7 @@ export function useCueDiscovery({ extractionId, openKey: openKeyInput, discovery
   const targetsKey = discovery?.targetsKey ?? null;
   const targetsPending = Boolean(discovery?.targetsPending);
   const openKey = openKeyInput === undefined ? extractionId : openKeyInput;
-  // This open of the source (F16; CA6b F11): a new one only when the open's
+  // This open of the source: a new one only when the open's
   // identity changes or the open ends, never while a reading is briefly away.
   const openRef = useRef<{ key: string; id: string } | null>(null);
   if ((openRef.current?.key ?? null) !== openKey) {
@@ -89,7 +88,7 @@ export function useCueDiscovery({ extractionId, openKey: openKeyInput, discovery
     reasksRef.current.clear();
   }
   const openId = openRef.current?.id ?? null;
-  // Paused (CA6b F12): the open goes on, but no reading is shown just now.
+  // Paused: the open goes on, but no reading is shown just now.
   const paused = openId !== null && !extractionId;
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
@@ -161,7 +160,7 @@ export function useCueDiscovery({ extractionId, openKey: openKeyInput, discovery
       // Quiet: the plan's marks stay; the next change of targets asks again.
       .catch(() => runningRef.current.delete(stop));
     return () => {
-      // A pause within the same open (CA6b F12): the job goes on being read
+      // A pause within the same open: the job goes on being read
       // and stays asked, so the reading coming back asks nothing again. The
       // open ending stops it (the effect above).
       if (pausedRef.current && openRef.current?.id === openId) return;
@@ -172,7 +171,7 @@ export function useCueDiscovery({ extractionId, openKey: openKeyInput, discovery
     };
   }, [extractionId, openId, targetsKey, offline, reask, whenLive]);
 
-  // F8: background work can still name a target: re-read the plan until it cannot.
+  // Background work can still name a target: re-read the plan until it cannot.
   useEffect(() => {
     if (!extractionId || !targetsPending || offline) return;
     let cancelled = false;

@@ -1,9 +1,9 @@
-// Reader CA6: side by side, the pure parts (ux_reader_compare_ask_v1 §6.4, K14, C5).
+// Side by side, the pure parts.
 //
 // Which section a pane opens on and where follow along takes the other one,
-// read from C0a's reader.correspondents in the API's order. Following uses
+// read from reader.correspondents in the API's order. Following uses
 // judged coverage only: an unchecked search hit can be opened by the learner
-// (`s` on CA5a's list, or Ctrl+\ when nothing is judged yet), but it never
+// (`s` on the find list, or Ctrl+\ when nothing is judged yet), but it never
 // moves a pane on its own.
 import type { CorrespondentSectionDto, CorrespondentsDto } from "../../api/dto";
 import { sectionWords } from "./readerShared";

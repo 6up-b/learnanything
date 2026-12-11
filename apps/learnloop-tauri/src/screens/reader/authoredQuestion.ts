@@ -7,7 +7,7 @@ export type AuthoredQuestionStatus = ReaderAuthoredCardDto["practiceStatus"] | "
  * What the reader may truthfully say once the learner's own question is saved.
  * Only a card the sidecar reports as `scheduled` (a Practice Item the scheduler
  * serves) earns the personal-practice promise; a card with no Learning Object to
- * file under is kept as a reference, and says so (daily-loop audit 2026-10-11).
+ * file under is kept as a reference, and says so.
  */
 export function authoredQuestionMessage(status: AuthoredQuestionStatus | undefined): { text: string; scheduled: boolean } {
   if (status === "scheduled") {

@@ -1,13 +1,13 @@
-// One rule for whether the Reader offers a quick check (reading-hardening,
-// part 2). Codex found, five times, one more path that offered a section's
-// check on a resume before the learner read anything: the text view's
+// One rule for whether the Reader offers a quick check. Many paths can offer a
+// section's check, and each that decided alone could offer it on a resume
+// before the learner read anything: the text view's
 // section-break button while the original PDF's manifest was pending, the
 // text view's 70 % rule after the manifest failed or was unavailable, an
-// auto-authored check the text view opened at once. Every path now asks this
+// auto-authored check the text view opened at once. Every path asks this
 // one predicate: the text view's section-break buttons, the guide's cards (and
 // the rail badge counting them), the original PDF's section-break offer, the
 // manifest-pending and manifest-error/unavailable fallbacks, auto-authored
-// checks, and RW1a's passage-scoped quick check.
+// checks, and the inquiry's passage-scoped quick check.
 //
 // The rule: a check left from an earlier visit that the Reader placed the
 // learner at (a resume, a reading-history resume, a jump) is offered only once
@@ -15,7 +15,7 @@
 // playback that moves on (`readingMoved`, reset by every placement). A section
 // the learner reaches by reading in this visit follows the normal rules, which
 // for a check after a section are: in the original PDF, the reading position's
-// page reaches the section's last page (D22); elsewhere, 70 % of the section.
+// page reaches the section's last page; elsewhere, 70 % of the section.
 // While the original is still on its way, nothing is offered: the surface the
 // section is read on is not known yet. Once offered in a visit a check stays
 // offered (pinned) until it is answered or set aside.
@@ -56,7 +56,7 @@ export interface SectionCheckOffer {
   firstPassageShare: number;
 }
 
-/** RW1a's passage-scoped quick check, offered on the reconnect line of an
+/** The inquiry's passage-scoped quick check, offered on the reconnect line of an
  *  open inquiry the learner raised in this visit (a return to it, a branch
  *  marked done). */
 export interface PassageCheckOffer {

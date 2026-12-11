@@ -1,4 +1,4 @@
-// Shared helpers for the Reader screen and its rail components (RW1a split).
+// Shared helpers for the Reader screen and its rail components.
 import type { ReaderAnnotationPlacementDto, ReaderProtectionDto } from "../../api/dto";
 
 /** A section's controls and states, the same words on the desktop's guide and the phone's Reader (algorithm tag
@@ -31,8 +31,7 @@ export const ANSWER_MODE_OPTIONS = [
   { value: "ask_me_first", label: "ask me first" },
 ];
 
-/** The answer style in the learner's words, never its internal name (UX
- *  Phase 1 usability round 2). */
+/** The answer style in the learner's words, never its internal name. */
 export function answerModeLabel(mode: string): string {
   return ANSWER_MODE_OPTIONS.find((option) => option.value === mode)?.label ?? mode.replace(/_/g, " ");
 }
@@ -99,11 +98,11 @@ export interface ReaderSelection {
   /** Learner-edited combined passage (capture editor). The nodes keep
    *  anchoring the original blocks; this overrides the exercise surface. */
   editedText?: string;
-  /** Reader RW5a: a Ctrl+drag region of a figure on the original page. */
+  /** A Ctrl+drag region of a figure on the original page. */
   region?: { spanId: string; page: number; bbox: number[] };
 }
 
-/** Reader follow-ups Nov 1 (CA6b open item 1): passages as `extraction:span`
+/** Passages as `extraction:span`
  *  keys, named by the reading they were taken in (the passage's own
  *  SourceIdentity, never the main pane's render by default). The reading-only
  *  RPCs send them beside the bare ids; the sidecar refuses a key that names
@@ -158,7 +157,7 @@ export function placedSpanIds(annotation: MarginAnnotation): string[] {
 /** Whether an action grounded in these passages touches what the reading's
  *  protection holds out (exam_material decides): then it is not offered. A
  *  reading held back whole (rule 4) holds out every action on it, with a
- *  selection or without one (Codex review F2). */
+ *  selection or without one. */
 export function groundingProtected(protection: ReaderProtectionDto | null | undefined, spanIds: readonly string[]): boolean {
   if (!protection) return false;
   if (protection.withheld) return true;

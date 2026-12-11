@@ -1,5 +1,4 @@
-// Reader workbench RW3b: one generation of IntersectionObservers (Codex
-// verify F21, F22).
+// One generation of IntersectionObservers.
 //
 // An observer the Reader disconnects can still deliver entries the browser
 // had buffered before the disconnect. Each generation is built for one cue

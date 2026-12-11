@@ -1,12 +1,12 @@
-// Curriculum C2 (spec §10): whether the learner's notes take part here, and what to read
+// Whether the learner's notes take part here, and what to read
 // again after a link, a hide or a keep (the reading's › marks, the path's note lines).
-// Provided by the Reader only while the prompt contract carries `notes` (notes.enabled on; C2b:
-// the vault's own notes, in every vault); absent (null), the Reader, the path and Compare are
-// today's exactly.
+// Provided by the Reader only while the prompt contract carries `notes` (notes.enabled on;
+// the vault's own notes, in every vault); absent (null), the Reader, the path and Compare show
+// no notes.
 import { createContext, useContext } from "react";
 import type { NoteLinkDto, NotesContractDto } from "../../api/dto";
 
-/** A link the learner hid this session: kept on screen with *undo* (Codex review F5). */
+/** A link the learner hid this session: kept on screen with *undo*. */
 export interface HiddenNote {
   link: NoteLinkDto;
   /** The learner's hide row: *undo* keeps it after all. */
@@ -20,7 +20,7 @@ export interface NotesContextValue {
   /** Bumped on every change, so a surface holding notes reads them again. */
   revision: number;
   /** The links hidden this session, by the hidden link's id: a refresh no longer lists
-   *  them, so every surface keeps their card (with *undo*) until undone (Codex review F5). */
+   *  them, so every surface keeps their card (with *undo*) until undone. */
   hidden: ReadonlyMap<string, HiddenNote>;
   remember: (link: NoteLinkDto, hiddenId: string) => void;
   forget: (linkId: string) => void;

@@ -1,9 +1,9 @@
-// Reader workbench RW4b: the state behind the candidate view (spec §7.4).
+// The state behind the candidate view.
 //
 // Given a landed `find_practice` result, it asks the server which of the
 // proposal's textbook exercises may be shown and how each is offered (the
 // sources service's exposure rule; exam and held-out material left out),
-// then records the impressions of the ones it showed (the service's §6.5).
+// then records the impressions of the ones it showed.
 // A check that fails shows none of them (fail closed); the items are
 // unaffected. "Find an exercise in my sources" runs only when the learner
 // asks, and only while the fallback is on. Off (no `libraryExercises` in the
@@ -75,7 +75,7 @@ export function useLibraryExercises({
   currentProposal.current = proposalId;
   // Set by the effect's setup, not only at the first render: StrictMode (the
   // app's root) runs setup, cleanup, setup again, and a flag left false would
-  // discard every fallback answer (Codex review F5).
+  // discard every fallback answer.
   const mounted = useRef(true);
   useEffect(() => {
     mounted.current = true;

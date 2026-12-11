@@ -1,5 +1,4 @@
-// Reader workbench RW6a in the Reader: "Last time here" and Wrap up
-// (spec §9.1; UX §3.1 "returning", §4.8). Kept out of ReaderScreen.
+// "Last time here" and Wrap up in the Reader.
 //
 // * The card loads when a source opens (a pure read); recap_shown is
 //   recorded once per visit when it is on screen; the learner's first scroll
@@ -9,17 +8,17 @@
 //   (re-read when an Ask lands or a problem changes); `w` outside a text field
 //   opens it in the rail. Both go through one opening: the Guide is shown and
 //   the rail expanded first (`reveal`), and wrap_up_opened is recorded only
-//   once the lists are on screen (review F6, F7).
-// * Skim is the mute button (UX §4.12; review F9): while muted the card is not
+//   once the lists are on screen.
+// * Skim is the mute button: while muted the card is not
 //   presented (it waits folded, so "last time ▸" reopens it after skimming)
 //   and the rail's offer is withheld; `w` still opens Wrap up on request.
-// * RW6b part 2's narrative (Codex review F7): while the card or an open Wrap
+// * The session narrative: while the card or an open Wrap
 //   up shows it "writing", the surface showing it is re-read every
 //   NARRATIVE_POLL_MS until it lands or stops waiting (the background job
 //   writes it; nothing pushes). The timer is cleared when the source changes,
 //   the card is dismissed, Wrap up closes or the Reader unmounts. A re-read
-//   that fails (fix round 4) is classified, never discarded: the sidecar down
-//   shows W14's offline state in place of "writing", any other failure says
+//   that fails is classified, never discarded: the sidecar down
+//   shows the offline state in place of "writing", any other failure says
 //   the summary could not be checked; both offer "try again". The recap and
 //   Wrap up stay as they were, re-reads continue, and the next read that
 //   succeeds clears it.
@@ -40,7 +39,7 @@ export interface ReaderRecapInput {
   /** recap.wrap_up_enabled, with a real source open. */
   wrapUpEnabled: boolean;
   extractionId: string | null;
-  /** The Reader's current visit (RW1a's envelope). */
+  /** The Reader's current visit (the funnel's envelope). */
   visitId: () => string | null;
   /** The learner moved the page themselves (the first scroll folds the card). */
   readingMoved: boolean;
@@ -79,7 +78,7 @@ export const NARRATIVE_POLL_MS = 10_000;
 type NarrativeSurface = "recap" | "wrapUp";
 type NarrativePollFailures = Partial<Record<NarrativeSurface, NarrativePollFailure>>;
 
-/** A failed re-read, classified (W14): the sidecar down, or anything else. */
+/** A failed re-read, classified: the sidecar down, or anything else. */
 function pollFailureFor(error: unknown): NarrativePollFailure {
   return phaseForError(error) === "offline" ? "offline" : "failed";
 }
@@ -259,8 +258,8 @@ export function useReaderRecap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reloads]);
 
-  // A narrative still being written lands where it is shown (Codex review
-  // F7): re-read only the surface(s) waiting for it, once per interval.
+  // A narrative still being written lands where it is shown: re-read only
+  // the surface(s) waiting for it, once per interval.
   const recapWaiting = enabled && recap?.narrative?.state === "pending";
   const wrapUpWaiting = wrapUpOpen?.narrative?.state === "pending";
   const noteRead = useCallback((surface: NarrativeSurface, failure: NarrativePollFailure | undefined) => {
@@ -276,7 +275,7 @@ export function useReaderRecap({
         setRecap(result?.recap ?? null);
         noteRead("recap", undefined);
       }, (error: unknown) => {
-        // Classified, never discarded (fix round 4): the card stays as it is.
+        // Classified, never discarded: the card stays as it is.
         if (!stale()) noteRead("recap", pollFailureFor(error));
       }));
     }

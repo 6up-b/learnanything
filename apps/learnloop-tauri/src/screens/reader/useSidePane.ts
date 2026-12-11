@@ -1,6 +1,5 @@
-// Reader CA6b: side by side's second pane as a reader of its own
-// (ux_reader_compare_ask_v1 §6.4 "Everything else works in both panes"; UX
-// §4.1, §4.4; Codex review of CA6, F1).
+// Side by side's second pane as a reader of its own: everything else works
+// in both panes.
 //
 // The pane context for the second pane. The Reader runs every intent through
 // one router (ReaderScreen's runIntentIn) with a pane context; this hook holds
@@ -11,22 +10,22 @@
 //   typed intentions routed by reader_intent on THIS pane's reading and
 //   passages. The box's keys apply in the pane that has the selection: the
 //   main pane's box is disarmed when the learner selects here, and this one
-//   when they select there. The palette is the main pane's (Codex re-review
-//   F7): *work through this* takes this book to the main pane (the working
-//   posture is the open book's) with side by side one step back on the return
-//   stack, and *what matters here?* shows this book's reading path in the
-//   pane (pathShown, below);
+//   when they select there. The palette is the main pane's: *work through
+//   this* takes this book to the main pane (the working posture is the open
+//   book's) with side by side one step back on the return stack, and *what
+//   matters here?* shows this book's reading path in the pane (pathShown,
+//   below);
 // * its capture target (this book's source, revision and reading), so a
 //   preset, a highlight, a note or an exercise import goes to this book;
 // * its active reading and its figures, on this reading;
 // * its margin cues: the Reader's own cue controller (useReaderCues) on this
 //   book's Guide plan, so the pane behaves as the Reader alone on this book
-//   (RW3a: the density budget, the restraint rules, the popover's actions
-//   and undos, check me, Alt+↓ / Alt+↑ while focus is in the pane; RW3b
+//   (the density budget, the restraint rules, the popover's actions
+//   and undos, check me, Alt+↓ / Alt+↑ while focus is in the pane;
 //   with discovery on: the background search for this book's missing links,
 //   impression receipts, taps with the visit, try this step first), drawn
 //   static in the pane's gutter, out of the text column, and placed again
-//   when the pane's size changes (Codex review F4-F6, F8, F9). The density
+//   when the pane's size changes. The density
 //   setting is one setting: a change from either pane re-reads both plans.
 //
 // Display and learner-initiated actions only: nothing here writes evidence
@@ -62,7 +61,7 @@ export interface SidePaneInput {
   section: SideBySideSectionDto | null;
   /** The book open in the second pane while side by side is open (its
    *  reading), kept while a section loads or the pane is hidden; null once
-   *  side by side closes. Cue discovery's open (final verify F11, F12). */
+   *  side by side closes. Cue discovery's open. */
   openBook: string | null;
   intentContract: ReaderIntentContractDto | null;
   /** Skim mode: the box opens only on `?` or Tab, and no marks are drawn (as in the main pane). */
@@ -134,7 +133,7 @@ export function useSidePane(input: SidePaneInput) {
     setSelection(null);
   }, [sectionKey]);
 
-  // Codex re-review F7: "what matters here?" in this pane shows THIS book's
+  // "What matters here?" in this pane shows THIS book's
   // reading path in the pane (the Guide's card, on this reading), until the
   // learner closes it or the pane's book changes; a second ask brings it
   // into view again.
@@ -157,7 +156,7 @@ export function useSidePane(input: SidePaneInput) {
 
   const active = useActiveReading({
     extractionId: activeReadingOn ? extractionId : null, sourceId, onError, onOpenRail: noop,
-    // Fix round 5 (verify finding 3): the question and the learner's draft
+    // The question and the learner's draft
     // stay while the pane is hidden or loads a section of the same book.
     openKey: activeReadingOn ? openBook : null,
   });
@@ -185,7 +184,7 @@ export function useSidePane(input: SidePaneInput) {
   const cues = useSidePaneCues({
     extractionId, sourceId, revisionId: section?.revisionId ?? null, openBook, blocks: section?.blocks ?? null, muted, offline, densityKey, hostRef, reloadMainPlan, visitPayload, onError,
     ...(onCheckMe ? { onCheckMe } : {}),
-    // RW3b: "try this step first" is RW1b's next-step question at that line, in this pane.
+    // "Try this step first" is active reading's next-step question at that line, in this pane.
     ...(activeReadingOn ? { onTryFirst: (spanId: string) => void active.start("next_step", [spanId], fold([spanId], foldBlocks)) } : {}),
   });
 
@@ -197,12 +196,12 @@ export function useSidePane(input: SidePaneInput) {
 
 export type SidePane = ReturnType<typeof useSidePane>;
 
-/** Reader CA6b: the second pane's margin cues (RW3a/RW3b), as if it were the
+/** The second pane's margin cues, as if it were the
  *  Reader alone: the Reader's own cue controller (useReaderCues) on this
- *  book's plan, surface and passages (Codex review F4-F6, F8, F9). So the
- *  second pane runs RW3b's discovery for this book (its own open id, the
+ *  book's plan, surface and passages. So the
+ *  second pane runs cue discovery for this book (its own open id, the
  *  sidecar's per-open call budget, the plan re-read when a job found
- *  something), RW3b's impression receipts (shown, held out and set aside,
+ *  something), the impression receipts (shown, held out and set aside,
  *  under the plan each cue was first seen on, in this book's own cue visit),
  *  taps with that visit, "try this step first" recorded with its tap, "check
  *  me", Alt+↓ / Alt+↑ while focus is in this pane, and placement again
@@ -229,7 +228,7 @@ function useSidePaneCues({
 }) {
   const [plan, setPlan] = useState<ReaderGuidePlanDto | null>(null);
   // Bumped by each read and when the pane closes (unmount): a plan read still in
-  // flight then sets nothing when it lands (ledger R4-G1).
+  // flight then sets nothing when it lands.
   const generation = useRef(0);
   useEffect(() => () => { generation.current += 1; }, []);
 
@@ -237,7 +236,7 @@ function useSidePaneCues({
   // the density changes anywhere; a re-read of the same reading keeps the
   // marks drawn until it lands (no flicker) and skips the cache.
   const readFor = useRef<string | null>(null);
-  // Fix round 4 (verify finding 3): a re-read asked for while no reading is
+  // A re-read asked for while no reading is
   // shown (a section loading, the pane hidden by a comparison) -- discovery
   // finishing during the pause -- is kept and done, skipping the cache, when
   // the reading comes back; otherwise the cached plan would come back without
@@ -292,7 +291,7 @@ function useSidePaneCues({
     return () => observer.disconnect();
   }, [extractionId, hostRef]);
 
-  // Fix round 5: the pane's book, revision and reading (its marks' checks carry it).
+  // The pane's book, revision and reading (its marks' checks carry it).
   const render = useMemo(() => (extractionId && sourceId ? { extractionId, sourceId, revisionId } : null),
     [extractionId, sourceId, revisionId]);
   const spanOrder = useMemo(
@@ -310,7 +309,7 @@ function useSidePaneCues({
   const sideVisitPayload = useCallback(() => ({
     ...visitPayload(), target_source_id: sourceId, target_extraction_id: extractionId, entry: "side_by_side",
   }), [visitPayload, sourceId, extractionId]);
-  // RW3b's receipts for this book belong to this book's own cue visit (one per open of it).
+  // The receipts for this book belong to this book's own cue visit (one per open of it).
   const ownVisit = useCallback(() => null, []);
 
   const cueCtl = useReaderCues({
@@ -319,7 +318,7 @@ function useSidePaneCues({
     bodyRef: hostRef, layoutKey: `${blocksKey}:${geometry}`, spanOrder, readingSpan: null,
     visitPayload: sideVisitPayload, jumpToSpan, notePlacement: noop, onError,
     spanAttribute: "data-sbs-span", ownsKey, cueVisitId: ownVisit,
-    // Final verify F11, F12: discovery's open is the book's, not the section's:
+    // Discovery's open is the book's, not the section's:
     // moving among its sections (by hand or follow along) pauses discovery and
     // keeps the open id, what was asked and its budget; closing ends it.
     discoveryOpenKey: openBook,

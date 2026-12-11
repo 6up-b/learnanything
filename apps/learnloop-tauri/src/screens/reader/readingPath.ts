@@ -1,4 +1,4 @@
-// Reader workbench RW7a: the Guide's reading path (spec §10.1; UX §4.11, W1).
+// The Guide's reading path.
 //
 // Display only: the path labels the book's sections for the depth the learner
 // chose; nothing here changes a plan, evidence or anything served. The server
@@ -53,7 +53,7 @@ export function depthSourceLine(path: ReadingPathDto): string | null {
 /** The model wrote this section's reason. The server says who wrote it: code
  *  writes the evidence lines, a changed label's line, the defaults, and the
  *  line that stands in for a model reason held back because its judgment saw
- *  a section withheld since (orchestrator fix round, ruling 1). */
+ *  a section withheld since. */
 export function reasonIsModels(section: ReadingPathSectionDto): boolean {
   return section.reasonBy === "model";
 }
@@ -73,16 +73,16 @@ export function exercisesWorthTrying(path: ReadingPathDto): ReadingPathSectionDt
 /** How long the Guide waits, after what the path depends on changes while
  *  the card stays mounted (a section read or finished, a progress save
  *  landed, an answer, a plan re-read, the Guide shown again), before reading
- *  the path again (Codex review F3); changes inside the window fold into one
+ *  the path again; changes inside the window fold into one
  *  read. A read this prompts may still beat a save the learner's further
- *  reading postponed: the save landing is in the key too (re-review F3), so
+ *  reading postponed: the save landing is in the key too, so
  *  the path is read again once the server has the progress. */
 export const READING_PATH_REFRESH_MS = 2000;
 
 /** What the mounted path card re-reads on: the sections read through or
  *  finished (the server's own "done" rule: completed, or every passage
- *  seen), the Reader's acknowledged progress saves (a retry's included:
- *  Codex re-review F3), and counters for the learner-state signals the
+ *  seen), the Reader's acknowledged progress saves (a retry's included),
+ *  and counters for the learner-state signals the
  *  Reader has (plan re-reads after a diagnosis, quick checks answered,
  *  workbench problems submitted or set aside) and for the Guide being shown
  *  again. */

@@ -1,8 +1,8 @@
-// Reader workbench RW4b: exercises from my sources (spec §7.4; UX §4.5, §4.6).
+// Exercises from my sources.
 //
 // The Reader's view of the sources service's textbook-exercise candidates.
-// Everything here is display: the candidates come from `find_practice` (S1's
-// own kind) or, when nothing fits and the fallback is on, from
+// Everything here is display: the candidates come from `find_practice` (the
+// sources service's own kind) or, when nothing fits and the fallback is on, from
 // `reader.find_exercises`; which ones may be shown and how each is offered
 // come from the server (`reader.exercise_candidates`: the sources service's
 // exposure rule, held-out material left out). "Use this one" is a learner
@@ -38,7 +38,7 @@ export const EXERCISE_COPY = {
 /** One textbook exercise as the Reader shows it, whichever path found it. */
 export interface ExerciseCandidate {
   key: string;
-  /** "proposal": S1's candidate in a find_practice proposal (the sources
+  /** "proposal": a candidate in a find_practice proposal (the sources
    *  service's import); "fallback": found by "find an exercise in my sources"
    *  (the Reader's own import). */
   origin: "proposal" | "fallback";
@@ -59,8 +59,8 @@ export interface ExerciseCandidate {
 
 /** What "use this one" asks the workbench to open. The stem is the card's
  *  preview: the server opens the problem on the complete statement, and
- *  decides how it opens from the exposure rule read at the pick (Codex review
- *  F3, F4); `entry` is the card's reading, which the server may correct. */
+ *  decides how it opens from the exposure rule read at the pick; `entry` is
+ *  the card's reading, which the server may correct. */
 export interface ReaderWorkbenchExercise {
   key: string;
   sourceId: string | null;
@@ -181,7 +181,7 @@ export function exerciseOpenRequest(candidate: ExerciseCandidate): ReaderWorkben
   return { ...base, importRequest: candidate.importRequest, ...(candidate.pick ? { exercisePick: candidate.pick } : {}) };
 }
 
-/** A tutor tool request's find_practice run as the proposal it is (for RW1c's
+/** A tutor tool request's find_practice run as the proposal it is (for the tutor's
  *  offers: its exercises carry span keys, "extraction:span"). */
 export function practiceFromToolRun(run: SourceToolRunDto): FindPracticeResultDto {
   return {

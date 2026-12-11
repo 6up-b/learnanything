@@ -1,5 +1,4 @@
-// The Reader's visit and funnel bookkeeping (reader workbench RW1a, moved out
-// of ReaderScreen by the RW3a hook extraction; no behaviour change).
+// The Reader's visit and funnel bookkeeping.
 //
 // One visit per opened source: opened, then closed with its active and idle
 // seconds. "Back to reading" after a usable model result, the selection
@@ -20,13 +19,13 @@ import {
 import { accrueVisit, visitSeconds } from "./visitClock";
 import { useReadingActivityAllowed } from "../desks/lifecycle";
 
-// The visit's clock is one definition with the phone's Reader (mobile v2 V4): `visitClock.ts`.
+// The visit's clock is one definition with the phone's Reader: `visitClock.ts`.
 export { VISIT_IDLE_MS } from "./visitClock";
 
 export interface ReaderVisitInput {
   render: ReaderRenderViewDto | null;
   offline: boolean;
-  /** RW1a's switch (reader_inquiry.enabled): the funnel records only while on. */
+  /** The inquiry's switch (reader_inquiry.enabled): the funnel records only while on. */
   inquiry: boolean;
   /** Only labels the visit's surface; a new visit starts per opened source. */
   pdfView: ReaderPdfViewDto | null;
@@ -79,7 +78,7 @@ export function useReaderVisit({ render, offline, inquiry, pdfView }: ReaderVisi
       kind: "reader_view_opened",
       payload: {
         visit_id: visit.id, extraction_id: render.extractionId, source_id: render.sourceId, surface: pdfView ? "pdf" : "text",
-        // RO0 rows 3 and 4: Ask is on the page whenever the visit is online, and who sent the learner here.
+        // For the router's objective: Ask is on the page whenever the visit is online, and who sent the learner here.
         ask_available: true, initiator: takeReaderVisitInitiator(render.extractionId),
       },
     });
@@ -124,7 +123,7 @@ export function useReaderVisit({ render, offline, inquiry, pdfView }: ReaderVisi
     noteBackToReading();
   }, [touchVisit, visitPayload, noteBackToReading]);
   const noteProactive = useCallback((key: string, element: string) => {
-    // An impression is the visit's that shows it (review fix round, minor 22): a window off screen has no visit, so
+    // An impression is the visit's that shows it: a window off screen has no visit, so
     // nothing is recorded (and nothing deduplicated) until the learner can see the offer.
     const visit = visitRef.current;
     if (!visit) return false;

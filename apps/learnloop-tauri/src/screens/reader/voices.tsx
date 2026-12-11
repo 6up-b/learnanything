@@ -1,5 +1,4 @@
-// The Reader's visual grammar (reader workbench W2; UX §3.4), built once in
-// RW1a for every later phase:
+// The Reader's visual grammar, built once for every Reader surface:
 //
 // * three voices -- the source (§, solid rule), LearnLoop's model (◇, dotted
 //   purple rule) and the learner (›, solid amber rule) -- each with a glyph, a
@@ -33,7 +32,7 @@ export function SpokenOnly({ children }: { children: ReactNode }) {
   return <span style={VISUALLY_HIDDEN}>{children}</span>;
 }
 
-/** Copy that carries meaning. Always --dim (G55), never --faint. */
+/** Copy that carries meaning. Always --dim, never --faint. */
 export function MeaningLabel({ children, style }: { children: ReactNode; style?: CSSProperties }) {
   return (
     <span data-meaning-label="" style={{ color: COLOR.textDim, fontFamily: FONT_MONO, fontSize: 10, ...style }}>
@@ -161,7 +160,7 @@ const CHECKS: Record<CheckStatus, { glyph: string; words: string }> = {
   not_checked: { glyph: "·", words: "not checked" },
 };
 
-/** One step's check status: "checked" only when a non-LLM check passed (W2). */
+/** One step's check status: "checked" only when a non-LLM check passed. */
 export function CheckMarker({ status }: { status: CheckStatus }) {
   const marker = CHECKS[status];
   return (

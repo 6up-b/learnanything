@@ -1,4 +1,4 @@
-// RW6a's words (spec §9.1; UX §4.0 microcopy, §4.8, U6, U12): the well's
+// The words of "Last time here" and Wrap up: the well's
 // markers, never a percentage; headings with no counts; nothing "overdue";
 // no trait words; the learner's own words quoted, in their voice.
 import type { ReaderObservationKind } from "../../api/dto";
@@ -49,7 +49,7 @@ export function aboutMinutes(minutes: number): string | null {
 
 /** A formative record in plain words (the learner's quoted words where it has them). */
 export function observationLine(kind: ReaderObservationKind | string, quoted?: string | null, observed?: Record<string, unknown> | null): string {
-  // RW1b: whose answer it was compared with -- the book's own lines, or
+  // Whose answer it was compared with -- the book's own lines, or
   // LearnLoop's model's when the book does not say it (answer_basis).
   const whose = observed?.answerBasis === "model" ? "LearnLoop's model's answer" : "the book's";
   switch (kind) {
@@ -72,7 +72,7 @@ export function stepsLabel(count: number): string {
   return `${count} step${count === 1 ? "" : "s"}`;
 }
 
-// RW6b's "Coming up" (spec §9.3; UX §4.8-4.9, S15, D36): a dated timeline,
+// "Coming up": a dated timeline,
 // never a count; retirements read as good news; never "overdue" or "due".
 export const COMING_UP_COPY = {
   title: "Coming up · cold checks",

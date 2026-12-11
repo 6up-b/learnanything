@@ -1,5 +1,5 @@
-// A Reader visit's clock (reader workbench RW1a; moved here so the phone's Reader keeps the same one, mobile v2
-// V4, Codex review F8). Pure: no API, no React. A visit's time since it opened is either active or idle: a gap
+// A Reader visit's clock (here so the phone's Reader keeps the same one).
+// Pure: no API, no React. A visit's time since it opened is either active or idle: a gap
 // shorter than VISIT_IDLE_MS between two touches (scrolling, selecting, typing) is active, a longer one idle. Its
 // close reports both in whole seconds (`reader_view_closed`), which the router's activity clock reads
 // (`router_objective.price.activity_spans`, `decision_state._reader_visits`).

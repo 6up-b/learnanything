@@ -1,12 +1,12 @@
-// K7: the bare-Alt "clear capture" gesture, without eating Alt chords.
+// The bare-Alt "clear capture" gesture, without eating Alt chords.
 //
-// Clearing used to happen on Alt *keydown*, so every chord that starts with
+// Clearing on Alt *keydown* would make every chord that starts with
 // Alt (Alt+←/→ for the return stack, Alt+↑/↓ for marks, Alt+drag sweeps,
-// Alt+Tab) dropped the learner's capture before the chord's second key
-// arrived. The gesture now completes on Alt *keyup*, and only when nothing
+// Alt+Tab) drop the learner's capture before the chord's second key
+// arrived. So the gesture completes on Alt *keyup*, and only when nothing
 // else (a key, a pointer press, the window losing focus) happened while Alt
 // was held, and only for a tap: Alt held 400 ms or more shows the desks'
-// which-key panel instead and never clears (workbench v2 spec §5.4).
+// which-key panel instead and never clears.
 import { useEffect, useRef } from "react";
 import { screenLeavesKey } from "../../app/keymap";
 import { useListenerHub } from "../desks/lifecycle";

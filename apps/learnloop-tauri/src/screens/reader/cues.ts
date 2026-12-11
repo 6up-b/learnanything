@@ -1,4 +1,4 @@
-// Reader workbench RW3a: margin cues from the Guide (spec §6.1; UX §3.4, §4.4).
+// Margin cues from the Guide.
 //
 // The sidecar sends the guide plan's own misunderstanding passages as cues,
 // already within the learner's density budget (`[cues] density`). This module
@@ -12,7 +12,7 @@
 // * never on the passage the learner was restored to (it would greet them
 //   with a judgement), never while skimming, never in the workbench's source
 //   pane while working, never animated;
-// * and the fixed copy every cue surface shows (G16: it says what connects,
+// * and the fixed copy every cue surface shows (it says what connects,
 //   never what the learner lacks).
 import type { CueDensity, ReaderCueDto } from "../../api/dto";
 
@@ -27,9 +27,9 @@ export function stepDown(density: CueDensity): CueDensity {
   return CUE_DENSITIES[Math.max(0, (index < 0 ? 2 : index) - 1)];
 }
 
-/** Every fixed string the cue surfaces show (the G16 lint reads these). */
+/** Every fixed string the cue surfaces show (cues.test.ts's wording lint reads these). */
 export const CUE_COPY = {
-  /** RW3a's one kind: connects to something you worked on. */
+  /** A Guide cue's one kind: connects to something you worked on. */
   glyph: "◌┆",
   markName: "margin note",
   popoverLabel: "this margin note",
@@ -69,7 +69,7 @@ export const CUE_COPY = {
   close: "close",
 } as const;
 
-/** RW3b: the copy of discovered cues (G16: what connects or what is on offer,
+/** The copy of discovered cues (what connects or what is on offer,
  *  never what the learner lacks; the note and "because" lines are the
  *  sidecar's fixed templates). */
 export const DISCOVERED_COPY = {
@@ -83,20 +83,20 @@ export const DISCOVERED_COPY = {
   legendDistinction: "connects to something you worked on (found by LearnLoop's model)",
   legendApplication: "a new use of something you've shown",
   legendTryFirst: "try the next step first (on worked examples)",
-  /** "Open" on a discovered cue (Codex review F12): the learner's own words a
+  /** "Open" on a discovered cue: the learner's own words a
    *  gap was named from, by where they were written. */
   yourWords: { tutor_question: "your question", workbench_text: "what you wrote", reader_formative: "what you wrote",
     hint_feedback: "what you wrote", other: "your words" },
 } as const;
 
-/** The mark's class: RW3a's own for a Guide cue (unchanged), a kind class
+/** The mark's class: a Guide cue's own, with a kind class
  *  added for a discovered one. */
 export function markClass(cue: ReaderCueDto): string {
   if (cue.foundBy !== "model") return "ll-reader-cue-mark";
   return `ll-reader-cue-mark ll-reader-cue-mark--${cue.kind === "try_first" ? "try-first" : cue.kind}`;
 }
 
-/** Why a cue the sidecar sent is not drawn (never a holdout: RW3a has none). */
+/** Why a cue the sidecar sent is not drawn (never a holdout: Guide cues have none). */
 export type CueSuppression = "skim" | "working" | "restored_line" | "spacing" | "no_place";
 
 export interface CuePlacementInput {
@@ -104,7 +104,7 @@ export interface CuePlacementInput {
   marks: readonly ReaderCueDto[];
   /** Skim mode: the bare book. */
   muted: boolean;
-  /** The workbench's source pane while working (RW2a): no marks. */
+  /** The workbench's source pane while working: no marks. */
   working: boolean;
   /** The passage the Reader placed the learner at (a resume, a return). */
   restoredSpanId: string | null;
@@ -114,11 +114,11 @@ export interface CuePlacementInput {
   positionOf: (spanId: string) => number | null;
   /** The reading area's height: one screenful. */
   viewportHeight: number;
-  /** RW3b: the cues the holdout withheld, with their ranks among the marks.
+  /** The cues the holdout withheld, with their ranks among the marks.
    *  They go through the same rules as the marks and keep their place (a
    *  lower-ranked mark within a screenful of one is spaced out, as if it were
    *  drawn), but are never drawn: the control arm is the cues that would
-   *  have been shown (Codex review F4). */
+   *  have been shown. */
   heldOut?: readonly ReaderCueDto[];
 }
 
@@ -126,9 +126,9 @@ export interface CuePlacement {
   /** The marks to draw, in reading order. */
   shown: ReaderCueDto[];
   suppressed: Array<{ cue: ReaderCueDto; reason: CueSuppression }>;
-  /** RW3b (with `heldOut`): held-out cues that would have been drawn. */
+  /** With `heldOut`: held-out cues that would have been drawn. */
   heldOutPlaced?: ReaderCueDto[];
-  /** RW3b (with `heldOut`): held-out cues the Reader's rules set aside (never controls). */
+  /** With `heldOut`: held-out cues the Reader's rules set aside (never controls). */
   heldOutSuppressed?: Array<{ cue: ReaderCueDto; reason: CueSuppression }>;
 }
 
@@ -196,7 +196,7 @@ export interface PdfPageSize {
 /** The original's pages in the order the pane shows them, every one drawn at
  *  ``widthPx``. The sizes are read with the document, not from drawing, so
  *  the layout is known before a page is drawn and stays put while the
- *  learner scrolls (review F5: a letter-page model let two marks share a
+ *  learner scrolls (a letter-page model would let two marks share a
  *  screenful on landscape pages). */
 export interface PdfPageLayout {
   widthPx: number;

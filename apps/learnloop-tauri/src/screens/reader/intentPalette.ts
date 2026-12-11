@@ -1,4 +1,4 @@
-// The intent box's palette and copy (reader workbench RW1b; spec §4.2; UX §4.1, W2).
+// The intent box's palette and copy.
 //
 // The palette comes from the sidecar (reader.prompt_contract's `intent`), so the
 // actions that exist, their intentions and their effects are one table
@@ -23,7 +23,7 @@ export const INTENT_COPY = {
   protected: "This passage is held out of LearnLoop's models. You can still highlight it, mark it and keep notes.",
 } as const;
 
-/** The groups this selection may offer: none emptied, none disabled (U13). */
+/** The groups this selection may offer: none emptied, none disabled. */
 export function visiblePalette(
   contract: ReaderIntentContractDto,
   options: { notes: boolean; protectedSelection: boolean; canWorkThrough: boolean; canAnotherWay?: boolean },
@@ -93,11 +93,11 @@ const GROUP_WORDS: Record<string, string> = {
   understand: "Understand", apply: "Apply", consolidate: "Consolidate", transfer: "Transfer", orient: "Orient",
 };
 
-/** RW5d P1: the figure action's label while figures.show_me_enabled is on (the sidecar's palette). */
+/** The figure action's label while figures.show_me_enabled is on (the sidecar's palette). */
 export const SHOW_ME_LABEL = "show me…";
 
-/** The routed line, in the palette's own words (UX §4.1 microcopy): "Understand · ask · help me reason".
- *  RW5d P1: "show me" says what it will use ("from your selection and your words"). */
+/** The routed line, in the palette's own words: "Understand · ask · help me reason".
+ *  "Show me" says what it will use ("from your selection and your words"). */
 export function routedLine(action: Pick<ReaderIntentActionDto, "label" | "intention"> & { effect?: ReaderIntentActionDto["effect"] },
                            words?: string): string {
   const intention = action.intention ? GROUP_WORDS[action.intention] : null;

@@ -1,7 +1,7 @@
-// Reader CA5: the salience-only records of a corresponding section peeked or
-// opened (ux_reader_compare_ask_v1 §6.5 Records; CA5a's deferred events), from
-// either list: CA5's judged "also in your books" or CA5a's unchecked hits,
-// and (Reader CA6) side by side's narrow-window peek, so every record of the
+// The salience-only records of a corresponding section peeked or
+// opened, from
+// either list: the judged "also in your books" or the find list's unchecked hits,
+// and side by side's narrow-window peek, so every record of the
 // two events has the same payload keys. Ids and kinds only, never a title or
 // the learner's words.
 import type { CorrespondentSectionDto, ReaderActivityEvent } from "../../api/dto";
@@ -24,7 +24,7 @@ export function logCorrespondentAct(
   sectionId: string | null,
   hit: CorrespondentActTarget,
   via: "also_list" | "find_list" | "peek" | "key",
-  // CA6's side-by-side sheet adds the visit's ids and the open book's (never other keys).
+  // Side by side's sheet adds the visit's ids and the open book's (never other keys).
   extra: ReaderActivityEvent["payload"] = {},
 ): void {
   logReaderAction(event, {

@@ -1,4 +1,4 @@
-// Active reading on a selection (reader workbench RW1b; spec §4.2; UX §4.3, S5).
+// Active reading on a selection.
 //
 // "Let me try the next step": the book's following blocks fold at once under a
 // dotted rule (before the question is written), with "show" one press away;
@@ -13,10 +13,10 @@
 // out. None of it is ever an attempt; a missed answer is kept for learner-text
 // gaps by the sidecar. An answered question can be added to practice (one item,
 // through the quick check's own escalation). A reconstruction undone stays
-// undone and says so (RW1b review F6). "Another way" reads the sources
+// undone and says so. "Another way" reads the sources
 // service's status: only a finished search says nothing treats it differently;
-// a verification that failed says so with "try again" (F10); closing it drops
-// a late result (F11).
+// a verification that failed says so with "try again"; closing it drops
+// a late result.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useWhenLive } from "../desks/lifecycle";
 import { api } from "../../api/client";
@@ -53,7 +53,7 @@ export interface ActiveReadingState {
   reconstruct: { phase: "idle" | "pending" | "done" | "undone" | "failed"; message: string | null };
   /** "add to practice" on an answered question. */
   practice: { phase: "idle" | "pending" | "done" | "failed"; message: string | null };
-  /** Reader CA6b fix round 5 (verify finding 3): the learner's unfinished
+  /** The learner's unfinished
    *  answer, kept here rather than in the card, so hiding the card (side by
    *  side's second pane behind a comparison) never loses it. */
   draft: string;
@@ -99,7 +99,7 @@ export function useActiveReading({
 }: {
   extractionId: string | null;
   sourceId: string | null;
-  /** Reader CA6b fix round 5 (finding 3): the book open, when it outlives the
+  /** The book open, when it outlives the
    *  reading shown (side by side's second pane: its book, kept while a
    *  section loads or a comparison hides the pane). The question, its draft
    *  and "another way" go only when this changes; absent: the reading. */
@@ -122,7 +122,7 @@ export function useActiveReading({
 
   const commitReconstruct = useCallback(async (key: number, question: ReaderActiveQuestionDto) => {
     if (question.reconstruct?.disposition === "stopped") {
-      // Undone earlier: it stays undone, and the card says so (F6).
+      // Undone earlier: it stays undone, and the card says so.
       update(key, { reconstruct: { phase: "undone", message: UNDONE_EARLIER } });
       return;
     }
@@ -320,7 +320,7 @@ export function useActiveReading({
     const current = anotherRef.current;
     if (current) void anotherWay(current.quote, current.spanIds);
   }, [anotherWay]);
-  /** Close "another way": its request is dropped, so a late result can't reopen it (F11). */
+  /** Close "another way": its request is dropped, so a late result can't reopen it. */
   const closeAnother = useCallback(() => {
     keyRef.current += 1;
     setAnother(null);

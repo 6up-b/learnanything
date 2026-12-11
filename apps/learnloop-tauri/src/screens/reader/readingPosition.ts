@@ -1,5 +1,5 @@
 // Where the learner is in an original PDF, so the hand-over from the preparing
-// view to the full Reader keeps their place (UX Phase 1 review F8): the page
+// view to the full Reader keeps their place: the page
 // at the top of the viewport and how far down it the viewport starts.
 import type { ReaderPdfBlockDto } from "../../api/dto";
 
@@ -20,7 +20,7 @@ export function readingPositionIn(scroller: HTMLElement | null): ReadingPosition
   for (const pageEl of pages) {
     const rect = pageEl.getBoundingClientRect();
     // A page not laid out yet before the one at the top: the place is not
-    // known yet, and a later page must not stand in for it (usability round 2).
+    // known yet, and a later page must not stand in for it.
     if (rect.height <= 0) return null;
     if (rect.bottom <= top + 1) continue;
     const page = Number(pageEl.dataset.pdfPage);
@@ -50,8 +50,8 @@ export function spanAtPosition(blocks: ReaderPdfBlockDto[], position: ReadingPos
 }
 
 /** The page under a reading marker ``fraction`` of the way down ``scroller``'s
- * viewport, and how far into that page the marker is (usability round 1, U2:
- * the original PDF follows the learner without block geometry). */
+ * viewport, and how far into that page the marker is (so the original PDF
+ * follows the learner without block geometry). */
 export function pagePositionAt(scroller: HTMLElement | null, fraction: number): ReadingPosition | null {
   if (!scroller) return null;
   const box = scroller.getBoundingClientRect();
@@ -137,9 +137,9 @@ export interface SectionHistory {
 }
 
 /**
- * Where to reopen a book that has reading history but no saved place (UX Phase
- * 1 usability round 2: a book read for months before places were saved opened
- * at its first page while Contents ticked sections deep into it). The same
+ * Where to reopen a book that has reading history but no saved place (else a
+ * book read for months before places were saved would open at its first page
+ * while Contents ticked sections deep into it). The same
  * rule as Today's reading step: from the furthest section the learner read
  * into, its first unread passage, or the next section once it is finished.
  * ``null`` when nothing was read.

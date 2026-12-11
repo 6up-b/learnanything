@@ -1,22 +1,22 @@
-// Reader CA4: the table by point, its pure parts (ux_reader_compare_ask_v1 §5; K13).
+// The table by point, its pure parts.
 //
 // * `rowChips`: a row's agreement chips, exactly the relations its pairs
-//   returned (§5.1's table): "the same claim" only when every pair of the
+//   returned: "the same claim" only when every pair of the
 //   books quoted on the row returned it; every other label when at least one
 //   pair did; "only in Axler" when one book alone has a verified cell. Never a
 //   summary of them, never a relation the comparison didn't return, no colour.
-// * `chipPairs`: the pairs behind a row's chips (X4), in the table's order.
+// * `chipPairs`: the pairs behind a row's chips, in the table's order.
 // * The layout: by point (the grid, or cards by point when the pane is too
 //   narrow for two columns or the window is below the app's breakpoint) or by
 //   book (remembered per device); a v1 comparison has only by book.
-// * `moveCell`: the grid's roving focus (§5.5).
+// * `moveCell`: the grid's roving focus.
 import type { CompareTableDto, ComparePointDto, ComparePointRelationDto } from "../../api/dto";
 import { NARROW_BREAKPOINT } from "../workbench/splitWidth";
 
 /** The comparison's relations (compare_sources' RELATIONS, unchanged), in the chips' order. */
 export const RELATION_ORDER = ["equivalent", "different_assumptions", "different_notation", "disagreement", "unclear"] as const;
 
-/** The shipped plain words (CompareKeep's fine labels, less RW4d's mapping-only "complementary"). */
+/** The shipped plain words (CompareKeep's fine labels, less the mapping-only "complementary"). */
 export const CHIP_LABELS: Record<(typeof RELATION_ORDER)[number], string> = {
   equivalent: "the same claim",
   different_assumptions: "different assumptions",
@@ -55,7 +55,7 @@ export function rowChips(point: ComparePointDto, titles: Map<string, string>): R
   return chips;
 }
 
-/** X4: the pairs behind a row's chips, in the chips' order. */
+/** The pairs behind a row's chips, in the chips' order. */
 export function chipPairs(point: ComparePointDto): ComparePointRelationDto[] {
   const order = (relation: string) => {
     const at = (RELATION_ORDER as readonly string[]).indexOf(relation);
@@ -129,7 +129,7 @@ export function moveCell(at: CellPosition, key: string, rows: number, cols: (row
   }
 }
 
-/** Whether a table is a comparison by point (else it renders by book, as today). */
+/** Whether a table is a comparison by point (else it renders by book). */
 export function byPoint(table: CompareTableDto): boolean {
   return table.contract === "source_compare.v2" && Array.isArray(table.points);
 }

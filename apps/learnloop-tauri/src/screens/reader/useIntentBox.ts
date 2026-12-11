@@ -1,4 +1,4 @@
-// The intent box's behaviour (reader workbench RW1b; spec §4.2; UX §4.1, W2, S3, S4).
+// The intent box's behaviour.
 //
 // A learner's selection on the reading surface shows the box about 150 ms after
 // mouse-up, UNFOCUSED: scroll keys keep scrolling, Ctrl+C copies, and the first
@@ -10,13 +10,13 @@
 // empty Enter asks with no model call. A routed action runs at once, through
 // the palette's own handler, and shows as one line with "change", which cancels
 // it -- what is still running stops, and a capture it already made is reverted
-// (RW1b review F4) -- and opens the palette with the text kept; the pick is the
+// -- and opens the palette with the text kept; the pick is the
 // learner's correction. Every executed routing reports its use, and every
 // speculative routing gets a fate (used or discarded), even one still in
-// flight (F12). Tab from the reading surface opens the palette with its first
-// action focused, so the arrows and Enter work at once (F8). The box closes on
+// flight. Tab from the reading surface opens the palette with its first
+// action focused, so the arrows and Enter work at once. The box closes on
 // Esc or a click elsewhere, recording nothing. Nothing here moves focus on its
-// own, animates or opens a modal (W12): focus moves only on the learner's key.
+// own, animates or opens a modal: focus moves only on the learner's key.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { api } from "../../api/client";
 import type { ReaderIntentActionDto, ReaderIntentContractDto, ReaderIntentRoutingDto } from "../../api/dto";
@@ -176,7 +176,7 @@ export function useIntentBox(args: UseIntentBoxArgs) {
     if (!rect || (rect.width === 0 && rect.height === 0)) {
       const last = latest.current.spanIds[latest.current.spanIds.length - 1];
       const element = last
-        // Reader CA6b: the second pane marks its passages data-sbs-span.
+        // The second pane marks its passages data-sbs-span.
         ? Array.from(host.querySelectorAll<HTMLElement>("[data-span-id], [data-sbs-span]")).find((node) => (node.dataset.spanId ?? node.dataset.sbsSpan) === last) ?? null
         : null;
       rect = element instanceof HTMLElement ? element.getBoundingClientRect() : null;
@@ -251,7 +251,7 @@ export function useIntentBox(args: UseIntentBoxArgs) {
   }, [contract, discardSpeculation, speculate]);
 
   /** The action a routing runs here, and whether it is the routed one: a
-   *  routed action this box does not offer runs Ask instead (Codex review F7). */
+   *  routed action this box does not offer runs Ask instead. */
   const actionFor = useCallback((routing: ReaderIntentRoutingDto | null): { action: ReaderIntentActionDto; substituted: boolean } => {
     if (!routing || routing.status !== "routed" || !routing.action) return { action: FALLBACK_ASK, substituted: false };
     const offered = actionsRef.current.find((action) => action.id === routing.action);
@@ -262,7 +262,7 @@ export function useIntentBox(args: UseIntentBoxArgs) {
     const words = text.trim();
     if (protectedSelection && words) return; // held out: nothing is sent; the box says so
     if (!words) {
-      // An empty Enter asks, with no model call (G3).
+      // An empty Enter asks, with no model call.
       const ask = actionsRef.current.find((action) => action.effect.kind === "ask") ?? FALLBACK_ASK;
       onRun({ ...FALLBACK_ASK, label: ask.label }, "", { entry: "box" });
       reset();
@@ -294,15 +294,15 @@ export function useIntentBox(args: UseIntentBoxArgs) {
       }
     } catch (error) {
       if (mine !== epoch.current) return;
-      // Model unreachable, the sidecar down: Ask runs, the box says why (W14).
+      // Model unreachable, the sidecar down: Ask runs, the box says why.
       setPhase(phaseForError(error) === "offline" ? "offline" : "landed");
       routing = null;
     }
     if (mine !== epoch.current) return;
     // Every routing whose action runs reports its use, Enter-only and
-    // speculative alike (the report's correction denominator, F12). A routed
+    // speculative alike (the report's correction denominator). A routed
     // action this box does not offer never runs: Ask does, and the routing is
-    // recorded as not used (Codex review F7), so nothing says it ran.
+    // recorded as not used, so nothing says it ran.
     const { action, substituted } = actionFor(routing);
     if (routing?.routingId && (routing.status === "routed" || routing.status === "fallback")) {
       void api.readerIntentOutcome({ routingId: routing.routingId, outcome: substituted ? "discarded" : "used" }).catch(() => undefined);
@@ -426,7 +426,7 @@ export function useIntentBox(args: UseIntentBoxArgs) {
         event.preventDefault();
         event.stopPropagation();
         // From the reading surface (focus not in the box), the palette's
-        // first action takes focus so arrows and Enter choose (F8).
+        // first action takes focus so arrows and Enter choose.
         if (!paletteOpen && !inBox) focusPalette.current = true;
         setPaletteOpen((value) => !value);
         return;

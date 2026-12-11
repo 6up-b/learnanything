@@ -1,5 +1,4 @@
-// How far each section was read, reported to the backend (round-2 review F3, re-review F7), bound to the vault it was
-// read in (the Reader's retirement, review fix round: blocker 2 and major 5).
+// How far each section was read, reported to the backend, bound to the vault it was read in.
 //
 // A book's report is gathered for a moment, sent, and retried a few times when it fails; what the backend has not
 // acknowledged outlives the book's window: closing the book leaves it here, and leaving the Reader (the desks
@@ -88,7 +87,7 @@ export function releaseSeenSaves(saves: Map<string, SeenSave>): void {
  * selected now (else they wait for it). A failed save is tried again a few times (a busy database, a restarting
  * sidecar) with whatever the book's newest counts are by then; after that it waits for the next change, or for the
  * learner leaving the book or the Reader. `onSaved` hears each count the backend acknowledged, a retry's included
- * (RW7a Codex re-review F3: what reads the progress back waits for it). */
+ * (what reads the progress back, such as the reading path, waits for it). */
 export function sendSeenCounts(saves: Map<string, SeenSave>, extractionId: string, onSaved?: SeenSaved): void {
   const save = saves.get(extractionId);
   if (save) sendSave(save, onSaved);

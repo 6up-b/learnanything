@@ -1,7 +1,7 @@
-// RW4d (spec §7.8): whether comparisons can be kept here, and what to refresh
+// Whether comparisons can be kept here, and what to refresh
 // after a keep or a remove (the reading's ⇄ marks). Provided by the Reader
 // only while the prompt contract carries `compareKeep`; absent (null), the
-// compare table and the tutor's comparison render exactly as RW4a's and RW1c's.
+// compare table and the tutor's comparison render without keep.
 import { createContext, useContext } from "react";
 import type { CompareKeepContractDto } from "../../api/dto";
 

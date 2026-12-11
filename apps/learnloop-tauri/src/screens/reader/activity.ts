@@ -1,4 +1,4 @@
-// The Reader's funnel activity (reader workbench RW1a; spec §4.1, §4.3).
+// The Reader's funnel activity.
 //
 // Visits, selections, actions, detours, reconnect lines and model jobs go to
 // reader.log_activity in small batches, off the hot path: logging never
@@ -70,9 +70,10 @@ export function logReaderActivity(event: ReaderActivityEvent): void {
 // Before a vault change what was logged in the vault being left is sent to it.
 registerVaultDraft({ freeze: () => undefined, flush: async () => flushReaderActivity(), resume: () => undefined });
 
-// RO0 row 4: who sends the learner to the next visit. Set where the Reader is opened for them (the plan's reading
-// block), read once by the visit; every other visit is the learner's own. Named for a reading, it is that reading's
-// visit's: on the desks every book window starts a visit, and only the plan's book was opened for the learner.
+// Recorded for the router's objective: who sends the learner to the next visit. Set where the Reader is opened for
+// them (the plan's reading block), read once by the visit; every other visit is the learner's own. Named for a
+// reading, it is that reading's visit's: on the desks every book window starts a visit, and only the plan's book was
+// opened for the learner.
 let nextVisitInitiator: { initiator: string; extractionId: string | null } | null = null;
 
 export function setNextReaderVisitInitiator(initiator: string, extractionId: string | null = null): void {

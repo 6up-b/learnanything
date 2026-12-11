@@ -1,4 +1,4 @@
-// RW4d (spec §7.8; UX §3.4): the ⇄ marks of the open reading — each passage
+// The ⇄ marks of the open reading — each passage
 // with a comparison the learner kept. The learner's own mark, outside the cue
 // budget (it is never counted by the density setting). Read when the reading
 // opens and again after a keep or a remove; off (no `compareKeep` in the

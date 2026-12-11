@@ -1,12 +1,12 @@
 /**
  * The Reader Guide's plan read and its refresh while a diagnosis is pending.
  *
- * Under the Slice 1 split a blind-graded error's misconception statement comes
+ * With grading and diagnosis split, a blind-graded error's misconception statement comes
  * from the asynchronous diagnosis. Until it lands, a "Revisit this to
  * resolve" reason names the error type, and the plan lists the attempts it is
  * waiting on (`pendingDiagnosisAttemptIds`). The Reader re-reads the plan
  * while that list is non-empty, so the Guide names the diagnoser's statement
- * without a reopen. RW3a's margin cues read the same plan and refresh with it.
+ * without a reopen. The margin cues read the same plan and refresh with it.
  */
 import { useEffect, useRef } from "react";
 import { api } from "../../api/client";

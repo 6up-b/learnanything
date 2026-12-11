@@ -1,5 +1,4 @@
-// Reader CA6: side by side and follow along (ux_reader_compare_ask_v1 §6.4,
-// X9, K14, C5).
+// Side by side and follow along.
 //
 // Two books in two panes. The second pane reads one section of the other book
 // at a time (reader.side_by_side_section: protection read now, each block
@@ -8,7 +7,7 @@
 // walking the return stack off that crumb closes it, and onto it again
 // reopens it.
 //
-// Follow along (on by default, §15 Q14; one toggle turns it off for the
+// Follow along (on by default; one toggle turns it off for the
 // session):
 // * the leading pane is the one the learner last scrolled, clicked or
 //   selected in; the other follows;
@@ -37,8 +36,8 @@ import { crumbLabel, firstCorrespondent, firstJudgedIn, isNarrowWindow, targetOf
 import type { PaneSelection } from "./SideBySidePane";
 import { useListenerHub } from "../desks/lifecycle";
 
-/** Reader CA6b fix round 6 (verify finding 3): the second pane's own
- *  selection and unfinished note (CA6's bar, with the intent box off), kept
+/** The second pane's own
+ *  selection and unfinished note (the pane's bar, with the intent box off), kept
  *  here, outside the pane, so a comparison hiding the pane (which unmounts it)
  *  never loses them. Keyed by the section they were made in. */
 export interface SidePaneDraft {
@@ -162,7 +161,7 @@ export interface SideBySide {
   /** The second pane's reading position in a section (kept while a comparison takes the right side). */
   rememberScroll: (key: string, top: number) => void;
   scrollFor: (key: string) => number;
-  /** The pane's selection and unfinished note (round 6), kept while it is hidden. */
+  /** The pane's selection and unfinished note, kept while it is hidden. */
   draft: SidePaneDraft | null;
   setDraft: (update: (current: SidePaneDraft | null) => SidePaneDraft | null) => void;
 }
@@ -187,7 +186,7 @@ export function useSideBySide({
   const [section, setSection] = useState<SideBySideSectionDto | null>(null);
   const [phase, setPhase] = useState<SideBySide["phase"]>("idle");
   const [leader, setLeader] = useState<Pane>("main");
-  // Follow along is on by default; one toggle turns it off for the session (Q14).
+  // Follow along is on by default; one toggle turns it off for the session.
   const [follow, setFollow] = useState(true);
   const [staysPut, setStaysPut] = useState<Pane | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -323,7 +322,7 @@ export function useSideBySide({
     }
     const opened = start(target, entryId, sheet, here.sourceId);
     if (sheet) {
-      // The narrow window's peek is CA5's event: its one definition (correspondenceEvents.ts).
+      // The narrow window's peek is a corresponding-section event: its one definition (correspondenceEvents.ts).
       logCorrespondentAct("corresponding_section_peeked", here.extractionId, here.sectionId,
         { ...target, jump: { spanId: target.spanId } }, via, { ...visit(), source_id: here.sourceId });
     } else {
