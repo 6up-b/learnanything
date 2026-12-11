@@ -540,14 +540,25 @@ with the next tracker's first batch*; *a resent batch writes nothing twice* (sid
 
 **Built** (`apps/learnloop-tauri/src/screens/lessonActivity.ts`, tests beside it). The rule:
 
-- A send runs as a round that tries every queued request at most once, including what is queued while it runs, after
-  `stop()` too: a close during a pending send sends its last intervals when that send completes. A failure ends the
-  round for this screen's own intervals (the later ones wait behind the failed ones, so a screen's intervals arrive in
-  order) and is not retried in the same round, so a sidecar that is down is not hammered; there is no new timer.
-- What still fails when a stopped tracker's round ends goes, as one batch under its own lesson, to a module-level list.
-  The next tracker of the app session takes it over (on creation, or at the next send of a screen already open; a
-  stopped tracker takes nothing), sends it first as its own request, and retries it with its own sends while open. A
-  leftover that fails is set aside for the round, so another screen's refused batch never blocks this one's.
+- A screen's own intervals go one request at a time, including what is queued while one is on its way, after `stop()`
+  too: a close during a pending send sends its last intervals when that send completes. A failure ends the round (the
+  later intervals wait behind the failed ones, so a screen's intervals arrive in order) and is not retried until the
+  next round, so a sidecar that is down is not hammered; there is no new timer.
+- What still fails when a stopped tracker's round ends goes, as one batch under its own lesson and its vault, to a
+  module-level list. The next tracker of the app session in that vault takes it over (on creation, at the next send of
+  a screen already open, or at its own close, before it stops: a screen opened before the earlier send failed still
+  takes it; a stopped tracker's later continuations take nothing), and sends it as its own request in a separate lane,
+  retrying it with its own sends while open. A leftover that fails never blocks the others or this screen's own.
+- **Ordering before a step.** Before this change, `flush()` issued the screen's own request synchronously whenever no
+  send was pending (when one was, the new intervals waited for the next flush, after the step). Now the own lane is
+  started first and its first request is issued synchronously, whether or not a leftover is on its way; when an own
+  request is pending, the new intervals go as soon as it completes. So the step that closes a lesson is issued after
+  its intervals at least whenever it was before, and the leftovers never delay them.
+- **Vaults.** Each tracker and each held batch records `vaultKey()` (`app/vaultTransition.ts`) from when the screen
+  opened. Every delivery checks the selected vault is that one (never while a selection is on its way); a leftover of
+  another vault is dropped when a tracker of the new vault would take it over, and a carried batch whose vault was left
+  is dropped before sending. A copied vault holds the same lesson ids, so a batch sent into it would count there.
+  Dropping, not keeping it for a return, keeps the bound below.
 - A leftover is handed over once: if it is still undelivered when its new tracker stops, it is dropped. That keeps the
   list to the leftovers of screens closed since the last live send, without a retry count.
 - Idempotency (checked, no backend change): `lesson_activity_intervals` has `UNIQUE (lesson_id, screen_session, seq)`
@@ -556,8 +567,10 @@ with the next tracker's first batch*; *a resent batch writes nothing twice* (sid
   re-queues only requests that failed, never one that was accepted.
 
 Still a limit: intervals unsent when the app closes or crashes are lost (nothing goes to disk); a leftover undelivered
-through two screens (the sidecar down or refusing that lesson for both) is dropped; a batch refused for good (an
-unknown lesson) is retried until then.
+through two screens (the sidecar down or refusing that lesson for both) is dropped, as is one whose vault the app left
+before it was sent; a batch refused for good (an unknown lesson) is retried until then. "Issued first" is an order of
+requests, not of the sidecar's processing. The sidecar refuses a batch over 500 intervals, and a screen whose sends
+keep failing merges its failed intervals into one batch, so a very long failing stretch could exceed it (as before).
 
 ### Stage 1: the read, the recorded fact, the RPC fields (backend)
 

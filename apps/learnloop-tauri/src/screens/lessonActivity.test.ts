@@ -1,4 +1,5 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { noteActiveVault } from "../app/vaultTransition";
 import type { HeldLessonActivity, LessonActivityBatch } from "./lessonActivity";
 import { createLessonActivity } from "./lessonActivity";
 import { VISIT_IDLE_MS } from "./reader/useReaderVisit";
@@ -23,6 +24,8 @@ function tracker(options: { foreground?: boolean; fail?: boolean } = {}) {
 const flushPromises = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 describe("the lesson screen's activity intervals", () => {
+  afterEach(() => noteActiveVault(null));
+
   it("cuts foreground time at a flush and numbers the intervals from 1", async () => {
     const { t, batches, advance } = tracker();
     advance(30_000);
@@ -123,7 +126,7 @@ describe("the lesson screen's activity intervals", () => {
     expect(sidecar.held).toEqual([]);
   });
 
-  it("hands a batch that fails after the screen closes to the next tracker, which sends it first and once", async () => {
+  it("hands a batch that fails after the screen closes to the next tracker, which sends it once", async () => {
     const sidecar = controlledSidecar();
     const first = sidecar.tracker("les1", "s1");
     sidecar.advance(1_000);
@@ -136,14 +139,12 @@ describe("the lesson screen's activity intervals", () => {
     expect(sidecar.held).toEqual([]);
     sidecar.advance(1_000);
     next.flush();
-    // The closed screen's batch goes first, as its own request under its own lesson.
-    expect(sidecar.calls).toHaveLength(2);
-    expect(sidecar.calls[1].batch.lessonId).toBe("les1");
-    expect(sidecar.calls[1].batch.intervals.map((i) => [i.screenSession, i.seq])).toEqual([["s1", 1]]);
+    // The new screen's own request goes first; the closed screen's batch goes as its own request under its own lesson.
+    expect(sidecar.calls.map((c) => c.batch.lessonId)).toEqual(["les1", "les2", "les1"]);
+    expect(sidecar.calls[2].batch.intervals.map((i) => [i.screenSession, i.seq])).toEqual([["s1", 1]]);
     sidecar.answer(1, "accept");
-    await vi.waitFor(() => expect(sidecar.calls).toHaveLength(3));
-    expect(sidecar.calls[2].batch.lessonId).toBe("les2");
     sidecar.answer(2, "accept");
+    await sidecar.settled();
     sidecar.advance(1_000);
     next.stop();
     await vi.waitFor(() => expect(sidecar.calls).toHaveLength(4));
@@ -151,7 +152,7 @@ describe("the lesson screen's activity intervals", () => {
     await sidecar.settled();
     // After the first screen's own failed send, its batch went out exactly once more.
     expect(sidecar.calls.slice(1).filter((c) => c.batch.lessonId === "les1")).toHaveLength(1);
-    expect(sidecar.accepted().map((i) => [i.screenSession, i.seq])).toEqual([["s1", 1], ["s2", 1], ["s2", 2]]);
+    expect(sidecar.accepted().map((i) => [i.screenSession, i.seq])).toEqual([["s2", 1], ["s1", 1], ["s2", 2]]);
   });
 
   it("keeps retrying a handed-over batch while the next screen is open, and drops it if that screen closes without delivering it", async () => {
@@ -165,11 +166,9 @@ describe("the lesson screen's activity intervals", () => {
     const next = sidecar.tracker("les2", "s2");
     sidecar.advance(1_000);
     next.flush();
-    sidecar.answer(1, "fail");
-    // Its own batch is still tried in the same round: another screen's leftover never blocks this one's.
-    await vi.waitFor(() => expect(sidecar.calls).toHaveLength(3));
-    expect(sidecar.calls[2].batch.lessonId).toBe("les2");
-    sidecar.answer(2, "accept");
+    expect(sidecar.calls.map((c) => c.batch.lessonId)).toEqual(["les1", "les2", "les1"]);
+    sidecar.answer(1, "accept");
+    sidecar.answer(2, "fail");
     await sidecar.settled();
     next.stop();
     await vi.waitFor(() => expect(sidecar.calls).toHaveLength(4));
@@ -202,9 +201,8 @@ describe("the lesson screen's activity intervals", () => {
     const next = sidecar.tracker("les1", "s2");
     sidecar.advance(1_000);
     next.stop();
-    await vi.waitFor(() => expect(sidecar.calls).toHaveLength(3));
-    sidecar.answer(2, "accept");
     await vi.waitFor(() => expect(sidecar.calls).toHaveLength(4));
+    sidecar.answer(2, "accept");
     sidecar.answer(3, "accept");
     await sidecar.settled();
     expect(sidecar.calls).toHaveLength(4);
@@ -212,7 +210,96 @@ describe("the lesson screen's activity intervals", () => {
       .map((i) => `${i.screenSession}:${i.seq}`);
     expect(new Set(sent).size).toBe(sent.length);
     // Every accepted interval was in exactly one accepted request, and every interval arrived.
-    expect(sent).toEqual(["s1:1", "s1:2", "s1:3", "s1:4", "s2:1"]);
+    expect([...sent].sort()).toEqual(["s1:1", "s1:2", "s1:3", "s1:4", "s2:1"]);
+  });
+
+  it("issues the screen's own intervals at once while another screen's leftover is still on its way", async () => {
+    const sidecar = controlledSidecar();
+    const first = sidecar.tracker("les1", "s1");
+    sidecar.advance(1_000);
+    first.stop();
+    sidecar.answer(0, "fail");
+    await sidecar.settled();
+
+    const next = sidecar.tracker("les2", "s2");
+    sidecar.advance(1_000);
+    next.foreground(false);
+    // The leftover goes out and stays unanswered.
+    expect(sidecar.calls.map((c) => c.batch.lessonId)).toEqual(["les1", "les2", "les1"]);
+    sidecar.answer(1, "accept");
+    await sidecar.settled();
+    // Before a lesson step the screen flushes and sends the step straight after: its intervals must already be out.
+    sidecar.advance(1_000);
+    next.foreground(true);
+    sidecar.advance(1_000);
+    next.flush();
+    expect(sidecar.calls).toHaveLength(4);
+    expect(sidecar.calls[3].batch.lessonId).toBe("les2");
+    expect(sidecar.calls[3].batch.intervals.map((i) => i.seq)).toEqual([2, 3]);
+    sidecar.answer(3, "accept");
+    sidecar.answer(2, "accept");
+    await sidecar.settled();
+    expect(sidecar.calls).toHaveLength(4);
+  });
+
+  it("lets a screen opened before an earlier one's send failed take over that batch when it closes", async () => {
+    const sidecar = controlledSidecar();
+    const first = sidecar.tracker("les1", "s1");
+    sidecar.advance(1_000);
+    first.stop();
+    // The replacement opens while the closed screen's send is still on its way: nothing is held yet.
+    const next = sidecar.tracker("les2", "s2");
+    sidecar.answer(0, "fail");
+    await sidecar.settled();
+    expect(sidecar.held).toHaveLength(1);
+    // It is read and closed without a step or a hide: its close is the only send it makes.
+    sidecar.advance(1_000);
+    next.stop();
+    expect(sidecar.held).toEqual([]);
+    expect(sidecar.calls.map((c) => [c.batch.lessonId, seqs(c.batch)])).toEqual([
+      ["les1", [1]], ["les2", [1]], ["les1", [1]]]);
+    sidecar.answer(1, "accept");
+    sidecar.answer(2, "accept");
+    await sidecar.settled();
+    expect(sidecar.calls).toHaveLength(3);
+  });
+
+  it("never sends a batch into a vault other than the one it was gathered in", async () => {
+    const sidecar = controlledSidecar();
+    noteActiveVault("/vaults/a");
+    const inA = sidecar.tracker("les1", "s1");
+    sidecar.advance(1_000);
+    inA.stop();
+    sidecar.answer(0, "fail");
+    await sidecar.settled();
+    expect(sidecar.held.map((h) => h.vault)).toEqual(["/vaults/a"]);
+
+    // A copy of the vault holds the same lesson ids: a tracker there drops vault A's leftover instead of sending it.
+    noteActiveVault("/vaults/a-copy");
+    const inCopy = sidecar.tracker("les1", "s2");
+    sidecar.advance(1_000);
+    inCopy.stop();
+    await sidecar.settled();
+    expect(sidecar.held).toEqual([]);
+    expect(sidecar.calls.map((c) => [c.batch.intervals[0].screenSession, seqs(c.batch)])).toEqual([
+      ["s1", [1]], ["s2", [1]]]);
+    sidecar.answer(1, "accept");
+    await sidecar.settled();
+
+    // A batch taken over in its own vault is not sent once the app has moved to another.
+    noteActiveVault("/vaults/a");
+    const again = sidecar.tracker("les1", "s3");
+    sidecar.advance(1_000);
+    again.stop();
+    sidecar.answer(2, "fail");
+    await sidecar.settled();
+    const later = sidecar.tracker("les2", "s4");
+    noteActiveVault("/vaults/a-copy");
+    sidecar.advance(1_000);
+    later.flush();
+    await sidecar.settled();
+    expect(sidecar.calls).toHaveLength(3);
+    expect(sidecar.held).toEqual([]);
   });
 
   it("keeps each screen's intervals in order across a failed send and a pending one", async () => {

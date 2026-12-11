@@ -14,14 +14,21 @@
 // Closing the screen ends new intervals, not sending: whatever is queued when a
 // pending send completes is sent too, so the minutes up to the close arrive.
 // What still fails after the close is handed, once, to the next tracker of this
-// app session (a new screen, or the next send of one already open), which sends
-// it first and keeps retrying it with its own sends; if it is still undelivered
-// when that tracker stops too, it is dropped. One hand-over keeps the holding
-// place to the leftovers of screens closed since the last live send, without a
-// retry count or a timer. An interval that never arrives (the app was closed or
-// crashed) stays missing on the server, never filled in.
+// app session in the same vault (a new screen, the next send of one already
+// open, or the close of one), which sends it beside its own intervals and keeps
+// retrying it with its own sends; if it is still undelivered when that tracker
+// stops too, it is dropped. One hand-over keeps the holding place to the
+// leftovers of screens closed since the last live send, without a retry count or
+// a timer. A screen's own intervals never wait behind another screen's leftover:
+// before a lesson step the screen's own request is issued at once, so the step
+// that closes a lesson follows its last intervals. Everything is sent only to the
+// vault it was gathered in (app/vaultTransition.ts): a copied vault holds the
+// same lesson ids, so a batch sent into the next vault would count there. An
+// interval that never arrives (the app was closed or crashed, or the vault
+// changed first) stays missing on the server, never filled in.
 import { VISIT_IDLE_MS } from "./reader/useReaderVisit";
 import type { LessonActivityIntervalDto } from "../api/dto";
+import { vaultKey } from "../app/vaultTransition";
 
 export interface LessonActivityBatch {
   lessonId: string;
@@ -44,6 +51,8 @@ type Kind = "active" | "idle" | "hidden";
 
 /** A closed screen's undelivered intervals, waiting for the next tracker. */
 export interface HeldLessonActivity {
+  /** The vault the intervals were gathered in (`vaultKey()` when the screen opened): the only one they go to. */
+  vault: string | null;
   lessonId: string;
   intervals: LessonActivityIntervalDto[];
 }
@@ -73,12 +82,14 @@ export function createLessonActivity(options: {
   const now = options.now ?? (() => Date.now());
   const session = options.screenSession ?? newSessionId();
   const held = options.held ?? heldAfterStop;
+  // The vault this screen's intervals belong to; they are sent only while it is the one selected.
+  const vault = vaultKey();
   let seq = 0;
   let stopped = false;
-  let sending = false;
+  let sendingOwn = false;
+  let sendingCarried = false;
   let pending: LessonActivityIntervalDto[] = [];
-  // Other screens' leftovers this tracker took over: each is its own request (its own lesson and session), sent
-  // before this screen's intervals.
+  // Other screens' leftovers this tracker took over: each is its own request (its own lesson and session).
   let carried: HeldLessonActivity[] = [];
   let start = now();
   let kind: Kind = options.foreground === false ? "hidden" : "active";
@@ -107,9 +118,19 @@ export function createLessonActivity(options: {
     start = at;
   }
 
-  /** Take over what closed screens left; a stopped tracker takes nothing, so nothing is handed over twice. */
+  /** The vault selected now is the one these intervals were gathered in (never while a selection is on its way). */
+  function inVault(gatheredIn: string | null): boolean {
+    return gatheredIn !== null && vaultKey() === gatheredIn;
+  }
+
+  /**
+   * Take over what closed screens left in this vault. A leftover of another vault is dropped: the app has moved away
+   * from it, and keeping it for a return would let the list outlast live sends. Nothing is taken (or dropped) while
+   * a selection is on its way, and a stopped tracker takes nothing, so nothing is handed over twice.
+   */
   function adopt(): void {
-    if (!stopped && held.length > 0) carried.push(...held.splice(0));
+    if (stopped || held.length === 0 || !inVault(vault)) return;
+    for (const leftover of held.splice(0)) if (leftover.vault === vault) carried.push(leftover);
   }
 
   function deliver(lessonId: string, intervals: LessonActivityIntervalDto[]): Promise<unknown> {
@@ -117,27 +138,14 @@ export function createLessonActivity(options: {
   }
 
   /**
-   * One round: every queued request is tried at most once, including what is queued while the round runs, so a
-   * close during a pending send still sends its last intervals. A failed request is not tried again in the same
-   * round (a sidecar that is down is not hammered); it waits for the next round, or is held if the tracker stopped.
+   * This screen's own intervals, one request at a time, including what is queued while one is on its way and after
+   * stop(), so a close during a pending send still sends its last intervals. The first request goes out synchronously
+   * (an async function runs to its first await), so a caller that flushes and then sends a lesson step has issued
+   * the intervals first. After a failure the round ends: later intervals wait behind the failed ones (in order), and
+   * a sidecar that is down is not asked again until the next round.
    */
-  async function drain(): Promise<void> {
-    const failed: HeldLessonActivity[] = [];
-    let ownFailed = false;
-    for (;;) {
-      adopt();
-      const other = carried.shift();
-      if (other) {
-        try {
-          await deliver(other.lessonId, other.intervals);
-        } catch {
-          // Another screen's leftover fails on its own (its lesson may be refused); this screen's go on.
-          failed.push(other);
-        }
-        continue;
-      }
-      // After a failure this screen's later intervals wait behind the failed ones, so they stay in order.
-      if (ownFailed || pending.length === 0) break;
+  async function drainOwn(): Promise<void> {
+    while (pending.length > 0 && inVault(vault)) {
       const batch = pending;
       pending = [];
       try {
@@ -145,27 +153,52 @@ export function createLessonActivity(options: {
       } catch {
         // Kept, in order, for the next round: a resend the sidecar already took writes nothing.
         pending = [...batch, ...pending];
-        ownFailed = true;
+        break;
       }
     }
     // No await from the loop's end to here: a stop() cannot slip in between, so nothing is left unsent and unheld.
-    sending = false;
-    if (stopped) {
-      // Taken over once already: dropped rather than passed on again, which keeps the holding place bounded.
-      carried = [];
-      if (pending.length > 0) held.push({ lessonId: options.lessonId, intervals: pending });
+    sendingOwn = false;
+    if (stopped && pending.length > 0) {
+      held.push({ vault, lessonId: options.lessonId, intervals: pending });
       pending = [];
-    } else {
-      carried = [...failed, ...carried];
     }
   }
 
+  /**
+   * Other screens' leftovers, in a lane of their own so they never hold up this screen's requests; each is tried at
+   * most once per round, and one that fails (its lesson may be refused) does not stop the others.
+   */
+  async function drainCarried(): Promise<void> {
+    const failed: HeldLessonActivity[] = [];
+    for (;;) {
+      adopt();
+      const other = carried.shift();
+      if (!other) break;
+      // The vault changed since it was taken over: never into the next vault.
+      if (!inVault(other.vault)) continue;
+      try {
+        await deliver(other.lessonId, other.intervals);
+      } catch {
+        failed.push(other);
+      }
+    }
+    sendingCarried = false;
+    // Taken over once already: dropped at stop rather than passed on again, which keeps the holding place bounded.
+    carried = stopped ? [] : [...failed, ...carried];
+  }
+
   function send(): void {
-    // A round already running sends whatever is queued now before it ends (unless this screen's send already
-    // failed in it: then the new intervals wait behind the failed ones for the next round, or the hand-over).
-    if (sending) return;
-    sending = true;
-    void drain();
+    // This screen's own request first, so it is never issued after a leftover's.
+    if (!sendingOwn && pending.length > 0) {
+      sendingOwn = true;
+      void drainOwn();
+    }
+    // A lane already running sends whatever is queued now before it ends (unless its send failed in this round).
+    adopt();
+    if (!sendingCarried && carried.length > 0) {
+      sendingCarried = true;
+      void drainCarried();
+    }
   }
 
   adopt();
@@ -207,6 +240,8 @@ export function createLessonActivity(options: {
       const at = now();
       settle(at);
       cut(at);
+      // A leftover that arrived after this screen opened is still taken over by its close, its last chance to send.
+      adopt();
       stopped = true;
       send();
     },
