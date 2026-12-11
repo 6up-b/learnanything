@@ -1,5 +1,5 @@
 /*
- * LearnLoop sketch engine (Reader RW5d P2, docs/specs/spec_reader_show_me_figures_v1.md §9).
+ * LearnLoop sketch engine: the sealed runtime of the Reader's "show me" sketches.
  *
  * QuickJS-ng, amalgamated and pinned (engine.lock.json), compiled to one
  * WebAssembly reactor that both hosts run byte for byte: the desktop's Web
@@ -36,7 +36,7 @@
 #define SK_MEMORY_BYTES (64u * 1024u * 1024u)   /* SKETCH_MEMORY_BYTES */
 #define SK_STACK_BYTES (192u * 1024u)           /* JS recursion depth guard (shadow stack) */
 #ifndef SK_TICKS_PER_CALL                       /* the book-math variant sets its own: book text through the page's markdown, never a model's program */
-#define SK_TICKS_PER_CALL 16u                   /* SKETCH_FUEL_PER_CALL: interrupt ticks per entry-point call (measured, review file) */
+#define SK_TICKS_PER_CALL 16u                   /* SKETCH_FUEL_PER_CALL: interrupt ticks per entry-point call (measured) */
 #endif
 #define SK_SERIALIZE_TICKS 48u                  /* SKETCH_SERIALIZE_TICKS: writing a result as JSON, its own budget */
 #define SK_MAX_OUTPUT (4u * 1024u * 1024u)      /* largest result text */
