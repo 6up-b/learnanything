@@ -3291,3 +3291,263 @@ Each in a 4 GB scope (`MemoryMax=4G`, `MemorySwapMax=1G`), one at a time, on com
 - The tally's first version compared a block's joined text with the file, which misses an untouched indented run of
   `//` lines; it now compares lines stripped of indentation (the table above uses that).
 - No code or data string changed in any commit: the proof held each time.
+
+## Wave S
+
+Scope: the rest of the desktop frontend's non-test files, at base `c90218062e` (waves A to R landed), in wave Q's
+order: `src/screens/desks/` from `pads/ClipAccumulatorRail.tsx` to the end (`source/ScopedSource.tsx`, the store,
+`useWb3Desk.ts`, `video/`, `whispers.ts`, `windows/`), `src/screens/feedback/`, `knowledgeMap/`,
+`knowledgeNeighbors.ts`, `lessonActivity.ts`, `lessonRecovery.ts`, `lessons/`, `practice/`, `reader/` (with
+`figures/` and `figures/sketch/`), `scrollZoom.ts`, `startBackdrops/`, `today/`, `underhood/`, `useAttemptClock.ts`,
+`wire3d.ts`, `workbench/`, `testNodeShims.d.ts` and `vite-env.d.ts`; then the stylesheets (`desks/pen/pen.css` and
+`src/styles/*.css`); then `sketch-engine/sketch_engine.c` and `sketch-engine/build.py`, which no earlier wave
+covered. 232 files read, 208 edited. Wave Q's tooling was reused unchanged (`tscomments.cjs`, `other.py`, `scan.py`,
+`view.py`, `hard.py`, `soft.py`, `apply.py`, `strscan.cjs`); `auto.py` was not used. Every replacement was written by
+hand as an `apply.py` spec and read in the diff. New this wave, in `~/.cache/learnloop-csweep/s/`: `cproof.py` (the C
+proof, below), `secscan.py` (every `§` followed by a number in a comment: `hard.py` counts a bare `§` as a soft word,
+so a lone "(spec §13.1)" or "(UX §4.12)" never reached its output), `softonly.py` (blocks flagged by soft words alone,
+for a second read), and `commit.sh`, wave R's with its proof log moved.
+
+### Files touched
+
+At the base, by the tally's rule (a block is kept when its text, each line stripped of indentation, is still in
+the file):
+
+| Group | Files | Edited | Flagged blocks | Rewritten or deleted | Kept |
+|---|---|---|---|---|---|
+| `src/screens/desks/` `pads/` to `windows/` (with `ScopedSource.tsx`) | 48 | 47 | 315 | 294 | 21 |
+| `feedback/`, `knowledgeMap/`, `lessons/`, `practice/`, three lesson and map modules (1) | 22 | 20 | 65 | 57 | 8 |
+| `reader/` components (`ActiveReadingCard.tsx` to `YouTubeWatchPanel.tsx`) | 43 | 42 | 317 | 302 | 15 |
+| `reader/` other modules and hooks | 43 | 40 | 416 | 383 | 33 |
+| `reader/figures/` (with `sketch/`) | 23 | 23 | 145 | 138 | 7 |
+| `today/`, `underhood/`, `workbench/`, `startBackdrops/`, five other files (2) | 42 | 27 | 188 | 179 | 9 |
+| `desks/pen/pen.css`, `src/styles/*.css` | 9 | 7 | 52 | 49 | 3 |
+| `sketch-engine/sketch_engine.c`, `sketch-engine/build.py` (blocks counted by hand) | 2 | 2 | 3 | 3 | 0 |
+| all | 232 | 208 | 1,501 | 1,405 | 96 |
+
+(1) `knowledgeNeighbors.ts`, `lessonActivity.ts`, `lessonRecovery.ts`. (2) `scrollZoom.ts`, `useAttemptClock.ts`,
+`wire3d.ts`, `testNodeShims.d.ts`, `vite-env.d.ts`.
+
+`ScopedSource.tsx` alone had 190 flagged blocks (187 rewritten; kept: two naming the F6 key, one a domain "finding"),
+`useReaderInquiry.ts` 72, `useLibraryAsk.ts` 69, `useReadingProgress.ts` 51, `useFigures.ts` 45, `Workbench.tsx` 38,
+`TodayPlace.tsx` 31. Read and not edited (no provenance in their comments, or only domain words): `pen/live.ts`,
+`lessons/LessonsPage.tsx` and `lessons/lessonWords.ts` (their "step 2 of 3" and "Dec 1" are example copy),
+`reader/bookCardWatch.ts`, `reader/readerCache.ts`, `reader/ReadingPathMap.tsx`, `reader/useReaderRequests.ts`,
+`scrollZoom.ts`, the eight files of `startBackdrops/` ("RK4" and "FNV-1a" are the methods), `today/offerWords.tsx`,
+`useAttemptClock.ts`, `wire3d.ts`, `workbench/BookPassage.tsx`, `testNodeShims.d.ts`, `vite-env.d.ts`,
+`styles/lessonScreen.css` and `styles/palettes.css`.
+
+### What the ids named
+
+- Reader stages: RW1a to RW1c (the inquiry, the intent box and active reading, the tutor that looks things up),
+  RW2a to RW2c (the working posture and its scratchpad, checks and the help ladder, compare methods and worked
+  examples), RW3a/RW3b (margin cues, discovered cues), RW4a to RW4e (ask your library, textbook exercises, kept
+  comparisons, passage roles), RW5a to RW5c (explorable figures, the advanced panels, checked labels), RW5d P1 to P5
+  (show me, the sketch tier, rich figures, lesson figures, figures following the section, figures built ahead of
+  need), RW6a/RW6b ("Last time here" and Wrap up, "Coming up" and the session narrative), RW7a (the reading path);
+  CA1 to CA6b (as printed, the Ask panel, compare from anywhere, the table by point, "also in your books" and the
+  find list, side by side and its second pane); RD6 to RD10 (the goal lens, the inline checks, pen and ink, video
+  and chapters); "the Reader's retirement, phase 2"; P3 slice 1 and slice 3.
+- WB3's catalogue ids FI1 to FI6, WC1 to WC7, RP1 to RP5, DA1 to DA8 (the flow instruments, the clip rail, sandbox,
+  lens palette and whispers, the path view's rail and spines, the daily rings, launch card and wrap-up, the friction
+  chips and motivation anchor). `WB3` stays where it names the code (`useWb3Desk`, `Wb3DeskApi`, its RPCs, the
+  `wb3-*` classes).
+- Elsewhere: the curriculum's C0a to C5 and C2b, DL1 and DL3 (the daily loop), TE1 to TE3b and LS0/LS3/LS8 (lessons
+  and their outbox), IH1 to IH7 (the instruct hand-off), RO0/RO4 (router objective rows), R2b, RE0 (the active
+  clock), H2a/H2b (adaptive hints), AD1 to AD3 (adaptive difficulty), FG1/FG1c (the follow-up workflow), Slice 1 and
+  Slice 2 T7/R2, M2a, "mobile v2 V4", L0, "followups-nov1c C/D", "Follow-ups Nov 1".
+- Review and process: Codex review, re-review, verify and final-verify findings (F1 to F28, N1, V2 to V4, A1, A2),
+  "the independent sandbox review" and its findings, "Sol verify", "Astra round 2", fix rounds 1 to 13 with their
+  rulings (R1 to R6, "landing ruling R1/R2", "orchestrator rulings"), "ledger R4-G1", usability rounds and their
+  U-ids (U2 to U13), UX phases 1 to 4 and "UX fix stage 3", UX ledger and audit ids (UX-4, UX-6, UX-7, UX-97,
+  "audit student-1 #44", "audit beginner-1 #54", "UX audit P6"), "UX finishing pass, re-test #2/#4", the owner's
+  dated decisions and captures ("owner decision 2026-11-23", "owner, Dec 7", "Owner capture 2026-10-25 (B1)", "owner
+  decision 11", "Owner decision P6", "the owner's decision 2"), "daily-loop audit 2026-10-11", gate, wireframe, key,
+  slot and question ids (G1 to G63, G-H3, G-H12, G-H15, G-AD1-10, G-SM14, SM10, W1 to W15, S1 to S15, K7 to K16, X1
+  to X9, O1, O12, Q10, Q14, Q18, D5 to D46), the specs by name and section (`spec_reader_workbench_v2`,
+  `ux_reader_compare_ask_v1`, `spec_reader_show_me_figures_v1`, `spec_reader_rw5c_checked_labels_v1`,
+  `spec_adaptive_hints_v1`, `spec_adaptive_difficulty_v1`, `spec_teacher_v1`, `spec_lesson_steps_background_v1`,
+  `spec_instruct_handoff_v1`, `spec_daily_loop_v1`, `spec_followup_generate_serve_v1`, `spec_router_objective_v1`,
+  `spec_deliverable_curriculum_v1`, `docs/specs/ux_learnloop_v1.md`, bare `§x.y`), and a branch and commit the Ask
+  threads were ported from.
+
+### Stale claims and history turned into reasons
+
+- `reader/FindSection.tsx`: "its one-line entry is CA5's, not built yet" (twice more in the file as "CA5's one-line
+  entry (not built yet)") is now "its one-line entry is "also in your books"", checked: `AlsoInBooks.tsx` renders
+  that line for judged coverage. `reader/AlsoInBooks.tsx`: the side-by-side prop's "absent until CA6 wires it" is
+  "absent: `s` does nothing and is not offered", checked: `ScopedSource.tsx` passes `onSideBySide` when side by side
+  is on.
+- `ScopedSource.tsx`: "the scoped source alone ... stays as it was" is "says none of it", checked (`bookCard` is
+  null unless `windowed`). `practice/useAdaptiveHints.ts`: "client-counted as before" is "client-counted as authored
+  hints are" (the header's own description of the authored reveal). `underhood/tools.tsx`: "Settings holds them until
+  Phase 6 gives this a page" is "Settings holds them, so this opens Settings with its details shown", checked against
+  the tool's own note. `workbench/StepHints.tsx`: "RW2b's bridge peeks exactly as before" is "any other bridge peeks
+  in the open book", checked (`onPeek(bridge.spanId)` with no target). `workbench/RouteExample.tsx`: "(examples on, S3
+  present, a Reader problem)" is "(examples on, and the server says it can search: `examplesAvailable`)", checked
+  (`setAvailable(state.examplesAvailable === true)`). `figures/figureSpec.ts`: "G22's extension pins the pair" names
+  `test_rw5c_display_twins.py` and `figureDisplayCorpus.test.ts`, checked: both read `derived_bounds`.
+  `workbench/helpModel.ts`: "G62's table test" and "G-H12's lint" name `tests/test_workbench_text_gaps.py` and
+  `HelpLadder.test.tsx`; `practice/hintCopy.ts` and `reader/cues.ts` name their own test files the same way.
+- History that carried a reason became the reason: `reader/bareAlt.ts` ("Clearing used to happen on Alt keydown":
+  a keydown clear would drop the capture before a chord's second key); `reader/checkOffer.ts` ("Codex found, five
+  times, one more path": a path that decides alone can offer a check on a resume); `ScopedSource.tsx`'s quote split
+  ("the old single-anchor capture silently failed"); `today/LessonOfferPage.tsx` ("Before this the step fell through
+  to Today": on Today the offer would be one card among others); `reader/useReadingProgress.ts` (a paper asked about
+  its Introduction before a word was read, a resume centring a block on a page not drawn yet, a paused video counted
+  as watched, a transcript click carrying watching past an unread section: each now says what the code prevents; the
+  book named in two walk notes went with them); `reader/useReaderInquiry.ts` (an answer arriving below the fold);
+  `app.css` (the inbox strip's buttons, the key hint's "[Alt+S]"); `useReaderCues.ts`'s "Codex review
+  (reader-hook-rw3a): F1 ..." list is now "What the controller guarantees".
+- Plans dropped with their stage: `windows/PanelWindow.tsx` "hosted ... until their replacements land",
+  `today/ContinueLessonCard.tsx` "LS8 restyles", `app.css` "ten tabs until Phase 2's four places" and "while the
+  ten-tab bar lasts (Phase 2)" (now "however many tabs the bar holds").
+
+### What was kept, and why
+
+- Version tags beside their behaviour (`mvp-0.63` in `GuideRail.tsx`, `readerShared.ts`, `readingReports.ts` and
+  three places in `useReadingProgress.ts`), record pointers under `docs/reviews/` (`reader-rd-retire.md`,
+  `ux-phase4-feedback-codex-review.md` §9 for the exposure invariant, `adaptive-hints-H2a.md` §9 for the hint RPCs,
+  `reader-workbench-RW4b.md`, `reader-rw5d-g-sm14-probe.md`, now also given where the sketch compartment explains why
+  a URL-loaded Worker had to go).
+- Domain words: a key (F6), the methods (RK4, FNV-1a), the workbench's "step 1" and example copy ("step 3 has changed",
+  "§5.4 Mixtures", "Axler §5.A", "Book A §3.4", "Dec 1"), a notebook's or a poll's owner, `owner kind "source"`, the
+  vault owner's terminal voice, "the owner's Firefox theme" as the selection colour's design reference (as wave R kept
+  it), "Codex by default" and "the Codex turn timeout" (a provider route and its limit), the landing of an answer or a
+  seek, the reveal and hypothesis ledgers, "reviewed" placements, the mockup's values and selectors.
+- `WhyThisItem.tsx`: "below the successor, `selection` off, a predecessor serve" names the algorithm versions the
+  draw needs, and stays.
+- `build.py`'s first docstring paragraph ("Build the sketch engine (Reader RW5d P2): ..."): the script reads it as its
+  argparse description (`__doc__.split("\n\n")[0]`), so it is CLI help, a data string (listed below).
+- Directives (`eslint-disable-next-line`), untouched; the proof compares them.
+
+### What reads these files' text
+
+Looked for before editing, and run after (see Checks): `attentionBudget.test.tsx` (`ScopedSource.tsx`,
+`PdfReaderPane.tsx`, `reader/*.tsx`, `reader/figures/*.tsx`, `workbench/*.tsx` raw, for `animation:`/`transition:` and
+the waiting mark; `app.css`'s Reader rules split on `}`), `scrollStaysInReader.test.tsx` (the Reader's modules raw, for
+`scrollIntoView`), `voices.test.tsx` (`ScopedSource.tsx` and `reader/*.tsx` raw: a model field's line needs
+`<ModelVoice` within three lines above, and `<Faint>` text), `cues.test.ts` (`MarginMark.tsx`, `ReaderCueSettings.tsx`,
+`useReaderCues.ts` string literals with a space, comments included; `app.css`'s cue-mark rules), `hintCopy.test.ts`
+(the same over `HintPanel.tsx`, `useAdaptiveHints.ts`, `hintCopy.ts`), `figureGrammar.test.ts` (the figure files raw,
+for `eval` and the like), `wb3Words.test.ts` and `deskClassRules.test.ts` (desk components raw, `className=`
+expressions; stylesheets with comments stripped), `paletteContrast.test.ts`, `ScopedSource.discoveredCues.test.tsx`,
+`InboxStrip.test.tsx`, `navBar.test.ts`, `shellClip.test.ts` (`app.css` selectors and rule bodies anchored at a line
+start), `paperPalette.test.ts` (`desk.css`'s source-window block), `keymap.test.ts`, `shellChrome.test.ts`,
+`retryWiring.test.tsx`, `HeldNotice.test.tsx`, `InspectorLearnerParts.plainWords.test.tsx`,
+`denyList.workbench.test.ts`, `workbenchNouns.test.ts`; in Python, `tests/test_figure_label_wording.py` (the entry
+lines of `FIGURE_FRAME`, `SKETCH_FRAME`, `RICH_FRAME`), `tests/test_figures_fix_round4.py` (`MAX_EXPANDED_DEPTH`'s code
+line), `tests/test_workbench_text_gaps.py` (`WHERE_THIS_GOES`'s entries), `tests/test_notes_never_read.py` (every
+source file, for the retired notes names). The sketch engine: the wasm artifacts are pinned to their own digests
+(`engine.lock.json`'s `output.sha256`, which `build.py --check` rebuilds and compares), nothing hashes the harness's
+text, and the harness has no `__LINE__`; its two edits stay inside comments on their own lines. The engine was not
+rebuilt.
+
+### The proof
+
+`commit.sh` ran the proof against `HEAD` before each TypeScript and stylesheet commit; the C and Python commit ran
+`cproof.py` and `~/.cache/learnloop-csweep/proof.py` the same way. `cproof.py` requires the text with every comment
+removed (`/* */` and `//`, outside string and character literals) to be identical after whitespace normalisation, and
+the line count to be unchanged; mutation checks before use: a changed number in a `#define`, an added line and a
+changed string each failed, a changed comment passed. Over the whole wave against the base at the end:
+
+    proof-ts: 199/199 files comment-only vs c90218062e
+    proof-other: 7/7 files comment-only vs c90218062e
+    proof-c: 1/1 files comment-only vs c90218062e
+    proof: 1/1 files comment/docstring-only vs c90218062e
+
+`git diff --name-only c90218062e HEAD` lists the 208 source files only (before this record).
+
+### Data strings left for the follow-up
+
+None of this range's string literals or JSX text carries a stage, spec or review id (`strscan.cjs` found the F6 key,
+"fixed-step RK4" in a figure's copy, SVG path data and quoting glyphs). One outside it: `sketch-engine/build.py`'s
+first docstring paragraph, "Build the sketch engine (Reader RW5d P2): QuickJS-ng compiled to WebAssembly.", which
+`--help` prints. No generated or vendored file lies in this range (`katex.min.js` and `markdown/page-markdown.js`
+beside the engine were not touched).
+
+### Where I was unsure
+
+- `desks/source/types.ts`: "The reading `spanId` was found on (UX Phase 3 fix round 1, F3: Today's threads)" is
+  "(as Today's threads give it)", read from the original's parenthesis, not checked in Today's code.
+- `reader/useLibraryAsk.ts`: "the same find_practice call as DL3's box" is "the same find_practice call the other
+  practice offers make": DL3's box was not identified; `SourceOffers.tsx` and `TutorOffers.tsx` were checked to call
+  `findPractice`.
+- `reader/activity.ts` and `useReaderVisit.ts`: "RO0 row 4", "RO0 rows 3 and 4" are "Recorded for the router's
+  objective" / "For the router's objective"; which reader of the router objective uses them was not traced.
+- `reader/useReaderInquiry.ts`: "that is the ported branch's contract (its retry test, G1)" is "that is the
+  clarification threads' contract"; the retry test was not identified.
+- `reader/TutorAnswer.tsx`: "an exchange from before RW1c" is "an exchange saved without a tutor view".
+- `desks/pen/recognizer.ts`: "the spec's recognizer geometry (§10.10's table), taken from the mockup's recognizer with
+  the details the table leaves out" is "the mockup recognizer's geometry, with every detail spelled out".
+- `desks/sideBySide/pairs.ts`: "Records: follow_along_moved (salience only), as the second pane recorded it" lost its
+  last clause; whether the v1 second pane still records it was not checked.
+- `reader/figures/FigureInline.tsx`: two `FIGURE_FRAME` doc comments that were only a stage id ("RW5c (§6.6).", "RW5d
+  P1.") now say what their entry is for (`rebuild`, `fromYourBooks`), read from `useFigures.ts`'s and the file's own
+  docs.
+- `today/CalmDailyRings.tsx`: "The owner-approved reading minutes" is "The sidecar's reading minutes to close".
+- `sketch_engine.c`: the tick budget's "(measured, review file)" is "(measured)"; the review file was not named, so no
+  pointer was lost that a reader could follow.
+
+### Where wave S stopped
+
+The whole scope is handled: last file `apps/learnloop-tauri/sketch-engine/build.py`. Every non-test TS/TSX file of
+`apps/learnloop-tauri/src/` from `screens/desks/pads/ClipAccumulatorRail.tsx` on, the stylesheets, `sketch_engine.c`
+and `build.py`. With wave Q and R this finishes the desktop frontend's non-test source. Left: the desktop's tests (476
+test files and snapshots at wave Q's count, 406 flagged, 994 flagged blocks; their provenance is mostly in test names,
+which are data), `tauri/other` (`sketch-frame.html`, `vite.config.mjs`, `vite.browser.config.mjs`,
+`sketch-engine/markdown/build.mjs`: 4 flagged blocks), and the data-string follow-ups of waves Q to S. Commits:
+`6892785bef` the desks' second half, `f856654071` feedback, lessons and practice, `5e8cccc0fa` the Reader's components,
+`8e764f8e82` a lint fix in `ScopedSource.tsx`, `566ff3210a` the Reader's smaller modules, `59e38d6952` its largest
+hooks, `107f08fc9e` its figures (with the bare section citations of ten earlier Reader modules), `aba0aa28c2` Today,
+Under the hood and the workbench, `551f455388` a lint fix in `RichFigure.tsx`, `c5dba57a11` the stylesheets,
+`549dcd6ad2` the sketch engine's sources, then this record. No vault note was regenerated.
+
+### Checks
+
+Each in a 4 GB scope (`MemoryMax=4G`, `MemorySwapMax=1G`), one at a time, on committed code, in
+`apps/learnloop-tauri/`:
+
+- `npx vitest run … --maxWorkers=2`, run 1 (every test in `src/screens/desks` and `src/styles`, plus
+  `components/InboxStrip.test.tsx`, `app/keymap.test.ts`, `app/shellChrome.test.ts`, `copy/denyList.workbench.test.ts`,
+  `components/HeldNotice.test.tsx`, `components/InspectorLearnerParts.plainWords.test.tsx`,
+  `screens/attentionBudget.test.tsx`, `screens/retryWiring.test.tsx`): "Test Files  135 passed (135)", "Tests  1164
+  passed (1164)".
+- Run 2 (every test in `src/screens/reader`, `feedback`, `knowledgeMap`, `lessons`, `practice`): "Test Files  172
+  passed (172)", "Tests  1937 passed (1937)".
+- Run 3 (every test in `src/screens/today` and `workbench`, and the top-level tests of `src/screens`): "Test Files  92
+  passed (92)", "Tests  993 passed (993)".
+- `npm run typecheck`: exit 0, no error.
+- Python, `-n 2 -m "not arc_close"`, one run of 20 files (`test_desktop_rpc_contract.py`, `test_ux_walk_harness.py`,
+  `test_figure_view_label_codes.py`, `test_notes_never_read.py`, `test_public_tip_guards.py`,
+  `test_reader_pdf_selection.py`, `test_reader_rd1_model_parity.py`, `test_workbench_text_gaps.py`,
+  `test_figure_label_wording.py`, `test_figures_fix_round4.py`, `test_figures_scope_redesign.py`,
+  `test_reader_intentions.py`, `test_reader_rw1c_review.py`, `test_rw5c_display_twins.py`, `test_rw5c_katex_tree.py`,
+  `test_sketch_engine.py`, `test_sketch_sandbox_review.py`, `test_sketch_hostile.py`, `test_ux_phase4_feedback.py`,
+  `test_causal_repair_sidecar_rpcs.py`): "1086 passed, 2 skipped in 66.76s (0:01:06)"; `test_architecture.py` alone:
+  "18 passed in 23.37s".
+
+### Slips, and how they were caught
+
+- Twice a removed parenthesis left a comment reading as a CSS declaration: "with no animation (K14): the jump" in
+  `ScopedSource.tsx` and "on an animation (spec §8.5): the note" in `RichFigure.tsx` became "animation: ...", which
+  `attentionBudget.test.tsx`'s lint reads as a style. The test runs caught both; each was reworded in a commit of its
+  own (`8e764f8e82`, `551f455388`), and every commit was then searched for `animation`/`transition` followed by a
+  colon in a comment of the Reader's files.
+- `hard.py` counts a bare `§` as a soft word, so blocks whose only provenance was "(spec §13.1)" or "(UX §4.12)" were
+  not in its output; `secscan.py` found 25 across the Reader's files (13 of them in modules already committed), all
+  fixed in the figures commit, and every later group was scanned with it before its commit.
+- A partial-line `apply.py` entry that joins two lines, or whose new text runs longer than the old, can put a line
+  past 120 characters: about ten did (`pads/model.ts`, `reader/activity.ts`, `reader/useSidePane.ts`,
+  `reader/DoseOffer.tsx`, two in `reader/useReaderInquiry.ts` and others); the long-line check after every spec caught
+  each, and the paragraph was reflowed by hand.
+- An entry deleting a parenthesis at the start of a continuation line ("(Codex review F2): Keep leaves ...") would
+  leave the line starting with ":" or ";"; about fifteen such entries were rewritten to span the line before, before
+  their spec was applied (the punctuation check after every spec found none left).
+- `view.py`'s output was filtered with `grep -v "0 flagged)"`, which also drops the headers of files with 10, 20 or 30
+  flagged blocks (their blocks still showed); the file of each block was confirmed by path in the spec.
+- The figures commit's message said "nine" earlier modules where the change touched ten; the message was amended
+  before anything else was committed (message only, no tree change).
+- Vitest run 2 covered 172 test files, past the roughly 150 the run was to stay under; it passed in 75 s with no
+  memory trouble, but the split should have put `practice` and `feedback` in run 3.
+- No code or data string changed in any commit: the proof held each time.
