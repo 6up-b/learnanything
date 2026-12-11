@@ -1,5 +1,5 @@
-// The phone keeps its own place in a book (UX audit part 4, the phone re-walk, phone-r4b #53 and #81: reading always
-// opened at the top of the section, after the Read tab was left and opened again). The place is the first passage on
+// The phone keeps its own place in a book, so reading does not open at the top of the section after the Read tab is
+// left and opened again. The place is the first passage on
 // screen once the learner has moved the page themselves; the Reader opens at it again, in that section. A section
 // with no place kept opens at its top.
 import { vi } from "vitest";
@@ -132,8 +132,8 @@ describe("the phone Reader keeps this phone's place", () => {
     expect(readPlaces()[0]).toMatchObject({ sectionId: "u1", spanId: null });
   });
 
-  // The review of the re-walk's fixes: the section was chosen from the shared history's furthest section first, so a
-  // learner back in chapter 1 reopened in chapter 2, and that opening overwrote chapter 1's place.
+  // The section this phone was last in comes before the shared history's furthest section: chosen the other way, a
+  // learner back in chapter 1 would reopen in chapter 2, and that opening would overwrite chapter 1's place.
   async function readOnInChapterOneAfterChapterTwo() {
     setUp();
     answers["reader.get_progress"] = { version: 1, extractionId: "ext1", sections: [

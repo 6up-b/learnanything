@@ -25,7 +25,7 @@ import { WAITING_COPY } from "@desktop/copy/waiting";
 import { heldNoticeLine } from "@desktop/copy/heldNotice";
 import { Waiting, CAN_LEAVE } from "../components/Waiting";
 
-/** §3.4: plain LaTeX entry with a small bar of common commands; a real math keyboard is later. */
+/** Plain LaTeX entry with a small bar of common commands; a real math keyboard is later. */
 const SYMBOLS = ["$", "^{}", "_{}", "\\frac{}{}", "\\sqrt{}", "\\sum", "\\int", "\\infty", "\\pi", "\\theta", "\\lambda", "\\le", "\\ge", "\\ne", "\\to"];
 const DRAFT_DEBOUNCE_MS = 800;
 
@@ -34,17 +34,17 @@ export interface QuestionTarget {
   readonly schedulerCandidateId: string | null;
   /** A draft the checkpoint holds for this item. */
   readonly restored?: { answer: string; submissionId: string | null; stuck: boolean; assist: DraftAssist } | null;
-  /** Mobile v2 J1: the plan presentation this serve is (router R2a), which the answer binds to. */
+  /** The plan presentation this serve is, which the answer binds to. */
   readonly planPresentationId?: string | null;
-  /** Mobile v2 J6: a randomized check is answered cold. No help is offered, and no label says why. */
+  /** A randomized check is answered cold. No help is offered, and no label says why. */
   readonly noHelp?: boolean;
 }
 
 /** The phone's serve of a plan question also says when it is the day's randomized check (`noHelp`). */
 type PhoneItemDetail = PracticeItemDetail & { readonly noHelp?: boolean };
 
-/** Mobile v2 V3 (D3): the host says the phone answers this probe itself (`phoneAnswers`); otherwise an active
- *  contract waits for the desktop, as in V2. */
+/** The host says the phone answers this probe itself (`phoneAnswers`); otherwise an active
+ *  contract waits for the desktop. */
 type PhoneProbeContract = ProbeContractDto & { readonly phoneAnswers?: boolean };
 
 /** The desktop's runtime guard (`PracticeScreen.activeProbeContract`): a malformed or incomplete contract never
@@ -97,7 +97,7 @@ function failureLine(failure: CommandError): string {
   return failure.message;
 }
 
-/** A skip sent: the host says it did it, the host says it didn't, or no reply says either (F11). */
+/** A skip sent: the host says it did it, the host says it didn't, or no reply says either. */
 export type SkipOutcome = "recorded" | "refused" | "unknown";
 /** An `unknown` skip, once the checkpoint has been read, if it could be. */
 export type SkipSettled = "landed" | "landed_written_since" | "not_landed" | "unreachable";
@@ -155,7 +155,7 @@ export function QuestionScreen({
 }: {
   session: SessionSnapshot;
   target: QuestionTarget;
-  /** The session moved to another device: nothing here writes (§6.5). */
+  /** The session moved to another device: nothing here writes. */
   frozen: boolean;
   onFeedback: (attemptId: string, practiceItemId: string) => void;
   /** The host is already working on this key: wait for it there, not here. */
@@ -166,14 +166,14 @@ export function QuestionScreen({
   /** Landed, the App has dropped the phone's copy and moved on, unless `writtenSince` says there's more to keep. */
   onSkipUnknown: (practiceItemId: string, writtenSince: () => boolean) => Promise<SkipSettled>;
   onBack: () => void;
-  /** A submit or a skip on its way, so the frame's Back waits too (Codex review of V1, F1). */
+  /** A submit or a skip on its way, so the frame's Back waits too. */
   onBusy?: (busy: boolean) => void;
   onError: (error: unknown) => void;
 }) {
   const { practiceItemId } = target;
   const sessionId = session.sessionId;
   const [opened] = useState(() => openedDraft(session.sessionId, target));
-  // The help this draft has had: an item's own hint revealed here adds to it (J16).
+  // The help this draft has had: an item's own hint revealed here adds to it.
   const [assist, setAssist] = useState<DraftAssist>(opened.assist);
   const assistRef = useRef(assist);
   assistRef.current = assist;
@@ -183,7 +183,7 @@ export function QuestionScreen({
   const [item, setItem] = useState<PracticeItemDetail | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [probeActive, setProbeActive] = useState(false);
-  // Mobile v2 V3: the active contract the phone answers itself (cold: no hints, no Ask, no tutor).
+  // The active contract the phone answers itself (cold: no hints, no Ask, no tutor).
   const [probe, setProbe] = useState<PhoneProbeContract | null>(null);
   const [loadRevision, setLoadRevision] = useState(0);
   const [answer, setAnswer] = useState(opened.answer);
@@ -194,14 +194,14 @@ export function QuestionScreen({
   const submissionId = useRef(opened.submissionId);
   const sentInput = useRef<SubmitInput | null>(opened.sentInput);
   const outcome = useRef<SubmitOutcome>(opened.outcome);
-  // A skip on its way ends this draft if it lands: no save may put the draft back meanwhile (F10).
+  // A skip on its way ends this draft if it lands: no save may put the draft back meanwhile.
   const skipInFlight = useRef(false);
   const revision = useRef(opened.revision ?? 0);
   // A skip with no reply and no read of the checkpoint since: the revision it was sent at. It may have
-  // landed, so no write yet (F11), and landing would discard only that revision (verify finding 1).
+  // landed, so no write yet, and landing would discard only that revision.
   const skipRevision = useRef<number | null>(opened.skipRevision ?? null);
   const shownAt = useRef(Date.now());
-  // Recognition and effort RE0: the attempt's active seconds, the desktop's own clock (the router objective's), kept
+  // The attempt's active seconds, the desktop's own clock (the router objective's), kept
   // under this draft's session and item so a resumed question carries them. Sent beside `latencySeconds`, never blended.
   const activeClock = useAttemptClock();
   // Its own copy may hold what never reached the checkpoint, or the checkpoint may have moved on to
@@ -240,7 +240,7 @@ export function QuestionScreen({
     let cancelled = false;
     setLoadError(null);
     // The serve, and the serve event: committing a presentation is what the desktop's screen does
-    // too (§6.4). Only an inactive contract means ordinary practice.
+    // too. Only an inactive contract means ordinary practice.
     Promise.all([phone.getPracticeItem(practiceItemId, sessionId), phone.getProbeContract(practiceItemId, sessionId)])
       .then(([detail, contract]) => {
         if (cancelled) return;
@@ -253,14 +253,14 @@ export function QuestionScreen({
       })
       .catch((error: CommandError) => {
         if (cancelled) return;
-        // Mobile v2 V3: a single-use question served on the desktop (or not yet the phone's to open) is the
+        // A single-use question served on the desktop (or not yet the phone's to open) is the
         // desktop's, as an item the phone can't show is: Next goes on past it.
         if (error.code === "desktop_only" || error.code === "generated_probe_closed" || error.code === "generated_probe_reserved") {
           onDesktopOnly(practiceItemId);
           return;
         }
         onError(error);
-        // A stale app: the connection line says so and offers Reload; Try again and Back stay (F3).
+        // A stale app: the connection line says so and offers Reload; Try again and Back stay.
         setLoadError(staleRefusal(error) ? "" : error.message);
       });
     return () => {
@@ -316,7 +316,7 @@ export function QuestionScreen({
   }
 
   /**
-   * J16 partial: the item's next own hint. The sheet said what it changes before this (◌ with help);
+   * The item's next own hint. The sheet said what it changes before this (◌ with help);
    * the count rides on the draft and the submit as the desktop's does, and the reveal row is telemetry
    * the screen never waits on (`practice.record_hint_reveal`, which the server refuses in a probe).
    */
@@ -397,7 +397,7 @@ export function QuestionScreen({
 
   /**
    * The key's last request may have reached the host. Ask before sending anything under it or
-   * under another: true means the host had it, and the screen has moved on (F2). This read is the
+   * under another: true means the host had it, and the screen has moved on. This read is the
    * only thing that settles a key: a submit's own error may be the job's end or a refusal that never
    * reached it, and the two look the same from here (a lost response, then host_busy on each retry).
    * An error here sends nothing, and the question stays as it is.
@@ -429,7 +429,7 @@ export function QuestionScreen({
     const assist = assistRef.current;
     const hints = assist.hintsUsed + (assist.pageSeen ? 1 : 0);
     if (probe) {
-      // Mobile v2 V3: a probe's answer consumes its presentation, with no help (the contract offered none).
+      // A probe's answer consumes its presentation, with no help (the contract offered none).
       return {
         sessionId,
         practiceItemId,
@@ -487,7 +487,7 @@ export function QuestionScreen({
       const changed = sent !== null && (sent.answerMd !== latest.current.answer || Boolean(sent.declaredStuck) !== latest.current.stuck);
       if (outcome.current === "failed" && (changed || sent === null)) {
         // That key's job is over and its params are not these, so this is a new request. Short of
-        // that, §6.3 compares a retry's params, so a retry resends the same one, field for field.
+        // that, the host compares a retry's params, so a retry resends the same one, field for field.
         submissionId.current = newUlid();
         sentInput.current = null;
         outcome.current = "none";
@@ -506,7 +506,7 @@ export function QuestionScreen({
       remember();
       sending = true;
       const result: AttemptResultDto = await phone.submitAttempt(input, {
-        // A closed or killed app finds its way back from here (A4).
+        // A closed or killed app finds its way back from here.
         onAccepted: (job) => rememberPendingSubmit({ jobId: job.jobId, submissionId: key, sessionId, practiceItemId })
       });
       await finish(result.attemptId, key);
@@ -526,7 +526,7 @@ export function QuestionScreen({
         return;
       }
       // The App's banner says where the session went, and the connection line that this app is
-      // stale (F3); this screen has nothing to add.
+      // stale; this screen has nothing to add.
       if (command.code === "session_moved" || staleRefusal(command)) {
         onError(error);
       } else {
@@ -589,8 +589,8 @@ export function QuestionScreen({
   // A serve's honest label when its cold check could not be taken (`queue.eligibility_dto`).
   const eligibilityMessage = (item as unknown as { eligibility?: { message?: string | null } }).eligibility?.message;
   if (waitsForDesktop) {
-    // §6.4: the serve is committed and the check waits on the desktop; no skip is recorded. Mobile v2 V3: only
-    // while the phone answers no probe (the host's phone_probes off, or the vault below V3's tag).
+    // The serve is committed and the check waits on the desktop; no skip is recorded. Only while the
+    // phone answers no probe (the host's phone_probes off, or the vault below the tag that opens them to it).
     return (
       <div className="screen">
         <h1>{item.learningObjectTitle}</h1>
@@ -601,12 +601,12 @@ export function QuestionScreen({
       </div>
     );
   }
-  // J16: an item's own hints, unless this answer is to be cold (a randomized check, a check on your
+  // An item's own hints, unless this answer is to be cold (a randomized check, a check on your
   // own, a cold follow-up lane), where help would make it a non-success: none is offered then. The
   // serve itself says so for the randomized check (`noHelp`), so a question restored from a checkpoint
-  // (a reload, another device) is as cold as the step that opened it (Codex review of V2, F5).
+  // (a reload, another device) is as cold as the step that opened it.
   const ownHints = item.hints ?? [];
-  // Mobile v2 V3 (D3): a probe answered here is cold too. Its contract disables hints, Ask, worked examples and the
+  // A probe answered here is cold too. Its contract disables hints, Ask, worked examples and the
   // answer; the phone offers none of them (it has no Ask or tutor at all), and the server refuses a hint during it.
   // An item an assessment holds (a later check from a lesson) offers no help at all, and says so in the desktop's own
   // words in place of the Check once banner (whose "help is still here" does not hold for it).
@@ -615,7 +615,7 @@ export function QuestionScreen({
   const helpOffered = !cold && !item.intentCheck && !item.activeFollowupKind && ownHints.length > 0;
   const revealed = helpOffered ? ownHints.slice(0, Math.min(assist.hintsUsed, ownHints.length)) : [];
   const checkBanner = held ? null : (probe?.intentCheck ?? item.intentCheck)?.banner;
-  // Mobile v2 §4.3: the symbol bar and Submit sit together in the thumb zone, kept above the
+  // The symbol bar and Submit sit together in the thumb zone, kept above the
   // keyboard by the shell's visual-viewport inset; the secondary actions wrap beneath.
   return (
     <div className="screen">
@@ -633,7 +633,7 @@ export function QuestionScreen({
       {presentedBlocks(item.presentation.blocks).map((block, index) => (
         <div key={`${block.kind}:${index}`}>
           {block.label ? <div className="dim">{block.label}</div> : null}
-          {/* Mobile v2 §2.3 (V4): a stored image and a page link render from the host; a remote image stays a link. */}
+          {/* A stored image and a page link render from the host; a remote image stays a link. */}
           <div className="markdown"><PhoneMarkdown value={block.markdown} /></div>
         </div>
       ))}
@@ -669,7 +669,7 @@ export function QuestionScreen({
       {failure ? (
         <p className="bad" role="alert">{failureLine(failure)}</p>
       ) : null}
-      {/* The owner's case 2 in the desktop's words; that the learner can leave is the phone's own true line (A4). */}
+      {/* The grading wait in the desktop's words; that the learner can leave is the phone's own true line. */}
       {submitting ? <Waiting testId="grading-wait" line={WAITING_COPY.checkingAnswer} later={`${WAITING_COPY.checkingAnswerLater} ${CAN_LEAVE}`} /> : null}
       {/* A skip rebuilds what comes next on the host, which can take seconds; the buttons are off meanwhile. */}
       {skipping ? <Waiting testId="skip-wait" line={WAITING_COPY.choosingNext} /> : null}

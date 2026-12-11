@@ -1,4 +1,4 @@
-// Mobile v2 §5.4's display cache: a bounded LRU of reader sections, the last copy of the plan and
+// The display cache: a bounded LRU of reader sections, the last copy of the plan and
 // lessons, dropped on a new revision and on a 401. And the database upgrade that adds it.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { call } from "../api/http";
@@ -94,7 +94,7 @@ describe("revocation (§1)", () => {
 });
 
 it("opening a version 1 database keeps its token and its waiting captures, and adds the display store", async () => {
-  // M2a's database, as an installed phone has it today.
+  // The version 1 database, as an older installed phone has it.
   await new Promise<void>((resolve, reject) => {
     const request = indexedDB.open("learnloop-phone", 1);
     request.onupgradeneeded = () => {
@@ -122,7 +122,7 @@ it("opening a version 1 database keeps its token and its waiting captures, and a
 });
 
 describe("an upgrade another tab holds up (Codex review of V1, F2)", () => {
-  /** M2a's database, left open in another tab: version 1, and no `versionchange` handler. */
+  /** An older app's database, left open in another tab: version 1, and no `versionchange` handler. */
   function openVersionOne(): Promise<IDBDatabase> {
     return new Promise<IDBDatabase>((resolve, reject) => {
       const request = indexedDB.open("learnloop-phone", 1);
@@ -152,7 +152,7 @@ describe("an upgrade another tab holds up (Codex review of V1, F2)", () => {
   it("this build closes its own connection when a newer build asks for the database", async () => {
     await putLatest("plan", { step: 1 });
     const newer = await new Promise<IDBDatabase>((resolve, reject) => {
-      // V4's build is version 3 (the intents store), so a newer one asks for 4.
+      // This build is version 3 (the intents store), so a newer one asks for 4.
       const request = indexedDB.open("learnloop-phone", 4);
       request.onblocked = () => reject(new Error("blocked by this build's open connection"));
       request.onsuccess = () => resolve(request.result);
@@ -163,8 +163,8 @@ describe("an upgrade another tab holds up (Codex review of V1, F2)", () => {
   });
 });
 
-// Codex re-review F1: the page images are one pairing's. A new token (pairing again, or a pairing link) drops
-// every kept page and stored image before anything is fetched under it, and the pre-fix cache name with it.
+// The page images are one pairing's. A new token (pairing again, or a pairing link) drops every kept page and
+// stored image before anything is fetched under it, and the v1 cache name (copies tied to no token) with it.
 describe("page images belong to the token they were fetched under", () => {
   it("a new token drops the page images; saving the same token again keeps them", async () => {
     const deleted: string[] = [];

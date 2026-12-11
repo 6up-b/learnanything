@@ -1,4 +1,4 @@
-// RE0 review: a phone question's carried active time is forgotten wherever its draft is cleared (finish, startup
+// A phone question's carried active time is forgotten wherever its draft is cleared (finish, startup
 // recovery, a waiting job's completion, a successful skip all clear the draft), so a later attempt on the same item in
 // the same session starts from zero and never inherits submitted seconds.
 import { beforeEach, expect, it } from "vitest";

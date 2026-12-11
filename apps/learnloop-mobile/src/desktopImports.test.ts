@@ -70,7 +70,7 @@ describe("the @desktop import walk", () => {
   it("no phone module reaches @tauri-apps, however deep", () => {
     const { reached, violations } = tauriPaths(phoneFiles());
     expect(violations).toEqual([]);
-    // Not vacuous: the shared modules §5.3 names are in the walk.
+    // Not vacuous: the desktop modules the phone shares are in the walk.
     const shared = [...reached].filter((file) => file.startsWith(DESKTOP_SRC)).map((file) => relative(DESKTOP_SRC, file));
     expect(shared).toEqual(expect.arrayContaining(["api/dto.ts", "api/queryCache.ts", "api/useCachedQuery.ts", "api/queryTags.ts", "render/MarkdownMath.tsx", "render/MathLiveEditor.tsx"]));
   });

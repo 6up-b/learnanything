@@ -1,4 +1,4 @@
-// Mobile v2 §2.2, J1/J4/J5: the phone's Today is the shared plan (owner decision D1), filtered at
+// The phone's Today is the shared plan, filtered at
 // the step by the host. One sentence, the router's line, the one count that explains an absence,
 // and one primary action in the thumb zone: Begin, Next, or (the plan done) Keep going. Everything
 // shown is the plan DTO's; nothing here decides what comes next.
@@ -74,22 +74,22 @@ export function PlanToday({
   session: SessionSnapshot | null;
   finished: PhoneSessionEndDto | null;
   busy: boolean;
-  /** Next is with the host: a decision at a boundary can take a while (§2.2). */
+  /** Next is with the host: a decision at a boundary can take a while. */
   choosing: boolean;
   onBegin: (minutes: number) => void;
   /** The phone's Next; `skip` is the desktop's skip link, for what waits for the desktop. */
   onNext: (skip?: string | null) => void;
   onKeepGoing: (stop: boolean) => void;
   onEnd: () => void;
-  /** What the read says Today is: the plan, or (the plan off) M2a's queue. */
+  /** What the read says Today is: the plan, or (the plan off) the queue. */
   onMode: (mode: "plan" | "queue") => void;
-  /** IH3: "Something else would help" was chosen and served (the plan's reply: an item opens, or Today shows it). */
+  /** "Something else would help" was chosen and served (the plan's reply: an item opens, or Today shows it). */
   onSomethingElse?: (reply: PhoneSomethingElseDto) => void;
-  /** WB3 DA1: 1-tap 60s Ignition, the plan's own next step. */
+  /** The one-tap 60-second Ignition, the plan's own next step. */
   onStartIgnition?: () => void;
-  /** WB3 DA3: a waiting-room entry, opened through the plan (it serves and records the planned question). */
+  /** A waiting-room entry, opened through the plan (it serves and records the planned question). */
   onStartWaitingItem?: (practiceItemId: string) => void;
-  /** UX fix stage 4 (F19): a question left for Today has a draft; this reopens it as it was. */
+  /** A question left for Today has a draft; this reopens it as it was. */
   onResume?: (() => void) | null;
   /** A minutes chip the host refused because another device holds the open session: the chips show only while this
    *  phone has none, so the refusal is that device's session, and where it goes is the learner's to say. */
@@ -103,7 +103,7 @@ export function PlanToday({
   const nextPractice = useLatestNextPractice(query.data?.nextPractice);
   useNextDayRefresh(nextPractice?.calendar.nextDayStartsAt, () => void query.refetch().catch(() => undefined));
   const [minutesBusy, setMinutesBusy] = useState(false);
-  // WB3 DA1/DA3/DA4: soft fetch of adherence launch surface (calm rings, 60s ignition, pause day, waiting room).
+  // A soft fetch of the adherence launch surface (calm rings, 60s ignition, pause day, waiting room).
   // Degrades silently when offline or unsupported so Today's plan never blocks or shows an error.
   const [launchSurface, setLaunchSurface] = useState<LaunchSurfaceDto | null>(null);
   const [pauseBusy, setPauseBusy] = useState(false);
@@ -125,7 +125,7 @@ export function PlanToday({
     };
   }, [sessionId]);
   const waitingRoomItems = useMemo(() => waitingRoomCandidates(launchSurface, deferredIds), [launchSurface, deferredIds]);
-  // First questions arrive (P11): an empty day says why, in the desktop's words for the same states (the shared
+  // While the first questions arrive, an empty day says why, in the desktop's words for the same states (the shared
   // `todayCause`), read from the books' lines as the Read tab gets them. Today's list is not read here, so a book's
   // questions are named by how many were written, and the primary action stays the plan's. A failed read says nothing.
   const empty = emptyDay(query.data) && (query.data?.plan?.blocks.length ?? 0) === 0;
@@ -170,7 +170,7 @@ export function PlanToday({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query.data, query.error]);
 
-  // UX fix stage 4 (F19): a draft left for Today is offered in every state of the plan, a failed read included, so it is
+  // A draft left for Today is offered in every state of the plan, a failed read included, so it is
   // never behind a screen that does not show it. In the thumb zone, above the primary action, which stays the same.
   const resumeEntry = onResume ? (
     <button className="plain block" type="button" disabled={busy || choosing} onClick={onResume}>
@@ -355,9 +355,9 @@ export function PlanToday({
 
   const held = step?.kind === "held_for_desktop" ? step : null;
   if (plan.status !== "open" || held?.stopOffer) {
-    // J5: the stop offer, in both directions. "Keep going" is the primary action; the stop is the engine's.
+    // The stop offer, in both directions. "Keep going" is the primary action; the stop is the engine's.
     // A stop drawn while work waits for the desktop is offered the same way: the plan stays open for
-    // that work, and Keep going overrides the stop in place (Codex re-review of V2, F7).
+    // that work, and Keep going overrides the stop in place.
     return (
       <div className="screen">
         <h1>Today</h1>
@@ -397,7 +397,7 @@ export function PlanToday({
       {!held && !sentence && empty ? todayNext : null}
       <RouterLine decision={data.routerDecision} explainId={why.decisionId} />
       {waiting ? <p className="dim" role="status">{waiting}</p> : null}
-      {/* IH6: the desktop's open workbench holds what a read would decide; the phone's Next is an explicit step and decides. */}
+      {/* The desktop's open workbench holds what a read would decide; the phone's Next is an explicit step and decides. */}
       {plan.questionInProgress && !choosing ? (
         <p className="dim" role="status" data-testid="today-in-progress">A question is in progress on the desktop. Next here goes on without it.</p>
       ) : null}

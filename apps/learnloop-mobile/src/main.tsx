@@ -14,7 +14,7 @@ async function start(): Promise<void> {
   // Before the first paint, so a manual light or dark choice never flashes the other one.
   applyTheme(readThemeChoice());
   // A pairing link's token is saved before the first render, unless the database is waiting on
-  // another tab: then the App says so at once, and the save lands when that tab closes (F2).
+  // another tab: then the App says so at once, and the save lands when that tab closes.
   await new Promise<void>((resolve) => {
     const stop = subscribeDbBlocked(() => {
       if (dbBlocked()) done();
@@ -32,7 +32,7 @@ async function start(): Promise<void> {
       <App />
     </StrictMode>
   );
-  // The shell works with the desktop asleep (§7). A browser without service workers still runs.
+  // The shell works with the desktop asleep. A browser without service workers still runs.
   if (import.meta.env.PROD && "serviceWorker" in navigator) {
     void navigator.serviceWorker.register("/app/sw.js", { scope: "/app/" }).catch(() => undefined);
   }

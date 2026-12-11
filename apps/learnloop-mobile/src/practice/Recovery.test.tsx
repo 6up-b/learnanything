@@ -1,5 +1,4 @@
-// Coming back (A4), and a question through what can go wrong (Codex review of M2a, F1-F11)
-// Split out of App.test.tsx (mobile v2 V2, V1's carried item): the cases are unchanged.
+// Coming back, and a question through what can go wrong.
 import {
   act, answers, App, beforeEach, beginSession, cacheSessionId, called, calls, cleanup, describe, expect, fakeFetch, feedback, fireEvent,
   getAnswers, gets, installFakeHost, it, item, listOutbox, PLAN_OFF, queue, rememberPendingSubmit, render, respond, row, saveCredential,
@@ -499,7 +498,7 @@ describe("a question through what can go wrong (Codex review of M2a)", () => {
       await screen.findByText(/AI grading is unavailable/);
       const sent = called("submit_attempt")[0].params;
       expect(sent).toMatchObject({ latencySeconds: 42, schedulerCandidateId: "cand_i1" });
-      // RE0: the active seconds go beside the latency, on their own clock (never more than the time since it opened).
+      // The active seconds go beside the latency, on their own clock (never more than the time since it opened).
       expect(Number.isInteger(sent.activeSeconds)).toBe(true);
       expect(sent.activeSeconds as number).toBeLessThanOrEqual(42);
       first.unmount();
@@ -557,7 +556,7 @@ describe("a question through what can go wrong (Codex review of M2a)", () => {
       fireEvent.click(screen.getByRole("button", { name: "Capture" }));
       expect(await screen.findByLabelText("A thought, a problem or a link")).toBeTruthy();
       expect(screen.queryByRole("textbox", { name: "Your answer" })).toBeNull();
-      // UX fix stage 4 (F19): the Today tab opens Today's list, the question kept under it behind "Resume your answer".
+      // The Today tab opens Today's list, the question kept under it behind "Resume your answer".
       fireEvent.click(screen.getByRole("button", { name: "Today" }));
       fireEvent.click(await screen.findByRole("button", { name: "Resume your answer" }));
       expect(screen.getByRole("textbox", { name: "Your answer" }).textContent).toContain("Half an answer");

@@ -1,6 +1,6 @@
-// WB3 DA3: Mobile "2-Minute Waiting Room" pen-free micro-session view.
+// The phone's "2-Minute Waiting Room": a pen-free micro-session view.
 // Its entries are the server's (adherence.launch_surface's waitingRoom): today's planned pen-free, <= 90s micro-drills
-// (RE3 Setup-Only, Spot-It, 1-sentence spoken Explain-Back, light Pass-2 contrast checks), each named by its title and
+// (Setup-Only, Spot-It, 1-sentence spoken Explain-Back, light Pass-2 contrast checks), each named by its title and
 // kind, never by its stem: the question is shown only once the plan serves it. Pure mobile component with zero Tauri
 // imports (verified by desktopImports.test.ts).
 import { useMemo } from "react";

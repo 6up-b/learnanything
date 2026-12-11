@@ -19,9 +19,9 @@ import { PrintedAfterFeedback } from "../read/AsPrinted";
 const DIAGNOSIS_POLL_MS = 3000;
 
 /**
- * A look into the answer that didn't finish (`diagnosisStatus: "failed"`). UX fix stage 4 (F13, phone-2 #11): it said
- * what failed and not what to do. The reply carries only the status and offers the learner no retry, so the next step
- * is that nothing is needed: the grade and the feedback above stand, and Next goes on.
+ * A look into the answer that didn't finish (`diagnosisStatus: "failed"`). It says what to do, not only what failed.
+ * The reply carries only the status and offers the learner no retry, so the next step is that nothing is needed: the
+ * grade and the feedback above stand, and Next goes on.
  */
 export const DIAGNOSIS_FAILED_LINE = "The look into this answer didn't finish. Your grade stands, and nothing is needed from you: Next goes on.";
 
@@ -50,7 +50,7 @@ function FollowUpQuestions({ attemptId, feedback }: { attemptId: string; feedbac
       setPosition((value) => value + 1);
     } catch (failure) {
       // What was typed stays in the box. A second tap is the learner's choice: this call is not retried for them.
-      // A stale app is the connection line's to say (F3).
+      // A stale app is the connection line's to say.
       setError(staleRefusal(failure) ? null : (failure as CommandError).message);
     } finally {
       setBusy(false);
@@ -98,16 +98,16 @@ export function FeedbackScreen({
   onError
 }: {
   attemptId: string;
-  /** Next is with the host (a plan decision can take a while, mobile v2 §2.2). */
+  /** Next is with the host (a plan decision can take a while). */
   choosing?: boolean;
-  /** Mobile v2 V3: Next waits while this miss's question is being written, and says so (FG1 §6.1). */
+  /** Next waits while this miss's follow-up question is being written, and says so. */
   waitLine?: string | null;
   onNext: () => void;
-  /** Mobile v2 V3: a probe's answer points back at the miss whose feedback it released (FG1 §3 step 8). */
+  /** A probe's answer points back at the miss whose feedback it released. */
   onOpenFeedback?: (attemptId: string) => void;
-  /** The grade and its diagnosis are in, and no question of this miss comes next (spec_instruct_handoff_v1 §3a). */
+  /** The grade and its diagnosis are in, and no question of this miss comes next. */
   onSettled?: () => void;
-  /** IH3: the quiet "Something else would help" link, while the plan serves (absent: no link). */
+  /** The quiet "Something else would help" link, while the plan serves (absent: no link). */
   somethingElse?: {
     sessionId: string;
     onServed: (reply: PhoneSomethingElseDto) => void;
@@ -125,7 +125,7 @@ export function FeedbackScreen({
   const [card, setCard] = useState<DiagnosisCardDto | null>(null);
   const { followup, refresh: refreshFollowup } = useFollowup(attemptId, feedback?.followup);
   const followupHeld = followup?.held === true;
-  // What tutor help showed, as on the desktop (UX audit P6): nothing of it while a follow-up holds the feedback. Its
+  // What tutor help showed, as on the desktop: nothing of it while a follow-up holds the feedback. Its
   // quotes are the answer's own words, so they show only under the full answer's recorded display, asked on a tap.
   const helpFeedback = feedback ? withoutHelp(feedback, followupHeld) : null;
   const help = helpRevealView(helpFeedback ?? {}, (feedback?.criterionEvidence ?? []).map((row) => row.criterionId));
@@ -148,7 +148,7 @@ export function FeedbackScreen({
       .getFeedback(attemptId)
       .then(setFeedback)
       .catch((error: CommandError) => {
-        // A stale app: the connection line says so and offers Reload; Try again and Next stay (F3).
+        // A stale app: the connection line says so and offers Reload; Try again and Next stay.
         setLoadError(staleRefusal(error) ? "" : error.message);
         onError(error);
       });
@@ -188,7 +188,7 @@ export function FeedbackScreen({
     };
   }, [attemptId, diagnosisDone]);
 
-  // Spec_instruct_handoff_v1 §3a: what Next decides depends on the outcome just graded and on what its diagnosis found,
+  // What Next decides depends on the outcome just graded and on what its diagnosis found,
   // and with a question still on its way Next isn't a plan boundary. Fires again if this comes back true: that's harmless.
   // The bundle's read counts until `useFollowup` has taken it: both arrive in this same render.
   const followupRead = followup ?? feedback?.followup;
@@ -227,9 +227,9 @@ export function FeedbackScreen({
       </div>
     );
   }
-  // The end of the owner's case 2, in the desktop's words: the graded answer's feedback being read.
+  // The end of the grading wait, in the desktop's words: the graded answer's feedback being read.
   if (!feedback) return <div className="screen"><Waiting testId="feedback-wait" line={WAITING_COPY.openingFeedback} /></div>;
-  // FG1 §3 step 8: this answered a generated probe, so what the earlier miss held appears there now.
+  // This answered a generated probe, so what the earlier miss held appears there now.
   const heldFrom = feedback.heldFeedbackAttemptId ?? null;
   const reviewLine = reviewReasonLine(feedback.manualReviewReason);
   return (
@@ -240,7 +240,7 @@ export function FeedbackScreen({
       {reviewLine ? <p className="dim" data-testid="review-reason">{reviewLine}</p> : null}
       {/* Practice with help, and what a late read of the help means, in the desktop's words. */}
       {helpCountLines(helpFeedback ?? feedback).map((line) => <p className="dim" key={line} data-testid="help-count">{line}</p>)}
-      {/* Mobile v2 V4 (CA7): the problem as printed, as the desktop's Feedback shows it. */}
+      {/* The problem as printed, as the desktop's Feedback shows it. */}
       <PrintedAfterFeedback practiceItemId={feedback.practiceItemId} />
       {feedback.feedbackMd ? (
         <div className="markdown"><MarkdownMath value={feedback.feedbackMd} components={RemoteImageAsLink} /></div>

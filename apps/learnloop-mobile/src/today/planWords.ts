@@ -1,8 +1,8 @@
-// Mobile v2 §2.2, J1: the plan in the learner's words, on the phone. The desktop's
+// The plan in the learner's words, on the phone. The desktop's
 // `app/todayPlan.ts` says the same things, but it imports the desktop's Tauri client, so the phone
-// keeps this small formatter (§5.3: shared modules only when they reach no `@tauri-apps/*`). Like
-// the desktop's, it formats and decides nothing: every number is one the plan DTO carries (G3), the
-// lanes are never named, and the only count is what waits for the desktop (ux §4.1).
+// keeps this small formatter (it shares a desktop module only when that reaches no `@tauri-apps/*`).
+// Like the desktop's, it formats and decides nothing: every number is one the plan DTO carries, the
+// lanes are never named, and the only count is what waits for the desktop.
 import type { DailyPlanBodyDto, PlanBlockDto, PlanLane } from "@desktop/api/dto";
 import type { PhonePlanDto, PhoneSessionEndDto, PhoneStepDto } from "../api/phone";
 
@@ -49,11 +49,11 @@ function roomWords(minutesLeft: number): string {
 /**
  * "Up to 25 minutes today. First: 3 short questions from earlier days." Null with nothing open.
  *
- * UX fix stage 4 (audit F9 on the phone; phone-2 #22-54, "About 8 minutes left" that never moved): the number is the
- * plan's length (`minutesBudget`, an upper bound), or, once begun, the room left in it (`minutesLeft`: the budget less
- * the estimates of the blocks chosen so far, so it does not move while a block is answered). The words are the
- * desktop's since stage 3 (`app/todayPlan.ts` `planSentence`), so the two never read as one clock with two values.
- * The phone names only the block in hand: "First" before the plan is begun, "Next" after. Nothing computed changes.
+ * The number is the plan's length (`minutesBudget`, an upper bound), or, once begun, the room left in it
+ * (`minutesLeft`: the budget less the estimates of the blocks chosen so far, so it does not move while a block is
+ * answered, and so it never reads as a countdown). The words are the desktop's (`app/todayPlan.ts` `planSentence`),
+ * so the two never read as one clock with two values. The phone names only the block in hand: "First" before the
+ * plan is begun, "Next" after.
  */
 export function planSentence(plan: DailyPlanBodyDto): string | null {
   const open = plan.blocks.filter((block) => block.status !== "done");
@@ -62,7 +62,7 @@ export function planSentence(plan: DailyPlanBodyDto): string | null {
   const begun = plan.blocks.some((block) => block.status === "done" || Boolean(block.startedAt));
   const ahead = current ? `${begun ? "Next" : "First"}: ${blockPhrase(current)}.` : "The rest is chosen as you go.";
   if (plan.minutesAreASuggestion) {
-    // Router objective RO4: the plan's minutes are a suggestion; past them, say so plainly.
+    // The plan's minutes are a suggestion; past them, say so plainly.
     const past = Math.round(plan.minutesPastPlan ?? 0);
     const head = begun
       ? past > 0
@@ -78,8 +78,8 @@ export function planSentence(plan: DailyPlanBodyDto): string | null {
 }
 
 /**
- * "Done for today · 26 minutes spent answering." The time spent, never a count of items. Stage 4 (F9, the desktop's
- * words since stage 3): `actualMinutes` is each answered question's time plus each reading block's (daily_plan/view.py
+ * "Done for today · 26 minutes spent answering." The time spent, never a count of items, in the desktop's words:
+ * `actualMinutes` is each answered question's time plus each reading block's (daily_plan/view.py
  * `_actual_minutes`), not the session's length, so the words say whose time it is.
  */
 export function doneLine(data: PhonePlanDto): string {
@@ -105,7 +105,7 @@ export function finishedLine(finished: Pick<PhoneSessionEndDto, "attemptsRecorde
   return `Session finished: ${since === 0 ? "none" : answers(since)} since you continued here, ${total - since} before.`;
 }
 
-/** The one count the phone shows (ux §4.1): what explains an absence. Null when nothing waits. */
+/** The one count the phone shows: what explains an absence. Null when nothing waits. */
 export function waitingForDesktop(data: PhonePlanDto | null | undefined): string | null {
   const questionsWaiting = data?.device?.deferredCount ?? 0;
   const readings = data?.device?.readingsWaiting ?? 0;
@@ -128,7 +128,7 @@ export function stepOf(data: PhonePlanDto | null | undefined): PhoneStepDto | nu
   return (data.plan?.nextStep ?? null) as PhoneStepDto | null;
 }
 
-/** The current block's own "why" and its receipts (why? and details ▸, collapsed: ux §4.1). */
+/** The current block's own "why" and its receipts (why? and details ▸, collapsed). */
 export function currentWhy(plan: DailyPlanBodyDto): { why: string | null; details: string | null; decisionId: string | null } {
   const current = plan.blocks.find((block) => block.id === plan.currentBlockId) ?? null;
   return {

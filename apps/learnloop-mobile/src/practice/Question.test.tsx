@@ -1,5 +1,4 @@
-// A question: serve, draft, submit, skip
-// Split out of App.test.tsx (mobile v2 V2, V1's carried item): the cases are unchanged.
+// A question: serve, draft, submit, skip.
 import {
   act, answers, App, beforeEach, beginSession, cacheSessionId, called, calls, cleanup, describe, expect, fakeFetch, feedback, fireEvent,
   getAnswers, gets, installFakeHost, it, item, listOutbox, PLAN_OFF, queue, rememberPendingSubmit, render, respond, row, saveCredential,
@@ -73,7 +72,7 @@ describe("a question", () => {
     expect(called("submit_attempt")[1].params.submissionId).toBe(first);
   });
 
-  // UX audit part 4, UX-162 (phone-r4 #20-41): the raw "waiting for your OK" line, four times, with no control.
+  // Never the raw "waiting for your OK" line, repeated, with no control.
   it("says where to give the OK to use AI, and keeps the answer", async () => {
     answers.submit_attempt = { status: 409, body: { ok: false, error: { code: "waiting_for_ok", message: "LearnLoop is waiting for your OK before it uses AI.", retryable: false } } };
     await beginSession();
@@ -146,7 +145,7 @@ describe("a question", () => {
   });
 });
 
-// UX-76 (the live walk partread-3): an error hunt whose prompt already holds the work showed it twice.
+// An error hunt whose prompt already holds the work shows it once.
 describe("an error hunt's work, on the phone", () => {
   const WORK = "Since A(1,0) = (3,0) = 3(1,0),\nthe vector (1,0) is an eigenvector with eigenvalue 3.";
   const hunt = (prompt: string) => ({

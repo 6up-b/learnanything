@@ -1,19 +1,19 @@
-// The app shell, for a phone with no desktop in reach (spec §4.6, §7). Only /app/ is cached:
+// The app shell, for a phone with no desktop in reach. Only /app/ is cached:
 // never /api, /rpc or /pair, which is the shape the host's Cache-Control also says. Scope is
 // /app/ by this file's location, so those paths never reach this worker anyway; the check is
 // the second lock.
 //
-// One stated exception (mobile v2 §3.3, V4): the page and stored images the media lane serves.
+// One stated exception: the page and stored images the media lane serves.
 // Their URLs name their content and the host says `immutable`, so a copy is the thing itself; it is
 // shown only when the desktop can't be asked (`mediaResponse`).
 "use strict";
 
 // The build's hash, written in by the build (src/shell/swBuild.ts), so every build is a new worker
-// whose activate drops the last build's cache (mobile v2 §5.2). "dev" in the source.
+// whose activate drops the last build's cache. "dev" in the source.
 const BUILD = "dev";
 const SHELL_CACHE = `learnloop-shell-${BUILD}`;
 // Kept across builds (an image never changes), and cleared by the page on a 401, on a new token and when a
-// reading's protection changes (`src/store/displayCache.ts`, PAGE_CACHE). v2 (Codex re-review F1): every copy in it
+// reading's protection changes (`src/store/displayCache.ts`, PAGE_CACHE). v2: every copy in it
 // is tied to the token it was fetched under (`Vary: Authorization`); v1, which held copies tied to none, is not
 // carried over (activate drops every other name).
 const PAGE_CACHE = "learnloop-pages-v2";
@@ -68,7 +68,7 @@ async function trimPages(cache) {
   for (const key of keys.slice(0, Math.max(0, keys.length - PAGE_CACHE_ENTRIES))) await cache.delete(key);
 }
 
-// Network first, revalidated (Codex review of V4, F1): an image's bytes never change, but whether this phone may
+// Network first, revalidated: an image's bytes never change, but whether this phone may
 // see it does (a mark made on the desktop, a revoked token), so while the desktop answers every view asks it again
 // (`no-cache`: past the browser's own cache too; the host answers a matching copy with a bodiless 304 after its
 // checks). Only a 200 the host marked immutable is kept, and the copy is only the offline fallback: no answer at
@@ -84,7 +84,7 @@ async function hostCode(response) {
   }
 }
 
-// Codex re-review F1: a copy is one token's. The host says so (`Vary: Authorization`), and the Cache API then
+// A copy is one token's. The host says so (`Vary: Authorization`), and the Cache API then
 // matches a request only under the token the copy was fetched with; a copy that says nothing of it is never kept
 // and never answers (the page also drops the whole cache on a new token, `src/store/credential.ts`).
 function tokenBound(response) {

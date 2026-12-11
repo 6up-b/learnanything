@@ -1,5 +1,5 @@
-// The Progress place (mobile v2 §4.2). Goal cards, deliverables and the review feed arrive in
-// stage V7; until then the tab says so plainly.
+// The Progress place. Goal cards, deliverables and the review feed are not on the phone yet; until
+// they are, the tab says so plainly.
 export function ProgressScreen() {
   return (
     <div className="screen">

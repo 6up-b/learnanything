@@ -1,6 +1,6 @@
-// The selection sheet (mobile v2 §3.5): on release of a selection in the text, Ask, Save and Copy, from the
+// The selection sheet: on release of a selection in the text, Ask, Save and Copy, from the
 // bottom, never over the selection. Ask is the desktop's `reader.ask` on the selected passages' spans, as a
-// job (D2: the desktop's routes and budgets); its answer opens here, in the three voices (§ the book, ◇ the
+// job (under the desktop's routes and budgets); its answer opens here, in the three voices (§ the book, ◇ the
 // model, › you). Nothing about protection is decided here: a selection on what the reading holds out offers no
 // Ask (the desktop's rule), and the host refuses it anyway, as it refuses an Ask during a check on your own.
 import { useRef, useState } from "react";
@@ -133,7 +133,7 @@ export function SelectionSheet({
           ) : null}
         </div>
       ))}
-      {/* The owner's case 3: the reply arrives whole, so the line stays until it lands. */}
+      {/* The reply arrives whole, so the line stays until it lands. */}
       {thinking ? <Waiting testId="ask-writing" line={WAITING_COPY.writingReply} later={WAITING_COPY.writingReplyLater} /> : null}
       {line ? <p className="dim" role="status">{line}</p> : null}
       {askOff ? (

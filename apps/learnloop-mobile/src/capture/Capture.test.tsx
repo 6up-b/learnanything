@@ -1,5 +1,4 @@
-// Capture and the desktop being away (§7), and pairing (§4.2)
-// Split out of App.test.tsx (mobile v2 V2, V1's carried item): the cases are unchanged.
+// Capture and the desktop being away, and pairing.
 import {
   act, answers, App, beforeEach, beginSession, cacheSessionId, called, calls, cleanup, describe, expect, fakeFetch, feedback, fireEvent,
   getAnswers, gets, installFakeHost, it, item, listOutbox, PLAN_OFF, queue, rememberPendingSubmit, render, respond, row, saveCredential,
@@ -11,7 +10,7 @@ import { CAPTURE_COPY } from "./CaptureScreen";
 
 installFakeHost();
 
-/** UX fix stage 4 (F13): the sent line now says when; a capture sent in the test's moment was sent just now. */
+/** The sent line says when; a capture sent in the test's moment was sent just now. */
 const SENT_NOW = "Sent to your desktop · just now.";
 
 describe("capture and the desktop being away (§7)", () => {
@@ -37,8 +36,7 @@ describe("capture and the desktop being away (§7)", () => {
     await waitFor(async () => expect(await listOutbox()).toEqual([]));
   });
 
-  // UX journey audit UX-9 (phone-2 #31-48): "1 waiting to send." stayed after the desktop had
-  // accepted the capture (201), then went with no word; nothing ever said it arrived.
+  // Once the desktop accepts the capture (201), "1 waiting to send." goes, and a line says it arrived.
   it("UX-9: a capture the desktop accepts says it was sent, and nothing is left waiting", async () => {
     vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
       if (String(input) === "/api/v1/capture") return Promise.resolve(new Response("{}", { status: 201 }));
@@ -78,8 +76,8 @@ describe("capture and the desktop being away (§7)", () => {
     expect(screen.queryByText(/waiting to send/)).toBeNull();
   });
 
-  // UX fix stage 4 (audit F13, P9; phone-2 #31-53): "Sent to your desktop." said nothing of when, and the line
-  // went with the screen: leaving Capture and coming back showed no word of the last capture.
+  // "Sent to your desktop." says when, and the line outlives the screen: leaving Capture and coming back still
+  // shows the last capture.
   it("F13: the sent line says when, from the capture's own time, and is still there after leaving Capture and coming back", async () => {
     vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
       if (String(input) === "/api/v1/capture") return Promise.resolve(new Response("{}", { status: 201 }));

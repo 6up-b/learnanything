@@ -1,7 +1,7 @@
-// Mobile v2 J4: the router's visible decisions on the phone. The plain line sits on the surface
-// (FG1 §6.4, the stated exception to "the glass box on demand", governed by the server's
-// `ui.show_router_decisions`: absent there, absent here); `details` and "how was this chosen?" open
-// in a bottom sheet (§4.1), so the primary button never moves. Display only.
+// The router's visible decisions on the phone. The plain line sits on the surface (the stated
+// exception to "the glass box on demand", governed by the server's `ui.show_router_decisions`:
+// absent there, absent here); `details` and "how was this chosen?" open in a bottom sheet, so the
+// primary button never moves. Display only.
 import { useState } from "react";
 import type { RouterDecisionDto } from "@desktop/api/dto";
 import { phone } from "../api/phone";
@@ -19,7 +19,7 @@ export function RouterLine({ decision, explainId }: { decision: RouterDecisionDt
   );
 }
 
-/** The block's own reason, behind `why?` (ux §4.1: collapsed, on the object). */
+/** The block's own reason, behind `why?` (collapsed, on the object). */
 export function WhyLink({ why, details, explainId }: { why: string | null; details: string | null; explainId: string | null }) {
   const [open, setOpen] = useState(false);
   if (!why && !details && !explainId) return null;

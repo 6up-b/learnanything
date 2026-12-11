@@ -1,4 +1,4 @@
-// Mobile v2 §4.3 and §4.7: a sheet opens from the bottom, traps focus and returns it, closes with
+// A sheet opens from the bottom, traps focus and returns it, closes with
 // Escape, its button, its backdrop or a long enough downward swipe on its handle.
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";

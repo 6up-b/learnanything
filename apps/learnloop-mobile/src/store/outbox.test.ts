@@ -204,7 +204,7 @@ describe("the Reader's intents (mobile v2 V4, §3.4, §5.4)", () => {
       { method: "reader.mark_section_progress", params: { extractionId: "ext1", sectionId: "u1", spansSeen: 2, spanCount: 3 }, request_id: "01A" },
       { method: "reader.dose_offer_event", params: { drawId: "d1", event: "delivered" }, request_id: "01B" }
     ]);
-    // Codex review F7: the accepted job may still fail (a busy database), so its intent stays, unflagged.
+    // The accepted job may still fail (a busy database), so its intent stays, unflagged.
     expect((await listReaderIntents()).map((one) => [one.id, one.problem ?? null])).toEqual([["01B", null]]);
   });
 

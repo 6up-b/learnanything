@@ -1,6 +1,6 @@
-// A bottom sheet (mobile v2 §4.3, §4.7): opens from the bottom, closes with a downward swipe on its
-// handle and always with a button, traps focus while open and returns it on close. Not a modal in
-// the §4.4 sense: nothing opens one on its own; the learner does.
+// A bottom sheet: opens from the bottom, closes with a downward swipe on its handle and always
+// with a button, traps focus while open and returns it on close. Not a modal that interrupts:
+// nothing opens one on its own; the learner does.
 import { useEffect, useId, useRef, type ReactNode } from "react";
 
 const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -13,7 +13,7 @@ export function Sheet({
 }: {
   title: string;
   onClose: () => void;
-  /** The button that closes it, which a sheet always has (§4.3). */
+  /** The button that closes it, which a sheet always has. */
   closeLabel?: string;
   children: ReactNode;
 }) {

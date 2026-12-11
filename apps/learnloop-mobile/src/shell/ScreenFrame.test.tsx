@@ -1,5 +1,5 @@
-// Mobile v2 §4.2-§4.3: the frame's back chevron and edge swipe, the keyboard inset that keeps the
-// primary action visible, and the service worker's build stamp (§5.2).
+// The frame's back chevron and edge swipe, the keyboard inset that keeps the
+// primary action visible, and the service worker's build stamp.
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ScreenFrame } from "./ScreenFrame";

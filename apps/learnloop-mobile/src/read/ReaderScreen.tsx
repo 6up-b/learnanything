@@ -1,6 +1,6 @@
-// The phone Reader (mobile v2 §3; owner decision D4): the book's extracted text, one section at a time, in the
+// The phone Reader: the book's extracted text, one section at a time, in the
 // book's face, with KaTeX math; the original page as the host's image on demand; progress, activity and the
-// end of a section recorded exactly as the desktop's Reader records them, through the outbox (§5.4), so a
+// end of a section recorded exactly as the desktop's Reader records them, through the outbox, so a
 // section read on the train counts when the phone is back in reach.
 //
 // What the host withholds never reaches this screen (a held-out passage arrives with no text and says so),
@@ -39,7 +39,7 @@ export interface ReaderTarget {
   readonly title: string;
   /** A section to open (the plan's reading block, a section picked from the list); else *Continue reading*. */
   readonly sectionId?: string | null;
-  /** Opened by the plan's reading block (DL1 §6.10): *Back to today's plan* ends it as the desktop's banner does. */
+  /** Opened by the plan's reading block: *Back to today's plan* ends it as the desktop's banner does. */
   readonly plan?: { readonly sessionId: string | null; readonly sectionTitle: string | null } | null;
 }
 
@@ -50,7 +50,7 @@ export function ReaderScreen({
   onError
 }: {
   target: ReaderTarget;
-  /** The open section, for the URL fragment (§4.2). */
+  /** The open section, for the URL fragment. */
   onSection?: (sectionId: string | null) => void;
   /** The plan's reading was left (`left_reader`), skipped or finished: Today takes over. */
   onPlanBack: () => void;
@@ -97,7 +97,7 @@ export function ReaderScreen({
   const placed = useRef<string | null>(null);
   const restoreTo = useRef<string | null>(null);
 
-  // §3.4: activity carries its own `occurredAt`, so the outbox keeps its time (RO0 row 5).
+  // Activity carries its own `occurredAt`, so the outbox keeps its time.
   const activity = useCallback((kind: string, payload: Record<string, unknown>) => {
     void addReaderIntent({
       id: newUlid(), method: "reader.log_activity",
@@ -105,8 +105,8 @@ export function ReaderScreen({
     }).then(() => flushOutbox()).catch(() => undefined);
   }, [extractionId, visitId]);
 
-  // The visit, as the desktop's Reader records it (`useReaderVisit`; Codex review F8): opened with its surface, its
-  // book, whether Ask is there and who sent the learner here (RO0 rows 3, 4), and closed with its active and idle
+  // The visit, as the desktop's Reader records it (`useReaderVisit`): opened with its surface, its
+  // book, whether Ask is there and who sent the learner here, and closed with its active and idle
   // seconds on the desktop's own clock (`visitClock`), which the router's activity clock reads.
   const clock = useRef<VisitClock | null>(null);
   const touch = useCallback(() => {
@@ -189,7 +189,7 @@ export function ReaderScreen({
     onSection?.(sectionId);
   }, [onSection, sectionId]);
 
-  // §3.2: the open section, from the host or the display cache, and the next one prefetched.
+  // The open section, from the host or the display cache, and the next one prefetched.
   useEffect(() => {
     if (!sectionId) return undefined;
     let cancelled = false;
@@ -201,7 +201,7 @@ export function ReaderScreen({
     moved.current = false;
     setDose(null);
     setClosedCheck(null);
-    // §4.5: the copy on this phone at once, then the host's (which replaces it, and drops it if a mark changed).
+    // The copy on this phone at once, then the host's (which replaces it, and drops it if a mark changed).
     void cachedSection(extractionId, sectionId).then((cached) => {
       if (cancelled || !cached) return;
       setSection((current) => current ?? cached);
@@ -252,7 +252,7 @@ export function ReaderScreen({
     node.scrollIntoView?.({ block: "start" });
   }, [section]);
 
-  // One section ahead, into the display cache, once the open one is here (never the whole book, §5.4).
+  // One section ahead, into the display cache, once the open one is here (never the whole book).
   const loadedId = section ? sectionId : null;
   useEffect(() => {
     if (loadedId && following) void prefetchSection(extractionId, following);
@@ -264,7 +264,7 @@ export function ReaderScreen({
   // Finished by the learner's own reading reaching its end (the host's stored cause): said so, where the control was.
   const ended = finished && progress?.sections.find((one) => one.sectionId === current?.id)?.completionCause === "reached_end";
 
-  /** §3.4: progress as the desktop reports it: how many of the section's spans were seen, debounced, monotonic; and
+  /** Progress as the desktop reports it: how many of the section's spans were seen, debounced, monotonic; and
    *  which passages the learner's own reading had on screen and whether the section's last one was among them, each
    *  queued once (the outbox and the host union them). A completion is never turned into passages. */
   const report = useCallback((completed: boolean) => {
@@ -439,7 +439,7 @@ export function ReaderScreen({
     try {
       offer = (await phone.doseOffer(extractionId, sectionId, visitId)).offer ?? null;
     } catch {
-      offer = null; // Offline: no dose is drawn (§3.4); the section's progress waits in the outbox.
+      offer = null; // Offline: no dose is drawn; the section's progress waits in the outbox.
     }
     if (offer) {
       setDose(offer);
@@ -574,8 +574,8 @@ export function ReaderScreen({
 type DoseOfferContent = NonNullable<ReaderDoseOfferDto["offer"]>;
 type OfferedQuestion = NonNullable<DoseOfferContent["question"]>;
 
-/** §3.4: the dose arm's offer, as the desktop words it, with its glass-box line. Help, never evidence. The offer
- *  comes first and shows nothing of the extra; a taken question is then the desktop's quick check (Codex review F9:
+/** The dose arm's offer, as the desktop words it, with its glass-box line. Help, never evidence. The offer
+ *  comes first and shows nothing of the extra; a taken question is then the desktop's quick check (the desktop's
  *  `DoseOffer` opens `AuthoredQuestionCard`), answered in the learner's words before the intended answer shows. */
 type KeptCheck = { prompt: string; response: string; expected: string };
 
@@ -671,7 +671,7 @@ function Block({ block, extractionId, pageOpen, onPage }: {
     return <p className="dim withheld" data-span={block.spanId ?? undefined} data-withheld="">A passage held out for your exam. It isn't shown here.</p>;
   }
   const view = block.health?.recommendedView ?? "derived";
-  // §3.1: a block whose text doesn't read well shows its page instead, and says so; never garbled text silently.
+  // A block whose text doesn't read well shows its page instead, and says so; never garbled text silently.
   if (view === "crop_default" && page !== null) {
     return (
       <figure className="as-printed" data-span={block.spanId ?? undefined}>
@@ -693,7 +693,7 @@ function Block({ block, extractionId, pageOpen, onPage }: {
   );
 }
 
-/** The selected passages, by their blocks' spans (the server checks they are this reading's, §3.5). */
+/** The selected passages, by their blocks' spans (the server checks they are this reading's). */
 function readSelection(root: HTMLElement | null): PhoneSelection | null {
   if (!root || typeof window.getSelection !== "function") return null;
   const picked = window.getSelection();

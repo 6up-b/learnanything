@@ -1,4 +1,4 @@
-// The cached session id and what a closed app must find again (§0): which session this phone was
+// The cached session id and what a closed app must find again: which session this phone was
 // in, a submit it left mid-grade, and the question it has open. Nothing here is learner state of
 // record: the checkpoint and the job are, and this is what the phone was saying to them.
 import type { FirstHintProgress, SessionCheckpoint } from "@desktop/api/dto";
@@ -43,7 +43,7 @@ export function rememberPendingSubmit(pending: PendingSubmit | null): void {
   else localStorage.removeItem(PENDING_KEY);
 }
 
-/** The help a draft already holds. The phone adds none; it carries a desktop's (§6.5, Codex review F1). */
+/** The help a draft already holds. The phone adds none; it carries a desktop's. */
 export interface DraftAssist {
   /** The answer box's authored reveals, as the checkpoint counts them: no book in here. */
   readonly hintsUsed: number;
@@ -69,16 +69,16 @@ export function assistOf(checkpoint: SessionCheckpoint): DraftAssist {
 /**
  * What is known of the request last sent under a draft's key, as `GET /api/v1/submissions/{id}` last
  * said. `unknown`: it may have reached the host, so the host is asked before anything else is sent;
- * every send starts here and a send's own error leaves it here (F2). `failed`: the job ended without
+ * every send starts here and a send's own error leaves it here. `failed`: the job ended without
  * an attempt. `none`: nothing of it is on the host.
  */
 export type SubmitOutcome = "none" | "unknown" | "failed";
 
 /**
  * The question as this phone has it, written on every change, so leaving a screen or closing the app
- * loses nothing (F5), and with the request exactly as it was sent, so a retry after a reopen is the
- * same request and not a conflict with itself (F3). An adoption drops all of them: the checkpoint it
- * read is newer than anything here (F4).
+ * loses nothing, and with the request exactly as it was sent, so a retry after a reopen is the
+ * same request and not a conflict with itself. An adoption drops all of them: the checkpoint it
+ * read is newer than anything here.
  */
 export interface QuestionDraft {
   readonly sessionId: string;
@@ -94,7 +94,7 @@ export interface QuestionDraft {
   readonly revision?: number;
   /**
    * A skip went out at this revision and no reply came: nothing is written until the checkpoint has
-   * been read (F11). If it landed it discarded this revision, and nothing written after it.
+   * been read. If it landed it discarded this revision, and nothing written after it.
    */
   readonly skipRevision?: number | null;
 }
@@ -128,7 +128,7 @@ export function writeQuestionDraft(draft: QuestionDraft): void {
   writeDrafts({ ...allDrafts(), [draftId(draft.sessionId, draft.practiceItemId)]: draft });
 }
 
-/** The key a phone question's carried active seconds (RE0) are kept under: its session and item, like its draft. */
+/** The key a phone question's carried active seconds are kept under: its session and item, like its draft. */
 export function phoneClockKey(sessionId: string, practiceItemId: string): string {
   return `phone:${sessionId}:${practiceItemId}`;
 }

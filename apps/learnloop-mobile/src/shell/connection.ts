@@ -1,4 +1,4 @@
-// The four connection states of mobile v2 §4.4, plus a stale app (§5.2), as one small store.
+// The four connection states, plus a stale app, as one small store.
 // The transport reports what each exchange showed; the shell shows one quiet line for it.
 import { useSyncExternalStore } from "react";
 
@@ -9,7 +9,7 @@ export interface ConnectionState {
   readonly busy: boolean;
   /** `grading_fallback_required`: everything but a new grade still works. */
   readonly gradingDown: boolean;
-  /** This build and the host disagree about the allowlist: a reload fixes it (§5.2). */
+  /** This build and the host disagree about the allowlist: a reload fixes it. */
   readonly stale: boolean;
 }
 
@@ -24,7 +24,7 @@ function set(next: Partial<ConnectionState>): void {
   const wasOffline = state.offline;
   state = merged;
   for (const listener of listeners) listener();
-  // §4.4's reconnect: the shell runs it once per return from offline.
+  // The reconnect: the shell runs it once per return from offline.
   if (wasOffline && !state.offline) for (const listener of reconnectListeners) listener();
 }
 

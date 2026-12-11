@@ -9,7 +9,7 @@ import { stampServiceWorker } from "./src/shell/swBuild.ts";
 const root = dirname(fileURLToPath(import.meta.url));
 const outDir = resolve(root, "../../src/learnloop_mobile/static/app");
 
-/** Mobile v2 §5.2: the built service worker carries the build's hash, so its cache is the build's. */
+/** The built service worker carries the build's hash, so its cache is the build's. */
 function stampBuild() {
   return {
     name: "learnloop-stamp-service-worker",
@@ -23,7 +23,7 @@ function stampBuild() {
   };
 }
 
-// The phone's own Vite app (spec_mobile_tailnet_v1 §3.4, D4). It imports the desktop's DTO
+// The phone's own Vite app. It imports the desktop's DTO
 // types, query cache and render components through `@desktop`, and has its own HTTP call().
 // The host serves this build at /app/ (a gitignored directory inside the package), so `base`
 // is that path, and every module the shared files import resolves from this app's own

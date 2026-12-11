@@ -14,7 +14,7 @@
 import { useEffect, useState } from "react";
 
 export const WAIT_DELAY_MS = 350;
-/** The phone's own true sentence about a grade (a closed app finds its result again, A4): said after the shared one. */
+/** The phone's own true sentence about a grade (a closed app finds its result again): said after the shared one. */
 export const CAN_LEAVE = "You can leave; the result will be here when you come back.";
 export const WAIT_LATER_MS = 5000;
 

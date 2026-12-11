@@ -1,4 +1,4 @@
-// The small Display sheet (mobile v2 §4.6): light, dark, or whatever the phone says. Text size
+// The small Display sheet: light, dark, or whatever the phone says. Text size
 // follows the iOS setting on its own (Dynamic Type), so there is no slider here.
 import { Sheet } from "./Sheet";
 import { THEME_CHOICES, useThemeChoice } from "./theme";

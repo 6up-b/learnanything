@@ -1,11 +1,11 @@
-// The phone Reader's pure parts (mobile v2 §3): what a section's state is, where reading resumes, how a page's
-// image is named, and how a prompt's page and image links become the host's content-addressed URLs (§2.3).
+// The phone Reader's pure parts: what a section's state is, where reading resumes, how a page's
+// image is named, and how a prompt's page and image links become the host's content-addressed URLs.
 // Nothing here talks to the host.
 import { defaultUrlTransform } from "react-markdown";
 import type { ReaderGuideSectionDto, ReaderProgressListDto, ReaderProtectionDto } from "@desktop/api/dto";
 import { resumeSpanFromHistory } from "@desktop/screens/reader/readingPosition";
 
-/** §3.3: the widths the host renders a page at (`learnloop_mobile.media.PAGE_WIDTHS`); the phone asks for the one
+/** The widths the host renders a page at (`learnloop_mobile.media.PAGE_WIDTHS`); the phone asks for the one
  *  that fills its column at the screen's density, never another, so the URLs (and the cache) stay few. */
 export const PAGE_WIDTHS = [720, 1080] as const;
 
@@ -32,7 +32,7 @@ export function sectionState(sectionId: string, progress: ReaderProgressListDto 
   return row.spansSeen > 0 || row.revealedAt ? "started" : "unread";
 }
 
-/** *Continue reading* (§3.1): the shared place, from the host's reading history, so a place read on the desktop
+/** *Continue reading*: the shared place, from the host's reading history, so a place read on the desktop
  *  opens on the phone and the reverse (the desktop's own fallback, `resumeSpanFromHistory`). */
 export function resumeSection(sections: readonly ReaderGuideSectionDto[], progress: ReaderProgressListDto | null): string | null {
   if (!sections.length) return null;
@@ -63,7 +63,7 @@ export function selectionProtected(protection: ReaderProtectionDto | null | unde
 
 const STORE_NAME = /sha256-[0-9a-f]{64}/;
 
-/** `llpdf://…/sha256-<hex>[#page=N]` as the store name and its zero-based page, or null (§2.3). */
+/** `llpdf://…/sha256-<hex>[#page=N]` as the store name and its zero-based page, or null. */
 export function llpdfPage(target: string): { name: string; page: number } | null {
   const match = /^llpdf:(?:\/\/[^/#?]*)?\/?(?:[^#?]*\/)?(sha256-[0-9a-f]{64})(?:#page=([1-9][0-9]{0,4}))?$/i.exec(target.trim());
   if (!match) return null;
@@ -79,12 +79,11 @@ export function storeNameOf(target: string | undefined | null): string | null {
 }
 
 /** The fragments a page link and a stored file become (react-markdown keeps fragments; its URL filter empties an
- *  unknown scheme such as `llpdf:` or `asset:`, so the targets are mapped in its place, `phoneUrlTransform`,
- *  Codex review F11). */
+ *  unknown scheme such as `llpdf:` or `asset:`, so the targets are mapped in its place, `phoneUrlTransform`). */
 export const PAGE_LINK = "#llpage/";
 export const ASSET_LINK = "#llasset/";
 
-/** The phone's own reference for one image or link target the host serves (§2.3), or null to leave it alone:
+/** The phone's own reference for one image or link target the host serves, or null to leave it alone:
  *  an `llpdf:` page of a stored file, or any target ending in a stored file's name (`asset://…`, a vault path),
  *  as `scheduling.device_eligibility` reads them. */
 export function phoneMediaTarget(target: string): string | null {
@@ -98,7 +97,7 @@ export function phoneMediaTarget(target: string): string | null {
 /** react-markdown's `urlTransform` on the phone: a parsed link or image destination (inline, reference-style or an
  *  autolink) the host serves becomes the phone's own fragment, and every other one gets the renderer's default
  *  filter. It sees destinations only, never text, so a link written inside code stays as the book printed it
- *  (Codex re-review F15: the earlier rewrite of the whole Markdown string changed code examples too). */
+ *  (a rewrite of the whole Markdown string would change code examples too). */
 export function phoneUrlTransform(url: string): string {
   return phoneMediaTarget(url) ?? defaultUrlTransform(url);
 }

@@ -1,5 +1,4 @@
-// Today as M2a's queue: the plan off, or the host's kill switch
-// Split out of App.test.tsx (mobile v2 V2, V1's carried item): the cases are unchanged.
+// Today as the queue: the plan off, or the host's kill switch.
 import {
   act, answers, App, beforeEach, beginSession, cacheSessionId, called, calls, cleanup, describe, expect, fakeFetch, feedback, fireEvent,
   getAnswers, gets, installFakeHost, it, item, listOutbox, PLAN_OFF, queue, rememberPendingSubmit, render, respond, row, saveCredential,
@@ -72,9 +71,9 @@ describe("the first evening, step 7: the finish says what comes next, dated, wit
   });
 });
 
-// UX audit part 4, the phone re-walk (phone-r4b #96): the session the phone continued from the desktop carried an
-// earlier answer, and "Session finished: 1 answer." read as the phone's when none of its own had been accepted. The
-// host says how many came since the phone continued the session (never which device gave them).
+// A session the phone continued from the desktop can carry an earlier answer, and "Session finished: 1 answer."
+// would read as the phone's when none of its own was accepted. The host says how many came since the phone
+// continued the session (never which device gave them).
 describe("the finish of a session continued here", () => {
   async function finishWith(summary: Record<string, unknown>) {
     answers.end_session = summary;

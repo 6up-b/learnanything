@@ -1,4 +1,4 @@
-// WB3 DA1/DA4: Compact phone 3-arc Calm Daily Rings strip + 1-tap 60s Ignition button.
+// The phone's compact three-arc Calm Daily Rings strip and its one-tap 60-second Ignition button.
 // Pure mobile React component with zero Tauri imports (verified by desktopImports.test.ts).
 
 export interface CompactRingState {

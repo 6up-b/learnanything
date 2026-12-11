@@ -1,4 +1,4 @@
-// Lessons on the phone (the owner's Q5 of Dec 6): the phone serves no lesson until mobile V6, so its Today says which
+// Lessons on the phone: the phone serves no lesson, so its Today says which
 // lesson is open and that it waits on the desktop. A read (lesson.open_lessons, which gives the phone only the title,
 // and none for a lesson on a topic a begun check covers); one that fails, or a host without it, shows nothing and never
 // blocks Today.

@@ -1,7 +1,6 @@
-// The phone app: the shell of mobile v2 §4.2 (four places, a stack in each, sheets, the URL
-// fragment) around M2a's practice, whose logic is unchanged: the same requests with the same
-// parameters, the same handoff, the same outbox (spec §6.1, stage V1). What moved is where things
-// sit on the screen; `App.test.tsx` and `src/api/contract.test.ts` pin that nothing else did.
+// The phone app: a shell (four places, a stack in each, sheets, the URL fragment) around the phone's
+// practice. The shell decides only where things sit on the screen: the requests, their parameters, the
+// handoff and the outbox are the practice's, as `App.test.tsx` and `src/api/contract.test.ts` pin.
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { AttemptResultDto, CommandError, ScheduledItemDto, SessionSnapshot } from "@desktop/api/dto";
 import { invalidate, peek, setQueryData, clear as clearQueries } from "@desktop/api/queryCache";
@@ -48,7 +47,7 @@ import {
 
 /** A `keep` bound: the desktop's own token poll (`REVISION_POLL_MS`), while Today is on screen. */
 const REVISION_POLL_MS = 3000;
-/** §7: the outbox is flushed every minute while the app is open. */
+/** The outbox is flushed every minute while the app is open. */
 const OUTBOX_FLUSH_MS = 60_000;
 
 function useCredential(): Credential | null | undefined {
@@ -77,7 +76,7 @@ export function App() {
   useEffect(() => {
     if (credential === null) void listOutbox().then((records) => setWaiting(records.filter((one) => !one.problem).length));
   }, [credential]);
-  // An upgrade waiting on another tab: the credential can't be read until it closes (F2).
+  // An upgrade waiting on another tab: the credential can't be read until it closes.
   if (blocked) return <DbBlockedScreen />;
   if (credential === undefined) return null;
   if (credential === null) {
@@ -148,7 +147,7 @@ function unsentAnswerOf(snapshot: SessionSnapshot): QuestionTarget | null {
   return itemId && restored?.answer.trim() ? { practiceItemId: itemId, schedulerCandidateId: null, restored } : null;
 }
 
-/** UX fix stage 4 (F19): words typed for a question left for Today. Its own copy wins, as the question opens on it. */
+/** Words typed for a question left for Today. Its own copy wins, as the question opens on it. */
 function draftWaits(sessionId: string, target: QuestionTarget): boolean {
   const own = readQuestionDraft(sessionId, target.practiceItemId);
   return Boolean((own ? own.answer : target.restored?.answer ?? "").trim());
@@ -157,7 +156,7 @@ function draftWaits(sessionId: string, target: QuestionTarget): boolean {
 /**
  * Today's stack, as the fragment names it. Only the tab and the path are mirrored: a question or a
  * feedback is never reopened from the fragment, because opening either writes (the serve, the
- * feedback's open). They come back from the checkpoint and a pending submit, as M2a built it.
+ * feedback's open). They come back from the checkpoint and a pending submit.
  */
 function todayPath(view: View): string[] {
   if (view.name === "question") return ["question", view.target.practiceItemId];
@@ -166,7 +165,7 @@ function todayPath(view: View): string[] {
   return [];
 }
 
-/** Mobile v2 §4.2 (V4): `#/read/<extraction>/<section>` reopens the Reader there; a read writes nothing. */
+/** `#/read/<extraction>/<section>` reopens the Reader there; a read writes nothing. */
 function readerFromFragment(): ReaderTarget | null {
   const { tab, path } = parseFragment(window.location.hash);
   if (tab !== "read" || !path[0]) return null;
@@ -176,7 +175,7 @@ function readerFromFragment(): ReaderTarget | null {
 function Phone({ credential }: { credential: Credential }) {
   const [tab, setTab] = useState<Tab>(() => parseFragment(window.location.hash).tab);
   const [view, setView] = useState<View>({ name: "today" });
-  // Mobile v2 V4: the Read place's stack: the book list, or a book open in the Reader (and its open section).
+  // The Read place's stack: the book list, or a book open in the Reader (and its open section).
   const [readTarget, setReadTarget] = useState<ReaderTarget | null>(readerFromFragment);
   const [readSection, setReadSection] = useState<string | null>(() => readerFromFragment()?.sectionId ?? null);
   const [session, setSession] = useState<SessionSnapshot | null>(null);
@@ -186,7 +185,7 @@ function Phone({ credential }: { credential: Credential }) {
   const [busy, setBusy] = useState(false);
   const [finished, setFinished] = useState<PhoneSessionEndDto | null>(null);
   const [outboxWaiting, setOutboxWaiting] = useState(0);
-  // UX fix stage 4 (F13): the last capture and what became of it, kept here so Capture says it again when reopened.
+  // The last capture and what became of it, kept here so Capture says it again when reopened.
   const [lastCapture, setLastCapture] = useState<LastCapture | null>(null);
   const [display, setDisplay] = useState(false);
   // End session asked while an unsent answer waits behind "Resume your answer": the end clears the session's
@@ -194,30 +193,30 @@ function Phone({ credential }: { credential: Credential }) {
   // `target` is the answer "Back to your answer" opens; null when Resume already shows it.
   const [confirmEnd, setConfirmEnd] = useState<{ readonly target: QuestionTarget | null } | null>(null);
   // A submit or a skip on its way: the question's own Back is disabled meanwhile, and so are the
-  // frame's chevron and edge swipe, or its reply would land on whatever opened after (F1).
+  // frame's chevron and edge swipe, or its reply would land on whatever opened after.
   const [questionBusy, setQuestionBusy] = useState(false);
-  // UX fix stage 4 (F19): Today's plan in front of an open question, after the Today tab from another place. The
-  // question stays mounted under it, hidden, as it does under the other places: its editor, its serve and its draft
-  // are as they were, and "Resume your answer" shows it again with no second serve (M2a's F5).
+  // Today's plan in front of an open question, after the Today tab from another place. The question stays mounted
+  // under it, hidden, as it does under the other places: its editor, its serve and its draft are as they were, and
+  // "Resume your answer" shows it again with no second serve.
   const [planFront, setPlanFront] = useState(false);
-  // F19: the question left by Back. It is gone from the screen (Back saves its draft at once), so "Resume your
+  // The question left by Back. It is gone from the screen (Back saves its draft at once), so "Resume your
   // answer" reopens this same target on the draft. Gone as soon as any other view opens.
   const [parked, setParked] = useState<QuestionTarget | null>(null);
   // Diagnostic checks this session left for the desktop. The next build holds them back and counts
-  // them; this covers a list read before that build (§6.4).
+  // them; this covers a list read before that build.
   const [held, setHeld] = useState<ReadonlySet<string>>(() => new Set());
-  // Mobile v2 §2.2 (D1): Today is the shared plan, unless the plan is off for this vault or the host's
-  // kill switch (`phone_plan`) says so; then it is M2a's queue. Unknown until the first plan read.
+  // Today is the shared plan, unless the plan is off for this vault or the host's kill switch
+  // (`phone_plan`) says so; then it is the queue. Unknown until the first plan read.
   const [planMode, setPlanMode] = useState<"unknown" | "plan" | "queue">("unknown");
   const planModeRef = useRef(planMode);
   planModeRef.current = planMode;
   // The plan's Next is with the host: a decision at a boundary can take a while ("Choosing what's next…").
   const [choosing, setChoosing] = useState(false);
-  // Mobile v2 V3 (D3): the phone answers probes, until the host says it doesn't (`phone_probes_off`).
+  // The phone answers probes, until the host says it doesn't (`phone_probes_off`).
   const probesOnPhone = useRef(true);
-  // Next on a miss's feedback waits while its question is being written (FG1 §6.1): the line it says.
+  // Next on a miss's feedback waits while its follow-up question is being written: the line it says.
   const [followupWait, setFollowupWait] = useState<string | null>(null);
-  // WB3 DA7: optional 1-tap reaction chip recorded for the active feedback attempt.
+  // The optional one-tap reaction chip recorded for the active feedback attempt.
   const [attemptReaction, setAttemptReaction] = useState<{ attemptId: string; reaction: AttemptReaction } | null>(null);
   const sessionRef = useRef(session);
   sessionRef.current = session;
@@ -241,7 +240,7 @@ function Phone({ credential }: { credential: Credential }) {
       return;
     }
     if (command?.code === "not_paired" || command?.code === "unauthorized") return;
-    // A method this build names and the host no longer allows: the connection line offers the reload (§5.2).
+    // A method this build names and the host no longer allows: the connection line offers the reload.
     if (command?.code === "method_not_allowed") return;
     // A job's end read from afar: the phone has no self-grade to offer, whatever the message says.
     if (command?.code === "grading_fallback_required") {
@@ -264,13 +263,13 @@ function Phone({ credential }: { credential: Credential }) {
     clearQueries();
   }, []);
 
-  // F19: any change of view ends both: the question is open again, or something else came after it.
+  // Any change of view ends both: the question is open again, or something else came after it.
   useEffect(() => {
     setPlanFront(false);
     if (view.name !== "today") setParked(null);
   }, [view]);
 
-  /** §6.5, a checkpoint that carries a submission id: finished, under way, or a draft. */
+  /** A checkpoint that carries a submission id: finished, under way, or a draft. */
   const viewOfCheckpoint = useCallback(async (next: SessionSnapshot): Promise<View> => {
     const checkpoint = next.checkpoint;
     const itemId = checkpoint?.currentPracticeItemId ?? null;
@@ -301,7 +300,7 @@ function Phone({ credential }: { credential: Credential }) {
     return { name: "today" };
   }, []);
 
-  // Opening the app: the session this phone was in, and a submit it left mid-grade (A4).
+  // Opening the app: the session this phone was in, and a submit it left mid-grade.
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -359,7 +358,7 @@ function Phone({ credential }: { credential: Credential }) {
         );
       } else {
         for (;;) {
-          // A lost desktop is no end to the wait: the job runs on, and this finds it after (A4).
+          // A lost desktop is no end to the wait: the job runs on, and this finds it after.
           const status = await phone.submissionStatus(submissionId).catch((error: CommandError) => {
             if (error.code === "desktop_offline") return { state: "running" } as const;
             throw error;
@@ -400,7 +399,7 @@ function Phone({ credential }: { credential: Credential }) {
 
   // Today's token: a change refetches once, as the desktop's poll does, and re-reads the session.
   const seenRevision = useRef<number | null>(null);
-  // F19: the plan in front of a question is Today on screen too.
+  // The plan in front of a question is Today on screen too.
   const pollToday = (view.name === "today" || planFront) && tab === "today";
   const pollRevision = useCallback(() => {
     void phone.queueRevision().then(
@@ -420,7 +419,7 @@ function Phone({ credential }: { credential: Credential }) {
   }, [deviceId, reportError]);
   useVisibleInterval(pollRevision, REVISION_POLL_MS, pollToday);
 
-  // §7: on open, on focus and every minute while open. iOS has no Background Sync.
+  // On open, on focus and every minute while open. iOS has no Background Sync.
   const flushNow = useCallback(
     (): Promise<void> =>
       flushOutbox()
@@ -440,7 +439,7 @@ function Phone({ credential }: { credential: Credential }) {
   const flush = useCallback(() => void flushNow(), [flushNow]);
   useVisibleInterval(flush, OUTBOX_FLUSH_MS);
 
-  // Mobile v2 §4.4: back from offline, in this order, each step done before the next starts: the
+  // Back from offline, in this order, each step done before the next starts: the
   // outbox, the session (it may have moved meanwhile), the token, and the screen in view. Today
   // refreshes through its token, so nothing refreshes under an answer being typed.
   // The screen in view when the token's turn comes, not when the reconnect began.
@@ -467,7 +466,7 @@ function Phone({ credential }: { credential: Credential }) {
     return () => window.removeEventListener("online", online);
   }, [flush]);
 
-  // §5.2: a cached app built against another allowlist says so, on open and on every return.
+  // A cached app built against another allowlist says so, on open and on every return.
   useEffect(() => {
     void checkFreshness();
     const onVisible = () => {
@@ -477,7 +476,7 @@ function Phone({ credential }: { credential: Credential }) {
     return () => document.removeEventListener("visibilitychange", onVisible);
   }, []);
 
-  // §4.2: the current view, mirrored in the fragment.
+  // The current view, mirrored in the fragment.
   const path = tab === "today" ? (planFront ? [] : todayPath(view))
     : tab === "read" && readTarget ? [readTarget.extractionId, ...(readSection ? [readSection] : [])] : [];
   const pathKey = path.join("/");
@@ -512,7 +511,7 @@ function Phone({ credential }: { credential: Credential }) {
       await phone.adoptSession(sessionId, generation);
       const next = await phone.getSession(sessionId);
       // In one step, so a question open before this never renders under the new owner: the
-      // generation in its key remounts it on the checkpoint just read (F4).
+      // generation in its key remounts it on the checkpoint just read.
       const nextView = await viewOfCheckpoint(next);
       installSession(next);
       setView(nextView);
@@ -520,7 +519,7 @@ function Phone({ credential }: { credential: Credential }) {
     } catch (error) {
       const command = error as CommandError;
       if (command.code === "current_item_desktop_only") {
-        // §6.5: adopting never loses a draft. It is finished there, or kept on record by a fresh start.
+        // Adopting never loses a draft. It is finished there, or kept on record by a fresh start.
         setNotice("Its open question has an unsent answer that can only be finished on the desktop. Finish it there, or start fresh; starting fresh keeps that answer on record.");
       } else {
         reportError(error);
@@ -542,7 +541,7 @@ function Phone({ credential }: { credential: Credential }) {
     }
   }
 
-  /** A row of Today: its draft, if this phone or the checkpoint has one (F5). */
+  /** A row of Today: its draft, if this phone or the checkpoint has one. */
   async function openRow(row: ScheduledItemDto) {
     const open = sessionRef.current;
     const target = targetOf(row);
@@ -570,7 +569,7 @@ function Phone({ credential }: { credential: Credential }) {
     setQueryData(planKey(sessionId), reply, [TAG.queue]);
     const step = reply.step;
     if (step && step.kind === "reading" && step.reading?.extractionId) {
-      // Mobile v2 V4: the plan's reading block opens in the phone's Reader, at its section, as the desktop's does.
+      // The plan's reading block opens in the phone's Reader, at its section, as the desktop's does.
       setView({ name: "today" });
       openReader({
         extractionId: step.reading.extractionId, sourceId: step.reading.sourceId ?? null,
@@ -586,7 +585,7 @@ function Phone({ credential }: { credential: Credential }) {
           practiceItemId: step.practiceItemId,
           schedulerCandidateId: step.schedulerCandidateId ?? null,
           planPresentationId: step.presentationId ?? null,
-          // RO5's randomized check: answered cold, with no help and no label (J6).
+          // A randomized check: answered cold, with no help and no label.
           noHelp: step.origin === "randomized_check"
         }
       });
@@ -609,7 +608,7 @@ function Phone({ credential }: { credential: Credential }) {
     setTab("today");
   }
 
-  /** Mobile v2 §2.2: the plan's Next, a serve under this phone's origin (never a peek: a peek can cross a
+  /** The plan's Next, a serve under this phone's origin (never a peek: a peek can cross a
    *  boundary and write its decision). `skip` is the desktop's skip link, for what waits for the desktop. */
   async function planNext(skip?: string | null): Promise<void> {
     const open = sessionRef.current;
@@ -633,8 +632,8 @@ function Phone({ credential }: { credential: Credential }) {
     }
   }
 
-  /** Spec_instruct_handoff_v1 §3a: while feedback shows, the next boundary's model calls start, so Next finds their
-   *  answer. Nothing depends on this call: a failure is ignored, and Next decides as it did before. */
+  /** While feedback shows, the next boundary's model calls start, so Next finds their
+   *  answer. Nothing depends on this call: a failure is ignored, and Next decides without it. */
   function planPrefetch() {
     const open = sessionRef.current;
     if (!open || planModeRef.current !== "plan") return;
@@ -657,10 +656,10 @@ function Phone({ credential }: { credential: Credential }) {
   }
 
   /**
-   * Mobile v2 V3 (owner decision D3; FG1 §6.1): Next on a miss's feedback first asks its follow-up workflow. Its
-   * question opens here (burned at that serve as the phone's); while it is being written Next waits on Feedback,
-   * whose panel says so and offers *Continue without it*; otherwise the plan or the list goes on. A host that
-   * answers no probe (`phone_probes_off`, or an older host) is the plan's or the list's Next, as in V2.
+   * Next on a miss's feedback first asks its follow-up workflow. Its question opens here (burned at that serve as
+   * the phone's); while it is being written Next waits on Feedback, whose panel says so and offers *Continue without
+   * it*; otherwise the plan or the list goes on. A host that answers no probe (`phone_probes_off`, or an older host)
+   * goes straight to the plan's or the list's Next.
    */
   async function feedbackNext(attemptId: string) {
     setFollowupWait(null);
@@ -683,7 +682,7 @@ function Phone({ credential }: { credential: Credential }) {
           reportError(error);
           return;
         }
-        // Anything else: Next never strands the learner (FG1 §6.2); the plan or the list goes on.
+        // Anything else: Next never strands the learner; the plan or the list goes on.
       } finally {
         setChoosing(false);
       }
@@ -699,7 +698,7 @@ function Phone({ credential }: { credential: Credential }) {
     await queueNext(practiceItemId);
   }
 
-  /** J5: "Keep going" builds one more block of minutes; "Done for today" stops the plan and ends the session. */
+  /** "Keep going" builds one more block of minutes; "Done for today" stops the plan and ends the session. */
   async function keepGoing(stop: boolean) {
     const open = sessionRef.current;
     setBusy(true);
@@ -719,7 +718,7 @@ function Phone({ credential }: { credential: Credential }) {
     if (sessionRef.current) await planNext();
   }
 
-  /** WB3 DA1: 60s Ignition, the plan's (or the list's) own next step; starts a short session if none is open. */
+  /** The 60-second Ignition: the plan's (or the list's) own next step; starts a short session if none is open. */
   async function startIgnition() {
     if (!sessionRef.current) await begin(5);
     const open = sessionRef.current;
@@ -728,7 +727,7 @@ function Phone({ credential }: { credential: Credential }) {
     else await planNext();
   }
 
-  /** WB3 DA3: a waiting-room entry is a planned question, served through the plan's pick (the serve and its
+  /** A waiting-room entry is a planned question, served through the plan's pick (the serve and its
    *  presentation recorded, a randomized check answered cold), never opened by id with no serving record. */
   async function startWaitingItem(practiceItemId: string) {
     if (!sessionRef.current) await begin(5);
@@ -745,7 +744,7 @@ function Phone({ credential }: { credential: Credential }) {
     }
   }
 
-  /** WB3 DA7: append-only 1-tap reaction chip on feedback (never mutates scheduling or grading). */
+  /** The append-only one-tap reaction chip on feedback (never mutates scheduling or grading). */
   async function recordAttemptReaction(attemptId: string, reaction: AttemptReaction) {
     setAttemptReaction({ attemptId, reaction });
     try {
@@ -774,7 +773,7 @@ function Phone({ credential }: { credential: Credential }) {
     }
   }
 
-  /** Short of `recorded` the question stays open. Only a typed refusal says the skip didn't happen (F11). */
+  /** Short of `recorded` the question stays open. Only a typed refusal says the skip didn't happen. */
   async function skip(practiceItemId: string): Promise<SkipOutcome> {
     const open = sessionRef.current;
     if (!open) return "refused";
@@ -859,25 +858,24 @@ function Phone({ credential }: { credential: Credential }) {
   }
 
   const frozen = moved !== null;
-  // §4.2: Question and Feedback (and the wait between them) cover the tab bar, so the primary
+  // Question and Feedback (and the wait between them) cover the tab bar, so the primary
   // action owns the bottom. Capture stays one tap away in the top bar, and the practice side stays
-  // mounted under it, as M2a's tab did: an open question keeps its editor, its serve and a submit.
+  // mounted under it: an open question keeps its editor, its serve and a submit.
   const reading = tab === "read" && readTarget !== null;
-  // F19: the plan in front of a question is Today's own screen, with the tab bar.
+  // The plan in front of a question is Today's own screen, with the tab bar.
   const covering = (tab === "today" && view.name !== "today" && !planFront) || reading;
 
-  /** UX fix stage 4 (F19): Back from a question shows the plan; its draft waits behind "Resume your answer". */
+  /** Back from a question shows the plan; its draft waits behind "Resume your answer". */
   function questionToToday() {
     if (view.name === "question") setParked(view.target);
     setView({ name: "today" });
   }
 
   /**
-   * F19 (phone-2 #40-43): the Today tab, from another place, opened whatever Today's stack held, so with a question
-   * open it opened the question, while Back to Today opened the plan. It now always opens the plan, the question kept
-   * under it, its draft behind "Resume your answer". Not while an answer or a skip is on its way: its reply lands on the
-   * question, as Back is disabled then (F1), and the question shows until it does. Feedback and the grading wait are
-   * not drafts and keep their place.
+   * The Today tab, from another place, always opens the plan, as Back to Today does, even with a question open: the
+   * question is kept under it, its draft behind "Resume your answer". Not while an answer or a skip is on its way: its
+   * reply lands on the question, as Back is disabled then, and the question shows until it does. Feedback and the
+   * grading wait are not drafts and keep their place.
    */
   function selectTab(next: Tab) {
     if (next === "today" && tab !== "today" && view.name === "question" && !questionBusy) setPlanFront(true);
@@ -897,7 +895,7 @@ function Phone({ credential }: { credential: Credential }) {
     return target && draftWaits(session.sessionId, target) ? () => setView({ name: "question", target }) : null;
   })();
 
-  /** Today's own screen: the plan, or (the plan off) M2a's queue. */
+  /** Today's own screen: the plan, or (the plan off) the queue. */
   const todayHome = planMode !== "queue" ? (
     <PlanToday
       session={session}
@@ -932,14 +930,14 @@ function Phone({ credential }: { credential: Credential }) {
   const toCapture: FrameAction = { label: "+", name: "Capture", onClick: () => setTab("capture") };
   const toDisplay: FrameAction = { label: "Aa", name: "Display", onClick: () => setDisplay(true) };
   const frame = reading
-    ? // Mobile v2 §4.2: the Reader covers the tab bar; Back is the book list.
+    ? // The Reader covers the tab bar; Back is the book list.
       { title: readTarget?.title ?? "Reader", onBack: () => { setReadTarget(null); setReadSection(null); }, backDisabled: false,
         actions: [toCapture, toDisplay] }
     : covering
     ? view.name === "question"
       ? { title: "Question", onBack: questionToToday, backDisabled: questionBusy, actions: [toCapture] }
       : view.name === "feedback"
-        ? // Mobile v2 V2 (V1's carried item 2): Feedback gets the back chevron. It goes to Today and
+        ? // Feedback gets the back chevron. It goes to Today and
           // serves nothing; the plan's Next is there, and the feedback stays one Next behind it.
           { title: "Feedback", onBack: () => setView({ name: "today" }), backDisabled: choosing, actions: [toCapture] }
         : { title: "Grading", onBack: null, backDisabled: false, actions: [toCapture] }
@@ -991,7 +989,7 @@ function Phone({ credential }: { credential: Credential }) {
         <div style={{ display: tab === "today" ? "contents" : "none" }}>
           {view.name === "question" && session ? (
             <>
-              {/* F19: under the plan the question stays mounted, as under the other places; the wrapper never changes. */}
+              {/* Under the plan the question stays mounted, as under the other places; the wrapper never changes. */}
               <div style={{ display: planFront ? "none" : "contents" }}>
                 <QuestionScreen
                   key={`${session.sessionId}:${session.ownerGeneration ?? 0}:${view.target.practiceItemId}`}
@@ -1023,8 +1021,8 @@ function Phone({ credential }: { credential: Credential }) {
                 onNext={() => void feedbackNext(view.attemptId)}
                 onOpenFeedback={(attemptId) => { setFollowupWait(null); setView({ name: "feedback", attemptId, practiceItemId: null }); }}
                 onSettled={planPrefetch}
-                // IH3: from the plan the phone already holds, never a read here: a read at a finished block crosses the
-                // boundary (§4.5). No plan held, or the host's flag absent: no link.
+                // From the plan the phone already holds, never a read here: a read at a finished block crosses the
+                // boundary. No plan held, or the host's flag absent: no link.
                 somethingElse={session && planMode === "plan" && peek<PhonePlanDto>(planKey(session.sessionId)).data?.somethingElse ? {
                   sessionId: session.sessionId,
                   onServed: (reply) => openStep(reply, session.sessionId),

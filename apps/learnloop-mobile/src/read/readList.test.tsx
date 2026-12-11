@@ -1,6 +1,6 @@
-// The Read list (UX audit part 4, the phone re-walk): a "Continue reading" row above the books appeared once a book
-// had been read on this phone and pushed every book down by one row, so a tap aimed by where the list had been opened
-// another book (phone-r4b #86); and a title that is a web address ran off the screen with a sideways scrollbar (#51).
+// The Read list: a "Continue reading" row above the books, appearing once a book has been read on this phone, would
+// push every book down by one row, so a tap aimed by where the list had been would open another book; and a title
+// that is a web address must not run off the screen with a sideways scrollbar.
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";

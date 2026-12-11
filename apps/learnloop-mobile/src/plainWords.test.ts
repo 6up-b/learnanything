@@ -1,7 +1,6 @@
-// Plain words on the phone (docs/specs/ux_learnloop_v1.md §9): every string a learner can read on the phone app meets
-// the desktop's deny-list, found statically by the desktop's learner-text scan. A term is allowed only with its reason.
-// The pairing page the host serves itself (src/learnloop_mobile/static/pair.*) is not this app's, and its words wait
-// for the phone's pairing stage (stage 4b).
+// Plain words on the phone: every string a learner can read on the phone app meets the desktop's deny-list, found
+// statically by the desktop's learner-text scan. A term is allowed only with its reason. The pairing page the host
+// serves itself (src/learnloop_mobile/static/pair.*) is not this app's, so this scan leaves its words out.
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";

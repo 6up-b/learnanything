@@ -1,4 +1,4 @@
-// §4.4: the server rejects HEIC, so the app re-encodes through a canvas, which also bakes in the
+// The server rejects HEIC, so the app re-encodes through a canvas, which also bakes in the
 // orientation. An edge of 4096 is a `keep` bound: well past what a handwritten page needs, and it
 // keeps an upload under the host's 20 MB cap on a 48 MP camera.
 const MAX_EDGE = 4096;

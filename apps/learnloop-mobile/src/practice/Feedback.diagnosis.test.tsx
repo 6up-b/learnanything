@@ -1,5 +1,4 @@
-// The diagnosis on the feedback screen (the owner's M2a follow-ups)
-// Split out of App.test.tsx (mobile v2 V2, V1's carried item): the cases are unchanged.
+// The diagnosis on the feedback screen.
 import {
   act, answers, App, beforeEach, beginSession, cacheSessionId, called, calls, cleanup, describe, expect, fakeFetch, feedback, fireEvent,
   getAnswers, gets, installFakeHost, it, item, listOutbox, PLAN_OFF, queue, rememberPendingSubmit, render, respond, row, saveCredential,
@@ -90,16 +89,16 @@ describe("the diagnosis on the feedback screen", () => {
     expect(screen.queryByText("Follow-up questions")).toBeNull();
     expect(screen.queryByText("What happened here")).toBeNull();
     cleanup();
-    // A fresh app with no session: before V2 this half began a session in the moment before the cached
-    // one loaded (a race); Today now reads the plan first, so the cached session is dropped instead.
+    // A fresh app with no session: Today reads the plan first, so the cached session is dropped rather than
+    // a session begun in the moment before the cached one loaded (a race).
     cacheSessionId(null);
     answers.get_feedback = { ...feedback(), diagnosisStatus: "failed", repairSuggestions: [] };
     await submitAnAnswer();
     await screen.findByText(/^The look into this answer didn't finish\. Your grade stands/);
   });
 
-  // UX fix stage 4 (audit F13; phone-2 #11): the line said what failed and not what to do. The reply says only that
-  // the look failed (no retry is offered to the learner), so the next step is that nothing is needed: Next goes on.
+  // The line says what to do, not only what failed. The reply says only that the look failed (no retry is offered
+  // to the learner), so the next step is that nothing is needed: Next goes on.
   it("F13: a look that didn't finish says nothing is needed and Next goes on, as a status line in plain words", async () => {
     answers.get_feedback = { ...feedback(), diagnosisStatus: "failed", repairSuggestions: [] };
     await submitAnAnswer();

@@ -1,4 +1,4 @@
-// The phone's half of the request contract (mobile v2 §7.2). Every wrapper in `phone.ts` is called
+// The phone's half of the request contract. Every wrapper in `phone.ts` is called
 // with the argument shapes the screens use, and the request it puts on the wire is recorded in
 // `contract/<method>.json`, with the reply fields the screens read. `tests/test_mobile_phone_contract.py`
 // runs each recorded request through the host's own checks and each `reads` list against a real
@@ -51,7 +51,7 @@ const EXAMPLES: Record<Exclude<Wrapper, (typeof NOT_RPC)[number]>, ReadonlyArray
         ...SUBMIT, answerMd: "", attemptType: "hinted_attempt", schedulerCandidateId: null, hintsUsed: 2, authoredHints: 1, bookCounted: true,
         planPresentationId: "pp1", firstHintProgress: "no_draft", declaredStuck: true
       }),
-    // Mobile v2 V3: a probe's answer names its presentation, with no help.
+    // A probe's answer names its presentation, with no help.
     () =>
       phone.submitAttempt({
         ...SUBMIT, attemptType: "diagnostic_probe", schedulerCandidateId: null, probePresentationId: "pres_1", planPresentationId: "pp1"
@@ -63,7 +63,7 @@ const EXAMPLES: Record<Exclude<Wrapper, (typeof NOT_RPC)[number]>, ReadonlyArray
   answerClarification: [() => phone.answerClarification("a1", "I meant the transpose.", "r1")],
   diagnosisStatus: [() => phone.diagnosisStatus("a1")],
   submitElicitingResponse: [() => phone.submitElicitingResponse("a1", 0, "logits")],
-  // Mobile v2 V2.
+  // The shared plan, the router's reasons, reveals and the held feedback.
   getDailyPlan: [() => phone.getDailyPlan("s1"), () => phone.getDailyPlan(null)],
   nextPlanItem: [() => phone.nextPlanItem("s1", "r_next"), () => phone.nextPlanItem("s1", "r_next", "i9")],
   skipPlanItem: [() => phone.skipPlanItem("s1", "i1", "r_skip")],
@@ -75,10 +75,10 @@ const EXAMPLES: Record<Exclude<Wrapper, (typeof NOT_RPC)[number]>, ReadonlyArray
   followupStatus: [() => phone.followupStatus("a1")],
   followupContinueWithout: [() => phone.followupContinueWithout("a1")],
   followupShowAnyway: [() => phone.followupShowAnyway("a1")],
-  // Mobile v2 V3.
+  // Probes on the phone: the miss's follow-up question, and the plan's prefetch.
   followupNext: [() => phone.followupNext("a1")],
   planPrefetch: [() => phone.planPrefetch("s1")],
-  // Instruct hand-off IH3.
+  // "Something else would help".
   planSomethingElseOptions: [() => phone.planSomethingElseOptions("s1")],
   // Lessons you can find: the phone's Today names an open lesson (read only).
   lessonOpenLessons: [() => phone.lessonOpenLessons()],
@@ -99,7 +99,7 @@ const EXAMPLES: Record<Exclude<Wrapper, (typeof NOT_RPC)[number]>, ReadonlyArray
         sessionId: "s1", practiceItemId: "i1", submissionId: "k1", authoredIndex: 0, answerMd: "Half", revealedAt: "2026-11-06T12:00:00.000Z"
       })
   ],
-  // Mobile v2 V4: the phone Reader.
+  // The phone Reader.
   library: [() => phone.library()],
   guidePlan: [() => phone.guidePlan("ext1")],
   section: [() => phone.section("ext1", "u1")],
@@ -124,9 +124,9 @@ const EXAMPLES: Record<Exclude<Wrapper, (typeof NOT_RPC)[number]>, ReadonlyArray
     () => phone.logActivity([{ kind: "reader_view_opened", occurredAt: "2026-11-07T08:00:00.000Z", payload: { visitId: "v1", extractionId: "ext1", surface: "text" } }], "act_1")
   ],
   doseOfferEvent: [() => phone.doseOfferEvent("draw_1", "delivered", "dose_1")],
-  // Codex review F9: a taken extra question, answered as the desktop's quick-check card answers it.
+  // A taken extra question, answered as the desktop's quick-check card answers it.
   authoredQuestionAction: [() => phone.authoredQuestionAction("aq_1", "All the linear combinations.")],
-  // WB3 DA1–DA8 / WC3: Daily Adherence, Waiting Room, Friction Chips & Spoken Explain-Back.
+  // Daily adherence, the waiting room, friction chips and spoken explain-back.
   launchSurface: [() => phone.launchSurface(), () => phone.launchSurface({ today: "2026-11-25", plannedRecallTarget: 3 })],
   planLearnerPick: [() => phone.planLearnerPick("s1", "i1", "k1")],
   setPauseDay: [
@@ -173,7 +173,7 @@ const READS: Record<string, readonly string[]> = {
   answer_grading_clarification: ["feedback", "error"],
   diagnosis_status: ["status", "cardEnabled"],
   submit_eliciting_response: ["admissibleAsIndependent"],
-  // Mobile v2 V2. A plan reply's body is read where the plan is on (`tests/test_mobile_v2_plan.py`);
+  // The plan's replies. A plan reply's body is read where the plan is on (`tests/test_mobile_v2_plan.py`);
   // here, on a vault whose plan is off, every one says whether it is.
   get_daily_plan: ["enabled", "plan"],
   next_plan_item: ["enabled"],
@@ -194,7 +194,7 @@ const READS: Record<string, readonly string[]> = {
   record_hypothesis_exposure: ["recorded"],
   record_hypothesis_mark: ["recorded", "marks"],
   "practice.record_hint_reveal": ["recorded"],
-  // Mobile v2 V4. The outbox's three intents read nothing of their reply: the job's acceptance is the delivery.
+  // The phone Reader. The outbox's three intents read nothing of their reply: the job's acceptance is the delivery.
   get_source_library: ["sources[].sourceId", "sources[].title", "sources[].extractionId"],
   "reader.guide_plan": ["extractionId", "sections[].id", "sections[].label", "sections[].spanIds"],
   "reader.render_view": [
@@ -212,7 +212,7 @@ const READS: Record<string, readonly string[]> = {
   "reader.log_activity": [],
   "reader.dose_offer_event": [],
   "reader.authored_question_action": ["question"],
-  // WB3 DA1–DA8 / WC3.
+  // Daily adherence.
   "adherence.launch_surface": [
     "enabled",
     "today",

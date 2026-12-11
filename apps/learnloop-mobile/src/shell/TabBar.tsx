@@ -1,4 +1,4 @@
-// The four places (mobile v2 §4.2), in the thumb zone. Each is a button: the current one says so
+// The four places, in the thumb zone. Each is a button: the current one says so
 // to VoiceOver with aria-current, and the + reads as "Capture".
 import { TABS, type Tab } from "./navigation";
 

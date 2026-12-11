@@ -1,4 +1,4 @@
-// Light and dark (mobile v2 §4.6): the system's choice by default, with a manual override from
+// Light and dark: the system's choice by default, with a manual override from
 // the Display sheet. The colours themselves live in styles.css, the one place they are defined;
 // this only says which set applies. `theme.test.ts` checks both sets for WCAG AA contrast.
 import { useCallback, useState } from "react";

@@ -1,4 +1,4 @@
-// The section list (mobile v2 §3.1), from the guide plan's sections: each title, what of it was read (on either
+// The section list, from the guide plan's sections: each title, what of it was read (on either
 // device: the history is the host's), and where the learner is. Words only: reading is never evidence of
 // mastery, so it carries none of the evidence glyphs.
 import type { ReaderGuideSectionDto, ReaderProgressListDto } from "@desktop/api/dto";

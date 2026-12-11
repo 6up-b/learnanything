@@ -1,6 +1,6 @@
-// The shell of mobile v2 stage V1 around today's practice: places, stacks, sheets, the fragment,
-// the connection line, the stale-app reload and the reconnect order. The practice journeys
-// themselves are App.test.tsx's, unchanged.
+// The shell around the phone's practice: places, stacks, sheets, the fragment, the connection
+// line, the stale-app reload and the reconnect order. The practice journeys themselves are
+// App.test.tsx's.
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { clear as clearQueries } from "@desktop/api/queryCache";
@@ -70,7 +70,7 @@ beforeEach(async () => {
   captures = 0;
   captureGate = null;
   clearQueries();
-  // Mobile v2 V2: these are M2a's queue journeys, so the plan reads as off for this vault.
+  // These are the queue's journeys, so the plan reads as off for this vault.
   answers = { start_session: session, get_session: session, get_daily_plan: PLAN_OFF, get_today_queue: queue, get_practice_item: item, get_probe_contract: { active: false }, save_practice_draft: { ok: true } };
   gets = { "/api/v1/queue-revision": { revision: 1 }, "/api/v1/meta": { host_version: "0.1.0", api_version: 1, allowlist_digest: ALLOWLIST_DIGEST, schema_version: 250 } };
   vi.stubGlobal("fetch", vi.fn(fakeFetch));
@@ -93,7 +93,7 @@ describe("places (§4.2)", () => {
     const { unmount } = render(<App />);
     answers.get_source_library = { sources: [] };
     fireEvent.click(await screen.findByRole("button", { name: "Read" }));
-    // Mobile v2 V4: the Read place lists the books the phone's Reader opens.
+    // The Read place lists the books the phone's Reader opens.
     expect(await screen.findByText("No book is ready to read yet. Add one on the desktop.")).toBeTruthy();
     expect(window.location.hash).toBe("#/read");
     fireEvent.click(screen.getByRole("button", { name: "Progress" }));
@@ -114,7 +114,7 @@ describe("places (§4.2)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Capture" }));
     expect(await screen.findByLabelText("A thought, a problem or a link")).toBeTruthy();
     expect(tabBar()).not.toBeNull();
-    // UX fix stage 4 (F19): the Today tab opens Today's own screen, not the question (nothing was typed, so nothing to resume).
+    // The Today tab opens Today's own screen, not the question (nothing was typed, so nothing to resume).
     fireEvent.click(screen.getByRole("button", { name: "Today" }));
     await screen.findByRole("button", { name: /^Next: Topic i1/ });
     expect(screen.queryByRole("button", { name: "Back to Today" })).toBeNull();
@@ -409,7 +409,7 @@ describe("a database upgrade another tab holds up (Codex review of V1, F2)", () 
     globalThis.indexedDB = new IDBFactory();
     resetDbForTests();
     resetCredentialForTests();
-    // M2a's app in another tab: version 1, a paired token, and no `versionchange` handler.
+    // An older app in another tab: database version 1, a paired token, and no `versionchange` handler.
     const old = await new Promise<IDBDatabase>((resolve, reject) => {
       const request = indexedDB.open("learnloop-phone", 1);
       request.onupgradeneeded = () => {

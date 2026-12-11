@@ -1,4 +1,4 @@
-// *As printed* after feedback (CA7, mobile v2 §3.3): the problem's own blocks cropped from its page, as the
+// *As printed* after feedback: the problem's own blocks cropped from its page, as the
 // desktop's Feedback shows them (`practice.as_printed`, whose server decides what may show: the problem's own
 // blocks only, never its solution, and nothing during a check on your own). *View the page* is the host's page
 // image. Nothing shows when there is no print, the host withholds it, or an older host has no such method.

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { saveCredential } from "../store/credential";
 
-/** §4.2. An app on the home screen keeps storage of its own on iOS, so it pairs here with the manual code. */
+/** An app on the home screen keeps storage of its own on iOS, so it pairs here with the manual code. */
 export function PairScreen({ waiting }: { waiting: number }) {
   const [code, setCode] = useState("");
   const [message, setMessage] = useState<string | null>(null);
@@ -36,7 +36,7 @@ export function PairScreen({ waiting }: { waiting: number }) {
   return (
     <div className="screen">
       <h1>Pair this phone</h1>
-      {/* Plain words (mobile v2 §4.1): the deny-list has "token", so the count says what to do instead. */}
+      {/* Plain words: the deny-list has "token", so the count says what to do instead. */}
       {waiting > 0 ? <p className="banner">Pair again to send {waiting} waiting {waiting === 1 ? "capture" : "captures"}.</p> : null}
       <p className="dim">On the desktop, run <code>learnloop-mobile pair --scope app</code>, then enter its manual code.</p>
       <form onSubmit={(event) => void pair(event)}>

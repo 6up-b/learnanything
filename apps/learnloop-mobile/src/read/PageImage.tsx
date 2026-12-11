@@ -1,4 +1,4 @@
-// The original page, on demand (mobile v2 §3.3; owner decision D4: no PDF.js on the phone). The host renders it
+// The original page, on demand (there is no PDF.js on the phone). The host renders it
 // (pypdfium2), names it by its content, and the service worker keeps it (`public/sw.js`), so a page opened once
 // reads offline too. An image needs the bearer token, so it is fetched and shown from a blob URL (the CSP's
 // `img-src blob:`).
@@ -46,7 +46,7 @@ function columnWidth(): number {
 }
 const PAGE_DEFAULT_CSS = 360;
 
-/** One page of a reading or of a stored file, as printed. `alt` is the block's text where it reads well (§4.7). */
+/** One page of a reading or of a stored file, as printed. `alt` is the block's text where it reads well. */
 export function PageImage({ ref_, page, alt, inline = false }: { ref_: string; page: number; alt?: string | null; inline?: boolean }) {
   const width = pageWidthFor(columnWidth(), typeof window === "undefined" ? 1 : window.devicePixelRatio);
   const { url, failed } = useBlobUrl(pagePath(ref_, page, width));
@@ -78,12 +78,11 @@ function PageLink({ name, page, children }: { name: string; page: number; childr
 }
 
 /**
- * Mobile v2 §2.3: how a prompt's images and links render on the phone. A stored image (its target ends in the
- * originals store's `sha256-<hex>` name) and a page link render from the host; a remote image stays the link it
- * is (the CSP has no remote images, M2a §3.4). The targets arrive as the phone's own fragments
- * (`phoneUrlTransform`, in place of react-markdown's URL filter, which empties an `asset:` or `llpdf:` one; Codex
- * review F11; on parsed destinations only, so code keeps its text, re-review F15), so render prompts through
- * `PhoneMarkdown`.
+ * How a prompt's images and links render on the phone. A stored image (its target ends in the originals
+ * store's `sha256-<hex>` name) and a page link render from the host; a remote image stays the link it is (the
+ * CSP has no remote images). The targets arrive as the phone's own fragments (`phoneUrlTransform`, in place of
+ * react-markdown's URL filter, which empties an `asset:` or `llpdf:` one; on parsed destinations only, so code
+ * keeps its text), so render prompts through `PhoneMarkdown`.
  */
 export const PhoneMedia: Components = {
   img: ({ src, alt }) => {
@@ -104,7 +103,7 @@ export const PhoneMedia: Components = {
 };
 
 /** A prompt, a book's text or an answer as the phone renders it: the desktop's `MarkdownMath` (KaTeX), with its
- *  page links and stored images served by the host (§2.3). */
+ *  page links and stored images served by the host. */
 export function PhoneMarkdown({ value }: { value: string }) {
   return <MarkdownMath value={value || ""} components={PhoneMedia} urlTransform={phoneUrlTransform} />;
 }

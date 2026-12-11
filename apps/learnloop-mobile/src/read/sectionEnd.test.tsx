@@ -3,7 +3,7 @@
 // progress says whether the section is finished (from the tag it is), and only then the phone shows "Section finished"
 // and draws the reading dose, once, with no press and no automatic move. "I've read this section" finishes it on the
 // learner's word; "Read the next section" only moves; a quick check's "Done with this check" closes the check. And
-// ledger UX-59: the reading count's observer has no root (the viewport), so the count is what was on screen.
+// the reading count's observer has no root (the viewport), so the count is what was on screen.
 import { vi } from "vitest";
 import { act, answers, App, called, describe, expect, fireEvent, installFakeHost, it, render, screen, waitFor } from "../test/fakeHost";
 
@@ -122,7 +122,7 @@ describe("the phone Reader's section end", () => {
   it("reading to the end finishes the section once the host has it: 'Section finished' and the dose, once, with no move", async () => {
     await openBook(true);
     await readToTheEnd();
-    // Finished by the reading's end, and said so (UX-81).
+    // Finished by the reading's end, and said so.
     expect(await screen.findByText("Section finished: you read to the end.", undefined, WAIT)).toBeTruthy();
     expect(await screen.findByText("One quick question on this?")).toBeTruthy();
     expect(called("reader.dose_offer").map((call) => call.params.sectionId)).toEqual(["u1"]);
@@ -157,7 +157,7 @@ describe("the phone Reader's section end", () => {
     fireEvent.change(screen.getByRole("textbox", { name: "Your answer" }), { target: { value: "Order doesn't matter." } });
     fireEvent.click(screen.getByRole("button", { name: "Compare with the source" }));
     fireEvent.click(await screen.findByRole("button", { name: "Done with this check" }));
-    // The check closes; what the learner wrote and what it was compared with stay, folded (UX-79, below).
+    // The check closes; what the learner wrote and what it was compared with stay, folded (below).
     expect(screen.queryByRole("group", { name: "Quick check" })).toBeNull();
     expect((screen.getByTestId("closed-check") as HTMLDetailsElement).open).toBe(false);
     expect(screen.getByText("Every space has a zero.")).toBeTruthy();
@@ -183,7 +183,7 @@ describe("the phone Reader's section end", () => {
   }, 15000);
 });
 
-// The live walk sectionend-1 (2026-11-21), on the phone.
+// The section's end on the phone: a tap meant for the control the end replaces, and what a closed check keeps.
 describe("the phone Reader's section end, after the walk", () => {
   it("UX-81: a tap meant for 'I've read this section' as the end finishes it does not move the reading on", async () => {
     await openBook(true);

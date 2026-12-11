@@ -1,4 +1,4 @@
-// UX-25 on the phone (the walks saw it on the desktop; the phone draws the same blocks with the desktop's renderer):
+// On the phone, which draws the same blocks with the desktop's renderer:
 // a display equation the web-page extraction keeps as a bare "\begin{equation*} … \end{equation*}" is drawn as
 // display math, with the source's own macros, never as raw commands.
 import { App, answers, describe, expect, fireEvent, installFakeHost, it, render, screen } from "../test/fakeHost";

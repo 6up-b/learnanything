@@ -1,6 +1,6 @@
 // The host's pairing page (src/learnloop_mobile/static/pair.{html,js}), run in this test environment against the
-// app's own credential store: a paired phone that comes back to it (UX audit part 4, UX-161: the browser's Back from
-// the app landed there, "Pairing failed", and nothing led back) is offered the app. A saved token may have been
+// app's own credential store: a paired phone that comes back to it (the browser's Back from the app can land there,
+// where "Pairing failed" with nothing leading back would strand it) is offered the app. A saved token may have been
 // revoked, so the page claims no more than that one is saved; the app's own 401 handling leads such a phone to pairing.
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -68,9 +68,9 @@ it("UX-161: a revoked saved pairing leads to pairing again, not to a dead end", 
   expect(message()).toBe("");
 });
 
-// The re-walk (UX audit part 4, phone-r4b #38-47): the way back in was the browser's new-tab tile, which held the QR
-// code's own address, its one-time secret long spent. The page skipped the saved-pairing check whenever the address
-// carried a secret, and Pair sent the spent secret: "Pairing failed." with nothing leading back to the app.
+// The way back in can be the browser's new-tab tile, which holds the QR code's own address, its one-time secret long
+// spent. Were the page to skip the saved-pairing check whenever the address carries a secret, Pair would send the
+// spent secret: "Pairing failed." with nothing leading back to the app.
 const spentLink = () => vi.fn(async () => new Response(
   JSON.stringify({ ok: false, error: { code: "invalid_pairing", message: "Pairing is invalid, expired or already used" } }),
   { status: 401 }));

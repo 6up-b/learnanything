@@ -1,4 +1,4 @@
-// The phone's feedback never prints a grade's review reason code (phone-3 #10: "valid_alternative_unverified"
+// The phone's feedback never prints a grade's review reason code (such as "valid_alternative_unverified"
 // under the score). Every code the sidecar writes there (`practice_attempts.manual_review_reason`) shows the
 // words the desktop uses for the same thing, or nothing where the desktop's feedback says nothing; a code it
 // does not know shows nothing, never itself.

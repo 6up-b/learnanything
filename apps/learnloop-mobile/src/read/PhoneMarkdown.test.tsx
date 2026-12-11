@@ -1,4 +1,4 @@
-// Codex review of V4, F11: every media target §2.3 lifts reaches the host through the real Markdown pipeline (the
+// Every media target the phone lifts to the host reaches it through the real Markdown pipeline (the
 // desktop's MarkdownMath, whose URL filter empties an `asset:` or `llpdf:` target), as an image or as a link.
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -60,7 +60,7 @@ describe("a prompt's media on the phone (§2.3)", () => {
     expect(screen.getByRole("link", { name: "remote" })).toBeTruthy();
   });
 
-  // Codex re-review F15: only parsed link and image destinations change; a literal example stays the book's text.
+  // Only parsed link and image destinations change; a literal example stays the book's text.
   it("a media link written inside inline code is shown as written and fetches nothing", () => {
     const literal = `![graph](asset://localhost/vault/canonical-sources/raw/${NAME})`;
     const { container } = render(<PhoneMarkdown value={`Write it as \`${literal}\` in a note.`} />);

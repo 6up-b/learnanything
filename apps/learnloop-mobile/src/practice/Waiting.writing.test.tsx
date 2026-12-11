@@ -1,5 +1,5 @@
-// "Waiting you can see" on the phone (docs/reviews/ux-waiting.md), the owner's case 3: a model
-// writing while the learner watches. The Reader's Ask ("Writing a reply…", then what is normal),
+// "Waiting you can see" on the phone (docs/reviews/ux-waiting.md): a model writing while the
+// learner watches. The Reader's Ask ("Writing a reply…", then what is normal),
 // a miss being looked into, and a grade looked at again. Each: nothing before the indicator's
 // delay, the line after it, gone when the result is there. Reached on real timers; from the tap
 // on, only the timers are fake (IndexedDB's setImmediate stays real).

@@ -1,8 +1,7 @@
-// The Read place (mobile v2 §4.2, stage V4): the books the phone's Reader opens, the one last read on this phone
+// The Read place: the books the phone's Reader opens, the one last read on this phone
 // marked *Continue reading* in its own row (which lands where the shared reading history says). The mark is in the
 // row, not a row of its own above the list: a row that appears once a book has been read would move every book
-// under the thumb. Read only: adding a book and its administration are the desktop's (J15; V7 adds *Add a link*
-// through capture).
+// under the thumb. Read only: adding a book and its administration are the desktop's.
 import { useEffect, useState } from "react";
 import type { CommandError } from "@desktop/api/dto";
 import { WAITING_COPY } from "@desktop/copy/waiting";

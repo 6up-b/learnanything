@@ -1,4 +1,4 @@
-// The allowlisted methods the phone's screens use (§4.5), with the desktop's DTOs.
+// The allowlisted methods the phone's screens use, with the desktop's DTOs.
 import type {
   AnswerGradingClarificationResultDto,
   AttemptResultDto,
@@ -36,10 +36,10 @@ import type {
 } from "@desktop/api/dto";
 import { call, getJson, rpcOnce, runLong, type AcceptedJob, type JobState, type RpcOutcome } from "./http";
 
-/** Mobile v2 V4: a block as a phone origin gets it: a withheld passage's text never reaches the phone. */
+/** A block as a phone origin gets it: a withheld passage's text never reaches the phone. */
 export type PhoneReaderBlock = ReaderRenderBlockDto & { readonly withheld?: boolean };
 
-/** Mobile v2 §3.2: one section of a reading (``reader.render_view`` with ``sectionId``). */
+/** One section of a reading (``reader.render_view`` with ``sectionId``). */
 export interface PhoneSectionDto extends Omit<ReaderRenderViewDto, "blocks"> {
   readonly blocks: PhoneReaderBlock[];
   readonly range?: { sectionId: string | null; fromSpanId: string | null; toSpanId: string | null; blockCount: number };
@@ -50,7 +50,7 @@ export interface PhoneBookDto extends SourceLibraryCard {
   readonly extractionId: string;
 }
 
-/** Mobile v2 §3.5: what the selection sheet's Ask sends (the desktop's ``reader.ask``). */
+/** What the selection sheet's Ask sends (the desktop's ``reader.ask``). */
 export interface PhoneAskInput {
   readonly extractionId: string;
   readonly spanId: string;
@@ -73,7 +73,7 @@ export interface ProgressInput {
   readonly reachedEnd?: boolean;
 }
 
-/** Mobile v2 §2.2: everything open waits for the desktop. The phone's Next crosses a boundary past it;
+/** Everything open waits for the desktop. The phone's Next crosses a boundary past it;
  *  its Skip is the desktop's own skip link, for the first of them. */
 export interface HeldStepDto {
   readonly kind: "held_for_desktop";
@@ -81,13 +81,13 @@ export interface HeldStepDto {
   readonly heldCount: number;
   readonly heldReadings: number;
   readonly firstHeldItemId: string | null;
-  /** J5: a stop drawn past this held work, offered as a done step's (the plan stays open for that work). */
+  /** A stop drawn past this held work, offered as a done step's (the plan stays open for that work). */
   readonly stopOffer?: { readonly stopReason: string | null } | null;
 }
 
 export type PhoneStepDto = PlanStepDto | HeldStepDto;
 
-/** FG1 §6: the workflow's read of one answer, or nothing (no workflow, the switch off). */
+/** The follow-up workflow's read of one answer, or nothing (no workflow, the switch off). */
 export type FollowupStatusDto = { enabled: false } | ({ enabled: true } & FollowupDto);
 
 /** The desktop's plan reply, as a phone origin gets it: its step may be held, and it carries the count. */
@@ -96,7 +96,7 @@ export interface PhonePlanDto extends Omit<DailyPlanDto, "step"> {
   readonly device?: { readonly surface: string; readonly deferredCount: number; readonly readingsWaiting: number };
 }
 
-/** IH3: what a phone choice came to (the plan's reply, with the preference it kept). */
+/** What a choice under *Something else would help* came to (the plan's reply, with the preference it kept). */
 export interface PhoneSomethingElseDto extends Omit<SomethingElseChosenDto, "step"> {
   readonly step?: PhoneStepDto | null;
 }
@@ -116,7 +116,7 @@ export interface SubmitInput {
   readonly attemptType: AttemptType;
   readonly submissionId: string;
   readonly latencySeconds?: number;
-  /** RE0: active seconds on the question, on the router objective's active clock, summed across resumes. */
+  /** Active seconds on the question, on the router objective's active clock, summed across resumes. */
   readonly activeSeconds?: number;
   readonly schedulerCandidateId?: string | null;
   readonly assessmentContractVersionId?: string | null;
@@ -126,11 +126,11 @@ export interface SubmitInput {
   readonly bookCounted?: boolean;
   readonly planPresentationId?: string | null;
   readonly firstHintProgress?: FirstHintProgress | null;
-  /** Mobile v2 V3 (D3): a probe's answer consumes its committed presentation. */
+  /** A probe's answer consumes its committed presentation. */
   readonly probePresentationId?: string | null;
 }
 
-/** FG1 §6.1: what Next on a miss's feedback does: wait for its question, open it, or go on. */
+/** What Next on a miss's feedback does: wait for its follow-up question, open it, or go on. */
 export interface FollowupNextDto {
   readonly version: number;
   readonly action: "wait" | "open" | "continue";
@@ -139,7 +139,7 @@ export interface FollowupNextDto {
   readonly presentationId: string | null;
 }
 
-// ── WB3 DA1–DA8 / WC3: Daily Adherence, Waiting Room, Friction Chips & Spoken Explain-Back ──
+// ── Daily adherence, the waiting room, friction chips and spoken explain-back ──
 
 export type PauseReason = "rest" | "travel" | "crunch" | "other";
 export type AttemptReaction = "parroting" | "fuzzy_why" | "wall_of_text" | "already_solid";
@@ -402,7 +402,7 @@ export const phone = {
     call<Record<string, unknown>>("adopt_session", { sessionId, expectedGeneration }),
   getSession: (sessionId: string) => call<SessionSnapshot>("get_session", { sessionId }),
   endSession: (sessionId: string) => call<PhoneSessionEndDto>("end_session", { sessionId }),
-  // `limit`: the phone shows every row it is given, so the offer's receipt is what it showed (§6.4).
+  // `limit`: the phone shows every row it is given, so the offer's receipt is what it showed.
   getTodayQueue: (sessionId: string, limit: number, availableMinutes?: number | null) =>
     call<QueueSnapshot>("get_today_queue", { sessionId, limit, availableMinutes: availableMinutes ?? null }),
   getPracticeItem: (practiceItemId: string, sessionId: string) =>
@@ -436,12 +436,12 @@ export const phone = {
   // `suggestionIndex` indexes the bundle's `repairSuggestions`, which is the handler's contract.
   submitElicitingResponse: (attemptId: string, suggestionIndex: number, responseMd: string) =>
     call<ElicitingResponseResultDto>("submit_eliciting_response", { attemptId, suggestionIndex, responseMd }),
-  // ── Mobile v2 V2, J1: Today is the shared plan, filtered at the step (§2.2). ──
+  // ── Today is the shared plan, filtered at the step. ──
   getDailyPlan: (sessionId: string | null) => call<PhonePlanDto>("get_daily_plan", { sessionId }),
   /** A planned question opened by name (the waiting room): the plan serves it and records the serve, as its Next does. */
   planLearnerPick: (sessionId: string, practiceItemId: string, idempotencyKey: string) =>
     call<PhonePlanDto>("plan_learner_pick", { sessionId, practiceItemId, idempotencyKey }),
-  /** Long-capable (§2.2): a decision at a boundary can call a model, so this is a job under `requestId`.
+  /** Long-capable: a decision at a boundary can call a model, so this is a job under `requestId`.
    *  Always a serve: the phone makes no peek, because a peek can cross a boundary and write its decision. */
   nextPlanItem: (sessionId: string, requestId: string, skipPracticeItemId?: string | null) =>
     runLong<PhonePlanDto>(
@@ -449,17 +449,17 @@ export const phone = {
       { sessionId, serve: true, ...(skipPracticeItemId ? { skipPracticeItemId } : {}) },
       requestId
     ),
-  /** Spec_instruct_handoff_v1 §3a: starts the next boundary's model calls while feedback shows, and returns. It
+  /** Starts the next boundary's model calls while feedback shows, and returns. It
    *  writes nothing and returns no step, so it isn't a peek. Next's serve finds the job. */
   planPrefetch: (sessionId: string) => call<{ started: boolean; reason: string }>("plan_prefetch", { sessionId }),
-  /** Spec_instruct_handoff_v1 §6 (IH3): what the plan could do at this boundary, in plain words, for "Something else
+  /** What the plan could do at this boundary, in plain words, for "Something else
    *  would help". Draws nothing. A lesson or a reading comes back `servable: false` (the phone logs it, the desktop serves it). */
   planSomethingElseOptions: (sessionId: string | null) =>
     call<SomethingElseOptionsDto>("plan_something_else_options", { sessionId }),
   /** The lessons left open (read only, no model call): the phone serves none, and its Today says they wait on the
-   *  desktop (the owner's Q5 of Dec 6). */
+   *  desktop. */
   lessonOpenLessons: () => call<{ lessons: PhoneOpenLessonDto[] }>("lesson.open_lessons", {}),
-  /** IH3: serve the action the learner chose and keep it with the options then. `preferenceId` is the act's own key: a
+  /** Serve the action the learner chose and keep it with the options then. `preferenceId` is the act's own key: a
    *  retried send is answered as it was made and writes once. */
   planSomethingElse: (input: {
     sessionId: string | null;
@@ -474,24 +474,24 @@ export const phone = {
   skipPlanItem: (sessionId: string, skipPracticeItemId: string, requestId: string) =>
     runLong<PhonePlanDto>("next_plan_item", { sessionId, skipPracticeItemId }, requestId),
   setPlanMinutes: (minutes: number, sessionId: string | null) => call<PhonePlanDto>("set_plan_minutes", { minutes, sessionId }),
-  /** J5: "Keep going" builds one more block of minutes; `stop` is "Done for today". */
+  /** "Keep going" builds one more block of minutes; `stop` is "Done for today". */
   planKeepGoing: (sessionId: string | null, stop = false) =>
     call<PhonePlanDto>("plan_keep_going", { sessionId, ...(stop ? { stop: true } : {}) }),
-  // ── J4: the router's visible decisions (read only). ──
+  // ── The router's visible decisions (read only). ──
   routerObjectiveExplain: (decisionId: string) =>
     call<{ version: number; available: boolean; decisionId?: string; lines: string[] }>("router_objective_explain", { decisionId }),
-  // ── J2: reveals, the contest. ──
-  /** One routine display row for the full answer, written before it shows (UX Phase 4, round 3 F1). */
+  // ── Reveals, and contesting a grade. ──
+  /** One routine display row for the full answer, written before it shows. */
   recordAnswerDisplay: (attemptId: string, displayId: string) =>
     call<{ recorded: boolean; alreadyRecorded?: boolean; recordedAt?: string }>("record_answer_display", { attemptId, displayId }),
   /** "I think I was right": the reason is kept before the regrade, which stays blind to it. One key per contest. */
   contestGrade: (attemptId: string, learnerReason: string, contestId: string) =>
     runLong<FeedbackBundle>("trigger_regrade", { attemptId, learnerReason, contestId }, contestId),
-  // ── J3 without probes: the held feedback and its ways out, and the optional marks. ──
+  // ── The held feedback and its ways out (no probe needed), and the optional marks. ──
   followupStatus: (attemptId: string) => call<FollowupStatusDto>("followup_status", { attemptId }),
   followupContinueWithout: (attemptId: string) => call<{ continued: boolean }>("followup_continue_without", { attemptId }),
   followupShowAnyway: (attemptId: string) => call<{ released: boolean }>("followup_show_anyway", { attemptId }),
-  // ── V3 (D3): the miss's question, opened by Next and answered here. Not retried: it can write. ──
+  // ── The miss's follow-up question, opened by Next and answered here. Not retried: it can write. ──
   followupNext: (attemptId: string) => call<FollowupNextDto>("followup_next", { attemptId }),
   recordHypothesisExposure: (input: { attemptId: string; surface: string; hypothesisVersionIds: string[]; shownAt: string }) =>
     call<{ recorded: boolean }>("record_hypothesis_exposure", input),
@@ -502,7 +502,7 @@ export const phone = {
     freeText: string | null;
     surface: string;
   }) => call<{ recorded: boolean; marks: HypothesisMarksDto | null }>("record_hypothesis_mark", input),
-  // ── J16 partial: an item's own hint, revealed here (telemetry; submit counts it). ──
+  // ── An item's own hint, revealed here (telemetry; submit counts it). ──
   recordHintReveal: (input: {
     sessionId: string;
     practiceItemId: string;
@@ -511,21 +511,21 @@ export const phone = {
     answerMd: string;
     revealedAt: string;
   }) => call<{ recorded: boolean; reason: string | null; assistId: string | null }>("practice.record_hint_reveal", input),
-  // ── Mobile v2 V4 (D4): the phone Reader, text first. Every one is the desktop's handler. ──
+  // ── The phone Reader, text first. Every one is the desktop's handler. ──
   library: () => call<{ sources: PhoneBookDto[] }>("get_source_library", {}),
   guidePlan: (extractionId: string) => call<ReaderGuidePlanDto>("reader.guide_plan", { extractionId }),
-  /** §3.2: one section's blocks, in the desktop's block shape. */
+  /** One section's blocks, in the desktop's block shape. */
   section: (extractionId: string, sectionId: string) =>
     call<PhoneSectionDto>("reader.render_view", { extractionId, sectionId }),
   readerProgress: (extractionId: string) => call<ReaderProgressListDto>("reader.get_progress", { extractionId }),
-  /** §3.4: the dose arm's draw at a section boundary (the server's, made before anything shows). */
+  /** The dose arm's draw at a section boundary (the server's, made before anything shows). */
   doseOffer: (extractionId: string, sectionId: string, visitId: string) =>
     call<ReaderDoseOfferDto>("reader.dose_offer", { extractionId, sectionId, visitId }),
-  /** §3.5: the desktop's Ask on the selected passages, as a job (D2: its routes and budgets). */
+  /** The desktop's Ask on the selected passages, as a job, under the desktop's routes and budgets. */
   ask: (input: PhoneAskInput, requestId: string, options: { isCancelled?: () => boolean } = {}) =>
     runLong<ReaderAnswerDto>("reader.ask", input, requestId, options),
   askHistory: (extractionId: string) => call<ReaderAskHistoryDto>("reader.ask_history", { extractionId }),
-  /** §3.5's Save: a plain highlight of the selection (local first; the desktop drains its outbox). */
+  /** The selection sheet's Save: a plain highlight of the selection (local first; the desktop drains its outbox). */
   save: (input: {
     sourceId: string;
     revisionId: string;
@@ -534,23 +534,23 @@ export const phone = {
     rawSelection: { nodes: Array<{ spanId: string; quote: string }> };
     renderViewId?: string | null;
   }) => call<ReaderCaptureReceiptDto>("reader.capture", { ...input, action: "highlight" }),
-  /** CA7's *as printed* after feedback: what the item may show of its print, decided on the server. */
+  /** *As printed* after feedback: what the item may show of its print, decided on the server. */
   asPrinted: (practiceItemId: string) => call<AsPrintedViewDto>("practice.as_printed", { practiceItemId, render: true }),
-  /** The plan's reading block, ended as the desktop's banner and skip end it (DL1 §6.10). */
+  /** The plan's reading block, ended as the desktop's banner and skip end it. */
   planReadingEnded: (outcome: "left_reader" | "skipped", sessionId: string | null) =>
     call<PhonePlanDto>("plan_reading_ended", { outcome, sessionId }),
-  // §5.4's reader intents, sent by the outbox (`store/outbox.ts`, `READER_INTENT`) under the intent's own key, once
-  // per flush: an accepted job (202) is sent again under its key until the host answers its end (Codex review F7).
+  // Reader intents, sent by the outbox (`store/outbox.ts`, `READER_INTENT`) under the intent's own key, once
+  // per flush: an accepted job (202) is sent again under its key until the host answers its end.
   markProgress: (input: ProgressInput, requestId: string): Promise<RpcOutcome<unknown>> =>
     rpcOnce("reader.mark_section_progress", input, requestId),
   logActivity: (events: ReadonlyArray<Record<string, unknown>>, requestId: string): Promise<RpcOutcome<unknown>> =>
     rpcOnce("reader.log_activity", { events }, requestId),
   doseOfferEvent: (drawId: string, event: ReaderDoseOfferEvent, requestId: string): Promise<RpcOutcome<unknown>> =>
     rpcOnce("reader.dose_offer_event", { drawId, event }, requestId),
-  /** A taken extra question's answer, as the desktop's quick-check card sends it (Codex review F9). */
+  /** A taken extra question's answer, as the desktop's quick-check card sends it. */
   authoredQuestionAction: (questionId: string, response: string) =>
     call<{ question: unknown }>("reader.authored_question_action", { questionId, action: "answered", response }),
-  // ── WB3 DA1–DA8 / WC3: Daily Adherence, Waiting Room, Friction Chips & Spoken Explain-Back ──
+  // ── Daily adherence, the waiting room, friction chips and spoken explain-back ──
   launchSurface: (input: { today?: string | null; plannedRecallTarget?: number } = {}) =>
     call<LaunchSurfaceDto>("adherence.launch_surface", input),
   setPauseDay: (input: { day: string; action?: "pause" | "cancel"; reason?: PauseReason; note?: string | null }) =>

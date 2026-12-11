@@ -1,4 +1,4 @@
-// The Reader's display cache (mobile v2 §3.2, §5.4): a section the learner opened, and the next one, kept so it
+// The Reader's display cache: a section the learner opened, and the next one, kept so it
 // reads with no signal. Never authoritative: every open re-reads the host when it can. What the host withholds is
 // never in it (the host never sends it), and when a reading's protection changes (a mark made on the desktop)
 // everything cached of that reading goes, its page images included.
@@ -16,13 +16,13 @@ const metaName = (extractionId: string) => `reader:${extractionId}`;
 const guideName = (extractionId: string) => `guide:${extractionId}`;
 const progressName = (extractionId: string) => `progress:${extractionId}`;
 
-/** The copy of a section kept last time, or null (§4.5: a screen with cached data shows it at once). */
+/** The copy of a section kept last time, or null (a screen with cached data shows it at once). */
 export async function cachedSection(extractionId: string, sectionId: string): Promise<PhoneSectionDto | null> {
   const meta = await getLatest<ReadingMeta>(metaName(extractionId)).catch(() => null);
   return meta ? getSection<PhoneSectionDto>({ extractionId, revision: meta.revision, sectionId }).catch(() => null) : null;
 }
 
-/** Codex review F2: the host now withholds the whole reading (a mark, an exam-pool source), so nothing the phone
+/** The host withholds the whole reading now (a mark, an exam-pool source), so nothing the phone
  *  kept of it may open again, offline least of all: its sections, its guide and its place go, with every page
  *  image (an image's URL may name the file, not the reading). Progress has no text and stays. */
 async function forgetIfWithheld(extractionId: string, error: unknown): Promise<void> {
@@ -50,12 +50,12 @@ export async function loadSection(extractionId: string, sectionId: string): Prom
   }
 }
 
-/** §3.2's prefetch: the next section, into the cache only. A failure is nothing (it loads when opened). */
+/** The prefetch: the next section, into the cache only. A failure is nothing (it loads when opened). */
 export async function prefetchSection(extractionId: string, sectionId: string): Promise<void> {
   try {
     await keep(extractionId, sectionId, await phone.section(extractionId, sectionId));
   } catch (error) {
-    /* the section loads when it is opened; a reading withheld whole goes now (F2) */
+    /* the section loads when it is opened; a reading withheld whole goes now */
     await forgetIfWithheld(extractionId, error);
   }
 }
@@ -107,7 +107,7 @@ export async function loadProgress(extractionId: string): Promise<ReaderProgress
   }
 }
 
-/** This phone's own last place in a book (each device keeps its own scroll, §5.6), by its reading. */
+/** This phone's own last place in a book (each device keeps its own scroll), by its reading. */
 export interface LocalPlace {
   readonly extractionId: string;
   readonly sectionId: string;
@@ -136,7 +136,7 @@ export function rememberPlace(place: LocalPlace): void {
   }
 }
 
-/** One book's place on this phone goes (its reading is withheld now, F2). */
+/** One book's place on this phone goes (its reading is withheld now). */
 export function forgetPlace(extractionId: string): void {
   try {
     const rest = readPlaces().filter((one) => one.extractionId !== extractionId);

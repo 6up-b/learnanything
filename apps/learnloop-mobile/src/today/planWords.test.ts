@@ -1,6 +1,5 @@
-// UX fix stage 4 (audit F9 on the phone; phone-2 #22-54, "About 8 minutes left" that never moved): each of the
-// phone's durations says what it measures, in the desktop's words since stage 3 (`ux-fix-stage-3.md`, item 3), so
-// the plan's length, the room left in it and the time spent never read as one clock. Nothing computed changes.
+// Each of the phone's durations says what it measures, in the desktop's words, so the plan's length, the room left
+// in it and the time spent never read as one clock (an "About 8 minutes left" that never moves reads as a countdown).
 import { describe, expect, it } from "vitest";
 import type { DailyPlanBodyDto } from "@desktop/api/dto";
 import { findJargon } from "@desktop/copy/denyList";

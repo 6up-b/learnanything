@@ -1,4 +1,4 @@
-// Mobile v2 V2, J1/J4/J5/J6 through the fake host: Today is the shared plan (owner decision D1),
+// Through the fake host: Today is the shared plan,
 // Next serves the plan's step under the phone's origin, what the phone can't show waits for the
 // desktop and is counted, the stop offer goes both ways, and a randomized check offers no help.
 import { findJargon } from "@desktop/copy/denyList";
@@ -43,7 +43,7 @@ async function beginPlan() {
   await screen.findByText("Define it.");
 }
 
-/** Spec_instruct_handoff_v1 §3a: while feedback shows, the next boundary's model calls start, so Next finds their answer. */
+/** While feedback shows, the next boundary's model calls start, so Next finds their answer. */
 describe("the plan's prefetch while feedback shows", () => {
   async function answerOne() {
     answers.get_daily_plan = reply();
@@ -121,7 +121,7 @@ describe("a question in progress on the desktop (IH6)", () => {
   });
 });
 
-// Lessons you can find (the owner's Q5): the phone serves no lesson, and its Today says which is open and where.
+// Lessons you can find: the phone serves no lesson, and its Today says which is open and where.
 describe("a lesson left open on the desktop", () => {
   // The host's phone projection: only what the line shows.
   const OPEN = { title: "Dot product", held: false };
@@ -271,9 +271,8 @@ describe("Today is the plan (J1)", () => {
     expect(called("set_plan_minutes")[0].params).toEqual({ minutes: 40, sessionId: null });
   });
 
-  // UX audit part 4, the phone re-walk (phone-r4b #10-13): "10 min" tapped twice did nothing visible. The chip changes
-  // the shared plan, so the host refuses it while the desktop has the day's session open, and the refusal went to a
-  // banner at the top of a screen scrolled to the chips.
+  // The chip changes the shared plan, so the host refuses it while the desktop has the day's session open; a refusal
+  // in a banner at the top of a screen scrolled to the chips would leave "10 min", tapped twice, doing nothing visible.
   describe("a minutes chip while the desktop has the session open", () => {
     const moved = { status: 409, body: { ok: false, error: { code: "session_moved", message: "m", retryable: false,
       details: { session_id: "s_desk", owner_label: "desktop", owner_generation: 0 } } } };
@@ -327,7 +326,7 @@ describe("Today is the plan (J1)", () => {
     });
   });
 
-  // UX fix stage 4 (audit F9 on the phone; phone-2 #22-54): "About 8 minutes left" read as a countdown and never moved.
+  // An "About 8 minutes left" that never moves reads as a countdown.
   it("F9: a begun plan names its room, not a countdown, and the done line the time spent answering and reading", async () => {
     cacheSessionId("s1");
     answers.get_session = session();
@@ -374,7 +373,7 @@ describe("the stop offer (J5)", () => {
   });
 
   it("a stop drawn while work waits for the desktop is offered too, and Keep going overrides it", async () => {
-    // Codex re-review of V2, F7: the plan stays open for the held work; its held step carries the stop.
+    // The plan stays open for the held work; its held step carries the stop.
     const waitingDevice = { device: { surface: "phone_plan", deferredCount: 1, readingsWaiting: 0 } };
     answers.get_daily_plan = reply();
     answers.next_plan_item = reply({}, { step: { ...held(1), stopOffer: { stopReason: "A good place to stop." } }, ...waitingDevice });
@@ -470,9 +469,8 @@ describe("help on the phone (J16 partial) and the randomized check (J6)", () => 
   });
 });
 
-// UX fix stage 4 (audit F19, P9; phone-2 #40-43): the Today tab, tapped from another place while a question was open,
-// opened the question, and "Back to Today" opened the plan. The Today tab now always opens the plan, and a draft
-// left there waits behind "Resume your answer", which brings it back as it was.
+// The Today tab, tapped from another place while a question is open, opens the plan, as "Back to Today" does, and
+// a draft left there waits behind "Resume your answer", which brings it back as it was.
 describe("the Today tab always opens the plan (F19)", () => {
   async function halfAnswer(text: string) {
     answers.get_daily_plan = reply();
@@ -504,7 +502,7 @@ describe("the Today tab always opens the plan (F19)", () => {
     await screen.findByText("Define it.");
     const editor = screen.getByRole("textbox", { name: "Your answer" });
     expect(editor.textContent).toBe("Half an answer");
-    // Neither leaving nor resuming served anything (M2a's F5: ordinary navigation keeps the draft, with no second serve).
+    // Neither leaving nor resuming served anything (ordinary navigation keeps the draft, with no second serve).
     expect(called("next_plan_item").length).toBe(serves);
     expect(called("get_practice_item").length).toBe(opens);
     // Resumed, the answer goes to the same presentation it was served under.
@@ -537,8 +535,8 @@ describe("the Today tab always opens the plan (F19)", () => {
     expect(screen.queryByRole("button", { name: "Resume your answer" })).toBeNull();
   });
 
-  // UX audit part 4, the phone re-walk (phone-r4b #29): Skip sat for about nine seconds with no sign of work, first on
-  // the question (the skip) and then on a Today whose Next stayed live while the plan recorded the skip.
+  // A skip can take seconds, first on the question (the skip) and then on Today while the plan records it: both say
+  // so, and Today's Next waits for it.
   it("Skip says LearnLoop is choosing what's next until the plan has the skip, and Next waits for it", async () => {
     await halfAnswer("");
     answers.skip_practice_item = { version: 1, generatedAt: "t", sessionId: "s1", sections: [], totalItems: 0, deviceDeferredCount: 0 };
@@ -566,7 +564,7 @@ describe("the Today tab always opens the plan (F19)", () => {
     expect(screen.queryByText("Choosing what's next…")).toBeNull();
   });
 
-  // UX audit part 4, the phone re-walk (phone-r4b #96): End session threw away a typed, unsent answer without a word.
+  // End session never throws away a typed, unsent answer without a word.
   it("End session with an unsent answer asks first, and Back to your answer keeps it", async () => {
     await halfAnswer("Half an answer");
     fireEvent.click(screen.getByRole("button", { name: "Back to Today" }));
@@ -591,9 +589,9 @@ describe("the Today tab always opens the plan (F19)", () => {
     expect(await screen.findByText(/Session finished/)).toBeTruthy();
   });
 
-  // The review of the re-walk's fixes: an answer typed out of reach of the host is saved on the phone only. Closed and
-  // reopened, the app found an empty checkpoint, showed Today with no Resume, and End session cleared that answer
-  // without asking, because the question was decided by whether Resume was showing.
+  // An answer typed out of reach of the host is saved on the phone only. Closed and reopened, the app finds an empty
+  // checkpoint; Today still offers Resume, and End session asks first, because it asks of what is kept, not of whether
+  // Resume is showing.
   it("after the app is reopened, an answer saved only on this phone is offered again, and End session asks first", async () => {
     cacheSessionId("s1");
     answers.get_session = session();
@@ -1220,8 +1218,8 @@ describe("an honest wait (the first evening, step 6): the phone says what is hap
   });
 });
 
-// The live walk partread-3 (2026-11-21), on the phone: the question kept for a check (UX-69), one topic count across the
-// waves (UX-75), the dated lines beside questions ready (UX-77).
+// On the phone: the question kept for a check, one topic count across the waves, the dated lines beside questions
+// ready.
 describe("the live walk partread-3 on the phone: a kept question, one topic count, the answered questions' day", () => {
   const empty = () => reply({ status: "complete", blocks: [], currentBlockId: null },
     { day: { plans: 1, kinds: ["normal"], complete: true, actualMinutes: 0, plannedItems: 0, readingBlocks: 0 } });
@@ -1263,9 +1261,9 @@ describe("the live walk partread-3 on the phone: a kept question, one topic coun
   });
 });
 
-// The live walk sectionend-1 (2026-11-21), on the phone: the book read to its end while it is still being got ready
-// says so, with what comes and where LearnLoop must stay open, in one block; never "Keep reading meanwhile." (UX-70,
-// UX-82). The details then drop the line that no time is given: the block says the first time takes several minutes.
+// On the phone: the book read to its end while it is still being got ready says so, with what comes and where
+// LearnLoop must stay open, in one block; never "Keep reading meanwhile.". The details then drop the line that no
+// time is given: the block says the first time takes several minutes.
 describe("the live walk sectionend-1 on the phone: the whole book read during its first build", () => {
   const empty = () => reply({ status: "complete", blocks: [], currentBlockId: null },
     { day: { plans: 1, kinds: ["normal"], complete: true, actualMinutes: 0, plannedItems: 0, readingBlocks: 0 } });

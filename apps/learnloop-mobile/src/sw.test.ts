@@ -182,8 +182,8 @@ describe("the page images (mobile v2 §3.3, V4): the one stated exception", () =
     expect(stored.size).toBe(0);
   });
 
-  // Codex re-review F1: a kept copy is one token's (`Vary: Authorization`, which the Cache API matches on), and
-  // the cache that predates that is not carried over.
+  // A kept copy is one token's (`Vary: Authorization`, which the Cache API matches on), and the v1 cache, whose
+  // copies were tied to no token, is not carried over.
   it("never keeps a page the host did not tie to its token (no Vary: Authorization)", async () => {
     const { stored } = workerFor(() => new Response("png", { status: 200, headers: { "Cache-Control": IMMUTABLE["Cache-Control"] } }));
     expect((await get(PAGE)).status).toBe(200);

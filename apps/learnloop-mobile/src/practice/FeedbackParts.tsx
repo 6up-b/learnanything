@@ -1,5 +1,6 @@
-// Mobile v2 V2: feedback parity on the phone (spec §2.1 J2, J3 without probes, J4). Each part is the
-// server's read, shown in the phone's words; none stands between the learner and Next.
+// The desktop's feedback parts on the phone: the follow-up's held feedback, the optional marks, the full
+// answer, the contest and what help showed. Each part is the server's read, shown in the phone's words;
+// none stands between the learner and Next.
 import { useEffect, useRef, useState } from "react";
 import type { CommandError, FeedbackBundle, FollowupDto, HypothesisMark, HypothesisMarksDto } from "@desktop/api/dto";
 import { MarkdownMath } from "@desktop/render/MarkdownMath";
@@ -15,14 +16,15 @@ import { RouterLine } from "./RouterLine";
 import { useAnswerDisplay } from "./useAnswerDisplay";
 import type { ExposureStatus } from "@desktop/screens/feedback/answerExposureGate";
 
-/** The desktop's interval for a follow-up's read (FG1 §6, `FeedbackScreen.tsx`): a `keep` bound. */
+/** The desktop's interval for a follow-up's read (`FeedbackScreen.tsx`): a `keep` bound. */
 const FOLLOWUP_POLL_MS = 2000;
 
 /**
- * J3 without probes (FG1 §6 on the phone, V2): what the follow-up workflow says. While a question is
+ * What the follow-up workflow says. While a question is
  * prepared the answer and the causes are held, so the answer can tell them apart; *Show anyway* releases
  * them (the answer then doesn't count as independent), *Continue without it* goes on without the question.
- * The question itself is the desktop's until V3 (D3): the phone's plan leaves it for the desktop.
+ * The question itself opens through Next (`App.tsx`'s `feedbackNext`), or waits for the desktop on a
+ * host that serves the phone no probes.
  */
 export function useFollowup(attemptId: string, initial: FollowupDto | null | undefined) {
   const [read, setRead] = useState<FollowupDto | null>(initial ?? null);
@@ -92,7 +94,7 @@ const MARK_LABELS: { mark: HypothesisMark; label: string }[] = [
   { mark: "not_it", label: "Not it" }
 ];
 
-/** FG1c §7: the learner's optional read of what went wrong. Appended to a raw ledger; it decides nothing. */
+/** The learner's optional read of what went wrong. Appended to a raw ledger; it decides nothing. */
 export function HypothesisMarks({ marks }: { marks: HypothesisMarksDto }) {
   const [read, setRead] = useState(marks);
   const [text, setText] = useState(marks.noneOfTheseText ?? "");
@@ -105,7 +107,7 @@ export function HypothesisMarks({ marks }: { marks: HypothesisMarksDto }) {
   const ids = read.hypotheses.map((row) => row.hypothesisVersionId);
   const key = `${read.attemptId}\0${read.surface}\0${ids.join("\0")}`;
   useEffect(() => {
-    // The display event, once per list on screen (router objective §4 row 6).
+    // The display event, once per list on screen.
     if (ids.length === 0 || sent.current.has(key)) return;
     sent.current.add(key);
     void phone
@@ -200,7 +202,7 @@ export function useAnswerShown(attemptId: string, wanted: boolean): AnswerShown 
 }
 
 /**
- * J2's reveal recording: *A full answer* opens on a tap and shows only while a recorded display covers it
+ * The reveal recording: *A full answer* opens on a tap and shows only while a recorded display covers it
  * (`record_answer_display`, the desktop's gate). Held behind a follow-up, it is not offered at all.
  */
 export function FullAnswer({ feedback, held, answer }: { feedback: FeedbackBundle; held: boolean; answer: AnswerShown }) {
@@ -227,7 +229,7 @@ export function FullAnswer({ feedback, held, answer }: { feedback: FeedbackBundl
 }
 
 /**
- * "I think I was right" (UX Phase 4 §7.5): one optional line, kept before the grader looks again, which
+ * "I think I was right": one optional line, kept before the grader looks again, which
  * never sees it. One key per contest, reused on a retry, so it is recorded and queued once.
  */
 export function Contest({ attemptId, onBundle }: { attemptId: string; onBundle: (bundle: FeedbackBundle) => void }) {
@@ -282,7 +284,7 @@ export function Contest({ attemptId, onBundle }: { attemptId: string; onBundle: 
 }
 
 /**
- * What tutor help showed of the answer (UX audit P6, the desktop's words from `@desktop/app/helpReveals`): a line,
+ * What tutor help showed of the answer (the desktop's words, from `@desktop/app/helpReveals`): a line,
  * then the reply's own words in quotes. A quote that is the whole reply opens on a tap ("the whole reply ▸"). A quote
  * is the answer's own words: it shows only while the answer's display covers the screen (`quotes`); without it the
  * line still says help was shown.

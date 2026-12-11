@@ -1,4 +1,4 @@
-// Instruct hand-off IH3 (spec_instruct_handoff_v1 §6): "Something else would help", on the phone.
+// "Something else would help", on the phone.
 //
 // One quiet link; it opens in place, never a modal: what the plan could do now in plain words and an optional note.
 // What the phone can serve is served (another question, a review, something new, stop). A lesson or a reading it can't
@@ -6,8 +6,7 @@
 // the choice are what the learner would take, never counted as knowing something.
 //
 // The caller decides whether the link shows, from the plan it already holds. This never reads the plan: on the phone a read
-// at a finished block crosses the boundary and writes its decision (spec_mobile_frontend_v2 §4.5), which is the peek the
-// phone was built not to make.
+// at a finished block crosses the boundary and writes its decision, which is the peek the phone never makes.
 import { useRef, useState } from "react";
 import type { SomethingElseOptionDto } from "@desktop/api/dto";
 import { WAITING_COPY } from "@desktop/copy/waiting";
@@ -17,11 +16,11 @@ import { newUlid } from "../util/ulid";
 
 export const SOMETHING_ELSE_LINK = "Something else would help";
 
-/** UX-97: said when the lesson the learner picked is no longer offered (the plan's lesson changed since the panel was
+/** Said when the lesson the learner picked is no longer offered (the plan's lesson changed since the panel was
  *  read). The options are read again and the note stays as typed; no other lesson is kept in its place. */
 export const STALE_LESSON_LINE = "That lesson is no longer offered. Here is what the plan can do now.";
 
-/** Whether a refused choice was a lesson the plan no longer offers (`no_longer_available`, UX-97). */
+/** Whether a refused choice was a lesson the plan no longer offers (`no_longer_available`). */
 export function staleLesson(error: unknown): boolean {
   const details = (error as { details?: { reason?: unknown } } | null | undefined)?.details;
   return details?.reason === "no_longer_available";
@@ -95,7 +94,7 @@ export function SomethingElse({
       else onServed(reply);
     } catch (error) {
       if (option.kind === "lesson" && staleLesson(error)) {
-        // UX-97: nothing was kept; the panel stays open on what the plan can do now, the note as typed.
+        // Nothing was kept; the panel stays open on what the plan can do now, the note as typed.
         key.current = null;
         setStale(true);
         setOptions(null);

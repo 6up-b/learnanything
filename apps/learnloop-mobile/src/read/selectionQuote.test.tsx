@@ -1,6 +1,6 @@
-// UX-26 on the phone: the phone Reader draws its passages with the desktop's renderer, and its selection sheet took
-// the selection's text, every KaTeX layer of each formula included. The sheet now shows, and Ask sends, each formula
-// once as its TeX; Save (a highlight) anchors with the words as selected, as it always did.
+// The phone Reader draws its passages with the desktop's renderer, so a selection's text holds every KaTeX layer of
+// each formula. The sheet shows, and Ask sends, each formula once as its TeX; Save (a highlight) anchors with the
+// words as selected.
 import { App, answers, called, describe, expect, fireEvent, installFakeHost, it, render, screen, waitFor } from "../test/fakeHost";
 
 installFakeHost();

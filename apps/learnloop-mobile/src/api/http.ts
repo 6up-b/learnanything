@@ -1,10 +1,10 @@
-// The phone's transport (spec §3.4, §6.2): every request is one `POST /rpc` or a status GET, and a
+// The phone's transport: every request is one `POST /rpc` or a status GET, and a
 // refusal is the `CommandError` the desktop client already works with. No Tauri anywhere.
 //
-// Mobile v2 §4.4, §4.5, §5.2: each exchange also tells the connection line what it showed, and
-// each `/rpc` round trip is measured. This phone's time and the host's `Server-Timing` total go
-// back to the host on the next `/rpc`, for `learnloop-mobile report`. Nothing else changes here:
-// the retry policy, the 202, the 401 rule and `OFFLINE` are M2a's.
+// Each exchange also tells the connection line what it showed, and each `/rpc` round trip is
+// measured. This phone's time and the host's `Server-Timing` total go back to the host on the
+// next `/rpc`, for `learnloop-mobile report`. Neither touches the retry policy, the 202, the 401
+// rule or `OFFLINE`.
 import type { CommandError } from "@desktop/api/dto";
 import { markGradingDown, markGradingUp, markOffline, markReachable, markStale } from "../shell/connection";
 import { deleteCredential, readCredential } from "../store/credential";
@@ -22,7 +22,8 @@ export interface AcceptedJob {
 export type RpcOutcome<T> = { readonly kind: "result"; readonly result: T } | { readonly kind: "accepted"; readonly accepted: AcceptedJob };
 
 const RETRY_SAFE = new Set<string>(policy.retrySafe);
-/** §6.2's automatic retry: only a retryable error on a retry-safe method. A `keep` bound: past this, the learner sees it. */
+/** The automatic retry: only a retryable error on a retry-safe method. A `keep` bound: past this, the learner
+ *  sees it. */
 const MAX_RETRIES = 3;
 const RETRY_BASE_MS = 500;
 
@@ -40,22 +41,22 @@ const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve,
 
 /** The two statuses Serve answers itself when the host behind it is down. */
 const GATEWAY_DOWN = new Set([502, 504]);
-/** The host's own "busy, try again" answers (§4.4's *Desktop is busy*). */
+/** The host's own "busy, try again" answers (the connection line's *Desktop is busy*). */
 const BUSY_CODES = new Set(["host_busy", "database_busy"]);
-/** The answers that carry a fresh grade: one of them means grading is back (§4.4). */
+/** The answers that carry a fresh grade: one of them means grading is back. */
 const GRADING_METHODS = new Set<string>(["submit_attempt", "submit_dont_know", "answer_grading_clarification"]);
 
 /** The header the host reads a round trip from (`learnloop_mobile.host.CLIENT_TIMING_HEADER`). */
 export const CLIENT_TIMING_HEADER = "LearnLoop-Client-Timing";
-/** What this app can do, on every `/rpc` (`learnloop_mobile.host.CLIENT_CAPABILITIES_HEADER`; mobile v2 V3): it
- * answers a probe under its contract. A host serves probes only to an app that says so, so an app cached from
- * before V3 keeps V2's doors and never burns a question it can't answer. */
+/** What this app can do, on every `/rpc` (`learnloop_mobile.host.CLIENT_CAPABILITIES_HEADER`): it answers a probe
+ * under its contract. A host serves probes only to an app that says so, so an older cached app that cannot answer
+ * one keeps the doors it had and never burns a question it can't answer. */
 export const CLIENT_CAPABILITIES_HEADER = "LearnLoop-Capabilities";
-// Mobile v2 V4: `phone_reader`, it has the Reader, so the plan may hand it a reading step (a cached V3 app keeps
-// V3's plan, where every reading waits for the desktop).
+// `phone_reader`: it has the Reader, so the plan may hand it a reading step (an older cached app without the
+// Reader keeps a plan where every reading waits for the desktop).
 export const CLIENT_CAPABILITIES = "phone_probes,phone_reader";
 
-/** Mobile v2 §3.3, §2.3: an immutable image from the media lane (a page, a stored image), as a Blob, under the
+/** An immutable image from the media lane (a page, a stored image), as a Blob, under the
  *  bearer token. The service worker answers it from its page cache when it can (`public/sw.js`). */
 export async function getImage(path: string): Promise<Blob> {
   const response = await authorizedFetch(path, { method: "GET" });
@@ -128,7 +129,7 @@ async function authorizedFetch(input: string, init: RequestInit): Promise<Respon
   }
   if (response.status !== 503) markReachable();
   if (response.status === 401) {
-    // §4.4: the token, the session cache and the display cache go; the outbox stays for the next token.
+    // The token, the session cache and the display cache go; the outbox stays for the next token.
     await deleteCredential();
     clearSessionCache();
     await clearDisplayCache().catch(() => undefined);
@@ -153,11 +154,11 @@ async function errorFrom(response: Response): Promise<CommandError> {
 function noteError(error: CommandError, status: number): void {
   if (status === 503) markReachable(BUSY_CODES.has(error.code));
   if (error.code === "grading_fallback_required" || error.code === "grading_unavailable_held") markGradingDown();
-  // A method this build names and the host does not: the host moved on (§5.2).
+  // A method this build names and the host does not: the host moved on.
   if (error.code === "method_not_allowed") markStale();
 }
 
-/** One `/rpc` exchange, with no retry. A 202 is a job to poll, never a result (§3.4). */
+/** One `/rpc` exchange, with no retry. A 202 is a job to poll, never a result. */
 export async function rpcOnce<T>(method: PhoneMethod, params: unknown, requestId?: string): Promise<RpcOutcome<T>> {
   const sample = pendingSample;
   pendingSample = null;
@@ -186,7 +187,7 @@ export async function rpcOnce<T>(method: PhoneMethod, params: unknown, requestId
   return { kind: "result", result: body.result as T };
 }
 
-/** `rpcOnce` under §6.2's retry policy. */
+/** `rpcOnce` under the automatic retry (`MAX_RETRIES`). */
 export async function rpcOutcome<T>(method: PhoneMethod, params: unknown, requestId?: string): Promise<RpcOutcome<T>> {
   for (let attempt = 0; ; attempt += 1) {
     try {
@@ -218,7 +219,7 @@ export async function getJson<T>(path: string): Promise<T> {
   return (await response.json()) as T;
 }
 
-/** §6.3's polling interval, and a terminal state ends it. */
+/** The polling interval, and a terminal state ends it. */
 export const JOB_POLL_MS = 2000;
 
 /**
@@ -233,9 +234,8 @@ export interface JobState<T> {
 }
 
 /**
- * A method this build names and the host no longer allows (§5.2). The connection line's *LearnLoop
- * was updated.* with Reload is all a screen shows for it: never the refusal's own text (Codex review
- * of V1, F3).
+ * A method this build names and the host no longer allows. The connection line's *LearnLoop
+ * was updated.* with Reload is all a screen shows for it: never the refusal's own text.
  */
 export function staleRefusal(error: unknown): boolean {
   return (error as CommandError | undefined)?.code === "method_not_allowed";
@@ -260,7 +260,7 @@ export function committedAttempt(error: unknown): string | null {
 
 /**
  * Poll one job to its end. A phone that loses the desktop keeps polling: a backgrounded or offline
- * phone resumes when it comes back, which is the point of the job (A4). Only a terminal state or
+ * phone resumes when it comes back, which is the point of the job. Only a terminal state or
  * `isCancelled` ends this.
  */
 export async function pollJob<T>(jobId: string, isCancelled: () => boolean = () => false): Promise<T> {

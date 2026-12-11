@@ -1,4 +1,4 @@
-// A stale cached app (mobile v2 §5.2). The host serves this app itself, so the two normally move
+// A stale cached app. The host serves this app itself, so the two normally move
 // together; the risk is a shell the service worker kept from before the allowlist moved. On open
 // and on resume the app reads `GET /api/v1/meta` and compares the digest with the one this build
 // was made against. A mismatch, or a `method_not_allowed` meanwhile, shows one line: *LearnLoop was

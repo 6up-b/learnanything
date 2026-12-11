@@ -1,5 +1,5 @@
-// Mobile v2 J2: the full answer on the phone's feedback is a reveal, recorded before it shows, as
-// on the desktop (UX Phase 4, Codex review F1 round 3). The gate is the desktop's own
+// The full answer on the phone's feedback is a reveal, recorded before it shows, as
+// on the desktop. The gate is the desktop's own
 // (`screens/feedback/answerExposureGate.ts`, pure); this is the phone's lifecycle around it: the
 // page hidden, `pagehide`, `freeze` and `blur` hide the answer at once, and it shows again only after
 // a fresh row is acknowledged. A tick renews the row while the learner is here.

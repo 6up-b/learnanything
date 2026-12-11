@@ -1,9 +1,9 @@
-// One IndexedDB database for what must survive a closed app (spec §0, §4.2, §7): the device token
-// (IndexedDB, so a service worker could read it), the capture outbox, and since mobile v2 (§5.4) the
+// One IndexedDB database for what must survive a closed app: the device token
+// (IndexedDB, so a service worker could read it), the capture outbox, and the
 // display cache. Version 2 only adds the display store: an upgrade from 1 keeps the token and every
 // capture still waiting to send.
 const DB_NAME = "learnloop-phone";
-// Version 3 (mobile v2 V4) only adds the intents store (§5.4: reading progress, activity and dose events).
+// Version 3 only adds the intents store (reading progress, activity and dose events).
 const DB_VERSION = 3;
 export const CREDENTIAL_STORE = "credential";
 export const OUTBOX_STORE = "outbox";
@@ -32,8 +32,8 @@ function setBlocked(next: boolean): void {
 
 /**
  * The open handle. Two tabs of the app share the database, so an upgrade waits on every older
- * connection (Codex review of V1, F2): this one steps aside when a newer build asks, and while an
- * older tab that doesn't (M2a's) holds it, `dbBlocked()` says so. The open finishes by itself once
+ * connection: this one steps aside when a newer build asks, and while an older tab that doesn't
+ * (a build from before this handler) holds it, `dbBlocked()` says so. The open finishes by itself once
  * that tab closes.
  */
 export function openDb(): Promise<IDBDatabase> {
@@ -54,7 +54,7 @@ export function openDb(): Promise<IDBDatabase> {
       const db = request.result;
       db.onversionchange = () => {
         // A newer build in another tab: close, so its upgrade isn't blocked by this one. The next
-        // open here meets the newer version, and the meta check offers the reload (§5.2).
+        // open here meets the newer version, and the meta check offers the reload.
         db.close();
         if (opened === opening) opened = null;
       };

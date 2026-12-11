@@ -1,5 +1,4 @@
-// Handoff between the phone and the desktop (§6.5)
-// Split out of App.test.tsx (mobile v2 V2, V1's carried item): the cases are unchanged.
+// Handoff between the phone and the desktop.
 import {
   act, answers, App, beforeEach, beginSession, cacheSessionId, called, calls, cleanup, describe, expect, fakeFetch, feedback, fireEvent,
   getAnswers, gets, installFakeHost, it, item, listOutbox, PLAN_OFF, queue, rememberPendingSubmit, render, respond, row, saveCredential,

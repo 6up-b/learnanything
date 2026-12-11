@@ -1,6 +1,6 @@
-// "Waiting you can see" on the phone (docs/reviews/ux-waiting.md), through the fake host: the
-// owner's case 1 (Today's Begin and Next to the question) and case 2 (Submit to the feedback),
-// in the desktop's words. Each wait: nothing before the indicator's delay, the line after it,
+// "Waiting you can see" on the phone (docs/reviews/ux-waiting.md), through the fake host: from
+// Today's Begin and Next to the question, and from Submit to the feedback, in the desktop's
+// words. Each wait: nothing before the indicator's delay, the line after it,
 // gone when the next screen is there. The screen is reached on real timers; from the tap on,
 // only the timers are fake (IndexedDB's setImmediate stays real, so the app's storage runs).
 import { CAN_LEAVE, WAIT_LATER_MS } from "../components/Waiting";

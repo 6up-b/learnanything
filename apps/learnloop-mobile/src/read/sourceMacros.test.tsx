@@ -1,6 +1,5 @@
-// UX-2 (UX journey audit, walk phone-2 #37): the phone Reader drew the sample chapter's \vvec as a red raw command
-// and its \real as KaTeX's ℜ. The section reply now carries the source's own macros (reader.render_view's mathMacros),
-// and the phone renders the book's formulas with them.
+// The section reply carries the source's own macros (reader.render_view's mathMacros), and the phone renders the
+// book's formulas with them: the sample chapter's \vvec is no red raw command, and its \real is not KaTeX's ℜ.
 import { App, beforeEach, answers, describe, expect, fireEvent, installFakeHost, it, render, screen } from "../test/fakeHost";
 
 installFakeHost();

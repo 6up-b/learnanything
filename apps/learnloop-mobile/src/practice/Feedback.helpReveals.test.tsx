@@ -1,7 +1,7 @@
-// What tutor help showed, on the phone's feedback through the fake host (UX audit P6, the desktop's words): the
+// What tutor help showed, on the phone's feedback through the fake host (the desktop's words): the
 // reply's own words under the criterion they covered (when the judged criterion is the graded one), shown only under
 // the full answer's recorded display, asked on a tap; a reply not read yet or that couldn't be read says the word
-// count read that reply; a late read is marked; practice with help is said, which the phone did not say before; while
+// count read that reply; a late read is marked; practice with help is said; while
 // a follow-up holds the feedback nothing of it shows; an older answer (no list) says nothing new.
 import { findJargon } from "@desktop/copy/denyList";
 import { COUNTED_BY_CHECK_LINE, COUNTED_BY_WORDS_LINE, FOUND_AFTER_LINE, shownAt } from "@desktop/app/helpReveals";

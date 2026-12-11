@@ -8,10 +8,10 @@ import { phone, type PhoneSessionEndDto } from "../api/phone";
 import { finishedLine } from "./planWords";
 import { nextPracticeLines } from "@desktop/app/nextPractice";
 
-/** M2a's Today, the allowlisted queue: since mobile v2 V2 the phone's Today is the shared plan
- *  (`PlanToday`), and this is Today only while the plan is off for the vault or the host's kill switch
- *  (`phone_plan`) is. A `keep` bound on the rows it asks for: every row it is given it shows, so the
- *  offer's receipt is what the phone showed (open item 3), and a phone session does not need a longer list. */
+/** The allowlisted queue: the phone's Today is the shared plan (`PlanToday`), and this is Today only
+ *  while the plan is off for the vault or the host's kill switch (`phone_plan`) is. A `keep` bound on the
+ *  rows it asks for: every row it is given it shows, so the offer's receipt is what the phone showed,
+ *  and a phone session does not need a longer list. */
 export const PHONE_QUEUE_LIMIT = 20;
 /** The chips Start offers (the desktop's `MINUTE_PRESETS`, the three a phone session fits). */
 const MINUTES = [10, 15, 25];
@@ -48,7 +48,7 @@ export function TodayScreen({
   onBegin: (minutes: number) => void;
   onOpen: (row: ScheduledItemDto) => void;
   onEnd: () => void;
-  /** UX fix stage 4 (F19): a question left for Today has a draft; this reopens it as it was. */
+  /** A question left for Today has a draft; this reopens it as it was. */
   onResume?: (() => void) | null;
   onError: (error: unknown) => void;
 }) {

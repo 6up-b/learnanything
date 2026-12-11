@@ -1,4 +1,4 @@
-// Mobile v2 V4's Reader journeys through the fake host (§7.3): a book from the Read tab, a section's text with
+// The phone Reader's journeys through the fake host: a book from the Read tab, a section's text with
 // its math, a held-out passage that never arrives, the next section prefetched and read offline, progress and
 // the end of a section through the outbox (each under its own key), the dose offer, and a plan's reading.
 import { vi } from "vitest";

@@ -1,4 +1,4 @@
-// What every screen of a stack sits in (mobile v2 §4.2, §4.3, §4.7): a top bar with the back
+// What every screen of a stack sits in: a top bar with the back
 // chevron when there is somewhere to go back to, the screen's content, its title announced to
 // VoiceOver and focus moved to the new screen, and the edge swipe back.
 import { useEffect, useRef, type ReactNode } from "react";

@@ -1,7 +1,7 @@
-// Mobile v2 stage V3 (owner decision D3): probes answered on the phone. The active contract the host says the phone
+// Probes answered on the phone. The active contract the host says the phone
 // answers (`phoneAnswers`) is rendered cold (the desktop's line, no Hint, no help of any kind) and its answer names the
 // presentation; Next on a miss's feedback asks its follow-up workflow first: it opens the question, waits while it is
-// written, or goes on; a host that answers no probe is V2's phone.
+// written, or goes on; a host that answers no probe leaves the phone as it is without probes.
 import { findJargon } from "@desktop/copy/denyList";
 import {
   answers, beginSession, called, describe, expect, feedback, fireEvent, installFakeHost, it, item, screen, waitFor

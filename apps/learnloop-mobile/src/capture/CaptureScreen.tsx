@@ -4,9 +4,9 @@ import { newUlid } from "../util/ulid";
 import { useVisibleInterval } from "../util/useVisibleInterval";
 import { addToOutbox, listOutbox, removeFromOutbox, type OutboxRecord } from "../store/outbox";
 
-/** UX-9 (audit phone-2 #31-48): what happened to the last capture, in words. */
+/** What happened to the last capture, in words. */
 export const CAPTURE_COPY = {
-  /** Sent: the desktop accepted it. Stays until the next capture. UX fix stage 4 (F13) adds when: `sentLine`. */
+  /** Sent: the desktop accepted it. Stays until the next capture. `sentLine` adds when. */
   sent: "Sent to your desktop",
   /** Saved on the phone and not sent yet (the desktop out of reach). */
   savedHere: "Saved on this phone. It goes to your desktop when it's in reach.",
@@ -15,8 +15,8 @@ export const CAPTURE_COPY = {
 } as const;
 
 /**
- * The last capture saved on this phone and what became of it. UX fix stage 4 (F13): the app holds it, not the
- * screen, so the line is still there when Capture is left and opened again while the app is open. It lives in
+ * The last capture saved on this phone and what became of it. The app holds it, not the screen, so the line
+ * is still there when Capture is left and opened again while the app is open. It lives in
  * memory only: nothing new is stored on the record.
  */
 export interface LastCapture {
@@ -65,16 +65,14 @@ const AGO_TICK_MS = 30_000;
 
 const URLISH = /^(https?:\/\/\S+|(arxiv:)?\d{4}\.\d{4,5}(v\d+)?)$/i;
 
-/** Saving makes a reference; no practice begins (T6). Saved to the outbox first, so a sleeping
- *  desktop loses nothing (§7), and sent whenever one is in reach.
+/** Saving makes a reference; no practice begins. Saved to the outbox first, so a sleeping
+ *  desktop loses nothing, and sent whenever one is in reach.
  *
- *  UX-9 (audit phone-2 #31-48): the screen read the outbox only when it saved, before the send
- *  it started had settled, so "1 waiting to send." stayed after the desktop had taken the
- *  capture. It now reads the outbox again when that send settles and whenever the app's flush
- *  changes the count, and says what became of the last capture: sent, or saved here to go later.
- *
- *  UX fix stage 4 (F13, phone-2 #31-53): the sent line says when ("· 2 min ago"), and the app keeps
- *  the last capture, so leaving Capture and coming back still shows it. */
+ *  The screen reads the outbox again when the send it started settles and whenever the app's
+ *  flush changes the count: read only on saving, before that send settled, it would still say
+ *  "1 waiting to send." after the desktop had taken the capture. It says what became of the last
+ *  capture: sent, with when ("· 2 min ago"), or saved here to go later. The app keeps the last
+ *  capture, so leaving Capture and coming back still shows it. */
 export function CaptureScreen({ onSaved, outboxWaiting, last, onLast }: {
   /** The app's flush; the screen reads the outbox again once it settles. */
   onSaved: () => Promise<void> | void;
@@ -117,7 +115,7 @@ export function CaptureScreen({ onSaved, outboxWaiting, last, onLast }: {
       await onSaved();
       await refresh(true);
     } catch (failure) {
-      // §7: a quota error is surfaced, never swallowed.
+      // A quota error is surfaced, never swallowed.
       setError(failure instanceof Error ? failure.message : "This phone couldn't save that.");
     }
   }

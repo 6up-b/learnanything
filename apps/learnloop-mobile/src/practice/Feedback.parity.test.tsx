@@ -1,4 +1,4 @@
-// Mobile v2 V2, J2/J3/J4 on the phone's feedback through the fake host: the follow-up panel without
+// The desktop's feedback parts on the phone's feedback through the fake host: the follow-up panel without
 // probes (held feedback, Show anyway, Continue without it), the optional marks, the full answer as a
 // recorded reveal, and the contest under its own key.
 import {

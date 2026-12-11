@@ -1,4 +1,4 @@
-// A later check from a lesson, held as an exam item is (owner, 2026-12-03): the phone shows the desktop's one no-help
+// A later check from a lesson, held as an exam item is: the phone shows the desktop's one no-help
 // line (copy/heldNotice) where its Check once banner would be, and offers no Hint, whatever hints the item had.
 import { HELD_GRADING_UNAVAILABLE, HELD_NOTICE } from "@desktop/copy/heldNotice";
 import {

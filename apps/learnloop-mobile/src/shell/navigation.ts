@@ -1,9 +1,9 @@
-// Places and stacks (mobile v2 §4.2): four tabs, a stack of screens in each, and the current view
+// Places and stacks: four tabs, a stack of screens in each, and the current view
 // mirrored in the URL fragment so a reload or a cold start opens the same tab. No router library.
 //
 // A fragment never brings back a screen whose opening writes something: a question's opening is
 // its serve, and a feedback's opening is recorded. Those come back from the host's checkpoint and
-// a pending submit, as M2a built it, so a reload never serves a question twice (see App.tsx).
+// a pending submit, so a reload never serves a question twice (see App.tsx).
 
 export type Tab = "today" | "read" | "capture" | "progress";
 

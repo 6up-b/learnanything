@@ -1,4 +1,4 @@
-// Instruct hand-off IH3 (spec_instruct_handoff_v1 §6) on the phone: one quiet link on feedback and on Today, only where the
+// "Something else would help" on the phone: one quiet link on feedback and on Today, only where the
 // host says so; the options are the plan's own, in plain words; a choice is served (an item opens) or, for a lesson, kept and
 // said plainly to wait on the desktop. Nothing here is a modal, and nothing is counted as knowing something.
 import { findJargon } from "@desktop/copy/denyList";
@@ -59,8 +59,8 @@ async function toFeedback(flag: boolean) {
 }
 
 describe("the quiet link on the phone's feedback", () => {
-  // Review B1. A plan read at a finished block crosses the boundary and writes its decision (spec_mobile_frontend_v2 §4.5),
-  // so the link must take the flag from the plan the phone already holds, whatever the flag says.
+  // A plan read at a finished block crosses the boundary and writes its decision, so the link must take the flag from
+  // the plan the phone already holds, whatever the flag says.
   it.each([[true], [false]])("feedback reads no plan (flag %s): the link is decided from the plan already held", async (flag) => {
     answers.get_daily_plan = reply(flag ? { somethingElse: true } : {});
     answers.next_plan_item = reply({ step: itemStep(), ...(flag ? { somethingElse: true } : {}) });
@@ -171,7 +171,7 @@ describe("the quiet link on the phone's feedback", () => {
   });
 });
 
-// UX-97: the host refuses a lesson the plan no longer offers (its lesson changed since the panel was read). Nothing was
+// The host refuses a lesson the plan no longer offers (its lesson changed since the panel was read). Nothing was
 // kept, so the panel reads the options again, says why in words, keeps the note, and says nothing waits on the desktop.
 describe("a lesson the plan no longer offers, on the phone", () => {
   const STALE = { status: 400, body: { ok: false, error: {

@@ -1,4 +1,4 @@
-// Mobile v2 §4.1 and §4.7 over the phone's own surfaces: plain words (the desktop's jargon
+// The phone's own surfaces: plain words (the desktop's jargon
 // deny-list, imported, never copied), every control named, and math VoiceOver can read.
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -42,7 +42,7 @@ describe("plain words (§4.1)", () => {
   it.each([
     ["the pairing screen", () => render(<PairScreen waiting={2} />)],
     ["capture", () => render(<CaptureScreen onSaved={() => undefined} last={null} onLast={() => undefined} />)],
-    // UX fix stage 4 (F13): with a capture sent two minutes ago, its line says so.
+    // With a capture sent two minutes ago, its line says so.
     ["capture, after a capture was sent", () =>
       render(<CaptureScreen onSaved={() => undefined} last={{ id: "c", capturedAt: new Date(Date.now() - 120_000).toISOString(), state: "sent" }}
                             onLast={() => undefined} />)],

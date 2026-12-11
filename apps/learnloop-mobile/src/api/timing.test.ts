@@ -1,4 +1,4 @@
-// Mobile v2 §4.4 and §4.5 in the transport: what each exchange tells the connection line, and the
+// In the transport: what each exchange tells the connection line, and the
 // round trip carried to the host on the next request.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { connectionState, onReconnect } from "../shell/connection";

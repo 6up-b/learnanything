@@ -1,5 +1,5 @@
 // The phone's database is being upgraded and another LearnLoop tab still holds the old version
-// open (Codex review of V1, F2). The upgrade waits for that tab: it finishes by itself once the tab
+// open. The upgrade waits for that tab: it finishes by itself once the tab
 // closes, and Retry reloads this one.
 import { useSyncExternalStore } from "react";
 import { dbBlocked, subscribeDbBlocked } from "../store/db";

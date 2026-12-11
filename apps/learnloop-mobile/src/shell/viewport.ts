@@ -1,4 +1,4 @@
-// Keep the primary action above the keyboard (mobile v2 §4.3). iOS shrinks the visual viewport,
+// Keep the primary action above the keyboard. iOS shrinks the visual viewport,
 // not the layout one, when the keyboard opens; the gap between them is how far the sticky action
 // area must rise. Measured on every resize and scroll of the visual viewport, never guessed.
 import { useEffect } from "react";

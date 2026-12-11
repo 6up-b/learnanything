@@ -1,16 +1,15 @@
-// The outbox (spec §7), generalized to intents by mobile v2 §5.4. A capture is saved here first;
+// The outbox, for captures and other intents. A capture is saved here first;
 // a record leaves only on 201 or 200. Flushed on open, on focus and every minute while open,
 // because iOS has no Background Sync, and the outbox is durable only for the home-screen app.
 //
-// An intent may wait here only if all three hold (§5.4):
+// An intent may wait here only if all three hold:
 //   1. replaying it later means the same as sending it now;
 //   2. it is idempotent by a client id;
 //   3. nothing waits on its reply.
 // Each kind of intent says how it is listed, sent and settled (`IntentKind`); the response classes
-// of §7 are shared by all of them. V1 registers one kind, the capture, exactly as M1/M2a built it:
-// its store, its request and its key are unchanged. V4 adds the Reader's (`READER_INTENT`): reading
-// progress, activity and dose events. A kept comparison's take and hypothesis marks join in their own
-// stages.
+// (`ResponseClass`) are shared by all of them. The capture keeps the store, request and key it has
+// always had, so captures an installed phone still holds send as before; the Reader's kind
+// (`READER_INTENT`) carries reading progress, activity and dose events.
 import { phone, type ProgressInput } from "../api/phone";
 import { markReachable } from "../shell/connection";
 import { deleteCredential, readCredential } from "./credential";
@@ -25,7 +24,7 @@ export interface OutboxRecord {
   readonly url?: string;
   readonly note?: string;
   readonly capturedAt: string;
-  /** The re-encoded JPEG of an image capture (§4.4). */
+  /** The re-encoded JPEG of an image capture. */
   readonly media?: Blob;
   /** Why this record stopped: a conflict to look at, or a refusal to dismiss. */
   readonly problem?: OutboxProblem | null;
@@ -42,7 +41,7 @@ export type FlushStop =
   | { readonly reason: "not_paired"; readonly waiting: number }
   | { readonly reason: "forbidden"; readonly message: string };
 
-/** One kind of intent the outbox can hold (§5.4). */
+/** One kind of intent the outbox can hold. */
 export interface IntentKind<R> {
   readonly name: string;
   /** Every record of this kind, problems included. */
@@ -102,13 +101,13 @@ export const CAPTURE_INTENT: IntentKind<OutboxRecord> = {
   keepWithProblem: (record, problem) => addToOutbox({ ...record, problem })
 };
 
-// ── Mobile v2 V4 (§3.4, §5.4): the Reader's intents. ──
+// ── The Reader's intents. ──
 // Each meets the three rules: reading progress is a monotonic upsert on the host (queued reports of a section are
-// merged into one, their larger counts and any completion, Codex review F6); activity events carry their own
+// merged into one, their larger counts and any completion); activity events carry their own
 // `occurredAt`, so a late send keeps their time; a dose event names its draw. Each is a job on the host keyed by the
 // intent's id (`mobile_jobs`): a replay after a lost reply is coalesced, never recorded twice (its rows and the job's
-// receipt commit together, F5), and the job's end (a 200) is its delivery: an accepted job (202) is asked again
-// under its key until it ends (F7).
+// receipt commit together), and the job's end (a 200) is its delivery: an accepted job (202) is asked again
+// under its key until it ends.
 
 export type ReaderIntentMethod = "reader.mark_section_progress" | "reader.log_activity" | "reader.dose_offer_event";
 
@@ -126,9 +125,9 @@ export function listReaderIntents(): Promise<ReaderIntentRecord[]> {
   return txRequest<ReaderIntentRecord[]>(INTENT_STORE, "readonly", (objects) => objects.getAll());
 }
 
-/** Progress is monotonic (§3.4): two reports of one section are their larger counts, the union of the passages
- *  either observed, and a completion, a reveal or a section's end either of them carried (Codex review F6: a later,
- *  smaller report never erases a queued completion; nor does it drop a passage or an end: the host unions them). */
+/** Progress is monotonic: two reports of one section are their larger counts, the union of the passages
+ *  either observed, and a completion, a reveal or a section's end either of them carried (a later, smaller
+ *  report never erases a queued completion; nor does it drop a passage or an end: the host unions them). */
 function mergeProgress(older: Record<string, unknown>, newer: Record<string, unknown>): Record<string, unknown> {
   const merged: Record<string, unknown> = { ...older, ...newer };
   for (const count of ["spansSeen", "spanCount"]) {
@@ -177,7 +176,7 @@ export async function removeReaderIntent(id: string): Promise<void> {
   await txRequest(INTENT_STORE, "readwrite", (objects) => objects.delete(id));
 }
 
-/** A CommandError's code as the HTTP class the host answers it with, for §7's table. */
+/** A CommandError's code as the HTTP class the host answers it with, for the response classes. */
 const STATUS_BY_CODE: Record<string, number> = {
   unauthorized: 401, method_not_allowed: 403, submission_conflict: 409, validation_error: 422, invalid_request: 422,
   host_busy: 503, database_busy: 503, vault_unsettled: 503, schema_mismatch: 503, internal: 500
@@ -196,7 +195,7 @@ export const READER_INTENT: IntentKind<ReaderIntentRecord> = {
         : record.method === "reader.log_activity"
           ? await phone.logActivity(params.events, record.id)
           : await phone.doseOfferEvent(params.drawId, params.event, record.id);
-      // Codex review F7: a job accepted (202) is not yet recorded (a busy database can still fail it), so the
+      // A job accepted (202) is not yet recorded (a busy database can still fail it), so the
       // intent stays and goes again under its key: the host answers the job's end, or runs a retryable failure again.
       return new Response(null, { status: outcome?.kind === "accepted" ? 202 : 200 });
     } catch (error) {
@@ -206,7 +205,7 @@ export const READER_INTENT: IntentKind<ReaderIntentRecord> = {
       // The reader's switch off: kept, and sent again later (a 5xx stops the flush). The writer fence's refusal
       // (the vault was upgraded while the desktop had it open): the host says whether a retry can succeed; when it
       // can, the intent stays under its id and goes again, when it cannot (its config needs `learnloop upgrade`) it is
-      // flagged with the host's words (WF-R11).
+      // flagged with the host's words.
       const status = command.code === "phone_reader_off"
         ? 503
         : command.code === "vault_upgraded_while_open"
@@ -228,12 +227,12 @@ export const INTENT_KINDS: readonly IntentKind<never>[] = [
   READER_INTENT as unknown as IntentKind<never>
 ];
 
-/** §7's response classes, for every intent: what one answer means for the record and the flush. */
+/** The response classes, for every intent: what one answer means for the record and the flush. */
 export type ResponseClass = "sent" | "accepted" | "stop_offline" | "stop_unpaired" | "stop_forbidden" | "conflict" | "refused";
 
 export function responseClass(status: number): ResponseClass {
   if (status === 200 || status === 201) return "sent";
-  // Mobile v2 V4 (Codex review F7): a job the host accepted and has not ended. The desktop is there; the record
+  // A job the host accepted and has not ended. The desktop is there; the record
   // waits for the job's end, which the next flush asks for under the same key.
   if (status === 202) return "accepted";
   if (status === 429 || status >= 500) return "stop_offline";
@@ -263,8 +262,8 @@ let flushing: Promise<FlushStop> | null = null;
 /** A flush asked for while one ran: what was queued meanwhile goes in another pass, not the next minute's. */
 let again = false;
 
-/** One pass over the outbox, oldest first, under §7's table. Only one pass runs at a time; one asked for during
- *  it runs right after it (mobile v2 V4: the Reader queues its intents as it goes), while the desktop answers. */
+/** One pass over the outbox, oldest first, by the response classes. Only one pass runs at a time; one asked for
+ *  during it runs right after it (the Reader queues its intents as it goes), while the desktop answers. */
 export function flushOutbox(kinds: readonly IntentKind<never>[] = INTENT_KINDS): Promise<FlushStop> {
   if (flushing) {
     again = true;

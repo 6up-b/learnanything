@@ -1,4 +1,4 @@
-// The fake host every phone journey test runs against (split out of `App.test.tsx`, mobile v2 V2):
+// The fake host every phone journey test runs against:
 // the real App over a fetch that answers as `/rpc` and the status endpoints do. Each journey's file
 // calls `installFakeHost()` once; `answers` and `getAnswers` are filled afresh before each test.
 import { fireEvent, render, screen } from "@testing-library/react";
