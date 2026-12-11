@@ -1,12 +1,12 @@
-// Reader workbench RW5a: the open source's explorable figures (spec §8.1; UX §4.7).
+// The open source's explorable figures.
 //
 // Loads the figures the Reader shows for the open source, runs "make this
 // explorable" and "not right?" as build jobs (the sidecar answers at once; the
 // job is read here, paced, never waited on), and keeps which one figure is
 // expanded. Nothing here moves focus or starts anything on its own: every
-// build is a learner's press, every result lands where its passage is (W12).
+// build is a learner's press, every result lands where its passage is.
 // With the contract's `figures` absent (figures.enabled off) the hook is inert:
-// no RPC is ever called and nothing renders (U13).
+// no RPC is ever called and nothing renders.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useWhenLive } from "../../desks/lifecycle";
 import { api } from "../../../api/client";
@@ -17,10 +17,10 @@ import { passageKeys } from "../readerShared";
 
 /** How often a running build is read (a background job: no hurry). */
 export const FIGURE_POLL_MS = 1500;
-/** RW5d P2b: how often the source's figures are read again while a rich build
+/** How often the source's figures are read again while a rich build
  *  runs (minutes long; the fuller line and the pending line follow it). */
 export const RICH_POLL_MS = 5000;
-/** RW5d P5 (Codex re-review F18): the longest the Reader keeps reading again for figures
+/** The longest the Reader keeps reading again for figures
  *  built ahead of need, per open source. A pacing bound, not a decision: the sidecar says
  *  `prefetchPending` only while work is running on mains, and a build waits at most ten minutes
  *  for the learner's own work (FOREGROUND_WAIT_SECONDS) before it leaves the rest for later;
@@ -31,19 +31,19 @@ export const PREFETCH_POLL_LIFETIME_MS = 20 * 60 * 1000;
 export interface FigureRequestInput {
   spanIds: string[];
   region?: { spanId: string; bbox: number[] } | null;
-  /** RW5b: an offered figure (the organizer's or the tutor's judgment named in `offerRef`);
-   *  RW5d P1: "show_me" (the intent box with words, the Ask rail). */
+  /** An offered figure (the organizer's or the tutor's judgment named in `offerRef`);
+   *  "show_me" (the intent box with words, the Ask rail). */
   origin?: "selection" | "library" | "tutor" | "show_me";
   offerRef?: string | null;
-  /** RW5d P1: what the figure should show, in the learner's words (or the tutor's goal). */
+  /** What the figure should show, in the learner's words (or the tutor's goal). */
   goalText?: string | null;
-  /** RW5d P1: where the learner was reading (the home of a figure with no passage). */
+  /** Where the learner was reading (the home of a figure with no passage). */
   readingAt?: { spanId: string } | null;
-  /** RW5d P1: hears the figure once it lands (the Ask rail's thread line). */
+  /** Hears the figure once it lands (the Ask rail's thread line). */
   onLanded?: (figure: FigureViewDto) => void;
 }
 
-/** How a request ended (fix round 2, F9: an offer's press settles on this, not
+/** How a request ended (an offer's press settles on this, not
  *  on its dispatch): `shown` a figure landed under its passage; `not_shown`
  *  the build was refused, failed, or did not verify (its line under the
  *  passage says why); `cancelled` the learner stopped it or the source
@@ -68,24 +68,24 @@ export interface FiguresContract {
   predictions: boolean;
   region: boolean;
   revisions: boolean;
-  /** RW5b: "make this explorable" offers (sent with figures on). */
+  /** "Make this explorable" offers (sent with figures on). */
   offers?: boolean;
-  /** RW5d P1: "show me" in the learner's words (sent with figures on). */
+  /** "Show me" in the learner's words (sent with figures on). */
   showMe?: boolean;
-  /** RW5d P2: the sketch tier. */
+  /** The sketch tier. */
   sketch?: boolean;
-  /** RW5d P2b: the rich tiers (present only while figures.rich_tiers_enabled is on), with the
+  /** The rich tiers (present only while figures.rich_tiers_enabled is on), with the
    *  Manim opt-in's state ("ask": ready here and never asked; shown once after a press). */
   rich?: { manimOptIn: "ask" | "standing" | "declined" | "unavailable" };
 }
 
-/** RW5d P4a (figures follow the section): where a figure from another book lives. */
+/** Figures follow the section: where a figure from another book lives. */
 export interface FigureHome {
   sourceTitle: string;
   sectionTitle: string;
 }
 
-/** RW5d P4a: a figure of another book's corresponding section, opened from "also
+/** A figure of another book's corresponding section, opened from "also
  *  in your books" and shown under the passage the learner is reading here, its
  *  home named. Only this view of it: nothing is copied, and it goes with the book. */
 export interface FollowedFigure {
@@ -99,48 +99,48 @@ export interface FiguresCtl {
   contract: FiguresContract | null;
   figures: FigureViewDto[];
   pending: FigurePending[];
-  /** The one open placement (Codex re-review F10: a figure reused under
+  /** The one open placement (a figure reused under
    * several paragraphs opens at the one pressed), as {@link figurePlacementKey}. */
   expandedKey: string | null;
   setExpanded: (figure: FigureViewDto | null) => void;
   /** Resolves once the build has ended (never rejects). */
   request: (input: FigureRequestInput) => Promise<FigureRequestOutcome>;
-  /** "Not right?". RW5d P2b: on an animation, ``differentKind`` re-runs the tier choice
+  /** "Not right?". On an animation, ``differentKind`` re-runs the tier choice
    * with the note instead of sending it and the earlier program to the rich author. */
   revise: (figure: FigureViewDto, note: string, differentKind?: boolean) => void;
   predict: (figure: FigureViewDto, index: number, answer: string) => Promise<FigurePredictionResultDto | null>;
   explain: (figure: FigureViewDto, predictionId: string, text: string) => Promise<FigurePredictionResultDto | null>;
-  /** The figures and pending lines under one passage (RW5d P2b: and its rich builds with no quick figure;
-   *  RW5d P4a: and the figures followed here from another book). */
+  /** The figures and pending lines under one passage (and its rich builds with no quick figure,
+   *  and the figures followed here from another book). */
   under: (spanId: string | null | undefined) => {
     figures: FigureViewDto[]; pending: FigurePending[]; richPending: FigureRichPendingDto[]; followed: FollowedFigure[];
   };
-  /** RW5d P4a: the figures followed here from other books' corresponding sections. */
+  /** The figures followed here from other books' corresponding sections. */
   followed: FollowedFigure[];
-  /** RW5d P4a: open a figure of another book's corresponding section under the passage
+  /** Open a figure of another book's corresponding section under the passage
    *  `at` here, expanded, its home named. Resolves false when it may not be shown now
    *  (its own book no longer lists it: held out, switched off, gone). */
   follow: (ref: CorrespondentFigureDto, home: FigureHome, at: string) => Promise<boolean>;
-  /** RW5c (§10.4): a stored figure opened with no check yet: code rechecks it, and the row upgrades it in place. */
+  /** A stored figure opened with no check yet: code rechecks it, and the row upgrades it in place. */
   recheck?: (figure: FigureViewDto) => void;
-  /** RW5c (§6.6): *rebuild* a figure whose stated claim differs from the book (a new version, told the difference). */
+  /** *Rebuild* a figure whose stated claim differs from the book (a new version, told the difference). */
   rebuild?: (figure: FigureViewDto) => void;
-  /** RW5c (§7.2): "open the page" of a checked element's equation, where the host can. */
+  /** "Open the page" of a checked element's equation, where the host can. */
   openSource?: (extractionId: string, spanId: string) => void;
-  /** RW5d P2b: rich builds with no quick figure (pending lines). */
+  /** Rich builds with no quick figure (pending lines). */
   richPending: FigureRichPendingDto[];
-  /** RW5d P2b: cancel a rich build (only it: a quick figure stays). */
+  /** Cancel a rich build (only it: a quick figure stays). */
   cancelRich: (richJobId: string) => void;
-  /** RW5d P2b (Codex review F9): try a rich build again that ended with no row. */
+  /** Try a rich build again that ended with no row. */
   retryRich: (richJobId: string) => void;
-  /** RW5d P2b: the Manim opt-in's state, and the passage its one inline ask sits under (after a press). */
+  /** The Manim opt-in's state, and the passage its one inline ask sits under (after a press). */
   manimOptIn: "ask" | "standing" | "declined" | "unavailable" | null;
   optInSpanId: string | null;
   answerManimOptIn: (choice: "allow" | "decline") => void;
 }
 
 /** One placement of a figure: the figure and the paragraph it is listed under
- * (a goal-only figure may be placed under several; RW5d Codex review F3). */
+ * (a goal-only figure may be placed under several). */
 export function figurePlacementKey(figure: Pick<FigureViewDto, "figureId" | "anchorSpanId">): string {
   return `${figure.figureId}@${figure.anchorSpanId ?? ""}`;
 }
@@ -159,11 +159,11 @@ export function useFigures({
   extractionId: string | null | undefined;
   contract: FiguresContract | null | undefined;
   onBuilt?: (figure: FigureViewDto) => void;
-  /** RW5d P4a (Codex review F2): CA5's correspondence switch as the prompt contract
+  /** The "also in your books" correspondence switch as the prompt contract
    *  names it. Off (or absent): no figure is followed here, a followed one is
    *  cleared and a follow still in flight never lands. */
   followEnabled?: boolean;
-  /** RW5c: "open the page" of a checked element's equation, where this host can open it. */
+  /** "Open the page" of a checked element's equation, where this host can open it. */
   openSource?: (extractionId: string, spanId: string) => void;
 }): FiguresCtl {
   const enabled = Boolean(contract && extractionId);
@@ -173,9 +173,9 @@ export function useFigures({
   const [pending, setPending] = useState<FigurePending[]>([]);
   const [expandedKey, setExpandedKey] = useState<string | null>(null);
   const [richPending, setRichPending] = useState<FigureRichPendingDto[]>([]);
-  // RW5d P5 (Codex review F11): a figure for this source is being built ahead of need.
+  // A figure for this source is being built ahead of need.
   const [prefetchPending, setPrefetchPending] = useState(false);
-  // Codex re-review F18: the prefetch reads end after PREFETCH_POLL_LIFETIME_MS per open source.
+  // The prefetch reads end after PREFETCH_POLL_LIFETIME_MS per open source.
   const [prefetchExpired, setPrefetchExpired] = useState(false);
   const prefetchClock = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [followed, setFollowed] = useState<FollowedFigure[]>([]);
@@ -188,10 +188,10 @@ export function useFigures({
   // A build that lands after the source changed never shows on the new one. The
   // generation is the open source's: it ends when the source changes and when the
   // Reader closes (unmount), so every request, read, recheck and follow in flight
-  // then sets nothing when it settles (ledger R4-G1: a closed Reader's request set
+  // then sets nothing when it settles (else a closed Reader's request would set
   // state after its window was gone).
   const generation = useRef(0);
-  // RW5d P4a (Codex review F2): bumped when following switches off, so a
+  // Bumped when following switches off, so a
   // follow whose listing is still in flight is dropped when it lands.
   const followGeneration = useRef(0);
   // The opt-in is the vault's, not the source's: its answer is dropped only once the Reader
@@ -230,7 +230,7 @@ export function useFigures({
     return ended;
   }, [enabled, extractionId]);
 
-  // RW5d P4a (Codex review F2): correspondence switched off with the same book
+  // Correspondence switched off with the same book
   // open clears every followed figure (and its open state) here.
   useEffect(() => {
     if (followOn) return;
@@ -241,15 +241,15 @@ export function useFigures({
     setExpandedKey((key) => (key && keys.has(key) ? null : key));
   }, [followOn]);
 
-  // RW5d P2b: while a rich build runs (a fuller line pending or waiting, or a
+  // While a rich build runs (a fuller line pending or waiting, or a
   // rich-only pending line), the source's figures are read again, paced; the
-  // lines change in place under their passage, nothing else moves. RW5d P5
-  // (Codex review F11): likewise while a figure for this source is being built
+  // lines change in place under their passage, nothing else moves.
+  // Likewise while a figure for this source is being built
   // ahead of need, so its quiet line appears with the Reader open; the read
-  // stops once the sidecar says nothing more is coming (Codex re-review F18:
-  // or once PREFETCH_POLL_LIFETIME_MS has passed for this source).
-  // Landing ruling R1 (final verify F18): a fuller version built ahead of need that nobody
-  // pressed for (`speculative`) keeps to the same lifetime; a pressed one is read as before.
+  // stops once the sidecar says nothing more is coming (or
+  // once PREFETCH_POLL_LIFETIME_MS has passed for this source).
+  // A fuller version built ahead of need that nobody
+  // pressed for (`speculative`) keeps to the same lifetime; a pressed one is read for as long as it runs.
   const fullerRunning = (figure: FigureViewDto) =>
     figure.fuller?.state === "pending" || figure.fuller?.state === "waiting_for_plan";
   const speculativeFuller = figures.some((figure) => fullerRunning(figure) && figure.fuller?.speculative === true);
@@ -291,7 +291,7 @@ export function useFigures({
       && JSON.stringify(item.region) === JSON.stringify(figure.region)
       && (item.goalText ?? null) === (figure.goalText ?? null) && item.anchorSpanId === figure.anchorSpanId;
     setFigures((list) => {
-      // RW5d (Codex review F3): a figure with no passage may be placed under
+      // A figure with no passage may be placed under
       // several paragraphs (the same goal asked at each); a placement is the
       // figure and its anchor. A new version takes every placement of the one
       // it supersedes; a reuse adds this placement and keeps the others.
@@ -340,7 +340,7 @@ export function useFigures({
           setPending((list) => list.filter((item) => item.key !== key));
           const rich = job.state === "done" ? job.result?.rich ?? null : null;
           if (rich && !job.result?.figure) {
-            // RW5d P2b: only a rich figure is being built: its pending line under the passage.
+            // Only a rich figure is being built: its pending line under the passage.
             setRichPending((list) => [...list.filter((line) => line.richJobId !== rich.richJobId), rich]);
             return "shown";
           }
@@ -379,14 +379,14 @@ export function useFigures({
       if (!enabled || !extractionId) return Promise.resolve("skipped");
       const spanIds = [...new Set(input.spanIds)];
       const anchor = spanIds[spanIds.length - 1] ?? input.region?.spanId ?? input.readingAt?.spanId ?? "";
-      // RW5d P2b: the Manim opt-in is asked once, inline, under the first press's passage.
+      // The Manim opt-in is asked once, inline, under the first press's passage.
       if (manimOptIn === "ask" && anchor) setOptInSpanId((current) => current ?? anchor);
       const region = input.region && contract?.region ? input.region : null;
       const goal = input.goalText?.trim() ? input.goalText.trim() : null;
       const key = `req:${anchor}:${spanIds.join(",")}:${region ? region.bbox.join(",") : ""}${goal ? `:goal:${goal}` : ""}`;
       const origin = input.origin ?? (goal ? "show_me" : "selection");
       if (goal) {
-        // RW5d P1: "show me" in the learner's words (or a tutor's goal), with
+        // "Show me" in the learner's words (or a tutor's goal), with
         // or without a passage, through figure.request (the server derives who
         // wrote it and the policy; held-out material is refused there).
         if (!contract?.showMe) return Promise.resolve("skipped");
@@ -402,7 +402,7 @@ export function useFigures({
       }
       if (origin === "show_me") return Promise.resolve("skipped"); // show me needs words
       if (origin !== "selection") {
-        // RW5b: an offer builds only while offers are on (the server checks the offer too).
+        // An offer builds only while offers are on (the server checks the offer too).
         if (!contract?.offers) return Promise.resolve("skipped");
         return run(key, anchor, () => api.readerFigureRequest({ extractionId, spanIds, origin: origin as "library" | "tutor", offerRef: input.offerRef ?? null,
           spanKeys: passageKeys(extractionId, spanIds) }), input.onLanded);
@@ -453,7 +453,7 @@ export function useFigures({
     [enabled, contract, run],
   );
 
-  // RW5c (§6.6): a new version told the difference in code's words (no note from the learner).
+  // A new version told the difference in code's words (no note from the learner).
   const rebuild = useCallback(
     (figure: FigureViewDto) => {
       if (!enabled) return;
@@ -462,7 +462,7 @@ export function useFigures({
     [enabled, run],
   );
 
-  // RW5c (§10.4): opened with no check at the current certification version. One recheck
+  // Opened with no check at the current certification version. One recheck
   // per figure per open source, by code; the list read after it upgrades the figure in place.
   const rechecking = useRef(new Set<string>());
   const recheck = useCallback(
@@ -503,7 +503,7 @@ export function useFigures({
       const mine = generation.current;
       const mineFollow = followGeneration.current;
       const current = () => generation.current === mine && followGeneration.current === mineFollow;
-      // Codex review F1: refused now (held out, switched off, gone, unreadable),
+      // Refused now (held out, switched off, gone, unreadable),
       // a copy already shown here from an earlier press leaves with it.
       const refuse = () => {
         if (current()) {
@@ -558,7 +558,7 @@ export function useFigures({
     [contract, patchPrediction],
   );
 
-  // Gated as it renders (Codex review F2): nothing followed shows once the switch is off.
+  // Gated as it renders: nothing followed shows once the switch is off.
   const shownFollowed = useMemo(() => (followOn ? followed : []), [followOn, followed]);
 
   const under = useCallback(

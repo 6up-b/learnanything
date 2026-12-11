@@ -68,7 +68,7 @@ export interface ReaderWorkbenchExercise {
   spanIds: string[];
   stemMd: string;
   /** An unexposed exercise is your own attempt (book hidden); an exposed one
-   *  is practice beside the book (§7.4: never offered as a check on your own). */
+   *  is practice beside the book (never offered as a check on your own). */
   entry: Extract<WorkbenchEntry, "practice_this" | "work_through">;
   proposalId: string | null;
   sourceExercise?: { proposalId: string; extractionId: string; spanIds: string[] };
@@ -132,7 +132,7 @@ export function exerciseLocator(candidate: Pick<ExerciseCandidate, "sourceTitle"
 }
 
 /** The honest line under an exercise: what is verbatim, who wrote the answer,
- *  and the key's status (the sources service's labels, §7.3). Before "use
+ *  and the key's status (the sources service's labels). Before "use
  *  this one" no key exists yet. */
 export function keyStatusLine(keyStatus?: string | null, keyLabel?: string | null): string {
   const lead = EXERCISE_COPY.verbatim;

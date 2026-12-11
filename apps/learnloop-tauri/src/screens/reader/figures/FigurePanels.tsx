@@ -1,4 +1,4 @@
-// Reader workbench RW5a: the trusted renderer's panels (spec §8.2; UX §4.7, §7.2).
+// The trusted renderer's panels.
 //
 // Draws what evaluateFigure computed (figureSpec.ts) as SVG: function plots
 // with their shaded areas and markers, PMF bars with a highlighted range, the
@@ -6,7 +6,7 @@
 // table, its data-table equivalent for screen readers (the `t` toggle). Series
 // and areas differ by line style and pattern as well as colour, so they
 // survive greyscale. Nothing here animates: motion is only ever a parameter
-// the learner set or played (FigureInline). RW5b's heat maps, vector fields,
+// the learner set or played (FigureInline). The heat maps, vector fields,
 // trajectories and iterated maps are drawn by AdvancedPanels.tsx.
 import type { CSSProperties } from "react";
 import { COLOR, FONT_MONO } from "../../../components/term";
@@ -23,7 +23,7 @@ const SHADE_FILLS = ["var(--wash-amber)", "var(--wash-cyan)", "var(--wash-purple
 export function formatValue(value: number | null, format: "number" | "percent" = "number"): string {
   if (value === null || !Number.isFinite(value)) return "—";
   if (format === "percent") {
-    // The scaled number is what is shown: guard it too (fix round 5; 1e307 as a percent overflows).
+    // The scaled number is what is shown: guard it too (1e307 as a percent overflows).
     const scaled = value * 100;
     return Number.isFinite(scaled) ? `${scaled.toFixed(1)}%` : "—";
   }
@@ -71,7 +71,7 @@ function Axes({ x, y, xDomain, yDomain }: { x: (v: number) => number; y: (v: num
 }
 
 function FunctionPlot({ data, showTable }: { data: FunctionPlotData; showTable: boolean }) {
-  // RW5c: the label slots read from the figure's elements when it has any (otherwise, the label itself).
+  // The label slots read from the figure's elements when it has any (otherwise, the label itself).
   const labels = useFigureLabels();
   const plain = (id: string) => (labels ? labels.plain(id) : id);
   const xDomain: [number, number] = [data.x[0], data.x[data.x.length - 1]];
@@ -266,7 +266,7 @@ export function FigurePanel({ data, label, showTable, model }: { data: PanelData
   if (data.kind === "function_plot") return <FunctionPlot data={data} showTable={showTable} />;
   if (data.kind === "pmf_bars") return <PmfBars data={data} showTable={showTable} />;
   if (data.kind === "linear_map_2d") return <LinearMap data={data} label={label ?? ""} showTable={showTable} />;
-  // RW5b (AdvancedPanels.tsx).
+  // Heat maps, vector fields, trajectories and iterated maps (AdvancedPanels.tsx).
   if (data.kind === "heatmap_2d") return <HeatmapPanelView data={data} showTable={showTable} />;
   if (data.kind === "vector_field_2d") return <VectorFieldPanelView data={data} showTable={showTable} />;
   if (data.kind === "trajectory_2d" || data.kind === "iterate_2d") {

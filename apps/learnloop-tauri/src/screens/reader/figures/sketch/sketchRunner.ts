@@ -1,4 +1,4 @@
-// Reader RW5d P2: how the Reader talks to a sketch's sealed engine (spec_reader_show_me_figures_v1 §9.3).
+// How the Reader talks to a sketch's sealed engine.
 //
 // In the app every call goes to a dedicated Web Worker (sketch.worker.ts: no
 // DOM, terminable) inside the sketch compartment, a sandboxed opaque-origin
@@ -9,7 +9,7 @@
 // result is JSON text the engine wrote, parsed here and validated by the
 // caller before anything is drawn. Every read also carries the digest of the
 // text the engine wrote (sketchEngine.sceneDigest), which the sketch compares
-// with the verifier's at the states it tested (fix round 4). Requests and
+// with the verifier's at the states it tested. Requests and
 // replies are validated at runtime on both sides of the Worker
 // (sketchProtocol.ts).
 import { createContext } from "react";
@@ -55,7 +55,7 @@ export function portRunner(worker: { postMessage(message: WorkerRequest): void; 
   const waiting = new Map<number, { op: WorkerOp; resolve: (value: unknown) => void; reject: (error: unknown) => void }>();
   let ended = false;
   worker.onmessage = (event) => {
-    // Validated against the request's operation (fix round 4): a reply of
+    // Validated against the request's operation: a reply of
     // another shape rejects its call; one no request is waiting for is ignored.
     const reply = parseWorkerReply(event.data as unknown, (id) => waiting.get(id)?.op);
     if (!reply) return;

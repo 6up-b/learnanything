@@ -36,7 +36,7 @@ export function quotedKeys(point: ComparePointDto): string[] {
   return point.cells.filter((cell) => cell.status === "quoted").map((cell) => cell.key);
 }
 
-/** §5.1: a row's chips, from its pairs' relations and nothing else. */
+/** A row's chips, from its pairs' relations and nothing else. */
 export function rowChips(point: ComparePointDto, titles: Map<string, string>): RowChip[] {
   const quoted = quotedKeys(point);
   if (quoted.length === 1) {

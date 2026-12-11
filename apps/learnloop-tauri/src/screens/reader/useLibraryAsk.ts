@@ -167,7 +167,7 @@ export function comparePayload(request: CompareRequest): Required<CompareRequest
   };
 }
 
-/** The routed line's chips: the books, the topic, what wasn't matched (§4.2). */
+/** The routed line's chips: the books, the topic, what wasn't matched. */
 export interface ScopeChips {
   /** The books compared (named or chosen); empty: every book with a match. */
   books: LibraryBookDto[];

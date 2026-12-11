@@ -744,7 +744,7 @@ export function useReadingProgress(input: ReadingProgressInput): ReadingProgress
     ? openQuestionSections.filter((section) => !answeredSections.includes(section.id)).length
     : 0;
 
-  // Proactive load (UX §9.2): each LearnLoop-started element counts once per
+  // Proactive load: each LearnLoop-started element counts once per
   // visit -- a quick check waiting on the Guide tab, a section-boundary offer
   // the learner reached.
   useEffect(() => {
@@ -1119,7 +1119,7 @@ export function useReadingProgress(input: ReadingProgressInput): ReadingProgress
         }
       }
       const el = bodyRef.current?.querySelector(`[data-span-id="${spanId}"]`);
-      // An explicit jump; instant under reduced motion (UX §7.3). (Optional
+      // An explicit jump; instant under reduced motion. (Optional
       // call: a jump made before layout, as the reading-history resume can be,
       // must not throw where scrolling is unavailable.)
       const reduced = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;

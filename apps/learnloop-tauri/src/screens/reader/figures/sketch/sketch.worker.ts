@@ -1,6 +1,6 @@
-// Reader RW5d P2: the sketch's dedicated Web Worker (spec_reader_show_me_figures_v1 §9.3).
+// The sketch's dedicated Web Worker.
 //
-// No DOM, terminable by the Reader's watchdog. Since the sketch compartment it
+// No DOM, terminable by the Reader's watchdog. Inside the sketch compartment it
 // is never loaded by URL: vite.config.mjs bundles this file into one script
 // (the `virtual:sketch-worker-source` module), the Reader hands that text to
 // the sandboxed, opaque-origin frame (sketch-frame.html), and the frame starts

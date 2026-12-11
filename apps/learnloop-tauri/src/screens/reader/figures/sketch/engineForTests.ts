@@ -1,4 +1,4 @@
-// Reader RW5d P2: the pinned engine in Node, for the vitest files (never imported by the app).
+// The pinned engine in Node, for the vitest files (never imported by the app).
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join } from "node:path";

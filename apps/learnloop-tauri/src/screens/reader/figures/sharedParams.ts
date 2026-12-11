@@ -1,4 +1,4 @@
-// Shared parameters (spec §13.1): every instance of one figure shares its parameters, so dragging the temperature
+// Shared parameters: every instance of one figure shares its parameters, so dragging the temperature
 // in one (the book window's inset, the companion's widget) updates the others. Held per figure id for this run of
 // the app; a figure's first instance starts at its defaults. A new version of a figure is a new id, with its own.
 import { useCallback, useSyncExternalStore } from "react";

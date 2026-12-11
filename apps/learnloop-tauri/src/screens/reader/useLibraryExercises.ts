@@ -103,7 +103,7 @@ export function useLibraryExercises({
         setView({ proposalId, phase: "landed", value });
         const shown = fromProposal(practice, value);
         if (shown.length > 0) {
-          // What the Reader showed (the sources service's impressions, §6.5).
+          // What the Reader showed (the sources service's impressions).
           void api.recordProposalImpressions({
             proposalId, surface: "reader",
             keys: shown.map((candidate) => ({ kind: "source_exercise" as const, extractionId: candidate.extractionId, spanIds: candidate.spanIds })),

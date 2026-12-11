@@ -1,12 +1,12 @@
-// Reader RW5d P2: the sketch compartment, the Reader's side (G-SM14's remedy; spec_reader_show_me_figures_v1 §9.3-9.4).
+// The sketch compartment, the Reader's side (why: docs/reviews/reader-rw5d-g-sm14-probe.md).
 //
 // One hidden iframe per open sketch, `sandbox="allow-scripts"` only (an opaque
 // origin: no storage, no access to this page, no IPC globals), on
 // sketch-frame.html, whose CSP has `connect-src 'none'`. The frame starts the
 // sketch Worker from a blob (so the Worker inherits that policy) and hands it
 // the engine channel's port. The Reader then talks to the Worker over that
-// private MessageChannel in sketchProtocol.ts's four operations, exactly as it
-// talked to the URL-loaded Worker before (portRunner), and to the frame over a
+// private MessageChannel in sketchProtocol.ts's four operations
+// (portRunner), and to the frame over a
 // second private channel in sketchFrameProtocol.ts's closed notices. Requests
 // wait here until the frame reports the engine started; a frame that reports
 // failure answers every request with that failure. Terminating removes the

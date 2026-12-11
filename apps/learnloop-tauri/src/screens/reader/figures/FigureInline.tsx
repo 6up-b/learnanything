@@ -1,14 +1,14 @@
-// Reader workbench RW5a: an explorable figure, inline under its passage (spec §8.1; UX §4.7, Moment 9, W11, S9).
+// An explorable figure, inline under its passage.
 //
 // Collapsed to one line once built, its code-owned badge always visible
-// (G23; FIGURE_FRAME below); expands in place at the text column's full measure, one at a time.
+// (FIGURE_FRAME below); expands in place at the text column's full measure, one at a time.
 // Open: what it demonstrates and assumes (AI-written, quoted where the book
 // says it), one prediction before the first change (formative; the readout
 // before and after; "what changed? (optional)"), sliders with numeric fields,
 // the panels, "play" on an animated parameter (the same evaluation as the
-// slider; step buttons under reduced motion; nothing moves until pressed,
-// D39), the values table (`t`) and "not right?". Nothing here takes focus,
-// animates by itself or opens a modal (W12, G54).
+// slider; step buttons under reduced motion; nothing moves until pressed),
+// the values table (`t`) and "not right?". Nothing here takes focus,
+// animates by itself or opens a modal.
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { useWindowPaused } from "../../desks/lifecycle";
 import type { FigurePredictionDto, FigureViewDto } from "../../../api/dto";
@@ -21,21 +21,21 @@ import { FigurePanel, formatValue } from "./FigurePanels";
 import { compileSpec, evaluateFigure, type CompiledFigure, type FigureParameter } from "./figureSpec";
 import { useSharedParams } from "./sharedParams";
 
-// The code-owned frame (RW5a final round, High 1). A figure's header badge and
+// The code-owned frame. A figure's header badge and
 // its property checks are written here, from closed values only: the
-// verification status and the closed keys of the checks code ran (spec §8.3
-// steps 1-2). Model-authored labels and text (series and readout labels, what
+// verification status and the closed keys of the checks code ran.
+// Model-authored labels and text (series and readout labels, what
 // it shows, a failure's reason, an unsupported request's kind) render inside
-// the frame and never in its badge slot. RW5c's "matches the book's equation
+// the frame and never in its badge slot. "Matches the book's equation
 // (checked)" comes only from an element's closed role (figureLabels.tsx).
 export const FIGURE_FRAME = {
   illustration: "AI-built illustration of an interpretation · not checked against the book",
-  /** RW5d P1: built with nothing from the learner's books (grounding "none", code-written). */
+  /** Built with nothing from the learner's books (grounding "none", code-written). */
   notFromBooks: "not from your books — LearnLoop's model's illustration · not checked against the book",
   failed: "couldn't build a reliable version of this",
   unsupported: "can't draw this yet · noted",
   checksLead: "checked by LearnLoop:",
-  // RW5c (spec §7.3): drawn only from an element's closed role, beside the book's own left-hand side.
+  // Drawn only from an element's closed role, beside the book's own left-hand side.
   bookChecked: "matches the book's equation (checked)",
   restIllustration: "the rest is an illustration",
   derivedFrom: "computed by LearnLoop from it",
@@ -46,7 +46,7 @@ export const FIGURE_FRAME = {
   aiBuilt: "AI-built",
 } as const;
 
-// RW5c (spec §7.3): why nothing on a figure carries the claim, one phrase per closed reason key.
+// Why nothing on a figure carries the claim, one phrase per closed reason key.
 // An unknown key is dropped, as PROPERTY_CHECK_COPY drops one.
 const UNREADABLE = "LearnLoop couldn't read the book's equation exactly";
 export const SOURCE_CHECK_COPY: Readonly<Record<string, string>> = Object.freeze({
@@ -130,12 +130,12 @@ export const PROPERTY_CHECK_COPY: Readonly<Record<string, string>> = Object.free
 export function frameBadge(verification: FigureViewDto["verification"], grounding?: FigureViewDto["grounding"]): string {
   if (verification === "failed") return FIGURE_FRAME.failed;
   if (verification === "unsupported") return FIGURE_FRAME.unsupported;
-  // RW5d P1: the grounding is a closed, code-written value; never the model's words.
+  // The grounding is a closed, code-written value; never the model's words.
   return grounding === "none" ? FIGURE_FRAME.notFromBooks : FIGURE_FRAME.illustration;
 }
 
-/** The badge slot's text for the server's label code, in the Reader's own words (whose words the badge
- *  shows is the UX audit's call: the server's are ``figure.label``). A sketch's checks stand only while the
+/** The badge slot's text for the server's label code, in the Reader's own words (the server's
+ *  are ``figure.label``). A sketch's checks stand only while the
  *  page's own run agrees (``withdrawn``). */
 export function figureBadge(figure: Pick<FigureViewDto, "labelCode" | "sketch">, withdrawn = false): string {
   switch (figure.labelCode) {
@@ -153,14 +153,14 @@ export function figureBadge(figure: Pick<FigureViewDto, "labelCode" | "sketch">,
   }
 }
 
-/** RW5d P1: the figure's goal on its collapsed line, in its author's voice
+/** The figure's goal on its collapsed line, in its author's voice
  *  (the learner's words quoted; a tutor's goal marked AI-written). Outside the
  *  badge slot. Nothing for a figure with no goal. */
 export function FigureGoal({ figure }: { figure: FigureViewDto }) {
   const goal = figure.goalText?.trim();
   if (!goal) return null;
   if (figure.goalAuthor === "tutor" || figure.goalAuthor === "teacher") {
-    // RW5d P4b: a lesson figure's goal is the teacher's, AI-written as the tutor's is.
+    // A lesson figure's goal is the teacher's, AI-written as the tutor's is.
     return (
       <span data-figure-goal={figure.goalAuthor}>
         <span style={{ color: COLOR.purpleText }}>◇ “{goal}”</span> <MeaningLabel style={{ fontSize: 10 }}>(AI-written)</MeaningLabel>
@@ -170,7 +170,7 @@ export function FigureGoal({ figure }: { figure: FigureViewDto }) {
   return <span data-figure-goal="learner">› <LearnerQuote>{goal}</LearnerQuote></span>;
 }
 
-/** RW5d P1: the passages from the learner's books a figure was built from (grounding "retrieved"). */
+/** The passages from the learner's books a figure was built from (grounding "retrieved"). */
 export function FigurePassages({ figure }: { figure: FigureViewDto }) {
   if (figure.grounding !== "retrieved" || !figure.passages?.length) return null;
   return (
@@ -202,7 +202,7 @@ export const FIGURE_COPY = {
   collapsed: "interactive version",
   pending: "◐ building an interactive version — keep reading",
   tryAgain: "try again",
-  /** RW5c (§6.6). */
+  /** A new version of a figure whose stated claim differs from the book. */
   rebuild: "rebuild",
   cancel: "cancel",
   close: "✕ close",
@@ -224,9 +224,9 @@ export const FIGURE_COPY = {
   shows: "what it shows",
   assumes: "what it assumes",
   unreadable: "couldn't draw this version here",
-  /** RW5d P1. */
+  /** The passages from the learner's books a figure was built from. */
   fromYourBooks: "from your books:",
-  /** RW5d P4a: a figure followed here from another book names its home. */
+  /** A figure followed here from another book names its home. */
   fromYourReading: "from your reading of",
 } as const;
 
@@ -299,7 +299,7 @@ export function PredictionBlock({
   const [choice, setChoice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  // Each mounted control is its own radio group (Codex re-review F10): two
+  // Each mounted control is its own radio group: two
   // placements of one figure never share a native group, so what shows
   // selected is what is sent. The answer itself is the figure's.
   const group = `prediction-${figure.figureId}-${prediction.index}-${useId()}`;
@@ -431,7 +431,7 @@ function ParameterControl({
 }
 
 function FigureBody({ figure, ctl, compiled }: { figure: FigureViewDto; ctl: FiguresCtl; compiled: CompiledFigure }) {
-  // Every instance of this figure shares its parameters (spec §13.1): the book's inset and the companion's widget.
+  // Every instance of this figure shares its parameters: the book's inset and the companion's widget.
   const initial = useCallback(() => defaultsOf(compiled), [compiled]);
   const [params, setParams] = useSharedParams(figure.figureId, initial);
   const [showTable, setShowTable] = useState(false);
@@ -443,7 +443,7 @@ function FigureBody({ figure, ctl, compiled }: { figure: FigureViewDto; ctl: Fig
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
   // The one evaluation: a slider, a typed value and play all set params.
   const data = useMemo(() => evaluateFigure(compiled, params), [compiled, params]);
-  // One prediction per figure (spec §8.4): the first, before the first change.
+  // One prediction per figure: the first, before the first change.
   const answeredPrediction = figure.predictions.find((prediction) => prediction.answered !== null) ?? null;
   const openPrediction = ctl.contract?.predictions && !skipped && !answeredPrediction ? figure.predictions[0] ?? null : null;
   const readoutFormat = (data.panels.find((panel) => panel.kind === "readout") as { format?: "number" | "percent" } | undefined)?.format ?? "number";
@@ -554,7 +554,7 @@ function FigureBody({ figure, ctl, compiled }: { figure: FigureViewDto; ctl: Fig
           <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
             {compiled.spec.annotations.map((annotation, index) => (
               <MeaningLabel key={index} style={{ fontSize: 11 }}>
-                {/* The model's line stays in the model's voice (§8.2): its target is code's name for the element, with no claim. */}
+                {/* The model's line stays in the model's voice: its target is code's name for the element, with no claim. */}
                 ◇ {labelElements(figure).length ? (annotation.target ? <><LabelText id={annotation.target} bare />: </> : null) : <>{annotation.target}: </>}{annotation.text}
               </MeaningLabel>
             ))}
@@ -591,7 +591,7 @@ function FigureBody({ figure, ctl, compiled }: { figure: FigureViewDto; ctl: Fig
 }
 
 /** One figure under its passage: the collapsed line and, when expanded, the figure. */
-/** RW5d P4a: the line naming a followed figure's home ("from your reading of Lay § 5.1 …"). */
+/** The line naming a followed figure's home ("from your reading of Lay § 5.1 …"). */
 export function figureHomeLine(home: FigureHome): string {
   return `${FIGURE_COPY.fromYourReading} ${home.sourceTitle} § ${home.sectionTitle}`;
 }
@@ -599,9 +599,9 @@ export function figureHomeLine(home: FigureHome): string {
 export function FigureInline({ figure, ctl, home = null }: { figure: FigureViewDto; ctl: FiguresCtl; home?: FigureHome | null }) {
   const shown = figure.shown;
   const expanded = shown && ctl.expandedKey === figurePlacementKey(figure);
-  // RW5d P2: a sketch's specJson is its SketchProgramV1, drawn by SketchFigure.
+  // A sketch's specJson is its SketchProgramV1, drawn by SketchFigure.
   const isSketch = figure.tier === "sketch";
-  // RW5d P2b: a Manim figure plays its video (no spec to compile); a quick
+  // A Manim figure plays its video (no spec to compile); a quick
   // figure may carry its fuller version, swapped in within the same frame.
   const isManim = figure.tier === "manim";
   const [showingFuller, setShowingFuller] = useState(false);
@@ -616,7 +616,7 @@ export function FigureInline({ figure, ctl, home = null }: { figure: FigureViewD
     }
   }, [shown, figure.specJson, isSketch, isManim]);
   const program = useMemo(() => (shown && isSketch ? parseProgram(figure.specJson) : null), [shown, isSketch, figure.specJson]);
-  // Fix round 4: a sketch whose page run disagreed with the verified run has its checks withdrawn here too.
+  // A sketch whose page run disagreed with the verified run has its checks withdrawn here too.
   const withdrawn = useChecksWithdrawn(figure.figureId);
   if (!shown) {
     return (
@@ -629,13 +629,13 @@ export function FigureInline({ figure, ctl, home = null }: { figure: FigureViewD
         ) : null}
         {figure.verification === "failed" && figure.reason ? <span data-figure-detail="">({figure.reason})</span> : null}
         {figure.sourceCheck?.status === "differs" ? (
-          // RW5c (§6.6): asking again would reuse this figure; a rebuild is a new version, told the difference.
+          // Asking again would reuse this figure; a rebuild is a new version, told the difference.
           figure.sourceCheck.rebuild && ctl.rebuild ? (
             <button type="button" style={linkStyle} data-figure-rebuild="" onClick={() => ctl.rebuild?.(figure)}>{FIGURE_COPY.rebuild}</button>
           ) : null
         ) : figure.verification === "failed" ? (
           <button type="button" style={linkStyle} onClick={() => ctl.request(figure.goalText && figure.origin !== "tutor"
-            // RW5d: a show-me figure asks again with its words (a tutor's goal is pressed from its answer).
+            // A show-me figure asks again with its words (a tutor's goal is pressed from its answer).
             ? { spanIds: figure.spanIds, region: figure.region, goalText: figure.goalText, origin: "show_me",
                 readingAt: figure.anchorSpanId ? { spanId: figure.anchorSpanId } : null }
             : { spanIds: figure.spanIds, region: figure.region })}>
@@ -652,7 +652,7 @@ export function FigureInline({ figure, ctl, home = null }: { figure: FigureViewD
     : frameChecks(figure.propertyChecks);
   const toggle = () => {
     if (!expanded) logReaderAction("figure_opened", { figure_id: figure.figureId, extraction_id: figure.extractionId });
-    // RW5c (§10.4): no check at the current certification version: code rechecks it, and it upgrades in place.
+    // No check at the current certification version: code rechecks it, and it upgrades in place.
     if (!expanded && figure.sourceCheck?.recheckDue) ctl.recheck?.(figure);
     ctl.setExpanded(expanded ? null : figure);
   };
@@ -665,7 +665,7 @@ export function FigureInline({ figure, ctl, home = null }: { figure: FigureViewD
     logReaderAction("quick_version_opened", { figure_id: figure.figureId, extraction_id: figure.extractionId });
     setShowingFuller(false);
   };
-  // RW5d P2b (spec §8.5, Codex review F11): "not right?" on the animation shown.
+  // "Not right?" on the animation shown.
   const notRightOn = (target: FigureViewDto) => (ctl.contract?.revisions
     ? <ManimNotRight onRevise={(note, differentKind) => ctl.revise(target, note, differentKind)} /> : null);
   const body = showingFuller && fullerReady
@@ -687,7 +687,7 @@ export function FigureInline({ figure, ctl, home = null }: { figure: FigureViewD
           {!expanded && fullerReady ? <span data-fuller-collapsed=""> · {RICH_FRAME.collapsedReady}</span> : null}
         </button>
         {home ? (
-          // RW5d P4a: a figure from another book says so, always (collapsed or open).
+          // A figure from another book says so, always (collapsed or open).
           <span data-figure-home=""><MeaningLabel style={{ fontSize: 11 }}>{figureHomeLine(home)}</MeaningLabel></span>
         ) : null}
         <FigurePassages figure={figure} />
@@ -723,7 +723,7 @@ export function FiguresUnder({ ctl, spanId }: { ctl: FiguresCtl; spanId: string 
   );
 }
 
-/** RW5d P4a: a figure followed here from another book: shown as its own book shows it,
+/** A figure followed here from another book: shown as its own book shows it,
  *  its home named, with no "not right?" (a new version belongs to its own book). */
 function FollowedFigureInline({ entry, ctl }: { entry: FollowedFigure; ctl: FiguresCtl }) {
   const followCtl = useMemo<FiguresCtl>(

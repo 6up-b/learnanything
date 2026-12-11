@@ -101,8 +101,8 @@ export interface SideBySideInput {
   /** The visit's identity for the records. */
   visitPayload?: () => Record<string, unknown>;
   onError: (message: string) => void;
-  /** On the desks the other book opens in a window paired with this one instead of a second pane (spec §21.1:
-   *  side by side is two windows, or a pair): the opening is recorded as here, and the desk hosts the rest. */
+  /** On the desks the other book opens in a window paired with this one instead of a second pane
+   *  (side by side is two windows, or a pair): the opening is recorded as here, and the desk hosts the rest. */
   openElsewhere?: ((target: PaneTarget, via: SideBySideVia) => void) | null;
 }
 

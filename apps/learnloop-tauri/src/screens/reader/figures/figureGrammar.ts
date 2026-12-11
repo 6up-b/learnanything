@@ -1,4 +1,4 @@
-// The figure grammar's TypeScript twin (reader workbench RW5a; spec §8.2, G21, G22).
+// The figure grammar's TypeScript twin.
 //
 // A hand-written tokenizer, recursive-descent parser and tree-walking
 // evaluator, line for line the Python twin in src/learnloop/figures/grammar.py.
@@ -17,7 +17,7 @@ export const MAX_SUM_TERMS = 10001;
 // A sum's bounds and a PMF's support are integers a double counts exactly:
 // past Number.MAX_SAFE_INTEGER, k + 1 === k and a stepped loop never ends.
 // A literal bound past it is refused when parsed, a computed one sums to NaN,
-// and every loop counts its terms (fix round 2; the Python twin's rule).
+// and every loop counts its terms (the Python twin's rule).
 export const MAX_SAFE_INTEGER = Number.MAX_SAFE_INTEGER;
 export const SIMPSON_EPS = 1e-10;
 export const SIMPSON_MIN_LEVEL = 3;
@@ -35,7 +35,7 @@ export const CONSTANTS: Record<string, number> = { pi: Math.PI, e: Math.E };
 const KEYWORDS = ["and", "or"];
 // Object.prototype's own names a name may not be, and names are letters and
 // digits starting with a letter (no underscore, so no __proto__): a name means
-// the same in both evaluators (fix round 3; the Python twin's PROTOTYPE_NAMES).
+// the same in both evaluators (the Python twin's PROTOTYPE_NAMES).
 export const PROTOTYPE_NAMES = new Set<string>(["constructor", "hasOwnProperty", "isPrototypeOf", "propertyIsEnumerable", "toLocaleString", "toString", "valueOf"]);
 export const RESERVED = new Set<string>([...Object.keys(FUNCTIONS), ...SPECIAL_FORMS, ...Object.keys(CONSTANTS), ...KEYWORDS, ...PROTOTYPE_NAMES]);
 const COMPARISONS = ["<=", ">=", "==", "!=", "<", ">"];
@@ -310,7 +310,7 @@ export function parseExpression(source: string): FigureNode {
 // Static checks over a figure's names
 // ---------------------------------------------------------------------------
 
-/** Every node (no expansion), parent first, left to right; iterative (fix round 4). */
+/** Every node (no expansion), parent first, left to right; iterative. */
 export function* walk(node: FigureNode): Generator<FigureNode> {
   const stack: FigureNode[] = [node];
   while (stack.length) {
@@ -339,8 +339,8 @@ export function freeNames(node: FigureNode, bound: Set<string> = new Set()): Set
   return found;
 }
 
-// The deepest an expression may be once its definitions are expanded (fix
-// round 4; the Python twin's MAX_EXPANDED_DEPTH): every recursive pass is
+// The deepest an expression may be once its definitions are expanded (the
+// Python twin's MAX_EXPANDED_DEPTH): every recursive pass is
 // bounded by it.
 export const MAX_EXPANDED_DEPTH = 700;
 
@@ -586,12 +586,12 @@ function truth(node: FigureNode, env: Env, defs: Definitions): boolean {
   }
 }
 
-/** A value with negative zero as zero: every result either evaluator gives (fix round 3). */
+/** A value with negative zero as zero: every result either evaluator gives. */
 export function canonical(value: number): number {
   return value === 0 ? 0 : value;
 }
 
-/** An environment with no prototype, so no name can reach Object.prototype (fix round 3). */
+/** An environment with no prototype, so no name can reach Object.prototype. */
 export function newEnv(from?: Env): Env {
   const env = Object.create(null) as Env;
   if (from) for (const name of Object.keys(from)) env[name] = from[name];

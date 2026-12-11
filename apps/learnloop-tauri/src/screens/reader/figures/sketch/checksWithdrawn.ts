@@ -1,5 +1,4 @@
-// Reader RW5d P2, fix round 4 (the independent sandbox review, finding 1): a
-// sketch's code-owned checks, withdrawn for the session once the page's own
+// A sketch's code-owned checks, withdrawn for the session once the page's own
 // run disagrees with the run verification checked.
 //
 // The desktop computes the digest of every read it makes; at a state the

@@ -1,11 +1,11 @@
-// Reader RW5c: code-owned, element-scoped labels (spec_reader_rw5c_checked_labels_v1 §7, option B; G23e).
+// Code-owned, element-scoped labels.
 //
 // On a figure with a checked element every label in specJson is an element id, and every label
 // slot (legend, SVG text, values-table header, aria-label, readout, slider) is drawn from here: the
 // book's own left-hand side in source voice, a derived label's closed template over the bounds the
 // evaluator used, or LearnLoop's rendering of the element's expression behind the model's glyph. So
 // no model string can reach a slot of a figure that carries the claim, whatever the model wrote. A
-// figure with no checked element has no provider value, and every slot draws its label as before.
+// figure with no checked element has no provider value, and every slot draws its own label.
 import katex from "katex";
 import "katex/dist/katex.min.css";
 import { createContext, useContext, useMemo, useState, type CSSProperties, type ReactNode } from "react";
@@ -16,7 +16,7 @@ import { derivedBounds, defaults, type CompiledFigure, type DerivedBounds } from
 import { FIGURE_FRAME, linkStyle, sourceCheckReasons } from "./FigureInline";
 import type { FiguresCtl } from "./useFigures";
 
-/** A legend line's length past which it names the curve and the table header keeps the full rendering (a layout fallback, §8.2). */
+/** A legend line's length past which it names the curve and the table header keeps the full rendering (a layout fallback). */
 const LEGEND_CHARS = 48;
 
 export interface FigureLabels {
@@ -43,11 +43,11 @@ export function Tex({ tex, style }: { tex: string; style?: CSSProperties }) {
   return <span data-figure-tex={tex} style={style} dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
-/** A derived label's words at this evaluation: the bounds the evaluator used, never by formatValue (F9). */
+/** A derived label's words at this evaluation: the bounds the evaluator used, never by formatValue. */
 export function derivedWords(element: FigureElementDto, bounds: DerivedBounds | null): { tex: string; plain: string; empty: boolean; clipped: boolean } {
   const template = element.template;
   if (!template || !bounds || bounds.from === null || bounds.to === null) return { tex: element.tex, plain: element.plain, empty: false, clipped: false };
-  // The operand as the check wrote it: a compound left-hand side arrives grouped, read from KaTeX's tree (elements.BookLabel.operand; Astra A2).
+  // The operand as the check wrote it: a compound left-hand side arrives grouped, read from KaTeX's tree (elements.BookLabel.operand).
   const { bodyTex, bodyPlain, variable } = template;
   if (bounds.integers && bounds.integers[1] < bounds.integers[0]) {
     return { tex: bodyTex, plain: `${bodyPlain}: ${FIGURE_FRAME.noTerms}`, empty: true, clipped: bounds.clipped };
@@ -69,7 +69,7 @@ export function derivedWords(element: FigureElementDto, bounds: DerivedBounds | 
 }
 
 /** A number's lossless digits in TeX (the Python renderer's _number_tex): 1e-7 written bare would
- *  read as a coefficient, the variable e, and a subtraction (Codex review F3). */
+ *  read as a coefficient, the variable e, and a subtraction. */
 function numberTex(text: string): string {
   const [mantissa, exponent] = text.toLowerCase().split("e");
   return exponent === undefined ? mantissa : `${mantissa || "1"} \\times 10^{${Number(exponent)}}`;
@@ -170,7 +170,7 @@ function distinctBook(figure: FigureViewDto): FigureElementDto[] {
   });
 }
 
-/** The collapsed line's code-written badge (§7.2): *the rest is an illustration* whenever any ai element is drawn. */
+/** The collapsed line's code-written badge: *the rest is an illustration* whenever any ai element is drawn. */
 export function CheckedBadge({ figure }: { figure: FigureViewDto }) {
   const rest = labelElements(figure).some((element) => element.role === "ai");
   return (
@@ -184,7 +184,7 @@ export function CheckedBadge({ figure }: { figure: FigureViewDto }) {
   );
 }
 
-/** The open frame's *checked by LearnLoop:* entry for each checked element (§7.2). */
+/** The open frame's *checked by LearnLoop:* entry for each checked element. */
 export function CheckedLines({ figure }: { figure: FigureViewDto }) {
   return (
     <>
@@ -198,7 +198,7 @@ export function CheckedLines({ figure }: { figure: FigureViewDto }) {
   );
 }
 
-/** ⓘ: the book's equation as LearnLoop read it, its page, and what was checked (§3, Q18); with nothing
+/** ⓘ: the book's equation as LearnLoop read it, its page, and what was checked; with nothing
  *  checked, why not, in the frame's closed words. */
 export function FigureSourceInfo({ figure, ctl }: { figure: FigureViewDto; ctl: FiguresCtl }) {
   const [open, setOpen] = useState(false);

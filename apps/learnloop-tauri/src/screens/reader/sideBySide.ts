@@ -9,7 +9,7 @@ import type { CorrespondentSectionDto, CorrespondentsDto } from "../../api/dto";
 import { sectionWords } from "./readerShared";
 
 /** Below this window width side by side isn't offered: `s` and Ctrl+\ peek
- *  instead (§6.4's layout bound, keep: two readable source columns plus the
+ *  instead (the layout bound, keep: two readable source columns plus the
  *  rail's gutter; not a parameter of any decision). */
 export const SIDE_BY_SIDE_MIN_WIDTH = 1040;
 

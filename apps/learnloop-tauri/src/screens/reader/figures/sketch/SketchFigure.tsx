@@ -1,4 +1,4 @@
-// Reader RW5d P2: a sketch, open under its passage (spec_reader_show_me_figures_v1 §6.6, §9).
+// A sketch, open under its passage.
 //
 // The program runs in its sealed engine (a Web Worker in the app, through
 // SketchRunnerContext); every result is validated (sketchScene.ts) before
@@ -9,16 +9,16 @@
 // and the values table (`t`, every declared value, paged). Changing a
 // parameter or the seed restarts the run, so what is drawn is always "init,
 // then n steps", the shape that was verified: every engine call goes through
-// one queue, and each run carries a token no superseded call may commit under
-// (Codex review F4). A prediction plays to exactly the step it is graded at
-// (stepped through at once under reduced motion; Codex review F5). A call
+// one queue, and each run carries a token no superseded call may commit under.
+// A prediction plays to exactly the step it is graded at
+// (stepped through at once under reduced motion). A call
 // that outlives the watchdog pauses the sketch (the Worker is
 // terminated); an error at the learner's settings says so and prefills
 // "not right?" with code's words and the settings. The badge and the check
 // lines are code-owned, worded here from closed fields; nothing the program
 // draws can reach them. Nothing here takes focus or opens a modal.
 //
-// Fix round 4 (the independent sandbox review): a run is "a freshly loaded
+// A run is "a freshly loaded
 // program, init, then the read schedule" (sketchScene.readSchedule, the
 // verifier's read_steps): every scheduled step is read once, in order, and no
 // other step is read, whatever the learner presses (play, step, a
@@ -71,7 +71,7 @@ export const SKETCH_COPY = {
   loading: "starting the simulation…",
 } as const;
 
-/** Whether a sketch's code-owned checks stand (fix round 4): it has checks, the verifier's digests to compare
+/** Whether a sketch's code-owned checks stand: it has checks, the verifier's digests to compare
  *  (a report without them predates the comparison: fail closed), and none of the page's reads disagreed. */
 export function checksStand(sketch: FigureSketchDto | null | undefined, withdrawn = false): boolean {
   return !withdrawn && Boolean(sketch?.checks?.length) && Array.isArray(sketch?.tested) && sketch!.tested!.length > 0;
@@ -79,10 +79,10 @@ export function checksStand(sketch: FigureSketchDto | null | undefined, withdraw
 
 const quote = (name: string) => `‘${name}’`;
 
-/** What a check speaks for when it covers one attribute of a drawn element (Codex review F3). */
+/** What a check speaks for when it covers one attribute of a drawn element. */
 export const ATTRIBUTE_WORDS: Record<string, string> = { y: "y values", values: "cell values", r: "radius" };
 
-/** The check lines, worded by code from each check's closed fields (spec §9.5). */
+/** The check lines, worded by code from each check's closed fields. */
 export function sketchCheckLines(sketch: FigureSketchDto | null | undefined): string[] {
   if (!sketch) return [];
   const lines = sketch.checks.map((check) => {
@@ -107,7 +107,7 @@ export function sketchCheckLines(sketch: FigureSketchDto | null | undefined): st
 }
 
 function defaultsOf(program: SketchProgram): Params {
-  // + 0: a stored program from before verify round 2 may still say -0 (it is sent as 0 either way).
+  // + 0: an older stored program may still say -0 (it is sent as 0 either way).
   return Object.fromEntries(program.parameters.map((parameter) => [parameter.name, Number(parameter.default) + 0]));
 }
 
@@ -122,7 +122,7 @@ function settingsText(params: Params): string {
   return Object.entries(params).map(([name, value]) => `${name}=${Number(value.toPrecision(6))}`).join(", ") || "the defaults";
 }
 
-/** keep (display): how many entries of a series or path the values table shows per page (Codex review F6). */
+/** keep (display): how many entries of a series or path the values table shows per page. */
 export const TABLE_PAGE = 50;
 
 const num = (value: unknown) => formatValue(typeof value === "number" ? value : null);
@@ -219,14 +219,14 @@ export function SketchFigure({ figure, ctl, program }: { figure: FigureViewDto; 
   const loaded = useRef<Promise<unknown> | null>(null);
   const busy = useRef(false);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
-  // Codex review F4: every engine call goes through one queue, in order, and
+  // Every engine call goes through one queue, in order, and
   // each run (an init at some parameters and seed) has a token; a call from a
   // superseded run never reads or commits. `at` is the run's own state: its
   // parameters and the step the engine is at.
   const queue = useRef<Promise<unknown>>(Promise.resolve());
   const runId = useRef(0);
   const at = useRef<{ params: Params; seed: number; step: number }>({ params, seed, step: 0 });
-  // Codex review F5: the step playback stops at (a prediction's), and one a
+  // The step playback stops at (a prediction's), and one a
   // restart should play to once its init is drawn.
   const target = useRef<number | null>(null);
   const pendingTarget = useRef<number | null>(null);
@@ -423,10 +423,10 @@ export function SketchFigure({ figure, ctl, program }: { figure: FigureViewDto; 
     if (handle.binds.y) setParam(handle.binds.y, y);
   };
 
-  /** After an answer, show what was graded (Codex review F5): the verifier's
+  /** After an answer, show what was graded: the verifier's
    *  run (the defaults with the change, the verified seed) from init to the
    *  prediction's step, stopping exactly there. The change is set exactly as
-   *  graded (the independent sandbox review, finding 2: validation requires
+   *  graded (validation requires
    *  a value the controls can be set to, so nothing is re-snapped here). */
   const applyPrediction = (prediction: FigurePredictionDto) => {
     const change = program.predictions?.[prediction.index]?.change ?? {};

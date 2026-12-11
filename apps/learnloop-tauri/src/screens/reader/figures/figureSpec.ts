@@ -1,15 +1,15 @@
-// InteractiveFigureSpecV1 in the Reader (reader workbench RW5a; spec §8.2).
+// InteractiveFigureSpecV1 in the Reader.
 //
 // The sidecar validated and verified the spec before sending it (the strict
-// schema, the caps, §8.3's checks); the Reader compiles it again with the
+// schema, the caps, the checks); the Reader compiles it again with the
 // TypeScript grammar and draws nothing it cannot compile (fail closed).
 // evaluateFigure is the Python twin's evaluate_figure (src/learnloop/figures/
 // spec.py): the same samples, the same shaded-area and highlight readouts,
 // the same unit square. It is the only evaluation the renderer runs, whether
 // a slider moves or "play" sweeps a parameter.
 //
-// RW5b (spec §8.7) adds heatmap_2d, vector_field_2d, trajectory_2d (fixed-step
-// RK4) and iterate_2d to the same grammar. Their compile checks, computation
+// The advanced panels, heatmap_2d, vector_field_2d, trajectory_2d (fixed-step
+// RK4) and iterate_2d, use the same grammar. Their compile checks, computation
 // caps and evaluation are the Python twin's operation for operation (the
 // golden panels corpus pins both, RK4 step for step).
 
@@ -40,9 +40,9 @@ export const DIRECTIONS = ["rises", "falls", "same"] as const;
 export const SAME_TOLERANCE = 1e-6;
 // At most this many PMF bars (the Python twin's MAX_BARS).
 export const MAX_BARS = 200;
-// The widest a function plot's x range may be: its samples must not overflow (fix round 4; the Python twin's MAX_DOMAIN_SPAN).
+// The widest a function plot's x range may be: its samples must not overflow (the Python twin's MAX_DOMAIN_SPAN).
 export const MAX_DOMAIN_SPAN = 1e12;
-// RW5b's panels and their code-owned caps on computation (the Python twin's).
+// The advanced panels and their code-owned caps on computation (the Python twin's).
 export const ADVANCED_KINDS = ["heatmap_2d", "vector_field_2d", "trajectory_2d", "iterate_2d"] as const;
 export const MAX_HEATMAP_CELLS = 40;
 export const DEFAULT_HEATMAP_CELLS = 40;
@@ -121,7 +121,7 @@ export function defaults(compiled: CompiledFigure): Env {
   return env;
 }
 
-/** The variables and parameters node needs, definitions expanded where used; iterative (fix round 4). */
+/** The variables and parameters node needs, definitions expanded where used; iterative. */
 export function expandedFree(node: FigureNode, defs: Definitions, bound: Set<string> = new Set(), seen: string[] = []): Set<string> {
   const found = new Set<string>();
   const stack: Array<[FigureNode, Set<string>, string[]]> = [[node, bound, seen]];
@@ -153,7 +153,7 @@ export function compileSpec(raw: FigureSpec | string): CompiledFigure {
     return compileChecked(raw);
   } catch (error) {
     // A safety net only: the iterative passes and the expanded-depth cap keep
-    // compilation inside the stack (fix round 4).
+    // compilation inside the stack.
     if (error instanceof RangeError) throw new FigureSpecError(["an expression nests too deeply to check"]);
     throw error;
   }
@@ -250,7 +250,7 @@ function compileChecked(raw: FigureSpec | string): CompiledFigure {
       if (!(Number.isFinite(axis.min) && Number.isFinite(axis.max) && axis.min < axis.max)) problem(`${where}: its range must be finite with min below max`);
       else if (panel.kind === "function_plot" && axis.max - axis.min > MAX_DOMAIN_SPAN) problem(`${where}: its range may span at most ${MAX_DOMAIN_SPAN}`);
       if (panel.kind === "pmf_bars" && Number.isFinite(axis.min) && Number.isFinite(axis.max)) {
-        // The Python twin's checks, in its order (fix round 2): past the safe
+        // The Python twin's checks, in its order: past the safe
         // integers k + 1 === k, so the bars' loop would never end.
         if (axis.min !== Math.floor(axis.min) || axis.max !== Math.floor(axis.max)) problem(`${where}: k's range must be whole numbers`);
         else if (Math.abs(axis.min) > MAX_SAFE_INTEGER || Math.abs(axis.max) > MAX_SAFE_INTEGER) problem(`${where}: k's range must lie within ±${MAX_SAFE_INTEGER}`);
@@ -311,10 +311,10 @@ function allExpressions(spec: FigureSpec): string[] {
 }
 
 // ---------------------------------------------------------------------------
-// RW5b's panels: compile checks and the computation caps (the Python twin's)
+// The advanced panels: compile checks and the computation caps (the Python twin's)
 // ---------------------------------------------------------------------------
 
-/** Every expression of an RW5b panel. */
+/** Every expression of an advanced panel. */
 export function advancedExpressions(panel: AdvancedPanel): string[] {
   if (panel.kind === "heatmap_2d") return [panel.expr, ...(panel.contours ?? [])];
   if (panel.kind === "vector_field_2d") {
@@ -325,7 +325,7 @@ export function advancedExpressions(panel: AdvancedPanel): string[] {
   return [panel.x0, panel.y0, panel.fx, panel.fy];
 }
 
-/** The RW5b panel kinds a spec uses, in order. */
+/** The advanced panel kinds a spec uses, in order. */
 export function advancedKinds(spec: FigureSpec): string[] {
   return (spec.panels ?? []).map((panel) => panel.kind).filter((kind) => isAdvancedKind(kind));
 }
@@ -504,7 +504,7 @@ class AdvancedCompiler {
 // Evaluation: the panels' data (the golden corpus's parity unit)
 // ---------------------------------------------------------------------------
 
-// A shown value: null when not finite, never -0 (fix round 3).
+// A shown value: null when not finite, never -0.
 const num = (value: number): number | null => (Number.isFinite(value) ? canonical(value) : null);
 const value = (node: FigureNode | null | undefined, env: Env, defs: Definitions): number => (node ? evaluate(node, env, defs) : NaN);
 
@@ -693,10 +693,10 @@ function evaluateAdvanced(panel: CompiledPanel, env: Env, defs: Definitions): Pa
   return pathData(model, nodes, env, defs);
 }
 
-/** RW5c (§7.2, Codex review F2): the bounds a derived label states: the ones the evaluator used,
+/** The bounds a derived label states: the ones the evaluator used,
  *  whatever the author's bound expressions say. ``integers`` is what a highlight or a sum runs over
  *  (exactSum's own rule and slack); ``clipped`` says a clamp moved a bound. Twin of the Python
- *  evaluator's derived_bounds; G22's extension pins the pair. */
+ *  evaluator's derived_bounds; test_rw5c_display_twins.py and figureDisplayCorpus.test.ts pin the pair. */
 export interface DerivedBounds { from: number | null; to: number | null; clipped: boolean; integers: [number, number] | null }
 
 function sumIntegers(low: number, high: number): [number, number] | null {

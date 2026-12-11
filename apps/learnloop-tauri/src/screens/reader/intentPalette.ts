@@ -15,7 +15,7 @@ export const INTENT_COPY = {
   paletteKeys: "↑↓ move · ←→ group · ↵ · esc",
   routing: "choosing",
   change: "change",
-  // UX §4.10: where the box's words go.
+  // Where the box's words go.
   whereThisGoes: "Used to pick the action you meant. If it becomes a question or a note, it's kept like one; an action's name typed only to find it is not kept.",
   // Under the list while the box has words: whether a highlight or note would keep them.
   findsOnly: (words: string) => `“${words}” only finds an action: it isn't kept as a note.`,

@@ -1,4 +1,4 @@
-// Reader RW5d P2: the sketch Worker's start-up and loop (sketch.worker.ts runs it; vitest runs it on a fake scope).
+// The sketch Worker's start-up and loop (sketch.worker.ts runs it; vitest runs it on a fake scope).
 //
 // The Worker lives inside the sketch compartment's opaque-origin frame,
 // created there from a blob (sketchFrameProtocol.ts). Its owner (the frame)

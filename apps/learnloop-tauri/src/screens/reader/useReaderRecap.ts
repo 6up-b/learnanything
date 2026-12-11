@@ -47,7 +47,7 @@ export interface ReaderRecapInput {
   activityKey: string;
   /** The working posture hides the rail: `w` waits until it is back. */
   suspended?: boolean;
-  /** Skim mode: nothing LearnLoop starts is presented (UX §4.12). */
+  /** Skim mode: nothing LearnLoop starts is presented. */
   muted?: boolean;
   /** Show the Guide with the rail expanded, where Wrap up opens. */
   reveal?: () => void;
@@ -226,7 +226,7 @@ export function useReaderRecap({
   }, [wrapUpEnabled, record, onError]);
   const closeWrapUp = useCallback(() => setWrapUpOpen(null), []);
 
-  // `w` (UX §3.5): outside text fields, without modifiers, once there is
+  // `w`: outside text fields, without modifiers, once there is
   // something to wrap up.
   const hub = useListenerHub();
   useEffect(() => {

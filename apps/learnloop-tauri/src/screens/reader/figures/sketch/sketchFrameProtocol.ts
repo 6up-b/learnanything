@@ -1,11 +1,10 @@
-// Reader RW5d P2, the sketch compartment (G-SM14's remedy; spec_reader_show_me_figures_v1 §9.3-9.4):
-// the messages that set it up, validated on every side.
+// The sketch compartment: the messages that set it up, validated on every side.
 //
 // The Reader (sketchCompartment.ts) makes a sandboxed iframe (`allow-scripts`
 // only, so its origin is opaque) on sketch-frame.html, whose CSP has
 // `connect-src 'none'` and `worker-src blob:`. Inside it, the frame's one
 // script creates the sketch Worker from a blob, so the Worker inherits that
-// policy (a URL-loaded Worker would have had none: the G-SM14 probe). Two
+// policy (a URL-loaded Worker would have none: docs/reviews/reader-rw5d-g-sm14-probe.md). Two
 // private MessageChannels, never a window message after the first handshake:
 //
 // - control (Reader <-> frame): Reader sends `boot {worker, engine}` (the
@@ -62,7 +61,7 @@ export function parseWorkerBoot(data: unknown, ports: readonly unknown[]): { eng
 
 /** The Worker's own network, import and context-making globals, removed once the engine is compiled
  *  (supplementary: the frame's CSP is the boundary, and the program inside the engine has no bindings).
- *  The G-SM14 probe found `fetch` and `importScripts` on WorkerGlobalScope.prototype in WebKitGTK, where
+ *  A probe found `fetch` and `importScripts` on WorkerGlobalScope.prototype in WebKitGTK, where
  *  deleting the own property only shadowed them; so every object on the global's prototype chain is
  *  cleared too, and the Worker constructors, which made a fresh, intact context, go as well. */
 export const STRIPPED_GLOBALS = [

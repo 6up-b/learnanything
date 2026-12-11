@@ -1,4 +1,4 @@
-// Reader RW5d P2b: rich figures, the Manim half (spec_reader_show_me_figures_v1 §6.8, §9b.3, §9b.4).
+// Rich figures, the Manim half.
 //
 // A Manim figure plays its content-addressed mp4 through the shared blob-URL
 // player, with its transcript (the narration) on demand and the check lines
@@ -12,7 +12,7 @@
 // swaps the frame's content and "◂ the quick version" swaps back: one figure
 // line, two versions. A rich build with no quick figure is a pending line under
 // its passage naming the job's real phase. Nothing here is a toast, a count or
-// a badge elsewhere, and nothing takes focus or plays by itself (SM10, W12).
+// a badge elsewhere, and nothing takes focus or plays by itself.
 import { useState } from "react";
 import type { ReactNode } from "react";
 import type { FigureFullerDto, FigureManimCheckDto, FigureRichPendingDto, FigureViewDto } from "../../../api/dto";
@@ -77,7 +77,7 @@ export function manimCheckLine(check: FigureManimCheckDto): string {
   return `${check.function} ${property} ${settings}`;
 }
 
-/** "Not right?" on an animation (spec §8.5): the note (and, unless "try a different kind
+/** "Not right?" on an animation: the note (and, unless "try a different kind
  * of figure" is ticked, this version's program) goes to the animation writer. */
 export function ManimNotRight({ onRevise }: { onRevise: (note: string, differentKind: boolean) => void }) {
   const [open, setOpen] = useState(false);
@@ -141,7 +141,7 @@ export function ManimFigureBody({ figure, notRight }: { figure: FigureViewDto; n
   );
 }
 
-/** The fuller version's one line inside a quick figure's frame (spec §6.8). */
+/** The fuller version's one line inside a quick figure's frame. */
 export function FullerLine({ fuller, showing, onOpen, onBack, onCancel }: {
   fuller: FigureFullerDto;
   showing: boolean;
@@ -189,7 +189,7 @@ export function FullerLine({ fuller, showing, onOpen, onBack, onCancel }: {
 }
 
 /** A rich build with no quick figure: its pending line under the passage, naming the job's phase.
- * Codex review F9: one that ended with no figure (interrupted, or stopped) says so, with code's
+ * One that ended with no figure (interrupted, or stopped) says so, with code's
  * reason behind "why" and "try again". */
 export function RichPendingLine({ line, onCancel, onRetry }: {
   line: FigureRichPendingDto;
@@ -216,7 +216,7 @@ export function RichPendingLine({ line, onCancel, onRetry }: {
   );
 }
 
-/** The standing Manim opt-in, asked once inline after a press (spec §9b.3): allow · not now. */
+/** The standing Manim opt-in, asked once inline after a press: allow · not now. */
 export function ManimOptInLine({ onAnswer }: { onAnswer: (choice: "allow" | "decline") => void }) {
   return (
     <div data-manim-opt-in="" style={{ fontFamily: FONT_MONO, fontSize: 11, color: COLOR.textDim, display: "flex", gap: 10, margin: "4px 0 4px 15px", flexWrap: "wrap" }}>

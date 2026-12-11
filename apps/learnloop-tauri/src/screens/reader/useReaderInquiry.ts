@@ -131,7 +131,7 @@ export interface InquiryCheckState {
   failure?: string | null;
 }
 
-/** A companion exchange about this reading, as a source window on a desk is told of it (spec §8, §21.1): the
+/** A companion exchange about this reading, as a source window on a desk is told of it: the
  *  companion holds the thread; the window keeps the detours and the reconnect it answers. */
 export interface WindowExchange {
   /** The Reader exchange's id (its answer event): the one reconnect and status answers name. */

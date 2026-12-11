@@ -1,4 +1,4 @@
-// Reader RW5d P2: the display-list renderer (spec_reader_show_me_figures_v1 §9.1).
+// The display-list renderer.
 //
 // Draws a validated Scene (sketchScene.ts) as SVG primitives: polylines,
 // polygons, points, segments, arrows, circles, rects, heat cells and text,

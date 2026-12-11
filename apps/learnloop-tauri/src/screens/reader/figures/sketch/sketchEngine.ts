@@ -1,4 +1,4 @@
-// Reader RW5d P2: the sketch engine's desktop host (spec_reader_show_me_figures_v1 §9.2-9.4).
+// The sketch engine's desktop host.
 //
 // The same sketch-engine.wasm the sidecar verifies with (learnloop.figures.
 // sketch_engine) runs here, byte for byte (pinned by ENGINE_SHA256; a
@@ -14,7 +14,7 @@
 /** The pinned artifact's SHA-256 (engine.lock.json; tests keep the three pins equal). */
 export const ENGINE_SHA256 = "7fc7671506ec276c1c4e338afafb86b0d1ff3b397f901813b62715d7e274cbfe";
 
-/** keep (display): one frame, and how many a call may take before the Worker is paused (spec §15). */
+/** keep (display): one frame, and how many a call may take before the Worker is paused. */
 export const SKETCH_FRAME_MS = 16;
 export const SKETCH_WATCHDOG_FRAMES = 30;
 /** keep (display): how many reads play takes from t = 0 to t_max (sketch.py SKETCH_PLAY_TICKS; a test keeps them equal).
@@ -93,7 +93,7 @@ export function sha256Hex(bytes: Uint8Array): string {
   return Array.from(h, (word) => word.toString(16).padStart(8, "0")).join("");
 }
 
-/** One read's digest (fix round 4, the independent sandbox review): the SHA-256 of the scene text, a NUL and
+/** One read's digest: the SHA-256 of the scene text, a NUL and
  *  the probes text (UTF-8), the first TESTED_DIGEST_HEX hex digits, as sketch_verify.tested_digest computes it.
  *  Synchronous, so the Worker and the in-process host compute it the same way. */
 export function sceneDigest(sceneText: string, probesText: string): string {
@@ -126,7 +126,7 @@ type Exports = {
 export type EntryPoints = { init: boolean; step: boolean; view: boolean; probes: boolean };
 
 /** An input as JSON text with every -0 written as 0 (JSON.stringify already does; stated here because the
- *  sidecar must match it: the sandbox review verify, Astra round 2). No program can see -0 as an input. */
+ *  sidecar must match it). No program can see -0 as an input. */
 export function canonicalJson(value: unknown): string {
   return JSON.stringify(value, (_key, item: unknown) => (typeof item === "number" && Object.is(item, -0) ? 0 : item));
 }
@@ -136,7 +136,7 @@ export type Params = Record<string, number>;
 export class SketchEngineHost {
   private readonly exports: Exports;
   private broken = false;
-  /** The loaded program's text: every init reloads it (fix round 4). */
+  /** The loaded program's text: every init reloads it. */
   private code: string | null = null;
   stderr = "";
   private readonly encoder = new TextEncoder();
@@ -238,7 +238,7 @@ export class SketchEngineHost {
     return found;
   }
 
-  /** Start a run: the program is loaded afresh first (the independent sandbox review, finding 1), so a
+  /** Start a run: the program is loaded afresh first, so a
    *  run's history is "a freshly loaded program, init, then its own calls", whatever ran before: a
    *  program counting its own starts sees its first start every time, as verification does. */
   init(params: Params, seed: number): void {

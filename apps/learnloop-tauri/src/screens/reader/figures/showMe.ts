@@ -1,11 +1,11 @@
-// Reader RW5d P1: "show me" in the Reader's Ask rail (spec_reader_show_me_figures_v1 §6.2).
+// "Show me" in the Reader's Ask rail.
 //
 // The Ask box gains a second way to send: "show me ▸" (Alt+↵) sends the box's
 // words as a figure goal instead of a question. The figure lands inline under
 // the passage the learner was reading when they asked (the inquiry's passage,
 // else the selection, else the reading position); the thread keeps one line
 // per request that says where it came from and opens it there. Nothing here
-// moves focus or starts anything on its own (W12): "open" is the learner's press.
+// moves focus or starts anything on its own: "open" is the learner's press.
 import type { FigurePassageDto, FigureViewDto } from "../../../api/dto";
 
 export const SHOW_ME_COPY = {

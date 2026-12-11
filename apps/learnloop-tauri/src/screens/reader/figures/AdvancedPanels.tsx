@@ -1,5 +1,5 @@
-// Reader workbench RW5b: the trusted renderer's heat maps, vector fields,
-// trajectories and iterated maps (spec §8.7; UX §4.7, §7.2).
+// The trusted renderer's heat maps, vector fields,
+// trajectories and iterated maps.
 //
 // Draws only what evaluateFigure computed (figureSpec.ts): a heat map is one
 // hue whose opacity rises with the value (readable in greyscale), with its

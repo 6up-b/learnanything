@@ -1,6 +1,4 @@
-// Reader RW5d P2: the sketch Worker's protocol, validated at runtime on both
-// sides (spec_reader_show_me_figures_v1 §9.3; fix round 4, the independent
-// sandbox review's finding 3).
+// The sketch Worker's protocol, validated at runtime on both sides.
 //
 // Four operations and nothing else: load, init, step, read. The Worker
 // refuses an unknown operation, a malformed argument or an out-of-bounds
@@ -8,7 +6,7 @@
 // (sketchRunner.portRunner) refuses a reply whose shape is not the one its
 // request expects. The hostile sketch can't send these messages at all (its
 // realm is inside wasm, and a Worker's postMessage answers only its owner):
-// this bounds a future caller's mistakes. Since the sketch compartment
+// this bounds a future caller's mistakes. Inside the sketch compartment
 // (sketchCompartment.ts), it is also what travels over the private
 // MessageChannel between the Reader and the Worker inside the sandboxed,
 // opaque-origin frame: a read's scene and probes cross as the engine's own

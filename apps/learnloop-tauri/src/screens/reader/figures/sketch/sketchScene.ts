@@ -1,5 +1,5 @@
-// Reader RW5d P2: SketchProgramV1 and the Scene, the desktop's half of both validators
-// (spec_reader_show_me_figures_v1 §9.1; learnloop.figures.sketch is the sidecar's).
+// SketchProgramV1 and the Scene, the desktop's half of both validators
+// (learnloop.figures.sketch is the sidecar's).
 //
 // Every view() result is validated here before anything is drawn (closed
 // element kinds, a closed style palette, finite numbers everywhere, ids, the
@@ -109,7 +109,7 @@ export function predictionStep(program: SketchProgram, index: number): number {
   return total;
 }
 
-/** The read schedule (sketch.py read_steps; the independent sandbox review, finding 1): the only steps at
+/** The read schedule (sketch.py read_steps): the only steps at
  *  which a run reads view() then probes(), each once, in order, whatever the learner presses: play's ticks,
  *  the checked samples and every prediction's graded step. A program may change its state when read, so
  *  every host reading the same steps is what makes the page pass through the history verification checked. */
