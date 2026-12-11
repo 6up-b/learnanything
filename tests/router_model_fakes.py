@@ -1,14 +1,14 @@
-"""Fakes for router R2b/R2c: a Decider, a router LLM and an embedding client.
+"""Fakes for the router's models: a Decider, a router LLM and an embedding client.
 
 No network, no key: the router's model source is replaced by
 :class:`FakeModels`, which says which fakes are "set up" and hands them to the
 runtime. Each fake records what it was asked, can block on an event (a slow
-model, G7) and can fail on demand.
+model) and can fail on demand.
 
 Each fake's request is one physical request, as a real provider's is
 (``ai.execution.model_call`` with its usage reported): the router's daily
 guard admits it in its start receipt, so a refused request never reaches
-the fake (Codex review F3-F5), and its receipt is written like a real one.
+the fake, and its receipt is written like a real one.
 """
 
 from __future__ import annotations
@@ -149,7 +149,7 @@ class FakeLLM:
 
     def complete(self, request: Any) -> Any:
         # Every real structured transport sends the result model's strict
-        # schema, which only a WireModel has (the live R2bc session's finding).
+        # schema, which only a WireModel has.
         from learnloop.ai.execution import model_call, report_call_usage
         from learnloop.ai.strict_schema import strict_output_schema
 
@@ -236,8 +236,7 @@ def block_drawing_seed() -> Callable[[str, str], str]:
     """A pinned decision seed (``fake_runtime(seed=…)``) whose draws serve a block at every boundary: the mix's first
     uniform past the floor and inside the first live component's share (the LLM policy with both models, staged with
     none), its second below every first option's share, and the stop coin's uniform on the ``policy`` arm. A chooser
-    test that needs its first decisions to be blocks gets them deterministically, never by retrying (RO6's landing
-    rulings R8, R14)."""
+    test that needs its first decisions to be blocks gets them deterministically, never by retrying."""
 
     from learnloop.router.mixture import uniform
 

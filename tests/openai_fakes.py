@@ -26,7 +26,7 @@ class FakeTruncated(str):
 
 def install_fake_openai(monkeypatch, *responses: str | Exception, transcriptions=(), usages=(), embeddings=()):
     """``usages`` optionally supplies one usage object per queued response, in
-    order, attached to the returned completion as ``.usage`` (A7 token
+    order, attached to the returned completion as ``.usage`` (token
     accounting). Entries may be dicts or objects; when the list runs out the
     response carries no ``usage`` attribute at all, which is the shape a
     provider that reports nothing produces."""
@@ -125,7 +125,7 @@ def grading_json() -> str:
 
 
 def blind_grading_json() -> str:
-    """The learner-blind variant (Slice 1 §4.2): no causal or repair-plan fields."""
+    """The learner-blind variant: no causal or repair-plan fields."""
 
     return json.dumps(
         {

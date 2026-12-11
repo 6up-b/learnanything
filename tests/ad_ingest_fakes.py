@@ -1,7 +1,6 @@
-"""Readings built as production builds them, and the row-deletion oracle (the AD23 redesign round 8,
-Option B).
+"""Readings built as production builds them, and the row-deletion oracle.
 
-Option B's contract: a reading that holds any withheld block is ABSENT for AD's reading signals.
+The contract: a reading that holds any withheld block is ABSENT for AD's reading signals.
 Its oracle is exact and needs no model of extraction: :func:`delete_reading`, the same vault with
 that reading's blocks, units, assets and reading events deleted (its items kept).
 
@@ -187,7 +186,7 @@ def delete_reading(sqlite_path, extraction_id: str) -> None:
         like = f'%"{extraction_id}"%'
         if "question_events" in tables:
             # Reading questions only: a practice or feedback question is attempt evidence, kept with
-            # the items (round 8 follow-up, F1).
+            # the items.
             connection.execute("DELETE FROM question_events WHERE context IN ('reader', 'library') AND "
                                "(note_id LIKE ? OR source_context_json LIKE ?)", (f"span:{extraction_id}/%", like))
         if "interaction_events" in tables:

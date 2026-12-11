@@ -1,8 +1,8 @@
-"""Fakes for daily-loop DL1 engine tests: a ranked list, a clock, answers.
+"""Fakes for the daily plan engine tests: a ranked list, a clock, answers.
 
 The plan container reads the scheduler's ranked eligible list through
 ``PlanEnv.eligible``; tests hand it a fixed list of ``ScheduledItem`` rows with
-the components the lanes classify on (§6.1), and seed item state so due dates
+the components the lanes classify on, and seed item state so due dates
 are what the test says. No model is ever called.
 """
 
@@ -76,7 +76,7 @@ def seed_due(repository: Repository, item_id: str, *, due: datetime | None, last
 def seed_open_problem(repository: Repository, lo_id: str, *, attempt_id: str | None = None) -> dict[str, Any]:
     """An open diagnosed problem on ``lo_id``: an unresolved learner-state hypothesis.
 
-    Owner decision 2026-10-12: the plan's repair lane is an open diagnosed
+    The plan's repair lane is an open diagnosed
     problem (with the diagnosis split on), not a recent error. The hypothesis
     names an attempt id only as a reference (no attempt row is written, so
     estimates and reconciliation are untouched).
@@ -118,7 +118,7 @@ def make_env(
     vault = load_vault(root)
     repository = Repository(VaultPaths(vault.root, vault.config).sqlite_path)
     requested_ids = list(requested)
-    # The real signature (``Repository.requested_practice_item_ids``): DL2's intent passes the
+    # The real signature (``Repository.requested_practice_item_ids``): the intent control passes the
     # commitments whose requests its control owns; the fake's requests belong to none of them.
     def requested_practice_item_ids(*, skip_commitment_ids: Sequence[str] = ()) -> list[str]:
         return list(requested_ids)

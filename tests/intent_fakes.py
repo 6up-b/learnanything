@@ -1,4 +1,4 @@
-"""Builders for daily-loop DL2 (intent) tests: a vault, choices, queue reads.
+"""Builders for the intent tests: a vault, choices, queue reads.
 
 A daily-plan vault with two extra LOs whose items were reviewed ten days ago
 and are due now, so the real scheduler serves them; choices go through the

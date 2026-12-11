@@ -1,11 +1,11 @@
-"""Fakes and builders for adaptive difficulty AD1's tests (no network, no paid call).
+"""Fakes and builders for the adaptive difficulty tests (no network, no paid call).
 
 ``AuditDecider`` is a decision client answering each audited dimension from a
 table of distributions (a tie on purpose where a test needs one) and the
 ``will_pass`` noul question with a fixed ``p_yes``. ``ForecastLLM`` is a
 structured client answering the feature audit's LLM judge and the item
 forecasts, recording every prompt. ``ad_plan_vault`` is the daily-plan vault
-with AD1's switches as given and the plan items' task features stamped.
+with the adaptive difficulty switches as given and the plan items' task features stamped.
 """
 
 from __future__ import annotations
@@ -162,7 +162,7 @@ class ForecastLLM:
         if request.result_model.__name__ == "FeatureAuditV1":
             return request.result_model.model_validate(self.audit)
         if request.result_model.__name__ == "HistoryForecastV1":
-            # Router objective RO2's llm_history_v1: p_now and the cold curve, and a rationale.
+            # The router objective's llm_history_v1: p_now and the cold curve, and a rationale.
             return request.result_model.model_validate({
                 "p_now": self.p_correct, "p_cold_1": 0.7, "p_cold_7": 0.6, "p_cold_30": 0.5,
                 "rationale": "The learner answered attempt:x correctly. Help was rare. One. Two."})

@@ -1,4 +1,4 @@
-"""Builders and fake models for adaptive hints H2a's tests (no network).
+"""Builders and fake models for the adaptive hint writer's tests (no network).
 
 ``WriterFake`` is a ``StructuredClientFake`` answering the hint writer from a
 queue of answers (dicts or callables of the prompt's context); with the queue
@@ -38,7 +38,7 @@ WORK = "F(x) = x^2 on [0, 1]\nso P(X <= 1/2) = F(1/2) + 1"
 
 
 def hint_vault(tmp_path: Path, *, config: str = "", name: str = "vault", **item: Any):
-    """The CDF item's vault (the H1 builders), maps on but no build on serve."""
+    """The CDF item's vault (the approach-map builders), maps on but no build on serve."""
 
     base = "[hints.maps]\nbuild_on_serve = false\n"
     return map_vault(tmp_path, config=base + config, name=name, **item)
@@ -51,8 +51,8 @@ def _no_sources(*_args: Any, **_kwargs: Any) -> Any:
 
 
 def store_map(paths: Any, payload: dict[str, Any] | None = None) -> str:
-    """A map for the item's current revision, built and stored through H1's
-    own builder with H1's fake model (so the service reads it with
+    """A map for the item's current revision, built and stored through the
+    approach-map builder with its fake model (so the service reads it with
     ``current_map``); ``payload`` replaces the default good map."""
 
     from learnloop.db.repositories import Repository

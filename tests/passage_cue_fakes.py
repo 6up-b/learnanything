@@ -1,6 +1,6 @@
-"""Builders and fakes for reader workbench RW3b's tests (no network).
+"""Builders and fakes for the passage cue tests (no network).
 
-``build_cue_vault`` is RW4a's library vault (``tests/library_ask_fixtures``:
+``build_cue_vault`` is the library vault (``tests/library_ask_fixtures``:
 two books and an exam in one source set, LOs linked to their passages, a
 concept graph) with an active misconception on ``lo_matrices``, whose
 statement shares words with the textbook's row-swap passage and its worked
@@ -46,7 +46,7 @@ class CueJudgeFake:
 
     ``relation``: the relation every overlapping passage gets
     (``clarifies_distinction`` by default; ``try_first`` on a worked example
-    when ``try_first``); ``none_all``: every passage ``none`` (G15);
+    when ``try_first``); ``none_all``: every passage ``none``;
     ``bad_quote``: substrings of passages whose quote is not their words;
     ``pick_try_first_everywhere``: ``try_first`` on every passage (the code
     keeps it only where it fits); ``reverse``: picks in reverse order;
@@ -117,7 +117,7 @@ class CueJudgeFake:
 def guide_cue(paths: Any, repository: Repository, span_ids: list[str], *, lo_id: str = "lo_matrices",
               error_id: str = "err_guide", statement: str = "The determinant ignores row order") -> str:
     """Make the Guide cite ``span_ids`` (ext_text) for ``lo_id`` with an active
-    misunderstanding there, so RW3a's Guide cues mark them. Returns the item id."""
+    misunderstanding there, so the Guide's cues mark them. Returns the item id."""
 
     from learnloop.clock import FrozenClock
     from learnloop.vault.loader import load_vault

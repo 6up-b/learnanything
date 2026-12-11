@@ -1,6 +1,6 @@
 """Fakes and builders for the canonical-sources service tests (no network).
 
-``build_service_vault`` is T6's retrieval vault (three LOs, six facets, a
+``build_service_vault`` is the source-retrieval vault (``build_retrieval_vault``: three LOs, six facets, a
 textbook and an exam in one source set) with the practice index on. Every
 paid role is answered by a deterministic fake from the prompt's own JSON:
 results are plumbing checks, never evidence about quality.
@@ -86,7 +86,7 @@ def table_counts(repository: Repository, tables: list[str]) -> dict[str, int]:
                 for table in tables}
 
 
-#: The learning-state tables G1 says a tool never writes.
+#: The learning-state tables a tool never writes.
 LEARNING_STATE_TABLES = [
     "practice_attempts", "grading_evidence", "error_events", "facet_mastery_state",
     "fsrs_state", "scheduler_candidate_log", "attention_blocks", "daily_plans",
@@ -176,7 +176,7 @@ def seed_textbook(repository: Repository, *, source_id: str = "src_text", revisi
 
 
 def build_textbook_vault(root: Path, *, embeddings: bool = False) -> tuple[VaultPaths, Repository, dict[str, list[str]]]:
-    """T6's retrieval vault plus a primary textbook with exercises and solutions."""
+    """The source-retrieval vault plus a primary textbook with exercises and solutions."""
 
     from learnloop.vault.yaml_io import read_yaml, write_yaml
 
@@ -309,7 +309,7 @@ class FakeServiceLLM:
                        for ref, grade, _c in judged],
             picks=picks, exercise_metadata=metadata)
 
-    # T6 verification
+    # source-retrieval verification
     def _SpanVerification(self, request, context):
         from learnloop.source_retrieval.contracts import SpanJudgment, SpanVerification
 
@@ -324,7 +324,7 @@ class FakeServiceLLM:
         return SpanVerification(judgments=[SpanJudgment(ref=ref, verdict=verdict, rationale="overlap")
                                            for ref, verdict in judged], picks=picks)
 
-    # S1: the book's solution
+    # the book's solution
     def _SolutionMatch(self, request, context):
         from learnloop.content.authoring.source_exercise_import import SolutionJudgment, SolutionMatch
 
@@ -339,7 +339,7 @@ class FakeServiceLLM:
         return SolutionMatch(judgments=[SolutionJudgment(ref=ref, verdict=verdict, rationale="numbers")
                                         for ref, verdict in judged], picks=picks)
 
-    # S1: authoring
+    # authoring
     def _ExerciseAuthoring(self, request, context):
         from learnloop.content.authoring.ai_contracts import (
             ExerciseAuthoredItem, ExerciseAuthoring, FacetWeightPayload, RubricCriterionPayload, RubricPatchPayload,
@@ -417,7 +417,7 @@ class FakeServiceLLM:
                                     rationale_supported=supported, executable_consequence=False,
                                     rationale="word check")
 
-    # S3: intent-fit verification and the comparison
+    # intent-fit verification and the comparison
     def _IntentVerification(self, request, context):
         from learnloop.source_retrieval.find_sources import INTENT_VERDICTS, IntentJudgment, IntentVerification
 
@@ -462,7 +462,7 @@ class FakeServiceLLM:
                                 missing_perspectives=requested[1:])
 
     def _SourceComparisonV2(self, request, context):
-        """Reader CA4: the comparison by point. One point every source quotes
+        """The comparison by point. One point every source quotes
         (consecutive pairs ``different_notation``), one only the first source
         quotes, and per requested perspective a point: the first perspective
         quoted by the last source only, the others by none. ``bad_comparison_quote``
@@ -504,7 +504,7 @@ class FakeServiceLLM:
                                               cells=[cell(src, quoted=False) for src in sources]))
         return SourceComparisonV2(points=points)
 
-    # S2a: the exercise screen and the worked-example equivalence judge
+    # the exercise screen and the worked-example equivalence judge
     def _ExerciseScreens(self, request, context):
         from learnloop.instructional.screen import ExerciseScreen, ExerciseScreens, HypothesisSignature
 
@@ -549,11 +549,11 @@ def service_clients(llm: FakeServiceLLM) -> dict[str, Any]:
                                    "family_judge", "exercise_discrimination", "worked_example_equivalence")}
 
 
-# -- S4: a tutor that writes typed tool requests ----------------------------------------
+# -- a tutor that writes typed tool requests --------------------------------------------
 
 
 def tool_tutor(requests: list[dict[str, Any]] | None = None, *, answer_md: str = "Think about the sign."):
-    """A structured tutor fake whose answers carry ``requests`` (S4) and that
+    """A structured tutor fake whose answers carry ``requests`` and that
     records each prompt and result model it was asked for."""
 
     from tests.structured_ai import StructuredClientFake

@@ -1,4 +1,4 @@
-"""Deterministic fakes for Slice 2 T1: a diagnoser with chosen cause statements
+"""Deterministic fakes for recurrence: a diagnoser with chosen cause statements
 and a same-cause judge. No network, no paid call."""
 
 from __future__ import annotations
@@ -29,7 +29,7 @@ def shares_word(word: str) -> Decide:
 
 
 class StatementFake(ReviewFakeClient):
-    """The M1 fake diagnoser, with the cause statement chosen by the answer text.
+    """The diagnosis fake (``ReviewFakeClient``), with the cause statement chosen by the answer text.
 
     ``statements`` maps a substring of the learner answer to the statement the
     diagnosis names (and its misconception statement). ``cite`` keeps the
@@ -163,7 +163,7 @@ M1_DIAGNOSER_B = "Leaves V untransposed, trusting that the example's symmetry ma
 def write_m1_run(run_dir, *, run_id: str = "run-1", linked: bool = False, cited_only: bool = False,
                  mode: str = "full", recovered: bool = True, prompt_version: str | None = None) -> str:
     """A minimal M1 review run directory with ONE planted same-answer/different-cause
-    case and one completed diagnosis of its B answer (Slice 1 S1.0).
+    case and one completed diagnosis of its B answer.
 
     ``linked``: the diagnosis's VALIDATED citations include the A answer (a
     false merge on the citation path); ``cited_only``: it cites the A answer

@@ -348,7 +348,7 @@ class FakeQwenClient:
 def _test_price():
     from learnloop.experiments.contextual_embeddings import pins
 
-    if not hasattr(pins, "PriceVerification"):  # a harness from before fix round 4 has no price records
+    if not hasattr(pins, "PriceVerification"):  # an older harness has no price records
         return None
     return pins.PriceVerification("https://example.invalid/test-price-page", "2026-10-21")
 
@@ -357,8 +357,8 @@ def _test_price():
 def verified_prices():
     """Mark every metered pin's price verified for one test (the pins are
     frozen dataclasses shared by reference, so module constants see it too),
-    then restore them. Production pins stay empty: the orchestrator fills
-    them from the providers' published price pages."""
+    then restore them. Production pins stay empty until they are filled
+    from the providers' published price pages."""
 
     from learnloop.experiments.contextual_embeddings import pins
 
@@ -444,7 +444,7 @@ PROFILE_IDENTITY = {
     "codex_low": ("codex_sdk", "gpt-5.6-sol", None),
     "e0_openrouter_sonnet": ("openrouter", "anthropic/claude-sonnet-5.5", "https://openrouter.ai/api/v1"),
     "e0_openrouter_haiku": ("openrouter", "anthropic/claude-haiku-5.5", "https://openrouter.ai/api/v1"),
-    # The Messages API roles (re-plan 2026-10-22).
+    # The Messages API roles.
     "e0_anthropic_haiku": ("anthropic_messages", "claude-haiku-5-5", "https://api.anthropic.com/v1"),
     "e0_anthropic_sonnet": ("anthropic_messages", "claude-sonnet-5-5", "https://api.anthropic.com/v1"),
     "e0_anthropic_opus": ("anthropic_messages", "claude-opus-5-5", "https://api.anthropic.com/v1"),
@@ -489,7 +489,7 @@ class FakeRoleClient:
 
 def qwen_bag_of_words(dims: int = 4096) -> Any:
     """``BagOfWordsEmbedder`` with the production Qwen client's endpoint, so
-    the Qwen identity check (fix round 4, High 4) accepts it."""
+    the Qwen identity check accepts it."""
 
     from tests.embedding_fakes import BagOfWordsEmbedder
 

@@ -1,4 +1,4 @@
-"""Builders and a fake model for adaptive hints H1's approach-map tests (no network).
+"""Builders and a fake model for the adaptive hints' approach-map tests (no network).
 
 ``MapFake`` is a ``StructuredClientFake`` that answers the approach-map
 builder and the learner-route merge from the prompt's own JSON: a queue of
@@ -138,7 +138,7 @@ def receipts(sqlite_path: Path) -> list[dict[str, Any]]:
 
 
 def _structured_fields() -> bool:
-    """Whether the map model has the structured node fields (fix round 3):
+    """Whether the map model has the structured node fields:
     the fixtures omit them on an older model, so a failing-first run against
     an older tree fails on the behaviour under test, not on the fixture."""
 

@@ -1,6 +1,6 @@
-"""Teacher TE1's synthetic vault and its scripted teacher (spec_teacher_v1; no network, every model a fake).
+"""The teacher's synthetic vault and its scripted teacher (no network, every model a fake).
 
-``build_teacher_vault`` is curriculum C0b's deliverable vault (the book ``ext_book`` whose
+``build_teacher_vault`` is the deliverable vault (``build_deliverable_vault``: the book ``ext_book`` whose
 chapter ``ch_eigen`` teaches ``lo_eigen`` and ``ch_det`` ``lo_det``; the exam-role source
 ``ext_exam`` whose question is :data:`EXAM_QUESTION`; the second book ``ext_lay`` with the
 held-out unit carrying :data:`HELD_OUT_SENTINEL`) with ``lo_det`` a prerequisite of
@@ -47,7 +47,7 @@ ITEMS = {
 }
 RESERVED_ITEM = "pi_eig_reserved"
 #: Recorded presentations (``evidence_fingerprint.representation``): the delayed transfer check needs an
-#: item whose presentation differs from what the lesson used (spec §13; review F8).
+#: item whose presentation differs from what the lesson used.
 PRESENTATIONS = {"pi_eig_1": "computation", "pi_eig_2": "geometric", "pi_eig_3": "conceptual"}
 
 
@@ -128,7 +128,7 @@ class TeacherFake(StructuredClientFake):
         if request.purpose == "teacher_turn":
             from learnloop.teacher.contracts import TeacherTurnV1
 
-            # The schema the lesson asked for (Reader RW5d P4b: TE1's, or the turn with ``visual``).
+            # The schema the lesson asked for (the plain turn, or the turn with ``visual``).
             model = getattr(request, "result_model", None) or TeacherTurnV1
             self.result_models.append(model)
             context = context_of(request.prompt)

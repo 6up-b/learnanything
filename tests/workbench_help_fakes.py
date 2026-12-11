@@ -1,11 +1,11 @@
-"""Builders and fake models for Reader workbench RW2b's tests (no network).
+"""Builders and fake models for the workbench check and help tests (no network).
 
 ``CheckFake`` answers ``workbench_check`` from a queue of answers (dicts or
 callables of the prompt's context); with the queue empty it reads the CDF
-item's two steps as H2a's fakes do: step 1 valid (reaching the map's ``cdf``
+item's two steps as the hint fakes do: step 1 valid (reaching the map's ``cdf``
 node on the reference route), step 2 questionable, with an error-kind guess
 and two rival readings. ``wb_answer`` is the hint writer's answer for a
-workbench request: H2a's ``good_answer`` with its quotes taken from the
+workbench request: the hint fakes' ``good_answer`` with its quotes taken from the
 numbered steps (each quote inside one step, the about-step quoted, what
 stands in a standing step). Plumbing checks only, never evidence about
 check or hint quality.
@@ -110,7 +110,7 @@ class CheckFake(StructuredClientFake):
 
 
 def wb_answer(context: Mapping[str, Any]) -> dict[str, Any]:
-    """H2a's good answer for the chosen kind, its quotes taken from the
+    """The hint fakes' good answer for the chosen kind, its quotes taken from the
     workbench's numbered steps (module docstring)."""
 
     payload = dict(good_answer(context))
@@ -157,7 +157,7 @@ def call(ctx: SidecarContext, name: str, params: dict[str, Any]) -> Any:
     return spec.handler(ctx, spec.params_model.model_validate(params))
 
 
-#: RW2b fix round 8: a problem statement with no function notation (the CDF
+#: A problem statement with no function notation (the CDF
 #: item's "f(x) = 2x ... P(X <= 1/2)" disables every symbolic check), for the
 #: tests whose steps must come back checked.
 FUNCTION_FREE_PROMPT = "X has density 2x on the unit interval. Work out the asked value."
@@ -168,9 +168,8 @@ def sidecar(tmp_path: Any, config: str = "", *, map_: bool = True, writer: Any =
             symbolic: bool = False):
     """The CDF item's vault with a map, a sidecar running jobs inline, the
     hint writer, check and chooser fakes, and an open practice session.
-    ``prompt`` replaces the item's problem statement (fix round 8);
-    ``symbolic`` turns ``workbench.symbolic_checks_enabled`` on (off by
-    default since fix round 9)."""
+    ``prompt`` replaces the item's problem statement; ``symbolic`` turns
+    ``workbench.symbolic_checks_enabled`` on (off by default)."""
 
     item = {} if prompt is None else {"prompt": prompt}
     if symbolic:

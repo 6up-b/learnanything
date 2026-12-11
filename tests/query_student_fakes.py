@@ -1,6 +1,6 @@
-"""Local retrieval P2 test doubles: a vault with three teaching sources indexed by the fake 9B, a
+"""Local retrieval test doubles: a vault with three teaching sources indexed by the fake 9B, a
 fake question generator, a tiny random-initialised student (torch on the CPU, no download), an
-in-process trainer launcher under the real P2 meter, and a numpy query service. No test here
+in-process trainer launcher under the real meter, and a numpy query service. No test here
 starts a process, sends a request or downloads a model."""
 from __future__ import annotations
 
@@ -161,7 +161,7 @@ def tiny_model():
 
 
 def tiny_factory(_base_dir: Path, _base: Mapping[str, Any], *, device: str):
-    """Signature-faithful to ``student_trainer.load_base`` (device keyword-only, Codex review F1)."""
+    """Signature-faithful to ``student_trainer.load_base`` (device keyword-only)."""
 
     import torch
     from transformers import Qwen3Config, Qwen3Model

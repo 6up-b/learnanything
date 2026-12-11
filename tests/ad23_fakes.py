@@ -1,6 +1,6 @@
-"""Builders for adaptive difficulty AD2+AD3's tests (no network, no model call).
+"""Builders for the adaptive difficulty relatedness and subject-view tests (no network, no model call).
 
-``ad23_vault`` is AD1's daily-plan vault at the head
+``ad23_vault`` is the adaptive difficulty daily-plan vault at the head
 with the outside forecasters and the feature audit off (no background job),
 items carrying task features, and extra LOs when asked. ``answer`` records a
 graded attempt through the real pipeline (a manual self-grade), bound to its
@@ -37,8 +37,8 @@ feature_audit = false
 """
 EASY = {"complexity": 0, "transfer": "same_context", "scaffolding": "cue", "span": "atomic",
         "response": "short_constructed", "tools": ["closed_book"]}
-#: ``learned_coupling`` is off by default (owner decision 2026-10-19: on only after the owner adopts
-#: a coupling version); the tests of the proposal and the coupled subject view turn it on.
+#: ``learned_coupling`` is off by default (on only after the owner adopts a coupling
+#: version); the tests of the proposal and the coupled subject view turn it on.
 COUPLED = "learned_coupling = true\n"
 HARD = {"complexity": 2, "transfer": "near", "scaffolding": "none", "span": "single_step",
         "response": "long_constructed", "tools": ["closed_book"]}
@@ -65,7 +65,7 @@ def ad23_vault(tmp_path: Path, *, config: str = "", version: str = SUCCESSOR, it
 
 def ad_epoch(paths: Any) -> str | None:
     """The vault's protection epoch now (with the test's held-out material in force): what an AD
-    artefact AD wrote now would be stamped with (the AD23 redesign, round 2). A test seeding AD's own
+    artefact AD wrote now would be stamped with. A test seeding AD's own
     rows directly stamps them with it."""
 
     from learnloop.adaptive_difficulty.material_view import detached_view
@@ -126,7 +126,7 @@ def env_for(paths: Any, *, clock: MovableClock | None = None, items: Sequence[st
 
 
 def intent_gated(env: Any) -> Any:
-    """``env`` with its scheduled supplier gated by DL2's intent as the scheduler's due queue gates
+    """``env`` with its scheduled supplier gated by the learner's intent as the scheduler's due queue gates
     every item (``admission_reason``'s intent gate): the fakes' supplier stands in for that queue,
     so without this an item intent withholds would reach the plan's pool."""
 
@@ -145,7 +145,7 @@ def intent_gated(env: Any) -> Any:
 
 
 def commit(paths: Any, choices: Sequence[tuple[str, str, str]], *, clock: Any = None) -> None:
-    """Apply DL2 intent choices ``(scope kind, scope id, choice)`` to the vault (its commitments)."""
+    """Apply intent choices ``(scope kind, scope id, choice)`` to the vault (its commitments)."""
 
     from learnloop.db.repositories import Repository
     from learnloop.intent.control import Scope, apply_choice

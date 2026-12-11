@@ -1,4 +1,4 @@
-"""Deterministic fakes for the Slice 1 grader, diagnoser, judge, generator and embedder.
+"""Deterministic fakes for the grader, diagnoser, judge, generator and embedder.
 
 No network and no paid call: every structured request is answered from the
 JSON context the production prompt carries, so the tests exercise the real
@@ -38,7 +38,7 @@ def _quote(answer: str) -> str:
 
 
 class ReviewFakeClient:
-    """One fake that answers every M1 purpose; flags tune its behaviour."""
+    """One fake that answers every grading and diagnosis purpose; flags tune its behaviour."""
 
     provider_name = "fake"
 
@@ -128,7 +128,7 @@ class ReviewFakeClient:
                 }
             )
         # The result model the request asked for: the mvp-2.0 blind shape, or
-        # PF-c's mvp-2.1 shape (same fields plus optional PF-c ones).
+        # the mvp-2.1 shape (same fields plus the optional final-answer ones).
         model = request.result_model if request.result_model is not None else BlindGradingProposal
         return model.model_validate(
             {

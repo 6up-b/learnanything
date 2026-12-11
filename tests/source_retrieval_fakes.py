@@ -1,9 +1,9 @@
-"""Deterministic fakes and a small vault for Slice 2 T6 source-retrieval tests.
+"""Deterministic fakes and a small vault for the source-retrieval tests.
 
 ``build_retrieval_vault`` extends the practice-index vault (three LOs, six
 facets, subject ``linear-algebra``) with a textbook whose blocks discuss the
 facets, an exam whose questions must never reach a teaching context, and a
-source set naming both. ``FakeSourceLLM`` answers every T6 structured role from
+source set naming both. ``FakeSourceLLM`` answers every source-retrieval structured role from
 the prompt's own JSON, using lexical overlap where a real model would judge:
 results are plumbing checks, not evidence about retrieval quality.
 """
@@ -124,7 +124,7 @@ def _grade(question: str, text: str) -> str:
 
 
 class FakeSourceLLM:
-    """A structured client for T6's live and benchmark roles (no network)."""
+    """A structured client for the source-retrieval live and benchmark roles (no network)."""
 
     provider_name = "fake_source_llm"
 

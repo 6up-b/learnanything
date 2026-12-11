@@ -1,4 +1,4 @@
-"""Deterministic fake model clients and vault seeding for PF-b tests.
+"""Deterministic fake model clients and vault seeding for the ``learnloop pf`` generation tests.
 
 One ``PFFake`` answers every PF role by its result model. It solves linear
 equations ``ax + b = c`` itself, so panel agreement, sympy equivalence and

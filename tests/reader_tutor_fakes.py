@@ -1,4 +1,4 @@
-"""Fakes for reader workbench RW1c's tests (no network).
+"""Fakes for the tests of the Reader tutor that looks things up (no network).
 
 ``LookupTutor`` is a structured tutor fake for the Reader tutor that looks
 things up: it records every prompt and the context it was given, and answers
@@ -44,7 +44,7 @@ class LookupTutor:
         self.prompts: list[str] = []
         self.contexts: list[dict[str, Any]] = []
         self.result_models: list[str] = []
-        #: RW5d P1: the figure goal a show-me answer writes (None: none).
+        #: The figure goal a show-me answer writes (None: none).
         self.figure_goal: str | None = None
 
     def supports(self, capability: str) -> bool:
@@ -67,7 +67,7 @@ class LookupTutor:
             "citations": [{"extraction_id": e, "span_id": s, "label": "x"} for e, s in cited],
         }
         model = request.result_model
-        # RW5d P1: the show-me answer is RW1c's with the optional figure goal.
+        # The show-me answer is the lookup answer with the optional figure goal.
         if model in (C.ReaderTutorAnswer, C.ReaderTutorAnswerWithTools, C.ReaderTutorShowMeAnswer,
                      C.ReaderTutorShowMeAnswerWithTools):
             payload.update({"excerpt": excerpt, "bridge_md": self.bridge_md})
