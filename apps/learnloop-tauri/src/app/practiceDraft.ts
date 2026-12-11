@@ -9,16 +9,16 @@ export type PracticeDraftMirror = {
   submissionId: string;
   /** mvp-0.13: the draft was being written after "I'm stuck". */
   declaredStuck: boolean;
-  /** Router R2a (review F5): the daily-plan presentation the draft answers. */
+  /** The daily-plan presentation the draft answers. */
   planPresentationId?: string | null;
-  /** UX Phase 4 (Codex review F1): the trace frozen before a full answer was
+  /** The trace frozen before a full answer was
    *  shown, so the draft reopens locked to it. */
   selfGradeDisclosure?: SelfGradeDisclosureDto | null;
-  /** Adaptive difficulty AD1 (§11.2): the first-hint progress marker. */
+  /** The first-hint progress marker. */
   firstHintProgress?: FirstHintProgress | null;
-  /** AD1 fix round 5 (V4): a hint of any kind was seen on this draft. */
+  /** A hint of any kind was seen on this draft. */
   hintSeen?: boolean;
-  /** Reader CA1 (Q12): the original page was opened before Submit. */
+  /** The original page was opened before Submit. */
   pageSeen?: boolean;
 };
 
@@ -26,22 +26,22 @@ export type RestoredPracticeDraft = {
   answer: string;
   hints: number;
   submissionId: string | null;
-  /** mvp-0.13 (review F2): reopen in stuck mode, so the recovered text still
+  /** mvp-0.13: reopen in stuck mode, so the recovered text still
    *  submits as a stuck answer. */
   stuck: boolean;
   teachBack: TeachBackStateDto | null;
-  /** Router R2a (review F5): the daily-plan presentation the draft answers,
+  /** The daily-plan presentation the draft answers,
    *  so a resumed draft still submits bound to it. */
   planPresentationId: string | null;
-  /** Codex review F1: the trace a plain self-grade froze before showing a
+  /** The trace a plain self-grade froze before showing a
    *  full answer, under this draft's retry key; null otherwise. */
   selfGradeDisclosure: SelfGradeDisclosureDto | null;
-  /** Adaptive difficulty AD1 (§11.2): the marker kept with this draft. */
+  /** The marker kept with this draft. */
   firstHintProgress: FirstHintProgress | null;
-  /** AD1 fix round 5 (V4): a hint was seen on this draft (false on a legacy
+  /** A hint was seen on this draft (false on a legacy
    *  draft that never recorded it, and on a draft with no hint). */
   hintSeen: boolean;
-  /** Reader CA1 (Q12): the original page was opened before Submit on this
+  /** The original page was opened before Submit on this
    *  draft, so it counts as the book (false on a draft that never opened it). */
   pageSeen: boolean;
 };

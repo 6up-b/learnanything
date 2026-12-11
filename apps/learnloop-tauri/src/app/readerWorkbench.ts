@@ -1,6 +1,6 @@
 /**
- * Reader workbench RW2a: the way back from a Reader workbench attempt (spec
- * §5.1 "back from feedback returns to the problem"; UX S6).
+ * The way back from a Reader workbench attempt: back from feedback returns to
+ * the problem.
  *
  * A workbench submit in the Reader goes to feedback with a way back to its
  * problem: Esc or b opens the Reader at that problem, the submitted session
@@ -18,11 +18,11 @@ import type { ReturnStack } from "../screens/reader/returnStack";
 export interface ReaderWorkbenchOrigin {
   card: SourceLibraryCard;
   spanId: string;
-  /** Reader CA6b fix round 5: the reading `spanId` is in (the Reader opens
+  /** The reading `spanId` is in (the Reader opens
    *  that reading, or translates the passage, never takes it as the open
    *  reading's); null only when it is not known. */
   reading: string | null;
-  /** Reader CA6b (Codex re-review F8): the way back to side by side (absent: none). */
+  /** The way back to side by side (absent: none). */
   besideTrail?: ReturnStack | null;
 }
 
@@ -61,7 +61,7 @@ export function sessionAfterWorkbenchSubmit(
 }
 
 /**
- * "Check me" on a margin cue with the workbench on (D40, UX S7): the check the
+ * "Check me" on a margin cue with the workbench on: the check the
  * Reader opens in its working posture, book hidden, answering the pick's own
  * serve (its scheduler candidate and plan presentation, as `readerCheckOffer`
  * worked them out). The plan-off proposal's delivery is recorded by the serve
@@ -71,7 +71,7 @@ export function readerWorkbenchCheck(
   request: {
     practiceItemId: string; spanId: string; card: SourceLibraryCard;
     entry?: ReaderWorkbenchCheck["entry"];
-    /** Reader CA6b fix round 5: the reading the passage is in (required). */
+    /** The reading the passage is in (required). */
     reading: SourceIdentity;
   },
   offer: PracticeOffer,
@@ -92,7 +92,7 @@ export function readerWorkbenchCheck(
 }
 
 /**
- * RW4b fix round 4 (F9): a queued Reader request (an exercise, a check) the
+ * A queued Reader request (an exercise, a check) the
  * Reader reports shown is forgotten only if it is still the one queued; a
  * newer request queued since stays, so an older open's completion never
  * clears it.

@@ -1,4 +1,4 @@
-// What tutor help showed of the answer, in feedback's words (UX audit P6, criterion O11; the reveal design §2.4-§2.5).
+// What tutor help showed of the answer, in feedback's words.
 //
 // The sidecar sends, per tutor reply shown before this answer, what it was judged to show: per rubric criterion
 // "showed", "showed part of" or "didn't show", with the reply's own words that showed it (`helpReveals`). Feedback puts
@@ -6,8 +6,7 @@
 // judged against an earlier version of the question is said apart), in the reply's own words and with the time the
 // reply was shown; a reply that wasn't read (not yet, or no answer came) says that the old word count read that reply.
 // How the whole answer counted is the top line's (`revealPrimedBy`). A read that came after the submit changed nothing
-// about this answer, and is marked so. The desktop and the phone render the same lines from this module; the words are
-// the UX audit's to change.
+// about this answer, and is marked so. The desktop and the phone render the same lines from this module.
 //
 // A quote is the answer's own words: the screens show it only while the full answer may show (the acknowledged answer
 // display, `answerExposure`), and nothing of this while a follow-up holds the feedback (`withoutHelp`).

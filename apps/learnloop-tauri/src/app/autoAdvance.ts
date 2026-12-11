@@ -1,4 +1,4 @@
-// Daily-loop P2 auto-advance (spec_daily_loop_v1.md §6.5, phase DL0).
+// The daily loop's auto-advance.
 //
 // "Next" on feedback opens the head of the live queue directly: the item Today
 // would focus first, served with the candidate id of the slate that ranked it.

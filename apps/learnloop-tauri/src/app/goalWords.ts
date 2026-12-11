@@ -1,8 +1,8 @@
 // A goal's report in plain words, shared by the goal report (GoalBanner, behind the goal card's details), the goal
 // card and Progress. Words only: every number here is one the sidecar's goal report computed (`GoalReportSummaryDto`,
 // `GoalPaceDto`, `GoalAtRiskFacetDto`), read and never changed, and the standing keeps the banner's one rule so the
-// card, the report and Progress can never disagree. The glossary is docs/specs/ux_learnloop_v1.md §9: a facet is a
-// skill, certified is "on your own", a probe is a quick question.
+// card, the report and Progress can never disagree. In the glossary's words: a facet is a skill, certified is "on
+// your own", a probe is a quick question.
 
 import type { GoalAtRiskFacetDto, GoalPaceDto, GoalReportSummaryDto } from "../api/dto";
 
@@ -20,7 +20,7 @@ function plural(n: number, one: string, many: string): string {
   return `${n} ${n === 1 ? one : many}`;
 }
 
-/** Whole days for the words: the report keeps two decimals ("20.42 days", F6), a sentence says "20 days". */
+/** Whole days for the words: the report keeps two decimals ("20.42 days"), a sentence says "20 days". */
 export function wholeDays(days: number): number {
   return Math.round(days);
 }
@@ -48,8 +48,8 @@ export function dueWords(dueAt: string | null, now: number = Date.now()): string
 }
 
 /**
- * How far the goal is, from the report's own count of answers still needed and the learner's recent pace (spec
- * §4.2's honest pace sentence, in the glossary's words): every edge state (no pace, a passed due date, work that
+ * How far the goal is, from the report's own count of answers still needed and the learner's recent pace (an
+ * honest pace sentence, in the glossary's words): every edge state (no pace, a passed due date, work that
  * cannot be counted) said out loud, days not minutes, "about" and never a date.
  */
 export function goalPaceSentence(report: GoalReportSummaryDto, pace: GoalPaceDto, dueAt: string | null, now: number = Date.now()): string {

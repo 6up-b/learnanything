@@ -1,4 +1,4 @@
-// Mobile M2a (spec_mobile_tailnet_v1 §6.5): the open session has left this desktop.
+// The open session has left this desktop.
 //
 // A store with no import of the API client, because the client reports here too: a write
 // the sidecar refuses with `session_moved` says so at once, before the poll's next read.

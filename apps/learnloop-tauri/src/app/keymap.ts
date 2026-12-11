@@ -1,4 +1,4 @@
-// UX Phase 2: one shared key map (docs/specs/ux_learnloop_v1.md §5.4, §10 2.1).
+// One shared key map.
 //
 // Every shell-level binding is data here, per shell. App's single window
 // listener dispatches through `matchShellKey`; `useGlobalAdd` reads its chord
@@ -56,7 +56,7 @@ function binding(
   return { id, keys, label, action, chord, whileTyping: options.whileTyping ?? false, owner: options.owner ?? "shell" };
 }
 
-/** Add's chords (UX Phase 1, §6.2): Ctrl+O chooses files; Ctrl+V outside a
+/** Add's chords: Ctrl+O chooses files; Ctrl+V outside a
  *  text field adds the link on the clipboard (a paste event, not a key). */
 export const ADD_FILES_CHORD: Chord = { key: "o", mod: true };
 
@@ -99,7 +99,7 @@ function simpleBindings(): KeyBinding[] {
     // The fifth tab takes the fifth key, as the four before it do; Study-map changes (the old Alt+5) stays one step
     // away under the hood and in the palette.
     binding("place.lessons", "Alt+5", "Lessons", { kind: "place", place: "lessons" }, { key: "5", alt: true }, { whileTyping: true }),
-    // The old Alt+6…0 keep working (§5.4): each opens what its tab became.
+    // The old Alt+6…0 keep working: each opens what its tab became.
     binding("old.registry", "Alt+6", "Subjects & topics (was Registry)", { kind: "tool", tool: "registry" }, { key: "6", alt: true }, { whileTyping: true }),
     binding("old.library", "Alt+7", "Library (was [7] Library)", { kind: "place", place: "library" }, { key: "7", alt: true }, { whileTyping: true }),
     binding("old.reader", "Alt+9", "Reader (was [9] Reader)", { kind: "place", place: "reader" }, { key: "9", alt: true }, { whileTyping: true }),
@@ -141,7 +141,7 @@ export const SCOPED_OVERRIDES: ReadonlyArray<{ file: string; keys: string; where
 ];
 
 /** For a screen's window-level key listener: whether to leave this event to
- *  the shell (fix round 2, whole-stage verify 20261021-114726-Jrt7sA item 4).
+ *  the shell.
  *  In the simple shell a screen's plain keys never take a modified key
  *  (every shell chord holds Ctrl, Cmd or Alt) or an event a handler before
  *  it already took (the shell's listener marks each chord it runs with
@@ -158,7 +158,7 @@ export const SCOPED_OVERRIDES: ReadonlyArray<{ file: string; keys: string; where
  *  chord's key and ignore modifiers. Stopping the event would also hide it
  *  from listeners that only watch the modifier state.
  *
- *  Fix round 5 (the orchestrator's global-listener target rule): a screen's
+ *  The global-listener target rule: a screen's
  *  window-level shortcut also leaves a key aimed at an interactive element
  *  it does not own (a button, a link, a field, an editable, a control role).
  *  The control consumes that key itself: Enter on the wrap-up line opens the
@@ -177,7 +177,7 @@ export function screenLeavesKey(event: KeyboardEvent, options: ScreenKeyOptions 
   return onForeignControl(event.target, options.scopes ?? ["screen"]);
 }
 
-/** What a window-level listener owns (fix round 5). */
+/** What a window-level listener owns. */
 export interface ScreenKeyOptions {
   /** Whose controls are this listener's own: "screen" (the default) is the
    *  page apart from the shell's chrome and any part that carries a
@@ -196,7 +196,7 @@ export interface ScreenKeyOptions {
   modal?: boolean;
 }
 
-/** The elements that consume keys themselves (fix round 5's target rule). */
+/** The elements that consume keys themselves (the target rule). */
 export const INTERACTIVE_SELECTOR = [
   "button",
   "a[href]",

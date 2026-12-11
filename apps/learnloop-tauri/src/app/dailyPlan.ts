@@ -1,9 +1,9 @@
-// Daily-loop DL1: the finite daily plan on the desktop (spec_daily_loop_v1.md §6.5-§6.7, §6.10).
+// The finite daily plan on the desktop.
 //
-// The plan DTO is the only source of every number shown (gate G3): these
-// helpers format and route what the sidecar returns and compute nothing new.
-// While the plan is off (`enabled: false`), Start, Today and feedback's Next
-// behave exactly as DL0 (gate G1).
+// The plan DTO is the only source of every number shown: these helpers
+// format and route what the sidecar returns and compute nothing new. While
+// the plan is off (`enabled: false`), Start, Today and feedback's Next behave
+// exactly as they do without the plan.
 
 import { useCallback, useMemo } from "react";
 import { api } from "../api/client";
@@ -57,7 +57,7 @@ export type PlanStepAction =
 
 /**
  * Where a plan step takes the learner. An item inside the current block opens
- * directly (auto-advance, §6.5); the first item of a new block goes through the
+ * directly (auto-advance); the first item of a new block goes through the
  * plan view's block line ("Block 2 of about 3 · …", continue on Enter); a
  * reading step opens the reader at its section; "done" shows the done screen.
  */
@@ -92,7 +92,7 @@ export function readerTargetForReading(
 /**
  * What an explicit step does with what a read named. Inside the block the read's item is served now, with the offer that
  * ranked it: an item opened unserved binds its attempt to no presentation and skips the serve's eligibility decision. A
- * boundary held for an open problem (IH6) decides, since the learner asked to go on, and that decision's step opens: it
+ * boundary held for an open problem decides, since the learner asked to go on, and that decision's step opens: it
  * is served already, so the block line would leave its presentation running with nothing on screen. Anything else is
  * already the step.
  */
@@ -118,8 +118,8 @@ export interface NextPlanStep {
 const MAX_STEP_READS = 4;
 
 /**
- * Feedback's Next under the plan (§6.5): the next step is computed while
- * feedback shows (the boundary decision itself happens then, §6.8 rule 5),
+ * Feedback's Next under the plan: the next step is computed while
+ * feedback shows (the boundary decision itself happens then),
  * and Next serves it. Mirrors `useNextQueueItem`: a step read before the latest
  * invalidation (an answer, a regrade, a forced follow-up) names nothing.
  */
@@ -168,14 +168,14 @@ export function waitingLine(waiting: { until: string; minutes: number; learningO
   return `Nothing to do right now. Back in ${minutes} min: ${what}.`;
 }
 
-/** IH6: the plan view's line while a read holds its boundary for an open workbench. */
+/** The plan view's line while a read holds its boundary for an open workbench. */
 export function questionInProgressLine(question: { learningObjectTitle: string | null }): string {
   const what = question.learningObjectTitle ? ` on ${question.learningObjectTitle}` : "";
   return `A question is in progress${what}. What comes next is chosen when you finish it or go on.`;
 }
 
 /**
- * IH6: a problem closed without an answer ("Set aside"). The plan may have been holding its boundary for it, and nothing
+ * A problem closed without an answer ("Set aside"). The plan may have been holding its boundary for it, and nothing
  * else re-reads the plan (a submit invalidates the queue itself). The App's plan read is the read that lets the job start.
  * Off (or below the tag) this refetches nothing, as before.
  */
@@ -199,7 +199,7 @@ export function nextPlanKeyLabel(
   }
   if (step.kind === "waiting") return `back in ${waitingMinutes(step.until, step.minutes)} min`;
   if (step.kind === "reading") return `next: continue reading ${step.reading.sectionTitle ?? ""}`.trim();
-  // Teacher TE3b: a lesson offer's block (its card is on Today).
+  // A lesson offer's block (its card is on Today).
   if (step.kind === "lesson_offer") return `next: a lesson you could take on ${step.offer.suggestion.title}`;
   if (step.kind === "question_in_progress") return "next";
   if (step.boundary) return "next in today's plan";

@@ -1,9 +1,9 @@
-// UX Phase 2: the shell (docs/specs/ux_learnloop_v1.md §5, §7.7, §10 2.1–2.5).
+// The shell.
 //
 // The places a learner goes (Today, Library, Reader, Progress, Lessons) over the
 // shell's existing tabs, the Under-the-hood tools, the per-machine memory of
 // the last place, and the kill switch `[ui] shell` ("simple" by default,
-// "classic" keeps the ten-tab shell exactly; Q17).
+// "classic" keeps the ten-tab shell exactly).
 //
 // Display and navigation only: nothing here is read by grading, scheduling,
 // evidence, projections or replay. The tabs stay the shell's state; a place
@@ -19,8 +19,8 @@ export function shellMode(): ShellMode {
   return algoConfig().shell;
 }
 
-/** Whether the simple shell is on: the one predicate the screens that carry a
- *  Phase 2 fix read, so "classic" leaves them as they were. */
+/** Whether the simple shell is on: the one predicate the screens that change
+ *  with the shell read, so "classic" leaves them as base has them. */
 export function simpleShell(): boolean {
   return shellMode() !== "classic";
 }
@@ -29,7 +29,7 @@ export function simpleShell(): boolean {
 
 export type Place = "today" | "library" | "reader" | "progress" | "lessons";
 
-// Lessons is the fifth tab (the owner, Dec 6: "see how it feels"): the lessons the learner left open and those
+// Lessons is the fifth tab: the lessons the learner left open and those
 // they finished, each a Continue or a Look back. Its key follows the tabs' order, so Alt+5 opens it.
 export const PLACES: ReadonlyArray<{ id: Place; label: string; key: string }> = [
   { id: "today", label: "Today", key: "1" },
@@ -53,15 +53,14 @@ export function placeOfTab(tab: TopTab): Place | "underhood" | null {
 }
 
 /** Where a place opens. Today is Start while no session is open (its Begin
- *  starts one) and Today once one is; Phase 3 merges the two. Progress is
- *  today's Graph screen, unchanged until Phase 5 reshapes it. */
+ *  starts one) and Today once one is. Progress is the Graph screen. */
 export function tabForPlace(place: Place, hasSession: boolean): TopTab {
   if (place === "today") return hasSession ? "today" : "start";
   if (place === "progress") return "graph";
   return place;
 }
 
-// ── Under the hood (§5.2) ───────────────────────────────────────────────
+// ── Under the hood ───────────────────────────────────────────────
 
 export type UthToolId =
   | "ingest"
@@ -93,7 +92,7 @@ export const UTH_TOOLS: ReadonlyArray<UthTool> = [
   { id: "registry", title: "Subjects & topics", was: "Registry", keywords: ["registry", "subjects"] },
   { id: "graph-editor", title: "Concept graph editor", was: "Graph · edit", keywords: ["graph", "edit", "edges", "prerequisites"] },
   { id: "analyst", title: "Analyst views", was: "Graph · knowledge field", keywords: ["terrain", "strata", "well", "facets", "knowledge field"] },
-  // F16: this is the ledger of what LearnLoop came to believe about you and why, not a history of your mistakes.
+  // This is the ledger of what LearnLoop came to believe about you and why, not a history of your mistakes.
   { id: "mistakes", title: "Changes to LearnLoop's picture of you", was: "Review · learnloop diff", keywords: ["review", "diff", "errors", "misconceptions", "mistake history"] },
   { id: "calibration", title: "Calibration", was: "calibrate", keywords: ["calibrate", "calibration", "probe"] },
   { id: "maintain", title: "System health", was: "Maintain", keywords: ["maintain", "health", "conflicts", "adjudicate", "backfill"] },
@@ -148,7 +147,7 @@ function write(key: string, value: string): void {
   }
 }
 
-// The Reader place is the desks (spec §21.1): the per-machine choice between them and the old Reader
+// The Reader place is the desks: the per-machine choice between them and the old Reader
 // ("learnloop.reader.surface") is retired with the old Reader, and a value an older version stored is never read.
 
 export function rememberPlace(place: Place | "underhood"): void {

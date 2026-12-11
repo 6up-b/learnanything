@@ -1,19 +1,18 @@
-// The shell's notices (UX Phase 2, docs/specs/ux_learnloop_v1.md §7.9, §10 2.3).
+// The shell's notices.
 //
 // Two kinds (errors.ts `MessageKind`): an error is red, says one sentence and
 // offers Try again when the failed action can be retried; a notice is
 // neutral, small, at the bottom edge, and leaves by itself a few seconds after
 // it is first shown. A notice can name what resolves it ("a session began"),
 // and it leaves the moment that happens, shown or not: a notice is true only
-// until the thing is done (UX Phase 1 usability round 2: "Begin today's plan
-// on Start first." stayed over the Reader and Today after the plan had begun).
-// While the Reader has a book open, no notice shows: it is held, unaged, and
-// delivered at the next destination (Reader doc S11). Errors still show.
+// until the thing is done ("Begin today's plan on Start first." must not stay
+// over the Reader and Today after the plan has begun). While the Reader has a
+// book open, no notice shows: it is held, unaged, and delivered at the next
+// destination. Errors still show.
 // At most three rows show at once; the list keeps the rest until their turn.
 //
-// This replaces Phase 1's stopgap. `noticeAfterSessionBegins` is that
-// stopgap, kept for `ui.shell = "classic"`, whose single red toast stays
-// exactly as it was.
+// `noticeAfterSessionBegins` is the classic shell's way (`ui.shell =
+// "classic"`), whose single red toast stays exactly as base has it.
 import type { Dispatch, SetStateAction } from "react";
 import { errorMessage, getCommandError, retryRan, type MessageKind, type NoticeRetry } from "../errors";
 
@@ -37,7 +36,7 @@ export function noticeAfterSessionBegins(current: string | null): string | null 
 
 // ── The simple shell's notice list ──────────────────────────────────────
 
-/** What can resolve a notice: a session beginning, or (UX-6) the learner
+/** What can resolve a notice: a session beginning, or the learner
  *  moving to another place, for a notice about the place it was said in. */
 export type NoticeCondition = "session" | "place";
 
@@ -56,7 +55,7 @@ export interface ShellNotice {
    *  is never lost when the screen that raised the error has gone. */
   retry?: NoticeRetry | null;
   /** The error's identity: which failed action it is about (a read's query
-   *  key, say). Errors are de-duplicated by this alone (fix round 3): a new
+   *  key, say). Errors are de-duplicated by this alone: a new
    *  error from the same source replaces the old one, and two sources with
    *  the same sentence are two errors. */
   source?: string | null;
@@ -76,9 +75,9 @@ export type NoticeInput = Omit<ShellNotice, "id" | "shownAt" | "retrying" | "ret
 /** How long a notice stays once it is on screen. Errors stay until dismissed. */
 export const NOTICE_TTL_MS = 5000;
 /** At most this many rows on screen at once. The list itself keeps every
- *  unresolved error and every notice not yet delivered (Codex review F2: a
- *  cap on the list dropped an error and its Try again, and dropped held
- *  notices before they were ever shown); the rest wait their turn. */
+ *  unresolved error and every notice not yet delivered (a cap on the list
+ *  would drop an error and its Try again, and drop held notices before they
+ *  were ever shown); the rest wait their turn. */
 export const MAX_VISIBLE_NOTICES = 3;
 
 let nextId = 0;
@@ -89,8 +88,8 @@ export function addNotice(list: ShellNotice[], input: NoticeInput): ShellNotice[
   const notice: ShellNotice = { ...input, source, retry: source ? input.retry ?? null : null, id: `notice-${nextId}`, shownAt: null };
   // A plain notice shows once however often it is said, as fresh. An error is
   // replaced only by a new error from the same source, never because another
-  // action failed with the same words (fix round 3: the bridge's generic
-  // sentence is shared, so text de-duplication dropped one failure's retry).
+  // action failed with the same words (the bridge's generic sentence is
+  // shared, so text de-duplication would drop one failure's retry).
   const rest = list.filter((existing) =>
     notice.kind === "error"
       ? !(source !== null && existing.kind === "error" && existing.source === source)
@@ -105,12 +104,11 @@ export function dismissSource(list: ShellNotice[], source: string): ShellNotice[
   return next.length === list.length ? list : next;
 }
 
-/** Run an error's Try again, owned by the shell (fix round 2, whole-stage
- *  verify 20261021-114726-Jrt7sA item 3: the screen that raised the error may
- *  have unmounted, so it cannot report the retry's failure). The error stays,
+/** Run an error's Try again, owned by the shell (the screen that raised the
+ *  error may have unmounted, so it cannot report the retry's failure). The error stays,
  *  marked as retrying, until the retry settles. It is dropped (every error of
  *  its source) only when the retry resolves `RETRY_RAN`: a request ran and
- *  succeeded (fix round 3). Any other resolution is a retry that did nothing,
+ *  succeeded. Any other resolution is a retry that did nothing,
  *  and the error stays with its Try again. A failure replaces it with the new
  *  failure, under the same source, with its code and a new Try again when
  *  that failure is retryable. */
@@ -169,8 +167,8 @@ export function visibleNotices(list: ShellNotice[], holding: boolean): ShellNoti
   return list.filter((notice) => chosen.has(notice.id));
 }
 
-/** A notice's few seconds run only while it is on screen (Codex review F7:
- *  a notice shown, then held while reading, came back already expired).
+/** A notice's few seconds run only while it is on screen (or a notice shown,
+ *  then held while reading, would come back already expired).
  *  Any notice that has left the screen without expiring (held in the
  *  Reader, or pushed off by an error) starts its time again when it
  *  returns. Errors keep their stamp; they never expire by themselves. */
@@ -207,7 +205,7 @@ export function sessionNotice(need: keyof typeof NEEDS_SESSION): NoticeInput {
   return { kind: "notice", text: NEEDS_SESSION[need], resolvedBy: "session" };
 }
 
-/** UX-6 (audit retainer-1 #49-61): an empty state about the place the learner
+/** An empty state about the place the learner
  *  is in ("nothing here to ask about"): neutral, and gone once they move to
  *  another place, so it is never held and delivered somewhere it isn't true. */
 export function placeNotice(text: string): NoticeInput {

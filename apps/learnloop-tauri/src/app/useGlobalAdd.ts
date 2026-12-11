@@ -1,4 +1,4 @@
-// Add from anywhere (docs/specs/ux_learnloop_v1.md §6.2, keys §5.4): Ctrl+O
+// Add from anywhere: Ctrl+O
 // chooses files; Ctrl+V with no text field focused adds the link on the
 // clipboard. Plain prose on the clipboard is left alone.
 
@@ -36,7 +36,7 @@ export function useGlobalAdd({
   useEffect(() => {
     if (!enabled) return;
     const onKey = (event: KeyboardEvent) => {
-      // The chord is the shared key map's (UX Phase 2, app/keymap.ts).
+      // The chord is the shared key map's (app/keymap.ts).
       if (matchesChord(ADD_FILES_CHORD, event) && !event.altKey && !event.shiftKey) {
         event.preventDefault();
         handlers.current.onPickFiles();

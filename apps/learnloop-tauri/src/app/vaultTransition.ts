@@ -7,8 +7,8 @@ type DraftOwner = {
 const drafts = new Set<DraftOwner>();
 let selecting = false;
 
-// Which vault the sidecar writes to now (the Reader's retirement, review fix round: reading evidence bound to its
-// vault). A write gathered on one vault and sent later (a debounced report, a retry, a window's cleanup) names the
+// Which vault the sidecar writes to now (reading evidence is bound to its vault). A write gathered on one vault and
+// sent later (a debounced report, a retry, a window's cleanup) names the
 // vault it was gathered in, and goes only while that vault is the one selected: never into the next one.
 //
 // The key is the vault's root as the app loaded it ("" before the app noted any, as in a test that never selects), or

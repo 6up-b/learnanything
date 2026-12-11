@@ -1,7 +1,6 @@
-// UX fix stage 3 (UX journey audit P1, F1, UX-4, UX-6): an empty Today says
-// why, and offers the one step that would change it. First questions arrive
-// (P11, F20): once a learner's first questions exist, Today offers them by
-// name; until then it says the rule that brings them.
+// An empty Today says why, and offers the one step that would change it.
+// Once a learner's first questions exist, Today offers them by name; until
+// then it says the rule that brings them.
 //
 // The cause is read from what the desktop already has: the book cards' own
 // status lines (the sidecar's `source_status_line`, add_source.py) and the
@@ -25,7 +24,7 @@
 // finished, once the learner has seen every passage it cites: those are "questions from what you've read", and a
 // section read in part with none yet says where to read to (docs/reviews/first-evening-step-4.md, -step-8.md).
 // Wherever Today says where questions come from, it says one thing: QUESTIONS_FROM_READING, and MORE_AS_YOU_READ
-// after questions offered. "As you finish sections" stopped being the rule when a part read could give questions.
+// after questions offered; never "as you finish sections", since a part read can give questions.
 //
 // Today's list comes first: when it still has questions, there is something
 // to practise, whatever the books say. The plan alone cannot tell a stop the
@@ -50,9 +49,9 @@ export const MORE_AS_YOU_READ = "More come as you read on.";
  *  way, and "nothing" above it read as nothing coming. */
 export const NO_QUESTIONS_YET = "No questions ready yet.";
 
-/** The card's action that asks for the one-time OK to write questions (UX
- *  fix stage 3, audit F7: it read "Review", which opened the OK while the
- *  learner expected questions). Today's empty-day line uses the same words. */
+/** The card's action that asks for the one-time OK to write questions (not
+ *  "Review", which would open the OK while the learner expects questions).
+ *  Today's empty-day line uses the same words. */
 export const CONSENT_ACTION = "Give your OK";
 
 /** The sidecar's label on that action (add_source.py, `needs_consent`). */
@@ -780,7 +779,7 @@ export function causeSentence(cause: TodayCause): string {
   }
 }
 
-/** "Practise for this goal" found nothing (audit UX-6, F1): the same cause,
+/** "Practise for this goal" found nothing: the same cause,
  *  for the goal. A goal with questions of its own that are not up today says
  *  so instead; Today cannot tell which book a goal reads from. */
 export const GOAL_NOTHING_LEAD = "Nothing for this goal is ready to practise yet:";
@@ -800,7 +799,7 @@ export const PLAN_FINISHED = "Nothing else is needed today.";
 /** A closed plan with work left (the plan stopped, or the learner did, while questions remain for today). */
 export const PLAN_STOPPED_WITH_MORE = "The plan stopped here, but there's more for today if you'd like it.";
 
-/** Said in place when Keep going comes back with nothing added (UX-4). */
+/** Said in place when Keep going comes back with nothing added. */
 export const KEEP_GOING_NOTHING_LEAD = "Nothing more to plan today.";
 
 /** A lesson left open (closed with Close, or left for another screen): its line on Today, with Continue beside it. */

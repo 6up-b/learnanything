@@ -1,23 +1,22 @@
-// Mobile PR-7 (spec_mobile_tailnet_v1 §3.3, §6.5): the desktop's freshness, at app level.
+// The desktop's freshness, at app level.
 //
 // The phone host bumps `queue_revision` after each committed mutation that changes
 // what the desktop shows, so this one token says when a cached read is out of date,
-// on every screen, not only while Today is mounted. It replaces Today's own poll.
+// on every screen, not only while Today is mounted; Today has no poll of its own.
 //
 // What a tick costs: one `get_queue_revision`. Nothing else runs until the revision
 // changes or the read itself reloaded the vault, so an idle desktop never refetches
 // Today. It never holds a second call behind the serialized sidecar pipe.
 //
 // The window coming back reads the token and the session at once and refetches nothing
-// on its own (orchestrator ruling R1): a rebuild per alt-tab can start background model
+// on its own: a rebuild per alt-tab can start background model
 // work and writes offer and decision rows for lists nobody looked at. A refetch needs a
 // revision change or a reload. A bump that never landed stays owed in the host, whose
 // next request pays it.
 //
-// Where it refetches and reloads (ruling R2): only on Today's list, with nothing over it
-// (`revisionPollHeld`), on the classic Today and on the simple shell's Today and Start. Main's
-// only poller was the classic Today, so the simple shell's freshness is new, on purpose
-// (ruling R5): a real revision change or a completed reload job refreshes it, and an idle
+// Where it refetches and reloads: only on Today's list, with nothing over it
+// (`revisionPollHeld`), on the classic Today and on the simple shell's Today and Start, on
+// purpose: a real revision change or a completed reload job refreshes it, and an idle
 // token rebuilds nothing. Everywhere else the screen is
 // `quiet`: the token is still read, asking the sidecar not to reload now, a change is
 // remembered, and on the return to Today one read reloads whatever is owed and one
@@ -27,10 +26,10 @@
 //
 // session_moved: on a change, and when the window comes back, on every screen, the open
 // session is re-read until a read answers, and a session that left this desktop is noted
-// (`sessionMoved.ts`), which is what the banner reads (§6.5). A write the desktop makes
+// (`sessionMoved.ts`), which is what the banner reads. A write the desktop makes
 // meanwhile is refused by the sidecar with `session_moved`, which notes it too.
 //
-// M2a settled whether a phone needs R2's hold widened: it does not (docs/reviews/mobile-m2a.md).
+// A phone needs no wider hold than Today's list (docs/reviews/mobile-m2a.md).
 // A phone's change reaches Today's list on the next tick there, and otherwise once, on the
 // return to it, with no rebuild per return; the move itself is seen on every screen.
 import { useEffect, useRef, useSyncExternalStore } from "react";
@@ -39,12 +38,13 @@ import type { SessionSnapshot } from "../api/dto";
 import { notifyQueueChanged } from "../queueEvents";
 import { sessionMovedFrom, setSessionMoved } from "./sessionMoved";
 
-/** How often the token is read. A `keep` bound: Today's existing poll, a cheap read, and what §6.5's handoff can feel. */
+/** How often the token is read. A `keep` bound: Today's existing poll, a cheap read, and what a phone handoff can
+ *  feel. */
 export const REVISION_POLL_MS = 3000;
 
 export { sessionMovedFrom, useSessionMoved, type SessionMoved } from "./sessionMoved";
 
-/** What decides whether a refetch or a reload may run now (ruling R2). */
+/** What decides whether a refetch or a reload may run now. */
 export interface RevisionPollView {
   readonly tab: string;
   readonly todayStage: string;
@@ -56,7 +56,7 @@ export interface RevisionPollView {
 }
 
 /**
- * Whether the poll holds its refetches and reloads: anywhere but Today's list (ruling R2).
+ * Whether the poll holds its refetches and reloads: anywhere but Today's list.
  * Feedback and block review replace the list on the Today tab. A command overlay (Ask, Settings, the inspector) sits over a list
  * that stays mounted, so it does not hold.
  */

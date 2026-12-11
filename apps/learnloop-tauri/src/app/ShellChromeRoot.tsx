@@ -1,13 +1,13 @@
-// UX Phase 2 fix round 4 (whole-stage verify 20261021-134216-8mdDfN item 1):
-// the simple shell's chrome is a key-isolated region.
+// The simple shell's chrome is a key-isolated region.
 //
 // The simple shell draws controls the screens know nothing about: the places,
 // + Add and ^K in the nav, the ⋯ menu, the notices and their Try again, the
 // Under-the-hood list, Keyboard & help and the palette. Screens bind plain
 // keys on the window (Start's Enter begins a session, Today's Enter and
 // digits open an item, Esc steps back), so a key pressed on one of those
-// controls also reached the screen: Enter on ^K began a session. Round 2
-// fixed this for one menu; the class came back for every other control.
+// controls would also reach the screen: Enter on ^K would begin a session.
+// Fixing one menu at a time leaves every other control open, so the rule is
+// one root for all of them.
 //
 // Every chrome part carries `data-shell-chrome`. One handler on one root
 // (this element, around everything the simple shell renders) stops the
@@ -18,8 +18,7 @@
 // event just goes no further: no window or document listener of a screen
 // sees it. The shell's own chords (Ctrl, Cmd or Alt held, and ":") still go
 // through, so Ctrl+K, Alt+1…4 and Ctrl+O work with the focus on a chrome
-// control. Screens leave modified keys to the shell (round 2,
-// `screenLeavesKey`).
+// control. Screens leave modified keys to the shell (`screenLeavesKey`).
 //
 // Why a bubble-phase handler at the root, not a capture-phase one: React
 // delegates every handler, the chrome's own included, to its container. A
@@ -41,7 +40,7 @@ export function inShellChrome(target: EventTarget | null): boolean {
   return target instanceof Element && target.closest(`[${SHELL_CHROME_ATTRIBUTE}]`) !== null;
 }
 
-/** Fix round 5: the chrome keeps only the keys the focused control itself
+/** The chrome keeps only the keys the focused control itself
  *  consumes. A plain control (a place, + Add, ^K, ⋯, a notice's buttons, an
  *  Under-the-hood tool) consumes Enter and Space, its activation. An open
  *  menu, the palette and Keyboard & help (parts marked "dialog") consume

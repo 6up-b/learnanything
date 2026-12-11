@@ -1,4 +1,4 @@
-// Plan-first transport T1 (owner decision 2026-10-21): when the ChatGPT plan
+// When the ChatGPT plan
 // can't serve a feature (signed out, paused, usage limit, a refused token),
 // the feature shows its own "unavailable" state AND LearnLoop asks whether to
 // use OpenRouter instead. The sidecar attaches a typed hint to the RPC's
@@ -7,7 +7,7 @@
 // the latest offer so one shell banner can show it; nothing is sent to
 // OpenRouter until the learner chooses "Use OpenRouter instead".
 //
-// Redesign D (owner Q1-Q3, 2026-10-23): the offer is the grant. Each offer
+// The offer is the grant. Each offer
 // carries its id (`fallback_offer_id`, what the banner answers) and the action
 // that asked (`fallback_origin`, the RPC method). A yes covers that action for
 // the session; "Not now" mutes that action's question for the session (each
@@ -19,7 +19,7 @@ export interface PlanFallbackOffer {
   tasks: string[];
   /** The plan needs a sign-in: "Continue with ChatGPT" is offered too. */
   planSignedOut: boolean;
-  /** The offer the banner answers (redesign D). */
+  /** The offer the banner answers. */
   offerId: string | null;
   /** The action that asked (an RPC method); "Not now" mutes it. */
   origin: string | null;
@@ -69,14 +69,14 @@ export function extractFallbackOffer(value: unknown): PlanFallbackOffer | null {
 
 /** Publish the offer an RPC response carries (no-op without one).
  *
- * The banner answers the feature that asked last, and only it (review F4):
+ * The banner answers the feature that asked last, and only it:
  * a newer offer replaces the shown one instead of merging every feature
  * that asked during an outage, so one click never grants another feature's
  * tasks. */
 export function noteFallbackOffer(value: unknown): void {
   const offer = extractFallbackOffer(value);
   if (!offer) return;
-  // Q2: an action the learner answered "Not now" asks no more this session.
+  // An action the learner answered "Not now" asks no more this session.
   if (offer.origin && declinedOrigins.has(offer.origin)) return;
   current = offer;
   for (const listener of listeners) listener(current);

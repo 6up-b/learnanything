@@ -1,15 +1,15 @@
-// UX Phase 4: practice and feedback (docs/specs/ux_learnloop_v1.md §7.4, §7.5,
-// §10). The kill switch and the plain words the practice card, feedback, the
-// short check's results, the repair step and the session finish share.
+// Practice and feedback: the kill switch and the plain words the practice
+// card, feedback, the short check's results, the repair step and the session
+// finish share.
 //
 // Display only: nothing here is read by grading, scheduling, evidence,
-// projections or replay (the owner's ruling: live changes behind kill
-// switches, no algorithm successor). `[ui] practice_feedback = "classic"`
-// restores every one of those screens exactly as it was before Phase 4.
+// projections or replay (a live change behind a kill switch, so no algorithm
+// successor). `[ui] practice_feedback = "classic"` restores every one of those
+// screens as it is without this presentation.
 import type { ColdCheckResultDto } from "../api/dto";
 import { algoConfig } from "./algoConfig";
 
-/** Whether the Phase 4 presentation is on (the default). */
+/** Whether this presentation is on (the default). */
 export function simplePracticeFeedback(): boolean {
   return algoConfig().practiceFeedback !== "classic";
 }
@@ -26,7 +26,7 @@ export function unestablishedRepairCopy(check: ColdCheckResultDto): string {
 
 export type Verdict = "right" | "partly" | "not_yet" | "held";
 
-/** A verdict in words (§7.5); the score in numbers goes in details. */
+/** A verdict in words; the score in numbers goes in details. */
 export const VERDICT_TEXT: Record<Verdict, string> = {
   right: "Right",
   partly: "Partly right",
@@ -123,7 +123,7 @@ export function verdictOf({
 }
 
 /**
- * Repair as one timed step (§7.5): compare the two ideas, read both passages,
+ * Repair as one timed step: compare the two ideas, read both passages,
  * then one related question. A planning label in the daily plan's units:
  * about a minute to compare and read, and one question at the plan's
  * fallback estimate of three minutes (`daily_plan.estimates`
@@ -132,7 +132,7 @@ export function verdictOf({
 export const REPAIR_STEP_MINUTES = 4;
 export const FIX_MIX_UP_LABEL = `Fix this mix-up · about ${REPAIR_STEP_MINUTES} min`;
 
-/** Where an attempt started, so Next returns there (§7.5). */
+/** Where an attempt started, so Next returns there. */
 export type FeedbackOrigin = "plan" | "today" | "reader";
 
 export function feedbackOrigin({ fromReader, planServing }: { fromReader: boolean; planServing: boolean }): FeedbackOrigin {

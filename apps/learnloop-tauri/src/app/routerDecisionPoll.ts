@@ -7,7 +7,7 @@ import type { GetNextProbeItemDto } from "../api/dto";
 export const ROUTER_DECISION_POLL_FIRST_MS = 500;
 export const ROUTER_DECISION_POLL_TRIES = 6;
 
-/** The question that continues a learning object's diagnostic (G2-R26): the sidecar's one resolver. When the probe
+/** The question that continues a learning object's diagnostic: the sidecar's one resolver. When the probe
  *  router owns the episode it answers with the router's own question (`standing`), or `pending` until its decision job
  *  has run; it is asked again then, backing off, and never replaced by another question. `episodeId`: the episode a
  *  block end reported. */

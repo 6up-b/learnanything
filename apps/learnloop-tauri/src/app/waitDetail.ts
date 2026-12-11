@@ -171,7 +171,7 @@ export function buildWaitWords(detail: BuildDetailDto, options: { clock: WaitClo
     details.push("The topics you get can differ once the checks are done.");
   }
   // Before any build was measured, the line on screen already says the first time takes several minutes: "no time is
-  // given" under details would add nothing (the live walk opened it twice and found nothing new).
+  // given" under details would add nothing.
   if (detail.measured || !options.firstTimeSaid) details.push(buildMeasured(detail.measured));
   return { lines, details };
 }

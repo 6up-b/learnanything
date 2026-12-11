@@ -15,8 +15,8 @@ let closeHeld = false;
 export const CLOSE_HELD_NOTE = "The window stayed open so nothing is lost. Close it again to close anyway.";
 
 /** Save the mounted screen's draft before closing its window. A save that
- *  fails keeps the window open once, with the failure and a way out (RW2a
- *  re-review F8); a second close request closes it. */
+ *  fails keeps the window open once, with the failure and a way out; a
+ *  second close request closes it. */
 export function useCloseWithFlush(
   flushDraft: () => Promise<unknown>,
   onError: (message: string) => void,

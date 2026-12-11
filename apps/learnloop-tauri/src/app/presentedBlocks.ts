@@ -2,8 +2,8 @@
 //
 // Every block is shown, whatever its kind, with one exception: an error hunt's work to check whose text the prompt
 // already holds. The writer sometimes copies the work into the prompt ("Submitted work: …") as well as into the
-// item's own worked solution, and the learner then read the same work twice (the live walk partread-3: "the worked
-// solution was printed twice"). Shown once, in the prompt, nothing is lost: the block's text is all there. A laddered
+// item's own worked solution, and the learner would then read the same work twice. Shown once, in the prompt,
+// nothing is lost: the block's text is all there. A laddered
 // stem's shared setup is never left out (a part can be served days after the others; see `ItemPresentation`).
 //
 // Pure: the phone imports it (`@desktop/app/presentedBlocks`), so it reaches no Tauri binding.

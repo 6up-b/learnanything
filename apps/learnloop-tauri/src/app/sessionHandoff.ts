@@ -1,4 +1,4 @@
-// Mobile M2a (spec_mobile_tailnet_v1 §6.5): starting a session while a phone holds one.
+// Starting a session while a phone holds one.
 //
 // Every desktop start goes through `startSessionOrAsk`. `start_session` refuses with
 // `session_open_elsewhere`, never ending the phone's session silently. The learner then

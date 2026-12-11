@@ -13,64 +13,64 @@ export interface AlgoDisplayConfig {
   tauFollowupNats: number;
   /** Operating point of the continuous follow-up gate score. */
   gateScoreThreshold: number;
-  /** UX Phase 4's kill switch (`[ui] practice_feedback`, display only): the
-   *  simple practice card, feedback, short-check results, repair step and
-   *  session finish, or "classic" for the screens exactly as they were. */
+  /** The practice and feedback kill switch (`[ui] practice_feedback`, display
+   *  only): the simple practice card, feedback, short-check results, repair step
+   *  and session finish, or "classic" for the screens without them. */
   practiceFeedback: "simple" | "classic";
-  /** UX Phase 2's kill switch (`[ui] shell`, display only): the four-place
-   *  shell, or "classic" for the ten-tab shell exactly as it was. */
+  /** The shell's kill switch (`[ui] shell`, display only): the four-place
+   *  shell, or "classic" for the ten-tab shell, byte for byte. */
   shell: "simple" | "classic";
-  /** Reader workbench RW2a's kill switch (`workbench.enabled`): the sidecar
+  /** The Reader workbench's kill switch (`workbench.enabled`): the sidecar
    *  sends a `workbench` key only while it is on, so false until it says so,
-   *  and off leaves every screen exactly as before RW2a. */
+   *  and off leaves every screen as it is without the workbench. */
   workbench: boolean;
-  /** Instruct hand-off IH6 (`router_objective.workbench_is_open_item`): a read of the plan holds its boundary for an open
+  /** A read of the plan holds its boundary for an open
    *  problem, so closing one re-reads the plan. False until the sidecar says so; off, closing refetches nothing. */
   workbenchOpenItem: boolean;
-  /** Reader workbench RW6a's kill switches (`recap.enabled`,
+  /** The Reader recap's kill switches (`recap.enabled`,
    *  `recap.wrap_up_enabled`): the sidecar sends a `recap` key only while
    *  one is on, so both false until it says so, and off leaves the Reader
-   *  and Today exactly as before RW6a. */
+   *  and Today as they are without the recap. */
   recap: boolean;
   wrapUp: boolean;
-  /** Adaptive hints H2b's kill switch (`hints.adaptive_enabled`): the sidecar
+  /** Adaptive hints' kill switch (`hints.adaptive_enabled`): the sidecar
    *  sends a `hints` key only while adaptive hints are on, so null until it
-   *  says so, and null leaves the practice screen exactly as before H2b. */
+   *  says so, and null leaves the practice screen as it is without them. */
   adaptiveHints: AdaptiveHintsConfig | null;
-  /** Adaptive difficulty AD1 (§12): the optional "Felt" tap beside Submit
+  /** The optional "Felt" tap beside Submit
    *  (`adaptive_difficulty.rating_tap`); the sidecar sends an
    *  `adaptiveDifficulty` key only while a client switch is on, so false
-   *  until it says so, and off leaves the practice screen as before AD1. */
+   *  until it says so, and off leaves the practice screen as it is without it. */
   ratingTap: boolean;
-  /** AD1 (§11.2): keep and send the first-hint progress marker
+  /** Keep and send the first-hint progress marker
    *  (`adaptive_difficulty.forecast_receipts`); false until the sidecar says so. */
   firstHintProgress: boolean;
-  /** Reader workbench RW2b's kill switch (`workbench.help_enabled`): the
+  /** The workbench help's kill switch (`workbench.help_enabled`): the
    *  sidecar sends `workbench.help` only while it is on, so null until it
-   *  says so, and null leaves the workbench exactly as RW2a drew it. The
+   *  says so, and null leaves the workbench as it is without its help. The
    *  ladder's hints need the hint service too (`adaptiveHints`). */
   workbenchHelp: WorkbenchHelpConfig | null;
-  /** Reader CA2's kill switch (`ask.panel_enabled`): the sidecar sends an
+  /** The Ask panel's kill switch (`ask.panel_enabled`): the sidecar sends an
    *  `ask` key only while it is on, so null until it says so, and null leaves
-   *  every Ask host exactly as before CA2 (the overlay, the Reader's mode). */
+   *  every Ask host as it is without the panel (the overlay, the Reader's mode). */
   ask: AskPanelConfig | null;
-  /** Teacher TE1's kill switch (`teacher.enabled`, at its successor's tag): the
+  /** The teacher's kill switch (`teacher.enabled`, at its successor's tag): the
    *  sidecar sends a `teacher` key only while lessons may open, so false until
    *  it says so, and off shows no "Teach me this" anywhere. */
   lessons: boolean;
-  /** Teacher TE1b (the router, its decision log and lessons on): the sidecar
+  /** The sidecar
    *  sends `teacher.suggestions` only while Today may suggest a lesson, so false
    *  until it says so, and off Today never asks for the suggestion card. */
   lessonSuggestions: boolean;
-  /** Teacher TE2 (lesson probes, typed goals, "Continue your lesson"): the sidecar sends `teacher.te2` with
+  /** The sidecar sends `teacher.te2` with
    *  `teacher.lessons`; without it, Today offers no "Continue your lesson" and no "What do you want to learn?". */
   lessonGoals: boolean;
 }
 
 export interface AskPanelConfig {
-  /** The one stored help-style preference Ask's mode follows (§7.4). */
+  /** The one stored help-style preference Ask's mode follows. */
   helpStyle: HelpStyleValue;
-  /** Reader RW5d P3 (`figures.help_kind_enabled`): the panel's *show me ▸* on
+  /** The panel's *show me ▸* on
    *  practice, feedback and the workbench, with its cost line. Absent while off. */
   figures?: true;
 }
@@ -78,9 +78,9 @@ export interface AskPanelConfig {
 export interface WorkbenchHelpConfig {
   bridge: boolean;
   symbolic: boolean;
-  /** Reader RW2c's switches (`workbench.examples_enabled`,
+  /** The workbench's "what helps this learner" switches (`workbench.examples_enabled`,
    *  `.compare_methods_enabled`, `.passage_draw_enabled`): each key is present
-   *  only while the sidecar sends it on, so off the config is RW2b's. */
+   *  only while the sidecar sends it on, so off the config is as without them. */
   examples?: true;
   compareMethods?: true;
   passageDraw?: true;
@@ -117,7 +117,7 @@ const DEFAULTS: AlgoDisplayConfig = {
 };
 
 let current: AlgoDisplayConfig = { ...DEFAULTS };
-// The shell the App draws (fix round 6; see `activeShell` below).
+// The shell the App draws (see `activeShell` below).
 let renderedShell: "simple" | "classic" | null = null;
 
 export function setAlgoConfig(config: unknown): void {
@@ -163,7 +163,7 @@ export function setAlgoConfig(config: unknown): void {
     ask: root.ask?.panelEnabled === true
       ? {
           helpStyle: asHelpStyle(root.ask.helpStyle),
-          // Reader RW5d P3: show me ▸ in the panel (present only while on).
+          // Show me ▸ in the panel (present only while on).
           ...(root.ask.figures === true ? { figures: true as const } : {})
         }
       : null,
@@ -178,7 +178,7 @@ export function setAlgoConfig(config: unknown): void {
 
 const listeners = new Set<() => void>();
 
-/** RW2b fix round 13: re-render when the app snapshot's config changes (the
+/** Re-render when the app snapshot's config changes (the
  *  config watcher calls setAlgoConfig), e.g. the symbolic switch. */
 export function subscribeAlgoConfig(listener: () => void): () => void {
   listeners.add(listener);
@@ -194,12 +194,12 @@ function asHelpStyle(value: unknown): HelpStyleValue {
 /** The help style the sidecar saved (the panel's "⋯" menu or Settings). */
 export function setAdaptiveHelpStyle(style: HelpStyleValue): void {
   if (current.adaptiveHints) current = { ...current, adaptiveHints: { ...current.adaptiveHints, helpStyle: style } };
-  // Reader CA2: one stored preference, so the Ask panel follows it too.
+  // One stored preference, so the Ask panel follows it too.
   if (current.ask) current = { ...current, ask: { ...current.ask, helpStyle: style } };
   for (const listener of listeners) listener();
 }
 
-/** The help style every help surface shows (§7.4): the Ask panel's copy of
+/** The help style every help surface shows: the Ask panel's copy of
  *  the stored preference, else the hint panel's, else balanced. */
 export function storedHelpStyle(): HelpStyleValue {
   return current.ask?.helpStyle ?? current.adaptiveHints?.helpStyle ?? "balanced";
@@ -234,14 +234,14 @@ function asNumber(value: unknown, fallback: number): number {
   return typeof value === "number" && Number.isFinite(value) ? value : fallback;
 }
 
-/** RW2b fix round 13: `workbench.symbolic_checks_enabled` as the app snapshot
+/** `workbench.symbolic_checks_enabled` as the app snapshot
  *  says NOW; a mounted workbench re-renders when the watcher changes it, and
  *  gates every symbolic mark with it (AND each view's own symbolicEnabled). */
 export function useSymbolicChecksLive(): boolean {
   return useSyncExternalStore(subscribeAlgoConfig, () => current.workbenchHelp?.symbolic === true);
 }
 
-// ── The shell on screen (UX Phase 2 fix round 6) ──────────────────────────
+// ── The shell on screen ──────────────────────────
 // Before the library's snapshot has named a shell the App draws the base
 // (classic) shell, but this module's default is the sidecar's (simple). The
 // App mirrors the shell it actually draws here, so what follows the drawn

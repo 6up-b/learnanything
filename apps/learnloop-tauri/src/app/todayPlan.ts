@@ -1,13 +1,12 @@
-// UX Phase 3: Today in the simple shell (docs/specs/ux_learnloop_v1.md §7.1,
-// §4.2 rules 9 and 10, §10 3.1-3.4).
+// Today in the simple shell.
 //
 // Today is one sentence and Enter: "25 minutes today: finish §5.4 Mixtures,
 // then 6 short questions from earlier days." These helpers turn the plan DTO
 // into the learner's words. They format; they decide nothing and estimate
-// nothing (the daily loop's gate G3: every number shown is one the plan DTO
-// carries). The lanes (maintain, repair, new, push) are never named on the
+// nothing (every number shown is one the plan DTO carries). The lanes
+// (maintain, repair, new, push) are never named on the
 // surface: each is described by what it does, and the split is behind why?.
-// No count of waiting things appears anywhere (rule 10): a plan is minutes,
+// No count of waiting things appears anywhere: a plan is minutes,
 // and the threads are things to pick up, never totals.
 
 import { api } from "../api/client";
@@ -114,7 +113,7 @@ function chosenRow(block: PlanBlockDto, current: boolean): TodayRow {
   if (block.reading) {
     text = `${readingStarted(block) ? "Continue" : "Read"} ${readingTitle(block.reading.sectionTitle)}`;
   } else if (block.lessonOffer) {
-    // Teacher TE3b: a lesson offer's block (answered on its card).
+    // A lesson offer's block (answered on its card).
     text = `A lesson you could take · ${block.lessonOffer.suggestion.title}`;
   } else if (block.chosenBy === "learner_pick") {
     text = `Your pick · ${titles(block.learningObjectTitles) || "a question"}`;
@@ -192,7 +191,7 @@ function roomWords(minutesLeft: number): string {
  *  short questions from earlier days and a fix for a mix-up." Null when
  *  nothing is planned.
  *
- *  UX fix stage 3 (audit F9, one clock): the number is the plan's length, or,
+ *  The number is the plan's length, or,
  *  once begun, the room left in it (its minutes not yet given to a block:
  *  `minutesLeft` counts block estimates, not time, so it does not move while a
  *  block is answered). The rows after it are the blocks planned so far, each
@@ -223,7 +222,7 @@ export function planSentence(plan: Plan): string | null {
   const begun = plan.blocks.some((block) => block.status === "done" || Boolean(block.startedAt));
   const list = `${begun ? "Next" : "Planned so far"}: ${joinPhrases(phrases)}.`;
   if (plan.minutesAreASuggestion) {
-    // Router objective RO4: the plan's minutes are a suggestion; past them, say so plainly.
+    // The plan's minutes are a suggestion; past them, say so plainly.
     const past = Math.round(plan.minutesPastPlan ?? 0);
     const suggested = begun
       ? past > 0
@@ -240,7 +239,7 @@ export function planSentence(plan: Plan): string | null {
 
 /** The questions still ahead in the plan, counted as its sentence counts them: each unfinished chosen block's
  *  questions not yet answered (a reading or a lesson offer has none), then the projection's. The launch card's
- *  "Continue · N questions left" (owner, 2026-12-07); 0 when nothing ahead is a question. */
+ *  "Continue · N questions left"; 0 when nothing ahead is a question. */
 export function questionsLeft(plan: Plan): number {
   let count = 0;
   for (const block of plan.blocks) {
@@ -257,7 +256,7 @@ export function resumeLabel(plan: Plan): string {
   return left > 0 ? `Continue · ${left} question${left === 1 ? "" : "s"} left` : "Continue";
 }
 
-/** Re-entry after a break (DL P6): a short plan, and no debt screen. What
+/** Re-entry after a break: a short plan, and no debt screen. What
  *  slipped is behind why?, never on the surface. */
 export function reentrySentence(plan: Plan): string {
   const minutes = plan.reentry ? Math.max(1, Math.round(plan.reentry.planMinutes)) : Math.max(1, Math.round(plan.minutesBudget));
@@ -289,7 +288,7 @@ export function splitWhy(plan: Plan): string[] {
 }
 
 /** "Done for today · 26 minutes spent answering." The time spent, never a
- *  count of items. Stage 3 (F9): `actualMinutes` is the time on each answered
+ *  count of items. `actualMinutes` is the time on each answered
  *  question plus each reading block's time (daily_plan/view.py
  *  `_actual_minutes`), not the session's length, which the session summary
  *  shows beside it; the words say which. */
@@ -300,7 +299,7 @@ export function doneLine(data: DailyPlanDto): string {
   return `Done for today · ${minutesWord(minutes)} spent answering${reading}.`;
 }
 
-/** UX-6 (audit beginner-1 #80-120): "Practise for this goal" with nothing ready; a notice, never an error. */
+/** "Practise for this goal" with nothing ready; a notice, never an error. */
 export const GOAL_NOTHING_READY = "Nothing for this goal is ready to practise yet.";
 
 /** Whether the day's plan had anything in it. */
@@ -315,9 +314,9 @@ export function streakLine(streak: StreakSummary | null | undefined): string | n
   return streak.longest > streak.current ? `${days} · best ${streak.longest}` : days;
 }
 
-// ── Threads (§7.1 "Pick up a thread", Reader doc U12) ───────────────────────
+// ── Threads ("Pick up a thread") ────────────────────────────────────────────
 
-export const THREADS_SHOWN = 3; // the spec's "at most three, then more ▸" (a layout bound)
+export const THREADS_SHOWN = 3; // "at most three, then more ▸" (a layout bound)
 
 export type TodayThread =
   | { kind: "question"; key: string; text: string; place: string | null; question: QuestionQueueRowDto }
@@ -411,7 +410,7 @@ export function onYourOwnWhy(item: ScheduledItemDto): string | null {
   return null;
 }
 
-// ── Implicit sessions (§7.1, §10 3.2) ───────────────────────────────────────
+// ── Implicit sessions ───────────────────────────────────────────────────────
 
 /**
  * The minutes an implicit session opens with: the plan's minutes while the

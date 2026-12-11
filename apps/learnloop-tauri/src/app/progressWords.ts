@@ -1,5 +1,5 @@
-// Progress in words (P10; docs/specs/ux_learnloop_v1.md §7.6, "what can I do on my own now? what's fading? what's
-// next?"): the lines Progress shows above its map, from reads the sidecar already makes, each kept to that read's
+// Progress in words ("what can I do on my own now? what's fading? what's next?"): the lines Progress shows above its
+// map, from reads the sidecar already makes, each kept to that read's
 // own classification so no number here decides what counts as solid or shaky:
 //
 //  - on your own lately: `knowledge_map.progress_summary`'s topics answered on your own (unaided, unprimed, at its

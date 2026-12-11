@@ -1,4 +1,4 @@
-// The app's side of an inline check (spec §12.6; RD7): while a check is open on the desks, every other place (the old
+// The app's side of an inline check: while a check is open on the desks, every other place (the old
 // Reader, Today, the library, every tool) gives way to a plain choice, go back to the check or set it aside, instead of
 // showing material the desks' veils hold. Before the app knows whether a check is open it shows nothing of those places
 // either (fail closed); a failed read says so and offers to read again.

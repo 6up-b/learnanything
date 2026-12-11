@@ -107,7 +107,7 @@ import { wrapUpOfferArmed, type WrapUpLanding } from "./wrapUpOffer";
 import { WrapUpOffer } from "../screens/reader/WrapUpOffer";
 import { lessonRecovery } from "../screens/lessonRecovery";
 
-/** UX-6: the palette's Ask with nothing here to ask about (a notice about this place). */
+/** The palette's Ask with nothing here to ask about (a notice about this place). */
 const NOTHING_TO_ASK = "Nothing here to ask about: open a question, feedback or a note first.";
 
 type OpenSourceTarget = {
@@ -126,7 +126,7 @@ const IngestScreen = lazy(() => import("../screens/IngestScreen").then((module) 
 const ExamScreen = lazy(() => import("../screens/ExamScreen").then((module) => ({ default: module.ExamScreen })));
 const ProposalsScreen = lazy(() => import("../screens/ProposalsScreen").then((module) => ({ default: module.ProposalsScreen })));
 const RegistryReviewScreen = lazy(() => import("../screens/RegistryReviewScreen").then((module) => ({ default: module.RegistryReviewScreen })));
-// UX Phase 2: Under the hood's Analyst views and Files mount these unchanged.
+// Under the hood's Analyst views and Files mount these unchanged.
 const KnowledgeMapView = lazy(() => import("../screens/KnowledgeMapScreen").then((module) => ({ default: module.KnowledgeMapView })));
 const LibraryScreen = lazy(() => import("../screens/LibraryScreen").then((module) => ({ default: module.LibraryScreen })));
 
@@ -149,12 +149,12 @@ export function App() {
   const [reviewCounts, setReviewCounts] = useState<ReviewCountsDto | null>(null);
   const [session, setSession] = useState<SessionSnapshot | null>(null);
   const [tab, setTab] = useState<TopTab>("start");
-  // RW6a (spec §9.1, UX S11): the wrap-up offer shows where the learner lands
+  // The wrap-up offer shows where the learner lands
   // after leaving the Reader -- Today or the library -- for that one view.
   const [wrapUpLanding, setWrapUpLanding] = useState<{ tab: WrapUpLanding; seq: number } | null>(null);
   const previousTabRef = useRef<TopTab>(tab);
-  // Skim is the mute button (UX §4.12): a Reader left while skimming offers
-  // nothing where the learner lands (review F9).
+  // Skim is the mute button: a Reader left while skimming offers
+  // nothing where the learner lands.
   const readerSkimmingRef = useRef(false);
   const noteReaderSkimming = useCallback((muted: boolean) => {
     readerSkimmingRef.current = muted;
@@ -163,13 +163,13 @@ export function App() {
     const previous = previousTabRef.current;
     previousTabRef.current = tab;
     if (previous === tab) return;
-    // UX Phase 2: in the simple shell Start is Today (until Phase 3 merges
-    // them), so leaving the Reader for it lands on Today.
+    // In the simple shell Start is Today, so leaving the Reader for
+    // it lands on Today.
     const landing = shellRef.current === "simple" && tab === "start" ? "today" : tab;
     const armed = wrapUpOfferArmed(previous, landing) && !readerSkimmingRef.current;
     setWrapUpLanding(armed ? { tab: landing as WrapUpLanding, seq: Date.now() } : null);
   }, [tab]);
-  // Registry review (§5.7) + Open-in-source (§9.2) + Quick add (§1) surfaces.
+  // Registry review + Open-in-source + Quick add surfaces.
   const [registrySubjectId, setRegistrySubjectId] = useState<string | null>(null);
   // The Reader unmounts on every tab switch; the open source is kept here so
   // returning to the tab resumes it (its reads come from the query cache).
@@ -181,19 +181,19 @@ export function App() {
   // The book being read on the desks (their report: the focused book window, else the one focused last), or null with
   // none open; undefined until the desks first report in this library. Kept while the desks are not shown.
   const [deskBook, setDeskBook] = useState<{ sourceId: string; title: string } | null | undefined>(undefined);
-  // Before the desks report, the book the app restored at startup (the remembered one) stands for it (RDX-3).
+  // Before the desks report, the book the app restored at startup (the remembered one) stands for it.
   const readingBook = deskBook !== undefined ? deskBook : readerSource ? { sourceId: readerSource.card.sourceId, title: readerSource.card.title } : null;
   // Bumped when the shell opens a book on purpose (Add, the shelf's Continue),
   // so a Reader already showing another book remounts on the new one.
   const [readerOpenSeq, setReaderOpenSeq] = useState(0);
-  // TE2 landing ruling R2: the words a lesson's "Look in my library" opens the Reader's library search on. Read
+  // The words a lesson's "Look in my library" opens the Reader's library search on. Read
   // once, by the Reader that mounts for it (its readerOpenSeq), so a later remount starts with an empty box.
   const [readerLibrarySearch, setReaderLibrarySearch] = useState<{ phrase: string; seq: number } | null>(null);
-  // UX Phase 3: Today's "resume ▸" on an unfinished problem, for the Reader.
+  // Today's "resume ▸" on an unfinished problem, for the Reader.
   const [readerResume, setReaderResume] = useState<ReaderWorkbenchResume | null>(null);
-  // Each request from the palette to open the Reader's Ask (Codex review F5).
+  // Each request from the palette to open the Reader's Ask.
   const [readerAskRequest, setReaderAskRequest] = useState(0);
-  // UX Phase 1 (docs/specs/ux_learnloop_v1.md §6): Add, the shelf, connect once.
+  // Add, the shelf, connect once.
   const [libraryView, setLibraryView] = useState<LibraryView>("books");
   const [addOpen, setAddOpen] = useState(false);
   const [connectOpen, setConnectOpen] = useState(false);
@@ -202,7 +202,7 @@ export function App() {
   const [aiConnection, setAiConnection] = useState<AiConnectionDto | null>(null);
   // A link just added opens in the Reader once its text is ready.
   const [openWhenReady, setOpenWhenReady] = useState<string | null>(null);
-  // Daily-loop DL1 (§6.10): the reader opened by a plan's reading block.
+  // The reader opened by a plan's reading block.
   const [planReading, setPlanReading] = useState<{ reading: PlanReadingDto; estMinutes: number | null } | null>(null);
   const [openSource, setOpenSource] = useState<OpenSourceTarget | null>(null);
   const [quickAddOpen, setQuickAddOpen] = useState(false);
@@ -211,13 +211,13 @@ export function App() {
   const [ingestGuideActive, setIngestGuideActive] = useState(false);
   const [newVaultOpen, setNewVaultOpen] = useState(false);
   const [todayStage, setTodayStage] = useState<TodayStage>("queue");
-  // IH1: the lesson offer feedback's Next resolved to (its page shows while todayStage is "offer").
+  // The lesson offer feedback's Next resolved to (its page shows while todayStage is "offer").
   const [planOffer, setPlanOffer] = useState<PlanLessonOfferStepDto | null>(null);
-  // Daily-loop DL1: while the finite plan serves (mvp-0.14, plan.enabled),
+  // While the finite plan serves (mvp-0.14, plan.enabled),
   // feedback's Next follows it. Shares Today's cache entry.
   const dailyPlanQuery = useDailyPlan(session?.sessionId ?? null, Boolean(session));
   const planServing = dailyPlanQuery.data?.enabled === true && dailyPlanQuery.data.plan !== null;
-  // IH2: a plan read after the offer page opened that no longer has the offer's block current has moved past it. The read
+  // A plan read after the offer page opened that no longer has the offer's block current has moved past it. The read
   // the page opened beside may be older than the offer, so only a later one says so.
   const planAtOffer = useRef<{ blockId: string; read: DailyPlanDto | undefined } | null>(null);
   useEffect(() => {
@@ -250,7 +250,7 @@ export function App() {
   // the composed answer is submitted primed on the SAME item.
   const [redoContext, setRedoContext] = useState<RedoContext | null>(null);
   const [attemptId, setAttemptId] = useState<string | null>(null);
-  // §5.7: the unified Diagnostic Check review, shown instead of single-attempt
+  // The unified Diagnostic Check review, shown instead of single-attempt
   // feedback when a probe block just closed (releasedFeedback covers every
   // attempt in the block).
   const [blockReview, setBlockReview] = useState<{
@@ -261,14 +261,14 @@ export function App() {
   // The practice-exam overlay: when set, ExamScreen takes over the body (entered
   // only from the goal banner, exited back to the today tab). Not a nav tab.
   const [examGoalId, setExamGoalId] = useState<string | null>(null);
-  // The active §5.9 calibration session: when set, CalibrationScreen pre-empts
+  // The active calibration session: when set, CalibrationScreen pre-empts
   // the tab body (like the exam overlay) except while a practice/feedback round
   // for its next target is in flight — coming back from that round remounts the
   // screen, which refreshes progress. Entered from the command palette.
   const [calibrationSessionId, setCalibrationSessionId] = useState<string | null>(null);
-  // Teacher TE1: the open lesson ("Teach me this" on a topic or a Reader selection), shown over the shell.
+  // The open lesson ("Teach me this" on a topic or a Reader selection), shown over the shell.
   const [lessonEntry, setLessonEntry] = useState<LessonEntry | null>(null);
-  // Reader workbench RD9a: a lesson asked for while the desks are the current place opens in a window there (each
+  // A lesson asked for while the desks are the current place opens in a window there (each
   // ask once, by its seq) instead of over the shell.
   const [deskLessonRequest, setDeskLessonRequest] = useState<{ seq: number; entry: LessonEntry; vault: string } | null>(null);
   // A desk window's quick question, asked on the lesson screen: settled when that screen closes (back to the tab).
@@ -278,7 +278,7 @@ export function App() {
     probeReturn.current = resolve;
     setLessonEntry({ kind: "resume", lessonId });
   }), []);
-  // Learner field F2: the overlay is a "Check what I already know" quick check.
+  // The overlay is a "Check what I already know" quick check.
   // Its answers return straight to the check (results are revealed at the end),
   // instead of opening feedback after each one.
   const [quickCheckActive, setQuickCheckActive] = useState(false);
@@ -295,7 +295,7 @@ export function App() {
   useEffect(() => {
     if (!settingsOpen) setSettingsDetails(false);
   }, [settingsOpen]);
-  // Diagnosis adjudication (§2 A4) is a command overlay too: the supply step for
+  // Diagnosis adjudication is a command overlay too: the supply step for
   // the eval store, opened over whatever screen is mounted.
   const [adjudicateOpen, setAdjudicateOpen] = useState(false);
   const [libraryFocus, setLibraryFocus] = useState<{ patchId: string; itemId: string } | null>(null);
@@ -306,9 +306,9 @@ export function App() {
   const [paletteEntityIds, setPaletteEntityIds] = useState<string[]>([]);
   const [palettePracticeItemIds, setPalettePracticeItemIds] = useState<string[]>([]);
   const [toast, setToast] = useState<string | null>(null);
-  // UX Phase 2 (§7.9): the simple shell's notices; classic keeps `toast`.
+  // The simple shell's notices; classic keeps `toast`.
   const [notices, setNotices] = useState<ShellNotice[]>([]);
-  // UX Phase 2 (§5.2): the Under-the-hood tool on screen when it isn't one
+  // The Under-the-hood tool on screen when it isn't one
   // of the old tabs (those are their own tab), and Keyboard & help.
   const [uthToolState, setUthToolState] = useState<UthToolId>(() => rememberedTool());
   const [keysHelpOpen, setKeysHelpOpen] = useState(false);
@@ -325,11 +325,11 @@ export function App() {
   // re-opening the same question mid-session would show an empty editor.
   const [localDraft, setLocalDraft] = useState<PracticeDraftMirror | null>(null);
   const onPracticeDraft = useCallback((draft: PracticeDraftMirror) => setLocalDraft(draft), []);
-  // Mobile M2a: the session came back from a phone; the open question reopens on its checkpoint.
+  // The session came back from a phone; the open question reopens on its checkpoint.
   const [handoffEpoch, setHandoffEpoch] = useState(0);
   const sessionMoved = useSessionMoved();
   const [libraryNoteId, setLibraryNoteId] = useState<string | null>(null);
-  // F6 Repair (§4.10): a detail overlay launched with a misconception id. Not a
+  // Repair: a detail overlay launched with a misconception id. Not a
   // tab. openRepair is the App-level entry point — wire it to Feedback's "repair
   // this" and Today cards as well (pass onRepair={openRepair}).
   const [repairMisconceptionId, setRepairMisconceptionId] = useState<string | null>(null);
@@ -340,18 +340,18 @@ export function App() {
   // episode in `treatment` forever (it is never reused). Stash it, route the
   // learner to session start, and resume the primed retry when a session begins.
   const [pendingPrimedItemId, setPendingPrimedItemId] = useState<string | null>(null);
-  // RW3a: "check me" on a Reader margin cue -- the item it opened (back from
+  // "check me" on a Reader margin cue -- the item it opened (back from
   // its practice or feedback returns to the passage) and one waiting for a
   // session to begin.
   const [readerReturn, setReaderReturn] = useState<ReaderReturn | null>(null);
   const [pendingCheckMe, setPendingCheckMe] = useState<ReaderCheckMeRequest | null>(null);
-  // RW2a (UX S6): back from a Reader workbench attempt's feedback opens its
+  // Back from a Reader workbench attempt's feedback opens its
   // problem read-only in the Reader; cleared once the Reader has shown it.
   const [readerWorkbenchAttempt, setReaderWorkbenchAttempt] = useState<string | null>(null);
-  // RW2a (D40): a cue's "check me", picked and served, waiting for the Reader
+  // A cue's "check me", picked and served, waiting for the Reader
   // to open it in the working posture with the book hidden.
   const [readerCheck, setReaderCheck] = useState<ReaderWorkbenchCheck | null>(null);
-  // RW4b: "use this one" on a textbook exercise, waiting for the Reader to
+  // "use this one" on a textbook exercise, waiting for the Reader to
   // open it (its source open) or for a session to begin; and the card it came
   // from, kept so its admitted item opens as that exercise's learner pick.
   const [readerExercise, setReaderExercise] = useState<ReaderExerciseRequest | null>(null);
@@ -386,23 +386,22 @@ export function App() {
     },
     []
   );
-  // Reader CA2: the practice screen's own Ask (the docked panel, or inline
+  // The practice screen's own Ask (the docked panel, or inline
   // in steps) while the panel is on; the palette opens it instead of the overlay.
   const practiceAskOpenRef = useRef<(() => void) | null>(null);
   const onPracticeAskOpener = useCallback((open: (() => void) | null) => {
     practiceAskOpenRef.current = open;
   }, []);
 
-  // UX Phase 2's switch, read from the snapshot. Until the current library's
+  // The shell's switch, read from the snapshot. Until the current library's
   // snapshot has named it, the app is the base shell exactly (classic): its
-  // nav, its keys and its toast (fix round 3, whole-stage verify
-  // 20261021-130232-Uk06Al item 3). A per-machine cache of the last shell let
+  // nav, its keys and its toast. A per-machine cache of the last shell would let
   // a stale "simple" run simple keys before a classic library had loaded, so
   // there is none: only the snapshot is authoritative.
   const shell: ShellMode = snapshot ? algoConfig().shell : "classic";
   // Mirrored for what follows the shell on screen (key scopes, the screens'
-  // target rule), so the loading and startup-error frames are classic too
-  // (fix round 6). Set while rendering, so children drawn in the same pass
+  // target rule), so the loading and startup-error frames are classic too.
+  // Set while rendering, so children drawn in the same pass
   // read it, and again after each commit: React.StrictMode (the dev app)
   // runs every effect's cleanup once right after mounting, and a mount-only
   // effect then left the mirror cleared. Cleared when the App unmounts.
@@ -414,35 +413,35 @@ export function App() {
   const shellRef = useRef<ShellMode>(shell);
   shellRef.current = shell;
   const simple = shell === "simple";
-  // UX Phase 3 (§7.1, §10 3.2): sessions are implicit in the simple shell.
+  // Sessions are implicit in the simple shell.
   // The session the shell knows now, ahead of the render that shows it (an
   // implicit start or Begin sets it at once), so a continuation never starts
   // a second one.
   const sessionRef = useRef<SessionSnapshot | null>(session);
   sessionRef.current = session;
   const implicitStartRef = useRef<Promise<SessionSnapshot | null> | null>(null);
-  // Landing (F7): the one start_session in flight, whoever asked for it
+  // The one start_session in flight, whoever asked for it
   // (Today's Begin, a list pick, an implicit start). A second caller joins it,
   // because a second start would close the first, seconds-old session.
   const pendingStartRef = useRef<Promise<SessionSnapshot | null> | null>(null);
-  // UX Phase 3 fix round 1 (F1): which vault the shell is on. A vault change
+  // Which vault the shell is on. A vault change
   // bumps it before the selection is sent, so an implicit start begun on the
   // old vault (and whatever its action does next) stops at its next step
   // instead of starting, installing or acting on a session in the new one.
   const vaultGenRef = useRef(0);
-  // Fix round 2 (F1, re-review): how many vault changes are under way, from
+  // How many vault changes are under way, from
   // their first step until the replacement vault has loaded. The old vault's
   // screen stays on show while the selection is sent, and anything it sends
   // after that reaches the new vault, so no session starts in that window.
   const vaultChangesRef = useRef(0);
 
   const pushNotice = useCallback((input: NoticeInput) => setNotices((list) => addNotice(list, input)), []);
-  // UX-6: a notice about one place leaves when the learner moves to another.
+  // A notice about one place leaves when the learner moves to another.
   useEffect(() => {
     setNotices((list) => resolveNotices(list, "place"));
   }, [tab]);
   // An error: classic's red toast, or the simple shell's red error. A screen
-  // may hand over the rejection and a retry (Codex review F3): the error then
+  // may hand over the rejection and a retry: the error then
   // shows its code under details, and Try again when the sidecar said it is
   // retryable. Classic shows the sentence, as before.
   const onError = useCallback(
@@ -454,7 +453,7 @@ export function App() {
       const command = report?.error === undefined ? null : getCommandError(report.error);
       const code = command?.code ?? null;
       // Try again only for a retryable failure whose report names its source
-      // and a self-contained retry (fix round 3).
+      // and a self-contained retry.
       if (command?.retryable && report?.retry && report.source) {
         pushNotice({ kind: "error", text: message, code, retry: report.retry, source: report.source });
       } else {
@@ -499,9 +498,8 @@ export function App() {
     [pushNotice]
   );
   // Settings shows one message, the newest. Closing Settings or clicking that
-  // message dismisses only it (fix round 2, whole-stage verify
-  // 20261021-114726-Jrt7sA item 2): the queue keeps every unresolved error
-  // and every notice not yet delivered. Classic clears its one toast, as before.
+  // message dismisses only it: the queue keeps every unresolved error
+  // and every notice not yet delivered. Classic clears its one toast, as base does.
   const settingsNotice: ShellNotice | null = simple ? notices[notices.length - 1] ?? null : null;
   const settingsNoticeId = settingsNotice?.id ?? null;
   const dismissSettingsNotice = useCallback(() => {
@@ -520,7 +518,7 @@ export function App() {
     api.getAiConnection().then(setAiConnection, () => setAiConnection(null));
   }, []);
 
-  // First run (§6.1): a library with nothing in it opens on the Library's
+  // First run: a library with nothing in it opens on the Library's
   // welcome — one place to drop a book — instead of an empty Start screen.
   const landOnLibraryIfEmpty = useCallback(async (appSnapshot: AppSnapshot) => {
     if ((appSnapshot.vault?.counts.learningObjects ?? 0) > 0) return;
@@ -535,7 +533,7 @@ export function App() {
     }
   }, []);
 
-  // UX Phase 2: open where the learner was last (simple shell, per machine).
+  // Open where the learner was last (simple shell, per machine).
   const restoreLastPlace = useCallback(async (appSnapshot: AppSnapshot) => {
     const place = rememberedPlace();
     if (place === "underhood") {
@@ -547,9 +545,8 @@ export function App() {
     } else if (place) {
       setTab(tabForPlace(place, Boolean(appSnapshot.activeSession)));
     }
-    // The book open in the Reader comes back whatever the landing place (fix
-    // round 4, whole-stage verify 20261021-134216-8mdDfN item 3): restarting
-    // on Progress, Alt+3 and "Continue reading" open the last book, not the
+    // The book open in the Reader comes back whatever the landing place:
+    // restarting on Progress, Alt+3 and "Continue reading" open the last book, not the
     // shelf. Only a Reader that has not been given a book yet takes it.
     const root = appSnapshot.vault?.root;
     const sourceId = root ? rememberedBook(root) : null;
@@ -676,9 +673,9 @@ export function App() {
   // is a handful of indexed COUNTs, which is what makes hanging it off tab
   // changes affordable.
   const vaultRoot = snapshot?.vault?.root ?? null;
-  // Lessons LS3: unsent lesson words and input slots belong to the vault open now (a copy holds the same lesson ids).
+  // Unsent lesson words and input slots belong to the vault open now (a copy holds the same lesson ids).
   lessonRecovery.setVault(vaultRoot);
-  // The vault's inline checks (RD7, spec §12.6) belong to the app, not to the desks: a check open on the desks holds
+  // The vault's inline checks belong to the app, not to the desks: a check open on the desks holds
   // every other place too. Nothing that shows study material renders before the read says whether one is open.
   const deskChecks = useMemo(() => (vaultRoot ? new CheckDesk(LIVE_CHECK_TRANSPORT, mintCheckId) : null), [vaultRoot]);
   useSyncExternalStore(deskChecks?.subscribe ?? noSubscription, deskChecks?.getVersion ?? noVersion);
@@ -698,8 +695,8 @@ export function App() {
   }, []);
   // A desk lesson request belongs to the vault it was asked in: another vault never replays it.
   useEffect(() => { setDeskLessonRequest(null); }, [vaultRoot]);
-  // Mobile PR-7 (§3.3): the queue-revision poll lives here so a change is seen and the
-  // open session re-read on every screen. Ruling R2: it refetches and reloads only on
+  // The queue-revision poll lives here so a change is seen and the
+  // open session re-read on every screen. It refetches and reloads only on
   // Today's list; anywhere else the change waits for the return to Today.
   useQueueRevisionPoll({
     vaultRoot,
@@ -750,7 +747,7 @@ export function App() {
     localStorage.setItem("learnloop.tab", tab);
   }, [tab]);
 
-  // UX Phase 2 (§10 2.1): remember the last place, the tool and the book.
+  // Remember the last place, the tool and the book.
   const hasSnapshot = snapshot !== null;
   useEffect(() => {
     if (!simple || !hasSnapshot) return;
@@ -764,7 +761,7 @@ export function App() {
   }, [simple, hasSnapshot, tab, uthToolState]);
   // The book being read, per library. Closing its last window on the desks
   // forgets it, so the next start does not reopen a book the learner put
-  // down (fix round 5); a library switch does not count as closing.
+  // down; a library switch does not count as closing.
   const rememberedBookRef = useRef<string | null>(null);
   useEffect(() => {
     if (!simple || !vaultRoot) return;
@@ -786,7 +783,7 @@ export function App() {
     if (root) recordRecentVault(root);
   }, [snapshot?.vault?.root]);
 
-  // UX Phase 2: the shell's keys come from the one shared key map
+  // The shell's keys come from the one shared key map
   // (app/keymap.ts); classic's bindings there are the base shell's exactly.
   const runKeyActionRef = useRef<(action: KeyAction) => void>(() => undefined);
   runKeyActionRef.current = (action: KeyAction) => {
@@ -812,7 +809,7 @@ export function App() {
     [session, practiceItemId, localDraft]
   );
   // Practised subjects first (the sidecar's order), by title: a new book's
-  // subject never becomes the default elsewhere (usability round 1, U10).
+  // subject never becomes the default elsewhere.
   const subjectOptions = useMemo(() => {
     const titles = new Map((snapshot?.vault?.subjectTitles ?? []).map((entry) => [entry.id, entry.title]));
     return (snapshot?.vault?.subjects ?? []).map((id) => ({ id, title: titles.get(id) ?? id }));
@@ -838,7 +835,7 @@ export function App() {
   }, []);
 
   // The action itself, throwing on failure: its Try again runs exactly this
-  // (fix round 3: a retry is self-contained and reports a request that ran).
+  // (a retry is self-contained and reports a request that ran).
   const applyGradingProvider = useCallback(
     async (provider: string) => {
       const result = await api.setGradingProvider(provider);
@@ -881,24 +878,24 @@ export function App() {
     setTodayNoGoalBannerDismissed(false);
     sessionRef.current = next;
     setSession(next);
-    // A notice that asked for a session is resolved now (usability round 2;
-    // UX Phase 2's notices drop every notice a session resolves).
+    // A notice that asked for a session is resolved now (the shell's notices
+    // drop every notice a session resolves).
     if (shellRef.current === "classic") setToast(noticeAfterSessionBegins);
     else setNotices((list) => resolveNotices(list, "session"));
     setTab("today");
-    // RW3a: a Reader check waiting on a session opens now, as a learner pick.
+    // A Reader check waiting on a session opens now, as a learner pick.
     if (pendingCheckMe) {
       setPendingCheckMe(null);
       void pickCheckMe(pendingCheckMe, next.sessionId, { fromStart: true });
       return;
     }
-    // RW4b: an exercise waiting on a session opens now, in the Reader.
+    // An exercise waiting on a session opens now, in the Reader.
     if (pendingExercise) {
       setPendingExercise(null);
       openReaderExercise(pendingExercise, { fromStart: true });
       return;
     }
-    // Daily-loop DL1: Begin starts today's plan at its first step (§6.7).
+    // Begin starts today's plan at its first step.
     if (firstStep && !pendingRedo && !pendingPrimedItemId) {
       if (firstStep.kind === "lesson_offer") {
         openPlanOffer(firstStep);
@@ -945,14 +942,14 @@ export function App() {
     setTodayStage("queue");
   }
 
-  // UX Phase 3 (§7.1, §10 3.2): an implicit session. The first practice
+  // An implicit session. The first practice
   // action with no session open starts one with the remembered minutes (the
   // plan's, as Today's Begin uses) and then carries on; no "start a session
   // first" notice. One start at a time: a second action waits for the same
   // one. Starting a session changes nothing about what is served: it is the
   // session the learner's Begin would have opened.
   //
-  // Fix round 1 (F1): the start belongs to the vault it was asked on. After
+  // The start belongs to the vault it was asked on. After
   // each step it checks that vault is still the open one; across a vault
   // change it starts nothing, installs nothing and says nothing (it answers
   // null, so its action stops too).
@@ -967,7 +964,7 @@ export function App() {
       try {
         const minutes = await implicitSessionMinutes();
         if (!current()) return null;
-        // Landing (F7): Begin may have installed a session while the minutes
+        // Begin may have installed a session while the minutes
         // were being read; carry on in it instead of starting another.
         if (sessionRef.current) return sessionRef.current;
         if (minutes === null) {
@@ -989,14 +986,14 @@ export function App() {
   }
 
   /** Start a session on the open vault: Today's Begin (and its list picks)
-   *  and the implicit start. Fix round 2: the shell owns the start, bound to
-   *  the vault. While a vault change is under way it sends nothing (F1);
+   *  and the implicit start. The shell owns the start, bound to
+   *  the vault. While a vault change is under way it sends nothing;
    *  across a change it installs nothing and answers null. On the same vault
    *  the session is the shell's as soon as it answers, before the caller's
    *  next step, so it survives Today unmounting on ordinary navigation and no
-   *  second start follows (F7). Where the learner lands is the caller's. */
+   *  second start follows. Where the learner lands is the caller's. */
   function startSessionHere(minutes: number): Promise<SessionSnapshot | null> {
-    // Landing (F7): one pending start, shared. A caller that arrives while a
+    // One pending start, shared. A caller that arrives while a
     // start is in flight gets that start's session (its own minutes are moot:
     // the learner has one session).
     if (pendingStartRef.current) return pendingStartRef.current;
@@ -1004,7 +1001,7 @@ export function App() {
     const generation = vaultGenRef.current;
     let request: Promise<SessionSnapshot | null>;
     try {
-      // M2a (§6.5): a session a phone holds asks first; Cancel answers null.
+      // A session a phone holds asks first; Cancel answers null.
       request = startSessionOrAsk({ availableMinutes: minutes });
     } catch (error) {
       return Promise.reject(error);
@@ -1026,7 +1023,7 @@ export function App() {
   }
 
   /** An action that needs a session, with none open: an implicit start, then
-   *  the action, only while the vault it was asked on is still open (F1). */
+   *  the action, only while the vault it was asked on is still open. */
   function withImplicitSession(action: (started: SessionSnapshot, stillOpen: () => boolean) => void) {
     if (vaultChangesRef.current > 0) return;
     const generation = vaultGenRef.current;
@@ -1070,13 +1067,13 @@ export function App() {
     showPractice(id);
   }
 
-  // RW3a (spec §6.1, D40): "check me" on a margin cue opens one item as an
+  // "check me" on a margin cue opens one item as an
   // ordinary attempt on your own -- a learner pick through the daily plan
   // when it serves, else the open serves it with the proposal's delivery --
   // on the practice screen, so the book is out of view until the workbench's
-  // working posture lands (RW2a). Back from it returns to the passage.
+  // working posture lands. Back from it returns to the passage.
   //
-  // RW2a (D40, UX S7): with the workbench on, it stays in the Reader. The
+  // With the workbench on, it stays in the Reader. The
   // pick is recorded exactly as before, the item is served once as the
   // practice screen would serve it (the plan-off proposal's delivery
   // included), and the Reader opens it in the working posture with the book
@@ -1086,7 +1083,7 @@ export function App() {
   async function pickCheckMe(
     request: ReaderCheckMeRequest,
     sessionId: string,
-    // UX Phase 3 fix round 1 (F1): after an implicit start, whether the vault
+    // After an implicit start, whether the vault
     // it started in is still the open one (checked after each request).
     options: { fromStart?: boolean; stillOpen?: () => boolean } = {}
   ): Promise<boolean> {
@@ -1101,14 +1098,14 @@ export function App() {
         const served = await api.getPracticeItem(request.practiceItemId, sessionId, offer.proposalOrigin ?? null);
         if (!stillOpen()) return false;
         setReaderCheck(readerWorkbenchCheck(request, offer, served.prompt));
-        // Reader CA6b (Codex review F8): a check from side by side's second
+        // A check from side by side's second
         // pane is that book's; the Reader opens it there (at the mark's
         // passage, the way back), as the Reader alone on that book would.
-        // Fix round 4 (verify finding 2): the Reader opened again here keeps
+        // The Reader opened again here keeps
         // the way back to side by side (besideTrail), as the practice
         // screen's back does: Alt+← reopens side by side after the session starts.
         if (options.fromStart || (readingBook !== null && readingBook.sourceId !== request.card.sourceId)) {
-          // Fix round 5 (verify finding 2): and the check's own reading, so the
+          // And the check's own reading, so the
           // Reader opens it (or refuses the check honestly when that reading
           // is no longer the book's), never another reading with its passage.
           setReaderSource({ card: request.card, spanId: request.spanId, reading: request.reading.extractionId,
@@ -1121,7 +1118,7 @@ export function App() {
       setPracticeOffer(offer);
       setReaderReturn({
         card: request.card, spanId: request.spanId, practiceItemId: request.practiceItemId, reading: request.reading.extractionId,
-        // Reader CA6b (Codex re-review F8): begun in side by side's second pane, back keeps the way there.
+        // Begun in side by side's second pane, back keeps the way there.
         ...(request.besideTrail ? { besideTrail: request.besideTrail } : {}),
       });
       setPrimedRetry(false);
@@ -1137,7 +1134,7 @@ export function App() {
     }
   }
 
-  // RW2a: a Reader workbench submit goes to feedback, keeping the way back to
+  // A Reader workbench submit goes to feedback, keeping the way back to
   // its problem; the submit may have started the practice session.
   const onReaderWorkbenchSubmitted: NonNullable<ReaderWorkbenchProps["onSubmitted"]> = (result, at) => {
     setSession((current) => sessionAfterWorkbenchSubmit(current, result.practiceSession));
@@ -1158,12 +1155,12 @@ export function App() {
         initialAttemptId: readerWorkbenchAttempt,
         onInitialAttemptShown: () => setReaderWorkbenchAttempt(null),
         checkMe: readerCheck,
-        // RW4b fix round 4 (F9): the shell forgets the request the Reader
+        // The shell forgets the request the Reader
         // showed, by identity; a newer one queued since stays.
         onCheckMeShown: (shown) => setReaderCheck((current) => consumeShown(current, shown)),
         exercise: readerExercise,
         onExerciseShown: (shown) => setReaderExercise((current) => consumeShown(current, shown)),
-        // RW4b fix round 4 (R1): an exercise's admission may have started the
+        // An exercise's admission may have started the
         // practice session its pick was made in.
         onPracticeSession: (practiceSession) => setSession((current) => sessionAfterWorkbenchSubmit(current, practiceSession)),
         ...(simple
@@ -1172,7 +1169,7 @@ export function App() {
       }
     : undefined;
 
-  // RW4b (spec §7.4): "use this one" on a textbook exercise. Like a check, it
+  // "use this one" on a textbook exercise. Like a check, it
   // needs a session (its item becomes a learner pick); the Reader opens the
   // problem at once on the verbatim statement while the import runs.
   function openReaderExercise(request: ReaderExerciseRequest, options: { fromStart?: boolean } = {}) {
@@ -1213,7 +1210,7 @@ export function App() {
   }
 
   /** Back from a Reader check's practice or feedback: the passage, in the
-   *  Reader; from a Reader workbench attempt (RW2a), its problem read-only. */
+   *  Reader; from a Reader workbench attempt, its problem read-only. */
   function backFromPractice(options: { showProblem?: boolean } = {}) {
     if (readerReturn && returnsToReader(readerReturn, practiceItemId)) {
       const target = readerTargetBack(readerReturn, { showProblem: options.showProblem !== false });
@@ -1228,9 +1225,9 @@ export function App() {
     setTodayStage("queue");
   }
 
-  // Daily-loop DL1 (§6.10): a reading step opens the reader at its section.
+  // A reading step opens the reader at its section.
   // Each is the action, throwing on failure, and its reporting wrapper; the
-  // Try again runs the action itself (fix round 3).
+  // Try again runs the action itself.
   async function openPlanReadingNow(reading: PlanReadingDto, estMinutes: number | null) {
     const library = await api.getSourceLibrary();
     const target = readerTargetForReading(reading, library.sources);
@@ -1256,9 +1253,9 @@ export function App() {
     }
   }
 
-  // UX Phase 3 (§7.1 threads): an open question opens in its book at its
-  // passage; an unfinished problem opens there and resumes (Reader K6).
-  // Fix round 1 (F3): the passage keeps the reading it was found on, so the
+  // An open question opens in its book at its
+  // passage; an unfinished problem opens there and resumes.
+  // The passage keeps the reading it was found on, so the
   // Reader places it on that reading or translates it (re-read safety),
   // never takes a bare span id as the open reading's.
   async function openPassageNow(sourceId: string, spanId: string | null, reading: string | null) {
@@ -1286,13 +1283,13 @@ export function App() {
     }
   }
   function resumeProblem(problem: WorkbenchOpenProblemDto) {
-    // F3: the problem names its reading; the workbench resumes it only on
+    // The problem names its reading; the workbench resumes it only on
     // that reading (another one open says why instead).
     setReaderResume({ sessionId: problem.sessionId, sourceId: problem.sourceId, extractionId: problem.extractionId });
     void openPassage(problem.sourceId, problem.spanIds[0] ?? null, problem.extractionId);
   }
 
-  // Daily-loop DL2 (Reader §9.3 item 9): "Back to where you studied this"
+  // "Back to where you studied this"
   // after a check on your own. A link the learner follows, never a jump.
   async function openStudiedNow(restoration: IntentRestorationDto) {
     const library = await api.getSourceLibrary();
@@ -1303,7 +1300,7 @@ export function App() {
     }
     setReaderSource(target);
     // A new open request: the desks take each request once, so one sent before (a startup restore, a return) must not
-    // stand for this one (RDX-2).
+    // stand for this one.
     setReaderOpenSeq((seq) => seq + 1);
     setTab("reader");
   }
@@ -1318,12 +1315,12 @@ export function App() {
     }
   }
 
-  // Daily-loop DL1 (§6.5): where feedback's Next goes under the plan. An item
+  // Where feedback's Next goes under the plan. An item
   // inside the current block opens directly; a new block's line, a reading
   // step or the done screen are shown by Today's plan view (continue on Enter).
   function routePlanStep(step: PlanStepDto | null) {
     if (step && step.kind === "lesson_offer") {
-      // Instruct hand-off IH1: a lesson offer gets its own page, not the plan view's line.
+      // A lesson offer gets its own page, not the plan view's line.
       setPlanOffer(step);
       setTodayStage("offer");
       return;
@@ -1348,7 +1345,7 @@ export function App() {
     setTodayStage("offer");
   }
 
-  // IH1: the offer page was answered. Start (or an alternative) has opened its lesson (the plan goes on at its next block when the
+  // The offer page was answered. Start (or an alternative) has opened its lesson (the plan goes on at its next block when the
   // lesson closes, so Today is where the learner lands); any other answer goes straight on to the step the plan
   // would have served.
   function answerPlanOffer(response: "accepted" | "chose_alternative" | "declined") {
@@ -1356,7 +1353,7 @@ export function App() {
     setPlanOffer(null);
     setTodayStage("queue");
     // Start and an alternative both open a lesson; only "Not now" moves the plan on at once. It answers the offer and asks
-    // for nothing else, so a boundary held for an open problem stays held (IH6): Today says so, and no decision is drawn
+    // for nothing else, so a boundary held for an open problem stays held: Today says so, and no decision is drawn
     // before that problem's answer exists.
     if (response !== "declined" || !sessionId) return;
     void api.nextPlanItem({ sessionId, serve: false })
@@ -1369,14 +1366,14 @@ export function App() {
       );
   }
 
-  // IH2: the offer on the page has been superseded (a read crossed the boundary while it was up). Nothing on the page can
+  // The offer on the page has been superseded (a read crossed the boundary while it was up). Nothing on the page can
   // answer it any more, so it closes and Today shows what the plan holds now.
   function closeOfferPage() {
     setPlanOffer(null);
     setTodayStage("queue");
   }
 
-  // IH3: "Something else would help" on the offer page was chosen and served. The offer it replaced has ended, so the page
+  // "Something else would help" on the offer page was chosen and served. The offer it replaced has ended, so the page
   // closes: a lesson opens as the learner's own start, anything else goes where the step it served goes.
   function answerSomethingElseOnOffer(result: SomethingElseChosenDto) {
     setPlanOffer(null);
@@ -1443,7 +1440,7 @@ export function App() {
     setPrimedRetry(false);
     setRedoContext(null);
     if (calibrationSessionId && quickCheckActive) {
-      // Quick check: hold the result until the check ends (field §5.2). The
+      // Quick check: hold the result until the check ends. The
       // calibration screen lists every answer, with its feedback, at the end.
       setAttemptId(null);
       setTodayStage("queue");
@@ -1453,12 +1450,12 @@ export function App() {
     setTodayStage("feedback");
   }
 
-  // Teacher TE1: "Teach me this" on a Reader selection opens a lesson on its section's topics.
+  // "Teach me this" on a Reader selection opens a lesson on its section's topics.
   function teachMeFromReader(request: { extractionId: string; spanIds: string[] }) {
     openLessonEntry({ kind: "open", entry: "reader_selection", selection: request });
   }
 
-  // Reader workbench RD9a (spec §11.1): with the desks as the current place, a lesson opens in a window on the current
+  // With the desks as the current place, a lesson opens in a window on the current
   // desk instead of switching screens; anywhere else it is the lesson screen, as before.
   function openLessonEntry(entry: LessonEntry) {
     if (tab === "reader" && vaultRoot) {
@@ -1469,9 +1466,9 @@ export function App() {
     setLessonEntry(entry);
   }
 
-  // Learner field F2: "Check what I already know" from the LO inspector.
+  // "Check what I already know" from the LO inspector.
   async function startQuickCheck(learningObjectIds: string[], beforeOpen?: () => void) {
-    // F1: after an implicit start, the vault this check was asked on; the
+    // After an implicit start, the vault this check was asked on; the
     // start and the check both stop if another vault opened meanwhile.
     const generation = vaultGenRef.current;
     const implicit = !session && shellRef.current === "simple";
@@ -1508,7 +1505,7 @@ export function App() {
     setTodayStage("blockReview");
   }
 
-  // TE2 landing ruling R2 (spec_teacher_v1 rev 5 §11.5): a typed goal's leftover, "Look in my library": the lesson
+  // A typed goal's leftover, "Look in my library": the lesson
   // setup closes and the Reader opens on its library search (no book open) with the leftover's words.
   function lookInLibrary(phrase: string) {
     const seq = readerOpenSeq + 1;
@@ -1526,7 +1523,7 @@ export function App() {
     setTab("library");
   }
 
-  // Mobile M2a (§6.5): the banner's choices. Taking it back keeps the session's id, its
+  // The banner's choices. Taking it back keeps the session's id, its
   // caps and the phone's draft: the mirror goes, the checkpoint is what a screen restores,
   // and the question reopens on it (the epoch), since the phone may have moved on.
   function installHandedSession(next: SessionSnapshot) {
@@ -1649,7 +1646,7 @@ export function App() {
     if (next !== "today") setTodayStage("queue");
   }
 
-  // UX Phase 2 (§5.1): a place is a view over the tabs.
+  // A place is a view over the tabs.
   function gotoPlace(place: Place) {
     // Today's place while a question (a short check among them) or its feedback is open on Today: its tab is
     // already Today's, so moving to it changed nothing. It goes back to the plan, as esc does.
@@ -1657,13 +1654,13 @@ export function App() {
     gotoTab(tabForPlace(place, Boolean(session)));
   }
 
-  // UX Phase 2 (§5.2): open a tool under the hood. The old tabs are their own
+  // Open a tool under the hood. The old tabs are their own
   // tools; the rest show on the Under-the-hood tab.
   function selectUthTool(tool: UthToolId, options: { openOverlay?: boolean } = {}) {
     setUthToolState(tool);
     gotoTab(isTabTool(tool) ? tool : "underhood");
     // The mistake history is the `learnloop diff` overlay: picking it opens
-    // it at once; coming back to Under the hood on it does not (harness walk).
+    // it at once; coming back to Under the hood on it does not.
     if (tool === "mistakes" && options.openOverlay !== false) setReviewOpen(true);
   }
 
@@ -1680,7 +1677,7 @@ export function App() {
     }
   }
 
-  // Launch the F6 Repair flow (§4.10) for a misconception. Shared entry point
+  // Launch the Repair flow for a misconception. Shared entry point
   // for Review's working hypotheses and (once wired) Feedback / Today.
   function openRepair(misconceptionId: string, factorId?: string | null) {
     setRepairFactorId(factorId ?? null);
@@ -1715,8 +1712,8 @@ export function App() {
     setTodayStage("queue");
   }
 
-  // Owner bug (Dec 7): feedback's Ask belongs to that feedback. It docks beside
-  // it (Reader CA2) but lives in the one ask state the modal below also reads,
+  // Feedback's Ask belongs to that feedback. It docks beside
+  // it but lives in the one ask state the modal below also reads,
   // so whatever left feedback (Next, Back, a key that reached feedback's
   // shortcuts) carried the question onto Today as the old modal. Leaving an
   // attempt's feedback closes its Ask, before paint; a feedback question
@@ -1770,7 +1767,7 @@ export function App() {
   // Handoff from the Proposals screen: open the proposal's payload in the Library editor.
   function gotoLibraryProposal(patchId: string, itemId: string) {
     setLibraryFocus({ patchId, itemId });
-    // UX Phase 2: the payload editor is under the hood → Files.
+    // The payload editor is under the hood → Files.
     if (simple) {
       selectUthTool("files");
       return;
@@ -1787,8 +1784,8 @@ export function App() {
     setTab("reader");
   }, []);
 
-  // Add (§6.2): a file opens in the Reader at once; a link opens when ready.
-  // UX-5 (audit student-1 #33): a past exam or problem set is kept in the
+  // Add: a file opens in the Reader at once; a link opens when ready.
+  // A past exam or problem set is kept in the
   // Library (the Reader refuses it); say where it went and what it does.
   const keepAddedItem = useCallback(
     (item: AddSourceItemDto) => {
@@ -1894,7 +1891,7 @@ export function App() {
     setPendingRedo(null);
     setIngestJobId(null);
     setProposalFocusPatchId(null);
-    // The Reader's requests are the vault's being left (review fix round, major 11): its library search words, its
+    // The Reader's requests are the vault's being left: its library search words, its
     // book and the plan reading's banner never reach the next vault's desks.
     setReaderSource(null);
     setReaderLibrarySearch(null);
@@ -1916,12 +1913,12 @@ export function App() {
     async (path: string) => {
       let selected = false;
       let selectionAttempted = false;
-      // UX Phase 3 fix round 1 (F1): every implicit start still pending
+      // Every implicit start still pending
       // belongs to the vault being left. From here it stops at its next step
       // (the selection is sent ahead of anything it would send), and a new
       // action starts its own.
       //
-      // Fix round 2 (F1, re-review): and no start begins until the
+      // And no start begins until the
       // replacement vault has loaded (the old screen is still on show while
       // the selection is sent). The generation moves again once it has, so
       // nothing asked during the change acts afterwards either.
@@ -1945,7 +1942,7 @@ export function App() {
         flushSync(() => {
           setSnapshot(null);
           setSession(null);
-          // Lessons LS3: the lesson overlay is the vault being left's (a copy can hold the same lesson and question ids);
+          // The lesson overlay is the vault being left's (a copy can hold the same lesson and question ids);
           // it goes now, its unsent words staying filed under that vault.
           setLessonEntry(null);
         });
@@ -1998,7 +1995,7 @@ export function App() {
   };
 
   // The Library place; with no book open, the Reader shows its shelf too
-  // (spec K5, usability round 2: one shelf, not a second list of books).
+  // (one shelf, not a second list of books).
   function libraryPlace(booksOnly = false) {
     return (
       <LibraryPlace
@@ -2022,7 +2019,7 @@ export function App() {
     );
   }
 
-  // UX Phase 2 (§7.8): one plain line in the bar, only when grading — which
+  // One plain line in the bar, only when grading — which
   // the learner uses — is down: not a manual choice, and an AI is connected.
   const gradingTrouble =
     simple &&
@@ -2032,11 +2029,11 @@ export function App() {
     aiConnection.needs !== "connect" &&
     !(snapshot.health.ai?.ready ?? snapshot.health.codex.ready ?? false);
 
-  // UX Phase 2 (§7.9): while the Reader has a book open, notices wait (errors show).
+  // While the Reader has a book open, notices wait (errors show).
   const readerHolding =
     simple && tab === "reader" && readingBook !== null && !examGoalId && !calibrationSessionId;
 
-  // UX Phase 2 (§5.1, §10 2.4): the palette's plain commands, first.
+  // The palette's plain commands, first.
   function paletteCommands(): PaletteCommand[] {
     const current = uthTool(uthToolOfTab(tab, uthToolState));
     return [
@@ -2079,13 +2076,13 @@ export function App() {
           const practicing = tab === "today" && todayStage === "practice";
           // On a question the shell already says why it can't (teach-back, checks).
           if (askCurrentContext() || practicing) return;
-          // In the Reader (the desks) it summons their companion, a book open in a window or not (Codex review F5:
-          // a notice held while reading did nothing there).
+          // In the Reader (the desks) it summons their companion, a book open in a window or not (a notice held while
+          // reading would do nothing there).
           if (tab === "reader" && vaultRoot) {
             setReaderAskRequest((count) => count + 1);
             return;
           }
-          // UX-6: about this place only; gone once the learner moves on (never held for later).
+          // About this place only; gone once the learner moves on (never held for later).
           if (shellRef.current === "classic") notify(NOTHING_TO_ASK);
           else pushNotice(placeNotice(NOTHING_TO_ASK));
         }
@@ -2103,7 +2100,7 @@ export function App() {
     ];
   }
 
-  // The one dim, self-dismissing wrap-up line (RW6a): only on the first view
+  // The one dim, self-dismissing wrap-up line: only on the first view
   // after leaving the Reader, only while recap.wrap_up_enabled is on.
   function wrapUpLine(landing: WrapUpLanding) {
     if (!wrapUpLanding || wrapUpLanding.tab !== landing || !algoConfig().wrapUp) return null;
@@ -2164,7 +2161,7 @@ export function App() {
         />
       );
     }
-    // UX Phase 3 (§7.1, §10 3.1): in the simple shell Start and Today are one
+    // In the simple shell Start and Today are one
     // place, the finite plan in minutes. Classic keeps both screens as they were.
     const todayPlace = () => (
       <TodayPlace
@@ -2209,7 +2206,7 @@ export function App() {
           onNewVault={() => setNewVaultOpen(true)}
         />
       );
-      // UX Phase 2: Start is Today's no-session view in the simple shell.
+      // Start is Today's no-session view in the simple shell.
       return simple ? <>{wrapUpLine("today")}{start}</> : start;
     }
     if (tab === "today") {
@@ -2288,7 +2285,7 @@ export function App() {
               setTodayStage("queue");
             }}
             onError={onError}
-            // The repair step over the results owns the keyboard (Codex review F2).
+            // The repair step over the results owns the keyboard.
             keysSuspended={repairMisconceptionId !== null}
           />
         );
@@ -2311,12 +2308,12 @@ export function App() {
         );
       }
       if (todayStage === "feedback" && attemptId) {
-        // UX Phase 4 (§7.5): Next returns to where the attempt started; an
+        // Next returns to where the attempt started; an
         // attempt opened from the Reader goes back to its passage. Classic
         // keeps Next on the plan or the queue, as before.
         const fromReader = simplePracticeFeedback() && returnsToReader(readerReturn, practiceItemId);
         const planNext = Boolean(session && !calibrationSessionId && planServing);
-        // Reader CA2 (§7.1): feedback's Ask docks beside it, so the attempt
+        // Feedback's Ask docks beside it, so the attempt
         // and its feedback stay in view (it covers nothing).
         const feedbackDock = algoConfig().ask !== null && askTarget?.context === "feedback" ? askTarget : null;
         return (
@@ -2329,7 +2326,7 @@ export function App() {
             sessionId={session?.sessionId ?? null}
             onOpenRepair={openRepair}
             origin={feedbackOrigin({ fromReader, planServing: planNext })}
-            // Daily-loop P2: Next opens the head of the live queue. A calibration
+            // Next opens the head of the live queue. A calibration
             // round returns to its own screen, which names the next target.
             nextQueue={session && !calibrationSessionId && !fromReader ? todayQueueInput(session) : null}
             onOpenNext={openPractice}
@@ -2350,10 +2347,10 @@ export function App() {
             onAsk={setAskTarget}
             onError={onError}
             onOpenStudied={(restoration) => void openStudied(restoration)}
-            // The repair step over feedback owns the keyboard (Codex review F2).
+            // The repair step over feedback owns the keyboard.
             keysSuspended={repairMisconceptionId !== null}
             // The overlays that cover feedback hide its full answer; its
-            // return is a new exposure (UX Phase 4, final verification F1).
+            // return is a new exposure.
             answerCovered={repairMisconceptionId !== null || inspectorId !== null || goalWizardOpen
               || (askTarget !== null && feedbackDock === null)}
           />
@@ -2402,7 +2399,7 @@ export function App() {
     if (tab === "lessons") {
       return <LessonsPage lessonsOn={Boolean(algoConfig().lessons)} lessonShown={lessonEntry !== null} onOpenLesson={openLessonEntry} />;
     }
-    // UX Phase 2 (§5.2): the demoted tabs, and the tools that had none, under
+    // The demoted tabs, and the tools that had none, under
     // the hood. Each tool's screen mounts exactly as before.
     if (simple && placeOfTab(tab) === "underhood") {
       const tool = uthToolOfTab(tab, uthToolState);
@@ -2467,7 +2464,7 @@ export function App() {
           subjects={subjectOptions}
           onSelectSubject={setRegistrySubjectId}
           onOpenSource={(extractionId, spanId, entityType, entityId) =>
-            // ING M8 (§11): opens originate from the entity provenance panel embedded
+            // Opens here originate from the entity provenance panel embedded
             // in the registry cards, so tag exposure with the provenance_panel context.
             setOpenSource({ extractionId, spanId, context: "provenance_panel", entityType, entityId })
           }
@@ -2486,7 +2483,7 @@ export function App() {
       );
   }
 
-  // UX Phase 2 (§5.2): one tool's screen, unchanged inside.
+  // One tool's screen, unchanged inside.
   function renderUthTool(tool: UthToolId) {
     switch (tool) {
       case "ingest":
@@ -2523,7 +2520,7 @@ export function App() {
     }
   }
 
-  /** The Reader place: the desks (spec §21.1; the old standalone Reader is retired). */
+  /** The Reader place: the desks (the old standalone Reader is retired). */
   function renderDesks(root: string) {
     return (
       <DeskShell
@@ -2655,7 +2652,7 @@ export function App() {
       ) : null}
       <InspectorOverlay
         entityId={checkHeld ? null : inspectorId}
-        // UX Phase 4.1: the question being answered keeps its answer to itself.
+        // The question being answered keeps its answer to itself.
         answeringItemId={tab === "today" && todayStage === "practice" ? practiceItemId : null}
         onClose={() => setInspectorId(null)}
         onInspect={setInspectorId}
@@ -2687,7 +2684,7 @@ export function App() {
         </Suspense>
       ) : null}
       <AskOverlay
-        // Reader CA2: a feedback Ask docks beside feedback instead (above).
+        // A feedback Ask docks beside feedback instead (above).
         target={checkHeld || (algoConfig().ask !== null && askTarget?.context === "feedback" && tab === "today" && todayStage === "feedback")
           ? null : askTarget}
         onClose={() => setAskTarget(null)}
@@ -2752,7 +2749,7 @@ export function App() {
             // bails without a session, and losing the primed item id here used
             // to strand the freshly committed episode in `treatment`.
             if (!session && shellRef.current === "simple") {
-              // UX Phase 3: an implicit session, then the primed retry.
+              // An implicit session, then the primed retry.
               setRepairMisconceptionId(null);
               openPrimedRetry(practiceItemId);
               return;
@@ -2800,7 +2797,7 @@ export function App() {
             if (connection.consented && connection.needs === null) answerAiOk(true);
             invalidateAllQueries();
             // The settings dot reads the new connection at once, not after a
-            // restart (usability round 1: it stayed red after "Connected").
+            // restart (or it would stay red after "Connected").
             void api.getRuntimeHealth().then(applyHealth).catch(() => undefined);
           }}
           onOpenSettings={() => {
@@ -2810,9 +2807,9 @@ export function App() {
           }}
         />
       ) : null}
-      {/* Plan-first transport T1: the ChatGPT plan is unavailable and OpenRouter could serve. */}
+      {/* The ChatGPT plan is unavailable and OpenRouter could serve. */}
       <PlanFallbackOffer onContinueWithChatGPT={() => setConnectOpen(true)} />
-      {/* Mobile M2a (§6.5): the session moved to a phone, or a start found one open there. */}
+      {/* The session moved to a phone, or a start found one open there. */}
       <SessionMovedBanner
         moved={sessionMoved}
         onAdoptBack={adoptSessionBack}
@@ -2846,7 +2843,7 @@ export function App() {
       />
     </>
   );
-  // Simple shell: its chrome is a key-isolated region (fix round 4).
+  // Simple shell: its chrome is a key-isolated region.
   return simple ? <ShellChromeRoot>{shellTree}</ShellChromeRoot> : shellTree;
 }
 
