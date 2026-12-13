@@ -1,14 +1,14 @@
-"""Reader RW5b: figures offered by the library organizer and the Reader tutor (spec §8.7; G46).
+"""Figures offered by the library organizer and the Reader tutor.
 
-* **At no extra call.** The organizer's one listwise call (RW4a) and the
-  tutor's one answer (RW1c) carry ``explorable: yes | no`` on a cited equation
+* **At no extra call.** The organizer's one listwise call and the tutor's
+  one answer carry ``explorable: yes | no`` on a cited equation
   or figure block: the same number of model requests as without offers, a
   prompt version of their own, and outputs without the field read as no.
 * **Code decides the block, the judge only the yes.** "Make this explorable"
   appears only on a block code names an equation or a figure AND the judge
   said yes; nothing else carries it.
 * **Pressing builds.** ``reader.figure_request`` with ``origin`` ``library``
-  | ``tutor`` and the judgment's ``offerRef`` runs RW5a's pipeline (the same
+  | ``tutor`` and the judgment's ``offerRef`` runs the figure pipeline (the same
   author, the same verification) and stores that origin; a block the judgment
   did not offer is refused before any call.
 * **Switches.** Offers have no switch of their own: with ``figures.enabled``
@@ -71,7 +71,7 @@ def test_code_decides_the_block_and_only_yes_is_a_yes():
     assert not any(explorable_yes(value) for value in ("no", "", None, "maybe", True))
 
 
-# --- the organizer (RW4a) ---------------------------------------------------------------------------
+# --- the organizer ----------------------------------------------------------------------------------
 
 def test_the_organizer_judges_explorable_in_its_one_call_on_equation_and_figure_blocks(tmp_path):
     paths, repository = _vault(tmp_path)
@@ -155,7 +155,7 @@ def test_the_roles_request_composes_with_explorable(tmp_path):
     assert [note["key"] for note in result["notes"] if note.get("explorable")] == KEYS[1:3]
 
 
-# --- the tutor (RW1c) ---------------------------------------------------------------------------------
+# --- the tutor ----------------------------------------------------------------------------------------
 
 def _context(cls=C.ReaderTutorExplorableQAContext):
     return cls(context="reader", question_md="what is it?", candidate_facets=[], thread=[], source_spans=[],
@@ -198,7 +198,7 @@ def test_the_tutor_view_keeps_a_yes_only_on_a_block_it_cites():
     assert view["explorable"] == [{"extraction_id": EXTRACTION, "span_id": "p3"}]
     abstained, _ = reader_modes.finalize(answer, spans, cited, retrieval={"books_cover": False}, request=_Request())
     assert abstained["explorable"] == []
-    # An answer model without the field (offers off): the view is RW1c's, key for key.
+    # An answer model without the field (offers off): the view is the tutor's own, key for key.
     plain = C.ReaderTutorAnswer.model_validate({"answer_md": "a", "citations": []})
     rw1c, _ = reader_modes.finalize(plain, spans, cited, retrieval={"books_cover": True}, request=_Request())
     assert "explorable" not in rw1c
@@ -243,7 +243,7 @@ def test_the_tutor_context_asks_for_explorable_only_with_a_block_to_judge(tmp_pa
     assert TQ.tutor_explorable_enabled(load_vault(paths.root)) is False
 
 
-# --- the press: RW5a's pipeline with the origin -------------------------------------------------------
+# --- the press: the figure pipeline with the origin ---------------------------------------------------
 
 def test_pressing_a_library_offer_builds_through_rw5a_with_origin_library(tmp_path):
     paths, repository = _vault(tmp_path)
@@ -271,7 +271,7 @@ def test_pressing_a_tutor_offer_builds_with_origin_tutor(tmp_path):
     result = build(ctx, {"extractionId": EXTRACTION, "spanIds": ["p4"], "origin": "tutor", "offerRef": event_id})
     assert result["figure"]["origin"] == "tutor"
     assert author.calls == 1
-    # The author was sent the figure block (retrieval supplies it) and RW5a's context around it.
+    # The author was sent the figure block (retrieval supplies it) and the pipeline's context around it.
     sent = author.contexts[0]
     assert [span["span_id"] for span in sent["passage"]] == ["p4"]
     assert sent["request"] == "figure"

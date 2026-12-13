@@ -1,18 +1,18 @@
-"""A reword without explanatory support waits for the owner's one-tap confirm (owner, 2026-10-13).
+"""A reword without explanatory support waits for the owner's one-tap confirm.
 
-The facet-authority chokepoint used to refuse a model-proposed change to a
-registered facet's meaning unless every source of it cited an explanatory span
-(textbook, lecture, paper, reference, alternate explanation). The owner decided
-that "a confirm this reword is better" than a refusal:
+The facet-authority chokepoint does not refuse a model-proposed change to a
+registered facet's meaning when some source of it cites no explanatory span
+(textbook, lecture, paper, reference, alternate explanation); it asks the
+owner to confirm the reword instead:
 
 1. A change with no explanatory support (uncited, or supported only by notes,
-   problem-set or unknown-role citations) is no longer refused. Accepting its
+   problem-set or unknown-role citations) is not refused. Accepting its
    proposal holds it as a pending "confirm this reword" item (a ``proposed``
    ``reword`` action), shown with its before and after wording and its sources
    in registry review and in the proposals inbox. Confirming it is the owner's
    manual authority: an owner verdict (``judge = 'owner'``), a write through the
    chokepoint as an owner edit, and an undo. Keeping the current wording closes
-   it. A pending proposal the old code would have refused becomes one too.
+   it. A pending proposal a refusing chokepoint would reject becomes one too.
 2. Exam material stays a hard block. Exam-only support (exam citations with no
    explanatory one beside them, held-out evaluation units included) cannot
    change a facet's meaning on any write path, a confirm included; only the
@@ -90,7 +90,7 @@ def test_an_uncited_reword_of_a_registered_facet_waits_for_the_owners_confirm(tm
     paths, _vault, repository = _vault_with_duplicate(tmp_path)
     patch_id = _proposal(repository, {"id": SHARED, "claim": NEW_CLAIM})
 
-    apply_accepted_items(paths.root, patch_id, clock=_CLOCK)  # refused before the owner's decision
+    apply_accepted_items(paths.root, patch_id, clock=_CLOCK)  # held for the confirm, not refused
 
     # Nothing about the facet changed yet.
     assert _entry(paths, SHARED)["claim"] == OLD_CLAIM and _entry(paths, SHARED).get("version", 1) == 1
@@ -187,7 +187,7 @@ def test_keeping_the_current_wording_closes_the_confirm_and_changes_nothing(tmp_
 
 
 def test_a_pending_proposal_the_old_code_refused_becomes_a_confirm_naming_the_facet(tmp_path):
-    """A create carrying a registered id, uncited, persisted before the owner's decision."""
+    """A create carrying a registered id, uncited, stored as a pending proposal a refusing chokepoint would reject."""
 
     paths, _vault, repository = _vault_with_duplicate(tmp_path)
     patch_id = _proposal(repository, {

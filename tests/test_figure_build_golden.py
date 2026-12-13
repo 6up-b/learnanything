@@ -1,15 +1,14 @@
-"""The Show me figure build, golden (refactor K10.4's P-golden, strategy ``docs/reviews/k10-figures-strategy-2026-11-14.md``
-section 4.2).
+"""The Show me figure build, golden (``docs/reviews/k10-figures-strategy-2026-11-14.md`` section 4.2).
 
 Each case presses a figure through the path the app takes (the sidecar's RPCs, or the lesson's builder) with fake
 model answers and a fixed sandbox, and records: the prompts the figure author was sent; what the source check sent
 its sandbox; every row the case wrote, changed or removed in the figure tables (``figure_build_golden_helpers.TABLES``);
-the result the press returned; and the list the Reader reads after it. The structure steps K10.5-K10.9 move the
-code that does all of this; they must leave every case byte for byte as recorded here (ids and wall times replaced
-as the helper module says, everything else kept).
+the result the press returned; and the list the Reader reads after it. A structural change to the code that does
+all of this must leave every case byte for byte as recorded here (ids and wall times replaced as the helper module
+says, everything else kept).
 
 Recorded with ``FIGURE_BUILD_WRITE_GOLDEN=1`` into ``tests/fixtures/figure_build_golden.json``; never rewritten by
-a structure step. No live model, no renderer, no sandbox process: the sealed sketch engine runs in process, as in
+a structural change. No live model, no renderer, no sandbox process: the sealed sketch engine runs in process, as in
 the other figure tests.
 """
 

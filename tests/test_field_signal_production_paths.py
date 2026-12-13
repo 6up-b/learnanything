@@ -1,4 +1,4 @@
-"""Interaction signals through the production writers and loader (review F4, F5).
+"""Interaction signals through the production writers and loader.
 
 The synthetic tests in test_interaction_signals.py inject attempt links and a
 facet-to-LO map. Here the question rows come from ``tutor_qa.ask_question``
@@ -20,8 +20,8 @@ from tests.helpers import NOW, create_basic_vault
 from tests.http_provider_double import serve_structured
 from tests.structured_ai import StructuredClientFake
 
-# The legacy Codex HTTP adapter is refused by the tool lockdown (hardening round 2,
-# H3); these tests drive an in-process HTTP server through it as a provider double.
+# The legacy Codex HTTP adapter is refused by the tool lockdown; these tests
+# drive an in-process HTTP server through it as a provider double.
 pytestmark = pytest.mark.usefixtures("legacy_codex_http_double")
 
 ITEM = "pi_svd_define_001"
@@ -81,7 +81,7 @@ def _ask(vault, repository, question_type, *, at, context="practice", seconds=0.
 
 
 def test_ask_before_submit_gets_the_early_help_cap(tmp_path):
-    """Review F5: the practice screen asks before the attempt exists (no attempt_id)."""
+    """The practice screen asks before the attempt exists (no attempt_id)."""
     vault, repository = _setup(tmp_path)
     _ask(vault, repository, "strategy", at=NOW, session_id="sess_1")
     _attempt(repository, "a1", at=NOW + timedelta(minutes=3), hints_used=1)
@@ -121,7 +121,7 @@ def test_mid_attempt_question_is_linked_but_not_early_help(tmp_path):
     assert next(s for s in inputs["signals"] if s.signal_id == "hint:a1").outcome == 0.8
 
 
-# Re-review F5: the practice screen logs fractional seconds since the item
+# The practice screen logs fractional seconds since the item
 # opened, so an exact zero almost never holds. Its "no work yet" marker
 # (question_events.attempt_progress = "no_draft") is the explicit signal.
 # This is the payload AskOverlay.tsx sends (AskOverlay.test.tsx pins it).
@@ -203,7 +203,7 @@ def _add_prerequisite_lo(vault, facets=("recall",)):
 
 
 def test_logged_tutor_facets_map_through_the_question_time_mapping(tmp_path):
-    """Review F4: a typed tutor question with facets but no LO ids is not lost."""
+    """A typed tutor question with facets but no LO ids is not lost."""
     vault, repository = _setup(tmp_path)
     _attempt(repository, "a1", at=NOW)
     result = _ask(vault, repository, "mechanism", at=NOW + timedelta(minutes=1),
@@ -231,7 +231,7 @@ def test_prerequisite_question_never_targets_its_own_item_lo(tmp_path):
         "lo_prereq", 0.0, 0.15)
 
 
-# Review F11: a facet two LOs both measure is not a relationship between them.
+# A facet two LOs both measure is not a relationship between them.
 # `recall` is required by SVD and by contract law alike; the question-time
 # mapping is drawn only from LOs this question is grounded in.
 CONTRACT = "lo_contract_formation"

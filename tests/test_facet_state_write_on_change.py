@@ -1,10 +1,10 @@
-"""The canonical facet writers write only what changed (followups-oct31, fix 1).
+"""The canonical facet writers write only what changed (docs/reviews/followups-oct31.md).
 
 ``project_canonical_facet_state`` runs on every ``SidecarContext.load`` and
-``reload``. It used to DELETE both facet tables and re-INSERT every row, so a
-reload with nothing new rewrote ``updated_at`` everywhere (and ``created_at`` on
-capability rows) and every session left a "changed" database behind. The
-writers now compare value columns per key and write nothing when the
+``reload``. Deleting both facet tables and re-inserting every row would make a
+reload with nothing new rewrite ``updated_at`` everywhere (and ``created_at``
+on capability rows), and every session would leave a "changed" database
+behind. The writers compare value columns per key and write nothing when the
 projection matches what is stored; a changed row gets ``updated_at = now`` and
 keeps its ``created_at``.
 """

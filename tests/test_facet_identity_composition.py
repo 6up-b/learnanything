@@ -1,19 +1,18 @@
-"""Facet identity composed with main at its merge (merge/facet-identity).
+"""Facet identity composed with the rest of ingestion.
 
-Owner decisions (2026-10-12):
+The rules pinned here:
 
-* ``merge_locked_facets`` defaulted to true: an identity-locked facet merged
-  live like any other, with the one-tap undo. Facet locks were then removed
-  altogether (facets/locks-and-depends-on); the key is a retired compatibility
-  key and each action names the facets whose evidence it re-keyed instead.
-* The judge is cheap and live, and router R0's Decider (``judge='decider'``)
+* A facet with evidence merges live like any other, with the one-tap undo:
+  there are no facet locks, ``merge_locked_facets`` is a retired compatibility
+  key, and each action names the facets whose evidence it re-keyed instead.
+* The judge is cheap and live, and the router's Decider (``judge='decider'``)
   is accepted on the ``facet_identity_judge`` route, receipts included.
 * The ledger records the merged pairs plus the shortlisted different pairs
   only (not every pair of a judged neighbourhood).
 
-Composition: facet identity uses Slice 2 T1's matching maths (the shortlist's
-mean-centred unit rows and the no-chaining union), and Slice 2 T5's
-nominations and the D2 mint gate keep working with facet identity on.
+Composition: facet identity uses the matching package's maths (the shortlist's
+mean-centred unit rows and the no-chaining union), and graph nominations and
+the D2 mint gate keep working with facet identity on.
 """
 
 from __future__ import annotations
@@ -99,7 +98,7 @@ def _route(root, provider: str) -> None:
                     encoding="utf-8")
 
 
-# --- owner decision: facets with evidence merge (facet locks removed) -------------------
+# --- facets with evidence merge (there are no facet locks) ------------------------------
 
 
 def test_facets_with_evidence_merge_whatever_the_retired_lock_key_says(tmp_path):
@@ -141,7 +140,7 @@ def test_an_absorb_into_a_registered_facet_grows_its_examples_whatever_its_histo
     assert facet_rows[0]["payload"]["positive_examples"][-1] == restated
 
 
-# --- owner decision: the Decider serves the facet_identity_judge route -------------------
+# --- the Decider serves the facet_identity_judge route -----------------------------------
 
 
 def test_a_decider_profile_may_serve_the_facet_identity_judge_route_only():
@@ -151,7 +150,7 @@ def test_a_decider_profile_may_serve_the_facet_identity_judge_route_only():
     config = LearnLoopConfig()
     assert route_profile_mismatch(config, DEFAULT_DECIDER_PROVIDER, "facet_identity_judge") is None
     assert route_profile_mismatch(config, "chatgpt_luna", "facet_identity_judge") is None
-    # The Codex tier serves nothing, even for a config still setting the retired opt-in (refactor C4).
+    # The Codex tier serves nothing, even for a config still setting the retired opt-in.
     assert "agent harness" in route_profile_mismatch(config, "codex_luna", "facet_identity_judge")
     opted_in = LearnLoopConfig.model_validate({"ai": {"agent_harness_opt_in": True}})
     assert "agent harness" in route_profile_mismatch(opted_in, "codex_luna", "facet_identity_judge")
@@ -246,7 +245,7 @@ def test_the_structured_judge_labels_its_receipts_llm(tmp_path):
     assert {(row["judge"], row["question_set_version"]) for row in receipts} == {("llm", PROMPT_VERSION)}
 
 
-# --- owner decision: merged pairs plus shortlisted different pairs ---------------------------
+# --- merged pairs plus shortlisted different pairs -------------------------------------------
 
 
 class _VectorNominator:
@@ -320,7 +319,7 @@ def test_an_undo_still_supersedes_the_judges_merged_rows(tmp_path):
     assert llm_same and llm_same <= {row["supersedes_id"] for row in owner}
 
 
-# --- composition: Slice 2 T1's matching maths ---------------------------------------------
+# --- composition: the matching package's maths --------------------------------------------
 
 
 def test_facet_grouping_centres_vectors_with_matchings_shortlist_maths(monkeypatch):
@@ -445,7 +444,7 @@ def test_the_head_schema_ledger_accepts_the_deciders_verdicts(tmp_path):
     assert "'decider'" in schema
 
 
-# --- composition: Slice 2 T5's nominations and the D2 mint gate ----------------------------
+# --- composition: graph nominations and the D2 mint gate -----------------------------------
 
 
 def _enable_t5(root) -> None:
@@ -493,7 +492,7 @@ def _t5_bootstrap(tmp_path, *, facet_identity: bool):
 def test_t5_nominations_and_the_d2_gate_hold_with_facet_identity_on(tmp_path):
     on_run, on_rows, on_judge = _t5_bootstrap(tmp_path / "on", facet_identity=True)
     off_run, off_rows, off_judge = _t5_bootstrap(tmp_path / "off", facet_identity=False)
-    # T5's nominations are recorded either way, each candidate with its
+    # Graph nominations are recorded either way, each candidate with its
     # registered neighbours.
     for run in (on_run, off_run):
         record = run["coverage_decisions"]["graph_nomination"]
@@ -504,7 +503,7 @@ def test_t5_nominations_and_the_d2_gate_hold_with_facet_identity_on(tmp_path):
     # The judge kept everything distinct, so D2 decided every candidate exactly
     # as without facet identity: the same facet rows, statuses and aliases.
     assert on_rows and on_rows == off_rows
-    # With facet identity on the judge saw T5's registered nomination (an E*
+    # With facet identity on the judge saw the registered graph nomination (an E*
     # member) for attach; off, it was never asked.
     plan = on_run["actual_usage"]["facet_identity"]
     assert plan["status"] == "judged" and plan["retirements"] == {}

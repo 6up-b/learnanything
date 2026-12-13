@@ -1,5 +1,4 @@
-"""The rich (video) job, golden (refactor K10.4, strategy ``docs/reviews/k10-figures-strategy-2026-11-14.md`` section
-4.2).
+"""The rich (video) job, golden (``docs/reviews/k10-figures-strategy-2026-11-14.md`` section 4.2).
 
 Each case builds a quick figure whose answer asks for a Manim video, then runs the queued rich job with the fake rich
 author, renderer and function runner the rich job tests use (``tests/figure_rich_job_helpers.py``). It records what
@@ -10,7 +9,7 @@ region; a video from a show-me press whose saved context has only its home; and 
 ends a job with.
 
 Recorded with ``FIGURE_BUILD_WRITE_GOLDEN=1`` into ``tests/fixtures/figure_rich_job_golden.json``; never rewritten by
-a structure step. No model, Manim or bubblewrap runs.
+a structural change. No model, Manim or bubblewrap runs.
 """
 
 from __future__ import annotations

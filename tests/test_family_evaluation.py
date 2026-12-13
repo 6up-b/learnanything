@@ -46,7 +46,7 @@ def test_family_arms_are_registered_in_the_field_registry():
     assert len(memory) == 12 and set(memory) <= set(names)
     assert set(names) <= set(registered_predictors())
     assert memory_arm_name("family", "defaults", True) == "memory_family/defaults/distance"
-    # G11: memory arms are point predictors; idea_hier is calibrated but F1-inactive.
+    # Memory arms are point predictors; idea_hier is calibrated but may not be the active predictor.
     for name in memory:
         assert not is_calibrated_predictor(name)
         with pytest.raises(ValueError, match="calibrated uncertainty"):

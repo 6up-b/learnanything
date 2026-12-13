@@ -1,4 +1,4 @@
-"""Reader RW5a: predictions are formative (spec §8.4, W1 tier 2; G24, G36).
+"""Figure predictions are formative.
 
 A prediction writes ``figure_predictions`` only: no attempt, no evidence
 observation, no field signal, nothing a scheduler or a mastery estimate

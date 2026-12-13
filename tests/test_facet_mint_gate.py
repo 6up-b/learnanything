@@ -1,6 +1,6 @@
-"""D2's facet-mint gate, as a pure function and wired at ingest (plan item 5.4).
+"""D2's facet-mint gate, as a pure function and wired at ingest.
 
-Meas D2: a candidate facet earns an id only when it is separable from its nearest
+D2: a candidate facet earns an id only when it is separable from its nearest
 existing neighbours AND implies a distinct repair; "otherwise it is registered as
 an alias of the neighbour, not as a facet", with the failure typed.
 """

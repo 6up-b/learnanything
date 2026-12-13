@@ -1,10 +1,11 @@
-"""RW2d: workbench signals in the learner field (spec_reader_workbench_v1 §5.11, G41).
+"""Workbench signals in the learner field.
 
-G41: RW2d is a proper successor. With ``workbench.field_signals_enabled =
-false`` (or below the tag) the field derivation, Phase 6 serving and plan
+The workbench signals are a proper successor. With
+``workbench.field_signals_enabled = false`` (or below the tag) the field
+derivation, serving (fast-track, the quick check, new-material order) and plan
 builds are byte-identical to the predecessor on fixture copies; on, the
 receipts record what the old derivation would have produced. A stuck step or
-early help never lowers the record (F2).
+early help never lowers the record.
 """
 
 from __future__ import annotations
@@ -43,7 +44,7 @@ from tests.quick_check_helpers import _answer_target, _progress, _start
 from tests.workbench_help_fakes import call, help_rows, run_job
 
 TAG = WORKBENCH_FIELD_SIGNALS_ALGORITHM_VERSION
-#: The predecessor as the upgrade names it (one constant; the landing renumbers).
+#: The predecessor as the upgrade names it (one constant).
 PREDECESSOR = SUCCESSOR_CHAIN[SUCCESSOR_CHAIN.index(TAG) - 1]
 OFF = "[workbench]\nfield_signals_enabled = false\n"
 
@@ -228,7 +229,7 @@ def test_no_row_for_an_empty_stuck_step_or_an_unbound_problem():
 
 
 def test_review_f2_a_stuck_answer_keeps_the_step_time_row_through_delete_submit_and_grading():
-    """Review F2: a stuck step with text, deleted, then the empty workbench
+    """A stuck step with text, deleted, then the empty workbench
     submitted (``declared_stuck``) or graded later: the row the step made
     stays, from the step's own time, before and after the submit."""
 
@@ -310,7 +311,7 @@ def test_help_before_the_first_step_comes_only_from_the_logged_snapshot():
 
 
 def test_review_f1_an_identity_only_snapshot_is_read_through_its_step_rows():
-    """Review F1: the worked example logs each step's identity only (chain,
+    """The worked example logs each step's identity only (chain,
     step row id, number, hash). Its entries are read through the immutable
     step rows they name; an entry whose row is not found is unknown, never
     "no work"."""
@@ -338,7 +339,7 @@ def test_review_f1_an_identity_only_snapshot_is_read_through_its_step_rows():
 
 
 def test_review_f1_a_worked_example_after_real_work_is_not_early_help(tmp_path):
-    """Review F1 through the real producer: the learner writes ordinary steps,
+    """Through the real producer: the learner writes ordinary steps,
     then asks for a similar worked example; its logged snapshot (identity only)
     holds work, so no help-before-work row is derived, and the session's
     frozen contract gives the target."""
@@ -375,7 +376,7 @@ def test_review_f1_a_worked_example_after_real_work_is_not_early_help(tmp_path):
 
 
 def test_review_f3_an_edited_or_removed_item_keeps_the_signal_on_the_frozen_lo(tmp_path):
-    """Review F3: an abandoned session's signal stays on the LO of the contract
+    """An abandoned session's signal stays on the LO of the contract
     it froze; moving the item to another LO, or removing it, changes nothing."""
 
     from learnloop.learner.assessment_contracts import snapshot_for_presentation
@@ -401,7 +402,7 @@ def test_review_f3_an_edited_or_removed_item_keeps_the_signal_on_the_frozen_lo(t
 
 
 def test_rereview_f3_the_subject_is_the_one_frozen_with_the_contract(tmp_path):
-    """Re-review F3: an unsubmitted session's subject is the one recorded when
+    """An unsubmitted session's subject is the one recorded when
     it froze its contract, so editing the item's (or its LO's) subject changes
     no historical row, and the subject-aware check keeps its verdict. A session
     whose subject was never recorded says so (``SUBJECT_UNRECORDED``), never
@@ -446,7 +447,7 @@ def test_rereview_f3_the_subject_is_the_one_frozen_with_the_contract(tmp_path):
 
 
 def test_rereview_f3_the_sidecar_records_the_subject_with_the_contract(tmp_path):
-    """Re-review F3: the open that freezes a session's contract records the
+    """The open that freezes a session's contract records the
     subject a submit would then have recorded; a resume after the item's
     subject changed keeps it, and a bind to another item clears both."""
 
@@ -476,8 +477,8 @@ def test_rereview_f3_the_sidecar_records_the_subject_with_the_contract(tmp_path)
 
 
 def test_review_f4_a_long_autosaved_history_resolves_in_linear_time():
-    """Review F4: thousands of autosaved versions of ordinary and stuck steps
-    resolve once each (memoized roots); the old walk was cubic."""
+    """Thousands of autosaved versions of ordinary and stuck steps resolve
+    once each (memoized roots), where a plain walk would be cubic."""
 
     import time
 
@@ -495,10 +496,9 @@ def test_review_f4_a_long_autosaved_history_resolves_in_linear_time():
 
 def test_the_successor_vocabulary_is_one_constant_after_its_predecessor():
 
-    # Reader workbench RW7b's mvp-0.32, LP-min (a)'s mvp-0.33, rebuild equivalence's mvp-0.34 and Reader
-    # CA2's mvp-0.35, the kept replaced claims' mvp-0.36 and mobile PR-4's mvp-0.37 (the latest) follow it and keep it.
+    # The later tags (mvp-0.32 to the latest) follow it and keep it.
     assert TAG == SUCCESSOR_CHAIN[21] and LATEST_ALGORITHM_VERSION == SUCCESSOR_CHAIN[-1] == "mvp-0.87"
-    # Landed after adaptive difficulty AD2+AD3: its mvp-0.30 is the predecessor (the landing renumber).
+    # Its predecessor is adaptive difficulty's mvp-0.30.
     assert PREDECESSOR == ADAPTIVE_DIFFICULTY_ALGORITHM_VERSION == "mvp-0.30"
     assert TAG == "mvp-0.31"
 
@@ -555,7 +555,7 @@ def test_on_the_derivation_is_the_predecessors_plus_the_workbench_rows(tmp_path)
     }
 
 
-# ── Phase 6 serving: fast-track, the quick check, new-material order ─────────
+# ── : fast-track, the quick check, new-material order ─────────
 
 
 @pytest.mark.parametrize("seed", [_stuck_on_diag, _early_help_on_diag], ids=["stuck_step", "early_help"])
@@ -621,11 +621,11 @@ def test_a_quick_check_split_records_the_predecessors_verdict(tmp_path):
     assert json.loads(receipt["successor_json"])["reason"] == "blocked_by_signal"
 
 
-# ── F2: never the record ─────────────────────────────────────────────────────
+# ── never the record ─────────────────────────────────────────────────────
 
 
 def test_a_stuck_step_or_early_help_never_lowers_the_record(tmp_path):
-    """G13 for RW2d: evidence, mastery, certification and FSRS state are
+    """Evidence, mastery, certification and FSRS state are
     byte-identical with and without the workbench rows; only routing differs."""
 
     paths, vault, repository = _vault(tmp_path)
@@ -708,9 +708,9 @@ def test_the_rebuild_never_reads_the_workbench_tables(tmp_path):
 # ── the upgrade ──────────────────────────────────────────────────────────────
 
 
-# ── G41 on fixture copies ────────────────────────────────────────────────────
+# ── byte-identical on fixture copies ────────────────────────────────────────────────────
 
-# The owner's working vaults: backup-API copies in the owner_vaults lane (S0).
+# The owner's working vaults: backup-API copies in the owner_vaults lane.
 WORKING_FIXTURES = working_vault_params()
 FROZEN = datetime(2026, 10, 12, 9, 30, tzinfo=UTC)
 

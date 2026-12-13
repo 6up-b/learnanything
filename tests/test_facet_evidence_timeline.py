@@ -1,4 +1,4 @@
-"""Facet evidence timeline — the Demonstrated curve (KM §9.6 phase 1, §16).
+"""Facet evidence timeline — the Demonstrated curve.
 
 Two layers: the pure fold's determinism/correction invariants (no DB), and the
 end-to-end extraction over a real mvp-0.7 vault including a regrade that retires
@@ -30,7 +30,7 @@ def _obs(attempt_id, at, *, kind="observation", group="g", assisted=False, caps=
     )
 
 
-# -- Pure fold invariants (§16) ------------------------------------------------
+# -- Pure fold invariants ------------------------------------------------------
 
 
 def test_fresh_unassisted_observations_rise_monotonically():
@@ -62,7 +62,7 @@ def test_repeat_surface_group_is_discounted():
 
 
 def test_regrade_correction_steps_the_curve_down():
-    """§16: a regrade that lowers credit renders as a visible downward step,
+    """A regrade that lowers credit renders as a visible downward step,
     never a silent restatement."""
 
     events = [
@@ -88,7 +88,7 @@ def test_correction_that_retires_all_credit_steps_to_zero():
 
 
 def test_recompute_from_scratch_equals_incremental_render():
-    """§16 core invariant: the deterministic fold over prefixes is byte-identical
+    """Core invariant: the deterministic fold over prefixes is byte-identical
     to the full fold (a pure left fold)."""
 
     events = [
@@ -121,7 +121,7 @@ def test_hinted_attempt_contributes_flat_point(blueprint_vault):
     vault, repository = blueprint_vault
     _attempt(vault, repository, "pi_comp_a", 4, hints_used=1)
     series = facet_evidence_timeline(vault, repository, COMP_A)
-    # Assisted evidence earns no certification credit (§5.4): the curve stays at 0.
+    # Assisted evidence earns no certification credit: the curve stays at 0.
     assert series
     assert series[-1].demonstrated == 0.0
 
@@ -180,7 +180,7 @@ def test_bulk_timelines_read_grading_history_once(blueprint_vault, monkeypatch):
 
 def test_real_regrade_renders_as_correction_step(blueprint_vault):
     """Drive a genuine grading supersession and confirm the extraction surfaces a
-    correction epoch (§16)."""
+    correction epoch."""
 
     vault, repository = blueprint_vault
     result = _attempt(vault, repository, "pi_comp_a", 4)

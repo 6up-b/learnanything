@@ -1,9 +1,9 @@
-"""Reader RW5d P1: migration 224 (spec_reader_show_me_figures_v1 §13.1; G-SM8).
+"""Show me figures: migration 224.
 
 ``figure_requests`` is new (RAW_LEDGER: append-only, ``figure_id`` set once);
-``interactive_figures`` is rebuilt with every RW5a/b row copied unchanged,
-its CHECKs widened (origin, a nullable home named by its request, the tier)
-and the columns P2b and P5 need reserved. ``figure_predictions``' foreign key
+``interactive_figures`` is rebuilt with every earlier figure row copied
+unchanged, its CHECKs widened (origin, a nullable home named by its request,
+the tier) and the columns the rich tiers and the prefetch need reserved. ``figure_predictions``' foreign key
 resolves to the rebuilt table. No DERIVED table, so no replayer.
 """
 
@@ -33,7 +33,7 @@ def test_224_is_the_figure_requests_migration_and_the_table_is_a_raw_ledger():
 
 
 def _rw5a_database(path: Path) -> sqlite3.Connection:
-    """216's two tables as they stood, with RW5a/b rows of every shape."""
+    """216's two tables as they stood, with figure rows of every earlier shape."""
 
     connection = sqlite3.connect(path)
     connection.executescript((MIGRATIONS / "216_interactive_figures.sql").read_text(encoding="utf-8"))
@@ -113,11 +113,11 @@ def test_the_checks_and_the_append_only_ledger(tmp_path):
                     {"build_mode": "eager"}, {"figure_id": "fig_missing"}):
             with pytest.raises(sqlite3.IntegrityError):
                 _request(connection, "frq_bad", **bad)
-        # Anchor-only (RW5a/b through the ledger): no goal, an anchor.
+        # Anchor-only (an earlier figure through the ledger): no goal, an anchor.
         _request(connection, "frq_anchor", goal_text=None, goal_author=None, origin="selection",
                  anchor_json='{"extraction_id":"ext","span_ids":["p3"]}', grounding="anchor")
         _figure(connection, request_id="frq_1", goal_text="show me", grounding="none")
-        # A practice-host figure (P3) has no home but its request; never neither.
+        # A practice-host figure has no home but its request; never neither.
         _figure(connection, "fig_2", extraction_id=None, request_id="frq_1")
         for bad in ({"extraction_id": None}, {"origin": "chat"}, {"tier": "video"}, {"grounding": "elsewhere"},
                     {"request_id": "frq_missing"}, {"fuller_of_id": "fig_missing"}):

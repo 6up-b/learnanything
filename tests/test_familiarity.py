@@ -1,5 +1,4 @@
-"""P1 step 6 -- namespaced hard groups, soft-kinship, familiarity_projection_v1
-(§4.1, §4.2, §4.3, §9.3; standing rules 5 & 7; owner decision A.4)."""
+"""Namespaced hard groups, soft-kinship and familiarity_projection_v1."""
 
 from __future__ import annotations
 
@@ -45,7 +44,7 @@ def _expose(repo, surface_id, *, purpose="practice"):
     )
 
 
-# --- §4.1: namespaces never collide ------------------------------------------
+# --- namespaces never collide ------------------------------------------------
 
 def test_equal_values_in_different_namespaces_do_not_collide(repo):
     a = _surface(repo, hash_suffix="a")
@@ -71,7 +70,7 @@ def test_all_hard_memberships_considered_not_just_first(repo):
     assert "verbatim_target" in namespaces  # the shared group is found, not the first field only
 
 
-# --- §4.1: missing fingerprint -> unknown, never novel -----------------------
+# --- missing fingerprint -> unknown, never novel -----------------------------
 
 def test_missing_fingerprint_is_unknown_not_novel(repo):
     a = _surface(repo, hash_suffix="a")
@@ -86,7 +85,7 @@ def test_fingerprinted_but_unseen_is_novel(repo):
     assert fam.exposure_status == "novel"
 
 
-# --- §9.3: cross-LO/purpose exposure visibility ------------------------------
+# --- cross-LO/purpose exposure visibility ------------------------------------
 
 def test_exposure_under_one_purpose_warms_hard_sibling_under_another(repo):
     a = _surface(repo, hash_suffix="a", purpose="practice")
@@ -109,7 +108,7 @@ def test_hard_collision_blocks_unseen_claim(repo):
     assert F.familiarity_projection_v1(repo, surface_id=b).blocks_unseen_claim is True
 
 
-# --- §4.2: monotonicity ------------------------------------------------------
+# --- monotonicity ------------------------------------------------------------
 
 def test_warmth_is_monotone_in_exposure_features():
     base = {"exposure_count": 1.0, "recency": 0.5}
@@ -120,7 +119,7 @@ def test_warmth_is_monotone_in_exposure_features():
     assert 0.0 <= F.warmth_score(more) < 1.0
 
 
-# --- §4.3 + A.4: tight-kinship clustering / evidence cap ---------------------
+# --- tight-kinship clustering / evidence cap ---------------------------------
 
 def test_tight_kinship_single_linkage_caps_independent_groups(repo):
     # Three near-identical surfaces (high overlap) cluster into ONE group.
@@ -156,7 +155,7 @@ def test_clustering_is_deterministic(repo):
     assert first == second
 
 
-# --- U-033: tutor exposure propagation ---------------------------------------
+# --- tutor exposure propagation ----------------------------------------------
 
 def test_tutor_exposure_propagation_warms_and_degrades(repo):
     a = _surface(repo, hash_suffix="a")
@@ -183,9 +182,9 @@ def test_familiarity_result_has_no_correctness_field():
 
 
 def test_belief_update_modules_do_not_consume_familiarity_warmth():
-    """Static guard (rule 5): NO belief-update / certification / projection module may
-    import the familiarity projection as a learner-knowledge signal. B8 widens this
-    beyond mastery.py to every belief module (evidence, certification, mastery,
+    """Static guard: NO belief-update / certification / projection module may
+    import the familiarity projection as a learner-knowledge signal, mastery.py
+    or any other belief module (evidence, certification, mastery,
     canonical_projection) -- warmth is exposure salience, never evidence of knowledge."""
 
     src = Path(__file__).resolve().parents[1] / "src" / "learnloop"

@@ -34,7 +34,7 @@ def test_similarity_pair_is_review_proposal_only(tmp_path):
     assert result["review_pairs"], "expected at least one lexical review pair"
     pair = result["review_pairs"][0]
     assert 0.0 <= pair["similarity"] <= 1.0
-    # A pair is a review proposal only, never a merge (§3.3).
+    # A pair is a review proposal only, never a merge.
     assert pair["reason"] == "lexical_similarity_review_only"
     assert "no pair is a merge" in result["notes"]
 
@@ -48,7 +48,7 @@ def test_harvest_is_deterministic(tmp_path):
 
 
 def test_harvests_candidates_from_unit_inventories(tmp_path):
-    # KM §3.3 seam: once ING M4 inventory rows exist, harvesting reads their
+    # Once a source unit's inventory rows exist, harvesting reads their
     # claims/concept mentions as candidates (never canonical).
     from tests.source_inventory_helpers import (
         FakeInventoryClient,

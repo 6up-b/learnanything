@@ -1,26 +1,23 @@
-"""The Codex review of the facet reword confirm (stage ``facet-reword-confirm``).
+"""Six edges of the facet reword confirm (docs/reviews/facet-reword-confirm-codex-review.md).
 
-Six findings, each pinned here through the real producers, compiler and
-confirm path:
+Each is pinned here through the real producers, compiler and confirm path:
 
-* F1: an attach or in-run absorb whose candidate cites exam material under the
-  wrong unit dropped that citation before the authority check, so the exam
-  wording joined the facet as an "uncited" worked example. The unresolved
-  citations now travel with every contribution.
-* F2: a confirm replaced every field the held reword changed, so an alias (or
-  an error signature, a repair) added to the facet since was lost when the
-  reword changed that list too. It now merges each field three ways and
-  refuses a conflict it cannot merge.
-* F3: a confirm's source excerpts were cached when the reword was held, so a
-  source re-marked as an exam, or a unit held out since, kept showing its
-  text. Every listing now re-resolves each source with today's roles.
-* F4: a confirmed reword wrote its citations to facets.yaml but never to
-  ``entity_source_links``, the authoritative provenance. The confirm now
-  installs them write-ahead, and recovery finishes an interrupted one.
-* F5: the append producer could not deliver a title or worked-example change
-  (``AppendFacetWording`` had neither field, and only meaning fields were
-  copied). It now carries both.
-* F6: the admission change had no kill switch.
+* an attach or in-run absorb whose candidate cites exam material under the
+  wrong unit keeps that citation: dropped before the authority check, the exam
+  wording would join the facet as an "uncited" worked example. The unresolved
+  citations travel with every contribution.
+* a confirm merges each field the held reword changed three ways and refuses
+  a conflict it cannot merge: replacing the field would lose an alias (or an
+  error signature, a repair) added to the facet since.
+* every listing re-resolves a confirm's sources with today's roles: excerpts
+  cached when the reword was held would keep showing the text of a source
+  re-marked as an exam, or of a unit held out since.
+* a confirmed reword installs its citations in ``entity_source_links``, the
+  authoritative provenance, write-ahead (not only in facets.yaml), and
+  recovery finishes an interrupted one.
+* the append producer delivers a title or worked-example change
+  (``AppendFacetWording`` carries both fields, beside the meaning fields).
+* the admission change has a kill switch:
   ``facet_identity.reword_confirm = false`` restores the predecessor rule.
 """
 
@@ -81,7 +78,7 @@ def _accept_all(root, repo, proposal_id):
         apply_accepted_items(root, proposal_id, item_ids=pending, clock=_CLOCK)
 
 
-# --- F1: an absorbed candidate's misdeclared exam citation is still exam material ---------------
+# --- an absorbed candidate's misdeclared exam citation is still exam material -------------------
 
 
 def test_an_attach_absorbing_an_exam_span_cited_under_the_wrong_unit_never_grows_the_facet(tmp_path):
@@ -125,7 +122,7 @@ def test_an_in_run_consolidation_never_takes_exam_meaning_cited_under_the_wrong_
     assert EXAM_CLAIM not in meaning and EXAM_CONDITION not in meaning
 
 
-# --- F2: a confirm merges what changed since; it never overwrites it -----------------------------
+# --- a confirm merges what changed since; it never overwrites it ---------------------------------
 
 
 def test_a_confirm_keeps_an_alias_added_since_when_the_reword_adds_one_too(tmp_path):
@@ -179,7 +176,7 @@ def test_a_confirm_refuses_a_conflicting_change_it_cannot_merge(tmp_path):
                                               clock=_CLOCK)["status"] == "kept"
 
 
-# --- F3: excerpts follow today's roles and held-out selections ------------------------------------
+# --- excerpts follow today's roles and held-out selections ----------------------------------------
 
 
 def _held_on_notes(paths, repository):
@@ -232,7 +229,7 @@ def test_a_pending_confirm_hides_a_sources_text_once_its_unit_is_held_out(tmp_pa
     _assert_hidden(confirm)
 
 
-# --- F4: a confirm installs the reword's validated source links ---------------------------------
+# --- a confirm installs the reword's validated source links -------------------------------------
 
 
 def _notes_append_confirm(tmp_path):
@@ -296,7 +293,7 @@ def test_an_interrupted_confirm_installs_its_source_links_on_recovery(tmp_path, 
     assert len(_alt_links(repo)) == 1
 
 
-# --- F5: the append producer delivers title and worked-example updates --------------------------
+# --- the append producer delivers title and worked-example updates ------------------------------
 
 
 def _wording_restructure(wording: dict, *, citations=(), loose: bool = False):
@@ -366,7 +363,7 @@ def test_the_append_schema_lets_a_provider_send_a_title_and_worked_examples():
     assert {"title", "positive_examples", "negative_examples"} <= set(wording)
 
 
-# --- F6: the kill switch restores the predecessor admission rule ---------------------------------
+# --- the kill switch restores the predecessor admission rule -------------------------------------
 
 
 def _switched_off(root):

@@ -1,8 +1,8 @@
-"""The figure author's and the prefetch judge's prompts, byte for byte (refactor B4's proof).
+"""The figure author's and the prefetch judge's prompts, byte for byte.
 
-B4 adds decision records beside the figure author's attempts and the prefetch pass; a record must never
-change what a model is sent. The golden (``tests/fixtures/figure_prompts_golden.json``) was written from
-main ``536963aa30``, before any B4 code, with ``FIGURE_PROMPTS_WRITE_GOLDEN=1``: a pressed build whose first
+Decision records sit beside the figure author's attempts and the prefetch pass; a record must never change
+what a model is sent. The golden (``tests/fixtures/figure_prompts_golden.json``) was written at
+``536963aa30``, before the decision records existed, with ``FIGURE_PROMPTS_WRITE_GOLDEN=1``: a pressed build whose first
 answer is refused (so the second prompt carries the first's problems), one that fails verification twice,
 and a plan-triggered prefetch pass (the section judge's prompt and the prebuild's author prompt). Fakes only.
 """

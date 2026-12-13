@@ -1,4 +1,4 @@
-"""The facet span-support check (owner decision 2026-10-13): fakes only, no network.
+"""The facet span-support check: fakes only, no network.
 
 A model-proposed reword of a registered facet's meaning that cites explanatory
 spans applies only when the Decider's top option over those spans and the new
@@ -206,16 +206,16 @@ def test_the_span_switch_restores_the_cited_reword_and_reword_confirm_off_skips_
     predecessor = authority.check_meaning_write(SHARED, before=before, after={**before, "claim": NEW_CLAIM},
                                                 registered=True, contributions=support, resolver=on,
                                                 policy=authority.EXPLANATORY_ONLY)
-    # Review F2: with the reword confirm switched off nothing can hold a
-    # doubted reword, so the check is not asked and the predecessor rule
-    # applies the cited reword, as it did before the check existed.
+    # With the reword confirm switched off nothing can hold a doubted
+    # reword, so the check is not asked and the predecessor rule applies the
+    # cited reword without it.
     assert predecessor.allowed and predecessor.code == "explanatory" and not predecessor.span_support
     assert not _rows(repo, "facet_span_support")
 
 
 @pytest.mark.parametrize("client", ["unavailable", "does not support"])
 def test_reword_confirm_off_applies_a_cited_reword_whatever_the_decider(tmp_path, monkeypatch, client):
-    """Review F2: the reword confirm's kill switch restores the old rule; a Decider outage never refuses."""
+    """The reword confirm's kill switch restores the predecessor rule; a Decider outage never refuses."""
 
     from tests.helpers import append_config_toml
     from tests.facet_identity_actions_helpers import SHARED
@@ -233,7 +233,7 @@ class _Killed(BaseException):
 
 
 def test_a_confirm_finished_by_recovery_labels_the_check(tmp_path, monkeypatch):
-    """Review F10: a confirm interrupted after its registry write is finished by recovery, label included."""
+    """A confirm interrupted after its registry write is finished by recovery, label included."""
 
     from learnloop.content.facet_identity import actions
     from learnloop.vault.loader import load_vault
@@ -261,7 +261,7 @@ def test_a_confirm_finished_by_recovery_labels_the_check(tmp_path, monkeypatch):
 
 
 def test_keeping_a_card_that_went_stale_is_no_label(tmp_path, monkeypatch):
-    """Review F10: a keep that only closes a card whose facet changed since says nothing about its spans."""
+    """A keep that only closes a card whose facet changed since says nothing about its spans."""
 
     from learnloop import decider_judgments as tier1
     from learnloop.content.facet_identity import actions
@@ -284,7 +284,7 @@ def test_keeping_a_card_that_went_stale_is_no_label(tmp_path, monkeypatch):
 
 
 def test_a_tie_between_supports_and_another_option_holds_the_reword(tmp_path, monkeypatch):
-    """Review F8: supports tied for the top option is not a clear supports; the reword waits for the confirm."""
+    """Supports tied for the top option is not a clear supports; the reword waits for the confirm."""
 
     from learnloop.content.facet_identity import actions
     from learnloop.vault.loader import load_vault
@@ -303,7 +303,7 @@ def test_a_tie_between_supports_and_another_option_holds_the_reword(tmp_path, mo
 
 @pytest.mark.parametrize("choice", ["supports", "does not support"])
 def test_the_span_check_is_asked_before_the_vault_lock_is_taken(tmp_path, monkeypatch, choice):
-    """Review F1: the Decider's network call never holds the vault mutation lock (others wait 10 s on it)."""
+    """The Decider's network call never holds the vault mutation lock (others wait 10 s on it)."""
 
     from learnloop.content.facet_identity import actions
     from learnloop.vault.loader import load_vault
@@ -326,7 +326,7 @@ def test_the_span_check_is_asked_before_the_vault_lock_is_taken(tmp_path, monkey
 
 
 def test_a_check_whose_input_changed_under_the_lock_waits_for_the_confirm(tmp_path, monkeypatch):
-    """Review F1: inside the lock no Decider is asked; a verdict for other text holds the reword."""
+    """Inside the lock no Decider is asked; a verdict for other text holds the reword."""
 
     from learnloop.content.facet_identity import authority, span_support
     from learnloop.vault.loader import load_vault

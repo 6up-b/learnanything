@@ -1,9 +1,9 @@
-"""Reader RW5d P5: migration 237 (spec_reader_show_me_figures_v1 §13.2b; numbered 237 at landing, after follow-ups Nov 2's 235 and teacher TE1b's 236).
+"""The Show me figure prefetch: migration 237.
 
 Two RAW_LEDGER tables: ``figure_prefetch_decisions`` (append-only; ``request_id``, ``input_hash`` and the
 outcome set once each) and ``plan_usage_pauses`` (append-only, one row per hit time), plus the index on
 ``figure_requests.prefetch_decision_id``. Both classified for rebuild (no replayer: posteriors are
-recomputed from the ledger) and for AD (DENIED: AD reads neither). The head fixture is at 240 in rollback
+recomputed from the ledger) and for AD (DENIED: AD reads neither). The head fixture holds them in rollback
 mode with empty tables. Earlier migrations' "nothing else changed" diffs on the way to head read
 ``P5_ADDED_OBJECTS``.
 """

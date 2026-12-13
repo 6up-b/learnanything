@@ -1,4 +1,4 @@
-"""Reader RW5a: "not right?" versions (spec §8.1, round 3 §5D; re-review).
+"""Figure "not right?" versions.
 
 A note asks the figure author for a new version; it is verified like the
 first, supersedes it (``supersedes_id``, ``revision_note``), and the earlier

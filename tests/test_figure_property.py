@@ -1,14 +1,13 @@
-"""The figure grammar's differential property test (reader workbench RW5a, fix round 3).
+"""The figure grammar's differential property test.
 
-This is the parity contract from fix round 3 on (``tests/figure_property_corpus.py``):
+This is the parity contract (``tests/figure_property_corpus.py``):
 
 * the corpus file is exactly what the seeded generator builds (so the
   Python evaluator's verdicts and values in it are today's);
 * no value either evaluator shows is -0;
 * ``figureGrammar.test.ts`` holds the TypeScript evaluator to the same file.
 
-The SymPy comparison of fix rounds 3-5 went with the source check (owner scope
-decision 2026-10-21; RW5c brings it back with its design).
+A SymPy comparison is not part of it: that belongs to the source check.
 """
 
 from __future__ import annotations

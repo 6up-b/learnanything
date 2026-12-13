@@ -1,13 +1,13 @@
-"""Facet locks removed: what they protected becomes history (handoff §4, owner 2026-10-12).
+"""Without facet locks, what they protected becomes history.
 
-Locks used to refuse rewording an evidenced facet in place, because that would
-reinterpret its past evidence. Now a proposal apply that changes an existing
-facet's meaning writes a facet version: ``version`` goes up, a ``reword``
-action keeps the old entry, and the one-tap undo restores it. Growth-only
-writes (aliases, examples) are not versions; a title or worked-example change
-is still on the facet's history (owner, 2026-10-13). The synthesis gate and the
-bootstrap no longer refuse because a facet carries evidence; the
-learning-object arm (an LO with attempts) still refuses a destructive op.
+Rewording an evidenced facet in place would reinterpret its past evidence, so
+a proposal apply that changes an existing facet's meaning writes a facet
+version: ``version`` goes up, a ``reword`` action keeps the old entry, and the
+one-tap undo restores it. Growth-only writes (aliases, examples) are not
+versions; a title or worked-example change is still on the facet's history.
+The synthesis gate and the bootstrap do not refuse because a facet carries
+evidence; the learning-object arm (an LO with attempts) still refuses a
+destructive op.
 """
 
 from __future__ import annotations
@@ -33,7 +33,7 @@ from tests.facet_rewords_helpers import NEW_CLAIM, OLD_CLAIM, _CLOCK, _entry, _f
 
 def test_rewording_an_evidenced_facet_records_a_version_and_its_undo_restores_the_old_wording(tmp_path):
     paths, vault, repository = _vault_with_duplicate(tmp_path)
-    _lock_shared(vault, repository)  # evidence in two surface groups: what used to lock it
+    _lock_shared(vault, repository)  # evidence in two surface groups: what a facet lock would guard
     belief = _belief(repository)
     assert _entry(paths, SHARED)["claim"] == OLD_CLAIM and _entry(paths, SHARED).get("version", 1) == 1
 
@@ -75,7 +75,7 @@ def test_a_growth_only_update_is_not_a_version(tmp_path):
     apply_accepted_items(paths.root, patch_id, clock=_CLOCK)
     assert "a 3x2 example" in _entry(paths, SHARED)["positive_examples"]
     assert _entry(paths, SHARED).get("version", 1) == 1
-    # Not a version, but on the facet's history with its source (owner, 2026-10-13).
+    # Not a version, but on the facet's history with its source.
     (record,) = list_actions(repository)
     assert record["detail"]["presentation"] is True and record["detail"]["fields"] == ["positive_examples"]
     assert record["after"]["facets"][SHARED].get("version", 1) == 1

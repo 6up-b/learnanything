@@ -41,8 +41,8 @@ def test_a_merge_rekeys_evidence_and_undo_restores_facets_and_evidence_exactly(t
     before_order = [entry["id"] for entry in read_yaml(paths.facets_path)["facets"]]
     item_file = paths.practice_item_path("linear-algebra", "pi_svd_restated_001").read_text(encoding="utf-8")
 
-    # Both facets carry evidence (and probe episodes, which used to lock
-    # them): the merge applies anyway and records whose evidence it re-keys.
+    # Both facets carry evidence (and probe episodes, which lock nothing):
+    # the merge applies anyway and records whose evidence it re-keys.
     result = _merge(paths, repository)
     assert result["status"] == "applied"
     assert {SHARED, DUP} <= set(result["evidence"])
@@ -87,10 +87,10 @@ def test_absorb_adds_the_special_case_as_an_example(tmp_path):
 
 
 def test_a_facet_that_used_to_be_locked_merges_and_undoes_exactly(tmp_path):
-    """Facet locks no longer block merges (owner, 2026-10-12).
+    """Facet locks do not block merges: there are none.
 
     SHARED has evidence in two independent surface groups and probe episodes
-    (two lock arms that refused this merge under the strict policy). It merges,
+    (two arms a strict lock policy would refuse this merge on). It merges,
     the action names the facets whose evidence it re-keyed, and the undo
     restores facets.yaml, facet_merges and the projected beliefs exactly. A
     vault that still sets the retired ``merge_locked_facets = false`` merges
@@ -194,7 +194,7 @@ def test_a_merge_without_an_undo_says_so_and_refuses(tmp_path):
     assert exc.value.code == "no_undo"
 
 
-# --- review F1: a criterion or recipe that names both merged facets ------------------
+# --- a criterion or recipe that names both merged facets -----------------------------
 
 
 def _vault_targeting(root, targets, *, recipe_facets=()):
@@ -239,10 +239,10 @@ def _shared_row(repository):
 
 @pytest.mark.parametrize("score", [4, 0])
 def test_a_merge_of_two_facets_one_criterion_targets_counts_like_one_target(tmp_path, score):
-    """Review F1: after the merge the criterion's targets resolve to one facet, once.
+    """After the merge the criterion's targets resolve to one facet, once.
 
-    Before the fix the loader kept ``[SHARED, SHARED]``: a correct answer split
-    and discounted its mass, and a wrong one wrote no recall row at all.
+    Kept as ``[SHARED, SHARED]``, a correct answer would split and discount its
+    mass, and a wrong one would write no recall row at all.
     """
 
     merged_paths, merged = _vault_targeting(tmp_path / "merged", [(SHARED, "supporting"), (DUP, "primary")])
@@ -268,7 +268,7 @@ def test_a_recipe_naming_both_merged_facets_keeps_one_component(tmp_path):
 
 
 def test_authored_duplicate_targets_without_an_alias_load_unchanged(tmp_path):
-    """Only duplicates that alias resolution creates collapse (no-alias vaults load as before)."""
+    """Only duplicates that alias resolution creates collapse (a vault with no aliases loads unchanged)."""
 
     paths, _repository = _vault_targeting(tmp_path / "vault", [(SHARED, "primary"), (SHARED, "supporting")])
     targets = load_vault(paths.root).practice_items["pi_both_001"].grading_rubric.criteria[0].targets
@@ -277,13 +277,13 @@ def test_authored_duplicate_targets_without_an_alias_load_unchanged(tmp_path):
 
 @pytest.mark.parametrize("score", [4, 0])
 def test_a_criterion_graded_before_the_merge_keeps_its_two_facets_apart(tmp_path, score):
-    """Re-review F1: history is replayed from its frozen contract, which still names both facets.
+    """History is replayed from its frozen contract, which still names both facets.
 
     Merging would resolve that criterion's targets to the survivor twice: a
     correct answer read alpha 1.625 / mass 0.5 (one target: 2.0 / 1.0), and a
     wrong one wrote no recall row (one target: beta 2.0). The merge holds the
-    retiree back and changes nothing: the one hazard a facet merge has, kept
-    after facet locks were removed (owner, 2026-10-12).
+    retiree back and changes nothing: the one hazard a facet merge still has
+    without facet locks.
     """
 
     paths, repository = _vault_targeting(tmp_path / "vault", [(SHARED, "primary"), (DUP, "primary")])
@@ -350,7 +350,7 @@ def test_dedupe_reports_a_held_back_retiree_as_refused(tmp_path):
     assert list_actions(repository) == [] and DUP in load_vault(paths.root).evidence_facets
 
 
-# --- review F4: merge and undo survive an interrupted process ------------------------
+# --- merge and undo survive an interrupted process -----------------------------------
 
 
 class _Killed(BaseException):
@@ -408,7 +408,7 @@ def test_an_interrupted_undo_is_finished_by_a_retry(tmp_path, monkeypatch, kille
         with pytest.raises(_Killed):
             undo_action(paths.root, repository, applied["action_id"], clock=_CLOCK)
     assert list_actions(repository)[0]["status"] == "undoing"
-    # The retry the review found refused ("exist again" / "edited since") now finishes it.
+    # The retry finishes it, rather than refusing ("exist again" / "edited since").
     result = undo_action(paths.root, repository, applied["action_id"], clock=_CLOCK)
     assert result["status"] == "undone" and result.get("recovered") is True
     assert {entry["id"]: normalized_entry(entry) for entry in read_yaml(paths.facets_path)["facets"]} == before_file
@@ -448,7 +448,7 @@ def test_a_merge_intent_whose_file_changed_meanwhile_is_withdrawn(tmp_path, monk
     assert _merge_rows(paths) == [] and list_actions(repository)[0]["status"] == "abandoned"
 
 
-# --- re-review F12: an interrupted merge or undo never leaves a half-merged vault ------
+# --- an interrupted merge or undo never leaves a half-merged vault ---------------------
 
 
 def _project(paths, repository):
@@ -523,7 +523,7 @@ def test_the_sidecar_finishes_an_interrupted_merge_when_it_opens_the_vault(tmp_p
 
 
 def test_recovery_withdraws_a_merge_that_a_criterion_graded_meanwhile_names_both_facets(tmp_path, monkeypatch):
-    """Graded while the intent waited, a criterion naming both facets would be counted twice (F1)."""
+    """Graded while the intent waited, a criterion naming both facets would be counted twice."""
 
     from learnloop.content.facet_identity.actions import recover_interrupted_actions
 

@@ -81,7 +81,7 @@ def test_fingerprint_normalization_collapses_whitespace_and_case():
 
 
 def test_rename_alias_preserves_identity(tmp_path):
-    """A rename via the alias path resolves history to the same facet id (§3.4)."""
+    """A rename via the alias path resolves history to the same facet id."""
 
     paths = create_basic_vault(tmp_path / "vault")
     _write_facets(

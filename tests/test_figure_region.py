@@ -1,4 +1,4 @@
-"""Reader RW5a: region selection sends only its crop (spec §8.1 row 46, §8.5 privacy; G45).
+"""Region selection sends only its crop, for privacy.
 
 A Ctrl+drag box over a figure on the original page is cropped by
 ``build_block_region`` (the box clipped to the figure block's own box) and

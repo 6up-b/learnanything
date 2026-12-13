@@ -1,4 +1,4 @@
-"""F1 config cannot activate a challenger or read evaluation-machine secrets."""
+"""The learner-field config cannot activate a challenger or read evaluation-machine secrets."""
 import pytest
 from pydantic import ValidationError
 
@@ -56,7 +56,7 @@ def test_offline_vault_load_uses_only_explicit_vault_config(tmp_path, monkeypatc
 
 
 def test_retired_numeric_probability_route_loads_with_a_deprecation_note(tmp_path):
-    """Owner decision 2026-10-12: ai.routing.field_llm_probability is retired.
+    """ai.routing.field_llm_probability is retired.
 
     An old vault that still sets it loads (the value is ignored) and doctor
     reports a warning, never an error.

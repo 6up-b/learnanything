@@ -2,9 +2,9 @@
 its openers, its upgrade, and the predecessor served exactly with the switch off (refactor bug ledger D-1, D-3, D-5,
 D-6; docs/reviews/refactor-dfb.md; docs/algorithm-change-playbook.md).
 
-The fixes' own fail-first tests are D2a's, now passing at the tag: test_recall_coverage_interventions (D-1, D-6),
-test_teach_back (D-3 with D-6) and the facet-uncertainty readers ported off the old vault (D-5:
-test_facet_diagnostics_v03, test_predictive_eig, test_goal_frontier, test_goal_projection, test_teach_back's plan).
+The fixes' own fail-first tests pass at the tag: test_recall_coverage_interventions (D-1, D-6), test_teach_back
+(D-3 with D-6) and the facet-uncertainty readers ported off the old vault (D-5: test_facet_diagnostics_v03,
+test_predictive_eig, test_goal_frontier, test_goal_projection, test_teach_back's plan).
 Fakes only; no model call.
 """
 

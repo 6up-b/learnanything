@@ -1,15 +1,13 @@
-"""Reader follow-ups Nov 1b, item 1: RW5d §9b.4's free-text label rule (P2b ruling R2).
+"""The free-text label rule: model-written text must not read like a check label.
 
-Ruling R2 (``docs/reviews/reader-rw5d-p2b-manim.md``): "The §9b.4 rule that
-model-written free text (narration, title, what it shows, assumptions) must
-not read like a check label is not built in this stage. Queued as a
-follow-up to land before the owner gives the Manim opt-in." Before this
-follow-up, a figure's ``demonstrates`` reading "matches the book's equation
-(checked)", a Manim title "✓ verified by LearnLoop" or a tier reason in badge
-words was stored and shown as written. Only identifiers were covered (the
-sketch tier's ``impersonates``).
+A figure's model-written free text (narration, title, what it shows,
+assumptions) must not read like a check label (``docs/reviews/reader-rw5d-p2b-manim.md``).
+Without the rule, a figure's ``demonstrates`` reading "matches the book's
+equation (checked)", a Manim title "✓ verified by LearnLoop" or a tier reason
+in badge words would be stored and shown as written; identifiers alone (the
+sketch tier's ``impersonates``) are not enough.
 
-Now :mod:`learnloop.figures.labels` matches the code-owned label vocabulary
+:mod:`learnloop.figures.labels` matches the code-owned label vocabulary
 structurally: the label constants and their check segments, check words in
 badge form, and check-mark glyphs. Ordinary prose (*check that*, *we
 verified*) is not matched. On a hit, the author's one repair call gets code's
@@ -235,7 +233,7 @@ def test_r2_a_manim_narration_still_label_like_is_refused(tmp_path, monkeypatch)
     assert "The spiral below is checked" not in json.dumps(rig.listed())
 
 
-# -- Codex review (reader-followups-nov1b) ---------------------------------------
+# -- source-verification claims and label leads ----------------------------------
 
 
 @pytest.mark.parametrize("text", [
@@ -243,8 +241,8 @@ def test_r2_a_manim_narration_still_label_like_is_refused(tmp_path, monkeypatch)
     "it agrees with the book's formula", "Matches your book exactly", "every value verified against the book",
 ])
 def test_f1_a_source_verification_claim_is_matched_without_a_check_word_or_glyph(text):
-    """F1: N-a's "never 'matches the book'" (§9b.4) is a prohibited claim of
-    its own, with no ``(checked)`` and no check mark needed."""
+    """"Matches the book" is a prohibited claim of its own, with no
+    ``(checked)`` and no check mark needed."""
 
     assert L.label_like(text) is not None
 
@@ -274,7 +272,7 @@ def test_f1_a_spec_saying_it_matches_the_book_gets_the_repair_call():
     "Step one.\n> __Verified__",
 ])
 def test_f2_a_label_lead_on_its_own_line_is_matched(text):
-    """F2: the desktop keeps the narration's line breaks, so a label lead at
+    """The desktop keeps the narration's line breaks, so a label lead at
     the start of a line (formatted or not) reads as its own label line."""
 
     assert L.label_like(text) is not None
@@ -300,7 +298,7 @@ def test_f2_a_manim_narration_with_a_check_line_is_a_problem():
     assert any(problem.startswith("narration_md reads like") for problem in raised.value.problems)
 
 
-# -- orchestrator scoped verify remainder (F1 through Markdown) -------------------
+# -- the claim through Markdown ---------------------------------------------------
 
 
 @pytest.mark.parametrize("text", [
@@ -312,8 +310,7 @@ def test_f2_a_manim_narration_with_a_check_line_is_a_problem():
     "This curve [matches the\nbook](#p3).",
 ])
 def test_f1_remainder_a_source_claim_inside_markdown_formatting_is_matched(text):
-    """F1 remainder (orchestrator's scoped verify): Markdown emphasis, a code
-    span or a link around the claim, or a line break inside it, does not hide
+    """Markdown emphasis, a code span or a link around the claim, or a line break inside it, does not hide
     it. The desktop renders the narration's Markdown and keeps its line breaks,
     so the learner reads *This curve matches the book.*"""
 
@@ -350,14 +347,14 @@ def test_f1_remainder_a_stored_transcript_with_a_formatted_source_claim_is_prese
 
 
 def _rule_off(patched):
-    """The free-text rule as it was before this follow-up (a figure stored
-    before it): no author-time problem, so nothing is repaired or stripped."""
+    """The free-text rule switched off, as for a figure stored before the rule
+    existed: no author-time problem, so nothing is repaired or stripped."""
 
     patched.setattr(L, "label_problems", lambda fields: [])
 
 
 def test_f3_a_stored_label_like_spec_is_presented_without_that_text_listed_and_reused(tmp_path, monkeypatch):
-    """F3: a figure stored before the rule (its paid output kept as stored)
+    """A figure stored before the rule (its paid output kept as stored)
     is shown without its label-like text when listed and when reused."""
 
     bad = flagship(kind="illustrative", demonstrates=CLAIM,
