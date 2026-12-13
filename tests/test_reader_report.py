@@ -1,4 +1,4 @@
-"""`learnloop reader report`: RW1a's workflow funnel, with denominators (spec §4.1, §15).
+"""`learnloop reader report`: the inquiry workflow funnel, with denominators.
 
 Reports, never thresholds: selection -> action -> usable result -> back to
 reading; inquiries (opened, depth, breadth, resolved, dismissed, reopened,
@@ -110,7 +110,7 @@ def _detour(minutes, event, detour_id, kind="branch", **payload):
 
 
 def test_a_detour_returned_to_again_counts_once_so_the_rate_never_exceeds_one(tmp_path):
-    """Codex review F7: returning, walking forward, and returning again (or a
+    """Returning, walking forward, and returning again (or a
     client that reports the same return twice) is one completed detour."""
     _vault, repo = _setup(tmp_path)
     _log(repo, 1, _detour(1, "detour_opened", "d1"), _detour(1, "detour_opened", "d2", "peek"))
@@ -139,7 +139,7 @@ def test_a_return_whose_opening_is_outside_the_window_is_not_counted(tmp_path):
 
 
 def test_the_passage_quick_check_is_a_model_backed_action_in_the_funnel(tmp_path, monkeypatch):
-    """Codex review F8: the events the Reader records for a reconnect quick
+    """The events the Reader records for a reconnect quick
     check (sent through reader.log_activity, as the screen sends them) land in
     the funnel with its route, failure reasons and cancellations."""
     from types import SimpleNamespace

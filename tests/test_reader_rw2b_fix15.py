@@ -1,4 +1,5 @@
-"""Reader workbench RW2b + hints H3, fix round 15 (``docs/reviews/reader-rw2b-h3-codex-review.md``).
+"""Workbench help: the live-masked verdicts at the chooser and the diagnoser
+(record: ``docs/reviews/reader-rw2b-h3-codex-review.md``).
 
 1. the chooser's state (``decider_extra``, for the suggestion and the
    taken-rung draw) reads the verdicts through the live-masked context;

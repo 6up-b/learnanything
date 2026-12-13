@@ -1,4 +1,4 @@
-"""The RD3 adversarial review's backend findings (spec_reader_workbench_v2 §3.4, §8.6, §9.3), each held by a test:
+"""The companion's and search's jobs, each guarantee held by a test:
 jobs belong to one vault and one epoch; a closed epoch never wakes the context's workers; where a question was asked
 is recorded as the question is and a failed write heals; request ids are remembered apart from results; running jobs
 and kept results are bounded; nested receipts name their job; every search supersedes; note results open their note;

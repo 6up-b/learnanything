@@ -1,12 +1,10 @@
-"""Reading-hardening landed onto main (mvp-0.22, exam protection, the Decider).
+"""Reading hardening beside mvp-0.22, exam protection and the Decider.
 
-The branch retired the per-book AI opt-out (``source_artifacts.keep_local``)
-and made one check-offer rule the Reader's only offer path. Main had since
-added a keep-local guard on the Decider's span-support check, and exam
-protection's held-out refusals at every Reader model boundary. These pin how
-they compose: nothing consults ``keep_local``; a held-out section's check is
-never offered, because the guide plan never lists one and the authoring RPC
-refuses before anything is queued or sent. Fakes only, no network, no paid call.
+The per-book AI opt-out (``source_artifacts.keep_local``) is retired and one check-offer rule is the Reader's only offer
+path, beside exam protection's held-out refusals at every Reader model boundary (and with the Decider's span-support
+check keeping no keep-local guard). These pin how they compose: nothing consults ``keep_local``; a held-out section's
+check is never offered, because the guide plan never lists one and the authoring RPC refuses before anything is queued
+or sent. Fakes only, no network, no paid call.
 """
 
 from __future__ import annotations
@@ -30,12 +28,12 @@ SRC = Path(__file__).resolve().parents[1] / "src"
 def test_nothing_in_src_consults_the_retired_keep_local():
     """Only doctor's warning reads the column's value (through the repository's
     ``sources_with_retired_keep_local``); the other mentions are prose. The
-    Decider landing's span-support guard (``source_kept_local``) is gone."""
+    Decider's span-support check has no keep-local guard (``source_kept_local``)."""
 
     readers = {"src/learnloop/db/stores/source_documents.py", "src/learnloop/ops/doctor.py"}
     prose = {"src/learnloop/content/pipeline/add_source.py",
              "src/learnloop/content/facet_identity/span_support.py",
-             # The AD guard's column registry names every column (AD23 redesign round 5); it reads nothing.
+             # The adaptive difficulty guard's column registry names every column; it reads nothing.
              "src/learnloop/adaptive_difficulty/column_classes.py"}
     mentions: dict[str, list[str]] = {}
     for path in sorted(SRC.rglob("*.py")):
@@ -129,8 +127,8 @@ def test_asking_for_a_held_out_sections_check_is_refused_before_anything_is_queu
 
 
 def test_the_section_check_job_still_refuses_held_out_material(held_out_book):
-    """Exam protection's job refusal is unchanged by the landing (main's
-    ``test_a_reader_check_over_held_out_material_is_refused_before_any_model_call``
+    """Exam protection's job refusal holds with the offer rule too
+    (``test_a_reader_check_over_held_out_material_is_refused_before_any_model_call``
     covers it from an empty section; this one has a check authored before the
     mark, which the job does not hand back)."""
 

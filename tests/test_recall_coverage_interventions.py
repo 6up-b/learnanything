@@ -51,7 +51,7 @@ def _dont_know_on_head(tmp_path, *, belief_fixes: bool):
 def test_dont_know_books_canonical_coverage_where_its_failure_mass_lands(tmp_path):
     # D-6 (refactor bug ledger; the facet-belief successor, mvp-0.59): a total failure is an observation of its
     # facet, so the canonical belief books its coverage (the first surface group's independent mass) beside the
-    # failure mass, as KM2 first did and the legacy row below still does.
+    # failure mass, as the canonical projection did from mvp-0.7 and the legacy row below still does.
     aggregate, item_local = _dont_know_on_head(tmp_path, belief_fixes=True)
 
     assert aggregate.recall_beta > 1.0 and aggregate.recall_alpha == pytest.approx(1.0)
@@ -141,7 +141,7 @@ def test_hinted_dont_know_is_scaffold_failure_and_dampens_coverage_only_from_sur
     assert debug["effective_coverage"] == 0.8
     assert debug["coverage_trace"]["coverage_modifiers"]["hint_surface_factor"] == 0.8
     assert debug["reliability_trace"]["hint_mastery_factor"] == 0.5
-    # KM4 (mvp-0.7, so the head): scaffold_failure maps to the retrieval_failure mechanism; the hint's severity
+    # From mvp-0.7 (so at the head) scaffold_failure maps to the retrieval_failure mechanism; the hint's severity
     # difference stays in the severity machinery (``diagnosis/error_taxonomy_map.py``).
     assert repository.error_events_for_attempt(result.attempt_id)[0]["error_type"] == "retrieval_failure"
 
@@ -278,8 +278,8 @@ def _two_dont_knows_then_a_success(tmp_path, *, belief_fixes: bool = True):
 
 
 def test_with_the_belief_fixes_off_a_success_keeps_the_facet_streak(tmp_path):
-    # The predecessor (mvp-0.58) exactly, D2a finding 1: the reset sat in the failure-mass branch a full-marks answer
-    # skips, so the facet's streak survives the success.
+    # The predecessor (mvp-0.58) exactly: the reset sits in the failure-mass branch a full-marks answer skips, so
+    # the facet's streak survives the success.
     vault, repository, success = _two_dont_knows_then_a_success(tmp_path, belief_fixes=False)
 
     decision = evaluate_attempt_intervention_followup(
@@ -441,8 +441,8 @@ def test_diagnostic_generation_stales_resolved_repeat_failure_need(tmp_path):
 
 def test_high_unfamiliar_probe_posterior_records_intervention_need(tmp_path):
     # The unfamiliar posterior is the opening probe episode's (``followups._probe_unfamiliar_probability``), not
-    # facet uncertainty as D2a read it: placement (mvp-0.11) no longer opens that episode, and
-    # ``placement.initial_probes`` keeps it, as D2a's group C ports do.
+    # facet uncertainty: placement (mvp-0.11) opens that episode only with ``placement.initial_probes``, which this
+    # test turns on.
     paths = create_basic_vault(tmp_path / "vault")
     set_config_switch(paths.root, "placement.initial_probes", True)
     vault = load_vault(paths.root)
@@ -505,7 +505,7 @@ def test_second_same_facet_failure_counts_across_different_items(tmp_path, monke
     second_event = repository.error_events_for_attempt(second.attempt_id)[0]
     second_debug = repository.attempt_debug_payload(second.attempt_id)
     assert second_event["severity"] >= 0.80
-    # KM4 (mvp-0.7) names the legacy `recall_failure` `retrieval_failure` (error_taxonomy_map).
+    # From mvp-0.7 the legacy `recall_failure` is named `retrieval_failure` (error_taxonomy_map).
     assert second_debug["severity_traces"]["retrieval_failure"]["recent_same_item_failures"] == 0
     assert second_debug["severity_traces"]["retrieval_failure"]["recent_same_facet_failures"] == 1
 
@@ -799,7 +799,7 @@ def test_bad_item_suspicion_uses_prior_snapshot_not_current_attempt_update(tmp_p
     assert quality.bad_item_suspicion > 0.0
     assert "failure_despite_high_lo_state" in quality.suspicion_reasons
     assert debug["prior_bad_item_suspicion"] == 0.0
-    # KM4 (mvp-0.7, so the head): the grader's mechanism vocabulary, recall_failure -> retrieval_failure
+    # From mvp-0.7 (so at the head): the grader's mechanism vocabulary, recall_failure -> retrieval_failure
     # (``diagnosis/error_taxonomy_map.py``).
     assert debug["severity_traces"]["retrieval_failure"]["bad_item_suspicion_mitigation"] == 0.0
 
@@ -846,7 +846,7 @@ def test_facet_aliases_are_canonicalized_before_recall_updates(tmp_path):
         clock=FrozenClock(NOW),
     )
 
-    # From KM2 (mvp-0.7, so the head) facet belief is the canonical projection, keyed on the canonical facet id.
+    # From mvp-0.7 (so at the head) facet belief is the canonical projection, keyed on the canonical facet id.
     assert facet_recall_state_for_lo(vault, repository, "lo_svd_definition", "recall") is not None
     assert {row.facet_id for row in repository.canonical_facet_recall_states()} == {"recall"}
     assert repository.fetch_practice_attempt(result.attempt_id)["evidence_facets"] == ["recall"]

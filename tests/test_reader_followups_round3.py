@@ -1,12 +1,10 @@
-"""Reader RW6b part 1: Codex re-review round 3 (F14 reopened, F15), each
-reproduced first (docs/reviews/reader-rw6b-p1-followups-codex-review.md,
-"Round 3").
+"""Reader follow-ups: live checks seed a resumed search, and a shared check stays
+live (record: docs/reviews/reader-rw6b-p1-followups-codex-review.md).
 
-Round 2 retired a live check when a resumed search no longer selected it.
-That lost checks (F14: three budgeted searches end with nothing live) and
-abandoned a question another check served (F15). Round 3 removes retirement
-by reconciliation and applies the spec's own rule (§9.3 item 3: checks are
-added greedily, each valued conditionally on those already chosen):
+Retiring a live check whenever a resumed search stopped selecting it would lose
+checks (three budgeted searches ending with nothing live) and abandon a question
+another check served. So nothing is retired by reconciliation, and checks are
+added greedily, each valued conditionally on those already chosen:
 
 * the question's live checks seed the greedy conditional selection
   (``value_candidates(already_chosen=...)``; the default is byte-for-byte
@@ -94,7 +92,7 @@ def _golden_receipts(**kwargs):
 
 
 #: sha256 of the canonical JSON of :func:`_golden_receipts`, computed from
-#: the code before round 3 (50f502ac0).
+#: the code at 50f502ac0, before live checks seeded the selection.
 GOLDEN_BEFORE_ROUND_3 = "a5ede5404c3aac095638cb5b85343942ef18baef5eb9f0bc3e89525d11a2a96d"
 
 
@@ -131,7 +129,7 @@ def test_a_live_check_seeds_the_greedy_selection_and_is_never_a_new_check():
     assert (decided["verdict"], decided["reason"], decided["checks"]) == ("stop", "already_chosen_suffice", [])
 
 
-# -- F14 (reopened): three budgeted/resumed searches never lose the check ------------------------------
+# -- three budgeted/resumed searches never lose the check ----------------------------------------------
 
 
 def _live(repo):
@@ -160,7 +158,7 @@ def test_f14_the_exact_three_search_sequence_ends_with_exactly_one_live_check(tm
     assert second["status"] == "incomplete"
     third = _plan(vault, repo, session, search, minutes=NOW_MIN + 120)
     assert len(search.calls) == 3 and third["status"] == "planned"
-    # Round 2 ended here with A and B both stopped, the digest planned and Coming up empty.
+    # Retiring by reconciliation would end here with A and B both stopped, the digest planned and Coming up empty.
     [live] = _live(repo)
     _consistent(repo, third)
     refs = {line["commitment_id"]: line["ref"] for line in third["valuation"]["chosen"]}
@@ -236,7 +234,7 @@ def test_an_item_the_learner_undid_is_never_scheduled_again_by_the_same_session(
     assert again["followup_commitment_ids"] == [earlier] and _live(repo) == set()
 
 
-# -- F15: a shared check stays live while any licensing question needs it ----------------------------
+# -- a shared check stays live while any licensing question needs it ---------------------------------
 
 
 Q1 = "retention:recall"
@@ -287,7 +285,7 @@ def test_f15_resuming_one_question_never_abandons_the_check_another_question_sha
     [shared] = first["followup_commitment_ids"]
     again = _plan(vault, repo, session, search, minutes=NOW_MIN + 60)
     assert again["status"] == "planned"
-    # Round 2 retired A here (Q2 left with no check) and scheduled B for Q1.
+    # Retiring A here would leave Q2 with no check (and schedule B for Q1).
     assert _live(repo) == {shared} and again["followup_commitment_ids"] == [shared]
     _consistent(repo, again)
     [line] = again["valuation"]["chosen"]

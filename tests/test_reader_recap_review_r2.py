@@ -1,9 +1,10 @@
-"""RW6a Codex review, round 2 (docs/reviews/reader-rw6a-codex-review.md).
+"""The Reader recap: the grading state at the cutoff, and capped embedded credit
+(record: docs/reviews/reader-rw6a-codex-review.md).
 
-* F1 (round 2) -- "as of the previous session's end" reads the grading state
-  effective then: a regrade landing later no longer rewrites, through the
+* "As of the previous session's end" reads the grading state
+  effective then: a later regrade does not rewrite, through the
   novelty discount, the credit an earlier attempt banked before the cutoff.
-* F3 (round 2) -- only credit that banks after the embedded-share cap answers
+* Only credit that banks after the embedded-share cap answers
   a claim needing an independent check; uncapped embedded credit does not.
 
 Everything runs through the production ledger writes, extraction, fold,
@@ -54,7 +55,7 @@ def _stamp(minutes: float) -> str:
 
 
 def _unassessed(vault, repository, item_id: str, minutes: float) -> str:
-    """An attempt whose one criterion the grade left unassessed (PF-c), through
+    """An attempt whose one criterion the grade left unassessed, through
     the shared attempt step as the live door hands it."""
 
     clock = FrozenClock(NOW + timedelta(minutes=minutes))
@@ -98,7 +99,7 @@ def _regrade(vault, repository, attempt_id: str, minutes: float, criterion: str,
     project_canonical_facet_state(vault, repository, clock=FrozenClock(NOW + timedelta(minutes=minutes)))
 
 
-# -- F1 (round 2): the cutoff reads the grading state effective at the cutoff ----------------------
+# -- the cutoff reads the grading state effective at the cutoff ------------------------------------
 
 
 def test_f1_r2_a_later_regrade_does_not_rewrite_the_credit_banked_before_the_cutoff(tmp_path):
@@ -169,7 +170,7 @@ def test_f1_r2_the_as_of_curve_ignores_gradings_recorded_after_the_cutoff(tmp_pa
     assert [point.as_dict() for point in now[:2]] != [point.as_dict() for point in before]
 
 
-# -- F3 (round 2): uncredited embedded evidence answers no claim -----------------------------------
+# -- uncredited embedded evidence answers no claim -------------------------------------------------
 
 def test_f3_r2_embedded_only_credit_under_the_default_cap_leaves_the_claim_open(tmp_path):
     vault, repo = _embedded_world(tmp_path)
@@ -217,8 +218,8 @@ def test_f3_r2_embedded_credit_that_banks_answers_the_claim(tmp_path):
     ("before_session", False), # a success made before the session, regraded after it
 ])
 def test_f3_a_success_regraded_to_nothing_leaves_the_claim_open(tmp_path, history, answered):
-    """Round 1's F3 regression, now through the real ledger (it used to mock
-    the timeline with synthetic events): assisted work, then an unassisted
+    """A success regraded to nothing, through the real ledger (no timeline
+    mocked with synthetic events): assisted work, then an unassisted
     attempt on the facet whose effective (latest) grading decides whether it
     answers the claim."""
 

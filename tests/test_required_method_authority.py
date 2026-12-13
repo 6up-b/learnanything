@@ -1,4 +1,4 @@
-"""Method-explicit items, redesigned (2026-10-14): ONE structured authority.
+"""Method-explicit items: ONE structured authority.
 
 The item's ``required_method`` field, frozen in the assessment contract the
 learner answered, is the only thing grading, regrading and replay read. No
@@ -6,19 +6,19 @@ grader parses the prompt to decide whether a method applies:
 
 * the ONE canonical sentence ("Use {method} in your answer.") is generated
   from the field and rendered after the statement wherever the item is
-  shown or sent (round 3); no writer stores it and no validation reads the
+  shown or sent; no writer stores it and no validation reads the
   statement for it;
 * a source statement that must not be rewritten is judged ONCE, at import,
   by the Decider (else the LLM judge), ledgered with its probabilities, the
   argmax deciding; the owner changes the field through a proposal;
 * a PF variant of a parent with a required method is judged ONCE, at
   publication: a stem that prohibits or contradicts the method is refused,
-  never published with the sentence appended (review F10);
+  never published with the sentence appended;
 * the free-text statement reader survives only as an advisory flag.
 
-The verify's reproductions (worked-example description, "without having to
-use", LaTeX- and reference-link-wrapped instructions, a "which" clause, the
-contradictory variant stem) can no longer change grading. Fakes only; no
+Statements that would mislead a text reader (a worked-example description,
+"without having to use", LaTeX- and reference-link-wrapped instructions, a
+"which" clause, the contradictory variant stem) cannot change grading. Fakes only; no
 network.
 """
 
@@ -58,8 +58,8 @@ from tests.required_method_authority_helpers import (
 
 SENTENCE = "Use cofactor expansion in your answer."
 
-#: The final verify's reproductions (job 20261013-235413-bgDA2U): each was read
-#: wrongly by some round of the free-text statement reader.
+#: Statements each of which some version of the free-text statement reader
+#: read wrongly.
 REPRODUCTIONS = {
     "worked_example": "In the worked example, using cofactor expansion gives 13. Compute det(B).",
     "without_having_to_use": "Compute det(A) without having to use cofactor expansion.",
@@ -105,8 +105,8 @@ def test_no_grading_entry_point_takes_the_prompt_to_decide():
 
 
 def test_a_live_answer_its_regrade_and_replay_are_graded_under_the_frozen_field(tmp_path):
-    """A method item whose statement wraps the method in LaTeX (the verify's
-    F9 reproduction, which the reader dropped): graded live, regraded and
+    """A method item whose statement wraps the method in LaTeX (which a text
+    reader would drop): graded live, regraded and
     replayed under the field, never under a reading of the text."""
 
     from learnloop.attempts.regrade import regrade_attempt
@@ -155,7 +155,7 @@ def _targets():
 
 @pytest.mark.parametrize("case", REPRO_IDS)
 def test_a_generated_prompt_is_stored_as_generated_and_presented_with_the_sentence(case):
-    """The writer never reads the prompt and never writes it (round 3): the
+    """The writer never reads the prompt and never writes it: the
     field is kept, the generated text is stored verbatim, and the one
     sentence is rendered from the field after it wherever it is presented."""
 
@@ -524,7 +524,7 @@ def test_a_generated_proposal_never_changes_a_source_items_field(tmp_path):
     assert "required_method" not in row["payload"] and "prompt" not in row["payload"]
 
 
-# -- 7. PF variants: the one-time publication judgment (review F10) --------------------------------
+# -- 7. PF variants: the one-time publication judgment ---------------------------------------------
 
 
 def _pf_parent():
@@ -538,7 +538,7 @@ def _pf_row(stem: str) -> dict:
 
 
 def test_a_variant_payload_is_never_built_without_its_publication_judgment():
-    """The verify's F10 reproduction: the contradictory stem is refused, never
+    """The contradictory stem is refused, never
     given the sentence; so is any stem with no recorded judgment."""
 
     from learnloop.ops.pf_publish import (
@@ -634,7 +634,7 @@ def test_a_variant_with_no_verdict_or_an_edited_stem_is_not_published(tmp_path):
     assert outcome["published_item_ids"] == [] and outcome["unjudged_candidates"] == 1
 
 
-# -- 8. review F13: a frozen regrade binds verification to the content it graded --------------------
+# -- 8. a frozen regrade binds verification to the content it graded --------------------------------
 
 
 @pytest.fixture
@@ -664,7 +664,7 @@ def test_f13_a_frozen_regrade_keeps_the_status_of_the_content_it_graded(gated_su
 
 def test_f13_a_frozen_regrade_of_the_current_content_still_binds_it(gated_successor):
     """The frozen content IS the current content and a later check disputes
-    its key: the regrade binds it and lowers the status, as before."""
+    its key: the regrade binds it and lowers the status."""
 
     from contextlib import closing
 

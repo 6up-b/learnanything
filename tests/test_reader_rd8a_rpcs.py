@@ -1,4 +1,4 @@
-"""The pen-and-ink RPCs (spec §3.4, §18.1): registered, desktop only, params refusing extra fields, replies
+"""The pen-and-ink RPCs: registered, desktop only, params refusing extra fields, replies
 versioned; ``ink.transcribe`` a polled, cancellable job that belongs to its vault, answering at once with strokes
 already read. Every model is a fake."""
 

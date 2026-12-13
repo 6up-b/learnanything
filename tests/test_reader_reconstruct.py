@@ -1,10 +1,10 @@
-"""RW1b's "reconstruct this later" (spec_reader_workbench_v1 §4.2; gates G4, G51).
+"""The Reader's "reconstruct this later".
 
 The reconstruct question is escalated through the quick check's own
 escalation into exactly one ordinary practice item, and exactly one
 ``test_me_later`` commitment on that item is added (dated a few days ahead),
 both undoable; repeating the act creates nothing more. Before escalation the
-question is formative and writes no attempt (G4).
+question is formative and writes no attempt.
 """
 
 from __future__ import annotations
@@ -99,7 +99,7 @@ def test_the_rpcs_commit_and_undo_and_say_when_no_objective_is_linked(tmp_path):
 
 
 def test_every_rw1b_event_is_salience_only_refused_as_evidence_and_never_client_recorded(tmp_path):
-    """The salience firewall covers each new payload ``event`` (spec W1)."""
+    """The salience firewall covers each new payload ``event``."""
 
     from learnloop.attempts import salience_firewall as SF
     from learnloop.reader import reader_inquiry as RI

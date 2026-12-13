@@ -1,6 +1,6 @@
-"""B5 phase 2 (spec §5.1): per-observation itemization + Ready derivation.
+"""Per-observation itemization + Ready derivation.
 
-Two invariants that unblock the full receipt payload:
+Two invariants the full receipt payload rests on:
 
 1. The per-observation derivation (raw vs capped credit per cell) sums, with the
    correction-replaces-attempt fold semantics, EXACTLY to the banked canonical

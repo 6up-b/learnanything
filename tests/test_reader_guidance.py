@@ -103,7 +103,7 @@ def test_timestamp_provenance_anchors_video_transcript_guidance(tmp_path):
     assert plan["sections"][0]["suggested_passages"][0]["span_id"] == "s1"
 
 
-# -- the diagnosis overlay (Slice 1 M2 split; reader workbench spec G30) ------
+# -- the diagnosis overlay (the diagnosis split) ------------------------------
 
 def _svd_passage(plan) -> dict:
     passages = [
@@ -183,7 +183,7 @@ def test_joint_guide_plan_is_unchanged_by_the_overlay_read(tmp_path, monkeypatch
         == repository.active_errors_by_learning_object("lo_svd_compute")
     )
 
-    # The plan the raw read builds (the pre-fix Guide) is byte-identical.
+    # The plan the raw read builds (the Guide without the overlay) is byte-identical.
     monkeypatch.setattr(
         Repository,
         "active_errors_by_learning_object_overlaid",
@@ -220,7 +220,7 @@ def test_guide_plan_writes_nothing(tmp_path):
     assert _snapshot() == before
 
 
-# -- the plan names the diagnoses it waits on (Codex review F1) ---------------
+# -- the plan names the diagnoses it waits on ---------------------------------
 
 
 def test_split_guide_plan_names_the_pending_diagnosis_until_it_lands(tmp_path):

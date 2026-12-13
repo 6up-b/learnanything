@@ -1,9 +1,8 @@
-"""Reader RW7a's migration 217 (spec_reader_workbench_v1 §10.1, §11): ``reader_path_sections`` and ``reader_path_depths``.
+"""The reading paths' migration 217: ``reader_path_sections`` and ``reader_path_depths``.
 
-The 215 -> 217 upgrade (AD2+AD3 holds 214 on its own branch, and RW5a's 216
-lands on the way; the runner has no contiguity rule) adds the two tables with every
-column §10.1 names, their indexes and append-only triggers, and alters
-nothing else. Both are WORKFLOW (paid outputs and the learner's choices,
+The upgrade from 215 (216, interactive figures, comes on the way) adds the two
+tables with every column the reading paths need, their indexes and append-only
+triggers, and alters nothing else. Both are WORKFLOW (paid outputs and the learner's choices,
 never re-run on rebuild, read by no replay). A judge row cites its
 ``judgment_ledger`` verdict and is unique per (reading, depth, state, section);
 overrides are rows of their own. The durability lane runs the upgrade with
@@ -50,7 +49,8 @@ from tests.help_assist_figures_migration_helpers import P3_ADDED_OBJECTS, P3_ALT
 from tests.reader_session_digests_migration_helpers import RW6B_ADDED_OBJECTS
 from tests.deliverable_curriculum_migration_helpers import C0B_ADDED_OBJECTS
 from tests.learner_notes_migration_helpers import C2_ADDED_OBJECTS
-# TE1's 234 and TE1b's 236 follow on the way to head (composed in tests/test_teacher_te1b_migration.py).
+# Migrations 234 and 236 (teacher lessons, lesson suggestions) follow on the way to head (composed in
+# tests/test_teacher_te1b_migration.py).
 from tests.teacher_te1b_migration_helpers import TE1_AND_TE1B_ADDED_OBJECTS as TE1_ADDED_OBJECTS
 from tests.teacher_te1b_migration_helpers import TE1_AND_TE1B_ALTERED_TABLES as TE1_ALTERED_TABLES
 from tests.figure_prefetch_migration_helpers import P5_ADDED_OBJECTS
@@ -118,8 +118,8 @@ def _upgrade(tmp_path: Path) -> Path:
     before = _schema(database)
     with upgrade_allowance(UPGRADE_TEST_HELPER):
         applied = apply_migrations(database)
-    # Reader RW5a's 216 (its own two tables, altering nothing) lands with 217 on the way to head.
-    assert [migration.version for migration in applied] == migrations_from(216)  # and T1's 218, RW2d's 219, local retrieval P1's 220
+    # 216 (interactive figures: its own two tables, altering nothing) comes with 217 on the way to head.
+    assert [migration.version for migration in applied] == migrations_from(216)  # and 218, 219, 220 and the later ones
     after = _schema(database)
     assert set(after) - set(before) - RW5A_ADDED_OBJECTS - RW2D_ADDED_OBJECTS - P1_ADDED_OBJECTS - C0A_ADDED_OBJECTS - RW5D_ADDED_OBJECTS - PR4_ADDED_OBJECTS - RW6B_ADDED_OBJECTS - C0B_ADDED_OBJECTS - C2_ADDED_OBJECTS - P3_ADDED_OBJECTS - TE1_ADDED_OBJECTS - P5_ADDED_OBJECTS - RW5C_ADDED_OBJECTS - M2A_ADDED_OBJECTS - DATA_CAPTURE_ADDED_OBJECTS - FOLLOWUP_ADDED_OBJECTS - MARKS_ADDED_OBJECTS - RO0_ADDED_OBJECTS - RO2_ADDED_OBJECTS - RO4_ADDED_OBJECTS - TE2LOG_ADDED_OBJECTS - IH3_ADDED_OBJECTS - B1_ADDED_OBJECTS - SEEN_SPANS_ADDED_OBJECTS - TOPIC_WORK_ADDED_OBJECTS - JOB_PROGRESS_ADDED_OBJECTS - APPLICATION_ORDER_ADDED_OBJECTS - LIFECYCLE_INPUTS_ADDED_OBJECTS - RD0_ADDED_OBJECTS - RD0_GUARDS_ADDED_OBJECTS - MASTERY_SEED_ADDED_OBJECTS - RD4_ADDED_OBJECTS - RD8A_ADDED_OBJECTS - RD10_ADDED_OBJECTS - RD7A_ADDED_OBJECTS - GRADE_CURVE_OBJECTS - WRITER_FENCE_OBJECTS - WB3_ADDED_OBJECTS - TE6_ADDED_OBJECTS - INPUT_CAPTURE_ADDED_OBJECTS - REVEAL_VERDICTS_ADDED_OBJECTS - PARTIAL_RECEIPTS_ADDED_OBJECTS - LESSON_INPUTS_ADDED_OBJECTS - DEBTS_AND_OUTCOMES_ADDED_OBJECTS - EVIDENCE_ORDER_ADDED_OBJECTS == RW7A_ADDED_OBJECTS
     assert {name for name in before if before[name] != after.get(name)} - (J2_DROPPED_OBJECTS | J3_DROPPED_OBJECTS) - T1_ALTERED_TABLES - (RW2D_ALTERED_TABLES | CLAIM_POINT_ALTERED_TABLES | PR4_ALTERED_TABLES | DR2_ALTERED_TABLES | C5_ALTERED_TABLES | P3_ALTERED_TABLES | UNLINKED_ALTERED_TABLES | TE1_ALTERED_TABLES | (B1_ALTERED_TABLES | (K35_ALTERED_TABLES | SECTION_END_ALTERED_TABLES | ROUTER_STOP_ALTERED_TABLES | WB3_PRE_RD0_ALTERED_TABLES)) | TE3A_ALTERED_TABLES) - GRADE_CURVE_OBJECTS - WRITER_FENCE_OBJECTS - WB3_ADDED_OBJECTS - TE6_ADDED_OBJECTS - INPUT_CAPTURE_ADDED_OBJECTS - REVEAL_VERDICTS_ADDED_OBJECTS - PARTIAL_RECEIPTS_ADDED_OBJECTS - LESSON_INPUTS_ADDED_OBJECTS - DEBTS_AND_OUTCOMES_ADDED_OBJECTS - EVIDENCE_ORDER_ADDED_OBJECTS - INPUT_CAPTURE_ALTERED_TABLES - EVIDENCE_ORDER_ALTERED_TABLES == set(), "217 alters nothing"
@@ -152,7 +152,7 @@ def _check(database: Path) -> None:
             "id", "source_id", "depth", "created_at"}
         _ledger(connection)
         _section(connection)
-        # Every label and override the spec names, each a row of its own.
+        # Every label and override, each a row of its own.
         for index, label in enumerate(("prerequisite", "enrichment", "already_shown", "assumed")):
             _section(connection, f"rps_l{index}", section_id=f"u{index + 2}", label=label)
         for index, choice in enumerate(("read_anyway", "skip", "none")):
@@ -200,7 +200,7 @@ def test_the_head_fixture_is_at_217_in_rollback_mode_with_empty_rw7a_tables(tmp_
     from learnloop.db.copies import backup_database
 
     assert HEAD.read_bytes()[18:20] == b"\x01\x01"
-    # RW5a's 216 landed after RW7a; AD2+AD3's 214 joined them at its compose round, T1's 218, RW2d's 219 and local retrieval P1's 220 after.
+    # The head holds every migration from 214 through 221 (and the later ones).
     assert {214, 215, 216, 217, 218, 219, 220, 221} <= set(applied_versions(HEAD))
     with closing(sqlite3.connect(f"file:{HEAD}?mode=ro", uri=True)) as connection:
         assert connection.execute("PRAGMA journal_mode").fetchone()[0] == "delete"

@@ -1,13 +1,13 @@
-"""Reader RW6b part 1: Codex verify round 4 (F16), reproduced first
-(docs/reviews/reader-rw6b-p1-followups-codex-review.md, "Round 4 (F16)").
+"""Reader follow-ups: a shared check is judged by the strictest licensing question's
+exposure rule (record: docs/reviews/reader-rw6b-p1-followups-codex-review.md).
 
-F16: a check a discriminating question chose and a retention question shared
-was judged for exposure on the first question's intent only, so a worked
+Were a check that a discriminating question chose and a retention question shared
+judged for exposure on the first question's intent only, a worked
 example judged ``related`` (an exclusion for retention, only a label for
-discrimination) let it be served cold and re-valuation kept it. Now the
+discrimination) would let it be served cold and re-valuation would keep it. So the
 serve-time gate and re-valuation's exposure step apply the STRICTEST rule
 across the open licensing questions, and the exposure retirement re-asks every
-licensing question. With one licensing question the rule is unchanged.
+licensing question. With one licensing question its own rule applies.
 
 Fakes only; no model call anywhere.
 """
@@ -48,7 +48,7 @@ def test_f16_a_shared_check_is_held_and_retired_by_retentions_rule(tmp_path, mon
     assert A in _check(vault, repo, commitment_id, due).eligible  # cold before any exposure
     # (4) the learner studies a worked example judged related to A.
     _studied_related_example(repo, minutes_due - 60)
-    # (5) the serve-time gate holds it by retention's rule (round 3 served it: discrimination's only).
+    # (5) the serve-time gate holds it by retention's rule (discrimination's alone would serve it).
     check = _check(vault, repo, commitment_id, due)
     assert A not in check.eligible and A in check.held
     assert dict(check.gated)[A]["reasons"] == ["related_worked_example"]
@@ -76,6 +76,6 @@ def test_f16_one_licensing_question_keeps_its_own_rule(tmp_path, monkeypatch):
         _studied_related_example(repo, minutes_due - 60)
         check = _check(vault, repo, commitment_id, due)
         if reasons is None:
-            assert A in check.eligible  # a label for a discriminating check, as before
+            assert A in check.eligible  # only a label for a discriminating check
         else:
             assert dict(check.gated)[A]["reasons"] == reasons

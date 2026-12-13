@@ -1,4 +1,4 @@
-"""Slice 2 T1 §3.4: the K=3 deferral escalation counts recurrence groups.
+"""The K=3 deferral escalation counts recurrence groups.
 
 The same scenario as ``test_causal_factor_deferral`` (failed diagnostic
 administrations through the live post-attempt path, mvp-0.12 here), except

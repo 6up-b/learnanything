@@ -1,11 +1,11 @@
-"""Reader CA3 landing onto main: its interactions with Reader CA5a (find this section in my other books).
+"""Compare from anywhere together with find this section in my other books.
 
-(i) With CA3 on, CA5a's Compare on a hit is CA3's one request through the
+(i) With the compare scope on, find-section's Compare on a hit is the scope's one request through the
     selection door (anchored on the open section, narrowed to the hit's book;
     the frontend side is pinned in findSectionReader.test.tsx and
     libraryAskJobs.test.tsx). Here: the server answers that request.
 (ii) A withheld (held-out) or exam anchor or counterpart is refused on both
-    paths: CA5a's peek (its exposure rows) and CA3's anchor without pins.
+    paths: find-section's peek (its exposure rows) and the scope's anchor without pins.
 (iii) The switch matrix ``reader_compare.scope_enabled`` x
     ``reader.correspondence.enabled``: the prompt contract and the palette are
     what each switch alone specifies.
@@ -70,7 +70,7 @@ def _exposed(repository) -> list[tuple[str, str]]:
             "SELECT extraction_id, span_id FROM source_exposure_events ORDER BY rowid")]
 
 
-# -- (i) the find-section door through CA3's one request ------------------------------------------------
+# -- (i) the find-section door through the scope's one request ------------------------------------------
 
 
 def test_i_a_hits_compare_is_the_selection_door_anchored_here_narrowed_to_the_hits_book(tmp_path, monkeypatch):
@@ -104,13 +104,13 @@ def test_ii_a_held_out_or_exam_anchor_is_refused_like_the_peek_and_writes_nothin
     held = _span(repository, "ext_lay", "HELDOUTSENTINEL")
     char = _span(repository, "ext_lay", "characteristic equation det")
     exposed = _exposed(repository)
-    # The held-out unit and the exam paper: CA5a's peek refuses them ...
+    # The held-out unit and the exam paper: find-section's peek refuses them ...
     for target in ({"extraction_id": "ext_lay", "section_id": "lay_held"},
                    {"extraction_id": "ext_exam", "section_id": "exam_q"}):
         with pytest.raises(SidecarError) as refused:
             call(ctx, "reader.correspondent_peek", target)
         assert refused.value.code == "withheld", target
-    # ... and CA3's anchor without pins refuses them before anything is read.
+    # ... and the scope's anchor without pins refuses them before anything is read.
     for extraction_id, span_id in (("ext_lay", held), ("ext_exam", _exam_span(repository))):
         with pytest.raises(SidecarError) as refused:
             call(ctx, "reader.library_compare", {"door": "selection", "question": "Eigenvalues",
@@ -134,8 +134,8 @@ def test_ii_a_held_out_or_exam_anchor_is_refused_like_the_peek_and_writes_nothin
 
 
 def test_ii_a_held_out_counterpart_is_never_compared_on_either_path(tmp_path, monkeypatch):
-    """The hit's book holds a held-out unit on the very topic: CA3's narrowed
-    request and CA5a's library-ask path (CA3 off, two pins) both leave it out."""
+    """The hit's book holds a held-out unit on the very topic: the scope's narrowed
+    request and find-section's library-ask path (scope off, two pins) both leave it out."""
 
     paths, repository = build_coverage_vault(tmp_path / "vault")
     held = _span(repository, "ext_lay", "HELDOUTSENTINEL")
@@ -155,7 +155,7 @@ def test_ii_a_held_out_counterpart_is_never_compared_on_either_path(tmp_path, mo
     ctx = _ctx(paths)
     asked = call(ctx, "reader.library_ask", {"query": "Eigenvalues", "extractionId": "ext_book",
                                              "spanIds": [BOOK_EIGEN_SPAN], "entry": "where_else_explained"})
-    # CA5a's path pins the hit's passage: a held-out one is refused whole (RW4d's withholding).
+    # Find-section's path pins the hit's passage: a held-out one is refused whole (the library compare's withholding).
     with pytest.raises(SidecarError) as refused:
         call(ctx, "reader.library_compare", {"askId": asked["askId"], "openSourceId": "src_book",
                                              "pinnedSpanKeys": [f"ext_book:{BOOK_EIGEN_SPAN}", f"ext_lay:{held}"]})

@@ -1,6 +1,6 @@
-"""Slice 2 T1 composed with what main gained before it merged (fakes only).
+"""Recurrence groups composed with the final-answer check, an unavailable Codex and router R0's ledger (fakes only).
 
-* PF-c (unverified = unassessed at the split versions): an answer whose only
+* The final-answer check (unverified = unassessed at the split versions): an answer whose only
   shortfall is an unverified criterion queues no diagnosis, so it adds no
   hypothesis, joins no recurrence group and never counts toward the K=3
   escalation.
@@ -8,9 +8,9 @@
   route): the judge is skipped or its calls fail, the diagnosis still
   completes, nothing merges, claims are released and the pairs wait for the
   backlog. Nothing raises.
-* Router R0's judgment_ledger: T1 writes only judges inside R0's CHECK; a
+* Router R0's judgment_ledger: recurrence groups write only judges inside R0's CHECK; a
   ``decider`` same_cause verdict joins no group; R0's ledger-identity recovery
-  (``llm_probability``) never reads T1's rows.
+  (``llm_probability``) never reads their rows.
 """
 
 from __future__ import annotations
@@ -32,7 +32,7 @@ V_SAME = "Believes V and V transpose are the same matrix."
 V_REWORDED = "Thinks the last SVD factor never needs transposing."
 V_THIRD = "Writes V where the transpose of V belongs."
 STATEMENTS = {"first": V_SAME, "second": V_REWORDED, "third": V_THIRD}
-#: The reference's final answer by another route: PF-c's check verifies it.
+#: The reference's final answer by another route: the final-answer check verifies it.
 VERIFYING_ANSWER = "A different route.\nFinal answer: U Sigma V^T"
 
 
@@ -46,7 +46,7 @@ def _vault(tmp_path, *, config: str = ""):
 
 class _UnverifiedOnVerifyingAnswers(StatementFake):
     """StatementFake, except a verifying answer gets ``result`` half its points
-    with no error named: the PF-c gate records ``result`` unverified, and the
+    with no error named: the final-answer gate records ``result`` unverified, and the
     assessed criterion (``setup``) passes, so nothing assessed fell short."""
 
     def _blind_grading(self, request, context):
@@ -84,7 +84,7 @@ def test_an_unassessed_only_answer_is_never_a_recurrence(tmp_path):
     unassessed = _answer(vault, repository, client, embedder, "pi_svd_compute_001", VERIFYING_ANSWER, 1, **kwargs)
     second = _answer(vault, repository, client, embedder, "pi_svd_compute_002", "B = U Sigma V second", 2, **kwargs)
 
-    # PF-c: the unverified criterion is out of the grade and queues no diagnosis.
+    # The unverified criterion is out of the grade and queues no diagnosis.
     record = repository.latest_blind_grade_record(unassessed.attempt_id)["record"]
     assert record["grading_support"]["unverified_criterion_ids"] == ["result"]
     assert record["grading_support"]["assessed_shortfall"] is False
@@ -192,7 +192,7 @@ def test_t1_ledger_rows_fit_r0s_check_and_r0s_recovery_never_reads_them(tmp_path
         check = connection.execute("SELECT sql FROM sqlite_master WHERE name = 'judgment_ledger'").fetchone()[0]
         claims = {row[0] for row in connection.execute("SELECT task FROM judgment_work_claims")}
         # R0's ledger-identity recovery reads only its own task and subject
-        # kind: T1's verdicts are never recovered as probability answers.
+        # kind: same-cause verdicts are never recovered as probability answers.
         assert committed_judgments(connection) == {}
     assert judges == {"llm"} and claims == {"same_cause"}
     assert "'decider'" in check
@@ -200,8 +200,8 @@ def test_t1_ledger_rows_fit_r0s_check_and_r0s_recovery_never_reads_them(tmp_path
 
 
 def test_a_decider_same_cause_verdict_is_logged_but_joins_no_group(tmp_path):
-    """R0 admits ``decider`` to judgment_ledger; T1's authority order does not
-    place it, so it never joins a group (T1 review, second round F6)."""
+    """R0 admits ``decider`` to judgment_ledger; the recurrence authority order
+    does not place it, so it never joins a group."""
 
     from learnloop.db.stores.judgments import append_judgment
     from learnloop.substrate.recurrence_groups import refresh_recurrence_groups

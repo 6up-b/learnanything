@@ -1,16 +1,15 @@
-"""Reader RW4b fix round 6 (Codex verify ``20261020-123459-EZlKv5``; the
-orchestrator's rulings).
+"""The exercise finder: keyed picks, one transaction per pick, kept help jobs.
 
-1. **F2, the planned branch.** A keyed learner pick of an item already in
+1. **The planned branch.** A keyed learner pick of an item already in
    today's plan records its key against that EXISTING presentation, in the
    serve's transaction (``PICK_KEYED``), and ``picked_under`` finds it under
    a later plan: the retry returns the original presentation and makes none.
-2. **F13, partial writes.** A keyed pick writes its block, its serve, its
+2. **Partial writes.** A keyed pick writes its block, its serve, its
    keyed receipt and its proposal's delivery in ONE transaction: a failure
    after the block and before the serve, or after the serve and before the
    delivery, leaves nothing, and the retry makes each exactly once. The
    admission's own serve and its ``served`` record share one transaction too.
-3. **F7, kept jobs.** A finished workbench help job is delivered only while
+3. **Kept jobs.** A finished workbench help job is delivered only while
    its problem's statement may be shown (the library's exercise jobs are
    pinned in ``test_library_exercises.py``).
 
@@ -74,7 +73,7 @@ def _keyed(repository, key: str) -> int:
                               "AND json_extract(detail_json, '$.idempotency_key') = ?", PICK_KEYED, key)
 
 
-# -- 1. F2: the planned branch, retried under a later plan -------------------------------------------
+# -- 1. the planned branch, retried under a later plan -----------------------------------------------
 
 
 def test_f2_a_keyed_pick_of_a_planned_item_is_found_under_a_later_plan(tmp_path):
@@ -136,7 +135,7 @@ def _planned_sidecar(tmp_path, monkeypatch):
 
 
 def test_f2_verify_sequence_planned_pick_locked_picked_write_retry_under_a_later_plan(tmp_path, monkeypatch):
-    """Codex's sequence: the item is already planned; the admission's
+    """The item is already planned; the admission's
     ``picked`` write meets ``database is locked``; the learner comes back
     under a later plan and the admission is retried. One presentation."""
 
@@ -165,7 +164,7 @@ def test_f2_verify_sequence_planned_pick_locked_picked_write_retry_under_a_later
     assert row["plan_presentation_id"] == presentations[0]
 
 
-# -- 2. F13: one transaction for the keyed pick, its serve and its delivery ----------------------------
+# -- 2. one transaction for the keyed pick, its serve and its delivery ---------------------------------
 
 
 def _fail_once(monkeypatch, target: Any, name: str, error: BaseException) -> list[int]:
@@ -289,7 +288,7 @@ def test_f13_the_admissions_serve_and_its_served_record_share_one_transaction(tm
     assert _count(repository, "SELECT COUNT(*) FROM _probe_serves") == 1
 
 
-# -- 3. F7: a kept help job is delivered only while its problem may be shown ---------------------------
+# -- 3. a kept help job is delivered only while its problem may be shown -------------------------------
 
 
 def test_f7_a_finished_help_job_on_a_problem_held_out_since_is_never_delivered(tmp_path, monkeypatch, grader):
@@ -309,12 +308,12 @@ def test_f7_a_finished_help_job_on_a_problem_held_out_since_is_never_delivered(t
         call(wctx, "workbench.help_job", {"jobId": started["jobId"]})
     assert caught.value.code == "exercise_withheld"
     assert "P(X" not in caught.value.message
-    # The gate is the only reason: cleared again, the kept job reads as before.
+    # The gate is the only reason: cleared again, the kept job reads as it did.
     held_out["now"] = False
     assert call(wctx, "workbench.help_job", {"jobId": started["jobId"]})["state"] == "done"
 
 
-# -- fix round 7 (Codex verify 20261020-132303-baF0w3, F13): a keyed pick needs its presentation -----
+# -- a keyed pick needs its presentation -------------------------------------------------------------
 
 
 def _break_presentation_once(monkeypatch) -> list[int]:

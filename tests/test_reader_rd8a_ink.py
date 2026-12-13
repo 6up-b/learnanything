@@ -1,4 +1,4 @@
-"""The learner's ink (spec §10.10, §15.1): ``ink.save`` through the write protocol, the ``erase_ink`` pad op, and the
+"""The learner's ink: ``ink.save`` through the write protocol, the ``erase_ink`` pad op, and the
 reads that return an owner's strokes as they stand. Lossless storage, client-minted ids, idempotent retries."""
 
 from __future__ import annotations

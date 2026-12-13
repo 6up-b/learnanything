@@ -67,7 +67,7 @@ def test_a_report_records_each_observed_passage_once_with_its_section_time_and_o
     assert sorted(seen) == ["b0", "b1"]
     assert {(row["section_id"], row["origin"]) for row in seen.values()} == {("u1", "desktop")}
     assert all(row["first_seen_at"] for row in seen.values())
-    # The count is recorded as before, beside them.
+    # The count is recorded as it is without passages, beside them.
     assert world["repo"].reader_section_progress_row(EXTRACTION, "u1")["spans_seen"] == 2
 
 
@@ -175,7 +175,7 @@ def test_the_passages_survive_a_restart_and_later_reports_union_with_them(world)
     _report(restarted, "u1", ids=["b0", "b1"], spansSeen=2, spanCount=3)
     after = _seen(world["repo"])
     assert sorted(after) == ["b0", "b1"] and after["b0"] == before["b0"]
-    # What the Reader reads back is the counts, as before: no reader is given the passages (the completion's cause, a
+    # What the Reader reads back is the counts: no reader is given the passages (the completion's cause, a
     # display fact for a section read to its end, is no passage).
     progress = call(restarted, "reader.get_progress", {"extractionId": EXTRACTION})["sections"][0]
     assert set(progress) == {"extractionId", "sectionId", "spansSeen", "spanCount", "revealedAt", "completedAt",
@@ -214,7 +214,7 @@ def test_below_the_tag_reaching_the_end_is_recorded_with_its_origin_and_acted_on
     ends = _ends(world["repo"])
     assert list(ends) == ["u1"]
     assert (ends["u1"]["span_id"], ends["u1"]["origin"]) == ("b2", "desktop") and ends["u1"]["first_seen_at"]
-    # The section is finished exactly as before: not by its end.
+    # Below mvp-0.63 the section is finished as it is without an end: not by its end.
     row = world["repo"].reader_section_progress_row(EXTRACTION, "u1")
     assert row["completed_at"] is None and row["generation_batch_id"] is None
     assert started == [] and [note["completed"] for note in told] == [False, False]

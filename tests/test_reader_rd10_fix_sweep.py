@@ -1,4 +1,4 @@
-"""Where else a held LO's name could reach the workbench (spec §12.6.1, D15): the lesson windows' tabs and the path
+"""Where else a held LO's name could reach the workbench: the lesson windows' tabs and the path
 view's lesson row (``lesson.list``) name nothing a due check covers, through the goal lens's one protection. Every
 model is a fake."""
 from __future__ import annotations

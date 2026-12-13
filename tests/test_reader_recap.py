@@ -1,16 +1,15 @@
-"""Reader workbench RW6a: "Last time here" (spec_reader_workbench_v1 §9.1;
-gates G25 (the summary part) and G31; docs/reviews/reader-workbench-RW6a.md).
+"""The Reader recap: "Last time here" (record: docs/reviews/reader-workbench-RW6a.md).
 
 * A reader session is one visit on the reader envelope, or several visits on
   the same source less than 30 minutes apart.
 * The typed per-session summary is deterministic from the ledgers: computed
-  twice, it is identical (G25).
+  twice, it is identical.
 * The card is a pure read over the ledgers: Still open (question_events),
-  Unfinished (workbench_sessions), Worth a second look (RW1a's still unclear),
+  Unfinished (workbench_sessions), Worth a second look (the reconnect's still unclear),
   Since last time (lo_certification, dated by the certifying attempt after the
   previous session ended). Headings carry no counts.
 * Opening a source with the recap on or off writes nothing but the
-  ``recap_shown`` event (G31); dismiss hides the card until the next session.
+  ``recap_shown`` event; dismiss hides the card until the next session.
 
 Fakes only; no model call anywhere.
 """
@@ -102,7 +101,7 @@ def test_sessions_are_read_from_the_reader_envelope(tmp_path):
     assert [s.visit_ids for s in sessions] == [("v1", "v2"), ("v3",)]
 
 
-# -- the typed summary (G25) ----------------------------------------------------------------------
+# -- the typed summary ----------------------------------------------------------------------------
 
 
 def _seed_session(vault, repo):
@@ -126,12 +125,12 @@ def test_the_typed_summary_is_deterministic_from_the_ledgers(tmp_path):
     session = RS.sessions_for_source(repo, EXT)[0]
 
     first = RC.session_summary(vault, repo, extraction_id=EXT, session=session, now=_now(300))
-    # Computed twice, from freshly loaded state: identical (G25).
+    # Computed twice, from freshly loaded state: identical.
     again = RC.session_summary(load_vault(vault.root), type(repo)(repo.sqlite_path), extraction_id=EXT,
                                session=RS.sessions_for_source(repo, EXT)[0], now=_now(300))
     assert json.dumps(first, sort_keys=True) == json.dumps(again, sort_keys=True)
 
-    # §9.1's list, typed.
+    # The summary's list, typed.
     assert first["summary_version"] == RC.SUMMARY_VERSION
     for key in ("session", "sections_read", "inquiries", "workbench", "cues", "predictions_missed",
                 "gaps_named", "facets_touched", "claims_needing_independent_check", "observations"):
@@ -142,8 +141,8 @@ def test_the_typed_summary_is_deterministic_from_the_ledgers(tmp_path):
     assert len(first["inquiries"]["still_open"]) == 1
     [worked] = first["workbench"]
     assert worked["status"] == "open" and worked["book_counted"] is True
-    assert worked["highest_help_level"] is None  # no ladder before RW2b
-    assert first["predictions_missed"] == []     # RW5a has not landed
+    assert worked["highest_help_level"] is None  # the summary reads no help-ladder level
+    assert first["predictions_missed"] == []     # no figure prediction in this vault
     # Typed, not prose: no learner words in the summary.
     flat = json.dumps(first)
     assert "weighted by p" not in flat and "differentiating" not in flat
@@ -178,7 +177,7 @@ def test_claims_needing_an_independent_check_are_assisted_only_facets(tmp_path):
     # An unassisted success on the facet afterwards (credit it banks on its
     # Demonstrated curve, the evidence system's own reading) answers it; an
     # assisted one, or one before the session, does not. Real attempts, the
-    # production timeline (review round 2 F3: no synthetic curve).
+    # production timeline (no synthetic curve).
     from learnloop.attempts.attempts import AttemptDraft, SelfGradeInput, complete_self_graded_attempt
     from learnloop.clock import FrozenClock
 
@@ -264,7 +263,7 @@ def test_no_card_on_a_first_visit_or_within_the_same_session(tmp_path):
 
 
 # The dating of "Since last time" runs on the real ledger and the recipe
-# predicate: tests/test_reader_recap_review.py (review F1).
+# predicate: tests/test_reader_recap_review.py.
 
 
 def test_since_last_time_reads_the_real_ledger_without_inventing_a_gain(tmp_path):
@@ -275,7 +274,7 @@ def test_since_last_time_reads_the_real_ledger_without_inventing_a_gain(tmp_path
     assert card["since_last_time"] == {"demonstrated": [], "checks_retired": []}
 
 
-# -- G31: opening a source writes nothing but recap_shown ----------------------------------------
+# -- opening a source writes nothing but recap_shown ---------------------------------------------
 
 
 def test_opening_a_source_writes_nothing_but_the_recap_shown_event(tmp_path):

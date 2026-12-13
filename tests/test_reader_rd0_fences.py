@@ -1,6 +1,6 @@
-"""The Reader workbench v2 import fences (spec §3.3): each contract is in pyproject.toml, names modules
-that exist (or are declared for the stage that adds them), holds on today's import graph, and breaks when
-a forbidden import is added to that graph."""
+"""The Reader workbench v2 import fences: each contract is in pyproject.toml, names modules that exist (or
+are declared in ``DECLARED`` before they do), holds on the current import graph, and breaks when a forbidden
+import is added to that graph."""
 
 from __future__ import annotations
 
@@ -13,11 +13,11 @@ import pytest
 from importlinter.contracts.forbidden import ForbiddenContract
 
 ROOT = Path(__file__).resolve().parents[1]
-#: Modules a fence names before they exist, each with the stage that adds it.
+#: Modules a fence names before they exist, each with what it will hold.
 DECLARED = {
     "learnloop.intent.inline_veils": "the veil sets of an inline check",
 }
-#: The goal lens's modules (RD6): its pure rules, its reads and its one write.
+#: The goal lens's modules: its pure rules, its reads and its one write.
 GOAL_LENS = ("learnloop.curriculum.goal_lens", "learnloop.source_retrieval.goal_lens_reads",
              "learnloop.source_retrieval.goal_lens_choices")
 #: Each fence: the contract, and one import the fence must refuse (importer, imported).

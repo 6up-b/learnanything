@@ -1,12 +1,11 @@
-"""Reader workbench RW2b + hints H3, fix round 10: the switch on every read path, and one counting rule.
-
-``docs/reviews/reader-rw2b-h3-codex-review.md``, "Fix round 10 (orchestrator)":
+"""Workbench help: the symbolic switch on every read path, and one counting rule
+(record: ``docs/reviews/reader-rw2b-h3-codex-review.md``):
 
 1. with ``workbench.symbolic_checks_enabled`` off, every read path maps a
    stored ``checked``/``checked_numerically`` verdict or claim to the model's
    reading (help_state, a recheck of unchanged steps, the hint context a new
    hint row copies, the report, the claims); the view carries the switch;
-2. counting: (a) no RW2b server assist on any open problem -> RW2a's count
+2. counting: (a) no server assist on any open problem -> the workbench's own count
    exactly, as at ``7d4c5f4ce`` (``authoredHints`` ignored); (b) otherwise the
    client part, the book once and the UNION of server assist ids over all
    open problems; (c) the refold unions the ids it saw before grading with
@@ -152,8 +151,8 @@ def test_item3_the_refold_never_drops_an_assist_it_already_counted(tmp_path, gra
             entered.append(True)
             # Another process submits problem A, then problem B shows a second check.
             done.append(call(ctx, "workbench.submit", {"sessionId": first, "practiceSessionId": session}))
-            # Fix round 14 (item 4): a row requested in the same second as an
-            # attempt of the item is closed; B2 comes a second later.
+            # A row requested in the same second as an attempt of the item is
+            # closed; B2 comes a second later.
             import time
 
             time.sleep(1.05)
@@ -165,9 +164,8 @@ def test_item3_the_refold_never_drops_an_assist_it_already_counted(tmp_path, gra
     monkeypatch.setattr(practice_handler, "_server_hint_fold", during_grading)
     attempt = _box_submit(ctx, session, "refold-three")
     assert len(done) == 2 and done[1]["shown"] is True
-    # A1 and B1 seen before grading, B2 in the transaction. Fix round 13
-    # (H2b's R1 rule over the item's window, superseding open question 5's
-    # two-attempt rule): A's attempt committed first and took the window, A1
+    # A1 and B1 seen before grading, B2 in the transaction. Under the item's
+    # window rule, A's attempt committed first and took the window, A1
     # and B1; this one takes B2. Every assist is counted exactly once.
     assert _attempt(paths, attempt["attemptId"])["hints_used"] == 1
     assert _attempt(paths, done[0]["attempt"]["attemptId"])["hints_used"] == 2
@@ -199,5 +197,5 @@ def test_item4_with_help_off_and_no_rw2b_assist_the_counts_equal_the_base_codes(
 
     at_tip = _run_sequence(Path(learnloop.__file__).resolve().parents[2], tmp_path / "vault-tip")
     assert at_tip == at_base
-    # RW2a's own count: the larger of the book and the carried hint, never their sum.
+    # The workbench's own count: the larger of the book and the carried hint, never their sum.
     assert at_tip["workbench_submit"][0] == 1

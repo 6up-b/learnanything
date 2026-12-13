@@ -1,16 +1,16 @@
-"""Reader CA5 landing onto main: its interactions with CA5a and curriculum C0a/C0b.
+"""Also in your books together with find this section and the curriculum's coverage.
 
-(i) CA5's one line and CA5a's footer action never both show for one section:
-    the quiet read is ``judged`` (CA5's line) or not (CA5a's action), never
-    both. A CA5 *not about this* naming LOs and CA5a's dismiss of the same hit
+(i) The one line and find-section's footer action never both show for one section:
+    the quiet read is ``judged`` (the line) or not (the action), never
+    both. A line's *not about this* naming LOs and find-section's dismiss of the same hit
     (every LO of the open section) stay consistent through undo: the newest
     correction per LO and the newest pair verdict decide, so the judged line,
-    the quiet status and CA5a's search hit always agree. (The frontend side,
+    the quiet status and find-section's search hit always agree. (The frontend side,
     the action appearing once the last line is corrected away and hiding again
     on undo, is pinned in alsoInBooksReader.test.tsx.)
 (ii) ``curriculum.enabled`` off and ``reader.correspondence.enabled`` off each
-    restore today's Reader: no ``correspondence`` key in the prompt contract,
-    the palette unchanged, and every CA5 RPC refused or reporting off.
+    restore the Reader without them: no ``correspondence`` key in the prompt contract,
+    the palette unchanged, and every also-in-your-books RPC refused or reporting off.
 (iii) The hide preferences survive a vault reload (a new sidecar on the same
     vault reads them) and a second sidecar's write (neither loses the other's).
 
@@ -85,7 +85,7 @@ def _dismiss(ctx, target: str, operation_id: str, *, los=None, undo_of=None) -> 
 
 
 def _shows(view) -> tuple[bool, bool]:
-    """(CA5's line, CA5a's footer action) as the Reader decides them from one quiet read."""
+    """(the line, find-section's footer action) as the Reader decides them from one quiet read."""
 
     line = view["status"] == "judged" and bool(_lines(view))
     action = view["status"] not in ("judged", "withheld")
@@ -105,9 +105,9 @@ def test_i_a_section_shows_the_line_or_the_action_never_both_and_correcting_ever
     for index, (lo, target) in enumerate(lines):
         operations[target] = _dismiss(ctx, target, f"op_line_{index:04d}", los=[lo])["operationId"]
     view = call(ctx, "reader.correspondents", QUIET)
-    # Every judged line corrected away: no line, CA5a's action is due.
+    # Every judged line corrected away: no line, find-section's action is due.
     assert not _lines(view) and _shows(view) == (False, True), view["status"]
-    # CA5a's pressed search never offers a hit the learner already said is not about this.
+    # Find-section's pressed search never offers a hit the learner already said is not about this.
     pressed = call(ctx, "reader.correspondents", PRESSED)
     assert not (_hits(pressed) & set(operations)), _hits(pressed)
     # Undo one: the line is back and the action hides again.
@@ -122,23 +122,23 @@ def test_i_ca5_named_los_then_ca5a_dismiss_of_the_same_hit_agree_through_either_
     _paths, _repository, ctx, _judge = _judged(tmp_path, two=True)
     target = "lay_char"
     assert {("lo_eigen", target), ("lo_charpoly", target)} <= _lines(call(ctx, "reader.correspondents", QUIET))
-    # CA5: not about this, under lo_eigen only.
+    # The line's not about this, under lo_eigen only.
     ca5 = _dismiss(ctx, target, "op_ca5_line_01", los=["lo_eigen"])
     assert ca5["learningObjectIds"] == ["lo_eigen"]
     lines = _lines(call(ctx, "reader.correspondents", QUIET))
     assert ("lo_eigen", target) not in lines and ("lo_charpoly", target) in lines
-    # CA5a's dismiss of the same hit names no LOs: every LO of the open section.
+    # Find-section's dismiss of the same hit names no LOs: every LO of the open section.
     ca5a = _dismiss(ctx, target, "op_ca5a_hit_01")
     assert sorted(ca5a["learningObjectIds"]) == ["lo_charpoly", "lo_eigen"]
     view = call(ctx, "reader.correspondents", QUIET)
     assert not {line for line in _lines(view) if line[1] == target}
     assert target not in _hits(call(ctx, "reader.correspondents", PRESSED))
-    # Undoing CA5a's operation restores every LO it wrote, the earlier CA5 one
+    # Undoing find-section's operation restores every LO it wrote, the earlier line one
     # included (the newest correction per LO decides): the hit is back for both.
     _dismiss(ctx, target, "op_ca5a_undo_1", undo_of=ca5a["operationId"])
     lines = _lines(call(ctx, "reader.correspondents", QUIET))
     assert {("lo_eigen", target), ("lo_charpoly", target)} <= lines
-    # The earlier CA5 operation's undo is then a no-op on the rows (already
+    # The earlier line operation's undo is then a no-op on the rows (already
     # restored) and leaves the same state; it is still accepted (the Reader
     # keeps its undo), and a replay returns the same record.
     first = _dismiss(ctx, target, "op_ca5_undo_01", undo_of=ca5["operationId"])
@@ -152,12 +152,12 @@ def test_i_undoing_the_earlier_ca5_correction_after_ca5a_follows_the_newest_verd
     target = "lay_char"
     ca5 = _dismiss(ctx, target, "op_ca5_line_02", los=["lo_eigen"])
     ca5a = _dismiss(ctx, target, "op_ca5a_hit_02")
-    # Undo the earlier CA5 operation: lo_eigen's newest correction becomes none
-    # (the learner's latest word on it), lo_charpoly keeps CA5a's not_about.
+    # Undo the earlier line operation: lo_eigen's newest correction becomes none
+    # (the learner's latest word on it), lo_charpoly keeps find-section's not_about.
     _dismiss(ctx, target, "op_ca5_undo_02", undo_of=ca5["operationId"])
     lines = {line for line in _lines(call(ctx, "reader.correspondents", QUIET)) if line[1] == target}
     assert lines == {("lo_eigen", target)}
-    # CA5a's undo restores what it still holds (lo_charpoly) and leaves lo_eigen as it is.
+    # Find-section's undo restores what it still holds (lo_charpoly) and leaves lo_eigen as it is.
     _dismiss(ctx, target, "op_ca5a_undo_2", undo_of=ca5a["operationId"])
     lines = {line for line in _lines(call(ctx, "reader.correspondents", QUIET)) if line[1] == target}
     assert lines == {("lo_eigen", target), ("lo_charpoly", target)}
@@ -173,18 +173,18 @@ def test_i_a_ca5a_dismissal_before_the_judge_ran_keeps_the_hit_off_the_judged_li
     target = sorted(_hits(pressed))[0]
     operation = _dismiss(ctx, target, "op_ca5a_first_1")
     assert target not in _hits(call(ctx, "reader.correspondents", PRESSED))
-    # The judge runs afterwards: the learner's not_about outranks it, so CA5's line never lists the hit.
+    # The judge runs afterwards: the learner's not_about outranks it, so the line never lists the hit.
     judge_section(ctx, FIND)
     view = call(ctx, "reader.correspondents", QUIET)
     assert view["status"] in ("judged", "none")
     assert target not in {line[1] for line in _lines(view)}
-    # Undo (CA5a's operation, from either list): the judge's verdict shows again.
+    # Undo (find-section's operation, from either list): the judge's verdict shows again.
     _dismiss(ctx, target, "op_ca5a_first_u", undo_of=operation["operationId"])
     view = call(ctx, "reader.correspondents", QUIET)
     assert target in {line[1] for line in _lines(view)} and _shows(view) == (True, False)
 
 
-# -- (ii) either switch off restores today's Reader --------------------------------------------------
+# -- (ii) either switch off restores the Reader without them -----------------------------------------
 
 
 def _palette_ids(contract) -> list[str]:

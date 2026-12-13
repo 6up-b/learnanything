@@ -1,6 +1,6 @@
-"""Handwriting read by GLM-OCR (owner decision 2026-11-23: "this should get passed to glm-ocr then passed as text
-directly"): the image of an ink owner's standing strokes goes to GLM-OCR through the extractor's one entry for an
-image, admitted as ingest admits a page image, and the text it recognises is the reading, unchanged. GLM-OCR is faked
+"""Handwriting read by GLM-OCR, whose text is passed on directly: the image of an ink owner's standing strokes goes
+to GLM-OCR through the extractor's one entry for an image, admitted as ingest admits a page image, and the text it
+recognises is the reading, unchanged. GLM-OCR is faked
 at its transport seam (``glm_ocr._open``, as ``tests/test_glm_ocr.py`` fakes it); no request leaves the machine."""
 
 from __future__ import annotations

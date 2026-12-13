@@ -1,6 +1,6 @@
-"""P2 step B.11 -- minimal bidirectional reader dialogue (spec §7.6, U-033).
+"""Minimal bidirectional reader dialogue.
 
-Covers the four scope items and the invariant-10 evidence semantics: the reader
+Covers the four scope items and the rule that reading is never ability evidence: the reader
 tutor context + manifest, span-grounded Ask on new interaction_events kinds,
 owner-placed instructional reading questions, the four-disposition picker, the
 replay-derived routing prior (heuristic, superseded, decayed, never a posterior),
@@ -118,7 +118,7 @@ def test_ask_is_never_ability_evidence(tmp_path):
     RD.ask(vault, repo, RD.StubReaderClient(), extraction_id="ext1", span_id="s1",
            question_md="Why?", clock=_CLOCK)
     # The reader question event carries NO facets, so nothing folds into any
-    # facet's displayed uncertainty (P0 invariant 10).
+    # facet's displayed uncertainty (reading is never ability evidence).
     span_key = tutor_qa.reader_span_key("ext1", "s1")
     events = repo.question_events(context="reader", note_id=span_key, answer_status="answered")
     assert events and all(not e.get("facets") for e in events)
@@ -160,8 +160,8 @@ def test_skip_is_interaction_policy_not_low_ability(tmp_path):
 
 
 def test_real_reader_writes_carry_the_salience_firewall_stamp(tmp_path):
-    # F1: the six formerly-unstamped reader writes are now stamped by construction
-    # in log_interaction_event (READING_EVENT_KINDS is the single source of truth).
+    # Every reader write is stamped by construction in log_interaction_event
+    # (READING_EVENT_KINDS is the single source of truth), so none can be missed.
     # Drive the REAL services and inspect the persisted interaction_events rows.
     from learnloop.attempts.salience_firewall import SALIENCE_ONLY
 
@@ -261,10 +261,10 @@ def test_routing_prior_superseded_by_first_cold_observation(tmp_path):
 
 
 def test_routing_prior_superseded_by_cold_observation_before_the_reading_answer(tmp_path):
-    """L9 regression: ANY cold observation on the target supersedes the routing prior,
+    """ANY cold observation on the target supersedes the routing prior,
     even one recorded BEFORE the reading answer -- the formative prior never revives once
-    real cold evidence exists. Before the fix a cold-before-reading observation did not
-    supersede (the check required cold >= first answer)."""
+    real cold evidence exists (a check that required cold >= first answer would let a
+    cold-before-reading observation leave it standing)."""
 
     _vault, repo = _setup(tmp_path)
     _log_reading_answer(repo, target_key="tcv-1", outcome_class="confused",
@@ -318,9 +318,9 @@ def test_ask_warms_and_invalidates_a_revealed_reserve(tmp_path):
 
 
 def test_answer_quoting_reserved_surface_burns_it_without_caller_id(tmp_path):
-    """L3 (regression): an answer that QUOTES a reserved surface still burns the reserve
+    """An answer that QUOTES a reserved surface still burns the reserve
     even when the caller omits the id -- server-side reveal detection unions the derived
-    surface into the burn set. Before the fix only caller-declared ids were burned."""
+    surface into the burn set, so burning is not left to caller-declared ids."""
 
     vault, repo = _setup(tmp_path)
     item = vault.practice_items["pi_svd_define_001"]
@@ -342,7 +342,7 @@ def test_answer_quoting_reserved_surface_burns_it_without_caller_id(tmp_path):
 
 
 def test_answer_not_quoting_reserve_leaves_it_eligible(tmp_path):
-    """L3 negative control: an ordinary answer that does not quote a reserve never burns
+    """Negative control: an ordinary answer that does not quote a reserve never burns
     it -- reveal detection is overlap-gated, not a blanket burn."""
 
     vault, repo = _setup(tmp_path)
@@ -361,8 +361,8 @@ def test_answer_not_quoting_reserve_leaves_it_eligible(tmp_path):
 
 
 def test_cold_active_ask_links_a_hint_equivalent_into_attempt_accounting(tmp_path):
-    """L6 regression: a cold-active Ask records a hint-equivalent PRACTICE question_event
-    tied to the cold attempt's (item, session), so the landed practice evidence path
+    """A cold-active Ask records a hint-equivalent PRACTICE question_event
+    tied to the cold attempt's (item, session), so the practice evidence path
     counts it -- not just telemetry. A non-cold Ask records none."""
 
     vault, repo = _setup(tmp_path)
@@ -375,7 +375,7 @@ def test_cold_active_ask_links_a_hint_equivalent_into_attempt_accounting(tmp_pat
     })
 
     class StrategyReader(RD.StubReaderClient):
-        # From Reader CA2 (mvp-0.34, the one help rule; so the head) a cold Ask counts as a hint only when the tutor
+        # From mvp-0.35 (the one help rule; so at the head) a cold Ask counts as a hint only when the tutor
         # reads it as substantive (``tutor_qa.HINT_EQUIVALENT_TYPES``); "How do I start?" is a strategy question.
         def complete(self, request):
             return super().complete(request).model_copy(update={"question_type": "strategy"})
@@ -396,7 +396,7 @@ def test_cold_active_ask_links_a_hint_equivalent_into_attempt_accounting(tmp_pat
     assert repo.count_hint_equivalent_question_events(item.id, "sess_cold") == 1
 
 
-# ── source restoration (§7.4) ──────────────────────────────────────────────────
+# ── source restoration ─────────────────────────────────────────────────────────
 
 def test_restore_source_during_cold_burns_eligibility(tmp_path):
     vault, repo = _setup(tmp_path)
@@ -410,12 +410,12 @@ def test_restore_source_during_cold_burns_eligibility(tmp_path):
     ).is_unseen is False
 
 
-# ── golden path completes with reader DISABLED (scope 6, spec §12.3.2) ──────────
+# ── golden path completes with reader DISABLED (scope 6) ────────────────────────
 
 def test_reader_enabled_by_default():
-    # Owner decision 2026-07-20: reader on at birth (fresh-vault journey needs it
-    # without hand-editing config). §12.3.2 is preserved by the explicit-disable
-    # golden-path test below.
+    # The reader is on at birth (the fresh-vault journey needs it without
+    # hand-editing config). The golden path still completes with it disabled:
+    # the explicit-disable golden-path test below.
     from learnloop.config import LearnLoopConfig
     assert LearnLoopConfig().tutor_qa.reader_enabled is True
 
@@ -429,8 +429,8 @@ def test_golden_path_completes_with_reader_never_invoked(tmp_path):
     allow_below_floor(tmp_path / "vault")
     fixture = build_golden_path_fixture(tmp_path / "vault")
     assert fixture.receipt.current_state == "ready"
-    # §12.3.2: the canonical walk must complete with the reader DISABLED —
-    # disable it explicitly (the ship default is now enabled) and verify the run
+    # The canonical walk must complete with the reader DISABLED —
+    # disable it explicitly (the ship default is enabled) and verify the run
     # neither needed nor produced any reader interaction.
     config_path = fixture.root / "learnloop.toml"
     config_path.write_text(
@@ -444,7 +444,7 @@ def test_golden_path_completes_with_reader_never_invoked(tmp_path):
     for kind in RD.READER_EVENT_KINDS:
         assert repo.reader_interaction_events(kind=kind) == []
     # Static guard: the golden-path spine never imports the reader module, so the
-    # canonical walk cannot invoke it (§12.3.2 disabled-completion requirement).
+    # canonical walk cannot invoke it (it must complete with the reader disabled).
     src = Path(__file__).resolve().parents[1] / "src" / "learnloop" / "curriculum"
     for module in ("golden_path_fixture.py", "golden_path_run.py", "golden_path_confirm.py"):
         assert "reader_dialogue" not in (src / module).read_text(encoding="utf-8")

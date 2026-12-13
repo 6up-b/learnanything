@@ -1,4 +1,4 @@
-"""Reader workbench RW6b part 1: migration 227 (spec_reader_workbench_v1 §9.4).
+"""The Reader follow-ups' migration 227.
 
 ``reader_session_digests`` is new (WORKFLOW: the valuation receipt records a
 paid relevance step and the commitments it created, so a rebuild never
@@ -84,7 +84,7 @@ def test_the_head_fixture_holds_exactly_227s_objects_in_rollback_mode():
     with closing(sqlite3.connect(f"file:{HEAD}?mode=ro", uri=True)) as connection:
         names = {row[0] for row in connection.execute("SELECT name FROM sqlite_master")}
         assert RW6B_ADDED_OBJECTS <= names
-        # Curriculum C0b's 228 landed first; the head holds 226 + 227 + 228.
+        # The head holds 227 (between 226 and 228, the deliverable curriculum).
         assert connection.execute("SELECT 1 FROM schema_migrations WHERE version = 227").fetchone()
         assert connection.execute("PRAGMA journal_mode").fetchone()[0] == "delete"
         assert connection.execute("SELECT COUNT(*) FROM reader_session_digests").fetchone()[0] == 0

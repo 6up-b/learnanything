@@ -1,6 +1,5 @@
-"""Reader RW6b part 1 as the successor mvp-0.39 (Codex review F4;
-spec_reader_workbench_v1 §9.3 "Why no successor", whose fallback applies;
-docs/reviews/reader-rw6b-p1-followups-codex-review.md).
+"""Reader follow-ups as the successor mvp-0.39
+(record: docs/reviews/reader-rw6b-p1-followups-codex-review.md).
 
 * the tag is ONE constant after mvp-0.38 (its kill switch went once every
   vault was past it);
@@ -32,7 +31,7 @@ PREDECESSOR = COLD_RETRY_RESCHEDULE_ALGORITHM_VERSION
 
 
 def test_mvp039_is_one_constant_after_mvp038_and_the_latest():
-    # Curriculum C1's mvp-0.40 follows it as the latest (and keeps it).
+    # Later tags follow it, up to the latest (and keep it).
     assert SUCCESSOR_CHAIN[-50:-48] == (PREDECESSOR, TAG) == ("mvp-0.38", "mvp-0.39")
     assert SUCCESSOR_CHAIN[-1] == LATEST_ALGORITHM_VERSION == "mvp-0.87"
 
@@ -53,7 +52,7 @@ def test_planning_and_revaluation_run(tmp_path):
 
 def test_replay_plans_nothing_and_a_shadow_rebuild_is_zero(tmp_path):
     """The successor's state is workflow state (digests, commitments): a
-    rebuild neither replays nor re-values it (the stage's 0/0/0, at the tag)."""
+    rebuild neither replays nor re-values it (rebuild --shadow's 0/0/0, at the tag)."""
 
     from learnloop.substrate.replay import rebuild_derived_state
     from learnloop.substrate.shadow_rebuild import shadow_rebuild

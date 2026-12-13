@@ -1,33 +1,32 @@
-"""Method-explicit items, round 3 (the final verify of method-explicit-2,
-Codex job 20261014-113512-OQ2Gd7): finished by design, not by patches.
+"""Method-explicit items: the instruction rendered from the field, by design.
 
-Every reproduction the verify reopened or raised fails on ``e96075e94``:
+Every case here fails on ``e96075e94``:
 
-* F14 (reopened): a generated update ending with a QUOTATION of the canonical
-  sentence ("The previous exercise said:" then "Use cofactor expansion in
-  your answer.") was adopted as the instruction. The instruction no longer
-  lives in the stored statement at all: it is rendered from the frozen
+* A generated update ending with a QUOTATION of the canonical sentence ("The
+  previous exercise said:" then "Use cofactor expansion in your answer.") must
+  not be adopted as the instruction. The instruction does not live in the
+  stored statement at all: it is rendered from the frozen
   ``required_method`` field as a separate block wherever the item is shown
   (the presentation's ``required_method_instruction`` block) or sent (the
   grader's question), so whatever the statement quotes, the learner and the
   grader both see the writer's sentence after it;
-* F18/F21 (reopened, new): clearing or renaming a method deleted a sentence
-  INSIDE a quotation. Nothing edits the statement any more: the field
-  changes, the statement stays verbatim;
-* F13/F19 (reopened): a historical contract (no recorded
-  ``reference_content_hash``) whose graded revision inherited a default
-  rubric that has since changed was rebuilt from today's default, which
-  excluded the revision actually graded and left the attempt verified on
-  its inline twin. The inherited default at that time cannot be recovered,
-  so the binding is ambiguous and the regrade is unverified;
-* F17/F20 (reopened): a retry with only a missing judgment was planned as
-  the whole pipeline (67 calls, over ``max_calls = 1``) before the resume
-  check ran. Resumable jobs are detected before route resolution and budget
-  planning, and only the unfinished work is estimated;
-* F22 (new): selection was persisted candidate by candidate, so an
-  interruption left one ``selected`` row that a rerun took for a finished
-  selection, stranding the other chosen candidate. The complete selected
-  order and a completion marker are persisted atomically; a rerun resumes
+* Clearing or renaming a method must not delete a sentence INSIDE a
+  quotation. Nothing edits the statement: the field changes, the statement
+  stays verbatim;
+* A historical contract (no recorded ``reference_content_hash``) whose graded
+  revision inherited a default rubric that has since changed, rebuilt from the
+  current default, would exclude the revision actually graded and leave the
+  attempt verified on its inline twin. The inherited default at that time
+  cannot be recovered, so the binding is ambiguous and the regrade is
+  unverified;
+* A retry with only a missing judgment must not be planned as the whole
+  pipeline (67 calls, over ``max_calls = 1``) before the resume check runs.
+  Resumable jobs are detected before route resolution and budget planning,
+  and only the unfinished work is estimated;
+* Selection persisted candidate by candidate would let an interruption leave
+  one ``selected`` row that a rerun takes for a finished selection, stranding
+  the other chosen candidate. The complete selected order and a completion
+  marker are persisted atomically; a rerun resumes
   the judgment only after the marker exists and otherwise finishes the
   selection first.
 
@@ -58,10 +57,10 @@ METHOD = "cofactor expansion"
 SENTENCE = "Use cofactor expansion in your answer."
 STAMP = "2026-10-14T00:00:00Z"
 
-#: The verify's F14 reproduction: a generated update of an existing
-#: cofactor-expansion item whose final paragraph QUOTES the sentence.
+#: A generated update of an existing cofactor-expansion item whose final
+#: paragraph QUOTES the sentence.
 F14_UPDATE = "Compute det(B). The previous exercise said:\n\nUse cofactor expansion in your answer."
-#: The verify's F21 reproduction: the sentence inside a quotation.
+#: The sentence inside a quotation.
 F21_BODY = ('Read the old rule: "Compute det(A). Use cofactor expansion in your answer. Then check your work." '
             "Compute det(B).")
 
@@ -105,7 +104,7 @@ def _errors(item, vault) -> list[str]:
             if problem.severity == "error"]
 
 
-# -- F14: the instruction is rendered from the field, never adopted from the statement ----------
+# -- the instruction is rendered from the field, never adopted from the statement ---------------
 
 
 def test_f14_a_generated_update_quoting_the_sentence_is_stored_verbatim_and_the_block_rendered(tmp_path):
@@ -157,7 +156,7 @@ def test_f14_the_grader_renders_the_instruction_the_frozen_contract_presented(tm
 def test_every_surface_renders_the_instruction_only_for_a_method_item(tmp_path):
     """The presentation's block, the exam review, the adjudication case and
     the guided redo show the statement then the rendered instruction; an item
-    without a required method is shown exactly as before."""
+    without a required method is shown exactly as stored."""
 
     from learnloop_sidecar.handlers.exams import _item_review_fields
     from learnloop_sidecar.handlers.serializers import PRESENTATION_BLOCK_KINDS
@@ -178,7 +177,7 @@ def test_the_reader_quick_check_and_the_tutors_practice_tool_render_the_instruct
     """The Reader's placed quick check (an answering surface) and the
     tutor's typed practice tool (a chat read path that shows stems) show the
     statement then the rendered instruction, and an item without a required
-    method exactly as before."""
+    method exactly as stored."""
 
     from types import SimpleNamespace
 
@@ -221,7 +220,7 @@ def test_a_published_pf_variant_is_presented_with_the_parents_instruction(tmp_pa
                           "label": None}
 
 
-# -- F21 (F18 reopened): clearing or renaming never edits the statement --------------------------
+# -- clearing or renaming never edits the statement ----------------------------------------------
 
 
 @pytest.mark.parametrize("stored", [F21_BODY, f"{F21_BODY}\n\n{SENTENCE}"], ids=["statement", "legacy_block"])
@@ -245,7 +244,7 @@ def test_f21_clearing_or_renaming_never_edits_the_statement(tmp_path, stored):
     assert 'Use cofactor expansion in your answer. Then check your work."' in after.prompt
 
 
-# -- F13/F19: a historical binding whose inherited default cannot be recovered fails closed ------
+# -- a historical binding whose inherited default cannot be recovered fails closed ---------------
 
 
 def _write_default(paths, mode: str, rubric: dict, prefix: str) -> None:
@@ -276,7 +275,7 @@ def _preserve_snapshot(repository, item) -> None:
 @pytest.mark.parametrize("historical", [True, False], ids=["historical", "recorded"])
 def test_f19_a_changed_inherited_default_leaves_a_historical_regrade_unverified(gated_successor, historical,
                                                                                 disputed):
-    """The verify's reproduction: graded under the inherited rubric R (its
+    """Graded under the inherited rubric R (its
     snapshot preserved), the default later changed to R2, the item edited and
     R written inline; the inline-R twin of the graded statement is checked
     verified (and the revision graded is disputed). A historical contract
@@ -326,7 +325,7 @@ def gated_successor(tmp_path, monkeypatch):
     return paths, repository, spans
 
 
-# -- F17/F20: a resumable job is planned as its unfinished work only -----------------------------
+# -- a resumable job is planned as its unfinished work only --------------------------------------
 
 GENEROUS_BUT_ONE_CALL = SpendCaps(max_candidates=100, max_pairs=2000, max_calls=1, max_total_tokens=100_000_000,
                                   max_estimated_usd=10_000)
@@ -340,7 +339,7 @@ def _needs_bwrap():
 
 
 def test_f20_a_missing_judgment_alone_fits_max_calls_one(tmp_path):
-    """The verify's reproduction: a partially published two-candidate request
+    """A partially published two-candidate request
     with one missing judgment, retried with ``max_calls = 1`` and otherwise
     generous caps. The plan counts the missing judgment alone (no route of
     the pipeline is resolved) and the retry admits the request."""
@@ -402,11 +401,11 @@ def test_f20_a_resumable_job_resolves_no_pipeline_route_and_plans_no_pipeline_wo
     assert state["stage"] == "judgment" and state["missing_judgments"] == 1
 
 
-# -- F22: selection is persisted whole, with a completion marker --------------------------------
+# -- selection is persisted whole, with a completion marker -------------------------------------
 
 
 def test_f22_an_interrupted_selection_is_finished_before_any_judgment(tmp_path, monkeypatch):
-    """The verify's reproduction: the run stops after the first candidate's
+    """The run stops after the first candidate's
     selection update commits. The rerun never takes that for a finished
     selection: every chosen candidate is judged and published, none is left
     a survivor."""
@@ -450,7 +449,7 @@ def test_f22_an_interrupted_selection_is_finished_before_any_judgment(tmp_path, 
 
 
 def test_f22_a_partial_selection_left_by_an_earlier_run_is_finished_first(tmp_path):
-    """The state the verify reproduced, written directly: one ``selected``
+    """The interrupted state, written directly: one ``selected``
     row with ``selection_json`` and the other chosen candidate a survivor
     without it (no completion marker). The rerun finishes the selection,
     then judges and publishes both chosen candidates."""

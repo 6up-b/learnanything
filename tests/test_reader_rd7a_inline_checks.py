@@ -1,7 +1,7 @@
-"""Inline cold checks in the Reader (spec §12.6; mvp-0.69): the administration protocol end to end through the
+"""Inline cold checks in the Reader (mvp-0.69): the administration protocol end to end through the
 sidecar, the protection set, the lock shared with Today, exposure written at once, submission through the attempt
-service (a grader fake), abandon, crash recovery at each transition, the owner's three rulings, and the projection a
-whole-vault rebuild reproduces. No model is called but the grader fake."""
+service (a grader fake), abandon, crash recovery at each transition, the rules for exposure, opened notes and
+competing surfaces, and the projection a whole-vault rebuild reproduces. No model is called but the grader fake."""
 from __future__ import annotations
 
 import itertools
@@ -285,7 +285,7 @@ def test_a_check_with_an_answer_being_written_in_today_is_not_opened_here(tmp_pa
     assert refused.value.code == "being_answered_in_today"
 
 
-# -- exposure (owner ruling Q1) ---------------------------------------------------------------------------------------
+# -- exposure ---------------------------------------------------------------------------------------------------------
 
 def _seed_block(ctx, text: str) -> dict:
     """A pad block of the learner's own words; the veil a window of it would get, as a ref."""
@@ -332,7 +332,7 @@ def test_opening_a_veil_that_says_nothing_of_the_answer_leaves_it_cold(tmp_path)
 
 
 def test_opening_a_notes_veil_reads_no_note_and_says_so_in_the_receipt(tmp_path):
-    # A note is never evidence (curriculum C2's fence): the administration names the notes the client showed (their
+    # A note is never evidence (the linked notes' fence): the administration names the notes the client showed (their
     # ids), never reads their words, and records an opened note as opened and unmeasured.
     paths, ctx, session, repository = _sidecar(tmp_path)
     commitment = _due_check(repository)
@@ -352,7 +352,7 @@ def test_opening_a_notes_veil_reads_no_note_and_says_so_in_the_receipt(tmp_path)
 def test_an_answer_after_a_notes_veil_was_opened_is_practice_and_says_why(tmp_path):
     # Whether an unread note gave the answer away cannot be told, so the answer errs toward practice: it is submitted
     # declared primed (the attempt row's primed flag, which a rebuild reads), with no note read and no reveal row,
-    # and the reply's sub-reason says a note was opened (an orchestrator interim the owner is still to confirm).
+    # and the reply's sub-reason says a note was opened (an interim rule, still to be confirmed).
     from learnloop.substrate.replay import rebuild_derived_state
     from learnloop.vault.loader import load_vault
 
@@ -377,7 +377,7 @@ def test_an_answer_after_a_notes_veil_was_opened_is_practice_and_says_why(tmp_pa
     assert projection() == live
 
 
-# -- submitting, settling, competing surfaces (owner ruling Q3) -------------------------------------------------------
+# -- submitting, settling, competing surfaces -------------------------------------------------------------------------
 
 def test_submit_records_one_attempt_on_the_reader_surface_settles_and_is_idempotent(tmp_path):
     paths, ctx, session, repository = _sidecar(tmp_path)
@@ -401,7 +401,7 @@ def test_submit_records_one_attempt_on_the_reader_surface_settles_and_is_idempot
 def test_an_answer_on_another_surface_while_the_reader_holds_the_check_answers_nothing(tmp_path):
     # Today serves the item as practice while the Reader holds the check ("being answered in the Reader"); an answer
     # there (a deep link) is ordinary evidence and settles nothing; the Reader's answer settles the check. After that,
-    # a later answer on the other surface answers nothing either (the owner's Q3).
+    # a later answer on the other surface answers nothing either.
     paths, ctx, session, repository = _sidecar(tmp_path)
     commitment = _due_check(repository)
     token = _begin(ctx, session, commitment)["administrationToken"]
@@ -575,7 +575,7 @@ def test_the_projection_after_an_inline_answer_equals_a_whole_vault_rebuild(tmp_
     assert projection() == live
 
 
-# -- the fix round (the adversarial review of 2026-11-24) -------------------------------------------------------------
+# -- openings, reservations, recovery and the hold --------------------------------------------------------------------
 
 from learnloop.serve_eligibility import AUTO_PRIME_REVEAL_THRESHOLD  # noqa: E402
 
@@ -893,7 +893,7 @@ def test_rd7_20_a_subthreshold_opening_holds_the_check_and_the_reply_says_so(tmp
     assert C.resolve_disposition(repository, commitment) == "one_check_pending"
 
 
-# -- the re-review of the fix round (2026-11-24) ----------------------------------------------------------------------
+# -- unplaced passages, adoption, short keys, revisions and restored cards --------------------------------------------
 
 def test_rd7_61_a_passage_the_section_map_does_not_place_is_held(tmp_path, monkeypatch):
     from learnloop.vault.loader import load_vault

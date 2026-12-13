@@ -1,9 +1,9 @@
-"""Reader workbench RW3b: cue value and the density control (spec_reader_workbench_v1 §6.2 item 4; G42).
+"""Discovered margin cues: cue value and the density control.
 
 Cues are ordered by the stored ``p_open``, then the judge's pick rank, Guide
 first on ties; a target the learner already had in view this visit (its
 impressions) ranks after every target not yet seen, and a target given a slot
-in a section waits behind targets not yet given one (Codex review F10); the order uses no hand-set weight (any
+in a section waits behind targets not yet given one; the order uses no hand-set weight (any
 monotone rescaling of ``p_open`` gives the same order); the density control
 changes only how many show; ``cues.value_order_enabled`` off gives the
 judge's order, the Guide's first. Targets are injected here so ``p_open`` is
@@ -95,7 +95,7 @@ def _shown(repository, cue_id: str, *, visit_id: str = "visit_1", at: str | None
 
 def test_a_target_seen_this_visit_ranks_after_targets_not_yet_seen_and_placement_alone_never_demotes(
         tmp_path, monkeypatch):
-    """Codex review F10: "already shown" is what the learner had in view this
+    """"Already shown" is what the learner had in view this
     visit (its impressions), never a mark placed in an earlier section."""
 
     repeat, fresh = target("misconception", "m_repeat", p_open=1.0), target("hypothesis", "h_fresh", p_open=0.4)
@@ -131,8 +131,8 @@ def test_a_target_seen_this_visit_ranks_after_targets_not_yet_seen_and_placement
 
 
 def test_a_targets_second_passage_in_a_section_waits_behind_targets_not_yet_given_a_slot(tmp_path, monkeypatch):
-    """Codex review F10: one sort of a section let a repeated target take two
-    slots ahead of an unseen one; the greedy order gives each target one first."""
+    """One sort of a section would let a repeated target take two slots ahead
+    of an unseen one; the greedy order gives each target one first."""
 
     repeat, fresh = target("misconception", "m_repeat", p_open=1.0), target("hypothesis", "h_fresh", p_open=0.4)
     cues, _ = _setup(tmp_path, monkeypatch, [repeat, fresh], [(repeat, "t1"), (repeat, "t3"), (fresh, "t2")],

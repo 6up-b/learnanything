@@ -1,17 +1,16 @@
-"""Reader RW6b part 1 landing onto main: its interactions with curriculum C0b,
-the mvp-0.38 cold-retry reschedule and Reader CA5a's peek
-(docs/reviews/reader-rw6b-p1-followups.md, "Landing onto main").
+"""Reader follow-ups together with the deliverable's checks, the mvp-0.38 cold-retry
+reschedule and find-section's peek (record: docs/reviews/reader-rw6b-p1-followups.md).
 
-(i) C0b's *Check me later* and *Am I ready?* Check once commitments and RW6b's
-    automatic follow-ups coexist in the maintain lane: DL2 serves both, and
-    RW6b's serve-time gate touches only ``via: reader_followup`` commitments
-    (a C0b check exposed since its creation is still served: the gate never
+(i) The deliverable path's *Check me later* and *Am I ready?* Check once commitments and the
+    automatic follow-ups coexist in the maintain lane: the intent control serves both, and
+    the follow-ups' serve-time gate touches only ``via: reader_followup`` commitments
+    (a deliverable check exposed since its creation is still served: the gate never
     reads it).
 (ii) The mvp-0.38 reschedule's fresh cold retry (help taken on a due repair
     cold retry withdraws it and schedules one fresh retry for the same repair)
     still owns the claim: no retention follow-up is planned for it, and an
     existing follow-up is held and retired as repair-owned.
-(iii) Reader CA5a's peek records the blocks it shows as ``source_exposure``
+(iii) Find-section's peek records the blocks it shows as ``source_exposure``
     rows (``record_span_exposures``, context ``library``); a follow-up whose
     item's source span was shown that way since its valuation is held by the
     exposure gate.
@@ -73,7 +72,7 @@ def _state(check):
             tuple(item for item, _ in check.refused), tuple(item for item, _ in check.gated))
 
 
-# -- (i) C0b's Check once commitments beside RW6b's follow-ups -----------------------------------------------
+# -- (i) the deliverable's Check once commitments beside the follow-ups --------------------------------------
 
 
 def _c0b_check(vault, repo, item_id, *, via, key, clock):
@@ -108,20 +107,20 @@ def test_i_check_once_commitments_and_follow_ups_coexist_and_the_gate_touches_on
             "SELECT due_hint FROM commitment_versions WHERE commitment_id IN (?, ?)", check_ids)]
     moment = max(_noon(day) for day in dues)
     checks = _serving(vault.root, repo, moment).checks
-    # DL2 serves both kinds: every commitment is a due check in the same view, each on its own item.
+    # The intent control serves both kinds: every commitment is a due check in the same view, each on its own item.
     assert {followup_id, *check_ids} <= set(checks)
     assert checks[followup_id].provenance.get("via") == RF.VIA
     assert {checks[cid].provenance.get("via") for cid in check_ids} == {DP.PATH_VIA, DP.READY_VIA}
     for cid in (followup_id, *check_ids):
         assert checks[cid].due and checks[cid].servable and not checks[cid].gated and not checks[cid].replaced, cid
     assert checks[followup_id].cold(ITEM)
-    # RW6b's serve-time gate passes every non-follow-up commitment by construction.
+    # The follow-ups' serve-time gate passes every non-follow-up commitment by construction.
     for cid in check_ids:
         check = checks[cid]
         assert followup_gate(load_vault(vault.root), repo, item_id=check.candidates[0], provenance=check.provenance,
                              valued_at=check.created_at, now=moment, commitment_id=cid) is None
     # An exposure since creation on every candidate (an impression in another proposal) holds the
-    # follow-up, and leaves each Check once exactly as with RW6b switched off.
+    # follow-up, and leaves each Check once exactly as with the follow-ups switched off.
     for item_id in {*checks[followup_id].candidates, *(c for cid in check_ids for c in checks[cid].candidates)}:
         _impression(repo, item_id, moment - timedelta(hours=1))
     on = _serving(vault.root, repo, moment).checks
@@ -134,8 +133,8 @@ def test_i_check_once_commitments_and_follow_ups_coexist_and_the_gate_touches_on
 
 
 def test_i_a_check_once_on_the_follow_ups_own_item_replaces_the_automatic_check(tmp_path):
-    """C0b's ``create_check`` picks the LO's first unattempted item, which can be the item a
-    follow-up already checks: DL2's own rule lets the learner's newer commitment decide it
+    """``create_check`` picks the LO's first unattempted item, which can be the item a
+    follow-up already checks: the intent control's own rule lets the learner's newer commitment decide it
     (the follow-up is ``replaced``), and the Check once is served."""
 
     vault, repo, _session, row = _planned(tmp_path)
@@ -206,7 +205,7 @@ def test_ii_a_rescheduled_fresh_cold_retry_holds_and_retires_an_existing_follow_
     assert line["reason"] == RF.RETIRE_REPAIR_OWNS and line["detail"]["followup_task_id"] == fresh
 
 
-# -- (iii) CA5a's peek writes source exposure the gate reads -----------------------------------------------
+# -- (iii) find-section's peek writes source exposure the gate reads ---------------------------------------
 
 
 def test_iii_a_ca5a_peek_of_the_items_source_span_holds_the_follow_up(tmp_path):
@@ -226,7 +225,7 @@ def test_iii_a_ca5a_peek_of_the_items_source_span_holds_the_follow_up(tmp_path):
                   "attempt_ids": []}
     valued_at, now = iso(NOW_MIN), _now(NOW_MIN + 600)
     assert followup_gate(vault, repo, item_id=ITEM, provenance=provenance, valued_at=valued_at, now=now) is None
-    # The Guide's peek at that section in another book shows the exercise's block (CA5a, Codex review F2).
+    # The Guide's peek at that section in another book shows the exercise's block (find-section's peek).
     ids = record_span_exposures(repo, "ext_peek", [span], context="library", clock=at(NOW_MIN + 500))
     assert ids
     verdict = followup_gate(vault, repo, item_id=ITEM, provenance=provenance, valued_at=valued_at, now=now)

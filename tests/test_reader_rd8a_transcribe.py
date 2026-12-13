@@ -1,4 +1,4 @@
-"""Reading the learner's ink (spec §10.10 "Transcription", §10.11): one image of an owner's standing strokes read by
+"""Reading the learner's ink: one image of an owner's standing strokes read by
 GLM-OCR, the reading kept once per owner and strokes (a retry spends nothing), written into an ink block as its next
 version (provenance ``ink_transcription``) unless the learner's words stand, and emitted as learner text marked as
 transcribed: corrections supersede it, a removal retracts it. GLM-OCR is faked at its transport seam (the local

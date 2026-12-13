@@ -1,18 +1,18 @@
-"""Reader workbench RW6b part 1: cold follow-ups (spec_reader_workbench_v1 §9.3-§9.6;
-gates G26, G27, G35 and G49's follow-up parts; docs/reviews/reader-rw6b-p1-followups.md).
+"""Reader follow-ups, part 1: cold follow-ups
+(record: docs/reviews/reader-rw6b-p1-followups.md).
 
-* The open questions come from RW6a's typed summary (claims needing an
+* The open questions come from the Reader recap's typed summary (claims needing an
   independent check; formative records only with their switch on); a claim
   whose repair cold retry is pending (mvp-0.38) gets no retention follow-up.
 * ``find_practice`` is asked with the exact filters; the valuation is the
-  sources spec's ``value_candidates`` (here a fake search composes the REAL
+  source service's ``value_candidates`` (here a fake search composes the REAL
   one over synthetic pinned-channel tables): whatever clears the stop becomes
   a ``test_me_later`` commitment, with no count cap, a duplicate dropped by
   conditional valuation, ``item_point`` never dated, nothing when every LCB is
   below its minutes, ``no_item`` when nothing fits.
 * Dating by purpose: discriminating for the next day's plan, retention at the
   practiced item's effective due or FSRS's first interval, never past
-  ``followups.max_wait_days``; DL2 reads the ``due_hint``.
+  ``followups.max_wait_days``; the intent control's check dating reads the ``due_hint``.
 * Re-valuation retires an answered follow-up with its reason, once a day;
   undo (with a reason on a ``learner_card`` verdict), undo all and restore.
 * Kill switch, spend cap, idempotency, provenance, the receipt.
@@ -98,7 +98,7 @@ def test_the_search_is_asked_with_the_exact_filters(tmp_path):
 
 def test_the_exact_filters_reach_find_practice_admission(tmp_path):
     """The real ``find_practice`` keeps an attempted item out of the value
-    search: the session's own item is never a candidate (G26)."""
+    search: the session's own item is never a candidate."""
 
     from learnloop.practice_index.retrieval import FilterContext, PracticeConstraints, filter_context
 
@@ -180,7 +180,7 @@ def test_nothing_is_created_when_every_lcb_is_below_its_minutes(tmp_path):
 
 
 def test_an_item_point_value_is_shown_never_dated(tmp_path):
-    """A system-initiated check is created only from a licensing regime (sources §8.3.3, §20)."""
+    """A system-initiated check is created only from a licensing regime."""
 
     vault, repo, session = _seeded(tmp_path)
     row = _plan(vault, repo, session, FakeSearch([_candidate("pi_svd_define_002", 0.99, 0.01, 1.0,
@@ -201,7 +201,7 @@ def test_nothing_fits_records_no_item_and_generation_stays_off(tmp_path):
 
 
 def test_the_valuation_is_the_sources_specs_machinery(tmp_path, monkeypatch):
-    """G35: RW6b defines no EIG, value or stop rule; the receipt's numbers are
+    """The follow-ups define no EIG, value or stop rule of their own; the receipt's numbers are
     robust_composition's (spied here), and the constants are read from there."""
 
     from learnloop.diagnosis import robust_composition as RCmp
@@ -234,7 +234,7 @@ def test_the_valuation_is_the_sources_specs_machinery(tmp_path, monkeypatch):
         assert forbidden not in source
 
 
-# -- scheduling as content: the commitment, its provenance, DL2's due_hint ---------------------
+# -- scheduling as content: the commitment, its provenance, the due_hint -----------------------
 
 
 def test_each_follow_up_is_a_test_me_later_commitment_with_its_provenance(tmp_path):
@@ -254,7 +254,7 @@ def test_each_follow_up_is_a_test_me_later_commitment_with_its_provenance(tmp_pa
     assert provenance["valuation_ref"]["digest_id"] == row["id"]
     for key in ("inquiry_root_event_ids", "anchor_span_ids", "extraction_id", "source_id"):
         assert key in provenance
-    # DL2's dated branch reads the due_hint.
+    # The intent control's check dating reads the due_hint.
     with repo.connection() as connection:
         [snapshot] = [s for s in load_snapshots(connection) if s.id == commitment_id]
     when, source = check_date(snapshot, default_days=7)
@@ -321,7 +321,7 @@ def test_formative_records_add_questions_only_with_their_switch():
                                                "target_hypotheses", "raised_by", "attempt_ids", "intent",
                                                "pending_decision"}
         assert questions[0].pending_decision is None
-        # A formative-only question names itself for the valuation (Codex review F9): a ref, not a number.
+        # A formative-only question names itself for the valuation: a ref, not a number.
         assert questions[0].target_hypotheses == [{"kind": "retention", "id": "f1"}]
         vault.config.followups.formative_questions_enabled = False
         assert RF.open_questions(vault, repo, summary, now=_now())[0] == []
@@ -406,7 +406,7 @@ def test_revaluation_retires_a_follow_up_answered_since_with_its_reason(tmp_path
     [line] = report["retired"]
     assert line["reason"] == RF.RETIRE_ANSWERED and line["detail"]["solved_attempt_id"] == "att_own"
     assert C.resolve_disposition(repo, commitment_id) == "stopped"
-    # RW6a's "Since last time" reads it as good news.
+    # The recap's "Since last time" reads it as good news.
     from learnloop.reader import recap as RC
 
     [retired] = RC.retired_checks(repo, extraction_id=EXT, after=iso(40))
@@ -487,7 +487,7 @@ def test_coming_up_is_a_dated_timeline_next_three_then_later(tmp_path):
     assert "LearnLoop's estimate" in line["why"] and "on your own" in line["purpose_text"]
     flat = json.dumps(timeline).lower()
     for word in ("error", "mistake", "wrong", "overdue", "weak"):
-        assert word not in flat  # G16
+        assert word not in flat  # no verdict words about the learner
     assert timeline["undo_all"] == [{"digest_id": RF.digest_id_for(EXT, session.session_id)}]
 
 
@@ -563,7 +563,7 @@ def test_the_rpcs_read_the_timeline_and_undo(tmp_path):
         ctx.close()
 
 
-# -- back to where you studied this (§9.3 item 9, G49) -------------------------------------------
+# -- back to where you studied this --------------------------------------------------------------
 
 
 def test_the_provenance_carries_the_way_back_and_dl2_renders_it(tmp_path, monkeypatch):

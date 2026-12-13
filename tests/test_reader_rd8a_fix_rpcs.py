@@ -1,4 +1,4 @@
-"""RD8a's fix round, the sidecar half: a retry after a cancel waits for the cancelled request rather than paying
+"""Ink readings, the sidecar half: a retry after a cancel waits for the cancelled request rather than paying
 for the same strokes again, and a reading finishing after its context moved on wakes no worker. Every model is a
 fake."""
 

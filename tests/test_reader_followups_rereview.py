@@ -1,18 +1,18 @@
-"""Reader RW6b part 1: the Codex RE-review's findings, each reproduced first
-(docs/reviews/reader-rw6b-p1-followups-codex-review.md, "Re-review").
+"""Reader follow-ups: the exposure gate, concurrent resumptions, interrupted
+retirements and resumed searches (record: docs/reviews/reader-rw6b-p1-followups-codex-review.md).
 
-* F1 (reopened): the serve-time gate reads an imported exercise's book
+* The serve-time gate reads an imported exercise's book
   solution spans, and a ``related`` worked example (a label for a
   discriminating check) never masks another studied example nobody judged.
-* F3 (reopened): two resumptions of an incomplete digest publishing in the
+* Two resumptions of an incomplete digest publishing in the
   same second never overwrite each other's commitments (the whole captured
   row is compared, not a second-resolution stamp).
-* F13: an exposure retirement and its re-ask marker commit together; a
+* An exposure retirement and its re-ask marker commit together; a
   failure between them loses neither the check nor the replacement search.
-* F14: a resumed search over a check it published earlier (carried, with a
+* A resumed search over a check it published earlier (carried, with a
   cheaper one with the same information found) keeps the earlier one and adds
-  nothing (round 3: the live check seeds the greedy conditional selection;
-  round 2's retirement by reconciliation is gone).
+  nothing (the live check seeds the greedy conditional selection; nothing is
+  retired by reconciliation).
 
 Fakes only; no model call anywhere.
 """
@@ -42,7 +42,7 @@ def _provenance(intent="discriminate", purpose="discriminating", scope=None):
             "attempt_ids": [], **({"exposure_scope_extraction_ids": scope} if scope is not None else {})}
 
 
-# -- F1: the gate applies the whole exposure rule ------------------------------------------------------
+# -- the gate applies the whole exposure rule ----------------------------------------------------------
 
 
 def test_f1_reading_the_imported_exercises_book_solution_since_valuation_holds_the_check(tmp_path):
@@ -116,7 +116,7 @@ def test_f1_a_related_example_does_not_mask_another_unjudged_one_for_a_discrimin
     assert verdict is not None and verdict["reasons"] == ["related_worked_example"]
 
 
-# -- F3: concurrent resumptions within one second --------------------------------------------------------
+# -- concurrent resumptions within one second ------------------------------------------------------------
 
 
 class _Budget(FakeSearch):
@@ -159,7 +159,7 @@ def test_f3_two_resumptions_publishing_in_the_same_second_never_orphan_a_commitm
     assert THIRD not in refs  # the stale resumption published nothing
 
 
-# -- F13: an interrupted exposure retirement -------------------------------------------------------------
+# -- an interrupted exposure retirement ------------------------------------------------------------------
 
 
 def _impression(repo, item_id, minutes):
@@ -198,13 +198,13 @@ def test_f13_a_failure_after_the_exposure_retirement_loses_neither_the_check_nor
     assert [s.session_id for s in RF.sessions_to_plan(vault, repo, now=_now(410))] == [session.session_id]
 
 
-# -- F14: a resumed search conditions on the live check (round 3) ---------------------------------------
+# -- a resumed search conditions on the live check ------------------------------------------------------
 
 
 def test_f14_a_resumed_search_conditions_on_the_live_check_and_retires_nothing(tmp_path):
-    """Round 3 replaced round 2's reconciliation (which retired the earlier
-    check): the live check seeds the greedy selection, so a cheaper check with
-    the same information adds nothing and nothing is retired."""
+    """The live check seeds the greedy selection (no reconciliation retires the
+    earlier check), so a cheaper check with the same information adds nothing
+    and nothing is retired."""
 
     vault, repo, session = _seeded(tmp_path)
     search = _PerCall([[_candidate(ITEM, 1.0, 0.0, 1.0)],

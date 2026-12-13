@@ -1,11 +1,11 @@
-"""RW1c: offers, not actions, under a Reader tutor answer (spec_reader_workbench_v1 §4.6; G48, G59).
+"""Offers, not actions, under a Reader tutor answer.
 
-* The answer carries the sources spec's requests (S0's practice request, or
-  the tutor's own ``tool_requests``) and the Reader's own button, "Try the
-  next step first", on a cited derivation or worked example of the open
-  source (only while RW1b's active reading is on; "Make this explorable"
-  waits for RW5b, which is not on main).
-* **Fetch early, show on press (D44, G59).** The lookups the Reader starts
+* The answer carries the source service's requests (its deterministic practice
+  request, or the tutor's own ``tool_requests``) and the Reader's own button, "Try
+  the next step first", on a cited derivation or worked example of the open
+  source (only while active reading is on; the figures' offers are not
+  tested here).
+* **Fetch early, show on press.** The lookups the Reader starts
   when the answer lands (``find_practice``, ``run_source_tool`` for a
   passage request) leave their proposal or run row and nothing else: no
   impression, no exposure, no intervention. The impression
@@ -15,7 +15,7 @@
   to show; a failed one leaves a failed run and runs again on the press.
 * The tutor never serves, schedules or imports: an answer with every offer
   writes no learning state. A press is a salience-only Reader event.
-* ``reader_tutor.offers_enabled`` off: no buttons on the wire; both RW1c
+* ``reader_tutor.offers_enabled`` off: no buttons on the wire; both Reader tutor
   switches off: no ``readerTutor`` in the prompt contract.
 """
 from __future__ import annotations
@@ -71,7 +71,7 @@ def test_the_answer_carries_the_requests_and_the_readers_own_button(tmp_path, mo
     assert {request["tool"] for request in answer["toolRequests"]} == {"find_practice", "find_sources",
                                                                        "compare_sources"}
     assert all(request["toolCallId"] and request["reason"] for request in answer["toolRequests"])
-    # The tutor's own find_practice request replaces S0's deterministic one.
+    # The tutor's own find_practice request replaces the source service's deterministic one.
     assert "practiceRequest" not in answer
     # "Try the next step first" on the cited worked example (t5) of the open source, not on prose (t3).
     assert answer["tutorOffers"]["buttons"] == [{"kind": "try_next_step", "extractionId": "ext_text", "spanId": "t5",

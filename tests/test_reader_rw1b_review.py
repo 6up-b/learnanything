@@ -1,23 +1,24 @@
-"""RW1b's Codex review fixes (docs/reviews/reader-rw1b-codex-review.md).
+"""The Reader's intentions and intent box: serving signals, allowances, routings,
+reconstruct, self-checks and the report (record: docs/reviews/reader-rw1b-codex-review.md).
 
-Each test reproduces one finding on the stage tip before its fix:
+Each test reproduces one hazard:
 
-* F1  a missed formative answer's gap is never a numeric serving signal (no
-      weak prerequisite observation for placement, no sooner check);
-* F2  the intent box's daily call allowance is reserved atomically, so two
-      routings racing for the last call (or the last speculative one) admit one;
-* F3  every routing is its own ledger question, so identical routings never
-      record each other's fate or correction;
-* F4  "change" reverts the capture the routed action made;
-* F5  "reconstruct this later" is crash-idempotent: one item whatever write
-      a retry follows;
-* F6  a reconstruction undone stays undone (never a second success receipt);
-* F7  a missed self-check and its learner-text job commit together, and the
-      backlog sweep recovers a missed answer without a job;
-* F12 the report's correction denominator is every used Decider routing
-      (Enter-only included); a fate asked of a routing still in flight lands
-      when it finishes;
-* F13 answering writes no practice item; "add to practice" makes exactly one.
+* a missed formative answer's gap is never a numeric serving signal (no
+  weak prerequisite observation for placement, no sooner check);
+* the intent box's daily call allowance is reserved atomically, so two
+  routings racing for the last call (or the last speculative one) admit one;
+* every routing is its own ledger question, so identical routings never
+  record each other's fate or correction;
+* "change" reverts the capture the routed action made;
+* "reconstruct this later" is crash-idempotent: one item whatever write
+  a retry follows;
+* a reconstruction undone stays undone (never a second success receipt);
+* a missed self-check and its learner-text job commit together, and the
+  backlog sweep recovers a missed answer without a job;
+* the report's correction denominator is every used Decider routing
+  (Enter-only included); a fate asked of a routing still in flight lands
+  when it finishes;
+* answering writes no practice item; "add to practice" makes exactly one.
 
 Every model is a fake.
 """
@@ -56,7 +57,7 @@ def _ledger(repo):
             "SELECT * FROM judgment_ledger WHERE task = 'reader_intent' ORDER BY created_at, rowid")]
 
 
-# -- F1: formative gaps are not serving signals ---------------------------------------------------
+# -- formative gaps are not serving signals -------------------------------------------------------
 
 
 def test_f1_a_formative_gap_is_not_a_weak_prerequisite_signal(tmp_path):
@@ -100,7 +101,7 @@ def test_f1_a_formative_gap_brings_no_check_forward(tmp_path):
                             question_md="What's an eigenvalue?", practice_item_id="pi_spec_easy",
                             session_id="sess_gap", clock=_at(5))["event_id"]
     asked = tutor_question_text(vault, repository, event_id)
-    # The same words, as a missed active-reading answer (the kind RW1b adds).
+    # The same words, as a missed active-reading answer (the reader_formative kind).
     text = dataclasses.replace(asked, source_kind="reader_formative", source_id="raq_formative",
                                question_event_id=None)
     row = process_learner_text(root, repository, text,
@@ -110,7 +111,7 @@ def test_f1_a_formative_gap_brings_no_check_forward(tmp_path):
         assert store.check_advances(connection) == []
 
 
-# -- F2: the allowance is reserved atomically ---------------------------------------------------
+# -- the allowance is reserved atomically -------------------------------------------------------
 
 
 def _race(vault, repo, *, speculative: bool, n: int = 2):
@@ -180,7 +181,7 @@ def test_f2_an_unavailable_decider_spends_no_allowance(tmp_path):
     assert routing.reason == "unavailable" and RI.calls_today(repo, clock=CLOCK) == 0
 
 
-# -- F3: each routing is its own ledger question --------------------------------------------------
+# -- each routing is its own ledger question ------------------------------------------------------
 
 
 def test_f3_identical_routings_keep_their_own_fates_and_corrections(tmp_path):
@@ -208,7 +209,7 @@ def test_f3_identical_routings_keep_their_own_fates_and_corrections(tmp_path):
     assert rows[a.judgment_id]["input_hash"] == rows[b.judgment_id]["input_hash"]
 
 
-# -- F4: "change" reverts the routed capture ------------------------------------------------------
+# -- "change" reverts the routed capture ----------------------------------------------------------
 
 
 def test_f4_change_reverts_the_routed_capture_its_commitment_and_its_request(tmp_path):
@@ -263,7 +264,7 @@ def test_f4_only_a_capture_routing_reverts(tmp_path):
     assert caught.value.code == "validation_error"
 
 
-# -- F5 / F6: reconstruct ---------------------------------------------------------------------------
+# -- reconstruct ------------------------------------------------------------------------------------
 
 
 def _reader_items(root):
@@ -332,7 +333,7 @@ def test_f6_an_undone_reconstruction_is_never_reported_as_scheduled_again(tmp_pa
     assert status["question"]["reconstruct"]["disposition"] == "stopped"
 
 
-# -- F7: the self-check and its job are one transaction -------------------------------------------
+# -- the self-check and its job are one transaction -----------------------------------------------
 
 
 def _answered_next_step(repo, owner="job_f7", spans=("s1",)):
@@ -396,7 +397,7 @@ def test_f7_the_backlog_sweep_recovers_a_missed_answer_without_a_job(tmp_path):
     assert sweep_backlog(off, repo)["reader_formative"] == 0
 
 
-# -- F12: the report and late fates ---------------------------------------------------------------
+# -- the report and late fates --------------------------------------------------------------------
 
 
 def test_f12_an_enter_only_use_and_its_correction_are_counted(tmp_path):
@@ -447,7 +448,7 @@ def test_f12_a_fate_asked_while_the_routing_runs_lands_when_it_finishes(tmp_path
     assert fates == ["pending", "discarded"]
 
 
-# -- F13: add to practice ---------------------------------------------------------------------------
+# -- add to practice --------------------------------------------------------------------------------
 
 
 def test_f13_answering_makes_no_item_and_add_to_practice_makes_exactly_one(tmp_path):

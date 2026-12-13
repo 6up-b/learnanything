@@ -1,6 +1,6 @@
 """Required methods in the grader (method-explicit successor ``mvp-0.25``).
 
-Owner rule 2026-10-13: rubric criteria name the fact a step establishes, not
+Rubric criteria name the fact a step establishes, not
 the method; an item whose target IS a method states it ("Use {method} in your
 answer.") and records it as ``PracticeItem.required_method``. The own-route
 rules gain the required method (``own-route-v2``):
@@ -8,7 +8,7 @@ rules gain the required method (``own-route-v2``):
 * a criterion tied to the item's required method is graded on USE of that
   method: on a route the grader reads as divergent, its mark-down needs no
   quoted wrong step (the route is the evidence) and is never unassessed by
-  PF-c's gate or the unlocated-mark-down rule (the grader's own "cannot
+  the final-answer check's gate or the unlocated-mark-down rule (the grader's own "cannot
   verify" still unassesses it);
 * every other criterion keeps mvp-0.20's rules (any valid method; a
   mark-down needs a verbatim quote).
@@ -136,7 +136,7 @@ def test_a_route_read_as_the_references_leaves_the_method_criterion_to_the_ordin
 
 
 def test_pfc_gate_never_unassesses_a_method_criterion_on_a_divergent_route():
-    """On a verified final answer PF-c unassesses unlocated mark-downs; a
+    """On a verified final answer the final-answer check unassesses unlocated mark-downs; a
     required method's criterion (passed only on a divergent route) is exempt,
     unless the grader itself declared it unverifiable."""
 
@@ -197,7 +197,7 @@ def test_the_prompt_carries_the_required_method_and_names_v2(tmp_path):
 
 
 def test_the_grader_reads_the_frozen_field_never_the_answered_statement(tmp_path):
-    """Redesign 2026-10-14: the plan shows exactly the method the answer's
+    """The plan shows exactly the method the answer's
     contract froze, whatever the statement it answered says. A contract that
     froze none shows none (even though the statement names the method and
     the item has one now); one that froze it shows it (even though the
@@ -324,7 +324,7 @@ def test_grades_recorded_at_the_predecessor_replay_unchanged_at_the_successor(tm
     assert unassessed_evidence_row(rows["setup"].attribution_json)
 
 
-# -- review F1: the required method is frozen with the assessment contract -------------------
+# -- the required method is frozen with the assessment contract ------------------------------
 
 
 def _set_required_method(paths, criterion_ids, item_id: str = ITEM, prompt: str | None = None) -> None:
@@ -364,7 +364,7 @@ def test_the_contract_snapshots_the_required_method_and_its_hash_moves_with_it(t
         "required_method": item.required_method.model_copy(update={"criterion_ids": ["setup", "result"]})})
     # Changing only the required method is a new contract.
     assert contract_hash(compile_assessment_contract(vault, widened)) != contract_hash(contract)
-    # An item without one snapshots exactly as before: no key at all.
+    # An item without one snapshots as it always did: no key at all.
     assert "required_method" not in compile_assessment_contract(vault, vault.practice_items["pi_svd_compute_002"])
 
 
@@ -422,13 +422,13 @@ def test_a_regrade_never_acquires_a_required_method_added_after_the_answer(tmp_p
     assert rule["unlocated_criterion_ids"] == ["setup"] and rule.get("method_route_criterion_ids") is None
     rows = {row.criterion_id: row for row in repository.fetch_grading_evidence(result.attempt_id)}
     assert unassessed_evidence_row(rows["setup"].attribution_json)
-    # Re-review F1: the grader reads the statement the learner answered, never
+    # The grader reads the statement the learner answered, never
     # the instruction added after it.
     [prompt] = grader.prompts
     assert f"Use {METHOD} in your answer." not in prompt
 
 
-# -- re-review F1: a regrade grades the one contract its method was frozen with -------------
+# -- a regrade grades the one contract its method was frozen with ---------------------------
 
 
 def _contract_versions(repository, attempt_id, *, since: set[str] | None = None):
@@ -469,7 +469,7 @@ def test_a_regrade_grades_the_statement_and_rubric_its_method_was_frozen_with(tm
     assert rule["method_route_criterion_ids"] == ["setup"] and rule["unlocated_criterion_ids"] == []
     [prompt] = grader.prompts
     assert presented in prompt and "row reduction" not in prompt
-    # Round 3: the grader is sent the frozen method's instruction after the statement.
+    # The grader is sent the frozen method's instruction after the statement.
     assert json.dumps(f"{presented.rstrip()}\n\nUse {METHOD} in your answer.")[1:-1] in prompt
     assert "Edited after the answer." not in prompt and "setup is right." in prompt
     rows = {row.criterion_id: row for row in repository.fetch_grading_evidence(result.attempt_id)}
@@ -484,7 +484,7 @@ def test_a_regrade_grades_the_statement_and_rubric_its_method_was_frozen_with(tm
 
 
 def test_every_other_regrade_still_reads_the_item_as_it_is_now(tmp_path):
-    """Outside method-explicit items a regrade is unchanged: it reads the item as it is now (canonical sources §7.3a),
+    """Outside method-explicit items a regrade is unchanged: it reads the item as it is now,
     so its rows cite a snapshot of the edited item, never the contract the
     answer was graded under (regrade contracts, mvp-0.26: below that tag they
     cited none)."""

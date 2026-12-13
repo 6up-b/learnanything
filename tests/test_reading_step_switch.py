@@ -1,15 +1,13 @@
-"""The reading step's kill switch (UX Phase 1 usability round 1, U4).
+"""The reading step's kill switch.
 
-U4 changed what the plan's reading block serves: the step continues from the
-furthest section the learner read into and is never front or back matter
-while a chapter is left. The branch built it as its own successor tag (a
-placeholder, round-2 re-review F2). At its landing on main the owner's
-standing decision applied instead: live changes behind kill switches, not
-successors, for serving changes that replay never reads (the facet-locks F6
-ruling; docs/reviews/ux-phase1.md, "Landing onto main"). So the selection acts
-wherever the plan acts, behind ``plan.reading_from_furthest``; off, it is
-DL1's selection exactly (``tests/test_ux_phase1_round2_review.py`` compares
-it with DL1's code across four reading histories). Replay never reads it: a
+The plan's reading block continues from the furthest section the learner read
+into and is never front or back matter while a chapter is left. A serving
+change that replay never reads ships live behind a kill switch, not as a
+successor tag (record: docs/reviews/ux-phase1.md, "Landing onto main"). So the
+selection acts wherever the plan acts, behind ``plan.reading_from_furthest``;
+off, it is the daily plan's own selection exactly
+(``tests/test_ux_phase1_round2_review.py`` compares it with that code across
+four reading histories). Replay never reads it: a
 rebuild with the switch on or off leaves every DERIVED table the same.
 """
 
@@ -44,13 +42,10 @@ CLOCK = FrozenClock(datetime(2026, 10, 13, 12, 0, tzinfo=UTC))
 
 
 def test_the_reading_step_is_not_a_successor_tag():
-    # No version names it, and the chain is main's: the route rules in the
-    # grader (mvp-0.20, which landed after UX Phase 1), value-of-information
-    # stopping (mvp-0.21) and Tier 1's Decider judgments (mvp-0.22, the
-    # latest) follow it.
+    # No algorithm version names it.
     assert not [name for name in dir(algorithm_versions) if "READING_FROM_FURTHEST" in name]
-    # Router R2a's staged frame (mvp-0.23) followed, and router R2b + R2c's
-    # model mixture (mvp-0.24) is now the latest.
+    # The chain runs through the route rules in the grader (mvp-0.20) to the
+    # latest, each tag once.
     assert SUCCESSOR_CHAIN[11] == ROUTE_RULES_ALGORITHM_VERSION
     assert SUCCESSOR_CHAIN[-1] == LATEST_ALGORITHM_VERSION == "mvp-0.87"
     assert len(SUCCESSOR_CHAIN) == len(set(SUCCESSOR_CHAIN))

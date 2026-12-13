@@ -70,5 +70,5 @@ def test_other_checks_failing_name_no_section(tmp_path):
     _job(repository, "job_other", {"extraction_id": "ext_other", "section_id": section}, "failed")
     _job(repository, "job_done", {"extraction_id": "ext1", "section_id": "no_such_section"}, "completed")
 
-    # No failed section check: the plan carries no key at all, so its bytes are as before.
+    # No failed section check: the plan carries no key at all, so its bytes are those of a plan without one.
     assert "checkFailedSectionIds" not in _plan(tmp_path)

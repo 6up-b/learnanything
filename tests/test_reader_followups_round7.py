@@ -1,12 +1,11 @@
-"""Reader RW6b part 1: round 7 (F19, F20; Sol verify job
-``20261031-200207-4SHZVh``), reproduced first
-(docs/reviews/reader-rw6b-p1-followups-codex-review.md, "Round 7 (F19, F20)").
+"""Reader follow-ups: licensing pruning inside the transaction, and a malformed
+licensing list (record: docs/reviews/reader-rw6b-p1-followups-codex-review.md).
 
-* F19: re-valuation's licensing pruning is computed inside its transaction
+* Re-valuation's licensing pruning is computed inside its transaction
   from the freshly read row, so a publication that restored a question
   between the first read and the write is never undone.
-* F20: a chosen line without a valid ``licensing`` list is malformed (no
-  fallback to a single question; RW6b never landed): held as
+* A chosen line without a valid ``licensing`` list is malformed (no
+  fallback to a single question: no stored line predates the list): held as
   ``licensing_unreadable``, and re-valuation retires and re-asks it.
 
 Fakes only; no model call anywhere.
@@ -46,7 +45,7 @@ def test_f19_a_publication_between_the_read_and_the_write_keeps_the_restored_lic
         stored = RDG.digest(connection, row["id"])
     assert {entry["key"] for entry in stored["valuation"]["questions"]} == {QD, QR}
     [line] = stored["valuation"]["chosen"]
-    assert [entry["question"] for entry in line["licensing"]] == [QD, QR]  # round 6 pruned R here
+    assert [entry["question"] for entry in line["licensing"]] == [QD, QR]  # pruning from a stale read would drop R
     # So retention's rule still applies at serve: a related worked example holds B.
     due, minutes_due = _due(row)
     _studied_related_example(repo, minutes_due - 60, item_id=B)

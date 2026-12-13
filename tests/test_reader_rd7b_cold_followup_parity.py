@@ -1,7 +1,7 @@
-"""RD-retire parity, cold follow-ups (spec §21.1: "Unchanged (commitments), and hosted inline (§12.6)"): a Reader cold
-follow-up is the same commitment on both surfaces. Due, it opens inline on the item Today would serve, cold; under
-RW6b's serve-time gate (an exposure since its valuation) neither surface serves it as the check: inline it refuses
-with nothing to serve, as Today holds it. No model is called; the serve is a stand-in for Today's own."""
+"""Parity on the Reader's retirement, cold follow-ups (unchanged as commitments, and hosted inline): a Reader cold
+follow-up is the same commitment on both surfaces. Due, it opens inline on the item Today would serve, cold; under the
+Reader follow-ups' serve-time gate (an exposure since its valuation) neither surface serves it as the check: inline it
+refuses with nothing to serve, as Today holds it. No model is called; the serve is a stand-in for Today's own."""
 from __future__ import annotations
 
 from datetime import UTC, date, datetime, timedelta

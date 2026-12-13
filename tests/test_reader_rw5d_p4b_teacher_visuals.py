@@ -1,11 +1,10 @@
-"""Reader RW5d P4b: the teacher's manipulatives (spec_reader_show_me_figures_v1 §6.5, §7.1, §10.4;
-spec_teacher_v1 §8.2; docs/reviews/reader-rw5d-p4b-teacher-visuals.md).
+"""Figures in lessons: the teacher's manipulatives (record: docs/reviews/reader-rw5d-p4b-teacher-visuals.md).
 
-A teacher turn's ``visual`` becomes a ``FigureRequestV1`` with origin ``teacher`` built by the figure
-service (grammar and sketch tiers), shown in the lesson with the figure's own predictions suppressed;
-plan nodes carry planned visuals hit by the same input hash; ``teacher.visuals`` off keeps TE1's prompt
-and turn schema byte for byte; held-out inputs are refused before any call; a figure never reaches the
-grader. Every model is a fake (``TeacherFake``, ``AuthorFake``); no network.
+A teacher turn's ``visual`` becomes a ``FigureRequestV1`` with origin ``teacher`` built by the figure service (grammar
+and sketch tiers), shown in the lesson with the figure's own predictions suppressed; plan nodes carry planned visuals
+hit by the same input hash; ``teacher.visuals`` off keeps the teacher's prompt and turn schema (the ``TE1_*`` pins) byte
+for byte; held-out inputs are refused before any call; a figure never reaches the grader. Every model is a fake
+(``TeacherFake``, ``AuthorFake``); no network.
 """
 
 from __future__ import annotations
@@ -48,7 +47,7 @@ def test_a_visual_turn_builds_a_teacher_figure_shown_inline_with_its_predictions
     paths, repository, fake, author, view, _build = _open(tmp_path, [visual_turn])
     lesson_id = view["lesson_id"]
     # The teacher was offered the visual: its paragraph, its prompt version and the schema with ``visual``
-    # (teacher TE2-log's episode fields ride on it at the defaults, teacher.episode_log on, and TE2's).
+    # (the episode log's fields ride on it at the defaults, teacher.episode_log on, and ``te2``'s).
     from learnloop.teacher import episodes as E
     from learnloop.teacher import te2 as T2
 
@@ -212,7 +211,7 @@ def test_a_visual_the_lesson_cannot_build_is_refused_back_to_the_teacher(tmp_pat
     details = [json.loads(row[0]).get("detail") for row in _rows(
         repository, "SELECT p.payload_json FROM lesson_turns t JOIN lesson_turn_payloads p ON p.turn_id = t.id "
                     "WHERE t.action = 'teacher_turn' ORDER BY t.seq")]
-    # By location, never by the model's text (TE2-log landing, ruling R1 (b)).
+    # By location, never by the model's text.
     assert details[0].startswith("visual.anchors[0]: ") and "S99" not in details[0]
     assert details[1].startswith("visual.planned_node: ") and "n9" not in details[1] and "not both" in details[2]
     assert author.calls == 0 and _rows(repository, "SELECT COUNT(*) FROM figure_requests") == [(0,)]
@@ -229,8 +228,8 @@ def test_switch_off_keeps_the_lessons_prompt_and_turn_schema_without_the_visuals
 
     assert _schema_sha(TeacherTurnV1) == TE1_SCHEMA_SHA256 and doctrine_hash() == TE1_DOCTRINE_SHA256
     assert _schema_sha(V.turn_model(True)) != TE1_SCHEMA_SHA256
-    # Teacher TE2-log's teacher.episode_log off in every case: the prompt is TE1's with TE2's paragraph alone (every
-    # lesson opens under TE2; tests/test_teacher_te2log_episodes.py pins the episode switch the same way).
+    # teacher.episode_log off in every case: the prompt is the base teacher's with ``te2``'s paragraph alone (every
+    # lesson opens under ``te2``; tests/test_teacher_te2log_episodes.py pins the episode switch the same way).
     off = {("teacher", "episode_log"): False}
     cases = (({("teacher", "visuals"): False, **off}, True), ({("figures", "enabled"): False, **off}, True),
              (off, False))
@@ -434,7 +433,7 @@ def test_teacher_checks_and_the_grader_never_import_figure_code():
         assert not any(module.startswith(("learnloop.figures", "learnloop.teacher.visuals")) for module in imported)
 
 
-# --- Codex review (docs/reviews/reader-rw5d-p4b-teacher-visuals-codex-review.md) ---------------------
+# --- protection changed, suppressed predictions, families, the lesson's budget -----------------------
 
 
 def _interrupt_visual(monkeypatch, paths, repository, fake, build):
@@ -548,7 +547,7 @@ def test_review_f2_a_suppressed_prediction_is_never_counted_as_shown(tmp_path):
 
 
 def test_review_f3_a_visuals_lesson_forecasts_under_its_own_family(tmp_path):
-    """The visuals paragraph is a new doctrine version for §12.2's pool: a visuals-on lesson's forecasts
+    """The visuals paragraph is a new doctrine version for the lesson-weight pool: a visuals-on lesson's forecasts
     carry their own family (the plain lesson's unchanged off), so each policy's λ posterior is learned apart, and
     the replay reproduces both."""
 
@@ -562,8 +561,8 @@ def test_review_f3_a_visuals_lesson_forecasts_under_its_own_family(tmp_path):
 
     t0 = datetime(2026, 11, 1, 9, 0, tzinfo=UTC)
     paths, repository = build_teacher_vault(tmp_path / "vault")
-    # Teacher TE2-log's episode paragraph is its own family too (tests/test_teacher_te2log_episodes.py): off here,
-    # so the two families compared are TE2's (every lesson opens under TE2) and TE2's with the visuals paragraph.
+    # The episode paragraph is its own family too (tests/test_teacher_te2log_episodes.py): off here, so the two
+    # families compared are ``te2``'s (every lesson opens under ``te2``) and ``te2``'s with the visuals paragraph.
     set_config(paths.root, {("teacher", "episode_log"): False})
     author = AuthorFake([_spec()])
     build = _builder(paths, repository, author)
@@ -634,8 +633,8 @@ def test_review_f4_a_budget_refusal_while_recovering_a_visual_closes_the_lesson(
     from tests.ux_phase1_support import set_config
 
     paths, repository = build_teacher_vault(tmp_path / "vault")
-    # Followups batch 5 (E): the LESSON's gate refuses the author's request (a per-lesson cap with no price),
-    # not a bare SpendLimitExceeded, which now means the figures' own daily envelope (the visual only).
+    # The LESSON's gate refuses the author's request (a per-lesson cap with no price), not a bare
+    # SpendLimitExceeded, which means the figures' own daily envelope (the visual only).
     author = AuthorFake([lesson_envelope_refuses])
     fake = TeacherFake([visual_turn])
     build = _builder(paths, repository, author)

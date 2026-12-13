@@ -1,15 +1,15 @@
-"""Reader workbench RW3b: held-out protection, display only and wording (G13, G16; orchestrator notes 1-2).
+"""Discovered cues: held-out protection, display only and wording.
 
 * **Held-out sentinel.** A passage in a held-out unit never reaches the cue
   judge's prompt, a stored quote or a rendered cue, though it is the best
   keyword match; a reading held out whole is never searched; the protection
   is the shared helpers' (``teaching_exclusions``, ``held_out_material``,
   ``model_reader_withheld``), never a second leak check.
-* **Display only (G13).** Discovery, the merged plan, taps and impressions
+* **Display only.** Discovery, the merged plan, taps and impressions
   write no evidence, mastery, FSRS, attempt or plan row: only the ledger's
   verdicts, the links, the impressions, salience-only events and the paid
   call's own receipts.
-* **Wording (G16).** Every discovered template and every rendered note and
+* **Wording.** Every discovered template and every rendered note and
   "because" line is a fixed template with no trait or verdict word.
 Fakes only.
 """
@@ -152,8 +152,8 @@ def test_discovery_cues_and_taps_write_no_evidence_mastery_fsrs_attempt_or_plan_
     changed = {name for name in after if after[name] != before.get(name)}
     allowed = {"judgment_ledger", "passage_links", "reader_cue_impressions", "model_call_receipts",
                "model_work_checkpoints", "agent_runs", "ai_usage_events",
-               # RW4e: the judge's per-passage roles as source-object proposals
-               # (roles.on_demand_enabled; proposals, never evidence, G44).
+               # The judge's per-passage roles as source-object proposals
+               # (roles.on_demand_enabled; proposals, never evidence).
                "source_objects", "source_object_versions", "source_object_citations"}
     assert changed <= allowed, changed - allowed
     for table in ("practice_attempts", "grading_evidence", "error_events", "facet_mastery_state", "fsrs_state",

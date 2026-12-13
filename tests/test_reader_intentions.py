@@ -1,13 +1,13 @@
-"""RW1b's five intentions (spec_reader_workbench_v1 §4.2's table; UX §4.1; gates G3, G51).
+"""The Reader's five intentions.
 
 * The palette is grouped by intention (understand, apply, consolidate,
   transfer, orient) plus Mark, which has none; a group with nothing in it is
-  absent (orient, until RW4a and RW7a land).
-* Grouping changes no action's effect: every one of today's nine presets,
+  absent (orient, while the actions that fill it are switched off).
+* Grouping changes no action's effect: every one of the nine presets,
   highlight and exercise import is in the catalogue with the same preset (the
-  same ``reader.invoke_preset`` call), and nothing in today's Notes palette is
-  missing from it (U13: everything one key away).
-* Actions of phases that have not landed are absent, not disabled.
+  same ``reader.invoke_preset`` call), and nothing in the Notes palette is
+  missing from it (everything one key away).
+* Actions the catalogue does not hold are absent, not disabled.
 * The learner's own notes offer only the anchor-free actions; a transcript
   takes the same box and active reading as a book.
 """
@@ -33,9 +33,9 @@ from tests.reader_intent_helpers import FakeDecider, _prefer
 ROOT = Path(__file__).resolve().parents[1]
 NOTES_RAIL = ROOT / "apps" / "learnloop-tauri" / "src" / "screens" / "reader" / "NotesRail.tsx"
 EVERYTHING = RI.Availability(active_reading=True, workbench=True, sources=True)
-#: Actions §4.2 names for phases that have not landed (RW4b, RW4d, RW7a, DL3). RW4a's
-#: "what do I need first?", "where else is this explained?" and "where is this used?" landed;
-#: RW5a's "make this explorable" landed behind figures.enabled (tests/test_figures_rpc.py).
+#: Action ids the intention table names that the catalogue does not hold. The library ask's
+#: "what do I need first?", "where else is this explained?" and "where is this used?" are in it, and so
+#: is the figures' "make this explorable", behind figures.enabled (tests/test_figures_rpc.py).
 NOT_LANDED = {"compare_sources", "practice_this_question", "find_exercise", "what_matters",
               "practice_new_setting"}
 RW4A_ACTIONS = {"what_do_i_need_first", "where_else_explained", "where_is_this_used"}
@@ -57,9 +57,10 @@ def test_grouping_changes_no_presets_effect():
     for preset, action in by_preset.items():
         assert action.id == preset
     kinds = {a.effect["kind"] for a in RI.ACTIONS}
-    # RW7a adds Orient's "what matters here?" (opens the Guide's reading path); RW5a adds Understand's
+    # Reading paths add Orient's "what matters here?" (opens the Guide's reading path); figures add Understand's
     # "make this explorable" (a figure built in the background).
-    # Reader CA3 adds Transfer's "how do my other books treat this?" (a comparison anchored on the selection).
+    # Compare from anywhere adds Transfer's "how do my other books treat this?" (a comparison anchored on the
+    # selection).
     assert kinds == {"ask", "preset", "highlight", "import_exercise", "work_through", "active_reading", "another_way",
                      "library_ask", "reading_path", "figure", "compare"}
     assert {a.effect["style"] for a in RI.ACTIONS if a.effect["kind"] == "active_reading"} == set(RQC.SELECTION_STYLES)
@@ -133,7 +134,7 @@ def test_active_reading_works_on_a_transcript(tmp_path):
 
 
 def test_the_readers_test_fixture_is_the_sidecars_palette():
-    """The frontend's RW1b tests use a copy of the contract; it must not drift."""
+    """The frontend's intention tests use a copy of the contract; it must not drift."""
 
     import json
 

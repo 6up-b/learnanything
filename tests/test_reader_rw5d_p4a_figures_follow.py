@@ -1,16 +1,16 @@
-"""RW5d P4a: figures follow the section (spec_reader_show_me_figures_v1 §10.2).
+"""Figures follow the section.
 
 A kept figure is anchored to spans, so it has a section. When the learner
-reads a section that judged coverage (C0a, read through
+reads a section that judged coverage (the coverage judge, read through
 ``reader.correspondents``) says another book's section corresponds to, that
 correspondent lists the figures anchored in it (``figures``), so the Guide's
 *also in your books* can offer *an interactive version from Lay §5.1*. A read
 joined through the anchor's section: nothing is copied (no ``source_objects``
-row, Q8), nothing is written, no model is called. Exam and held-out material
+row), nothing is written, no model is called. Exam and held-out material
 is protected on both sides: a protected open section has no correspondents,
 a correspondent with a withheld span is not listed, and a figure is listed
-only while nothing it was built from is held out now. Behind CA5's
-``reader.correspondence.enabled``: off, the read is byte-identical to before.
+only while nothing it was built from is held out now. Behind also in your books'
+``reader.correspondence.enabled``: off, the read is byte-identical to the read without figures.
 """
 
 from __future__ import annotations
@@ -94,9 +94,9 @@ def test_a_figure_kept_in_a_corresponding_section_is_offered_from_it(tmp_path):
     # The line names the figure's home (its book and section) from the section it is listed under.
     home = _sections(view)[("ext_lay", "lay_eigen")]
     assert home["sourceTitle"] == "Lay" and home["title"] == "5.1 Eigenvectors and eigenvalues"
-    # A section with no kept figure carries no key (the read is as before there).
+    # A section with no kept figure carries no key (the read is unchanged there).
     assert "figures" not in _sections(view)[("ext_lay", "lay_char")]
-    # Nothing is mirrored into source objects (Q8).
+    # Nothing is mirrored into source objects.
     with repository.connection() as connection:
         mirrored = connection.execute(
             "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'source_objects'").fetchone()[0]
@@ -164,7 +164,7 @@ def test_an_unreadable_figure_store_offers_no_figure_and_keeps_the_correspondent
 
 
 def test_the_quiet_read_never_reverifies_an_outdated_sketch_or_writes(tmp_path, monkeypatch):
-    """Codex review F3: a sketch built under an older engine is re-verified
+    """A sketch built under an older engine is re-verified
     (and its verdict appended to ``judgment_ledger``) only when its own book's
     figures are listed for showing, never by the correspondents read, which
     stays a read: no verification run, no row written, in any section."""
@@ -197,7 +197,7 @@ def test_the_quiet_read_never_reverifies_an_outdated_sketch_or_writes(tmp_path, 
     assert verified == [] and table_counts(repository) == before
     # Offered (whether it still runs is decided when it is opened).
     assert _figure_ids(view) == {("ext_lay", "lay_eigen"): ["fig_sketch_old"]}
-    # Opening it (its own book's listing) re-verifies and records the verdict, as before.
+    # Opening it (its own book's listing) re-verifies and records the verdict.
     listed = call(ctx, "reader.figures", {"extractionId": "ext_lay"})["figures"]
     assert {figure["figureId"] for figure in listed} >= {"fig_sketch_old"}
     assert verified and table_counts(repository)["judgment_ledger"] > before["judgment_ledger"]

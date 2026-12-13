@@ -1,4 +1,4 @@
-"""Slice 2 T1: the guard, the switch, the backlog, the report and rebuild/replay."""
+"""Recurrence groups: the guard, the switch, the backlog, the report and rebuild/replay."""
 
 from __future__ import annotations
 
@@ -47,13 +47,8 @@ STATEMENTS = {
 
 
 def test_successor_vocabulary():
-    """T1 merged after Phase 6 took mvp-0.11: it is mvp-0.12, the split PLUS
-    placement PLUS recurrence groups. The stuck prompt (mvp-0.13), the daily
-    plan (mvp-0.14), probe ties (mvp-0.15), learner-text gaps (mvp-0.16) and
-    the proofs route check (mvp-0.17), then canonical sources' answer-key gate
-    (mvp-0.18) and source-first needs (mvp-0.19), then the route rules in the
-    grader (mvp-0.20), value-of-information stopping (mvp-0.21) and Tier 1's
-    Decider judgments (mvp-0.22) follow it and keep recurrence groups."""
+    """Recurrence groups are mvp-0.12, the split PLUS placement PLUS recurrence
+    groups; every later tag follows it and keeps recurrence groups."""
 
     from learnloop.algorithm_versions import (
         ADAPTIVE_DIFFICULTY_ALGORITHM_VERSION,
@@ -78,7 +73,7 @@ def test_successor_vocabulary():
 
     assert RECURRENCE_GROUP_ALGORITHM_VERSION == "mvp-0.12"
     assert RECURRENCE_GROUP_ALGORITHM_VERSION in PLACEMENT_VERSIONS
-    # The stuck prompt (mvp-0.13), daily-loop DL1's plan (mvp-0.14), router
+    # The stuck prompt (mvp-0.13), the daily plan (mvp-0.14), router
     # R1's probe ties (mvp-0.15), learner-text gaps' sooner check (mvp-0.16)
     # the proofs-and-explanations route check (mvp-0.17), canonical sources'
     # answer-key gate (mvp-0.18) and source-first needs (mvp-0.19), the route
@@ -90,11 +85,10 @@ def test_successor_vocabulary():
     # (mvp-0.26) follow them all.
     assert METHOD_EXPLICIT_ALGORITHM_VERSION == "mvp-0.25"
     assert REGRADE_CONTRACT_ALGORITHM_VERSION == "mvp-0.26"
-    # The one eligibility decision (mvp-0.27), the learner's intent (mvp-0.29,
-    # daily-loop DL2), adaptive difficulty (mvp-0.30) and the Reader
-    # workbench's field signals (mvp-0.31, RW2d) and the plan following the
-    # reading path (mvp-0.32, RW7b) and LP-min (a)'s claim fixes (mvp-0.33)
-    # follow them all.
+    # The one eligibility decision (mvp-0.27), the learner's intent (mvp-0.29),
+    # adaptive difficulty (mvp-0.30), the Reader workbench's field signals
+    # (mvp-0.31), the plan following the reading path (mvp-0.32) and the LP
+    # claim fixes (mvp-0.33) follow them all.
     assert ELIGIBILITY_DECISION_ALGORITHM_VERSION == "mvp-0.27"
     assert INTENT_ALGORITHM_VERSION == "mvp-0.29"
     assert ADAPTIVE_DIFFICULTY_ALGORITHM_VERSION == "mvp-0.30"
@@ -102,17 +96,16 @@ def test_successor_vocabulary():
     assert READING_PATH_PLAN_ALGORITHM_VERSION == "mvp-0.32"
     assert CLAIM_FIXES_ALGORITHM_VERSION == "mvp-0.33"
     assert REPLAY_LEDGER_ALGORITHM_VERSION == "mvp-0.34"
-    # Reader CA2's one Ask (mvp-0.35) and the kept replaced claims (mvp-0.36) follow them.
+    # One Ask (mvp-0.35) and the kept replaced claims (mvp-0.36) follow them.
     assert ONE_ASK_ALGORITHM_VERSION == "mvp-0.35" and SUPERSEDED_CLAIMS_ALGORITHM_VERSION == "mvp-0.36"
-    # Mobile PR-4's attempt write (mvp-0.37), the cold-retry reschedule (mvp-0.38) and Reader RW6b's follow-ups
-    # (mvp-0.39) follow them, curriculum C1 (mvp-0.40) follows them, teacher TE1 (mvp-0.41) follows
-    # them, and follow-ups Nov 2 (mvp-0.42) follows them all as the latest.
+    # The phone's attempt write (mvp-0.37), the cold-retry reschedule (mvp-0.38), the Reader follow-ups
+    # (mvp-0.39), the deliverable plan (mvp-0.40) and the teacher (mvp-0.41) follow them.
     assert ATTEMPT_CONTENT_STATE_ALGORITHM_VERSION == "mvp-0.37"
     assert COLD_RETRY_RESCHEDULE_ALGORITHM_VERSION == "mvp-0.38"
     assert READER_FOLLOWUPS_ALGORITHM_VERSION == "mvp-0.39"
     assert DELIVERABLE_PLAN_ALGORITHM_VERSION == "mvp-0.40"
     assert TEACHER_ALGORITHM_VERSION == "mvp-0.41"
-    # Teacher TE1b (mvp-0.43, after follow-ups Nov 2's mvp-0.42; renumbered at its landing), then data capture.
+    # Lesson suggestions (mvp-0.43) come after mvp-0.42; every later tag follows, up to the latest.
     assert LESSON_SUGGESTIONS_ALGORITHM_VERSION == "mvp-0.43"
     assert LATEST_ALGORITHM_VERSION == "mvp-0.87"
 
@@ -128,7 +121,7 @@ def test_the_successor_sets_no_cosine_cutoff_by_default():
 
 
 def test_a_blocking_cutoff_must_be_a_cosine_and_name_what_it_was_measured_on():
-    """Review F7: a bare model -> cosine entry is refused; B3's entry carries
+    """A bare model -> cosine entry is refused; B3's entry carries
     the width, recipe and prefix it was measured on."""
 
     from learnloop.config.schema import RecurrenceConfig
@@ -147,8 +140,8 @@ def test_a_blocking_cutoff_must_be_a_cosine_and_name_what_it_was_measured_on():
 # -- the guard and the switch -------------------------------------------------------------
 
 
-#: The owner made the guard advisory (2026-10-12); this switch restores the
-#: refusal, which the guard-and-switch tests below exercise.
+#: The guard is advisory by default; this switch restores the refusal, which
+#: the guard-and-switch tests below exercise.
 REQUIRE_GUARD = "[recurrence]\nrequire_guard = true"
 
 
@@ -178,7 +171,7 @@ def test_the_guard_dry_run_sends_nothing(tmp_path):
 
 
 def test_a_false_merge_blocks_the_switch_and_a_fixed_judge_reruns_through_the_guard(tmp_path):
-    """Review F4: the upgrade's own instruction (change the route, rerun the
+    """The upgrade's own instruction (change the route, rerun the
     guard) works through the real rerun path: the new model is asked every
     pair; no verdict is inserted by hand."""
 
@@ -192,7 +185,7 @@ def test_a_false_merge_blocks_the_switch_and_a_fixed_judge_reruns_through_the_gu
     # The owner moves the judge to another model and reruns the guard.
     _route_judge(paths.root, "deepseek_pro")
     vault = load_vault(paths.root)
-    # The producer is the model at its reasoning effort (second review F10).
+    # The producer is the model at its reasoning effort.
     assert _judge_model(vault) == "deepseek-v4-pro@high"
     fixed = _guard_judge(model="deepseek-v4-pro@high")
     # The new route is metered: the owner supplies its price (unknown fails closed).
@@ -230,7 +223,7 @@ def _m1_case(index: int = 0):
 
 
 def test_an_m1_case_from_a_run_is_required_and_its_false_merge_blocks_the_switch(tmp_path, monkeypatch):
-    """Review F3: cases added with --from-run stay required; the upgrade checks them."""
+    """Cases added with --from-run stay required; the upgrade checks them."""
 
     paths, vault, repository = _mvp010(tmp_path)
     model = _judge_model(vault)
@@ -250,7 +243,7 @@ def test_an_m1_case_from_a_run_is_required_and_its_false_merge_blocks_the_switch
 
 
 def test_a_validated_diagnoser_citation_of_the_planted_a_answer_blocks_the_switch(tmp_path):
-    """Second review F2: groups also merge through validated diagnoser
+    """Groups also merge through validated diagnoser
     citations, which no judge sees. An M1 diagnosis of the planted B answer
     whose validated citation names the A answer is a false merge, even when
     the judge keeps every pair apart."""
@@ -280,7 +273,7 @@ def test_a_citation_that_did_not_validate_merges_nothing_and_is_reported(tmp_pat
 
 
 def test_the_guard_judges_the_diagnosers_own_statement_for_the_b_answer(tmp_path):
-    """Second review F2: besides the authored A/B statements, the judge sees
+    """Besides the authored A/B statements, the judge sees
     the M1 diagnoser's statement for the B answer (it named the target cause),
     as live judging would; a false merge on it blocks the switch."""
 
@@ -322,7 +315,7 @@ def test_a_registered_case_the_judge_never_saw_blocks_the_switch(tmp_path):
 
 
 def test_verdicts_split_across_two_models_do_not_pass_for_the_configured_one(tmp_path):
-    """Review F3: B is configured, B judged only some negatives, A judged the rest."""
+    """B is configured, B judged only some negatives, A judged the rest."""
 
     paths, vault, repository = _mvp010(tmp_path)
     negatives = [case for case in BUILTIN_SUITE if case.expected == "different"]
@@ -365,7 +358,7 @@ def _codex_judge(effort: str, decide_from: JudgeFake | None = None) -> JudgeFake
 
 
 def test_the_judge_producer_is_model_and_effort_so_codex_tiers_never_share_a_guard_pass(tmp_path):
-    """Second review F10: codex_low and codex_medium share one model; a guard
+    """codex_low and codex_medium share one model; a guard
     pass from one must not count for the other, nor its verdicts be reused."""
 
     from learnloop.diagnosis.recurrence.judging import producer_label
@@ -386,11 +379,11 @@ def test_the_judge_producer_is_model_and_effort_so_codex_tiers_never_share_a_gua
     assert guard_status(repository, judge_model=producer_label(medium))["passed"] is True
 
 
-# -- the advisory guard (owner, 2026-10-12) ---------------------------------------------------
+# -- the advisory guard ----------------------------------------------------------------------
 #
-# The guard checked whether same-cause grouping is worth pursuing; the owner
-# considers that validated. By default `learnloop upgrade` reports the guard's
-# status and proceeds; `recurrence.require_guard = true` restores the refusal.
+# The guard checks whether same-cause grouping is worth pursuing, which is taken
+# as settled. By default `learnloop upgrade` reports the guard's status and
+# proceeds; `recurrence.require_guard = true` restores the refusal.
 
 
 def test_guard_verdicts_from_another_judge_model_do_not_open_the_switch(tmp_path):
@@ -573,7 +566,7 @@ def test_the_cli_backlog_and_guard_dry_runs(tmp_path):
     assert wrong.exit_code == 1
 
 
-# -- prepared vs active groups, and the kill switch (review F2) ----------------------------
+# -- prepared vs active groups, and the kill switch ----------------------------------------
 
 
 def _merged_history(tmp_path, *, version=LATEST_ALGORITHM_VERSION):

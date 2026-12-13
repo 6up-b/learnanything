@@ -1,6 +1,6 @@
-"""P0.5 parameter registry + audit (spec §6, §9.6 bullet 5, §9.7 item 5).
+"""The parameter registry and its audit.
 
-The audit is the §9.6 gate: zero unclassified numeric config fields, zero
+The audit is a release gate: zero unclassified numeric config fields, zero
 unclassified named module constants, zero decision params without status/
 provenance, comment<->registration no-drift, and (with a vault) no
 active-without-certificate / dormant-constraint-without-monitoring.
@@ -53,7 +53,7 @@ def test_audit_clean_with_vault(tmp_path):
 
 def test_a_stored_row_of_a_removed_parameter_still_loads(tmp_path):
     """A vault keeps the rows of parameters whose module was removed (the Golden Path's pattern ladder and practice
-    pool): refresh leaves them, the manifest still carries them, and the audit reads them as before."""
+    pool): refresh leaves them, the manifest still carries them, and the audit reads them as any other row."""
 
     import json
 
@@ -96,7 +96,7 @@ def test_every_module_constant_is_registered():
 
 def test_tagged_decision_comments_have_registered_specs():
     tagged = pr.tagged_decision_constants()
-    assert tagged  # the P0.2/P0.3 breadcrumbs exist
+    assert tagged  # the ``# decision parameter`` breadcrumbs exist
     for path in tagged:
         assert path in pr.REGISTRY
 
@@ -114,7 +114,7 @@ def test_refresh_is_idempotent_projection(tmp_path):
 
 
 def test_migration_069_idempotent_on_copy(tmp_path):
-    # Applying migrations twice on the same vault copy is stable (§9.6 bullet 1).
+    # Applying migrations twice on the same vault copy is stable.
     vault, repo = _vault(tmp_path)
     pr.refresh(vault, repo, clock=CLOCK)
     before = repo.parameter_registry_entries()
@@ -172,7 +172,7 @@ def test_value_change_without_evidence_demotes_to_heuristic(tmp_path):
 
 
 def test_demotion_clears_evidence_and_redundancy_proofs(tmp_path):
-    # F10b: a value-change demotion must also drop the real-outcome evidence manifest
+    # A value-change demotion must also drop the real-outcome evidence manifest
     # and redundancy-proof links, not just the certificate.
     import json
 
@@ -195,7 +195,7 @@ def test_demotion_clears_evidence_and_redundancy_proofs(tmp_path):
 
 
 def test_catchall_rule_is_frozen_to_snapshot():
-    # F6: the broad decision-namespace catch-all no longer silently classifies a
+    # The broad decision-namespace catch-all never silently classifies a
     # FUTURE field. A currently-owned leaf still classifies; an unseen one does not.
     assert pr.CATCHALL_SNAPSHOT
     owned = next(iter(pr.CATCHALL_SNAPSHOT))
@@ -205,7 +205,7 @@ def test_catchall_rule_is_frozen_to_snapshot():
 
 
 def test_audit_flags_future_field_under_decision_namespace():
-    # F6/F10a end-to-end: a numeric leaf added under a frozen decision namespace that
+    # End to end: a numeric leaf added under a frozen decision namespace that
     # no rule covers is reported unclassified (not silently swept into "threshold").
     vault = _config_vault(
         lambda d: d["evidence"]["certification"]["group_budgets"].__setitem__(
@@ -265,7 +265,7 @@ def test_status_above_heuristic_without_promotion_evidence_is_failure(tmp_path):
 
 
 def test_audit_falls_back_to_rules_for_vault_added_dict_keys():
-    # F10a: a vault-added dict key that a classification rule DOES cover passes the
+    # A vault-added dict key that a classification rule DOES cover passes the
     # audit even though it is absent from REGISTRY (built from the default config).
     vault = _config_vault(
         lambda d: d["evidence"]["attempt_types"].__setitem__(

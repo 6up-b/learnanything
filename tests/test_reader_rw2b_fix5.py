@@ -1,6 +1,5 @@
-"""Reader workbench RW2b + hints H3, fix round 5: the verify's five Highs, under the orchestrator's rulings.
-
-``docs/reviews/reader-rw2b-h3-codex-review.md``, "Fix round 5 (orchestrator)":
+"""Workbench help: restricted names and solves, the checked text's fingerprint, and the count's parts
+(record: ``docs/reviews/reader-rw2b-h3-codex-review.md``):
 
 * items 1-2: a defined name whose WRITTEN body restricts its variable is never
   used in a check (any kind); a solve or substitution step whose own text
@@ -9,10 +8,10 @@
 * item 3: a check's verdict carries a fingerprint of the FULL checked text;
 * items 4-5: the submit's count is the sum of distinct parts (the authored
   reveals, sent on their own as ``authoredHints``; the book once; every
-  distinct server assist), with round 4's rule for a client that does not
+  distinct server assist), with the overlap rule for a client that does not
   send them.
 
-Fakes only; the symbolic tests run the real PF-b sandbox (skipped without
+Fakes only; the symbolic tests run the real sandbox (``pf_sandbox``; skipped without
 bubblewrap). No model is reached.
 """
 
@@ -43,14 +42,14 @@ def _outcomes(*claims):
 
 @needs_bwrap
 def test_items_1_2_a_solve_through_a_restricted_name_is_never_checked():
-    # The verify's reproduction: f(0) is undefined, though f(x) - f(x) evaluates to 0.
+    # The case: f(0) is undefined, though f(x) - f(x) evaluates to 0.
     assert _outcomes(SymbolicClaim(1, "solving", "-x", "0", "x", text="x=0",
                                    earlier=(r"f(x)=\frac{x^2}{x}", "f(x)-f(x)=x"))) == [(MODEL, None)]
 
 
 @needs_bwrap
 def test_items_1_2_a_substitution_into_a_restricted_name_is_never_checked():
-    # The verify's reproduction: the written f is undefined at 1.
+    # The case: the written f is undefined at 1.
     assert _outcomes(SymbolicClaim(1, "substitution", "x-1", "0", "x", value="1", text="f(1)=0",
                                    earlier=(r"f(x)=\frac{(x-1)^2}{x-1}",))) == [(MODEL, None)]
 
@@ -74,7 +73,7 @@ def test_items_1_2_two_definitions_differing_only_in_their_restriction_never_res
 
 @needs_bwrap
 def test_items_1_2_names_are_never_resolved_and_a_name_free_step_still_checks():
-    # Fix round 6 supersedes round 5's unrestricted-name control: no name resolves.
+    # No name resolves, restricted or not.
     assert _outcomes(
         SymbolicClaim(1, "substitution", "x^2+1", "5", "x", value="2", text="f(2) = 5", earlier=("f(x) = x^2 + 1",)),
         SymbolicClaim(2, "solving", "x/2 = 3", "6", "x", text="x = 6", earlier=(r"\frac{x}{2} = 3",)),
@@ -174,9 +173,9 @@ def test_items_4_5_a_book_on_another_surface_and_an_authored_hint_record_two(tmp
     assert call(ctx, "workbench.get", {"sessionId": wb})["session"]["record"]["bookCounted"] is True
     # The answer box had not seen the book yet: it sends its one authored reveal.
     attempt = _box_submit(ctx, session, "book-and-authored", hints_used=1, authored=1)
-    # Fix round 10, ruling (a), supersedes round 5 here: with no RW2b server
-    # assist on any open problem the count is RW2a's exactly (as at 7d4c5f4ce),
-    # authoredHints ignored: the larger of the client's 1 and the book's 1.
+    # With no server assist on any open problem the count is the workbench's own
+    # exactly (as at 7d4c5f4ce), authoredHints ignored: the larger of the client's
+    # 1 and the book's 1.
     assert _attempt(paths, attempt["attemptId"])["hints_used"] == 1
 
 

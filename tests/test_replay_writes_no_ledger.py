@@ -1,8 +1,8 @@
 """A replay derives; it never writes history. A vault's first rebuild adds only the catalog backfill of rows the vault
 never recorded (:data:`FIRST_REBUILD_BACKFILL`: cards, surfaces and families for items nobody answered, the outcome
 schemas, the mastery seeds), plus, for history recorded before the activity substrate existed and only for it, the
-backfill's administrations, exposures and observations and the grade chain on them (:data:`PRE_SUBSTRATE_BACKFILL`;
-review round 3, FR3-6). Every further whole-vault rebuild and every per-LO replay adds no row to a table whose role is
+backfill's administrations, exposures and observations and the grade chain on them (:data:`PRE_SUBSTRATE_BACKFILL`).
+Every further whole-vault rebuild and every per-LO replay adds no row to a table whose role is
 ``RAW_LEDGER`` or ``RECEIPT`` (``db.table_roles``), over every synthetic diagnosis journey and the broad graded history
 of the grade-application golden.
 

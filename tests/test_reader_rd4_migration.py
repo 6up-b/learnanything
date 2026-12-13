@@ -1,5 +1,5 @@
-"""The Reader workbench v2 scratchpads migration: the five RD4 tables, ``pad_text`` in both gap tables and the two
-pad reversals. Every rebuilt table keeps its rows, indexes and triggers; nothing is backfilled. The number is the
+"""The Reader workbench v2 scratchpads migration: the five scratchpad tables, ``pad_text`` in both gap tables and the
+two pad reversals. Every rebuilt table keeps its rows, indexes and triggers; nothing is backfilled. The number is the
 file name alone (``MIGRATION``)."""
 
 from __future__ import annotations

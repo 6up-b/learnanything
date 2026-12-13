@@ -1,7 +1,7 @@
-"""Followups Oct 27 (3): answers on an LO one of whose items closed outside the attempt ledger.
+"""Answers on an LO one of whose items closed outside the attempt ledger.
 
-The mobile PR-3/PR-4 landing found it on an owner copy: answering a row closed by
-``set_practice_item_active(False)`` left ``rebuild --shadow`` at mastery 1 / schedule 1.
+Answering after a row was closed by ``set_practice_item_active(False)`` could leave
+``rebuild --shadow`` at mastery 1 / schedule 1.
 The cause is not the answered row's own write. The attempt path reads the
 lifecycle of its LO's items: ``lo_relative_coverage`` (via ``required_facets``)
 counts only the facets of the LO's *active* items, and so does the legacy
@@ -129,7 +129,7 @@ def test_the_tag():
         assert lifecycle_inputs_on(config) is on
 
 
-# -- the gap's three cases (the strict xfails until mvp-0.66) -----------------------------------------------------
+# -- the gap's three cases (each rebuilds to live from mvp-0.66) --------------------------------------------------
 
 
 def test_an_answer_after_a_sibling_was_retired_rebuilds_to_live(tmp_path):
@@ -147,7 +147,7 @@ def test_an_answer_after_a_sibling_was_retired_rebuilds_to_live(tmp_path):
 
 
 def test_an_answer_after_the_landing_harness_closed_a_sibling_rebuilds_to_live(tmp_path):
-    """The landing's case: the row closed directly, as content sync keeps a parked or superseded row."""
+    """The row closed directly, as content sync keeps a parked or superseded row."""
 
     paths, vault, repository, _item_path = _with_an_application_item(tmp_path)
     _answer(vault, repository, DEFINE_ITEM, minutes=1)
@@ -246,7 +246,7 @@ def test_a_sibling_closed_and_reopened_between_answers_rebuilds_to_live(tmp_path
 
 
 def test_a_sibling_removed_from_the_vault_between_answers_rebuilds_to_live(tmp_path):
-    # Once the item's file is gone, today's vault cannot say it was ever measured; the record can.
+    # Once the item's file is gone, the current vault cannot say it was ever measured; the record can.
     paths, vault, repository, item_path = _with_an_application_item(tmp_path)
     first = _answer(vault, repository, DEFINE_ITEM, minutes=1).attempt_id
     item_path.unlink()
@@ -283,7 +283,7 @@ def test_a_regrade_reuses_the_original_capture(tmp_path):
 
     _regrade(vault, repository, first, {"correctness": 1.0}, when=_at(90).now())
     assert repository.fetch_practice_attempt(first)["rubric_score"] == 1
-    # The regrade re-applies the attempt under the set it was first applied with, not today's siblings.
+    # The regrade re-applies the attempt under the set it was first applied with, not the current siblings.
     assert _lifecycle_rows(repository) == rows
     assert _read_by_both(repository, first) == (BOTH, BOTH)
     live = _mastery(repository)
@@ -330,7 +330,8 @@ def test_an_attempt_applied_at_the_tag_without_its_capture_refuses_to_replay(tmp
 def test_a_reconstructed_reading_stands_and_a_reopened_sibling_reaches_only_new_answers(tmp_path):
     # A vault upgraded through mvp-0.66 holds, for each earlier attempt, the facet set its predecessor's replay read
     # (labelled a reconstruction): here the sibling counted as closed throughout. A rebuild reads those rows, never
-    # today's lifecycle, so reopening the sibling later changes no earlier attempt; a new answer records what it read.
+    # the current lifecycle, so reopening the sibling later changes no earlier attempt; a new answer records what it
+    # read.
     paths, vault, repository, _item_path = _with_an_application_item(tmp_path)
     first = _answer(vault, repository, DEFINE_ITEM, minutes=1).attempt_id
     second = _answer(vault, repository, DEFINE_ITEM, minutes=61, points=2.0).attempt_id

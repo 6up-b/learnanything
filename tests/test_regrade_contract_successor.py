@@ -1,13 +1,13 @@
 """Regrade contracts (successor ``mvp-0.26``): writers, replay and their readers.
 
 ``tests/test_regrade_contract_replay.py`` holds the fail-first reproductions of
-the three §8.4 cases. This module pins the successor itself:
+the three mismatch cases. This module pins the successor itself:
 
 * the version is the next link of the chain;
 * every regrade (ordinary, deferred, method-explicit, a clarification's) cites
   the contract it graded against on every row, in its own transaction, under
   the attempt's next grading revision, and supersedes every live row; below
-  the tag it writes as before;
+  the tag it writes as the predecessor does;
 * replay reads the CURRENT grading epoch under its own contract; a current
   epoch citing none (rows written before the tag) is held for review with the
   maximum recorded with it, unless it is the attempt's only, pre-contract
@@ -263,7 +263,7 @@ def test_a_method_explicit_regrade_cites_its_frozen_contract_under_a_new_revisio
 
 def _legacy_regraded(tmp_path, *, self_graded=False, joint=False):
     """An answer regraded at the predecessor within its original maximum (3
-    of 8 under the raised rubric, uncited): the §8.4 case-2 shape, 0.75 as the
+    of 8 under the raised rubric, uncited): the second mismatch case's shape, 0.75 as the
     predecessor replayed it (all live rows over the first cited contract).
     ``joint``: the regrade was joint (stored history: no door regrades jointly
     now), so it recorded no blind record and no maximum."""
@@ -278,14 +278,14 @@ def _legacy_regraded(tmp_path, *, self_graded=False, joint=False):
         write_joint_regrade(vault, repository, "att_l", joint_proposal_of(PointsGrader(points)), clock=FrozenClock(when))
     else:
         _regrade(vault, repository, "att_l", points, when=when)
-    # The self-graded original was superseded, so the predecessor read the regrade alone, over today's 8.
+    # The self-graded original was superseded, so the predecessor read the regrade alone, over the current 8.
     as_regraded_before_contracts(repository, "att_l", grade=(3, 0.375) if self_graded else (3, 0.75))
     return paths, vault, repository
 
 
 def test_an_uncited_regrade_epoch_is_held_with_the_maximum_recorded_with_it(tmp_path):
     """The blind regrade recorded its maximum (8): at the successor the epoch
-    is held for review, its correctness 3/8, never read against today's item
+    is held for review, its correctness 3/8, never read against the current item
     nor against the original's contract."""
 
     paths, vault, repository = _legacy_regraded(tmp_path)
@@ -389,7 +389,7 @@ def test_a_first_grade_made_before_contracts_keeps_its_compatibility_reading(tmp
     replays at the successor exactly as at the predecessor, until an item's
     maximum falls below a score: then that grade is held, never above 1."""
 
-    # The history is seeded on the pre-D2a basic vault (mvp-0.6), as split_vault did
+    # The history is seeded on the mvp-0.6 basic vault, as split_vault did
     # before the default test vault moved to the head: that is what "graded before
     # contracts" means. Seeded at the head, every grade records its contract.
     from learnloop.db.repositories import Repository
@@ -426,9 +426,9 @@ def test_a_first_grade_made_before_contracts_keeps_its_compatibility_reading(tmp
 def _history_graded_before_contracts(repository):
     """Rewrite every grade as an mvp-0.6 vault wrote it (test construction
     only): no grading revision, no assessment contract and no observation id,
-    and no contract snapshot. Today's attempt step stamps all of them on any
+    and no contract snapshot. The current attempt step stamps all of them on any
     vault, so a history graded before contracts can only be built this way;
-    checked against the mvp-0.6 attempt step on the code before refactor D4
+    checked against the mvp-0.6 attempt step on the code that still had it
     (``docs/reviews/refactor-d4.md``): the same rows, ids and stamps aside."""
 
     with repository.connection() as connection:
@@ -455,12 +455,12 @@ def _as_graded_before_contracts(repository, attempt_id):
 
 @pytest.mark.parametrize("after", [timedelta(0), timedelta(seconds=1)], ids=["same_second", "a_second_later"])
 def test_a_regrade_in_its_pre_contract_grades_second_is_held_not_read_as_its_only_grade(tmp_path, after):
-    """Review F3: a pre-contract self-grade and the ordinary regrade that
+    """A pre-contract self-grade and the ordinary regrade that
     superseded it, both revision-less and stamped in the same second, share
     the legacy epoch key. The explicit supersession (and the regrade's own
     run) says they are two writes, so the regrade is no "only, pre-contract
     grade": it is held with the maximum its blind record kept (3/8), never
-    read against today's item (3/6). A second later (the control) it was
+    read against the current item (3/6). A second later (the control) it was
     already held."""
 
     paths, vault, repository = _vault(tmp_path, version=PREDECESSOR)
@@ -477,7 +477,7 @@ def test_a_regrade_in_its_pre_contract_grades_second_is_held_not_read_as_its_onl
     assert any(row.superseded_at is not None for row in rows)
     assert _grade(repository, "att_s2") == (3, 0.375)
 
-    _set_result_points(paths, 4)  # maximum 6: the regrade's 3 still fits today's item
+    _set_result_points(paths, 4)  # maximum 6: the regrade's 3 still fits the current item
     vault = _flip(paths, VERSION)
     _rebuild(vault, repository)
 
@@ -488,7 +488,7 @@ def test_a_regrade_in_its_pre_contract_grades_second_is_held_not_read_as_its_onl
 
 
 def test_only_a_grade_no_later_write_replaced_is_an_attempts_only_grade():
-    """Review F3, the rule as a pure function: one epoch key is not enough.
+    """The rule as a pure function: one epoch key is not enough.
     A superseded row, or two grading runs under one legacy key, is evidence
     of a second write."""
 
@@ -515,7 +515,7 @@ def test_only_a_grade_no_later_write_replaced_is_an_attempts_only_grade():
 @contextmanager
 def _before_the_next_transaction(monkeypatch, repository, intruder):
     """Run ``intruder`` (another writer, on its own connection) once,
-    immediately before ``repository`` next enters a transaction: review F2's
+    immediately before ``repository`` next enters a transaction: the
     interleaving of two writers that both read before either writes."""
 
     real = repository.atomic
@@ -538,7 +538,7 @@ def _before_the_next_transaction(monkeypatch, repository, intruder):
 
 @pytest.mark.parametrize("intruder", ["adjudication", "regrade"])
 def test_an_adjudication_allocates_its_revision_inside_its_own_transaction(tmp_path, monkeypatch, intruder):
-    """Review F2: another writer that commits between an adjudication's entry
+    """Another writer that commits between an adjudication's entry
     and its transaction never shares its revision. The adjudication reads the
     current epoch, its contract and the next revision inside the one
     ``BEGIN IMMEDIATE`` that publishes it, so the history keeps every epoch
@@ -616,7 +616,7 @@ def test_a_regraded_observation_resolves_its_graded_contract_in_the_forecast_rea
     _graded_apply(vault, repository, ITEM, {"setup": 1.0, "result": 1.0}, attempt_id="att_fc", when=T)
     _regrade(vault, repository, "att_fc", {"setup": 2.0, "result": 2.0}, when=T + timedelta(days=1))
     if version == PREDECESSOR:
-        # The reader of a regrade written before the tag (uncited): built from today's regrade.
+        # The reader of a regrade written before the tag (uncited): built from the current regrade.
         as_regraded_before_contracts(repository, "att_fc")
     facet = vault.practice_items[ITEM].evidence_facets[0]
 
@@ -801,8 +801,8 @@ def test_random_grading_histories_stay_in_range_replay_equal_to_live_and_rebuild
 def test_rebuild_converges_after_an_adjudication_as_it_did_before(tmp_path, version):
     """The fixed point is reached in two passes after a write that does not
     replay (an adjudication), at the successor exactly as at mvp-0.25: replay
-    reads the canonical projection as each attempt's prior (pre-existing; see
-    the review's open questions). After a regrade, which replays in its own
+    reads the canonical projection as each attempt's prior (as it did before
+    contracts). After a regrade, which replays in its own
     transaction, one pass is already the fixed point."""
 
     paths, vault, repository = _vault(tmp_path, version=version)
@@ -885,7 +885,7 @@ def _call(ctx, name, params):
 def test_a_regrade_from_the_screen_is_read_from_its_contract_then_and_later(tmp_path):
     """The feedback screen's regrade at the successor: its own response and
     every later load read the contract it cites (``contract``), so the
-    ``unrecorded`` label no longer follows a regrade."""
+    ``unrecorded`` label does not follow a regrade."""
 
     paths, vault, repository = _vault(tmp_path)
     _graded_apply(vault, repository, ITEM, {"setup": 1.0, "result": 1.0}, attempt_id="att_s", when=T)
@@ -915,7 +915,7 @@ def _channel_max_points(repository, attempt_id):
 
 def test_the_grade_channel_classifies_a_grade_out_of_the_maximum_it_was_computed_against(tmp_path):
     """The dual-written grade channel reads the same maximum as the attempt
-    row (the cited contract's), never today's item."""
+    row (the cited contract's), never the current item."""
 
     version = VERSION
     paths, vault, repository = _vault(tmp_path, version=version)

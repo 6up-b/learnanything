@@ -1,6 +1,6 @@
-"""Mobile PR-5: request origin and provenance (spec_mobile_tailnet_v1 §6.8, G11).
+"""Request origin and provenance.
 
-The phone host (M2) sets ``SidecarContext.request_origin`` around each call; the
+The phone host sets ``SidecarContext.request_origin`` around each call; the
 desktop sidecar leaves it None. So the host here is a sidecar context acting as a
 paired device (``ctx.acting_as``). Attempts, offers and bindings take their
 surface from the origin, session ownership its device, and no parameter can set
@@ -102,7 +102,7 @@ def test_the_desktop_is_the_none_origin_and_records_what_it_always_did(tmp_path)
 
 
 def test_a_phone_request_records_its_surfaces_from_the_origin(tmp_path):
-    """G11: the attempt, the offer, the draft's binding and the router's rows."""
+    """The attempt, the offer, the draft's binding and the router's rows."""
 
     _paths, repository, ctx = _world(tmp_path)
     with ctx.acting_as(PHONE):
@@ -127,7 +127,7 @@ def test_a_phone_request_records_its_surfaces_from_the_origin(tmp_path):
     picks = _rows(repository, "SELECT surface FROM router_decisions WHERE decision_kind = 'learner_pick'")
     offers = _rows(repository, "SELECT surface FROM router_decisions WHERE decision_kind = 'today_offer'")
     assert picks == [{"surface": "phone_practice"}]
-    # M2a (open item 3): under a serving plan too, a phone's offer is its own surface.
+    # Under a serving plan too, a phone's offer is its own surface.
     assert offers and {row["surface"] for row in offers} == {"phone_queue"}
 
 
@@ -174,7 +174,7 @@ def test_a_dont_know_and_a_stuck_answer_on_the_phone_carry_the_phone_surface(tmp
 @pytest.mark.parametrize("field", ["entrySurface", "entry_surface", "deviceId", "device_id", "surface", "requestOrigin",
                                    "deviceClass", "ownerDeviceId"])
 def test_no_parameter_can_set_the_surface_or_the_device(name, params, field):
-    """T8: the params models forbid every other key, so a client claims nothing."""
+    """The params models forbid every other key, so a client claims nothing."""
 
     with pytest.raises(ValidationError):
         METHOD_REGISTRY[name].params_model.model_validate({**params, field: "phone"})
@@ -210,7 +210,7 @@ def test_another_paired_device_is_refused_on_the_phones_session(tmp_path):
 
 
 def test_an_attempts_device_is_the_request_never_the_sessions_owner(tmp_path):
-    """No attribution from the owner (§6.8): the session moves, the attempts keep
+    """No attribution from the owner: the session moves, the attempts keep
     the device that made them, and a later attempt takes its own origin's."""
 
     _paths, repository, ctx = _world(tmp_path)
@@ -228,7 +228,7 @@ def test_an_attempts_device_is_the_request_never_the_sessions_owner(tmp_path):
 
 
 def test_a_submit_accepted_before_a_handoff_keeps_the_phones_surface(tmp_path, monkeypatch):
-    """Ownership is checked at acceptance (§6.5): the session moves to the desktop
+    """Ownership is checked at acceptance: the session moves to the desktop
     while the phone's answer is being graded, and the attempt is still the
     phone's, because its surface was read from the request."""
 
@@ -270,7 +270,7 @@ def test_an_origin_names_a_device_and_a_known_surface():
 
 
 def test_each_context_keeps_its_own_origin():
-    """§3.1: two workers, two contexts; one worker's origin never reaches the other."""
+    """Two workers, two contexts; one worker's origin never reaches the other."""
 
     first, second = SidecarContext(), SidecarContext()
     seen: list[str | None] = []

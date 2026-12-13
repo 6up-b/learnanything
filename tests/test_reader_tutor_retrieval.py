@@ -1,4 +1,4 @@
-"""RW1c: the Reader tutor looks things up (spec_reader_workbench_v1 §4.6; G48, G53).
+"""The Reader tutor looks things up.
 
 * **The provider.** Ask in the Reader retrieves from the learner's books with
   its own query (the question, the inquiry's ancestors and, personalized, the
@@ -6,10 +6,10 @@
   ``find_sources(verify=True)``; the passages the verification keeps join
   the tutor's context after the selection and its neighbours, which stay
   first; the manifest is stored with the exchange.
-* **Policies (G48).** ``reading`` in the Reader, ``assisted_practice`` inside
+* **Policies.** ``reading`` in the Reader, ``assisted_practice`` inside
   a bound workbench session (no exercise, solution or answer-reproducing
   passage), nothing during a cold attempt. When verification cannot run,
-  nothing is retrieved (T6's rule 0) and no abstention is claimed.
+  nothing is retrieved and no abstention is claimed.
 * **Modes.** A "From your books" excerpt is kept only when its text is in a
   passage the tutor was given (never the learner's selection text, never
   held-out material); otherwise the answer falls back to the explanation.
@@ -21,7 +21,7 @@
   the inquiry's named gaps.
 * **Held out.** A held-out sentinel never reaches the tutor's prompt, the
   verification's prompt or the displayed excerpt.
-* **G53.** With the service absent the base ``find_sources`` serves the
+* **The service absent or faked.** With the service absent the base ``find_sources`` serves the
   explain call (another way excludes the shown passages); with it faked, the
   Reader's calls are the documented ones.
 * Nothing here writes evidence, mastery, grading inputs or scheduling state.
@@ -69,7 +69,7 @@ def test_retrieved_passages_join_after_the_selection_and_its_neighbours(tmp_path
     retrieved = [(e, s) for e, s, relation in given if relation == "retrieved"]
     assert ("ext_book", "s7") in retrieved  # "The determinant changes sign when two rows of a matrix are swapped."
     assert tutor.contexts[-1]["reader_tutor"]["books_cover"] is True
-    # RW5d P1 (figures.show_me_enabled, on by default): RW1c's answer with the optional figure goal.
+    # Show me (figures.show_me_enabled, on by default): the tutor's answer with the optional figure goal.
     assert tutor.result_models[-1] == "ReaderTutorShowMeAnswerWithTools"
     # The manifest is stored with the exchange, with the spans the tutor was given.
     stored = _event(repository, answer)["source_context"]
@@ -132,7 +132,7 @@ def test_personalized_queries_carry_the_open_gaps_and_the_bridge_sees_the_work(t
     assert plain["tutor"]["droppedBridge"] == "no work of the learner's was in context"
 
 
-# --- policies (G48) ----------------------------------------------------------------------------
+# --- policies ----------------------------------------------------------------------------------
 
 
 def _misconception(repository, lo_id: str, statement: str) -> str:
@@ -396,7 +396,7 @@ def test_exam_material_never_reaches_the_tutor(tmp_path, monkeypatch):
     assert all(e != "ext_exam" for e, _s, _r in spans_given(tutor))
 
 
-# --- G53: the sources service absent and faked ------------------------------------------------------
+# --- the sources service absent and faked -----------------------------------------------------------
 
 
 def test_with_the_service_absent_the_base_find_sources_serves_explain(tmp_path, monkeypatch):
@@ -419,7 +419,7 @@ def test_with_the_service_absent_the_base_find_sources_serves_explain(tmp_path, 
     other = ask(ctx, "Explain it another way", parentExchangeId=root["readerAnswerEventId"],
                 retrievalIntent="alternative")
     assert calls[-1]["intent"] == "explain" and "ext_text:t3" in calls[-1]["exclude_span_keys"]
-    # Fix round 4 (F4): the presentation keeps "another way" (its shown
+    # The presentation keeps "another way" (its shown
     # passages are never repeated); only the base lookup's intent is explain.
     assert other["tutor"]["intent"] == "alternative" and other["tutor"]["retrieval"]["intent"] == "explain"
 

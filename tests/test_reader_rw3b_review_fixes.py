@@ -1,14 +1,15 @@
-"""Reader workbench RW3b, Codex review fixes (docs/reviews/reader-rw3b-codex-review.md).
+"""Discovered cues: switches, spend, randomization, targets, units, "Open" and the dry run
+(record: docs/reviews/reader-rw3b-codex-review.md).
 
-Each test reproduces one finding on the real functions (fakes for every
-model): F1 a running discovery stops when its switch is turned off and the
-vault reloaded; F2 nothing is retrieved deeply for a judge that cannot run,
-and retrieval's metered requests reserve under the cue envelope; F3 failed
-requests and retries count against the per-open cap; F4 only a cue the
-density budget admits is randomized; F9 holding-pen candidates, recurrence
-groups and claims needing an independent check are targets; F11 repeated
+Each test reproduces one hazard on the real functions (fakes for every
+model): a running discovery stops when its switch is turned off and the
+vault reloaded; nothing is retrieved deeply for a judge that cannot run,
+and retrieval's metered requests reserve under the cue envelope; failed
+requests and retries count against the per-open cap; only a cue the
+density budget admits is randomized; holding-pen candidates, recurrence
+groups and claims needing an independent check are targets; repeated
 impressions of one link are one unit and a repeated outcome is no sample;
-F12 "Open" shows the cited answer and the learner's own words; F13 the dry
+"Open" shows the cited answer and the learner's own words; the dry
 run carries a spend plan. Tap resolution without a rebuild is pinned too.
 """
 
@@ -48,7 +49,7 @@ def _more_targets(repository, count: int) -> None:
                                         statement=f"Swapping rows of a matrix keeps its determinant, variant {index}")
 
 
-# -- F1: the kill switch stops a running discovery ------------------------------------------------
+# -- the kill switch stops a running discovery ----------------------------------------------------
 
 
 class _BlockingJudge(CueJudgeFake):
@@ -100,7 +101,7 @@ def test_a_reload_cancels_the_running_job_and_a_new_ask_starts_one_on_the_new_va
     assert ctx.cue_discovery_jobs.get(second["job_id"]).done.wait(20)
 
 
-# -- F2: no paid retrieval for a judge that cannot run; retrieval under the cue envelope ----------
+# -- no paid retrieval for a judge that cannot run; retrieval under the cue envelope --------------
 
 
 def test_nothing_is_retrieved_deeply_for_a_judge_that_cannot_run(tmp_path, monkeypatch):
@@ -161,7 +162,7 @@ def test_a_metered_judge_request_reserves_once_under_the_cue_envelope(tmp_path):
     assert reserved == 1, "one reservation for one metered request (never one per active copy of the envelope)"
 
 
-# -- F3: every admitted request counts, failures and retries included ----------------------------
+# -- every admitted request counts, failures and retries included --------------------------------
 
 
 def test_failed_requests_count_against_the_per_open_cap(tmp_path):
@@ -192,7 +193,7 @@ def test_a_retry_is_a_second_request_and_reported_apart_from_judgments(tmp_path)
     assert out["usage"]["cost_basis"] == "estimated_only"  # the subscription stays exempt from the dollar cap
 
 
-# -- F4: only a cue the budget admits is randomized ------------------------------------------------
+# -- only a cue the budget admits is randomized ----------------------------------------------------
 
 
 def _merged(tmp_path, monkeypatch, *, rate, density, targets, links):
@@ -246,7 +247,7 @@ def test_a_held_out_cue_the_reader_would_have_spaced_out_is_recorded_as_spacing(
     assert rows[held[1]["cue_id"]]["suppressed_reason"] == "spacing"
 
 
-# -- F9: the targets the spec names ----------------------------------------------------------------
+# -- the targets: holding pen, recurrence groups, unchecked claims ---------------------------------
 
 
 def test_holding_pen_candidates_and_recurrence_groups_are_targets(tmp_path):
@@ -280,7 +281,7 @@ def test_a_claim_needing_an_independent_check_is_a_try_first_target(tmp_path, mo
     from learnloop.vault.models import learning_object_facet_union
 
     facet = vault.canonical_facet_id(str(next(iter(learning_object_facet_union(lo)))))
-    # RW6a's claims read is tested in test_reader_recap.py; here its answer is given.
+    # The recap's claims read is tested in test_reader_recap.py; here its answer is given.
     monkeypatch.setattr(PC, "unchecked_claims", lambda *args, **kwargs: [
         {"facet_id": facet, "basis": "source_visible", "attempt_ids": []}])
     (claim,) = [t for t in PC.cue_targets(vault, repository, "ext_text") if t.kind == "unchecked_claim"]
@@ -296,7 +297,7 @@ def test_a_claim_needing_an_independent_check_is_a_try_first_target(tmp_path, mo
     assert not [t for t in PC.cue_targets(switched, repository, "ext_text") if t.kind == "unchecked_claim"]
 
 
-# -- F12: "Open" shows the earlier work ------------------------------------------------------------
+# -- "Open" shows the earlier work -----------------------------------------------------------------
 
 
 def test_open_shows_the_cited_answer_and_the_learners_own_words(tmp_path, monkeypatch):
@@ -351,7 +352,7 @@ def test_a_misconceptions_cited_answer_is_its_newest_source_events_attempt(tmp_p
     assert found.provenance.get("attempt_id") == "att_src"
 
 
-# -- F11: the experimental unit is the randomized link ---------------------------------------------
+# -- the experimental unit is the randomized link --------------------------------------------------
 
 
 def test_repeated_visits_never_manufacture_samples():
@@ -410,7 +411,7 @@ def test_the_report_counts_one_unit_per_link_and_matches_the_targets_facets(tmp_
     assert holdout["held_out"]["links"] == 1
 
 
-# -- F13: the dry run's spend plan ------------------------------------------------------------------
+# -- the dry run's spend plan -----------------------------------------------------------------------
 
 
 def test_the_dry_run_names_settled_targets_and_carries_a_spend_plan(tmp_path):
@@ -467,7 +468,7 @@ def test_the_plan_says_when_background_work_can_still_name_a_target(tmp_path):
 
 
 
-# -- F15 (re-review): a cached tap follows the vault loaded now ------------------------------------
+# -- a cached tap follows the vault loaded now -----------------------------------------------------
 
 #: Shares words with the worked example (t5), as tests/test_reader_try_first.py's.
 _SOLVE = "Solve for the eigenvalue by subtracting and dividing both sides"

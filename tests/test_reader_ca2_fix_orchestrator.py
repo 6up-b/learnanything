@@ -1,5 +1,5 @@
-"""Reader CA2, one Ask: the orchestrator's fix round after the final Codex verify
-(docs/reviews/reader-ca2-one-ask-codex-review.md, "Fix round (orchestrator)").
+"""One Ask: how an attempt's help is counted
+(record: docs/reviews/reader-ca2-one-ask-codex-review.md).
 
 One component model for an attempt's help, each component counted once:
 the answer box's authored reveals (the client's count, which the workbench
@@ -7,12 +7,12 @@ carries as ``carried_hints``), the book left open, an earlier attempt's help
 opened before Submit (its own component, ``workbench_sessions.earlier_opened_at``
 once the draft moves into steps), and the questions the server folds.
 
-* F15: carrying an earlier opening into steps never raises the authored-hint
+* Carrying an earlier opening into steps never raises the authored-hint
   count the answer box restores (which would reveal an authored hint the
   learner never asked for).
-* F1: resuming a workbench that already carried authored hints keeps a new
+* Resuming a workbench that already carried authored hints keeps a new
   earlier opening as a distinct event (2 events -> 2).
-* F12: a stored withheld answer (a row written before the take step was
+* A stored withheld answer (a row written before the take step was
   stored) reaches the question queue only as its take step.
 
 Every scenario runs on real state through the RPCs; every model is a fake.
@@ -46,7 +46,8 @@ from tests.reader_ca2_codex_review_helpers import (  # noqa: F401 - the sidecar 
 from tests.learner_claim_superseded_migration_helpers import SUPERSEDED_ALTERED_TABLES
 from tests.deliverable_curriculum_migration_helpers import C0B_ADDED_OBJECTS
 from tests.learner_notes_migration_helpers import C2_ADDED_OBJECTS
-# TE1's 234 and TE1b's 236 follow on the way to head (composed in tests/test_teacher_te1b_migration.py).
+# Migrations 234 and 236 (teacher lessons, lesson suggestions) follow on the way to head (composed in
+# tests/test_teacher_te1b_migration.py).
 from tests.teacher_te1b_migration_helpers import TE1_AND_TE1B_ADDED_OBJECTS as TE1_ADDED_OBJECTS
 from tests.teacher_te1b_migration_helpers import TE1_AND_TE1B_ALTERED_TABLES as TE1_ALTERED_TABLES
 from tests.figure_prefetch_migration_helpers import P5_ADDED_OBJECTS
@@ -94,7 +95,7 @@ def _answer_box_submit(ctx, session: str, *, hints: int, key: str) -> str:
     })["attemptId"]
 
 
-# -- F15: the earlier opening is never an authored reveal ---------------------------------------------
+# -- the earlier opening is never an authored reveal --------------------------------------------------
 
 
 def test_f15_an_earlier_opening_carried_into_steps_is_not_an_authored_hint(tmp_path, grader):
@@ -149,13 +150,13 @@ def test_f15_an_abandoned_problem_never_takes_the_opening_with_it(tmp_path, grad
     _draft(ctx, session, CDF_ITEM, "kA", earlierOpened=True)
     view = _open(ctx, session)
     # The learner sets the steps aside and submits from the answer box: the
-    # draft's opening still counts once (the problem no longer holds it).
+    # draft's opening still counts once (the problem has stopped holding it).
     _call(ctx, "workbench.abandon", {"sessionId": view["sessionId"]})
     attempt = _answer_box_submit(ctx, session, hints=0, key="kA")
     assert _attempt(paths, attempt)["hints_used"] == 1
 
 
-# -- F1: a resume keeps a new opening as its own event ------------------------------------------------
+# -- a resume keeps a new opening as its own event ----------------------------------------------------
 
 
 def test_f1_a_resume_after_carried_reveals_counts_a_new_opening_too(tmp_path, grader):
@@ -187,7 +188,7 @@ def test_f1_the_opening_counts_once_however_often_the_problem_resumes(tmp_path, 
     assert _attempt(paths, attempt["attemptId"])["hints_used"] == 2
 
 
-# -- F12: every learner-facing read applies the delivered-answer policy ------------------------------
+# -- every learner-facing read applies the delivered-answer policy -----------------------------------
 
 
 def test_f12_a_stored_withheld_answer_reaches_the_queue_only_as_its_take_step(sidecar):
@@ -211,12 +212,11 @@ def test_f12_a_stored_withheld_answer_reaches_the_queue_only_as_its_take_step(si
         assert rows and rows[0]["answerMd"] == WITHHELD_ANSWER_MD
 
 
-# -- Migration 223 (221 on the branch): the opening's own column ----------------------------------
+# -- Migration 223: the opening's own column ------------------------------------------------------
 
 def test_223_adds_only_the_earlier_opening_column(tmp_path):
-    # Numbered 221 on reader/ca2-one-ask; the batch landing renumbered it 223
-    # after main's 221 (LP claim fixes) and 222 (curriculum C0a). Reader
-    # RW5d P1's 224 follows on the way to head.
+    # 223 comes after 221 (the learner claim application point) and 222 (section
+    # coverage); 224 (figure requests) and the later migrations follow on the way to head.
 
     from learnloop.db.migrate import UPGRADE_TEST_HELPER, applied_versions, apply_migrations, discover_migrations
     from learnloop.db.migrate import upgrade_allowance

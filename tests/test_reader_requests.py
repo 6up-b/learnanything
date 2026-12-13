@@ -1,4 +1,4 @@
-"""Demand-paged synthesis service (spec §6, §15.3): neighborhood, idempotency key,
+"""Demand-paged synthesis service: neighborhood, idempotency key,
 fenced-lease drain, cache reuse, cancellation, and token caps."""
 
 from __future__ import annotations
@@ -46,7 +46,7 @@ def test_enqueue_is_idempotent_on_contract_and_versions_change_identity(tmp_path
     b = RR.enqueue_request(repo, source_id="src1", revision_id="rev1", extraction_id="ext1",
                            span_id="s1", preset="worked_example")
     assert b["deduplicated"] is True and b["request_key"] == a["request_key"]
-    # A model change -> a different contract -> a successor request (§6.2).
+    # A model change -> a different contract -> a successor request.
     c = RR.enqueue_request(repo, source_id="src1", revision_id="rev1", extraction_id="ext1",
                            span_id="s1", preset="worked_example", model="stub-2")
     assert c["deduplicated"] is False and c["request_key"] != a["request_key"]

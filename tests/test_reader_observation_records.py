@@ -1,12 +1,11 @@
-"""Reader workbench RW6a: the session's formative records (spec_reader_workbench_v1
-§9.1, ``ReaderObservationV1``; gate G50; W1's tier 2).
+"""The Reader session's formative records (``ReaderObservationV1``).
 
 One record per tier-2 signal, typed (never prose), copied from its row,
-``authority: "routing_only"``. Today's only source is RW1a's reconnect *still
-unclear*; RW1b's next-step / why-step / assumption misses and RW5a's missed
-predictions have their builders ready and read nothing until those phases
-write rows. Deterministic from the ledgers, and read by nothing that writes
-evidence (an import-linter contract). Fakes only.
+``authority: "routing_only"``. The sources are the reconnect's *still
+unclear*, the active-reading next-step / why-step / assumption misses and the
+figures' missed predictions, each read from its own rows. Deterministic from
+the ledgers, and read by nothing that writes evidence (an import-linter
+contract). Fakes only.
 """
 
 from __future__ import annotations
@@ -95,8 +94,8 @@ def test_a_record_outside_its_session_is_not_its_sessions(tmp_path):
 def test_the_formative_builders_for_later_phases_read_nothing_today(tmp_path):
     vault, repo, *_rest = _seed(tmp_path)
     session = RS.sessions_for_source(repo, EXT)[0]
-    # RW1b (next-step, why-step, assumption) and RW5a (predictions) add their
-    # rows later; the reads exist and return nothing on today's schema.
+    # The active-reading misses (next-step, why-step, assumption) and the figures'
+    # predictions have their own reads; this vault has none of those rows, so they return nothing.
     assert RO.formative_answer_observations(repo, extraction_id=EXT, session=session) == []
     assert RO.prediction_observations(repo, extraction_id=EXT, session=session) == []
 
@@ -111,7 +110,7 @@ def test_building_the_records_writes_nothing(tmp_path):
 
 
 def test_nothing_that_writes_evidence_reads_the_records():
-    """G50: an import-linter contract, plus a direct scan for anyone naming them."""
+    """An import-linter contract, plus a direct scan for anyone naming them."""
 
     config = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     contracts = {c["id"]: c for c in config["tool"]["importlinter"]["contracts"]}

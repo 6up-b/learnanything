@@ -1,5 +1,5 @@
-"""The workbench's write protocol and its desk and pad ops (spec §3.4, §3.5, §5.1, §5.2, §10):
-batches in seq order, conflicts that return heads, retries that return the stored receipt."""
+"""The workbench's write protocol and its desk and pad ops: batches in seq order, conflicts that return heads, retries
+that return the stored receipt."""
 
 from __future__ import annotations
 

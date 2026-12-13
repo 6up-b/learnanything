@@ -1,5 +1,5 @@
-"""Migration 271 (RD7's fix round, the adversarial review of 2026-11-24): five columns on ``check_administrations``
-that an administration writes while it is open (what begin froze, what the close promised), and guards so no RD7 row
+"""Migration 271 (``reader_workbench_inline_checks_fix``): five columns on ``check_administrations`` that an
+administration writes while it is open (what begin froze, what the close promised), and guards so no inline check row
 can be replaced: a replacing insert meeting any unique key, the one-open index or an explicit rowid is refused (or, for
 a decided video chapter, skipped). The number is the file name alone (``MIGRATION``)."""
 

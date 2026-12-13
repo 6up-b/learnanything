@@ -1,11 +1,11 @@
-"""Reader workbench RW3b: "Try this step first" (spec_reader_workbench_v1 §6.1, §6.2 item 3; G42).
+"""Discovered cues: "Try this step first".
 
 A try-first cue appears only on a worked example or derivation for a target
 that is an open question (a misconception, an open hypothesis, a named gap),
 never for a shown skill; the judge proposing it elsewhere is overruled in
 code. Pressing it is the learner's pick: one salience-only ``cue_try_first``
 event, a ``learner_card`` verdict and the impression's response, and the
-answer names the line where RW1b's "Let me try the next step" opens. With
+answer names the line where active reading's "Let me try the next step" opens. With
 ``cues.try_first_enabled`` off no try-first cue shows. Fakes only.
 """
 

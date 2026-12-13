@@ -1,4 +1,4 @@
-"""Slice 2 T1 §3.4: recurrence groups, the no-chaining rule and the key switch."""
+"""Recurrence groups, the no-chaining rule and the key switch."""
 
 from __future__ import annotations
 
@@ -50,7 +50,7 @@ def test_a_lower_authority_different_does_not_block_a_higher_same():
 
 
 def test_highest_authority_wins_a_tie_in_the_tier_is_different_and_unsure_never_counts():
-    """Second review F1: a later equal-authority ``same`` never overrides a
+    """A later equal-authority ``same`` never overrides a
     recorded ``different``; only a higher tier (or supersession upstream)
     replaces a verdict."""
 
@@ -182,7 +182,7 @@ def test_an_owner_different_refuses_the_judge_merge_and_logs_it(seeded):
 
 
 def test_a_later_same_at_the_judges_authority_is_refused_and_logged(seeded):
-    """Second review F1, on a vault: the judge recorded ``different``; a later
+    """On a vault: the judge recorded ``different``; a later
     diagnoser ``same`` on the same two classes (equal authority) merges
     nothing and leaves a ``refused_union`` review row."""
 
@@ -294,7 +294,7 @@ def test_compute_groups_is_a_pure_read(seeded):
 
 
 def test_registry_disagreements_need_an_informative_ranking():
-    """§3.5: log the diagnoser's registry match against the top-1 neighbour,
+    """Log the diagnoser's registry match against the top-1 neighbour,
     only when the ranking covered at least two records."""
 
     from learnloop.substrate.recurrence_groups import EpisodeIndex, _Build, _source_registry_disagreements

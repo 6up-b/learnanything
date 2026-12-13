@@ -1,4 +1,4 @@
-"""The scratchpads' RD4 RPCs (spec §3.4, §18.1): registered, desktop only, params refusing extra fields, replies
+"""The scratchpads' RPCs: registered, desktop only, params refusing extra fields, replies
 versioned; and the import fences still keep pad text away from everything that writes evidence but its two exits."""
 
 from __future__ import annotations
@@ -12,7 +12,7 @@ from tests.reading_path_fixtures import call, context
 
 RD4_RPCS = ("pad.submit_block", "pad.proposals", "proposal.label", "pad.drain", "carried.carry", "carried.list",
             "carried.mark")
-#: RD4's fix round: one read beside them.
+#: One read beside them: a passage's content.
 FIX_RPCS = ("passage.content",)
 MINIMAL = {
     "pad.submit_block": {"submissionId": "s", "blockId": "b", "versionId": "v", "as": "attempt",

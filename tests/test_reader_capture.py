@@ -1,6 +1,6 @@
-"""Local-first capture + outbox crash safety (spec §5.3, §13.3, §15.2).
+"""Local-first capture + outbox crash safety.
 
-The §15.2 crash test: kill the process after local commit but before drain (and
+The crash test: kill the process after local commit but before drain (and
 mid-drain), reopen the durable SQLite from disk, and assert nothing is lost and
 nothing is duplicated (idempotent drain). Attempt submission / reading stays usable
 with the drain worker down.
@@ -109,7 +109,7 @@ def test_drain_is_idempotent(tmp_path: Path) -> None:
 
 
 def test_commit_preset_captures_commitment_and_enqueues_one_synth_request(tmp_path: Path) -> None:
-    # §5.3 + §15.2: a commit preset creates a commitment AND a durable annotation in
+    # A commit preset creates a commitment AND a durable annotation in
     # one safe capture; the outbox drain enqueues exactly one demand-paged synthesis
     # request, and re-draining never double-enqueues (idempotent on the request key).
     repo = Repository(tmp_path / "state.sqlite")
@@ -229,7 +229,7 @@ def _run_child(tmp_path: Path, db: Path, stage: str) -> int:
     return proc.returncode
 
 
-# F3: the help_me_remember commit-preset path is a longer transaction than a bare
+# The help_me_remember commit-preset path is a longer transaction than a bare
 # capture -- it creates a commitment + arc BEFORE the capture, then the drain
 # enqueues synthesis. SIGKILL at each seam and assert an idempotent resume leaves
 # exactly one of {commitment, arc, capture/annotation, synthesis request}.
@@ -290,7 +290,7 @@ def _invoke_preset(repo: Repository) -> dict:
 
 
 def test_preset_crash_between_arc_and_capture_resumes_exactly_once(tmp_path: Path) -> None:
-    # F3 (a): SIGKILL between commitment/arc creation and the capture commit. The
+    # (a) SIGKILL between commitment/arc creation and the capture commit. The
     # commitment + arc are durable; the annotation/outbox are not yet. An idempotent
     # resume reuses both and completes the capture -- exactly one of each.
     db = tmp_path / "state.sqlite"
@@ -318,7 +318,7 @@ def test_preset_crash_between_arc_and_capture_resumes_exactly_once(tmp_path: Pat
 
 
 def test_preset_crash_between_drain_and_synth_enqueues_once(tmp_path: Path) -> None:
-    # F3 (b): SIGKILL between the outbox drain claiming the row and the synthesis
+    # (b) SIGKILL between the outbox drain claiming the row and the synthesis
     # enqueue. Commitment/arc/annotation are all durable; the stale draining row is
     # reclaimed on resume and synthesis is enqueued exactly once.
     db = tmp_path / "state.sqlite"

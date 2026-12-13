@@ -1,4 +1,4 @@
-"""``search.everything`` and ``search.job`` (spec_reader_workbench_v2 §3.4, §9.3): the groups found by the
+"""``search.everything`` and ``search.job``: the groups found by the
 learner's words come back at once, bounded; the search by meaning runs as a job where the vault can search
 by meaning and says why not where it cannot; a newer search from the same desk supersedes an older one."""
 

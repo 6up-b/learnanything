@@ -1,5 +1,5 @@
 """Reader quick-check producer: authoring, idempotency, guide-plan fallback,
-and escalation into a real PracticeItem (spec_reader_quick_check_producer.md)."""
+and escalation into a real PracticeItem."""
 
 from __future__ import annotations
 

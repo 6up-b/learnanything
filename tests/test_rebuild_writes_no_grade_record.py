@@ -1,4 +1,4 @@
-"""Review round 3, FR3-6 (class 3: a rebuild writes raw evidence), by the owner's decision (option b).
+"""A rebuild writes no raw evidence: an answer left without a grade record is reported, and only its repair records it.
 
 An ordinary grade commits even when its grade-channel write fails. That answer then has no observation (the identity
 mint failed) or an observation without a raw grade (the grading step failed after it). A rebuild derives: it leaves the
@@ -89,7 +89,7 @@ def test_a_regrade_is_an_explicit_revision_and_records_the_missing_grade(tmp_pat
     assert answers_without_grade_record(vault, repository) == []
 
 
-# -- Review round 4, R4-S3: the repair writes the live grade, or leaves the answer visible --------------------------
+# -- the repair writes the live grade, or leaves the answer visible --------------------------------------------------
 
 #: The raw grade event's columns a repair must reproduce as the live write made them (ids and stamps aside).
 LIVE_COLUMNS = ("role", "grader_provider", "grading_prompt_version", "grader_output_schema_version",
@@ -157,9 +157,9 @@ def test_a_repair_whose_grading_run_is_gone_keeps_the_answer_visible(tmp_path, m
 
 
 def test_a_sitting_answer_whose_own_grade_record_failed_stays_visible(tmp_path, monkeypatch, caplog):
-    """FR3-6's residue: a once-graded exam sitting answer is recorded by the sitting's own write; when that write
-    failed it was left out of doctor's check (as an import, which records none, is). It is reported now, and the
-    repair (which records through the practice channel) leaves it visible rather than writing another grade."""
+    """A once-graded exam sitting answer is recorded by the sitting's own write; when that write fails it must not be
+    left out of doctor's check (as an import, which records none, is). It is reported, and the repair (which records
+    through the practice channel) leaves it visible rather than writing another grade."""
 
     from pathlib import Path
 

@@ -1,6 +1,5 @@
-"""B6 remediation episodes: FrozenClock cold-retry delay, consume-once,
-unassisted+unprimed enforcement, and the prescription→primed→cold linkage
-(spec §4.10 / §7.2)."""
+"""Remediation episodes: FrozenClock cold-retry delay, consume-once,
+unassisted+unprimed enforcement, and the prescription→primed→cold linkage."""
 
 from __future__ import annotations
 
@@ -65,8 +64,8 @@ def test_served_cold_attempt_is_enforced_unassisted_and_unprimed(tmp_path):
     assert task["status"] == "consumed"
     assert task["consumed_attempt_id"] == result.attempt_id
 
-    # From mvp-0.35 (Reader CA2's one Ask rule) help taken on a cold follow-up no
-    # longer refuses the attempt: submit admits it as practice with help, and it never answers the
+    # From mvp-0.35 (the one help rule) help taken on a cold follow-up does
+    # not refuse the attempt: submit admits it as practice with help, and it never answers the
     # cold measurement.
     vault, repository, misconception_id = _setup(tmp_path / "helped")
     _, _, cold_item = _drive_to_cold_scheduled(vault, repository, misconception_id)
@@ -106,7 +105,7 @@ def test_episode_links_prescription_primed_and_cold_end_to_end(tmp_path):
 
     cold_result = _attempt(vault, repository, cold_item, clock=FrozenClock(NOW + timedelta(days=1)))
     final = repository.remediation_episode(episode["id"])
-    # The four recorded stage boundaries (§7.2 telemetry) survive on one row.
+    # The four recorded stage boundaries (the episode's telemetry) survive on one row.
     assert final["state"] == "completed"
     assert final["case_kind"] == "misconception"
     assert final["case_ref"] == misconception_id
@@ -132,10 +131,10 @@ def _all_tasks(repository):
 
 
 def test_misconception_cold_context_carries_repair_class_from_fresh_receipt(tmp_path):
-    """Ordering fix: `record_remediation_attempt` now runs AFTER
-    `materialize_causal_episode`, so a primed attempt whose grading produced a
-    repair selection resolves a non-null repair_class_id into the §6.2 task
-    context (it was structurally NULL for misconception-kind episodes before)."""
+    """`record_remediation_attempt` runs AFTER `materialize_causal_episode`, so a
+    primed attempt whose grading produced a repair selection resolves a non-null
+    repair_class_id into the task context (in the other order it would be
+    structurally NULL for misconception-kind episodes)."""
 
     from tests.guided_redo_helpers import failed_attempt_with_repair
 
@@ -303,8 +302,8 @@ def test_a_deferred_cold_retry_still_expires_on_its_original_window(tmp_path):
     assert deferred["not_before"] > expires_at
     assert deferred["expires_at"] == expires_at
 
-    # Past the (unchanged) expiry the queue's own sweep retires it, and the
-    # §4.3 sweep records the honest right-censoring.
+    # Past the (unchanged) expiry the queue's own sweep retires it, and
+    # ``sweep_expired_cold_retries`` records the honest right-censoring.
     after = FrozenClock(NOW + timedelta(days=32))
     assert cold_item not in _cold_lane_ids(vault, repository, after)
     assert repository.followup_task(task_id)["status"] == "expired"

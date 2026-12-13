@@ -1,7 +1,7 @@
-"""Reader workbench v2 RD6, the goal lens's RPCs (spec §3.4, §12.2-§12.5, §12.8): ``goal.band``,
+"""Reader workbench v2, the goal lens's RPCs: ``goal.band``,
 ``goal.lens`` and ``goal.section_choice`` over the real deliverable path and coverage.
 
-Every model is a fake; coverage is C0a's own judge with C0a's fake; nothing here starts background work."""
+Every model is a fake; coverage is the coverage judge itself with its fake; nothing here starts background work."""
 from __future__ import annotations
 
 import json
@@ -280,7 +280,7 @@ def test_the_empty_and_thin_states(tmp_path):
     assert reply["mapping"] == "unmapped" and {level["level"] for level in reply["levels"]} == {"unmapped"}
     other = call(ctx, "goal.band", {"goal_id": "goal_linear_algebra_ml"})
     assert other["status"] == "not_a_deliverable" and other["goal"]["id"] == "goal_linear_algebra_ml"
-    # UX audit part 4, UX-144: no place named Goals exists, so the band's words never send the learner there.
+    # No place named Goals exists, so the band's words never send the learner there.
     assert other["message"] == "Choose a goal you set, or set a new one."
     assert _lens(ctx, "goal_linear_algebra_ml", "ext_book")["levels"] == []
     with pytest.raises(SidecarError) as caught:

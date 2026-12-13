@@ -1,4 +1,4 @@
-"""The desks' client model and the sidecar agree op for op (spec §3.4).
+"""The desks' client model and the sidecar agree op for op.
 
 The client applies `desk.apply` ops to its own workspace model before the server answers
 (apps/learnloop-tauri/src/screens/desks/model/workspace.ts), so its layout must be the one the server

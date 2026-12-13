@@ -1,4 +1,4 @@
-"""The goal lens's level rules (Reader workbench v2 §12.3, §18.1 "Goal lens"): one table row per rule,
+"""The goal lens's level rules: one table row per rule,
 including unmapped, partial and multi-LO sections, run through the pure core with plain values."""
 from __future__ import annotations
 
@@ -121,7 +121,7 @@ ROWS = [
      ("supporting", "mapped", "mentions", "lo_c", False, None)),
     ("multi-LO: equal need goes to path order", cov(("lo_c", "mentions"), ("lo_a", "mentions")), {}, (), (),
      None, ("supporting", "mapped", "mentions", "lo_a", False, None)),
-    # -- coverage from an accepted video chapter (owner decision 2026-11-23): a place the topic is taught, never more
+    # -- coverage from an accepted video chapter: a place the topic is taught, never more
     ("chapter, mapped: an accepted chapter's range is a place the topic is taught", cov(("lo_c", "chapter")), {}, (),
      (), None, ("supporting", "mapped", "chapter_about", "lo_c", False, None)),
     ("chapter: never core, even where the path places the LO", cov(("lo_a", "chapter")), {"lo_a": place("lo_a")},
@@ -199,7 +199,7 @@ def test_a_held_lo_from_an_accepted_chapter_is_masked_as_any_held_lo():
 @pytest.mark.parametrize("rule, coverage, path, placed, unsettled, choice, expected", ROWS,
                          ids=[row[0] for row in ROWS])
 def test_adding_a_chapters_row_never_lowers_a_sections_need(rule, coverage, path, placed, unsettled, choice, expected):
-    # The costly error (review F6): an accepted chapter must never make a section that needs reading read as needing
+    # The costly error: an accepted chapter must never make a section that needs reading read as needing
     # less. For every rule above and every LO a chapter could be tagged with, adding its row keeps a needed section at
     # least as needed and never makes a section skippable that was not.
     goal = GL.GoalReads("my midterm", "learn_to_use_it", "learn to use it", LOS, path, frozenset(unsettled))

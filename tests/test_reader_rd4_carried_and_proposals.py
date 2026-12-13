@@ -1,4 +1,4 @@
-"""Carried questions and the desk drain (spec §10.12), and LearnLoop's proposals with their labels (spec §10.6),
+"""Carried questions and the desk drain, and LearnLoop's proposals with their labels,
 through their RPCs: workflow data and labels, never evidence; every write idempotent by a client-minted id."""
 
 from __future__ import annotations

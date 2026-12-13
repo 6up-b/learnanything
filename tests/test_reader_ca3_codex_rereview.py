@@ -1,4 +1,4 @@
-"""Reader CA3, Codex re-review (codex-job 20261027-184553-TESPOx): F10.
+"""Compare from anywhere: the tutor about a comparison larger than a pin set.
 
 A comparison can hold more passages than a pin set: an anchor of up to 40
 blocks (the selection's own bound) and one passage per compared book. The
@@ -6,8 +6,8 @@ tutor about a stored comparison names it (``comparisonId``): the server reads
 every passage it compared from the stored comparison, so its size never meets
 a request bound, and the tutor's context budget says what it left out. One
 that was not stored is named by the passages the server kept for it
-(``passagesId``, Codex final verify F10, tests/test_reader_ca3_codex_round3.py). A comparison id that is not the ask's own
-is refused; while CA3 is off the tutor's request is today's exactly.
+(``passagesId``, tests/test_reader_ca3_codex_round3.py). A comparison id that is not the ask's own
+is refused; while the compare scope is off the tutor's request is exactly the plain one.
 
 Every model is a fake (no network).
 """
@@ -81,8 +81,8 @@ def test_f10_the_tutor_reads_every_passage_of_a_comparison_larger_than_a_pin_set
     prompt = tutor.prompts[0]
     spans = json.loads(prompt[prompt.index("{"):])["context"]["source_spans"]
     assert {f"{s['extraction_id']}:{s['span_id']}" for s in spans} == given
-    # Keys sent in the request keep the pins' bound (Codex final verify F10: a
-    # comparison's passages never travel in the request).
+    # Keys sent in the request keep the pins' bound (a comparison's passages
+    # never travel in the request).
     with pytest.raises(ValidationError):
         call(ctx, "reader.library_ask_tutor", {"askId": table["askId"],
                                                "pinnedSpanKeys": [f"ext_long:x{n}" for n in range(21)]})
@@ -97,7 +97,7 @@ def test_f10_a_comparison_of_one_book_is_asked_about_by_its_passages(library):
     assert table["status"] == "too_few_sources" and not table.get("comparisonId")
     shown = _shown_keys(table)
     assert len(shown) == BLOCKS > 20
-    # Codex final verify F10: its passages are the server's, named by one id (never sent as keys).
+    # Its passages are the server's, named by one id (never sent as keys).
     answer = call(ctx, "reader.library_ask_tutor", {"askId": table["askId"], "passagesId": table["passagesId"]})
     assert set(answer["groundedKeys"]) | _left_out(answer) == set(shown)
 
@@ -135,7 +135,7 @@ def test_f10_while_ca3_is_off_the_tutor_request_is_todays(library):
     ctx = context(paths.root)
     with pytest.raises((SidecarError, ValidationError)):
         call(ctx, "reader.library_ask_tutor", {"askId": table["askId"], "comparisonId": table["comparisonId"]})
-    with pytest.raises(ValidationError):  # today's pin bound, too
+    with pytest.raises(ValidationError):  # the plain pin bound, too
         call(ctx, "reader.library_ask_tutor", {"askId": table["askId"], "pinnedSpanKeys": _shown_keys(table) * 11})
     answer = call(ctx, "reader.library_ask_tutor", {"askId": table["askId"], "pinnedSpanKeys": [table["rows"][0]["key"]]})
     assert answer["groundedKeys"]

@@ -1,4 +1,4 @@
-"""RW1b's intent box router (spec_reader_workbench_v1 §4.2, §4.4; gates G3, G57).
+"""The Reader's intent box router.
 
 * One typed choice to the Decider (route ``reader_intent``, decider-only) picks
   the action; the options are the actions that exist when the call is made.
@@ -11,7 +11,7 @@
   still routes.
 * The sidecar runs a routing off the request path and answers a read with it;
   each RPC refuses with its switch off, and held-out material is never sent.
-* With ``reader_intent.enabled`` off the prompt contract is the base's.
+* With ``reader_intent.enabled`` off the prompt contract is the one without the intent box.
 
 The Decider is a fake (``tests.router_model_fakes.FakeDecider``): no network.
 """
@@ -305,7 +305,7 @@ def test_the_sidecar_never_sends_a_held_out_passage(tmp_path, monkeypatch):
 
 
 def _base_contract(vault) -> dict:
-    """The contract as the base built it: RW1a's fields and nothing of RW1b's."""
+    """The contract without the intent box: the inquiry's fields and nothing of the intent box's."""
 
     inquiry = RD.inquiry_enabled(vault)
     contract = RD.reader_prompt_contract(branches=inquiry)
@@ -316,9 +316,9 @@ def _base_contract(vault) -> dict:
 
 
 @pytest.mark.parametrize("toml", [
-    # RW4a's library ask, RW1c's tutor, RW4d's keep, RW7a's reading paths, RW5a's figures, CA5a's
-    # correspondence, CA6's side by side and the learner-blindness relax's learner state add their own keys;
-    # their switches are off here too (G20).
+    # The library ask, the Reader tutor, the compare keep, reading paths, figures, find-section's
+    # correspondence, side by side and the learner-blindness relax's learner state add their own keys;
+    # their switches are off here too, so each feature off leaves the contract as it is without it.
     "\n[reader_intent]\nenabled = false\n[reader_active_reading]\nenabled = false\n[library_ask]\nenabled = false\n"
     "[reader_tutor]\nretrieval_enabled = false\noffers_enabled = false\nlearner_state_enabled = false\n"
     "[reader_compare]\nkeep_enabled = false\n"
@@ -343,7 +343,7 @@ def test_switched_on_the_contract_carries_the_grouped_palette(tmp_path):
     vault, _repo = _setup(tmp_path)
     contract = call(context(vault.root), "reader.prompt_contract", {})
     groups = [group["group"] for group in contract["intent"]["palette"]]
-    # orient: RW4a's "what do I need first?" and RW7a's "what matters here?"
+    # orient: the library ask's "what do I need first?" and the reading path's "what matters here?"
     assert groups == ["understand", "apply", "consolidate", "transfer", "orient", "mark"]
     assert contract["intent"]["speculateAfterMs"] == 600 and contract["intent"]["speculative"] is True
     assert contract["activeReading"] == {"foldBlocks": 3}

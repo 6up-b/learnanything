@@ -1,14 +1,13 @@
-"""Reader workbench RW2a: the resumable scratchpad (spec_reader_workbench_v1
-§5.1, §5.4, §5.7, §5.9; docs/reviews/reader-workbench-RW2a.md).
+"""The Reader workbench: the resumable scratchpad (record: docs/reviews/reader-workbench-RW2a.md).
 
 A problem worked in steps, saved as typed (append-only versions, tombstones,
 idempotency keys), resumable after a restart, abandonable and reopened, opened
-at once before the exercise import binds it (G58), and submitted through the
-ordinary attempt path with the source-visible rule (G5's book rows, G10): a
+at once before the exercise import binds it, and submitted through the
+ordinary attempt path with the source-visible rule: a
 visible book is one hint-equivalent, a hidden one is the learner's own
 attempt, and the submit asks the one eligibility decision every submit asks.
-The grader reads the composed answer only (G6). Switched off, every workbench
-RPC refuses and nothing else changes (G11). Fakes only.
+The grader reads the composed answer only. Switched off, every workbench
+RPC refuses and nothing else changes. Fakes only.
 """
 
 from __future__ import annotations
@@ -131,7 +130,7 @@ def test_the_kill_switch_and_open_session_days_default_on_and_30(tmp_path):
     assert WB.open_session_days(vault) == 30
 
 
-# -- book visibility by entry (UX S7, D9) ----------------------------------------------------------
+# -- book visibility by entry ----------------------------------------------------------------------
 
 
 @pytest.mark.parametrize(("entry", "origin", "visible"), [
@@ -157,7 +156,7 @@ def test_an_opened_session_starts_with_its_entrys_book(tmp_path):
     assert _open(ctx, entry="check_me", practiceItemId=OTHER_ITEM)["sourceVisible"] is False
 
 
-# -- saving as typed (G32) -----------------------------------------------------------------------
+# -- saving as typed -----------------------------------------------------------------------------
 
 
 def test_steps_save_as_typed_with_versions_tombstones_and_idempotency_keys(tmp_path):
@@ -225,7 +224,7 @@ def test_steps_and_the_book_survive_a_sidecar_restart(tmp_path):
     assert again["resumed"] is True and again["session"]["sessionId"] == session["sessionId"]
 
 
-# -- leave, abandon, reopen (UX S13) -------------------------------------------------------------
+# -- leave, abandon, reopen ----------------------------------------------------------------------
 
 
 def test_leave_keeps_it_open_abandon_closes_it_reopen_opens_it_and_none_writes_an_attempt(tmp_path):
@@ -263,7 +262,7 @@ def test_a_submitted_session_cannot_be_reopened_or_edited(tmp_path, grader):
         assert refused.value.code in {"not_open", "already_submitted"}
 
 
-# -- opening at once (G58, UX S2) ------------------------------------------------------------------
+# -- opening at once -------------------------------------------------------------------------------
 
 
 @pytest.fixture
@@ -370,7 +369,7 @@ def test_an_import_that_cannot_start_opens_the_session_failed_with_the_steps_wri
     assert _step(ctx, session["sessionId"], "a", bodyMd="still mine")["step"]["bodyMd"] == "still mine"
 
 
-# -- what an attempt records (G5's book rows, G10, G62) ----------------------------------------------
+# -- what an attempt records -------------------------------------------------------------------------
 
 
 def _policy(row: dict):
@@ -482,7 +481,7 @@ def test_a_retried_submit_answers_the_same_attempt(tmp_path, grader):
     first = _submit(ctx, session["sessionId"])
     attempts = _count(repository, "practice_attempts")
     # The response was lost after the session was marked submitted: the
-    # client resends, and the submission's receipt answers (review F10).
+    # client resends, and the submission's receipt answers.
     again = _submit(ctx, session["sessionId"])
     assert again["attempt"]["attemptId"] == first["attempt"]["attemptId"]
     assert again["attempt"] == first["attempt"]
@@ -561,7 +560,7 @@ def test_an_abandoned_session_writes_no_attempt_and_a_rebuild_leaves_the_workben
     assert _attempt(repository, kept_attempt)["hints_used"] == 1
 
 
-# -- the grader stays blind (G6) ---------------------------------------------------------------------
+# -- the grader stays blind --------------------------------------------------------------------------
 
 
 def test_the_grader_reads_the_composed_answer_only(tmp_path, grader):
@@ -613,7 +612,7 @@ def test_a_workbench_submit_asks_the_same_eligibility_decision_as_every_submit(t
     }
 
 
-# -- reads: for an attempt, an item, a source (RW6a's recap) -------------------------------------------
+# -- reads: for an attempt, an item, a source (the Reader recap) ---------------------------------------
 
 
 def test_the_session_for_an_attempt_is_found_for_a_workbench_attempt_and_nothing_else(tmp_path, grader):
@@ -665,7 +664,7 @@ def test_an_open_session_past_open_session_days_is_unfinished_and_never_closed(t
     assert WB.session_row(repository, row["id"])["status"] == "open"
 
 
-# -- nothing but the attempt is evidence (W1, G5) -------------------------------------------------------
+# -- nothing but the attempt is evidence ----------------------------------------------------------------
 
 
 def test_the_lifecycle_writes_only_workbench_rows_and_salience_only_events(tmp_path):
@@ -684,10 +683,10 @@ def test_the_lifecycle_writes_only_workbench_rows_and_salience_only_events(tmp_p
     after = table_counts(repository)
     changed = {name for name in after if after[name] != before.get(name)}
     # Besides its own rows and salience-only events, a session writes only
-    # what a serve writes: the contract it shows (review F1), the revision it
-    # shows (mvp-0.74, review round 3: a presentation saves it even when a
-    # grade froze the contract first) and the book's exposure of its spans
-    # (review F11). None is evidence.
+    # what a serve writes: the contract it shows, the revision it
+    # shows (mvp-0.74: a presentation saves it even when a
+    # grade froze the contract first) and the book's exposure of its spans.
+    # None is evidence.
     assert changed <= set(WORKBENCH_TABLES) | {
         "interaction_events", "assessment_contract_versions", "practice_item_snapshots", "source_exposure_events",
     }
@@ -715,7 +714,7 @@ def test_every_workbench_event_is_salience_only(tmp_path, imports, event):
             SF.reject_salience(row)
 
 
-# -- the kill switch (G11) -------------------------------------------------------------------------------
+# -- the kill switch -------------------------------------------------------------------------------------
 
 
 WORKBENCH_RPCS = (
@@ -782,7 +781,7 @@ def test_switched_off_the_config_and_the_practice_rpcs_are_what_they_were(tmp_pa
     assert shapes["on"]["row"]["entry_surface"] == "desktop_practice"
 
 
-# -- review fixes (docs/reviews/reader-rw2a-codex-review.md) ---------------------------------------------
+# -- contracts, carried hints, moving surfaces, exposure (record: docs/reviews/reader-rw2a-codex-review.md) ---
 
 
 def _with_method(ctx, item_id: str = ITEM, *, prompt: str | None = None, method: str = "the spectral theorem"):
@@ -963,7 +962,7 @@ def test_f11_showing_the_book_records_an_exposure_of_the_anchored_spans(tmp_path
     assert len(_exposures(repository)) == before + 3
 
 
-# -- Codex re-review (F2, F13, F14) --------------------------------------------------------------
+# -- a counted book across surfaces; resumed checks; check me ------------------------------------
 
 
 def test_f2_a_book_counted_in_steps_goes_to_the_answer_box_and_back_into_steps_counted(tmp_path, grader):
@@ -1052,7 +1051,7 @@ def test_f14_check_me_on_a_problem_left_with_the_book_open_opens_it_hidden_keepi
     assert _count(repository, "source_exposure_events") == exposures
 
 
-# -- Codex final verification (F2, F15) ------------------------------------------------------------
+# -- the open problem's book and carried hints; replacement serves ---------------------------------
 
 
 def _answer_box(ctx, practice_session: str, **params):
@@ -1165,10 +1164,10 @@ def test_final_f15_a_submit_naming_a_serve_never_mixes_it_with_the_kept_one(tmp_
     assert (sent.scheduler_candidate_id, sent.plan_presentation_id) == (candidate_b, None)
 
 
-# -- Codex round 4 (F2): an independent-only item ---------------------------------------------------
+# -- an independent-only item -----------------------------------------------------------------------
 #
-# Binding ruling: assisted work is never credited as unassisted evidence or
-# certification. Main's answer box, on an item whose only allowed type is
+# Assisted work is never credited as unassisted evidence or
+# certification. The plain answer box, on an item whose only allowed type is
 # ``independent_attempt``, records a revealed authored hint as that type with
 # ``hints_used`` > 0 (``chooseAttemptType`` falls back to the item's default
 # type; ``stuck_attempt_type`` does the same for "I'm stuck"). The one activity
@@ -1209,7 +1208,7 @@ def _timeline_points(paths, repository: Repository, attempt_ids: set[str]) -> li
 def _assert_assisted_and_never_certifying(paths, repository: Repository, attempt_ids: list[str], hints: int) -> None:
     for attempt_id in attempt_ids:
         row = _attempt(repository, attempt_id)
-        # Recorded exactly as main records an authored hint on this item.
+        # Recorded exactly as the plain answer box records an authored hint on this item.
         assert (row["attempt_type"], row["hints_used"]) == ("independent_attempt", hints), attempt_id
         policy = _recorded_policy(repository, row)
         assert policy.counts_as_assisted and not policy.eligible_for_certification, attempt_id
@@ -1247,7 +1246,7 @@ def test_round4_f2_main_records_an_authored_hint_on_an_independent_only_item_as_
 def test_round4_f2_held_assistance_on_an_independent_only_item_is_assisted_on_every_submit_path_and_after_replay(
     tmp_path, grader, monkeypatch,
 ):
-    # Codex's reproduction: the book counted in a Reader workbench, left, then
+    # The book counted in a Reader workbench, left, then
     # every submit path on an independent-only item, the client sending no hint.
     import learnloop_sidecar.handlers.ai_providers as ai_providers
 

@@ -1,8 +1,9 @@
-"""Reader workbench RW2b + hints H3, fix round 14 (``docs/reviews/reader-rw2b-h3-codex-review.md``).
+"""Workbench help: level 4-5 rows in the window, the switch as read, queued diagnoses, item-wide delivery
+(record: ``docs/reviews/reader-rw2b-h3-codex-review.md``).
 
 1. the window includes level 4-5 workbench rows: primed is derived from it
    (whatever the problem's status), the rows are attached, never counted;
-2. (rejected as a defect) the guarantee pinned: a check stored "checked"
+2. the guarantee pinned (by design, not a defect): a check stored "checked"
    while the switch was on is read as the model's by every reader once off;
 3. queued diagnoses read the CURRENT switch (the live config file), never a
    vault captured for the drain;

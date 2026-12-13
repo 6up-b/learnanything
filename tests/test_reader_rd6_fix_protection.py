@@ -1,4 +1,4 @@
-"""A due check's protection (spec §12.6.1, decision D15): while a cold check is due on an LO, nothing the goal
+"""A due check's protection: while a cold check is due on an LO, nothing the goal
 lens's replies carry names or describes it: not in a held LO's own path row (its title, phrase, section titles,
 treatment words, alternates, exercise), and not across LOs or goals (a section covering X and Y, with X's check due,
 names nothing of X in Y's goal; a reason written for Y that names X, or that depends on X, is withheld). The masking

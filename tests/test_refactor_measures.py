@@ -1,7 +1,7 @@
-"""scripts/refactor_measures.py counts by the map's definitions (refactor S0, Z2).
+"""scripts/refactor_measures.py counts by the architecture map's definitions.
 
 Only the pure counting helpers: the whole sweep reads every tracked file and
-belongs to S0 and Z2, not the suite."""
+is run on its own as a measurement, not by the suite."""
 
 from __future__ import annotations
 

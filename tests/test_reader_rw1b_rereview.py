@@ -1,11 +1,12 @@
-"""RW1b's Codex re-review fixes (docs/reviews/reader-rw1b-codex-review.md, re-review).
+"""Reader captures: a reverted change never enqueues later, and shared synthesis
+(record: docs/reviews/reader-rw1b-codex-review.md).
 
-* F14 a capture "change" reverted before its outbox row converted never
-      enqueues synthesis later: the conversion reads the revert inside the
-      write transaction that enqueues, and the revert cancels inside one;
-* F15 synthesis shared by captures of the same passage and preset is
-      cancelled only when no retained capture still holds it, and a later
-      capture revives a cancelled request instead of reusing it dead.
+* A capture "change" reverted before its outbox row converted never
+  enqueues synthesis later: the conversion reads the revert inside the
+  write transaction that enqueues, and the revert cancels inside one;
+* Synthesis shared by captures of the same passage and preset is
+  cancelled only when no retained capture still holds it, and a later
+  capture revives a cancelled request instead of reusing it dead.
 
 Every model is a fake.
 """
@@ -32,7 +33,7 @@ def _requests(repo) -> list[dict]:
     return repo.reader_requests_for_source("src1")
 
 
-# -- F14: a reverted capture never enqueues later ----------------------------------------------------
+# -- a reverted capture never enqueues later ---------------------------------------------------------
 
 
 def test_f14_a_capture_reverted_before_its_drain_enqueues_nothing(tmp_path):
@@ -91,7 +92,7 @@ def test_f14_a_revert_racing_a_drain_waits_for_it_and_cancels_what_it_enqueued(t
     assert request["status"] == "cancelled"
 
 
-# -- F15: shared synthesis -----------------------------------------------------------------------------
+# -- shared synthesis ----------------------------------------------------------------------------------
 
 
 def _two_sharing(repo) -> tuple[dict, dict, dict]:

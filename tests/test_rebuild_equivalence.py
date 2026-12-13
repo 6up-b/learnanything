@@ -1,23 +1,23 @@
 """Rebuild equivalence: live state == a whole-vault rebuild of the same ledger.
 
-Two pre-existing mismatches between live state and ``rebuild --shadow``
-(fix stage 2026-10-25), both on the replay side:
+Two ways live state and ``rebuild --shadow`` could disagree, both on the
+replay side:
 
 1. **Mastery on multi-attempt histories.** Replay recomputes each attempt with
-   the whole ledger already on disk, and read it unbounded: the recent-attempt
-   windows (familiarity, error severity, item quality) counted the attempts
+   the whole ledger already on disk; read unbounded, the recent-attempt
+   windows (familiarity, error severity, item quality) would count the attempts
    recorded *after* the one being replayed, and the canonical facet cache it
-   read was the whole-history fold. Replay now reads the ledger as the live
+   read would be the whole-history fold. So replay reads the ledger as the live
    write saw it: the windows are bounded to the attempts before the replayed
    one (``replay_ledger_position``), and the canonical cache is folded to the
    attempts before it (read) and through it (left), the whole-ledger
    projection closing the replay.
 2. **``practice_item_state.active`` after a primary load.** State sync
-   deactivates retired items; replay deleted the row and the attempt path
-   rewrote it active. Replay now keeps a lifecycle deactivation.
+   deactivates retired items; were replay to delete the row, the attempt path
+   would rewrite it active. So replay keeps a lifecycle deactivation.
 
 Replay bounds its reads to the attempts that preceded each live write.
-The lifecycle fix (2) acts at every version: the lifecycle is not in the attempt ledger, so no replay owns it.
+The lifecycle rule (2) acts at every version: the lifecycle is not in the attempt ledger, so no replay owns it.
 """
 
 from __future__ import annotations
@@ -111,7 +111,7 @@ def test_a_retired_item_stays_inactive_through_a_primary_load_and_a_rebuild(tmp_
 
 def test_replay_still_closes_an_administered_diagnostic_probe_left_active(tmp_path):
     """Keeping deactivations never reopens anything: the attempt path's own
-    flip (a single-use probe) still applies to a row a pre-fix vault left
+    flip (a single-use probe) still applies to a row an older replay left
     active."""
 
     from tests.diagnostic_probe_single_use_helpers import DIAG_ITEM, LO_ID, _diagnostic_attempt
@@ -229,14 +229,13 @@ def test_random_attempt_histories_rebuild_to_live_state_exactly(tmp_path, seed):
     assert _mastery(repository) == live
 
 
-# ── landing onto main: with the LP claim fixes (mvp-0.33) under the tag ──────
+# ── with the LP claim fixes (mvp-0.33) under the tag ─────────────────────────
 
 
 @pytest.mark.parametrize("seed", range(16))
 def test_random_histories_with_claims_after_attempts_and_too_easy_retirements_rebuild_to_live(tmp_path, seed):
-    """The stage's property test deferred two classes until the LP claim fixes
-    landed (its §5 scope limits): claims made after an LO's first attempt, and
-    ``too_easy`` retirements (which write such a claim). With both under the
+    """Two classes need the LP claim fixes under the tag: claims made after an
+    LO's first attempt, and ``too_easy`` retirements (which write such a claim). With both under the
     tag (mvp-0.34 means mvp-0.33's claims-at-their-own-time PLUS the bounded
     ledger), a random history with re-anchoring claims (tutor gap
     declarations) between and after attempts, before-sync claims on odd
@@ -311,9 +310,9 @@ def test_a_second_learner_report_on_an_lo_after_an_attempt_rebuilds_to_live(tmp_
 
 
 def test_a_full_sync_after_a_rebuild_keeps_retired_items_retired(tmp_path):
-    """Interaction (ii), mobile PR-2 x rebuild equivalence: the rebuild keeps a
+    """With the phone's full sync: the rebuild keeps a
     retired item inactive (replay's kept deactivation), and the full sync after
-    it (PR-2's reconcile, decided under the write lock) never reopens it or
+    it (its reconcile, decided under the write lock) never reopens it or
     writes its scheduling, whichever retirement wrote it."""
 
     paths, vault, repository = _vault(tmp_path)
@@ -344,8 +343,8 @@ def test_a_full_sync_after_a_rebuild_keeps_retired_items_retired(tmp_path):
 
 
 def test_content_sync_nests_inside_a_rebuild_transaction_and_rolls_back_with_it(tmp_path):
-    """Interaction (iii): PR-2's reconcile takes ``Repository.atomic()``, and
-    so does every per-LO replay (Codex review F1). Inside a caller's own
+    """The full sync's reconcile takes ``Repository.atomic()``, and
+    so does every per-LO replay. Inside a caller's own
     transaction both become savepoints of it: a rebuild then a content sync in
     one transaction commit together, and a failure after them rolls back both
     (nothing of the replay or the sync is published)."""

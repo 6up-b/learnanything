@@ -1,15 +1,14 @@
-"""Reader workbench RW2b + hints H3, fix round 3: "checked" comes only from the learner's own written step.
+"""Workbench help: "checked" comes only from the learner's own written step
+(record: ``docs/reviews/reader-rw2b-h3-codex-review.md``).
 
-The orchestrator's ruling on the twice-reopened Codex F3
-(``docs/reviews/reader-rw2b-h3-codex-review.md``, "Fix round 3"): the
-symbolic check parses the learner's step from its LaTeX with sympy's ``lark``
+The symbolic check parses the learner's step from its LaTeX with sympy's ``lark``
 backend and checks THAT relation; the model's declared transformation only
 picks which check to try, and any disagreement between the declaration and
-the parse leaves the step "model's reading". A name resolves only to a
-definition an earlier step (or the problem's math) writes. A hint's claim is
+the parse leaves the step "model's reading". A name never resolves, not even
+to a definition an earlier step writes. A hint's claim is
 checked only when its own statement parses and holds.
 
-Each test drives the real sidecar and the real PF-b sandbox (skipped without
+Each test drives the real sidecar and the real sandbox (``pf_sandbox``; skipped without
 bubblewrap). The check model is a fake that marks the step questionable, so
 any ``✓`` comes from the code's own check. No model is reached.
 """
@@ -60,7 +59,7 @@ def _check_last(tmp_path, steps, transformation, verdict="questionable"):
     return (last["verdict"], last["method"], last["mark"]), row
 
 
-# -- The verify's five reproductions (Codex job 20261018-175123-prT5bb) --------------------------
+# -- five near misses: names, variables, bounds, points, grouping --------------------------------
 
 
 def test_a_name_resolved_to_another_definition_is_never_checked(tmp_path):
@@ -124,7 +123,7 @@ POSITIVE = [
      dict(kind="limit", expression="x/2 + 1", result="3/2", variable="x", value="1")),
     ("sum", [r"\sum_{k=1}^{3} \frac{1}{k} = \frac{11}{6}"],
      dict(kind="sum", expression="1/k", result="11/6", variable="k", lower="1", upper="3")),
-    # Fix round 6: a solve with no restriction token; substitution is never checked (names).
+    # A solve with no restriction token; substitution is never checked (names).
     ("solve", ["3x - 6 = 12", "x = 6"], dict(kind="solving", expression="3*x - 6 = 12", result="6", variable="x")),
 ]
 
@@ -135,11 +134,11 @@ def test_a_correct_step_of_each_supported_kind_parsed_from_latex_is_checked(tmp_
     assert shown == ("valid", "checked", "✓"), (label, json.loads(row["placement_json"])["symbolic"])
 
 
-# -- Names: a definition written earlier resolves; anything else does not -----------------------
+# -- Names: never resolved, not even a definition written earlier -------------------------------
 
 
 def test_a_name_defined_in_an_earlier_step_is_not_resolved_either(tmp_path):
-    # Fix round 6 (the orchestrator's ruling): names are never resolved.
+    # Names are never resolved.
     declared = _transformation(kind="differentiation", expression="x**3/3", result="x**2", variable="x")
     assert _check_last(tmp_path / "a", [r"f(x) = \frac{x^3}{3}", "f'(x) = x^2"], declared)[0] == (
         "questionable", "model", "?")
@@ -174,7 +173,7 @@ def _hint_with(tmp_path, steps, *answers):
 
 
 def test_a_hints_claim_about_the_wrong_integral_is_never_checked(tmp_path):
-    # The verify's hint-path reproduction: the claim declares [0, 1] about a
+    # The hint path: the claim declares [0, 1] about a
     # step that integrates over [0, 2]; its statement is in words.
     claim = _claim(1, "your integral of the density is 1", kind="normalization", expression="2*x", result="1",
                    variable="x", lower="0", upper="1")
@@ -203,7 +202,7 @@ def test_a_hints_claim_whose_own_statement_is_the_wrong_integral_does_not_hold(t
 
 
 def test_a_hints_claim_never_resolves_a_name(tmp_path):
-    # Fix round 6: not even one the learner defined.
+    # Not even one the learner defined.
     defined = _claim(2, "f'(x) = 3x^2", kind="differentiation", expression="x**3", result="3*x**2", variable="x")
     hint, *_rest = _hint_with(tmp_path / "a", ["f(x) = x^3", "f'(x) = 3x^2"], [defined])
     assert [entry["status"] for entry in hint["claims"]] == ["model"]

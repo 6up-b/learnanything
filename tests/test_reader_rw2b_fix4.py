@@ -1,6 +1,5 @@
-"""Reader workbench RW2b + hints H3, fix round 4: the whole-stage Codex verify's items, under the orchestrator's rulings.
-
-``docs/reviews/reader-rw2b-h3-codex-review.md``, "Fix round 4 (orchestrator)":
+"""Workbench help: clipping, restricted solves, long claims, counting, roots and cancel
+(record: ``docs/reviews/reader-rw2b-h3-codex-review.md``):
 
 1. a text that would need clipping is never checked (never a truncated prefix);
 2. solving is never checked when the written equation restricts the variable
@@ -8,12 +7,12 @@
 3. a hint claim's statement longer than its display bound is never checked;
 4. the client's count and the open problem's server assists add up; only the
    carried overlap counts once (the transactional refold too);
-5. (Codex for ``workbench_check``: rejected, no code change);
+5. (no rule: the check's route is unchanged);
 6. an n-th root (n != 2) and a fractional power of a possibly negative base
    are never checked;
 7. ``workbench.cancel_help`` refuses ``help_disabled`` like the other seven.
 
-Fakes only; the symbolic tests run the real PF-b sandbox (skipped without
+Fakes only; the symbolic tests run the real sandbox (``pf_sandbox``; skipped without
 bubblewrap). No model is reached.
 """
 
@@ -53,7 +52,7 @@ def _outcomes(*claims):
 
 @needs_bwrap
 def test_item1_a_long_step_is_checked_whole_or_not_at_all():
-    # The verify's reproduction: 1=1, then padding, then +1 (the step says 1 = 2).
+    # The case: 1=1, then padding, then +1 (the step says 1 = 2).
     padded = "1=1" + " " * 1997 + "+1"
     assert _outcomes(SymbolicClaim(1, "equivalence", "1", "", text=padded)) == [(CHECKED, False)]
     beyond = "1=1" + " " * 4100 + "+1"
@@ -81,7 +80,7 @@ def test_item1_an_overlong_definition_or_problem_is_never_read_in_part():
 @needs_bwrap
 def test_item2_solving_against_a_written_restriction_is_never_checked():
     assert _outcomes(
-        # The verify's reproduction: x^2/x = 2x is undefined at 0.
+        # The case: x^2/x = 2x is undefined at 0.
         SymbolicClaim(1, "solving", "x**2/x = 2*x", "0", "x", text="x = 0", earlier=(r"\frac{x^2}{x} = 2x",)),
         SymbolicClaim(2, "solving", "log(x) = 0", "1", "x", text="x = 1", earlier=(r"\ln(x) = 0",)),
         SymbolicClaim(3, "solving", "sqrt(x) = 2", "4", "x", text="x = 4", earlier=(r"\sqrt{x} = 2",)),
@@ -89,7 +88,7 @@ def test_item2_solving_against_a_written_restriction_is_never_checked():
         # A restriction through a defined name counts too.
         SymbolicClaim(5, "solving", "1/x = 1", "1", "x", text="x = 1", earlier=(r"g(x) = \frac{1}{x}", "g(x) = 1")),
     ) == [(MODEL, None)] * 5
-    # Without any restriction token (fix round 6), a root is still checked.
+    # Without any restriction token, a root is still checked.
     assert _outcomes(SymbolicClaim(1, "solving", "2*x = 12", "6", "x", text="x = 6",
                                    earlier=("2x = 12",))) == [(CHECKED, True)]
 
@@ -100,7 +99,7 @@ def test_item2_solving_against_a_written_restriction_is_never_checked():
 @needs_bwrap
 def test_item6_odd_roots_and_fractional_powers_of_a_possibly_negative_base_are_never_checked():
     assert _outcomes(
-        # The verify's reproduction: the real cube root of -8 is -2; sympy's principal root is not.
+        # The case: the real cube root of -8 is -2; sympy's principal root is not.
         SymbolicClaim(1, "equivalence", "(-8)**(1/3)", "-2", text=r"\sqrt[3]{-8} = -2"),
         SymbolicClaim(2, "equivalence", "8**(1/3)", "2", text=r"\sqrt[3]{8} = 2"),
         SymbolicClaim(3, "equivalence", "(-8)**(1/3)", "-2", text=r"(-8)^{1/3} = -2"),
