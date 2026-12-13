@@ -1,4 +1,4 @@
-"""Doctor's model route health (Decider v1.2 review, docs/reviews/decider-v1-2.md).
+"""Doctor's model route health (record: docs/reviews/decider-v1-2.md).
 
 A route is a call purpose; doctor reports its last completed call and the
 failures since, and flags it only when it failed since its provider/model
@@ -81,8 +81,8 @@ def test_started_interrupted_and_truncated_calls_are_neither_failures_nor_comple
         row("a", "started", 1), row("a", "interrupted", 2), row("a", "truncated", 3),
     ]))
     assert routes["a"].calls == 3 and not routes["a"].flagged and routes["a"].failures_since_completed == 0
-    # Codex review F3: an unfinished call with no model after failures neither
-    # recovers the route nor resets what it knows.
+    # An unfinished call with no model after failures neither recovers the route
+    # nor resets what it knows.
     after_failures = by_purpose(route_health([
         row("a", "failed", 1), row("a", "interrupted", 2, model=None), row("a", "started", 3, model=None),
     ]))["a"]
@@ -91,8 +91,8 @@ def test_started_interrupted_and_truncated_calls_are_neither_failures_nor_comple
 
 
 def test_one_purpose_on_two_profiles_keeps_both_routes():
-    """Codex review F1: the probability arms share a purpose; a working LLM
-    arm must not hide a dead Decider arm."""
+    """The probability arms share a purpose; a working LLM arm must not hide a
+    dead Decider arm."""
 
     routes = route_health([
         row("llm_probability", "failed", 1), row("llm_probability", "completed", 2, provider="chatgpt", model="g"),
@@ -114,7 +114,7 @@ def test_a_purpose_moved_to_another_profile_is_superseded_not_flagged():
 
 
 def test_receipt_times_are_ordered_as_instants_not_text():
-    """Codex review F2: ``Z`` sorts after ``.1+00:00`` as text, though it is earlier."""
+    """``Z`` sorts after ``.1+00:00`` as text, though it is earlier."""
 
     rows = [
         {**row("a", "failed", 1), "started_at": "2026-11-01T00:00:00.100000+00:00"},

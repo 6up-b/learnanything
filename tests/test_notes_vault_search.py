@@ -1,5 +1,4 @@
-"""Curriculum C2b: the learner's notes are the vault's own, searched by exact words or by meaning
-(spec_deliverable_curriculum_v1 §10.1 as built).
+"""The learner's notes are the vault's own, searched by exact words or by meaning.
 
 * The corpus: Reader notes and highlights with the learner's words, and capture-inbox items; never a
   bare highlight, a deleted annotation, a dismissed capture, a model's annotation, or an annotation
@@ -200,7 +199,7 @@ def test_captures_with_only_media_or_a_link_and_no_words_are_not_notes(tmp_path)
 
 
 def test_a_legacy_tend_table_in_an_existing_config_is_ignored(tmp_path):
-    """C2b removed ``[notes.tend]``: a vault config written at C2 still loads (no crash), the
+    """``[notes.tend]`` is retired: a vault config that has one still loads (no crash), the
     table is ignored, the notes work from the vault, and the effective config has no tend."""
 
     from learnloop.config.loader import load_config
@@ -220,10 +219,10 @@ def test_a_legacy_tend_table_in_an_existing_config_is_ignored(tmp_path):
     assert call(context(paths.root), "reader.prompt_contract", {})["notes"]["enabled"] is True
 
 
-# -- Codex review (C2b) ---------------------------------------------------------------------------
+# -- protection, restored texts, batches and long notes -------------------------------------------
 
 def test_c2b_f1_a_note_under_a_protected_section_header_is_no_note(tmp_path):
-    """Codex review C2b F1: the note's heading is its section header's text, so a header span
+    """The note's heading is its section header's text, so a header span
     that is protected makes the note one beside protected material (never searched or sent)."""
 
     from contextlib import closing
@@ -241,7 +240,7 @@ def test_c2b_f1_a_note_under_a_protected_section_header_is_no_note(tmp_path):
 
 
 def test_c2b_f2_a_candidate_protected_before_the_request_refuses_it(tmp_path, monkeypatch):
-    """Codex review C2b F2: the candidates were read, then a candidate Reader note's anchor
+    """The candidates were read, then a candidate Reader note's anchor
     became protected before the request: the request's admission reads the candidates'
     protection on the live snapshot and refuses; nothing is sent or written."""
 
@@ -261,7 +260,7 @@ def test_c2b_f2_a_candidate_protected_before_the_request_refuses_it(tmp_path, mo
 
 
 def test_c2b_f3_a_restored_text_keeps_its_vector(tmp_path):
-    """Codex review C2b F3: a note edited and then restored to an earlier text is still covered
+    """A note edited and then restored to an earlier text is still covered
     by that text's stored vector (no row collapsing by note id)."""
 
     paths, repository = _vault(tmp_path, embeddings=True)
@@ -282,7 +281,7 @@ def test_c2b_f3_a_restored_text_keeps_its_vector(tmp_path):
 
 
 def test_c2b_re_f2_embedding_batches_drop_notes_protected_meanwhile(tmp_path, monkeypatch):
-    """Codex re-review C2b F2: notes are embedded in batches; before each later batch the vault
+    """Notes are embedded in batches; before each later batch the vault
     is read again and a note now beside protected material is dropped (never embedded)."""
 
     from learnloop.source_retrieval.source_vectors import BATCH_SIZE
@@ -311,7 +310,7 @@ def test_c2b_re_f2_embedding_batches_drop_notes_protected_meanwhile(tmp_path, mo
 
 
 def test_c2b_re_f3_exact_words_search_the_whole_note(tmp_path):
-    """Codex re-review C2b F3: a long note is bounded when stored and sent, but searched (and
+    """A long note is bounded when stored and sent, but searched (and
     hashed for change detection) whole."""
 
     paths, repository = _vault(tmp_path)

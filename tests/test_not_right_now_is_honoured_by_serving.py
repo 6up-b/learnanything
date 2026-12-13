@@ -1,7 +1,7 @@
 """A question put off with "Not right now" is not served again at once, by the plan or by Today's list.
 
-Before, the deferral was read only by the Ignition pick: the plan's open block still held the served question, so
-Continue served it again at once, and the scheduler's queue ranked it as before.
+The defect: the deferral was read only by the Ignition pick, so the plan's open block still held the served
+question, Continue served it again at once, and the scheduler's queue ranked it as if it had not been put off.
 """
 
 from __future__ import annotations

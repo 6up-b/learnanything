@@ -128,7 +128,7 @@ def test_the_page_records_no_text_only_boxes(fixture_record):
     assert 'far too long' not in dumped and 'first label' not in dumped and 'a label far past' not in dumped
 
 
-# -- the review's fix round -----------------------------------------------------------------------------------------
+# -- network escape, the candidate cap and pages that never settle --------------------------------------------------
 
 #: ICE gathering against a STUN and a TURN-over-TCP server on loopback: what model-written widget code could do to
 #: send traffic Playwright's router never sees.

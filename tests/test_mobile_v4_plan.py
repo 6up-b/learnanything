@@ -1,9 +1,9 @@
-"""Mobile v2 stage V4: the plan's reading blocks on the phone (spec §2.2, §3.4; the V2 filter lifted).
+"""The plan's reading blocks on the phone (the filter that holds them for the desktop, lifted).
 
-V2 held every reading block for the desktop ("readings wait for the desktop until V4"). With the host's
-``phone_reader`` on and an app that says it has the Reader, the phone's Next serves a reading block its Reader
-can show, records its progress and its end exactly as the desktop does, and leaves the rest held. A cached V3
-app (no ``phone_reader`` capability) keeps V3's plan. The desktop's steps are untouched (a None origin never
+Without the phone Reader every reading block waits for the desktop. With the host's ``phone_reader`` on and an
+app that says it has the Reader, the phone's Next serves a reading block its Reader can show, records its progress
+and its end exactly as the desktop does, and leaves the rest held. A cached app without the ``phone_reader``
+capability keeps the plan that holds them all. The desktop's steps are untouched (a None origin never
 reaches the device branch). Same world as ``tests/test_daily_plan_reading.py``: an as-you-read book, no model.
 """
 
@@ -151,7 +151,7 @@ def test_the_phone_takes_a_reading_block_and_ends_it_as_the_desktop_does(world, 
     desk_plan = _call(ctx, "get_daily_plan", {"sessionId": desk_session})
     desk_events = _block_events(other.sqlite_path, _reading_ids(desk_plan))
     # The reading's own events are the desktop's exactly. The block's choice is a decision, which names the
-    # device it was taken under (V2's ``device`` entry) and each vault's own ids.
+    # device it was taken under (its ``device`` entry) and each vault's own ids.
     reading_kinds = ("block_started", "reading_progress", "block_ended")
     ours = [event for event in phone_events if event[0] in reading_kinds]
     assert ours == [event for event in desk_events if event[0] in reading_kinds]

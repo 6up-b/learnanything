@@ -1,4 +1,4 @@
-"""Modelling-paper observations 12, 13 and 14: exam readiness and the blueprint projection.
+"""Exam readiness and the blueprint projection.
 Triage: ``docs/reviews/modelling-paper-findings-triage.md`` sections 12 to 14.
 """
 

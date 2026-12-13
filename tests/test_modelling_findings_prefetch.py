@@ -1,4 +1,4 @@
-"""Modelling-paper observation 20: the prefetch opening model gives a source it has not seen no ``beta_src`` term.
+"""The prefetch opening model gives a source it has not seen no ``beta_src`` term.
 
 ``figures.prefetch_model`` states ``beta_src[s] ~ N(0, sigma^2)`` for every source, ``sigma`` on the pooling grid.
 ``OpenPosterior.features`` adds a source's coordinate only for sources in the filtered history, so a Thompson draw

@@ -1,4 +1,4 @@
-"""Modelling-paper observations 10 and 11: the router objective's runaway guard and its two stop-acceptance counts.
+"""The router objective's runaway guard and its two stop-acceptance counts.
 Triage: ``docs/reviews/modelling-paper-findings-triage.md`` sections 10 and 11.
 """
 
@@ -32,8 +32,8 @@ def _guard_crossed_row(*, stop_in_support: bool) -> dict:
 
 
 def test_10_the_guard_line_claims_a_stop_offer_only_when_the_support_held_one():
-    """Observation 10: before the fix the line read "This session ran long, so stopping was offered among the options;
-    you can keep going." whenever the guard was crossed, also in an IH2 follow-up contest (no stop in the support)."""
+    """The defect: the line read "This session ran long, so stopping was offered among the options; you can keep
+    going." whenever the guard was crossed, also in a follow-up contest (no stop in the support)."""
 
     contest = explain(_guard_crossed_row(stop_in_support=False))
     assert not [line for line in contest if "stopping was offered" in line], contest
@@ -56,7 +56,7 @@ def _receipt(connection, *, session_id, kind, reason, decision, at):
 def test_11_the_stop_acceptance_beta_counts_what_the_kappa_likelihood_counts(tmp_path):
     paths = create_basic_vault(tmp_path / "vault")
     with closing(connect(paths.sqlite_path)) as connection:
-        # Stop D1: a device's Done for today took it (mobile v2's acceptance); the session then ended by closing.
+        # Stop D1: a device's Done for today took it (the phone's acceptance); the session then ended by closing.
         _receipt(connection, session_id="s1", kind=sessions.STOP_RESPONSE, reason=sessions.OFFERED_STOP_ACCEPTED,
                  decision="d1", at="2026-05-16T12:00:00Z")
         _receipt(connection, session_id="s1", kind=sessions.END, reason=sessions.APP_CLOSED, decision="d1",
@@ -74,7 +74,7 @@ def test_11_the_stop_acceptance_beta_counts_what_the_kappa_likelihood_counts(tmp
     assert counts == per_decision
 
 
-# -- D2 (the outside assessment): the weight's posterior with two 28-day bins ------------------------------------------
+# -- the weight's posterior with two 28-day bins -----------------------------------------------------------------------
 
 _SEEDS = Seeds()
 _T0 = datetime(2026, 1, 1, tzinfo=UTC)
@@ -105,8 +105,8 @@ def _option_p(values: np.ndarray, bins: int, option: str) -> float:
     the CR0 variance times G/(G−1)) or ``"floor_iid"`` (the larger of CR1 and the i.i.d. variance of the mean,
     ``s²/n``, which the variance of the mean is at least when scores in a window covary nonnegatively). As in
     ``weight.posterior``, a variance of 0 (every score equal) leaves the prior standing (``prior_zero_variance``),
-    after the floor. The ``t_{G−1}`` reference the first triage recommended is not simulated here: its spike at two
-    bins needs adaptive integration (the plan adjudication)."""
+    after the floor. A ``t_{G−1}`` reference is not simulated here: its spike at two bins needs adaptive
+    integration."""
 
     mean, v = _bin_totals(values, bins)
     v *= bins / (bins - 1)
@@ -158,8 +158,8 @@ def test_d2_constant_scores_leave_the_prior_standing_under_every_candidate():
 
 
 def test_d2_what_each_amendment_does_in_the_null_simulation():
-    """Illustration for the owner question (seeded, 2,000 null runs, n = 100, the mean's variance 1,000 x the prior's):
-    the share of runs that put ``w`` within 0.01 of a bound at two bins and at five."""
+    """Illustration for the choice between them (seeded, 2,000 null runs, n = 100, the mean's variance 1,000 x the
+    prior's): the share of runs that put ``w`` within 0.01 of a bound at two bins and at five."""
 
     two, five = _near_bound_shares(2), _near_bound_shares(5)
     assert {name: round(share, 4) for name, share in two.items()} == {"code": 0.1115, "g_factor": 0.074,

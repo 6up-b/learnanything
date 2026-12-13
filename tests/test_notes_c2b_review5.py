@@ -1,9 +1,9 @@
-"""Curriculum C2b, Codex review round 5 (job 20261102-004112-IbYkNL).
+"""The vault-native notes when an anchor becomes protected.
 
-* F1: a note linked before its own anchor became protected material is withheld at every
+* A note linked before its own anchor became protected material is withheld at every
   delivery boundary (the path's lines, a reading's marks, Compare's band and its take text),
   while the ledger keeps its rows.
-* F2: a note's gap reading records everything it was prepared from (the annotation's own
+* A note's gap reading records everything it was prepared from (the annotation's own
   anchor and section header, and every block of each linked passage's section), so the
   chat's text guard withholds a text written from it once any of those becomes protected.
 
@@ -70,7 +70,7 @@ def test_c2b_r5_f1_a_linked_note_whose_anchor_became_protected_is_withheld_every
 
 
 def _lay_reading(tmp_path, monkeypatch):
-    """C2's deliverable vault with the gap opt-in on, a Lay note linked by hand beside
+    """The deliverable vault with the gap opt-in on, a Lay note linked by hand beside
     ext_book's eigenvalue passage, and its snapshot read for gaps (a belief named)."""
 
     from learnloop.tutor.ai_contracts import LearnerGap
@@ -173,7 +173,7 @@ def _reanchor(repository, key: str, *, extraction_id: str, span_id: str, source_
 
 
 def test_c2b_r5_rereview_f1_a_snapshot_from_an_older_anchor_is_withheld_once_that_anchor_is_protected(tmp_path):
-    """Codex re-review F1 (job 20261102-012346-6YalUi): the snapshot a note shows may carry
+    """The snapshot a note shows may carry
     text and a heading from an anchor older than its newest one. A note linked beside Lay's
     eigenvector section, then moved onto an unprotected passage, then Lay's section held
     out: the stored snapshot (Lay's heading, written there) is withheld everywhere."""
@@ -218,7 +218,7 @@ def test_c2b_r5_rereview_f1_a_notes_reading_refuses_a_snapshot_from_a_now_protec
 
 
 def test_c2b_final_verify_f1_the_notes_guard_judges_a_candidate_by_every_anchor_it_ever_had(tmp_path):
-    """Final verify F1 (job 20261102-014150-SGh5IK), landing ruling R2: a candidate prepared
+    """A candidate prepared
     while anchored beside Lay's section (its heading Lay's header), moved onto an unprotected
     passage, then Lay's section held out before the request's admission: the composed
     guard refuses (it reads every anchor the annotation ever had, not only the newest)."""
@@ -249,7 +249,7 @@ def test_c2b_final_verify_f1_the_notes_guard_judges_a_candidate_by_every_anchor_
 
 
 def test_c2b_final_verify_f1_an_embedding_batch_drops_a_note_from_a_now_protected_older_anchor(tmp_path):
-    """Final verify F1, landing ruling R2: the corpus read while the note sat beside Lay's
+    """The corpus read while the note sat beside Lay's
     section (Lay's header its heading), the note then moved onto an unprotected passage and
     Lay's section held out before the embedding batch: the batch drops it (nothing sent)."""
 

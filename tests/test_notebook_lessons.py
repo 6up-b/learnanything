@@ -1,4 +1,4 @@
-"""A Teacher lesson whose medium is a marimo notebook (spec §11.2), on the sidecar's side: where the notebook is
+"""A Teacher lesson whose medium is a marimo notebook, on the sidecar's side: where the notebook is
 (``notebooks/lessons/<lesson id>.py``), ``lesson.view`` naming the medium, ``notebook.open`` opening a lesson on its
 own notebook with its commit points and held cells, a closed lesson's notebook opened as a review (nothing
 released), and no row written by any of it. No model call; the runtime is a recording fake (the real sandbox is

@@ -1,6 +1,5 @@
-"""Curriculum C2: notes in the learner's voice, linked (spec_deliverable_curriculum_v1 §10, §12 C2,
-§12.3), with C2b's vault-native notes: the learner's Reader notes (annotations with their words) and
-capture-inbox items in the vault, searched by exact words or (embeddings on) by meaning.
+"""Notes in the learner's voice, linked, with the vault-native notes: the learner's Reader notes (annotations with their
+words) and capture-inbox items in the vault, searched by exact words or (embeddings on) by meaning.
 
 Every note is synthetic vault data (tests/notes_fixtures.py); every model and embedding client is a
 fake; background work runs inline (``notes_inline``).
@@ -32,7 +31,7 @@ from tests.section_coverage_fixtures import table_counts
 from tests.notes_linked_helpers import _Published, _ctx, _deliverable, _lines, _link_typed_by_hand, _target
 
 RPCS = ("notes.path", "notes.marks", "notes.passages", "notes.search", "notes.link", "notes.decide",
-        "notes.hidden", "notes.set_gaps")  # followups-nov1c C; curriculum C5's opt-in
+        "notes.hidden", "notes.set_gaps")  # the hidden notes list; the notes-as-gaps opt-in
 
 
 def _keys(lines) -> set[str]:
@@ -165,7 +164,7 @@ def test_meaning_search_is_refused_while_embeddings_are_off(tmp_path):
 
 
 def test_a_metered_route_needs_its_price_and_a_route_down_waits_quietly(tmp_path):
-    """C2b: note_link_judge takes ordinary quiet-route rules (no longer the plan only): a
+    """note_link_judge takes ordinary quiet-route rules (not the plan only): a
     metered route without ``source_retrieval.llm_price_per_million`` sends nothing and waits;
     priced, it is asked inside the curriculum's daily cap; no client (models off) waits
     and no OpenRouter offer is made."""
@@ -246,11 +245,11 @@ def test_the_report_counts_notes_without_their_text(tmp_path):
     assert SENTINEL not in json.dumps(row)
 
 
-# -- C2b: note text is learner text --------------------------------------------------------------
+# -- note text is learner text -------------------------------------------------------------------
 
 def test_the_judges_receipts_keep_the_prompt_like_any_learner_text(tmp_path):
-    """C2b (owner, 2026-11-01): Codex review F3's withheld receipt input is dropped for notes:
-    the judge's receipt keeps its prompt (the notes' text included) and its verdicts."""
+    """No withheld receipt input for notes (note text is learner text): the judge's receipt keeps
+    its prompt (the notes' text included) and its verdicts."""
 
     paths, repository, ctx, goal_id, corpus, notes = _deliverable(tmp_path)
     call(ctx, "notes.path", {"goal_id": goal_id})
@@ -267,7 +266,7 @@ def test_the_judges_receipts_keep_the_prompt_like_any_learner_text(tmp_path):
 
 
 def test_legacy_tend_snapshots_stay_readable(tmp_path):
-    """C2's tend-era rows (origin tend / pocket_notes, a path and line) are history: they
+    """The tend-era rows (origin tend / pocket_notes, a path and line) are history: they
     still render (a Pocket Notes page keeps its label) after migration 233."""
 
     from learnloop.db.stores import learner_notes as store
@@ -295,7 +294,7 @@ def test_legacy_tend_snapshots_stay_readable(tmp_path):
     assert NL.refresh_learner_links(load_vault(paths.root), repository) == 0
 
 
-# -- Codex review (2026-11-01, C2), adapted to the vault's notes --------------------------------------
+# -- switching the notes off mid-request --------------------------------------------------------------
 
 def _reconfigured(paths, change):
     """The vault as it loads after the learner changed learnloop.toml (``change``: text to append)."""
@@ -310,7 +309,7 @@ def _reconfigured(paths, change):
 
 
 def test_f2_notes_switched_off_refuses_the_pending_request(tmp_path):
-    """Codex review F2: the run started authorized, then the learner switched the notes off
+    """The run started authorized, then the learner switched the notes off
     before the request: the request is refused at its admission (nothing sent) and nothing
     is written."""
 
@@ -591,12 +590,12 @@ def test_re3_f13_a_delayed_judgment_never_makes_its_snapshot_current_again(tmp_p
     assert markers == 2
 
 
-# -- C2 ruling R6 (followups-nov1c A): monotonic read tokens, published by token order ------------
-# Ported at C2b's landing from main's tend-era tests: the note is read again from the vault
-# (VN.read_many), not from tend.
+# -- monotonic read tokens, published by token order ---------------------------------------------
+# The note is read again from the vault (VN.read_many), as the tend-era versions of these tests read
+# it from tend.
 
 def test_r6_two_concurrent_refreshes_resolve_to_the_newest_read(tmp_path, monkeypatch):
-    """C2 ruling R6, the round-3 verify's first ordering: two refreshes of the same hand-linked
+    """The first ordering: two refreshes of the same hand-linked
     note run concurrently; the older one (started first, it reads B) writes first and the
     newer one (started after the note changed to C, it reads C) writes second. Each read takes
     a monotonic token when it starts and publishes by token order, so C (the newest read)
@@ -649,7 +648,7 @@ def test_r6_two_concurrent_refreshes_resolve_to_the_newest_read(tmp_path, monkey
 
 
 def test_r6_an_unchanged_read_fences_off_an_older_refresh_in_flight(tmp_path, monkeypatch):
-    """C2 ruling R6, the round-3 verify's second ordering: the note shows A; a refresh reads B
+    """The second ordering: the note shows A; a refresh reads B
     slowly; meanwhile the note changes back to A and a newer refresh reads A, unchanged. The
     unchanged read advances the fence (a marker naming the snapshot already shown), so the
     older refresh writes nothing and A (the newest read) stays shown."""
@@ -680,10 +679,10 @@ def test_r6_an_unchanged_read_fences_off_an_older_refresh_in_flight(tmp_path, mo
     assert _count(repository, "learner_note_links") == 1  # and no link row: refreshing is never an acceptance
 
 
-# -- C2 ruling R5 (followups-nov1c C): Settings' hidden notes, with show again ------------------
+# -- Settings' hidden notes, with show again -------------------------------------------------------
 
 def test_r5_settings_lists_the_hidden_notes_and_show_again_unhides_through_decide(tmp_path, monkeypatch):
-    """C2 ruling R5 / open question 4: ``notes.hidden`` lists the learner's standing hides,
+    """``notes.hidden`` lists the learner's standing hides,
     newest first, naming each note (title, heading, date; never its text or where it lives),
     where it was linked and who linked it; *show again* is the existing ``notes.decide keep``
     (a ``learner_card`` verdict reversing the hide). No vault-notes read and no model call."""
@@ -705,7 +704,7 @@ def test_r5_settings_lists_the_hidden_notes_and_show_again_unhides_through_decid
     by_hand, by_model = listed  # newest first
     assert by_hand["byLabel"] == NL.BY_YOU_LABEL and by_hand["targetKind"] == "passage"
     assert by_hand["note"]["dateLabel"]
-    # Followups batch 5 (B): a vault note's row names its kind (its origin part was blank).
+    # A vault note's row names its kind (it has no origin path to show).
     assert by_hand["note"]["originLabel"] == NL.VAULT_ORIGIN_LABELS["annotation"] == "your note in the Reader"
     assert by_model["note"]["originLabel"] == NL.VAULT_ORIGIN_LABELS["capture"] == "your capture"
     assert by_model["byLabel"] == NL.BY_MODEL_LABEL and by_model["where"] == "the topic “Eigenvalues”"
@@ -730,7 +729,7 @@ def test_r5_settings_lists_the_hidden_notes_and_show_again_unhides_through_decid
 
 
 def test_landing_c2b_a_hidden_note_beside_material_protected_since_is_not_listed(tmp_path):
-    """C2b's landing (main's R5 list is a new delivery boundary): a Reader note hidden while
+    """The hidden notes list is a delivery boundary: a Reader note hidden while
     its section was readable, then its section held out, is not listed (its title and its
     source-derived heading are never delivered again); the hide row stays."""
 
@@ -751,7 +750,7 @@ def test_landing_c2b_a_hidden_note_beside_material_protected_since_is_not_listed
 
 
 def test_r6_review_f2_a_clock_correction_and_restart_never_blocks_later_refreshes(tmp_path, monkeypatch):
-    """Codex review F2: a note published a token while the machine clock ran an hour ahead;
+    """A note published a token while the machine clock ran an hour ahead;
     the clock is then corrected and LearnLoop restarts (a fresh process: its ULID state
     starts over), so the wall clock now mints ULIDs that sort below the persisted fence. A
     read's token sorts after the newest token already published (read from the database when
@@ -777,7 +776,7 @@ def test_r6_review_f2_a_clock_correction_and_restart_never_blocks_later_refreshe
         assert texts and all(f"Version {version}" in text for text in texts)
 
 
-# -- Landing: CoverageGuard's two hooks (C1's gate, C2's also) on one guard -----------------------
+# -- CoverageGuard's two hooks (the caller's gate, the notes' switch) on one guard ----------------
 
 def test_landing_the_coverage_guard_composes_c1s_gate_and_c2s_also(tmp_path):
     from learnloop.source_retrieval import section_coverage as SC
