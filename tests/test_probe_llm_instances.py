@@ -1,4 +1,4 @@
-"""LLM-backed instance surfaces and family-gate integration (spec §9.2/§9.4/§9.6)."""
+"""LLM-backed instance surfaces and family-gate integration."""
 
 from __future__ import annotations
 
@@ -118,9 +118,9 @@ def test_llm_surfaces_generate_with_provenance(tmp_path):
 
 
 def test_gate_rejected_llm_surfaces_fall_back_to_parametric(tmp_path):
-    # The predecessor's parametric instance generation. From mvp-0.45 (FG1 §4.3) the model writes
-    # the family's question pattern with no parametric fallback; `followup.generate_and_serve` off
-    # serves the predecessor exactly. Goes with that switch in D7.
+    # The predecessor's parametric instance generation. From mvp-0.45 (the follow-up workflow) the model
+    # writes the family's question pattern with no parametric fallback; `followup.generate_and_serve` off
+    # serves the predecessor exactly. It goes when that switch does.
     _vault_root, loaded, repository = _setup(tmp_path, predecessor=True)
     episode = enter_episode(loaded, repository, LO_ID, trigger="manual", clock=CLOCK)
     # Ungrounded prompts (no LO title/concept/facet mention) fail the
@@ -148,9 +148,9 @@ def test_gate_rejected_llm_surfaces_fall_back_to_parametric(tmp_path):
 
 
 def test_provider_failure_falls_back_to_parametric(tmp_path):
-    # The predecessor's parametric instance generation. From mvp-0.45 (FG1 §4.3) the model writes
-    # the family's question pattern with no parametric fallback; `followup.generate_and_serve` off
-    # serves the predecessor exactly. Goes with that switch in D7.
+    # The predecessor's parametric instance generation. From mvp-0.45 (the follow-up workflow) the model
+    # writes the family's question pattern with no parametric fallback; `followup.generate_and_serve` off
+    # serves the predecessor exactly. It goes when that switch does.
     _vault_root, loaded, repository = _setup(tmp_path, predecessor=True)
     episode = enter_episode(loaded, repository, LO_ID, trigger="manual", clock=CLOCK)
     client = FakeSurfacesClient(error=True)
@@ -163,9 +163,9 @@ def test_provider_failure_falls_back_to_parametric(tmp_path):
 
 
 def test_llm_surfaces_config_disable(tmp_path):
-    # The predecessor's parametric instance generation. From mvp-0.45 (FG1 §4.3) the model writes
-    # the family's question pattern with no parametric fallback; `followup.generate_and_serve` off
-    # serves the predecessor exactly. Goes with that switch in D7.
+    # The predecessor's parametric instance generation. From mvp-0.45 (the follow-up workflow) the model
+    # writes the family's question pattern with no parametric fallback; `followup.generate_and_serve` off
+    # serves the predecessor exactly. It goes when that switch does.
     _vault_root, loaded, repository = _setup(tmp_path, predecessor=True)
     loaded.config.probe.generation.llm_surfaces = False
     episode = enter_episode(loaded, repository, LO_ID, trigger="manual", clock=CLOCK)

@@ -1,4 +1,4 @@
-"""Long-form/integrative probe families (spec_probe_eig_redesign.md §8.2, §9.5, §7.5)."""
+"""Long-form/integrative probe families."""
 
 from __future__ import annotations
 
@@ -118,7 +118,7 @@ def _setup(tmp_path, *, with_item: bool = True, predecessor: bool = False):
     return vault_root, loaded, repository
 
 
-# --- Registration, applicability, admission (§9.5/§9.6) -----------------------------
+# --- Registration, applicability, admission -----------------------------------------
 
 
 def test_longform_templates_registered_as_builtins(tmp_path):
@@ -172,7 +172,7 @@ def test_derivation_card_declares_ordered_obligations(tmp_path):
     assert obligations[0]["kind"] == "selection"
 
 
-# --- §9.5 coverage: the integrative gap clears -------------------------------------
+# --- coverage: the integrative gap clears ------------------------------------------
 
 
 def _coverage_entry(report, lo_id):
@@ -194,7 +194,7 @@ def test_integrative_gap_clears_with_derivation_card(tmp_path):
     assert after["totals"]["integrative_gaps"] == before["totals"]["integrative_gaps"] - 1
 
 
-# --- procedure_without_selection separation (§9.5) ----------------------------------
+# --- procedure_without_selection separation -----------------------------------------
 
 
 def test_derivation_separates_procedure_without_selection(tmp_path):
@@ -238,13 +238,13 @@ def test_derivation_separates_procedure_without_selection(tmp_path):
     assert tv >= 0.25
 
 
-# --- §10 generation: pending procedure episode yields a long-form instance -----------
+# --- generation: a pending procedure episode yields a long-form instance -------------
 
 
 def test_generation_produces_derivation_instance_with_obligation_rubric(tmp_path):
-    # The predecessor's parametric instance generation. From mvp-0.45 (FG1 §4.3) the model writes
-    # the family's question pattern with no parametric fallback; `followup.generate_and_serve` off
-    # serves the predecessor exactly. Goes with that switch in D7.
+    # The predecessor's parametric instance generation. From mvp-0.45 (the follow-up workflow) the model
+    # writes the family's question pattern with no parametric fallback; `followup.generate_and_serve` off
+    # serves the predecessor exactly. It goes when that switch does.
     vault_root, loaded, repository = _setup(tmp_path, with_item=False, predecessor=True)
     episode = enter_episode(loaded, repository, PROC_LO, clock=CLOCK)
     assert episode.status == "pending_items"
@@ -264,7 +264,7 @@ def test_generation_produces_derivation_instance_with_obligation_rubric(tmp_path
     assert "wrong_strategy_selected" in fatal_ids
 
 
-# --- §8.2 end to end: structured trace on the observation ---------------------------
+# --- end to end: structured trace on the observation --------------------------------
 
 
 def _evidence_rows(points: dict[str, float]) -> list[dict[str, object]]:
@@ -308,7 +308,7 @@ def test_longform_observation_records_trace_and_bounded_mass(tmp_path):
     serve_presentation(repository, presentation.id, vault=loaded, clock=CLOCK)
 
     # Correct strategy and setup; execution diverges; the result depends on
-    # execution, so grading it tells us nothing new (§8.2).
+    # execution, so grading it tells us nothing new.
     points = {"strategy_selection": 1.0, "setup": 1.0, "execution": 0.0, "result": 1.0}
     attempt_id = new_ulid()
     apply_attempt(

@@ -1,5 +1,4 @@
-"""§5.9 remainder, §6.5 re-probe triggers, and §7.1 answer confidence
-(spec_probe_eig_redesign.md)."""
+"""The probe session's remainder, re-probe triggers, and answer confidence."""
 
 from __future__ import annotations
 
@@ -41,7 +40,7 @@ from tests.helpers import (
 )
 from tests.probe_orchestration_remainder_helpers import CLOCK, ITEM_ID, LO_ID, _grade, _setup, _submit
 
-# --- §6.5 re-probe: repeated prediction errors --------------------------------------
+# --- re-probe: repeated prediction errors -------------------------------------------
 
 
 def test_repeated_prediction_errors_reopen_probing(tmp_path, monkeypatch):
@@ -98,7 +97,7 @@ def test_repeated_prediction_errors_reopen_probing(tmp_path, monkeypatch):
     assert maybe_reprobe_for_predictive_failure(loaded, repository, LO_ID, clock=CLOCK) is None
 
 
-# --- §6.5 re-probe: stale uncertainty ------------------------------------------------
+# --- re-probe: stale uncertainty -----------------------------------------------------
 
 
 def test_stale_uncertainty_reprobe_after_configured_days(tmp_path):
@@ -141,7 +140,7 @@ def test_stale_uncertainty_respects_variance_floor(tmp_path):
     assert enter_stale_uncertainty_reprobes(loaded, repository, clock=later) == []
 
 
-# --- §5.9/§6.4 planner disagreement ---------------------------------------------------
+# --- planner disagreement -------------------------------------------------------------
 
 
 def test_disagreement_between_claim_and_observed_evidence(tmp_path):
@@ -178,7 +177,7 @@ def test_graph_prior_absent_without_evidence_bearing_neighbors(tmp_path):
     assert graph_propagated_prior(loaded, repository, LO_ID) is None
 
 
-# --- §5.9 time-to-first-ordinary-practice ceiling (sidecar enforcement) --------------
+# --- time-to-first-ordinary-practice ceiling (sidecar enforcement) -------------------
 
 
 def _rpc(messages: list[dict]) -> list[dict]:
@@ -226,7 +225,7 @@ def test_onboarding_ceiling_deactivates_probes_until_practice_starts(tmp_path):
     assert repository.ordinary_practice_attempt_count() == 0
 
     # Ceiling reached with zero ordinary practice: probes deactivate so the
-    # learner reaches ordinary practice (§5.9).
+    # learner reaches ordinary practice.
     result = _probe_contract(vault_root)
     assert result["active"] is False
     assert result["reason"] == "onboarding_practice_ceiling"
@@ -239,7 +238,7 @@ def test_onboarding_ceiling_deactivates_probes_until_practice_starts(tmp_path):
     assert result.get("reason") != "onboarding_practice_ceiling"
 
 
-# --- §5.9 routine per-session qualifying-observation cap (§16 test 36) ---------------
+# --- routine per-session qualifying-observation cap ----------------------------------
 
 
 def test_session_cap_blocks_further_probe_serving(tmp_path):
@@ -252,7 +251,7 @@ def test_session_cap_blocks_further_probe_serving(tmp_path):
 
     # The predecessor's routine per-session count cap. From mvp-0.21 (voi_stopping) the cap is
     # lifted onto value of information (``probe.episode.session_qualifying_observation_cap`` is its
-    # counterfactual); `voi_stopping.enabled` off serves the cap exactly. Goes with it in D7.
+    # counterfactual); `voi_stopping.enabled` off serves the cap exactly. It goes when that switch does.
     vault_root, loaded, repository = _setup(tmp_path)
     append_config_toml(vault_root, "[voi_stopping]\nenabled = false")
     loaded = load_vault(vault_root)
@@ -314,7 +313,7 @@ def test_session_cap_blocks_further_probe_serving(tmp_path):
     )
 
 
-# --- §5.9 routine planner, shadow mode (§13.3) ----------------------------------------
+# --- routine planner, shadow mode -----------------------------------------------------
 
 
 def _add_second_lo(vault_root):
@@ -439,7 +438,7 @@ def test_planner_shadow_report_summarizes_logged_components(tmp_path):
     assert report["mean_realized_when_boosted_differed"] is not None
 
 
-# --- §7.1 answer confidence (logged-only) ---------------------------------------------
+# --- answer confidence (logged-only) --------------------------------------------------
 
 
 def test_answer_confidence_is_logged_on_attempt_and_observation(tmp_path):
@@ -461,7 +460,7 @@ def test_answer_confidence_is_logged_on_attempt_and_observation(tmp_path):
     assert observation is not None
     features = observation.features or {}
     assert features.get("answer_confidence") == 2
-    # Latency is derivable from presentation timestamps (§7.1).
+    # Latency is derivable from presentation timestamps.
     assert "presentation_latency_seconds" in features
 
 

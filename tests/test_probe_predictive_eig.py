@@ -1,4 +1,4 @@
-"""Predictive EIG as the default diagnostic objective (spec §7.4/§7.5)."""
+"""Predictive EIG as the default diagnostic objective."""
 
 from __future__ import annotations
 
@@ -59,7 +59,7 @@ def test_hypothesis_independent_candidate_has_zero_predictive_eig():
     )
     assert informative.eig_nats > 0
     # A candidate whose conditionals are identical across hypotheses never
-    # moves the posterior, so held-out predictions never sharpen (§2.2).
+    # moves the posterior, so held-out predictions never sharpen.
     assert uninformative.eig_nats == 0.0
 
 
@@ -91,14 +91,14 @@ def test_predictive_objective_is_default_and_persisted(tmp_path):
     )
     assert len(entries) == 3
     # With >= predictive_target_minimum held-out instruments, predictive EIG
-    # per expected second is the primary objective (§7.4).
+    # per expected second is the primary objective.
     assert all(entry.selection_objective == "predictive_eig" for entry in entries)
     assert entries[0].predictive_information_rate >= entries[-1].predictive_information_rate
     assert all(entry.predictive_eig > 0 for entry in entries)
 
     presentation = commit_presentation(loaded, repository, episode, entries[0], clock=CLOCK)
     components = presentation.selection_components
-    # §7.3: components stay separately inspectable — hypothesis EIG and
+    # Components stay separately inspectable — hypothesis EIG and
     # predictive EIG are logged side by side, never added.
     assert components["selection_objective"] == "predictive_eig"
     assert components["predictive_eig"] > 0
@@ -118,7 +118,7 @@ def test_hypothesis_fallback_when_target_set_inadequate(tmp_path):
     )
     assert len(entries) == 1
     # A single instrument leaves no held-out targets: hypothesis EIG remains
-    # the fallback and audit objective (§7.4).
+    # the fallback and audit objective.
     assert entries[0].selection_objective == "hypothesis_eig"
     assert entries[0].predictive_target_count == 0
     assert entries[0].expected_information_gain > 0

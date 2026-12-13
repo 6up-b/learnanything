@@ -1,5 +1,5 @@
-"""The desktop's request to end a check whose answer kept its grade when no next question came (UX journey audit part
-4, UX-142: retainer-r4 #32-34 ended on Today with no grade).
+"""The desktop's request to end a check whose answer kept its grade when no next question came (ledger UX-142: such a
+check ended on Today with no grade).
 
 The server ends the block only when its own records find no next question, and then records exactly what the block
 end an answer closing its block records (the terminal client's reveal runs the same): the block's answers settled,

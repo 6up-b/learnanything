@@ -1,4 +1,4 @@
-"""The primed retry's sibling ranking reads the clock it is given (K9.3).
+"""The primed retry's sibling ranking reads the clock it is given.
 
 An item answered within the repair lane's recent-attempt window ranks last, whatever else it
 covers: answered minutes ago, it would re-measure short-term memory, not the retry. "Minutes ago"

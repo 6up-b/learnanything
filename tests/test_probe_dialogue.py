@@ -1,5 +1,4 @@
-"""Dialogue microprobes: turn persistence and shared task evidence mass
-(spec §8.1, §7.7, regression test 32)."""
+"""Dialogue microprobes: turn persistence and shared task evidence mass."""
 
 from __future__ import annotations
 
@@ -100,11 +99,11 @@ def test_dialogue_turns_persist_presentation_attempt_observation(tmp_path):
     for row in dialogue_rows:
         assert row["attempt_type"] == "diagnostic_probe"
         observation = row["observation"]
-        # §7.7: each turn's likelihood is damped by its committed share of the
+        # Each turn's likelihood is damped by its committed share of the
         # block's bounded task evidence mass.
         assert observation.independent_evidence_discount <= state.task_evidence_share + 1e-9
 
-    # §7.7 completion accounting: the whole block is ONE independent unit, so
+    # Completion accounting: the whole block is ONE independent unit, so
     # three same-block turns cannot satisfy the two-observation minimum alone.
     refreshed = repository.probe_episode(episode.id)
     assert refreshed.status == "in_progress"
@@ -153,11 +152,11 @@ def test_dialogue_state_round_trips_through_json(tmp_path):
 
 
 def test_second_dialogue_block_on_same_lo_can_open(tmp_path, monkeypatch):
-    """Every block re-mints the same parametric turn surfaces; the §5.4
+    """Every block re-mints the same parametric turn surfaces; the
     duplication gate must exempt ephemeral dialogue instances or a second
     block on the LO could never mint a turn."""
 
-    # D2a: from mvp-0.21 (voi_stopping) a block also closes, and the episode ends, once the next
+    # From mvp-0.21 (voi_stopping) a block also closes, and the episode ends, once the next
     # observation does not pay for its minutes; pin the candidates' minutes low (as test_voi_stopping
     # does) so the episode keeps asking and the second block under test runs.
     _minutes(monkeypatch, 0.01)
@@ -227,7 +226,7 @@ def test_adaptive_llm_turn_conditions_on_prior_answers(tmp_path):
     loaded = load_vault(vault_root)
     state, second = next_dialogue_turn(loaded, repository, state, ai_client=client, clock=CLOCK)
     assert second is not None
-    # §8.1: the reason turn conditions on the learner's committed answer.
+    # The reason turn conditions on the learner's committed answer.
     assert client.contexts[1].turn_kind == "reason"
     assert client.contexts[1].prior_turns[0]["learner_answer_md"] == "committed answer"
     assert 'You committed to "committed answer"' in second["prompt_md"]

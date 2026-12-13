@@ -1,4 +1,4 @@
-"""Family-version lifecycle transitions (spec §9.7, Checkpoint 4.7)."""
+"""Family-version lifecycle transitions."""
 
 from __future__ import annotations
 

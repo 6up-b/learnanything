@@ -1,4 +1,4 @@
-"""Diagnostic-episode integration tests (spec_probe_eig_redesign.md §16)."""
+"""Diagnostic-episode integration tests."""
 
 from __future__ import annotations
 
@@ -107,7 +107,7 @@ def _submit(
     return result
 
 
-# --- Entry, hypothesis set, unique identity (§5.2, §6, test 14) --------------------
+# --- Entry, hypothesis set, unique identity ----------------------------------------
 
 
 def test_episode_entry_locks_actionable_set_with_open_set_mass(tmp_path):
@@ -125,7 +125,7 @@ def test_episode_entry_locks_actionable_set_with_open_set_mass(tmp_path):
     assert episode.required_facets == ["recall"]
 
     # Re-entry is idempotent while open; a re-probe after completion mints a
-    # fresh episode and hypothesis-set snapshot (§5.2, §6.5).
+    # fresh episode and hypothesis-set snapshot.
     assert enter_episode(loaded, repository, LO_ID, clock=CLOCK).id == episode.id
 
 
@@ -145,7 +145,7 @@ def test_new_misconception_triggers_unique_reprobe_episode(tmp_path):
     assert maybe_reprobe_for_misconception(loaded, repository, LO_ID, severity=0.4, clock=CLOCK) is None
 
 
-# --- Card validation (§9.3, tests 18/35) --------------------------------------------
+# --- Card validation ----------------------------------------------------------------
 
 
 def test_card_with_numeric_conditionals_is_rejected(tmp_path):
@@ -210,7 +210,7 @@ def test_compiled_rows_carry_pseudo_counts_and_normalize(tmp_path):
         assert abs(sum(row.values()) - 1.0) < 1e-9
 
 
-# --- EIG semantics (§2.2/§7.2, tests 17/22) ------------------------------------------
+# --- EIG semantics -------------------------------------------------------------------
 
 
 def test_hypothesis_independent_item_receives_zero_eig(tmp_path):
@@ -260,7 +260,7 @@ def test_lower_grader_reliability_lowers_eig(tmp_path):
     assert sharp > blunt > 0
 
 
-# --- Advancement accounting (§5.3/§5.4, tests 3/4/5/6/7/8/11) ------------------------
+# --- Advancement accounting ----------------------------------------------------------
 
 
 def test_ordinary_and_hinted_attempts_never_advance_but_update_belief(tmp_path):
@@ -300,7 +300,7 @@ def test_selected_diagnostic_probe_creates_exactly_one_observation(tmp_path):
     assert observation is not None
     assert observation.eligible_for_completion
     assert observation.entropy_before > 0
-    # Signed realized information (§13.2): a clean full-score observation on a
+    # Signed realized information: a clean full-score observation on a
     # fresh episode concentrates the posterior, so the realized gain is positive.
     assert observation.realized_information_gain > 0
     assert observation.realized_information_gain == pytest.approx(
@@ -309,7 +309,7 @@ def test_selected_diagnostic_probe_creates_exactly_one_observation(tmp_path):
     assert repository.probe_presentation(presentation.id).status == "submitted"
     posterior = episode_posterior(loaded, repository, repository.probe_episode(episode.id))
     assert posterior.qualifying_observations == 1
-    # §11: a single narrow success cannot complete a multi-hypothesis episode.
+    # A single narrow success cannot complete a multi-hypothesis episode.
     assert repository.probe_episode(episode.id).status == "in_progress"
 
 
@@ -478,13 +478,13 @@ def test_self_graded_provider_parks_episode_without_observation(tmp_path):
     assert repository.probe_episode(episode.id).status == "pending_items"
 
 
-# --- Completion policy (§11, tests 9/10) ---------------------------------------------
+# --- Completion policy ---------------------------------------------------------------
 
 
 def test_two_independent_surfaces_complete_a_stable_episode(tmp_path):
     # The predecessor's sequential block, closing after default_block_observations. From mvp-0.21 it
     # also closes once the next observation does not pay (one success ends this episode as
-    # decision_stable); `voi_stopping.enabled` off serves the count exactly. Goes with it in D7.
+    # decision_stable); `voi_stopping.enabled` off serves the count exactly. It goes when that switch does.
     _, loaded, repository = _setup(tmp_path, extra_item=True, switched_off=VOI_STOPPING_OFF)
     episode = enter_episode(loaded, repository, LO_ID, clock=CLOCK)
 
@@ -502,13 +502,13 @@ def test_two_independent_surfaces_complete_a_stable_episode(tmp_path):
 
 
 def test_next_probe_item_peeks_the_unused_surface_without_committing(tmp_path):
-    # §5.7 continuity: the Tauri UI asks this before every jump within a
+    # Continuity: the Tauri UI asks this before every jump within a
     # block. It must never commit a presentation itself (that stays
-    # get_probe_contract's job) and must respect the same §5.4 exposure rule
+    # get_probe_contract's job) and must respect the same exposure rule
     # eligible_instruments already enforces.
     # The predecessor's sequential block, closing after default_block_observations. From mvp-0.21 it
     # also closes once the next observation does not pay (one success ends this episode as
-    # decision_stable); `voi_stopping.enabled` off serves the count exactly. Goes with it in D7.
+    # decision_stable); `voi_stopping.enabled` off serves the count exactly. It goes when that switch does.
     _, loaded, repository = _setup(tmp_path, extra_item=True, switched_off=VOI_STOPPING_OFF)
     episode = enter_episode(loaded, repository, LO_ID, clock=CLOCK)
 
@@ -538,12 +538,12 @@ def test_next_probe_item_peeks_the_unused_surface_without_committing(tmp_path):
 def test_exhausted_instrument_pool_parks_episode_with_generation_need(tmp_path):
     # The predecessor's sequential block, closing after default_block_observations. From mvp-0.21 it
     # also closes once the next observation does not pay (one success ends this episode as
-    # decision_stable); `voi_stopping.enabled` off serves the count exactly. Goes with it in D7.
+    # decision_stable); `voi_stopping.enabled` off serves the count exactly. It goes when that switch does.
     _, loaded, repository = _setup(tmp_path, extra_item=True, switched_off=VOI_STOPPING_OFF)
     episode = enter_episode(loaded, repository, LO_ID, clock=CLOCK)
     # Conflicting evidence on both available surfaces: the posterior stays
-    # unstable and §5.4 forbids repeats, so the episode parks for generation
-    # (§10) instead of lingering open with nothing servable.
+    # unstable and the exposure rule forbids repeats, so the episode parks for
+    # generation instead of lingering open with nothing servable.
     for item_id, score in ((ITEM_ID, 4), ("pi_svd_define_002", 1)):
         episode = repository.probe_episode(episode.id)
         presentation = _commit(loaded, repository, episode, item_id=item_id)
@@ -554,7 +554,7 @@ def test_exhausted_instrument_pool_parks_episode_with_generation_need(tmp_path):
     assert len(needs) == 1
 
 
-# --- Open-set mass (§6.3, test 15) ----------------------------------------------------
+# --- Open-set mass --------------------------------------------------------------------
 
 
 def test_unmatched_systematic_signature_raises_open_set_probability(tmp_path):
@@ -570,7 +570,7 @@ def test_unmatched_systematic_signature_raises_open_set_probability(tmp_path):
     assert posterior[H_OTHER] > prior[H_OTHER]
 
 
-# --- Stop diagnosing and teach me (§3/§12.1, test 12) ----------------------------------
+# --- Stop diagnosing and teach me ------------------------------------------------------
 
 
 def test_stop_and_teach_ends_measurement_and_segments_evidence(tmp_path):
@@ -606,12 +606,12 @@ def test_stop_and_teach_ends_measurement_and_segments_evidence(tmp_path):
     assert posterior_after == posterior_before
 
 
-# --- Missing items (§10, tests 13/31) ---------------------------------------------------
+# --- Missing items ----------------------------------------------------------------------
 
 
 def test_missing_instruments_park_episode_with_one_deduplicated_need(tmp_path):
     # The opening probe episode sync opens per new LO, which mvp-0.11 (placement) retired;
-    # `placement.enabled` off serves it exactly. Goes with that switch in D7.
+    # `placement.enabled` off serves it exactly. It goes when that switch does.
     vault_root, loaded, repository = _setup(tmp_path, with_card=False, switched_off=PLACEMENT_OFF)
     sync_vault_state(loaded, repository, clock=CLOCK)
     episode = repository.open_probe_episode(LO_ID)
@@ -631,7 +631,7 @@ def test_missing_instruments_park_episode_with_one_deduplicated_need(tmp_path):
 def test_pending_items_episode_keeps_lo_schedulable_with_belief_updates(tmp_path):
 
     # The opening probe episode sync opens per new LO, which mvp-0.11 (placement) retired;
-    # `placement.enabled` off serves it exactly. Goes with that switch in D7.
+    # `placement.enabled` off serves it exactly. It goes when that switch does.
     vault_root, loaded, repository = _setup(tmp_path, with_card=False, switched_off=PLACEMENT_OFF)
     sync_vault_state(loaded, repository, clock=CLOCK)
     episode = repository.open_probe_episode(LO_ID)
@@ -650,7 +650,7 @@ def test_pending_items_episode_keeps_lo_schedulable_with_belief_updates(tmp_path
     assert repository.probe_episode(episode.id).status == "pending_items"
 
 
-# --- Session cap accounting (§5.9, test 36) ----------------------------------------------
+# --- Session cap accounting --------------------------------------------------------------
 
 
 def test_qualifying_observations_are_counted_per_session(tmp_path):
@@ -666,7 +666,7 @@ def test_qualifying_observations_are_counted_per_session(tmp_path):
     assert repository.qualifying_probe_observation_count_for_session("s2") == 0
 
 
-# --- Family admission gate (§9.6, tests 20/21) -------------------------------------------
+# --- Family admission gate ---------------------------------------------------------------
 
 
 def _gate_card() -> InstrumentCard:
@@ -698,7 +698,7 @@ def test_family_gate_accepts_reproducible_signatures(tmp_path):
 
 def test_family_gate_rejects_failed_reverse_matching(tmp_path):
     # Planted confusable responses that grade as generic errors: the declared
-    # signature cannot be reproduced (§9.6, test 20).
+    # signature cannot be reproduced.
     trials = [
         PlantedTrial("confuses_with_neighbor", "other_systematic_error"),
         PlantedTrial("confuses_with_neighbor", "other_systematic_error"),
@@ -721,7 +721,7 @@ def test_family_gate_rejects_overapplied_misconception(tmp_path):
     assert any("control" in reason for reason in result.reasons)
 
 
-# --- Selection/replay identity (§7.2, test 2) ---------------------------------------------
+# --- Selection/replay identity ------------------------------------------------------------
 
 
 def test_presentation_snapshot_matches_compiled_instrument(tmp_path):
@@ -743,7 +743,7 @@ def test_presentation_snapshot_matches_compiled_instrument(tmp_path):
 
 def test_scheduler_slate_atomically_commits_its_selected_probe_presentation(tmp_path):
     # The opening probe episode sync opens per new LO, which mvp-0.11 (placement) retired;
-    # `placement.enabled` off serves it exactly. Goes with that switch in D7.
+    # `placement.enabled` off serves it exactly. It goes when that switch does.
     _, loaded, repository = _setup(tmp_path, switched_off=PLACEMENT_OFF)
     sync_vault_state(loaded, repository, clock=CLOCK)
     episode = enter_episode(loaded, repository, LO_ID, clock=CLOCK)

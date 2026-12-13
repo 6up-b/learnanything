@@ -1,4 +1,4 @@
-"""The probe doors ask the session serve's exam verdict (G2-R21, G2-R22: the probe router's fix round 3).
+"""The probe doors ask the session serve's exam verdict (ledger G2-R21, G2-R22).
 
 Every door that picks or serves a probe instrument shows its item in the session, so it reads the ``session_serve`` row
 of ``exam_material.SURFACE_SETS`` through the one verdict (``exam_material.serve_refusals``) before anything is

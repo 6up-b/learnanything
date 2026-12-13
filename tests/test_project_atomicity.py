@@ -1,4 +1,4 @@
-"""Every outcome lands with its judgment, or neither does (project-understanding F5, F6).
+"""Every outcome lands with its judgment, or neither does.
 
 Faults are injected at the persistence boundary with a temporary trigger that
 aborts any insert into ``judgments``: that is where a process that stops
@@ -153,7 +153,7 @@ def test_an_unfair_tap_never_persists_without_its_judgment(captured):
     assert len(store.judgments(task="project_probe_unfair")) == 1
 
 
-# --- concurrent graders (F6) ------------------------------------------------------------
+# --- concurrent graders -----------------------------------------------------------------
 
 
 def test_a_second_grader_waits_its_turn_instead_of_paying(captured):

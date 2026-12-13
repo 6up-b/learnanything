@@ -1,4 +1,4 @@
-"""Fresh single-use probe surfaces minted at selection time (owner Task C).
+"""Fresh single-use probe surfaces minted at selection time.
 
 ``mint_single_use_probe_surface`` is the full-item sibling of the ephemeral
 ``diagnostic_microprobe`` dialogue-turn mint: when a probe episode needs a
@@ -54,7 +54,7 @@ def _setup(tmp_path, *, keep_items: bool = False):
     payload["confusables"] = ["eigendecomposition"]
     upsert_learning_object(vault_root, payload, clock=CLOCK)
     repository = Repository(paths.sqlite_path)
-    # Trusted families: the §10 trust policy auto-admits the mint so it can
+    # Trusted families: the trust policy auto-admits the mint so it can
     # serve immediately (a provisional family parks it behind review).
     for template in builtin_family_templates():
         repository.upsert_probe_family_template(

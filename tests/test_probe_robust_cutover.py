@@ -1,5 +1,4 @@
-"""Probe-episode robust cutover (spec_p0_measurement_correctness §4.2, change-log
-entry b'). The live wiring of robust selection / update / stop-abstain into the
+"""Probe-episode robust cutover. The live wiring of robust selection / update / stop-abstain into the
 probe episode loop UNDER mvp-0.8 ONLY, with the versioned probe-outcome -> coarse
 mapping snapshotted on the administration, and byte-identical legacy replay.
 """
@@ -40,7 +39,7 @@ def test_probe_outcome_mapping_is_deterministic_and_versioned():
     assert mapping_a == mapping_b  # pure function of the instrument
 
     # success <- correct_target_reason; signature_error <- the card's confusion
-    # target; other <- residual (§3.1 change-log entry (a)).
+    # target; other <- residual.
     assert mapping_a["correct_target_reason"] == "success"
     assert mapping_a["confusable_signature"] == "signature_error"
     assert mapping_a["other_systematic_error"] == "other"
@@ -67,11 +66,11 @@ def test_administration_snapshots_probe_coarse_mapping(tmp_path):
     assert snapshot["coarse_schema_slug"] == "signature_error_v1"
     assert snapshot["mapping"]["correct_target_reason"] == "success"
     # The interpretation's observed class is the coarse class (success), not the
-    # fine probe vocabulary -- the grader channel consumes the coarse class (§3.1).
+    # fine probe vocabulary -- the grader channel consumes the coarse class.
     assert raw[0]["observed_class"] == "success"
 
 
-# --- Deliverable 2: robust selection/update/stop-abstain end-to-end (mvp-0.8) ---
+# --- robust selection/update/stop-abstain end-to-end (mvp-0.8) -----------------
 
 
 def test_episode_pins_channel_and_products_are_deterministic(tmp_path):
@@ -89,13 +88,13 @@ def test_episode_pins_channel_and_products_are_deterministic(tmp_path):
 
     # Determinism/replay: the ensemble seed is a pure function of the pinned channel
     # hash + the frozen decision-context hash (SHA-256 derived), so replay reproduces
-    # the exact decision without re-randomizing (§1.4).
+    # the exact decision without re-randomizing.
     derived_seed = rc._seed_int(pin["calibration_model_hash"], pin["decision_context_hash"])
     assert derived_seed == pin["ensemble_seed"]
 
 
 def test_selection_and_update_share_the_pinned_channel_hash(tmp_path):
-    """Invariant 3 / §9.1: candidate EIG (selection) and the observed update use the
+    """Candidate EIG (selection) and the observed update use the
     IDENTICAL pinned channel hash -- the one stored on the episode."""
 
     loaded, repository = _load(tmp_path)
@@ -114,7 +113,7 @@ def test_selection_and_update_share_the_pinned_channel_hash(tmp_path):
 
 def test_robust_selection_abstains_on_indistinguishable_candidates(tmp_path):
     """The robust selector abstains ('couldnt_reliably_distinguish') when candidate
-    instruments cannot separate the hypotheses (§4.2 winner/agreement gate)."""
+    instruments cannot separate the hypotheses (the winner/agreement gate)."""
 
     loaded, repository = _load(tmp_path)
     episode = enter_episode(loaded, repository, LO_ID, clock=CLOCK)

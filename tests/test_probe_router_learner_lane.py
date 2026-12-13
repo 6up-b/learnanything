@@ -1,4 +1,4 @@
-"""G2, the learner's lane: the action router decides whether the feedback screen offers the quick check
+"""The probe router on the learner's lane: the action router decides whether the feedback screen offers the quick check
 (``docs/reviews/refactor-g2-design.md`` §2d, ``docs/reviews/algorithm-probe-router.md``).
 
 At ``PROBE_ROUTER_ALGORITHM_VERSION`` the repair status (``causal_repair_status``) is a read of facts: it forms no worth
@@ -235,7 +235,7 @@ def test_teach_me_now_starts_the_repair_without_the_probe(tmp_path, monkeypatch)
 
 def test_the_repair_entry_holds_only_on_the_routers_selection(tmp_path, monkeypatch):
     def entered(case) -> dict:
-        # The entry holds while the router decides (G2 review R19: the decision is its job's, off the request
+        # The entry holds while the router decides (ledger G2-R19: the decision is its job's, off the request
         # loop); the job waited for, the entry is asked again.
         ctx = sidecar(case.root)
         waiting = call(ctx, "start_remediation", {"misconceptionId": case.first})

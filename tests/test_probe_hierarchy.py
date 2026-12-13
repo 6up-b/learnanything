@@ -1,4 +1,4 @@
-"""Hierarchical family → item calibration shrinkage (spec §9.7, test 26)."""
+"""Hierarchical family → item calibration shrinkage."""
 
 from __future__ import annotations
 
@@ -47,7 +47,7 @@ def _record(repository, *, item_id, outcome, slot, times):
 
 
 def test_sparse_item_inherits_family_posterior(tmp_path):
-    """§16 test 26: item estimates shrink toward the family posterior until
+    """Item estimates shrink toward the family posterior until
     the item's own evidence rivals the shrinkage mass."""
 
     _loaded, repository = _setup(tmp_path)

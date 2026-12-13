@@ -1,4 +1,4 @@
-"""Parameterized instance generation from family/card bindings (spec §10)."""
+"""Parameterized instance generation from family/card bindings."""
 
 from __future__ import annotations
 
@@ -53,9 +53,9 @@ def _setup(tmp_path, *, trust_families: bool, with_confusable: bool = True, pred
 
 
 def test_trusted_family_generation_unparks_episode_with_provenance(tmp_path):
-    # The predecessor's parametric instance generation. From mvp-0.45 (FG1 §4.3) the model writes
-    # the family's question pattern with no parametric fallback; `followup.generate_and_serve` off
-    # serves the predecessor exactly. Goes with that switch in D7.
+    # The predecessor's parametric instance generation. From mvp-0.45 (the follow-up workflow) the model
+    # writes the family's question pattern with no parametric fallback; `followup.generate_and_serve` off
+    # serves the predecessor exactly. It goes when that switch does.
     vault_root, loaded, repository = _setup(tmp_path, trust_families=True, predecessor=True)
     episode = enter_episode(loaded, repository, LO_ID, trigger="manual", clock=CLOCK)
     assert episode.status == "pending_items"
@@ -65,7 +65,7 @@ def test_trusted_family_generation_unparks_episode_with_provenance(tmp_path):
     assert summary.episode_unparked
     assert summary.resolved_need_ids
     families = {instance.family_template_id for instance in summary.generated}
-    # §9.5: one direct/minimal family plus shifted families.
+    # One direct/minimal family plus shifted families.
     assert "minimal_recall" in families
     assert families & {"contrast_confusable", "perturbation", "minimal_counterexample"}
 
@@ -85,9 +85,9 @@ def test_trusted_family_generation_unparks_episode_with_provenance(tmp_path):
 
 
 def test_provisional_family_instances_park_behind_review(tmp_path):
-    # The predecessor's parametric instance generation. From mvp-0.45 (FG1 §4.3) the model writes
-    # the family's question pattern with no parametric fallback; `followup.generate_and_serve` off
-    # serves the predecessor exactly. Goes with that switch in D7.
+    # The predecessor's parametric instance generation. From mvp-0.45 (the follow-up workflow) the model
+    # writes the family's question pattern with no parametric fallback; `followup.generate_and_serve` off
+    # serves the predecessor exactly. It goes when that switch does.
     vault_root, loaded, repository = _setup(tmp_path, trust_families=False, predecessor=True)
     episode = enter_episode(loaded, repository, LO_ID, trigger="manual", clock=CLOCK)
 
@@ -112,9 +112,9 @@ def test_provisional_family_instances_park_behind_review(tmp_path):
 
 
 def test_generation_is_idempotent(tmp_path):
-    # The predecessor's parametric instance generation. From mvp-0.45 (FG1 §4.3) the model writes
-    # the family's question pattern with no parametric fallback; `followup.generate_and_serve` off
-    # serves the predecessor exactly. Goes with that switch in D7.
+    # The predecessor's parametric instance generation. From mvp-0.45 (the follow-up workflow) the model
+    # writes the family's question pattern with no parametric fallback; `followup.generate_and_serve` off
+    # serves the predecessor exactly. It goes when that switch does.
     vault_root, loaded, repository = _setup(tmp_path, trust_families=True, predecessor=True)
     episode = enter_episode(loaded, repository, LO_ID, trigger="manual", clock=CLOCK)
     first = generate_instances_for_episode(repository, loaded, episode.id, clock=CLOCK, seed=7)
