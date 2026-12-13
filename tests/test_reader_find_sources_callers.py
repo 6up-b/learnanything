@@ -1,4 +1,4 @@
-"""RW4a's calls to the sources spec's find_sources (spec_reader_workbench_v1 §7.2; G19, G53).
+"""The Reader's calls to the source service's find_sources.
 
 * Every Reader call gets its policy from the caller context the server
   builds, never from an argument: the Reader context gives ``reading``, a
@@ -9,7 +9,7 @@
   exclusions), so no exercise, solution or item-linked passage is shown.
 * No Reader surface ever receives ``authoring`` material; the policy, how it
   was derived and every expansion call are on the manifest.
-* G53: with the service faked, the Reader's calls are the documented ones
+* With the service faked, the Reader's calls are the documented ones
   (``find_sources`` with intent ``explain`` under a ``reader`` caller); with
   it absent (``source_service.enabled = false``), the library ask is absent
   and refuses; and no Reader package defines a second ``find_sources``,
@@ -152,14 +152,14 @@ def _defined_names(path: Path) -> set[str]:
 
 
 def test_no_reader_package_defines_a_second_service_function():
-    """Built once (G53, §20.9): the Reader consumes the sources spec's functions."""
+    """Built once: the Reader consumes the source service's functions."""
 
     owned = {"find_sources", "find_sources_for_caller", "compare_sources", "find_practice", "value_candidates",
              "propose_sources", "propose_comparison"}
     files = sorted((ROOT / "src" / "learnloop" / "reader").rglob("*.py"))
     files += [ROOT / "src" / "learnloop_sidecar" / "handlers" / name
               for name in ("reader.py", "reader_intent.py", "library_ask.py", "workbench.py", "recap.py")]
-    # The Reader's library answer, composed beside T6's library search.
+    # The Reader's library answer, composed beside the source-retrieval tutor's library search.
     files += [ROOT / "src" / "learnloop" / "source_retrieval" / name for name in ("library_ask.py", "library.py")]
     found = {path.name: _defined_names(path) & owned for path in files}
     assert {name: names for name, names in found.items() if names} == {}

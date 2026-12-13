@@ -1,13 +1,12 @@
-"""Reader RW6b part 1: Codex verify round 5 (F17), reproduced first
-(docs/reviews/reader-rw6b-p1-followups-codex-review.md, "Round 5 (F17)").
+"""Reader follow-ups: a reopened question, and a digest that cannot be read
+(record: docs/reviews/reader-rw6b-p1-followups-codex-review.md).
 
-* A stale ``answered_for`` no longer hides a reopened question (round 6
-  removed answered state from the gate altogether: every licensing question
-  counts, answered or not).
+* No stale answered state hides a reopened question (the gate reads no
+  answered state at all: every licensing question counts, answered or not).
 * The digest lookup fails closed: a reader follow-up whose digest row or
   ``chosen`` line cannot be read is held, never served cold, and re-valuation
   retires it and re-asks what it can name. (A licensing question missing from
-  the receipt is not damage since round 6: see test_reader_followups_round6.py.)
+  the receipt is not damage: see test_reader_followups_round6.py.)
 
 Fakes only; no model call anywhere.
 """
@@ -68,7 +67,7 @@ def _rewrite(repo, row, *, chosen=None, questions=None, delete=False):
 def _cases(row):
     keep_primary = [entry for entry in row["valuation"]["questions"] if entry["key"] == QR]
     return {"no_digest_row": {"delete": True}, "no_chosen_line": {"chosen": []},
-            "no_licensing_entry": {"questions": keep_primary}}  # round 6: not damage (pruned, still served)
+            "no_licensing_entry": {"questions": keep_primary}}  # not damage (pruned, still served)
 
 
 def test_f17_an_unreadable_digest_holds_the_check_in_each_missing_data_case(tmp_path, monkeypatch):

@@ -367,7 +367,7 @@ def test_a_second_delete_after_an_undo_hides_it_again(two_books):
 
 
 def test_an_undo_withdraws_only_the_delete_it_names_never_a_concurrent_one(two_books):
-    """Codex review F3: an undo of delete D1 written after another writer's
+    """An undo of delete D1 written after another writer's
     delete D2 (the event order a restore racing a second delete leaves) must
     not withdraw D2: the annotation stays hidden until D2 is undone too."""
 

@@ -1,17 +1,16 @@
-"""Reader CA2, one Ask (docs/specs/ux_reader_compare_ask_v1.md §7, K5-K10, §15 Q2-Q5;
-docs/reviews/reader-ca2-one-ask.md), backend.
+"""One Ask, backend (record: docs/reviews/reader-ca2-one-ask.md).
 
-* **The successor (mvp-0.35; mvp-0.34 on the branch).** One help rule on a
+* **The successor (mvp-0.35).** One help rule on a
   check on your own: a cold question counts as help only when the tutor's
-  ``question_type`` is substantive, on the Reader's cold paths too (K10); help
+  ``question_type`` is substantive, on the Reader's cold paths too; help
   taken on a cold follow-up makes the attempt practice with help, admitted and
-  never the cold measurement (Q4).
-* **The panel (``ask.panel_enabled``).** The practice thread is the attempt's
-  (K5); so is the budget on a metered route (owner 2026-10-26: B3's
-  per-attempt rule kept; a subscription route has none, F8);
-  the help style is Ask's answer mode on every host (§7.4, Q5); a Work-in-Steps
-  question names a workbench session the server checks (K7); *earlier on this
-  question* lists earlier attempts' help, absent on a cold check (K6, Q2); the
+  never the cold measurement.
+* **The panel (``ask.panel_enabled``).** The practice thread is the attempt's;
+  so is the budget on a metered route (one per-attempt rule; a subscription
+  route has none);
+  the help style is Ask's answer mode on every host; a Work-in-Steps
+  question names a workbench session the server checks; *earlier on this
+  question* lists earlier attempts' help, absent on a cold check; the
   answer's question type carries its receipt.
 """
 from __future__ import annotations
@@ -93,16 +92,15 @@ def test_the_successor_is_one_constant_after_rebuild_equivalence():
     from learnloop.config.schema import AskConfig
     from learnloop.params.parameter_registry import classify_config_path
 
-    # Built after RW7b's mvp-0.32 as mvp-0.34; the batch landing renumbered it after rebuild equivalence's mvp-0.34.
-    # The kept replaced claims' mvp-0.36, mobile PR-4's mvp-0.37 and the cold-retry reschedule's mvp-0.38 (the
-    # latest) follow it (and keep it).
+    # mvp-0.35 comes right after rebuild equivalence's mvp-0.34 (the replay ledger's tag); every later tag, up
+    # to the latest, follows it and keeps it.
     assert SUCCESSOR_CHAIN[-53] == TAG == "mvp-0.35" and SUCCESSOR_CHAIN[-1] == LATEST_ALGORITHM_VERSION == "mvp-0.87"
     assert SUCCESSOR_CHAIN[-54] == REPLAY_LEDGER_ALGORITHM_VERSION == "mvp-0.34"
     assert AskConfig().panel_enabled is True
     assert classify_config_path("ask.panel_enabled") is not None
 
 
-# -- Q4: help taken on a cold follow-up converts the attempt ----------------------------------------
+# -- help taken on a cold follow-up converts the attempt --------------------------------------------
 
 
 def _cold_inputs(*, hints: int, primed: bool = False) -> se.EligibilityInputs:
@@ -180,7 +178,7 @@ def test_a_due_cold_follow_up_is_served_with_the_take_step(tmp_path):
     assert cold_followup_view(vault, repository, cold_item, now=REPAIR_NOW) is None  # not due yet
 
 
-# -- K10: the Reader's cold Ask counts only substantive questions -------------------------------------
+# -- the Reader's cold Ask counts only substantive questions ------------------------------------------
 
 
 @pytest.mark.parametrize("substantive", [True, False])
@@ -220,7 +218,7 @@ def test_the_readers_cold_paths_count_only_a_substantive_question(tmp_path, monk
     assert row["question_type"] == question_type
 
 
-# -- K5: the practice thread is the attempt's, and so is the budget (owner 2026-10-26: B3's rule) ----
+# -- the practice thread is the attempt's, and so is the budget --------------------------------------
 
 
 def test_the_practice_thread_and_its_budget_are_keyed_by_the_attempt(tmp_path):
@@ -231,13 +229,13 @@ def test_the_practice_thread_and_its_budget_are_keyed_by_the_attempt(tmp_path):
                      practice_item_id=ITEM, session_id="sess_1", submission_id=key, clock=clock)
     thread = practice_thread_events(repository, practice_item_id=ITEM, session_id="sess_1", submission_id="serve-2")
     assert [event["question_md"] for event in thread] == ["What is a singular value?"]
-    # The question each serve's tutor is given: only its own turns (C6).
+    # The question each serve's tutor is given: only its own turns.
     tutor = FakeTutor()
     ask_question(vault, repository, tutor, context="practice", question_md="And then?", practice_item_id=ITEM,
                  session_id="sess_1", submission_id="serve-2", clock=clock)
     assert [turn["question_md"] for turn in tutor.contexts[0].thread] == ["What is a singular value?"]
-    # The budget is the attempt's (owner decision 2026-10-26, B3's rule kept):
-    # each serve gets its own max_questions_practice, counted over its thread.
+    # The budget is the attempt's: each serve gets its own
+    # max_questions_practice, counted over its thread.
     used, limit = question_usage(vault, repository, context="practice", practice_item_id=ITEM, session_id="sess_1",
                                  submission_id="serve-2", clock=clock)
     assert (used, limit) == (2, vault.config.tutor_qa.max_questions_practice)
@@ -261,7 +259,7 @@ def test_panel_off_the_thread_and_budget_are_b3s(tmp_path):
     assert "attempt_key" not in (event["source_context"] or {})
 
 
-# -- §7.4: the help style is the answer mode -----------------------------------------------------------
+# -- the help style is the answer mode -----------------------------------------------------------------
 
 
 def test_a_practice_answer_mode_reaches_the_prompt_and_the_row(tmp_path):
@@ -337,7 +335,7 @@ def test_the_sidecar_asks_in_the_help_styles_mode_unless_changed_for_one_questio
     other = _call(ctx, "get_tutor_transcript", {"context": "practice", "practiceItemId": ITEM,
                                                 "sessionId": "sess_1", "submissionId": "k2"})
     # The default route is the subscription's: no request bound on either serve
-    # (Codex review F8, kept by the owner 2026-10-26); a metered route's
+    # (the subscription is not metered per request); a metered route's
     # per-attempt cap is pinned in tests/test_reader_ca2_codex_review.py.
     assert other["events"] == [] and other["remaining"] is None and transcript["remaining"] is None
     assert other["cold"] is False and other["earlierCountsAsHint"] is True
@@ -383,7 +381,7 @@ def test_a_steps_question_names_its_items_workbench_and_its_step(sidecar):
 def test_the_snapshot_carries_the_panel(sidecar):
     _paths, ctx, _tutor = sidecar({("hints", "help_style"): "let_me_struggle"})
     vault, _ = ctx.require_vault()
-    # RW5d P3: show me in the panel (figures.help_kind_enabled, on by default).
+    # Show me in the panel (figures.help_kind_enabled, on by default).
     assert config_dto(vault)["ask"] == {"panelEnabled": True, "helpStyle": "let_me_struggle", "figures": True}
 
 
@@ -400,7 +398,7 @@ def test_the_reader_asks_in_the_help_styles_mode(tmp_path, monkeypatch):
     assert ask(off_ctx)["answerMode"] == "answer_directly"
 
 
-# -- K6: earlier on this question ----------------------------------------------------------------------
+# -- earlier on this question --------------------------------------------------------------------------
 
 
 def _question(repository, event_id: str, created_at: str, *, context: str = "practice",

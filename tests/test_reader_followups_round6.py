@@ -1,18 +1,17 @@
-"""Reader RW6b part 1: round 6, the simplified gate (Sol verify job
-``20261031-194450-KFaejV``: F17 reopened, F18), reproduced first
-(docs/reviews/reader-rw6b-p1-followups-codex-review.md, "Round 6 (simplified gate)").
+"""Reader follow-ups: the simplified serve-time gate
+(record: docs/reviews/reader-rw6b-p1-followups-codex-review.md).
 
-Cached answer and licensing state for shared checks kept producing findings,
-so the design was simplified instead of patched:
+Cached answer and licensing state for shared checks is a source of
+inconsistency, so the gate keeps none:
 
 * the serve-time gate never reads answered state: it applies the STRICTEST
   exposure rule over ALL the check's licensing questions, answered or not
-  (F17: no insert order, timestamp or regrade can relax it);
+  (no insert order, timestamp or regrade can relax it);
 * the gate is self-contained: the check's own ``chosen`` line carries its
   licensing list (question, intent and what the gate reads), written at
   publication; nothing is looked up in the receipt's question entries, so
   normal re-planning that drops a question from the receipt never makes a
-  healthy check unreadable (F18). Re-valuation prunes such a question from
+  healthy check unreadable. Re-valuation prunes such a question from
   the line's list;
 * only a missing digest row or chosen line is damage (held, fail closed).
 
@@ -87,7 +86,7 @@ def test_f17_no_answer_state_change_can_relax_the_gate_on_a_shared_check(tmp_pat
         assert [line["reason"] for line in report["retired"]] == [RF.RETIRE_EXPOSED], name
 
 
-# -- F18: normal re-planning drops a question; the healthy shared check stays live and served -------------
+# -- normal re-planning drops a question; the healthy shared check stays live and served ------------------
 
 
 def test_f18_re_planning_that_drops_a_question_keeps_the_shared_check_live_and_served(tmp_path, monkeypatch):
@@ -104,13 +103,13 @@ def test_f18_re_planning_that_drops_a_question_keeps_the_shared_check_live_and_s
     first = _plan(vault, repo, session, search)
     assert first["status"] == "incomplete"
     [commitment_id] = first["followup_commitment_ids"]
-    # Retention is answered meanwhile: the next plan no longer asks it, and its entry leaves the receipt.
+    # Retention is answered meanwhile: the next plan stops asking it, and its entry leaves the receipt.
     asked[:] = asked[:1]
     row = _plan(vault, repo, session, search, minutes=NOW_MIN + 60)
     assert row["status"] == "planned" and [entry["key"] for entry in row["valuation"]["questions"]] == [QD]
     due, _minutes = _due(row)
     check = _check(vault, repo, commitment_id, due)
-    assert B in check.eligible, f"held: {dict(check.gated).get(B)}"  # round 5: licensing_unreadable
+    assert B in check.eligible, f"held: {dict(check.gated).get(B)}"  # not licensing_unreadable
     [line] = row["valuation"]["chosen"]
     assert [entry["question"] for entry in line["licensing"]] == [QD, QR]  # the line's own list, intact
     # Re-valuation prunes the dropped question from the line's list and keeps B for discrimination.

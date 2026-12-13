@@ -1,4 +1,4 @@
-"""Reader workbench RW3b: the owner-run discovery command and the cue report (spec §6.4, §15).
+"""Discovered margin cues: the owner-run discovery command and the cue report.
 
 ``learnloop reader cues discover --dry-run`` lists the targets and their
 shortlists (keyword matches only), calls nothing and writes nothing; a real

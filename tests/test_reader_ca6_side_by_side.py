@@ -1,11 +1,11 @@
-"""Reader CA6: side by side (ux_reader_compare_ask_v1 §6.4, §6.5, X9, K14, C5).
+"""Side by side.
 
 The second pane reads one section of the other book at a time through
 ``reader.side_by_side_section``: the whole section from its jump locator,
 under protection read now (exam and held-out material refused, never shown),
 with its neighbouring readable sections, and one ``source_exposure`` row per
 block shown. The Reader records ``side_by_side_opened``, ``follow_along_moved``
-and CA5a's deferred ``corresponding_section_peeked`` / ``_opened`` as
+and find-section's ``corresponding_section_peeked`` / ``_opened`` as
 salience-only ``reader_action_invoked`` events. Kill switch
 ``reader.side_by_side.enabled``, respecting ``curriculum.enabled``.
 
@@ -58,7 +58,7 @@ def test_the_prompt_contract_carries_side_by_side_only_while_its_switch_and_curr
         paths, _repository = build_coverage_vault(tmp_path / name, config=config)
         assert "sideBySide" not in call(_ctx(paths), "reader.prompt_contract", {}), name
 
-    # Independent of CA5a's presentation switch: Ctrl+\ opens side by side without the find list.
+    # Independent of find-section's presentation switch: Ctrl+\ opens side by side without the find list.
     paths, _repository = build_coverage_vault(tmp_path / "ca5a_off", config="[reader.correspondence]\nenabled = false")
     contract = call(_ctx(paths), "reader.prompt_contract", {})
     assert contract["sideBySide"] == {"enabled": True} and "correspondence" not in contract
@@ -68,10 +68,10 @@ def test_the_prompt_contract_carries_side_by_side_only_while_its_switch_and_curr
 @pytest.mark.parametrize("correspondence", [True, False])
 @pytest.mark.parametrize("curriculum", [True, False])
 def test_the_switch_matrix_each_switch_controls_only_its_own_key(tmp_path, side_by_side, correspondence, curriculum):
-    """Landing onto main (CA5 x CA6): reader.side_by_side.enabled x reader.correspondence.enabled x
+    """Side by side with also in your books: reader.side_by_side.enabled x reader.correspondence.enabled x
     curriculum.enabled. ``sideBySide`` is there iff its switch and curriculum are on; ``correspondence``
-    (CA5a's find list and CA5's line) iff its switch and curriculum are on; nothing else in the contract
-    moves with the two Reader switches, and all off is the contract without either key (today)."""
+    (find-section's list and the also-in-your-books line) iff its switch and curriculum are on; nothing else in
+    the contract moves with the two Reader switches, and all off is the contract without either key."""
     def contract_for(name, sbs, corr, cur):
         config = (f"[reader.side_by_side]\nenabled = {str(sbs).lower()}\n"
                   f"[reader.correspondence]\nenabled = {str(corr).lower()}\n"
@@ -93,7 +93,7 @@ def test_the_switch_matrix_each_switch_controls_only_its_own_key(tmp_path, side_
 
 
 def test_one_definition_of_each_correspondence_event_and_field():
-    """CA5's correspondenceEvents.ts and CA6's records share one allowlist entry per event."""
+    """The desktop's correspondenceEvents.ts and side by side's records share one allowlist entry per event."""
     events = list(RI.CLIENT_ACTION_EVENTS)
     assert len(events) == len(set(events))
     assert events.count("corresponding_section_peeked") == 1
@@ -237,8 +237,8 @@ def test_the_reader_records_them_through_log_activity(tmp_path):
 
 
 def test_a_side_by_side_session_keeps_its_id_and_minutes_for_the_evaluation(tmp_path):
-    """Codex review F8: §14 counts side-by-side minutes and follow-along moves
-    the learner undid; the session id, seconds open and the undo's timing are
+    """Side-by-side minutes and the follow-along moves the learner undid can
+    be counted: the session id, seconds open and the undo's timing are
     kept (ids and timings only)."""
 
     paths, repository = build_coverage_vault(tmp_path / "vault")
@@ -264,7 +264,7 @@ def test_a_side_by_side_session_keeps_its_id_and_minutes_for_the_evaluation(tmp_
 
 
 def test_a_highlight_made_in_the_second_pane_goes_to_its_own_book(tmp_path):
-    """Codex review F1: "notes and highlights go to their own book". The
+    """Notes and highlights go to their own book. The
     section read names the reading's revision, so the second pane's highlight
     or note is the ordinary reader.capture on that book."""
 
@@ -284,11 +284,11 @@ def test_a_highlight_made_in_the_second_pane_goes_to_its_own_book(tmp_path):
     assert {segment["spanId"] for segment in listed[0]["segments"]} == {"s5"}
 
 
-# -- landing onto main (RW6b part 1): the second pane's exposure holds a follow-up -------------------------
+# -- the second pane's exposure holds a Reader follow-up ---------------------------------------------------
 
 
 def test_a_side_by_side_read_holds_a_follow_up_on_a_shown_span_and_only_there(tmp_path):
-    """RW6b's serve-time gate reads ``source_exposure`` rows: a follow-up whose item's canonical
+    """The Reader follow-ups' serve-time gate reads ``source_exposure`` rows: a follow-up whose item's canonical
     exercise is a block the second pane showed since its valuation is held as ``source_exposed``
     (the rows the read returns as its exposure ids); one on a block of a section not shown is not."""
     from datetime import UTC, datetime, timedelta

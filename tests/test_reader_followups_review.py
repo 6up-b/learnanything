@@ -1,25 +1,25 @@
-"""Reader RW6b part 1: the Codex review's findings, each reproduced first
-(docs/reviews/reader-rw6b-p1-followups-codex-review.md).
+"""Reader follow-ups: exposure, learner intent, publication, re-valuation and the
+valuation's inputs (record: docs/reviews/reader-rw6b-p1-followups-codex-review.md).
 
-* F1/F11: a follow-up exposed since its valuation (or now owned by a repair
-  cold retry) is never served cold: DL2's check gate holds it, and the next
+* A follow-up exposed since its valuation (or now owned by a repair
+  cold retry) is never served cold: the intent control's check gate holds it, and the next
   re-valuation retires it with ``exposed_since_valuation`` (or
   ``repair_retry_owns``) and re-asks the question.
-* F2: an automatic follow-up never overrides the learner's explicit intent
+* An automatic follow-up never overrides the learner's explicit intent
   (Pause, Master, any commitment of their own on the item).
-* F3: the commitments, the digest receipt and the queue revision are
+* The commitments, the digest receipt and the queue revision are
   published in one transaction after the searches.
-* F5: daily re-valuation makes no model call (the serve-time exposure rule,
+* Daily re-valuation makes no model call (the serve-time exposure rule,
   persisted judgments only) and honours the source switches.
-* F6: a search stopped early stays incomplete with its continuation, even
+* A search stopped early stays incomplete with its continuation, even
   when it already chose a check.
-* F7: an open causal factor with competing repairs becomes a decision
+* An open causal factor with competing repairs becomes a decision
   question, its pending decision passed through to the valuation.
-* F9: a formative-only question is posed with the active predictor on an
+* A formative-only question is posed with the active predictor on an
   item anchor (never a prior's numeric update).
-* F10: the way back comes from the workbench session and the formative
+* The way back comes from the workbench session and the formative
   record when there was no inquiry.
-* F12: the attempt-familiarity discount is composed into the valuation.
+* The attempt-familiarity discount is composed into the valuation.
 
 Fakes only; no model call anywhere.
 """
@@ -78,7 +78,7 @@ def _impression(repo, item_id, minutes, proposal_id="pp_elsewhere"):
         connection.commit()
 
 
-# -- F1: an exposure since valuation keeps the check from being served cold ---------------------------
+# -- an exposure since valuation keeps the check from being served cold -------------------------------
 
 
 def test_f1_an_impression_since_valuation_holds_the_check_and_revaluation_retires_and_re_asks(tmp_path):
@@ -117,7 +117,7 @@ def test_f1_a_related_worked_example_is_only_a_label_for_a_discriminating_check(
     assert independent_reasons(["seen_in_proposal"], intent="discriminate") == ["seen_in_proposal"]
 
 
-# -- F2: explicit learner intent is never overridden -------------------------------------------------
+# -- explicit learner intent is never overridden -----------------------------------------------------
 
 
 @pytest.mark.parametrize("choice", ["pause", "master"])
@@ -153,7 +153,7 @@ def test_f2_creation_refuses_an_item_the_learner_committed_since_the_search(tmp_
     assert question["skipped"] == [{"ref": ITEM, "reason": "learner_intent"}]
 
 
-# -- F3: one publication after the searches ------------------------------------------------------------
+# -- one publication after the searches ----------------------------------------------------------------
 
 
 def test_f3_a_failure_before_the_digest_is_written_leaves_no_orphan_commitment(tmp_path, monkeypatch):
@@ -189,7 +189,7 @@ def test_f3_a_session_another_process_planned_meanwhile_is_not_published_twice(t
         assert connection.execute("SELECT COUNT(*) FROM commitments").fetchone()[0] == 1
 
 
-# -- F5: daily re-valuation makes no model call and honours the switches ------------------------------
+# -- daily re-valuation makes no model call and honours the switches ----------------------------------
 
 
 def test_f5_revaluation_never_reaches_the_exposure_judge(tmp_path, monkeypatch):
@@ -234,7 +234,7 @@ def test_f5_an_unjudged_worked_example_is_refreshed_in_the_background_under_both
     assert seen and RF.ENVELOPE in seen[0] and len(seen[0]) == 2
 
 
-# -- F6: an early stop keeps its continuation ------------------------------------------------------------
+# -- an early stop keeps its continuation ----------------------------------------------------------------
 
 
 class BudgetOnce(FakeSearch):
@@ -265,7 +265,7 @@ def test_f6_a_budget_stop_after_a_pick_stays_incomplete_and_resumes_with_the_pic
     assert sorted(refs) == sorted(set(refs)) and len(again["followup_commitment_ids"]) == 2
 
 
-# -- F7: a pending repair decision reaches the EVSI path --------------------------------------------------
+# -- a pending repair decision reaches the EVSI path ------------------------------------------------------
 
 
 def test_f7_an_open_causal_factor_with_competing_repairs_is_a_decision_question(tmp_path, monkeypatch):
@@ -304,7 +304,7 @@ def test_f7_revaluation_passes_the_stored_pending_decision(tmp_path, monkeypatch
     assert seen["pending_decision"] == {"hypothesis_set_id": "hs_1", "action_by_slot": {"h_a": "rc_1"}}
 
 
-# -- F9: a formative-only question is valued ------------------------------------------------------------
+# -- a formative-only question is valued ----------------------------------------------------------------
 
 
 class _Predictor:
@@ -341,7 +341,7 @@ def test_f9_a_formative_only_retention_question_reaches_a_valuation_problem(tmp_
     assert problem["prior_basis"] == "predictor:fake_predictor"
 
 
-# -- F10: the way back without an inquiry ----------------------------------------------------------------
+# -- the way back without an inquiry ---------------------------------------------------------------------
 
 
 def test_f10_the_workbench_session_carries_the_way_back_without_an_inquiry(tmp_path):
@@ -362,7 +362,7 @@ def test_f10_a_formative_record_and_the_studied_passage_are_the_fallbacks(tmp_pa
     assert roots == [] and spans == ["s2"]
 
 
-# -- F11: repair ownership by the assessed facets, at creation, re-valuation and serve -----------------
+# -- repair ownership by the assessed facets, at creation, re-valuation and serve ----------------------
 
 
 def _two_facet_item(vault):
@@ -416,7 +416,7 @@ def test_f11_a_repair_retry_scheduled_after_the_follow_up_takes_its_place(tmp_pa
     assert line["reason"] == RF.RETIRE_REPAIR_OWNS and line["detail"]["followup_task_id"] == "ft_1"
 
 
-# -- F12: the familiarity discount reaches the valuation ---------------------------------------------------
+# -- the familiarity discount reaches the valuation --------------------------------------------------------
 
 
 def test_f12_a_familiar_sibling_counts_for_less_than_its_undiscounted_value():

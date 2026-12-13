@@ -1,15 +1,15 @@
-"""Reader CA4 landing onto main: its interactions with Reader CA3 and CA5a.
+"""The table by point together with compare from anywhere and find this section.
 
-(i) CA5a's Compare on a found section, under ``reader_compare.by_point`` on
-    and off: with CA3 off it is CA5a's library-ask path (both passages
-    pinned), with CA3 on CA3's selection door narrowed to the hit's book. On,
+(i) Find-section's Compare on a found section, under ``reader_compare.by_point`` on
+    and off: with the compare scope off it is find-section's library-ask path (both passages
+    pinned), with the scope on its selection door narrowed to the hit's book. On,
     the server asks ``source_compare.v2`` and the table carries its points;
-    off, v1 is asked and the table is CA3's landing's exactly. (The frontend
+    off, v1 is asked and the table is exactly the scope's v1 table. (The frontend
     side, the right table rendered and a retry keeping the pins or the
     request, is pinned in findSectionByPoint.test.tsx.)
-(ii) CA3's tutor about the comparison shown (``comparisonId`` for a stored
+(ii) The scope's tutor about the comparison shown (``comparisonId`` for a stored
     comparison, ``passagesId`` for one that was not) and the named-book scope,
-    with v2 tables; "compare again by point" (CA3's pins door with the books
+    with v2 tables; "compare again by point" (the scope's pins door with the books
     the v1 table shows) keeps those books.
 (iii) The switch matrix ``reader_compare.by_point`` x
     ``reader_compare.scope_enabled`` x ``reader.correspondence.enabled``: the
@@ -65,13 +65,13 @@ def _assert_by_book(table: dict[str, Any]) -> None:
     assert all(row["contributes"] for row in table["rows"])
 
 
-# -- (i) CA5a's compare on a found section, by point and by book ----------------------------------------
+# -- (i) find-section's compare on a found section, by point and by book --------------------------------
 
 
 @pytest.mark.parametrize("by_point", [True, False])
 def test_i_ca5a_pinned_compare_is_v2_by_point_and_v1_by_book_when_off(tmp_path, monkeypatch, by_point):
-    """CA3 off: the hit's compare is CA5a's library ask anchored on the
-    section, both passages pinned (CA5a F5/F8: a retry reruns the same pins)."""
+    """Scope off: the hit's compare is find-section's library ask anchored on the
+    section, both passages pinned (so a retry reruns the same pins)."""
 
     paths, _repository = build_coverage_vault(tmp_path / "vault")
     set_config(paths, "reader_compare", scope_enabled=False, **({} if by_point else {"by_point": False}))
@@ -119,12 +119,12 @@ def test_i_ca3_selection_door_on_a_hit_is_v2_by_point_and_v1_by_book_when_off(tm
         assert asked["by_point"] is True
         _assert_by_point(table)
     else:
-        # CA3's landing exactly: no by_point in the request, no points in the table.
+        # Exactly the scope's v1 compare: no by_point in the request, no points in the table.
         assert "by_point" not in asked
         _assert_by_book(table)
 
 
-# -- (ii) CA3's tutor paths and named books with v2 tables ----------------------------------------------
+# -- (ii) the scope's tutor paths and named books with v2 tables ----------------------------------------
 
 
 @pytest.fixture
@@ -198,8 +198,8 @@ def test_ii_named_books_narrow_the_v2_table_to_their_columns(long_library):
 
 def test_ii_compare_again_by_point_keeps_the_books_the_v1_table_shows(long_library):
     """A v1 comparison of named books (shown while by_point was off), then
-    "compare again by point ▸": the frontend sends CA3's pins door with the
-    table's passages and the books it shows (comparePointTableCodexReview F6);
+    "compare again by point ▸": the frontend sends the scope's pins door with the
+    table's passages and the books it shows (comparePointTableCodexReview.test.tsx);
     the v2 table has those books' columns and no other."""
 
     paths, _repository, blocks, _tutor, seen = long_library

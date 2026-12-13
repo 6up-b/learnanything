@@ -1,4 +1,4 @@
-"""RW1a inquiry status (spec_reader_workbench_v1 §4.1, D4; gate G2).
+"""Reader inquiry status.
 
 An inquiry is a root exchange and its descendants. Its status is the root's
 existing ``question_events.resolution`` (open | resolved | dismissed), reopen

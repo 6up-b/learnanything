@@ -1,12 +1,12 @@
-"""Reader CA3, Codex final verify (codex-job 20261027-190623-5y4LdE): F10 (reopened) and F12.
+"""Compare from anywhere: an unstored comparison's passages, and a superseded job.
 
-* F10: a comparison that was not stored (its comparison step skipped or
+* A comparison that was not stored (its comparison step skipped or
   unavailable, or fewer than two books) may show more passages than any
   request bound: an anchor of 40 blocks and one passage per book. The server
   records every passage such a comparison showed under its own id
   (``passagesId``), so the tutor about it names that id and reads them all,
   as it does a stored comparison's (``comparisonId``).
-* F12: refining a comparison runs a new job under the same ask. A job that
+* Refining a comparison runs a new job under the same ask. A job that
   was cancelled or superseded (a newer comparison of the ask started) never
   rebinds the ask: the comparison shown keeps resolving, for the tutor and
   for Keep, whenever the older job finishes.
@@ -44,7 +44,7 @@ def library(tmp_path, monkeypatch):
 
     real = service.propose_comparison
     llm = LastWordsLLM()
-    #: Comparisons naming these books wait here until the test releases them (F12).
+    #: Comparisons naming these books wait here until the test releases them (the superseded job).
     gates: dict[str, threading.Event] = {}
 
     def propose(*args, **kwargs):
@@ -79,7 +79,7 @@ def _skip_the_comparison_step(monkeypatch) -> None:
     monkeypatch.setattr(compare_module, "route_skip", lambda *a, **k: "skipped: source_compare is off")
 
 
-# -- F10: an unstored comparison's passages are the server's ------------------------------------------
+# -- an unstored comparison's passages are the server's -----------------------------------------------
 
 
 def test_f10_an_unstored_comparison_of_a_40_block_anchor_reaches_the_tutor_whole(library, monkeypatch):
@@ -161,7 +161,7 @@ def test_f10_while_ca3_is_off_there_is_no_passages_id(library, monkeypatch):
         call(ctx, "reader.library_ask_tutor", {"askId": table["askId"], "passagesId": table["passagesId"]})
 
 
-# -- F12: a superseded comparison job never rebinds the ask ----------------------------------------------
+# -- a superseded comparison job never rebinds the ask ---------------------------------------------------
 
 
 def _first(ctx, blocks) -> dict:
@@ -196,7 +196,7 @@ def test_f12_an_older_refinement_finishing_last_leaves_the_shown_comparison_boun
     answer = call(ctx, "reader.library_ask_tutor", {"askId": ask_id, "comparisonId": shown["comparisonId"]})
     assert answer["groundedKeys"]
     kept = call_rpc(ctx, "reader.library_compare_keep", {"askId": ask_id, "comparisonId": shown["comparisonId"]})
-    assert kept["kept"]["keptAt"], kept  # kept, not refused as a comparison the ask no longer shows
+    assert kept["kept"]["keptAt"], kept  # kept, not refused as a comparison the ask has stopped showing
 
 
 def test_f12_a_refinement_that_finishes_unsuperseded_binds_as_before(library):
@@ -204,7 +204,7 @@ def test_f12_a_refinement_that_finishes_unsuperseded_binds_as_before(library):
     first = _first(ctx, blocks)
     refined = finish_job(ctx, _refine(ctx, first["askId"], ["src_text"]))
     assert refined["comparisonId"] and refined["comparisonId"] != first["comparisonId"]
-    # The ask shows the newer comparison; the older one is no longer the ask's.
+    # The ask shows the newer comparison; the older one has stopped being the ask's.
     answer = call(ctx, "reader.library_ask_tutor", {"askId": first["askId"], "comparisonId": refined["comparisonId"]})
     assert answer["groundedKeys"]
     with pytest.raises(SidecarError):

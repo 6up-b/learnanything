@@ -1,11 +1,11 @@
-"""Reader workbench RW3a: margin cues from the Guide (spec_reader_workbench_v1 §6).
+"""Margin cues from the Guide.
 
 The Guide's own ``recent_misunderstanding`` passages become quiet margin marks:
-the margin and the rail agree (G30), the copy is fixed templates that say what
-connects (G16), each section shows at most the learner's density budget (G14),
+the margin and the rail agree, the copy is fixed templates that say what
+connects, each section shows at most the learner's density budget,
 held-out and exam material never carries a cue, taps are salience-only events
 and ``learner_card`` verdicts on ``passage_cue``, and nothing a cue does reaches
-evidence, mastery, projections, FSRS or the plan (G13). Fakes only.
+evidence, mastery, projections, FSRS or the plan. Fakes only.
 """
 
 from __future__ import annotations
@@ -39,7 +39,7 @@ from tests.reader_cues_helpers import (
     _plan_and_cues,
 )
 
-#: Trait words and, about the learner's work, verdict words (spec G16, UX U6).
+#: Trait words and, about the learner's work, verdict words: a cue's copy says what connects, never these.
 BANNED = re.compile(
     r"\b(weak|you don'?t understand|you struggle|you always|wrong|error|errors|mistake|mistakes|"
     r"confused|failed|failure|overdue)\b",
@@ -47,7 +47,7 @@ BANNED = re.compile(
 )
 
 
-# -- G30: the margin and the rail agree ---------------------------------------------------------
+# -- the margin and the rail agree --------------------------------------------------------------
 
 
 def test_each_cue_is_one_of_the_rails_misunderstanding_passages_in_the_rails_order(tmp_path):
@@ -79,7 +79,7 @@ def test_no_misunderstanding_no_cue(tmp_path):
     assert cues["marks"] == []
 
 
-# -- G14: the density budget; every section, every density --------------------------------------
+# -- the density budget; every section, every density -------------------------------------------
 
 
 @pytest.mark.parametrize("density,budget,expected_u1", [("off", 0, 0), ("fewer", 1, 1), ("normal", 2, 2), ("more", 4, 3)])
@@ -150,7 +150,7 @@ def test_a_cue_on_held_out_material_cannot_be_tapped(tmp_path):
         RCU.find_cue(vault, repository, extraction_id="ext1", cue_id=s5["cue_id"], plan=plan)
 
 
-# -- G16: fixed templates that say what connects ------------------------------------------------
+# -- fixed templates that say what connects -----------------------------------------------------
 
 
 def test_cue_copy_is_fixed_templates_that_never_judge_the_learner(tmp_path):
@@ -171,7 +171,7 @@ def test_cue_copy_is_fixed_templates_that_never_judge_the_learner(tmp_path):
         assert not BANNED.search(mark["note"] + " " + mark["because"])
 
 
-# -- G30 on the split: the diagnoser's statement, as the rail names it ---------------------------
+# -- the margin and the rail agree on the split: the diagnoser's statement -----------------------
 
 
 def test_a_split_cue_names_the_diagnosers_statement_as_the_rail_does(tmp_path):
@@ -198,7 +198,7 @@ def test_a_split_cue_names_the_diagnosers_statement_as_the_rail_does(tmp_path):
     assert mark["earlier"]["attempt_id"] == result.attempt_id
     assert mark["earlier"]["practice_item_id"] == "pi_svd_compute_001"
     assert mark["earlier"]["prompt"]
-    # "Open" shows the cited attempt itself: the learner's own answer (review F7).
+    # "Open" shows the cited attempt itself: the learner's own answer.
     assert mark["earlier"]["answer"] == "A = U Sigma V wrong"
     assert mark["because"] == f"Because: your answer on {mark['earlier']['answered_on']} · from the Guide's citations"
     # The note never repeats the statement (details on demand: "Open").
@@ -206,7 +206,7 @@ def test_a_split_cue_names_the_diagnosers_statement_as_the_rail_does(tmp_path):
     assert pending_plan is not None
 
 
-# -- "Open" shows the earlier work: the learner's own answer (review F7) -------------------------
+# -- "Open" shows the earlier work: the learner's own answer -------------------------------------
 
 
 def test_open_carries_the_cited_attempts_answer_in_the_learners_words(tmp_path):
@@ -356,7 +356,7 @@ def test_the_client_records_cue_impressions_and_cannot_forge_a_tap(tmp_path):
             RI.record_activity(repository, [{"kind": "reader_action_invoked", "event": forged, "payload": {}}])
 
 
-# -- G13: display only --------------------------------------------------------------------------
+# -- display only -------------------------------------------------------------------------------
 
 
 def test_cues_and_their_taps_write_no_evidence_mastery_fsrs_or_plan_row(tmp_path):
@@ -495,7 +495,7 @@ def test_a_transcript_passage_carries_a_cue_like_any_source(tmp_path):
     assert [mark["span_id"] for mark in cues["marks"]] == [source["span_id"]]
 
 
-# -- the report: the cue funnel (spec §15) -------------------------------------------------------
+# -- the report: the cue funnel ------------------------------------------------------------------
 
 
 def test_the_report_counts_marks_shown_taps_and_choices_against_marks_shown(tmp_path):

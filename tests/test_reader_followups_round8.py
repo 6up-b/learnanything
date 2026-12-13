@@ -1,8 +1,7 @@
-"""Reader RW6b part 1: round 8, the re-valuation freshness guard (Sol verify
-job ``20261031-211907-zauFg9``), reproduced first
-(docs/reviews/reader-rw6b-p1-followups-codex-review.md, "Round 8").
+"""Reader follow-ups: the re-valuation freshness guard
+(record: docs/reviews/reader-rw6b-p1-followups-codex-review.md).
 
-Re-valuation now has the whole-row freshness guard publication has: one
+Re-valuation has the whole-row freshness guard publication has: one
 digest's decisions (retirements, prunings, re-ask markers, the queue
 revision) are computed from one snapshot and committed only if the row is
 still that snapshot inside the commit transaction; otherwise all are

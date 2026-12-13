@@ -1,11 +1,10 @@
-"""A Reader question recorded before its source context was (followups after
-nov1c: the provenance follow-up of reading-derived gaps).
+"""A Reader question recorded before its source context was.
 
 ``reading_sources`` places the passage a Reader question was asked on from its
 ``question_events.source_context_json``. Questions recorded before migration 117
 kept only the synthetic ``note_id`` span key (``tutor_qa.reader_span_key``:
 ``span:<extraction>/<span>``), so their context is NULL and they failed closed as
-unreadable even though the key names the passage exactly. Such a question is now
+unreadable even though the key names the passage exactly. Such a question is
 placed from its ``note_id`` and checked against exam material like any other
 placed span; anything still unplaceable (no key, a key that names no block, a
 recorded context that names nothing) keeps failing closed.
@@ -89,7 +88,7 @@ def test_a_reader_question_that_still_cannot_be_placed_fails_closed(tmp_path, mo
 
 def test_a_question_outside_the_reader_is_unchanged(tmp_path, monkeypatch):
     """Only the Reader keys its questions by span: a library or practice question
-    with no recorded context reads no passage, as before."""
+    with no recorded context reads no passage."""
 
     env = _world(tmp_path, monkeypatch)
     _question(env, "q_library", context="library", note_id="note_vectors")

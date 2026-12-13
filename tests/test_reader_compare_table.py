@@ -1,4 +1,4 @@
-"""RW4a's compare table over the sources spec's compare_sources (spec_reader_workbench_v1 §7.3; G18).
+"""The library compare table over the source service's compare_sources.
 
 * The Reader calls the service's ``compare_sources`` (faked here, then
   present) with its own caller and shows only lines that passed the service's
@@ -6,7 +6,7 @@
   reaches the table.
 * One row per source, the open source's passage first; every cell is a line
   with its own source's quote; there is no consensus row or heading.
-* Display only: without RW4d's keep, nothing is written to ``source_objects``
+* Display only: without the keep, nothing is written to ``source_objects``
   or their relations, and no concept edge, facet, prerequisite or LO changes;
   the ask row records only the comparison's id.
 """

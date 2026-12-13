@@ -1,12 +1,12 @@
-"""RW1b's missed answers as learner text (spec_reader_workbench_v1 §4.2, §3.4 item 13; G36).
+"""The Reader's missed formative answers as learner text.
 
 A next-step, why-step or assumption answer the learner marks *partly* or *no*
 becomes one ``reader_formative`` learner text, read by learner-text gaps'
 reader with its own task; a match, a "show me" with no answer, and either
 switch off queue nothing. Reading it writes only learner-text gap rows,
 their jobs, ledger rows and receipts: no attempt, evidence, mastery,
-certification, coldness, FSRS state or probe observation (W1's tiers). The
-``ReaderObservationV1`` record RW6a reads gains the gaps named from it.
+certification, coldness, FSRS state or probe observation. The
+``ReaderObservationV1`` record the recap reads gains the gaps named from it.
 
 Every model is a fake.
 """
@@ -38,7 +38,7 @@ CLOCK = FrozenClock(NOW)
 GAP_TABLES = {"learner_text_gaps", "learner_text_gap_jobs", "judgment_ledger", "model_call_receipts",
               "text_write_provenance", "interaction_events", "judgment_work_claims"}
 # A receipt, never learner state: at the head the gap reader asks the tier-1 Decider (mvp-0.22 on), and its
-# exclusion while the Decider is not ready leaves a decision record (arc B, ``learnloop.provenance``).
+# exclusion while the Decider is not ready leaves a decision record (``learnloop.provenance``).
 GAP_TABLES = GAP_TABLES | {"decision_records"}
 # A derived display row, never learner state: a written gap's passages (the authored question's passage).
 GAP_TABLES = GAP_TABLES | {"learner_text_gap_spans"}
@@ -130,7 +130,7 @@ def test_the_dispatcher_reads_the_answer_with_its_question_passage_and_expected_
     assert "singular value decomposition" in text.context["passage"].lower()
     assert text.anchor_learning_object_ids == ("lo_svd_definition",)
     assert text.attempt_id is None and text.practice_item_id is None
-    # workbench_text is admitted by the schema for RW2b; nothing reads it yet.
+    # workbench_text is admitted by the schema for the workbench's text; an id with no such text reads as nothing.
     assert learner_text(vault, repo, "workbench_text", "anything") is None
 
 
@@ -175,7 +175,7 @@ def test_the_widened_kinds_reach_the_salience_firewall_unchanged():
     from learnloop.diagnosis.text_gaps.contract import READABLE_SOURCE_KINDS, SOURCE_KINDS
 
     assert {"reader_formative", "workbench_text"} <= set(SOURCE_KINDS)
-    # RW2b built the workbench_text adapter: readable now, and non-serving.
+    # The workbench_text adapter makes it readable, and non-serving.
     from learnloop.diagnosis.text_gaps.contract import NON_SERVING_SOURCE_KINDS
 
     assert "workbench_text" in READABLE_SOURCE_KINDS and "workbench_text" in NON_SERVING_SOURCE_KINDS

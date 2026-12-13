@@ -1,21 +1,19 @@
-"""Reader follow-ups (Nov 1), item 2: extraction-qualified span keys for the
-reading-only Reader RPCs. Closes CA6b's landing open item 1
-(``docs/reviews/reader-ca6b-second-pane-intent.md``): "Extraction-qualified span
-keys for the reading-only RPCs, where the reading id is the only provenance on
-the wire: ``workbench.open`` (problem spans, source exercise), ``reader.ask``,
-``set_answer_mode``, ``route_intent``, ``active_question``, both figure
-requests, ``reader.library_ask`` and ``enqueue_request``."
+"""Extraction-qualified span keys for the reading-only Reader RPCs, where the
+reading id is the only provenance on the wire: ``workbench.open`` (problem
+spans, source exercise), ``reader.ask``, ``set_answer_mode``, ``route_intent``,
+``active_question``, both figure requests, ``reader.library_ask`` and
+``enqueue_request`` (record: ``docs/reviews/reader-ca6b-second-pane-intent.md``).
 
 Production extractors number every book ``s0``, ``s1``, ...: a span id another
-book also has passed the membership check on these RPCs. Each now takes the
+book also has would pass a membership check on these RPCs. Each takes the
 passages as ``extraction:span`` keys (``spanKeys``), formed where the passage was
 taken, and the one guard (``source_identity.require_identity``) refuses a key
 naming another reading (``span_key_reading``) and a bare id sent without its key
 (``span_key_missing``), writing nothing. A request whose keys name its own
-reading passes the guard; a request with no keys is checked as before.
+reading passes the guard, and so does a request from a caller that sends no keys.
 
-Two books with the same span ids (``ext_x`` / ``ext_y``: s0, s1, s2; the CA6b
-round-6 ``twins``). Every model is a fake; nothing leaves the machine.
+Two books with the same span ids (``ext_x`` / ``ext_y``: s0, s1, s2; the
+``twins`` fixture). Every model is a fake; nothing leaves the machine.
 """
 from __future__ import annotations
 
@@ -91,7 +89,7 @@ def test_ca6b_open1_a_bare_id_without_its_key_is_refused(twins, method, build):
 @pytest.mark.parametrize(("method", "build"), REQUESTS, ids=IDS)
 def test_ca6b_open1_keys_naming_the_requests_own_reading_pass_the_guard(twins, method, build):
     paths, _repository = twins
-    for keys in (["ext_x:s1"], None):  # keyed by the app, or a caller that sends no keys (as before)
+    for keys in (["ext_x:s1"], None):  # keyed by the app, or a caller that sends no keys
         params = build(keys)
         try:
             call(context(paths.root), method, params)

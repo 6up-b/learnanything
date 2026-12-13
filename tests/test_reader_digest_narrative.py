@@ -1,5 +1,5 @@
-"""Reader workbench RW6b part 2: the session narrative (spec_reader_workbench_v1
-§9.2, §9.5, §9.6; UX §4.8, W14; G25; docs/reviews/reader-rw6b-p2-digest-card.md).
+"""The Reader digest's second part: the session narrative
+(record: docs/reviews/reader-rw6b-p2-digest-card.md).
 
 * Written once per session, in the background, from the session's typed
   summary only (the digest row's ``summary_json``: no learner text), on route
@@ -9,7 +9,7 @@
   again.
 * ``digest.narrative_enabled`` / ``digest.enabled`` off: no route call and no
   narrative in any payload (part 1 exactly).
-* W14 states: landed, failed (dropped), capped, unreachable (plan down, no
+* The narrative's states: landed, failed (dropped), capped, unreachable (plan down, no
   price, no route), pending.
 * Never evidence: rebuild --shadow stays 0/0/0 with a narrative present; a
   narrative written meanwhile never supersedes part 1's plan.
@@ -193,7 +193,7 @@ def test_switched_off_there_is_no_route_call_and_no_narrative_anywhere(tmp_path,
     assert fake.calls == 0
 
 
-# -- W14's states: capped, unreachable (plan down, no price), pending ---------------------------
+# -- the narrative's states: capped, unreachable (plan down, no price), pending -----------------
 
 
 def test_a_metered_route_past_todays_cap_is_capped_and_sends_nothing(tmp_path):
@@ -360,7 +360,7 @@ def test_a_narrative_written_meanwhile_never_supersedes_part_1s_plan(tmp_path):
     assert second["narrative_md"] == NarrativeFake().text  # the narrative stays
 
 
-# -- Codex review F3: one paid call per session across processes ---------------------------------
+# -- one paid call per session across processes --------------------------------------------------
 
 
 class BlockingFake(NarrativeFake):
@@ -437,7 +437,7 @@ def test_rebuild_shadow_is_zero_with_a_narrative_present(tmp_path):
         assert connection.execute("SELECT * FROM reader_session_digests").fetchall() == digests_before
 
 
-# -- Codex re-review F3: the claim's liveness before the request and at publication --------------
+# -- the claim's liveness before the request and at publication ----------------------------------
 
 
 def _lapse_and_take_over(repo, digest_id: str) -> None:
@@ -507,7 +507,7 @@ def test_a_lease_lost_during_the_call_never_publishes_and_the_answer_is_not_paid
     assert _row(repo, row["id"])["narrative_md"] == first.text
 
 
-# -- Final verify F3: no takeover sends while the predecessor's request may be outstanding ---------
+# -- no takeover sends while the earlier holder's request may be outstanding -----------------------
 
 
 class LeaseClock:
@@ -669,7 +669,7 @@ def test_a_holder_that_stops_renewing_is_taken_over_only_after_its_request_timed
             return real_renew(connection, owner=owner, **kwargs)
 
         monkeypatch.setattr(map_builder, "renew_claim", dead_holder)
-        # Just before the lease runs out its request may still be outstanding: no successor sends.
+        # Just before the lease runs out its request may still be outstanding: no process taking over sends.
         lease_clock.advance((expires - lease_clock.now).total_seconds() - 1)
         early = NarrativeFake(text="Too early.")
         assert RN.narrate_digest(load_vault(vault.root), Repository(repo.sqlite_path), row["id"], client=early,

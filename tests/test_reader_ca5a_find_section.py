@@ -1,9 +1,9 @@
-"""Reader CA5a: find this section in my other books (ux_reader_compare_ask_v1 §6.2, §6.3, §13).
+"""Find this section in my other books.
 
-The Guide's pressed action reads C0a's ``reader.correspondents``: for a
+The Guide's pressed action reads the coverage judge's ``reader.correspondents``: for a
 section with no judged coverage, the live search hits grouped by book, each
 "found by search, not checked", with no treatment words, no model call and no
-write. *Not about this* on a hit is C0a's correction. The presentation's kill
+write. *Not about this* on a hit is the coverage judge's correction. The presentation's kill
 switch is ``reader.correspondence.enabled``, respecting ``curriculum.enabled``.
 
 Every model is a fake; nothing leaves the machine.
@@ -43,7 +43,7 @@ def test_the_switch_is_on_by_default():
 def test_the_prompt_contract_carries_the_action_only_while_both_switches_are_on(tmp_path):
     paths, _repository = build_coverage_vault(tmp_path / "on")
     contract = call(_ctx(paths), "reader.prompt_contract", {})
-    # Reader CA5 shares the key: its one-line entry and the line's hide preferences.
+    # Also in your books shares the key: its one-line entry and the line's hide preferences.
     assert contract["correspondence"] == {"enabled": True, "findSection": True, "alsoInBooks": True, "hiddenEverywhere": False, "hiddenSources": []}
 
     for name, config in (("reader_off", "[reader.correspondence]\nenabled = false"),
@@ -129,7 +129,7 @@ def test_not_about_this_on_a_hit_is_a_c0a_correction_with_undo(tmp_path):
             "learning_object_id": lo_id, "choice": "not_about"})
         assert out["correction"]["learnerOverride"] == "not_about"
     after = table_counts(repository)
-    # Exactly C0a's correction: one learner row and one learner_card verdict per LO, nothing else.
+    # Exactly the coverage judge's correction: one learner row and one learner_card verdict per LO, nothing else.
     changed = {name: after[name] - before[name] for name in after if after[name] != before.get(name)}
     assert changed == {"section_coverage": len(los), "judgment_ledger": len(los)}
     with repository.connection() as connection:
@@ -152,7 +152,7 @@ def test_not_about_this_on_a_hit_is_a_c0a_correction_with_undo(tmp_path):
     assert _hits(call(ctx, "reader.correspondents", FIND)) == _hits(view)
 
 
-# -- Codex review F1, F2: the peek ---------------------------------------------------------------------
+# -- the peek ------------------------------------------------------------------------------------------
 
 LAY_CHAR = {"extraction_id": "ext_lay", "section_id": "lay_char"}
 
@@ -165,8 +165,8 @@ def _exposed(repository, extraction_id="ext_lay"):
 
 
 def test_f1_the_generic_span_read_runs_on_into_the_held_out_unit(tmp_path):
-    """The reproduction: Lay §5.2 is short and §5.9 (held out) follows it, so the
-    span read the peek used to make returns the held-out sentinel among its neighbours."""
+    """The hazard: the fixture's Lay §5.2 is short and §5.9 (held out) follows it, so a
+    generic span read returns the held-out sentinel among its neighbours; the peek must not use it."""
 
     from tests.section_coverage_fixtures import HELD_OUT_SENTINEL
 
@@ -265,7 +265,7 @@ def test_f2_a_peeked_paragraph_that_is_a_cold_items_source_makes_the_receipt_see
     assert scan() == ["cold_item_source_span_viewed"]
 
 
-# -- Codex review F3, F6: not about this as one operation ------------------------------------------------
+# -- not about this as one operation ---------------------------------------------------------------------
 
 
 def _dismiss(ctx, target, operation_id, *, origin=FIND, undo_of=None):
@@ -294,7 +294,7 @@ def test_f3_not_about_this_is_one_operation_and_a_repeat_writes_nothing(tmp_path
     assert record["replayed"] is False
     after = table_counts(repository)
     changed = {name: after[name] - before[name] for name in after if after[name] != before.get(name)}
-    # C0a's row and verdict per LO, plus the operation's own pair verdict.
+    # The coverage judge's row and verdict per LO, plus the operation's own pair verdict.
     assert changed == {"section_coverage": 1, "judgment_ledger": 2}
     assert (first["sourceId"], first["sectionId"]) not in _hits(call(ctx, "reader.correspondents", FIND))
     # A lost reply: the same request again answers from the record and writes nothing.
@@ -407,15 +407,15 @@ def test_f6_dismissing_is_off_with_the_presentations_switch_and_refuses_protecte
     assert refused.value.code == "withheld" and table_counts(repository) == before
 
 
-# -- Landing onto mvp-0.38: the peek and the cold-retry reschedule -----------------------------------------
+# -- the peek and the cold-retry reschedule (mvp-0.38) -----------------------------------------------------
 
 
 def test_a_peeked_paragraph_that_is_the_replacement_surfaces_source_is_skipped_by_the_reschedule(
         tmp_path, monkeypatch):
-    """The cold-retry reschedule (mvp-0.38, its Codex review F1) skips a candidate
+    """The cold-retry reschedule (mvp-0.38) skips a candidate
     surface already hard-contaminated since the primed attempt, through the
     final receipt's own exposure scan. A correspondent peek shows a paragraph,
-    records it (Codex review F2), and that row must reach the scan: the repair's
+    records it, and that row must reach the scan: the repair's
     one spare surface was authored from the peeked paragraph, so help on the due
     cold retry withdraws it and schedules nothing on that surface."""
 

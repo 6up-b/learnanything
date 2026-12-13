@@ -1,9 +1,9 @@
-"""Reader CA3, Codex review (codex-job 20261027-181031-WuQtZY): the backend findings.
+"""Compare from anywhere: pins under named books, and a multi-block anchor.
 
-* F3: with named books, a pin from another book is dropped with its reason
-  before verification (Q13: only the named books, and the anchor's, are
+* With named books, a pin from another book is dropped with its reason
+  before verification (only the named books, and the anchor's, are
   compared); the anchor stays the one exception.
-* F4: an anchor of several blocks keeps every block: the stored entry and
+* An anchor of several blocks keeps every block: the stored entry and
   the cache identity name the whole span set, Keep rechecks (and cites) a
   quote against the block that holds it, and the table row gives the tutor
   every block of the passage.
@@ -26,7 +26,7 @@ def textbook(tmp_path):
     return build_textbook_vault(tmp_path / "vault")
 
 
-# -- F3: pins obey the named-book restriction ---------------------------------------------------------
+# -- pins obey the named-book restriction -------------------------------------------------------------
 
 
 def test_f3_a_pin_from_a_book_not_named_is_dropped_before_verification(textbook):
@@ -69,7 +69,7 @@ def test_f3_without_named_books_a_pin_is_compared_as_today(textbook):
     assert "src_third" in {entry["source_id"] for entry in result.sources}
 
 
-# -- F4: a multi-block anchor is the whole passage ----------------------------------------------------
+# -- a multi-block anchor is the whole passage --------------------------------------------------------
 
 
 def test_f4_the_stored_entry_and_cache_identity_name_every_anchor_block(textbook):
@@ -114,7 +114,7 @@ def test_f4_a_one_block_anchor_is_stored_as_before(textbook):
 @pytest.fixture
 def library(tmp_path, monkeypatch):
     paths, repository, _spans = build_library_vault(tmp_path / "vault")
-    # CA3's keep by source (Reader CA4's cells are pinned in its own tests).
+    # The keep by source (the table by point's cells are pinned in its own tests).
     set_config(paths, "reader_compare", by_point=False)
     import learnloop.instructional.sources as service
 

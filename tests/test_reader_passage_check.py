@@ -1,15 +1,15 @@
-"""RW1a Codex review: the reconnect line's passage check as a paid, untrusted-input call.
+"""The reconnect line's passage check as a paid, untrusted-input call.
 
-* **F1, isolation.** The passage is untrusted source text, so the request is an
+* **Isolation.** The passage is untrusted source text, so the request is an
   isolated turn (no files, tools, connectors or vault); a transport that cannot
   isolate it is refused before any request.
-* **F2, spend.** Every check is admitted through the Phase 1 framework
+* **Spend.** Every check is admitted through the spend framework
   (``learnloop.ai.spend``) before it is sent: a daily count of checks, a
   per-check dollar cap on a metered route at the owner's price (an unknown
   price is refused), one admitted request per physical request on a metered
   route; Codex on the subscription is ``estimated_only``. Receipts are written
   before the request, so failed calls count.
-* **F3, one check per reuse key.** A durable claim on (root exchange, prompt
+* **One check per reuse key.** A durable claim on (root exchange, prompt
   version) is taken before the model call; a second worker makes no call; a
   late completion never replaces the row the learner already saw; the queue
   never holds two live jobs for one key; the database refuses a second row.
@@ -51,7 +51,7 @@ def _job_ctx(repo, vault, client, root, *, job_id="ijob_1"):
     )
 
 
-# -- F1: an isolated turn, failing closed ---------------------------------------------
+# -- an isolated turn, failing closed -------------------------------------------------
 
 def test_the_passage_check_request_is_an_isolated_turn(tmp_path):
     vault, repo = _guide_setup(tmp_path)
@@ -83,7 +83,7 @@ def test_the_job_fails_closed_with_a_named_reason_when_isolation_is_unavailable(
     assert client.requests == []
 
 
-# -- F2: spend admission before generation --------------------------------------------
+# -- spend admission before generation ------------------------------------------------
 
 def test_a_metered_route_without_an_owner_price_makes_no_request(tmp_path):
     vault, repo = _guide_setup(tmp_path)
@@ -204,7 +204,7 @@ def test_the_vaults_spend_settings_reach_the_check(tmp_path):
     assert spend.output_tokens > 0
 
 
-# -- F3: one check per (root exchange, prompt version) --------------------------------
+# -- one check per (root exchange, prompt version) ------------------------------------
 
 def test_the_database_refuses_a_second_row_for_one_reuse_key(tmp_path):
     vault, repo = _guide_setup(tmp_path)
@@ -238,7 +238,7 @@ def test_overlapping_workers_make_one_model_call_and_one_row(tmp_path):
     gate.set()
     thread.join(10)
     assert len(_inquiry_rows(repo)) == 1 and outcome["a"]["id"] == _inquiry_rows(repo)[0]["id"]
-    # Once it landed, every later request reuses it without a call.
+    # Once it is stored, every later request reuses it without a call.
     again = RecordingClient()
     assert _author(repo, again, root, owner="job_c")["id"] == outcome["a"]["id"] and again.requests == []
 
@@ -316,18 +316,18 @@ def test_a_second_request_while_one_is_live_joins_its_job(tmp_path):
     again = jobs.enqueue_reader_inquiry_check(extraction_id="ext1", inquiry_root_event_id="root_a", anchor_span_ids=["s1"])
     other = jobs.enqueue_reader_inquiry_check(extraction_id="ext1", inquiry_root_event_id="root_b", anchor_span_ids=["s1"])
     assert again == first and other != first
-    # A finished (here: cancelled) job no longer holds the key: a new request queues anew.
+    # A finished (here: cancelled) job releases the key: a new request queues anew.
     jobs.cancel_batch(first)
     assert jobs.enqueue_reader_inquiry_check(extraction_id="ext1", inquiry_root_event_id="root_a", anchor_span_ids=["s1"]) != first
 
 
-# -- Codex re-review ------------------------------------------------------------------
+# -- the daily count, claims left by ended jobs, the dollar cap -------------------------
 #
-# F2 (reopened): the daily count is reserved atomically with the receipt, so two
+# The daily count is reserved atomically with the receipt, so two
 # workers on different inquiries can never both read spare capacity and send.
-# F13: a claim left by a job that ended is taken over at once; a claim a live
+# A claim left by a job that ended is taken over at once; a claim a live
 # job holds is waited on (the job stays running), never "completed" with no
-# question. F15: a dollar-cap refusal is not reported as a missing price.
+# question. A dollar-cap refusal is not reported as a missing price.
 
 def test_concurrent_checks_on_different_inquiries_never_overrun_the_daily_count(tmp_path, monkeypatch):
     from learnloop.db.repositories import Repository

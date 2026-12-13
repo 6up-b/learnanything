@@ -1,4 +1,4 @@
-"""Reader CA4: the table by point (ux_reader_compare_ask_v1 §5, X3-X5, §12.2; K13).
+"""The table by point.
 
 * ``compare_sources(by_point=True)`` asks ``source_compare.v2`` on the same
   route in one call: points with labels; per source a cell, the book's
@@ -10,12 +10,12 @@
   perspective ("not found in your library"). No consensus field.
 * Stored in ``source_comparisons.comparison_json`` (no migration), cached
   under its own identity; a v1 row is never reused for it.
-* Keep maps a kept row to today's proposals, one claim per cell with the
+* Keep maps a kept row to the existing proposals, one claim per cell with the
   row's label in ``content_json``; takes on a row or on the whole comparison;
   a hidden row is left out before Keep and superseded after it, and showing
   it proposes it again.
 * ``reader_compare.by_point`` off: the Reader requests v1 and the table, the
-  contract and the keep are today's; ``max_perspectives`` is a config key.
+  contract and the keep are the by-book ones; ``max_perspectives`` is a config key.
 
 Every model is a fake (no network).
 """
@@ -303,7 +303,7 @@ def test_a_cell_names_the_anchor_block_that_holds_its_quote(textbook):
 
 
 def test_a_quote_across_two_anchor_blocks_is_not_shown_as_one_blocks_words(textbook):
-    """Codex review F5: a quote verified against the joined anchor but held by
+    """A quote verified against the joined anchor but held by
     neither block alone names no block (Peek/Open would show part of it and
     Keep could not cite it): the cell is not addressed and listed as dropped."""
 
@@ -391,7 +391,7 @@ def test_a_v1_comparison_kept_before_ca4_reopens_by_book(tmp_path, monkeypatch):
     asked = _ask(ctx)
     call(ctx, "reader.library_compare", {"askId": asked["askId"], "pinnedSpanKeys": PINS})
     call(ctx, "reader.library_compare_keep", {"askId": asked["askId"]})
-    # CA4 turned on: the old keep still opens, by book, with today's cells.
+    # The table by point turned on: the old keep still opens, by book, with its by-book cells.
     text = (paths.root / "learnloop.toml").read_text(encoding="utf-8").replace("by_point = false", "by_point = true")
     (paths.root / "learnloop.toml").write_text(text, encoding="utf-8")
     reopened = call(context(paths.root), "reader.library_compare_reopen", {"askId": asked["askId"]})
@@ -483,7 +483,7 @@ def test_a_row_hidden_before_keep_is_left_out(library):
 
 
 def test_a_take_waiting_on_a_hidden_row_goes_with_showing_it(library):
-    """Codex review F2: the client keeps a hidden row's take out of Keep (Keep
+    """The client keeps a hidden row's take out of Keep (Keep
     would refuse it: the row has nothing kept) and sends it with the request
     that shows the row again; the row is proposed again, then the take sits
     on its claims."""
@@ -560,14 +560,14 @@ def test_reopening_a_keep_by_point_shows_what_was_kept_and_its_hidden_rows(libra
     main = reopened["points"][0]
     assert len(_quoted(main)) == len(_quoted(table["points"][0]))
     assert main["relations"] == table["points"][0]["relations"]
-    # Switched off, the same keep reopens by book (today's table).
+    # Switched off, the same keep reopens by book (the by-book table).
     set_config(paths, "reader_compare", by_point=False)
     by_book = call(context(paths.root), "reader.library_compare_reopen", {"askId": asked["askId"]})
     assert "points" not in by_book and by_book["rows"]
 
 
 def test_switched_off_a_hidden_row_sharing_a_quote_stays_hidden_by_book(tmp_path, monkeypatch):
-    """Codex review F1: two rows quote the same sentence of one book with
+    """Two rows quote the same sentence of one book with
     different lines; the second is hidden. Reopened by book (switch off),
     only the kept cell's line shows: the filter is the kept cell (its row and
     passage), not the quote's text."""
@@ -608,7 +608,7 @@ def test_switched_off_rows_and_row_takes_are_refused(tmp_path, monkeypatch):
             call(ctx, "reader.library_compare_keep", {"askId": asked["askId"], **params})
         assert caught.value.code == "reader_compare_by_point_disabled"
     assert _rows(repository, "SELECT * FROM source_objects") == []
-    # Today's keep is untouched: one claim per source.
+    # The by-book keep is untouched: one claim per source.
     call(ctx, "reader.library_compare_keep", {"askId": asked["askId"]})
     stored = _kept_json(repository, asked["askId"])
     assert "layout" not in stored and len(stored["objects"]) == 2

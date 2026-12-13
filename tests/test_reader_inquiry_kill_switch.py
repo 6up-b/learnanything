@@ -1,10 +1,10 @@
-"""RW1a's kill switch (``reader_inquiry.enabled``): off is today's flat rail.
+"""The inquiry kill switch (``reader_inquiry.enabled``): off is the flat rail.
 
-Spec §12: with the switch off, every RPC RW1a touches answers byte-identically
+With the switch off, every RPC the inquiry envelope touches answers byte-identically
 on fixture copies. ``reader.ask``, ``reader.ask_history`` and
 ``reader.prompt_contract`` are checked here against the exact shapes and
-values `main` produced at 09c9f8d3 (the flat per-span thread, the
-``p2-reader-v1`` manifest, no parent fields anywhere); the new inquiry RPCs are
+values the tree at 09c9f8d3 produced (the flat per-span thread, the
+``p2-reader-v1`` manifest, no parent fields anywhere); the inquiry RPCs are
 absent (refused) while it is off.
 """
 
@@ -25,11 +25,11 @@ MAIN_ASK_RESULT_KEYS = {
     "version", "eventId", "readerAnswerEventId", "answerMd", "answerMode", "citations",
     "manifest", "warmedSurfaceIds", "burnedSurfaceIds", "hintEquivalent", "remaining", "learnerGap",
 }
-#: Canonical sources (merged after RW1a): the reader answer's deterministic
+#: Canonical sources (newer than these pins): the reader answer's deterministic
 #: "Practice this" request, behind source_service.tutor_offers (not a
 #: reader_inquiry field, so the kill switch leaves it as it is).
 SOURCE_SERVICE_ASK_KEYS = {"practiceRequest"}
-#: Reader workbench RW1c (merged after RW1a): the answer's modes and the
+#: The Reader tutor (newer than these pins): the answer's modes and the
 #: Reader's buttons, behind reader_tutor.retrieval_enabled / offers_enabled
 #: (not reader_inquiry fields, so this kill switch leaves them as they are);
 #: the manifest then records the retrieval's receipt.
@@ -46,7 +46,7 @@ MAIN_MANIFEST_KEYS = {
 
 
 def _switch_off(root) -> None:
-    # The learner-blindness relax's switch too (it landed after RW1a): its
+    # The learner-blindness relax's switch too (newer than these pins): its
     # manifest suffix and learner state are not reader_inquiry fields.
     append_config_toml(root, """
     [reader_inquiry]
@@ -56,9 +56,9 @@ def _switch_off(root) -> None:
     """)
 
 
-#: Learner-blindness relax (after RW1a; reader_tutor.learner_state_enabled,
+#: Learner-blindness relax (newer than these pins; reader_tutor.learner_state_enabled,
 #: on by default): the manifest's version suffix and its learner state, not
-#: reader_inquiry fields, so RW1a's on-path pins read them apart.
+#: reader_inquiry fields, so the inquiry's on-path pins read them apart.
 LEARNER_STATE_SUFFIX = RD.READER_LEARNER_STATE_CONTRACT_SUFFIX
 
 
@@ -72,7 +72,7 @@ def test_service_off_is_the_flat_same_span_thread(tmp_path):
                    question_md="First", clock=_CLOCK)
     second = RD.ask(vault, repo, client, extraction_id="ext1", span_id="s1",
                     question_md="Second", clock=_CLOCK)
-    # Today's thread: every earlier answered exchange on the same span.
+    # The flat thread: every earlier answered exchange on the same span.
     assert client.contexts[0].thread == []
     assert [t["question_md"] for t in client.contexts[1].thread] == ["First"]
     for result in (first, second):

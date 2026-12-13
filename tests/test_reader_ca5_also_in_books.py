@@ -1,16 +1,17 @@
-"""Reader CA5: also in your books (ux_reader_compare_ask_v1 §6.2, §6.3, §6.5, §13).
+"""Also in your books.
 
-The Guide's one-line entry and its list read C0a/C0b's judged coverage
-through ``reader.correspondents`` (no model call, no write). CA5 adds:
+The Guide's one-line entry and its list read the judged coverage
+through ``reader.correspondents`` (no model call, no write). On top of
+find this section in my other books, it adds:
 
-* a per-vault library cache, so crossing sections does not rebuild C0a's
-  ``Library`` on the serial sidecar (CA5a open item 7), with protection read
+* a per-vault library cache, so crossing sections does not rebuild the coverage
+  judge's ``Library`` on the serial sidecar, with protection read
   again on every read;
-* *not about this* on a judged line as CA5a's one operation, naming the
+* *not about this* on a judged line as find-section's one operation, naming the
   shared LOs the line is listed under;
 * the line's hide preferences (*hide for this book* / *hide everywhere*) in
   the vault's ``[reader.correspondence]`` config, and Settings bringing it back;
-* CA5a's deferred salience-only events.
+* find-section's salience-only peek and open events.
 
 Every model is a fake; nothing leaves the machine.
 """
@@ -142,7 +143,7 @@ def test_a_section_under_two_shared_los_names_the_other_for_also_on_focus(tmp_pa
 
 
 def test_exam_and_held_out_sections_are_never_listed_even_with_coverage_rows(tmp_path):
-    """The presentation reads only through the protection C0a reads (G-C1)."""
+    """The presentation reads only through the protection the coverage judge reads."""
 
     paths, repository, ctx, _judge = _judged(tmp_path)
     # A judge row naming a held-out section and one naming the exam's question, written straight in.
@@ -352,7 +353,7 @@ def test_the_ca5_rpcs_are_registered_and_desktop_only():
         assert method in METHOD_REGISTRY and method not in ALLOWLIST
 
 
-# -- CA5a's deferred events -----------------------------------------------------------------------
+# -- find-section's peek and open events ----------------------------------------------------------
 
 
 def test_peeked_and_opened_are_salience_only_client_events_with_ids_only(tmp_path):
@@ -380,11 +381,11 @@ def test_peeked_and_opened_are_salience_only_client_events_with_ids_only(tmp_pat
         assert "title" not in row, "no title or learner text survives"
 
 
-# -- Codex review (fix round) ------------------------------------------------------------------------
+# -- a retried operation; the config as it is on disk ------------------------------------------------
 
 
 def test_an_operation_id_reused_for_another_lo_set_is_refused_and_writes_nothing(tmp_path):
-    """Codex review F1: a retried id binds its whole payload, the LOs included."""
+    """A retried id binds its whole payload, the LOs included."""
 
     _paths, repository, ctx, _judge = _judged(tmp_path, two=True)
     first = _dismiss(ctx, ("ext_lay", "lay_char"), "op_retry_0001", los=["lo_eigen"])
@@ -402,7 +403,7 @@ def test_an_operation_id_reused_for_another_lo_set_is_refused_and_writes_nothing
 
 
 def test_hide_preferences_from_a_stale_context_keep_another_writers_changes(tmp_path):
-    """Codex review F2: each change applies to the config as it is on disk now."""
+    """Each change applies to the config as it is on disk now."""
 
     paths, _repository = build_coverage_vault(tmp_path / "vault")
     first, second = _ctx(paths), _ctx(paths)

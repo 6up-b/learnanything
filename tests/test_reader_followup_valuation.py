@@ -1,5 +1,4 @@
-"""Reader workbench RW6b part 1: the follow-ups' search is the sources spec's
-(spec_reader_workbench_v1 §9.3 items 2-3; gates G35, G53; sources spec §8.3.3, §20).
+"""Reader follow-ups: the follow-ups' search is the source service's.
 
 The default search is ``propose_practice`` -> ``find_practice`` with the
 injected valuer, system-initiated, over a real textbook vault and the fake

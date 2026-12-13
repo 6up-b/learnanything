@@ -1,4 +1,4 @@
-"""Reader CA3: compare from anywhere (ux_reader_compare_ask_v1 §4, X1/X2, §12.2; K12).
+"""Compare from anywhere.
 
 * One request for every door: the selection verb, the ask box's comparison,
   the tutor's offer and *compare these books* in a library answer all reach
@@ -12,9 +12,9 @@
   book, argmax), the topic and an unknown name as spans of the learner's own
   words; failures read nothing; every reading is a ``judgment_ledger`` row and
   the learner's change is a ``learner_card`` row superseding it.
-* ``reader_compare.scope_enabled`` off: the RPC takes only today's pinned
-  request, the new RPCs refuse, the palette and the prompt contract are
-  today's.
+* ``reader_compare.scope_enabled`` off: the RPC takes only the plain pinned
+  request, the scope's RPCs refuse, the palette and the prompt contract are
+  what they are without the scope.
 
 Every model is a fake (no network).
 """
@@ -199,7 +199,7 @@ def test_the_four_doors_send_one_request_shape(library):
     assert len(seen) == 4
     for request in seen:
         assert "policy" not in request and request["pinned_span_keys"] == []
-        # Reader CA4 (reader_compare.by_point, on by default) asks every door's comparison by point.
+        # The table by point (reader_compare.by_point, on by default) asks every door's comparison by point.
         assert set(request) - {"query", "caller", "pinned_span_keys", "anchor_span_keys", "source_ids",
                                "by_point"} == set()
         assert request["by_point"] is True
@@ -249,7 +249,7 @@ def test_an_exam_anchor_is_refused_before_anything_is_read(library):
 
 def test_switched_off_the_rpc_is_todays_exactly(library):
     paths, _ctx, seen = library
-    # CA4 builds on CA3 (it shares the request): both off is today's request.
+    # The table by point builds on the scope (it shares the request): both off is the plain request.
     set_config(paths, "reader_compare", scope_enabled=False, by_point=False)
     ctx = context(paths.root)
     asked = call(ctx, "reader.library_ask", {"query": QUESTION, "extractionId": "ext_text", "spanIds": ["t3"]})
@@ -264,7 +264,7 @@ def test_switched_off_the_rpc_is_todays_exactly(library):
     table = call(ctx, "reader.library_compare", {"askId": asked["askId"], "pinnedSpanKeys": ["ext_book:s6", "ext_text:t3"]})
     assert "scope" not in table and "library" not in table
     assert set(seen[0]) == {"query", "caller", "pinned_span_keys"}
-    # The contract, the palette and the reading are today's.
+    # The contract, the palette and the reading are the ones without the scope.
     contract = call_rpc(ctx, "reader.prompt_contract", {})
     assert "compareScope" not in contract["libraryAsk"]
     actions = [action["id"] for group in contract["intent"]["palette"] for action in group["actions"]]
