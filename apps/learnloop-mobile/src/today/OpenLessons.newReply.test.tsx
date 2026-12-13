@@ -4,6 +4,7 @@
 import { findJargon } from "@desktop/copy/denyList";
 import { lessonNewReplyOnDesktopLine } from "@desktop/copy/lessonReplies";
 import type { PhoneOpenLessonDto } from "@desktop/api/dto";
+import { useLayoutEffect } from "react";
 import { afterEach } from "vitest";
 import { answers, called, cleanup, describe, expect, installFakeHost, it, render, screen, vi, waitFor } from "../test/fakeHost";
 import { phone } from "../api/phone";
@@ -16,6 +17,17 @@ afterEach(() => vi.restoreAllMocks());
 const NEW = { title: "Dot product", held: false, newReply: true };
 const OPENED = { title: "Dot product", held: false, newReply: false };
 const CONTINUE = "Your lesson on Dot product is open · continue it on your desktop.";
+
+const nextTask = () => new Promise((resolve) => setTimeout(resolve, 0));
+/** The phone goes away and comes back: hidden, then shown (a visibility change) and focused, each in its own task. */
+async function back() {
+  window.dispatchEvent(new Event("blur"));
+  await nextTask();
+  document.dispatchEvent(new Event("visibilitychange"));
+  await nextTask();
+  window.dispatchEvent(new Event("focus"));
+  await nextTask();
+}
 
 /** The next `count` reads of the open lessons, each answered when the test says. */
 function pendingReads(count = 1) {
@@ -68,7 +80,7 @@ describe("a lesson with a new reply, on the phone's Today", () => {
     render(<OpenLessonsOnDesktop />);
     expect((await screen.findByTestId("open-lesson")).dataset.newReply).toBe("true");
     const reread = pendingReads();
-    window.dispatchEvent(new Event("focus"));
+    await back();
     await waitFor(() => expect(reread.spy).toHaveBeenCalled());
     expect(screen.getByTestId("open-lesson").textContent).toBe(HELD_LESSON_LINE);
     expect(screen.queryByText(/new reply/)).toBeNull();
@@ -81,12 +93,12 @@ describe("a lesson with a new reply, on the phone's Today", () => {
     render(<OpenLessonsOnDesktop />);
     expect((await screen.findByTestId("open-lesson")).dataset.newReply).toBe("true");
     answers["lesson.open_lessons"] = { status: 500, body: { ok: false, error: { code: "internal", message: "broke", retryable: false } } };
-    window.dispatchEvent(new Event("focus"));
+    await back();
     await waitFor(() => expect(called("lesson.open_lessons")).toHaveLength(2));
     await waitFor(() => expect(screen.queryByTestId("open-lesson")).toBeNull());
     expect(screen.queryByText(/new reply/)).toBeNull();
     answers["lesson.open_lessons"] = { version: 1, lessons: [OPENED] };
-    window.dispatchEvent(new Event("focus"));
+    await back();
     await waitFor(() => expect(screen.getByTestId("open-lesson").textContent).toBe(CONTINUE));
   });
 
@@ -95,10 +107,12 @@ describe("a lesson with a new reply, on the phone's Today", () => {
     render(<OpenLessonsOnDesktop />);
     expect((await screen.findByTestId("open-lesson")).textContent).toBe(CONTINUE);
     const reads = pendingReads(2);
-    window.dispatchEvent(new Event("focus"));
-    await waitFor(() => expect(reads.spy).toHaveBeenCalledTimes(1));
-    // Back again while that read is on its way (a reply read on the desktop meanwhile): one more read follows it.
-    document.dispatchEvent(new Event("visibilitychange"));
+    // One return (its visibility change and focus in separate tasks): one read.
+    await back();
+    expect(reads.spy).toHaveBeenCalledTimes(1);
+    // Away and back again while that read is on its way (a reply read on the desktop meanwhile): one more read
+    // follows it.
+    await back();
     reads.answer(0, [NEW]);
     await waitFor(() => expect(reads.spy).toHaveBeenCalledTimes(2));
     // The first answer predates the second return: still neutral, never "new reply".
@@ -106,6 +120,29 @@ describe("a lesson with a new reply, on the phone's Today", () => {
     reads.answer(1, [OPENED]);
     await waitFor(() => expect(screen.getByTestId("open-lesson").textContent).toBe(CONTINUE));
     expect(screen.queryByText(/new reply/)).toBeNull();
+  });
+
+  it("Today shown again says nothing it cannot stand behind from its first render, before any effect runs", async () => {
+    answers["lesson.open_lessons"] = { version: 1, lessons: [NEW] };
+    render(<OpenLessonsOnDesktop />);
+    expect((await screen.findByTestId("open-lesson")).dataset.newReply).toBe("true");
+    cleanup();
+    // What the first commit puts on screen, seen from a layout effect: after the DOM is written, before the passive
+    // effects that start the read.
+    const painted: string[] = [];
+    function FirstPaint() {
+      useLayoutEffect(() => {
+        painted.push(document.body.textContent ?? "");
+      }, []);
+      return null;
+    }
+    const reread = pendingReads();
+    render(<><OpenLessonsOnDesktop /><FirstPaint /></>);
+    expect(painted).toHaveLength(1);
+    expect(painted[0]).toContain(HELD_LESSON_LINE);
+    expect(painted[0]).not.toMatch(/new reply|Dot product/);
+    reread.answer(0, [NEW]);
+    await waitFor(() => expect(screen.getByTestId("open-lesson").dataset.newReply).toBe("true"));
   });
 
   it("Today shown again over a cached answer reads it again first, once, and says nothing new meanwhile", async () => {
