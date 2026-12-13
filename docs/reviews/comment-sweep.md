@@ -3986,3 +3986,254 @@ then this record. No vault note was regenerated (the landing does that).
 
 The tooling (`chk.sh`, `fixlong.py`, `extra.py`, `kept.py`, the specs under `specs/`, `commit.sh`, `tally.py`,
 `runseq.sh`, the run lists and logs) is in `~/.cache/learnloop-csweep/u/`.
+
+## Wave Y
+
+Scope: the next batch of `test_*.py` files under `tests/`, at base `1d282203cc` (the branch sits on origin/main
+`03338adc9f`, waves T and U merged; none of these files changed in between), in the order of
+`~/.cache/learnloop-csweep/y/order.list`: from `tests/test_reader_ca2_fix_orchestrator.py` to
+`tests/test_rerun_proposals.py` (198 files, every one read; 181 edited; 1,150 flagged blocks). One commit per group of
+about 50 files, one small follow-up commit, then this record. The method, the proofs and the decisions are waves O's,
+P's and U's (tooling copied to `~/.cache/learnloop-csweep/y/` from `u/` and `w/`: `commit.sh`, `show.py`, `strscan.py`,
+`strscan2.py`, `reflow.py`, `fixlong.py`, `extra.py`, `kept.py`, `tally.py`, `runseq.sh`, `chk.sh` and
+`specs/lib.py`/`hdr.py`, with the worktree path `learnanything-csweep2` and `BASE=1d282203cc`; `proof.py` unchanged).
+New this wave: `specs/lines.py`, a line-addressed edit (each old text must occur once in its line) and a header
+rewriter that takes both `# -- X --` and `# --- X ---` banners and keeps each line's length. Every replacement was
+written by hand in a spec under `specs/` (`y01.py` to `y20.py`) and read in the diff.
+
+- No name changed: test files, functions, fixtures, classes, markers and parametrize ids keep their stage ids
+  (`test_reader_ca2_fix_orchestrator.py`, `test_reader_rw2b_fix10.py`, `test_required_method_round3_rereview.py`,
+  `test_f16_*`, `test_rd7_61_*`, `test_round4_f2_*`, `test_rereview_f10_*`, the `pre_fix` and `gated_successor`
+  fixtures, constants such as `RW2B_KEYS`, `RW3B_OFF`, `NOT_LANDED`, `RW4A_ACTIONS`, `TE1_SCHEMA_SHA256`), because node
+  ids seed pinned draws and ledgers, docs and the desktop's tests cite them. No data string changed.
+
+### What was checked before editing
+
+`show.py` flagged 23 of the 198 files for `__file__` or `getsource`. Every `__file__` is a path lookup (goldens and
+fixtures under `tests/fixtures/`, `src/`, `migrations/`, `pyproject.toml`, the desktop's `opParity.json` and
+`readerBoundOffersOnlyAsk.json`, a `git archive` of `fab576ac1` for the base `ask_history`), and every `getsource`
+reads a `src/` module (`reader_followups`, `followup_gate`, `with_digest`). No file in the batch reads its own or
+another file's `__doc__`, and none has a `--write` main. Every file's name was looked up in `tests/`, `scripts/`, `src/`
+and the desktop's sources: the references are imports and helper modules' docstrings, `tests/goldens/structure.toml`'s
+list of stage-named test files (names), `test_test_layout.py`'s base-run fallbacks (names),
+`test_sqlite_file_copies.py`'s audited copy calls (code lines), `scripts/refactor_measures.py`'s
+`T4_DYNAMIC_PATCHES` (code lines of `test_reader_rw4b_fix6.py` and `test_reading_hardening_verify_fixes.py`), the two
+rw2b base-sequence scripts that `test_reader_rw2b_fix10.py`/`fix11.py` run against `7d4c5f4ce` (their own text is not
+in this batch), and prose pointers in `src/` and the desktop tests. `test_architecture.py`'s scan of every line under
+`tests/` for the retired codex and services packages' dotted names: no rewrite writes them. No test hashes a touched
+file or counts its comments.
+
+### Files touched
+
+At the base, by the tally's rule (`tally.py` with `BASE=1d282203cc`; a block is kept when its exact text is still in
+the file):
+
+| Group | Files | Edited | Flagged blocks | Rewritten or deleted | Kept |
+|---|---|---|---|---|---|
+| `test_reader_ca2_fix_orchestrator` to `test_reader_rd0_guards_migration` | 50 | 48 | 253 | 224 | 29 |
+| `test_reader_rd0_migration` to `test_reader_rw1b_final_verify` | 50 | 45 | 123 | 97 | 26 |
+| `test_reader_rw1b_fix_round4` to `test_reading_request_sweep` | 50 | 48 | 392 | 334 | 58 |
+| `test_reading_step_switch` to `test_rerun_proposals` | 48 | 40 | 382 | 253 | 129 |
+| all | 198 | 181 | 1,150 | 908 | 242 |
+
+Of the 242 kept blocks, 72 are `# noqa` directives. The 17 files read and not edited: `test_reader_progression`,
+`test_reader_rd0_guards_migration`, `test_reader_rd10_migration`, `test_reader_rd6_fix_freshness`,
+`test_reader_rd6_fix_reads`, `test_reader_rd7a_migration`, `test_reader_rd8a_migration`,
+`test_reader_seen_spans_migration`, `test_reader_topic_question_work_migration`, `test_recall_calibration`,
+`test_regrade_paid_recovery`, `test_rejected_grade_retry`, `test_repair_splice`, `test_replay_keeps_diagnosis_ids`,
+`test_repositories`, `test_repository_scopes` and `test_rerun_proposals` (each `.py`): their flagged blocks, where they
+have any, are directives, "no longer" as a state ("no longer name the quote"), a "wave" of requests, "spec" as
+specificity, ledger rows (`D-16`, `D-24`) or reasons already.
+
+### What the ids named
+
+- Stage ids that stood for a feature now name it, as earlier waves did: CA2 (one Ask, the one help rule), CA3 (compare
+  from anywhere, the compare scope), CA4 (the table by point), CA5 (also in your books), CA5a (find this section in
+  my other books, its peek), CA6 (side by side), CA6b (the passage-identity guard), RW1a (the inquiry, the reconnect),
+  RW1b (the intentions, the intent box, active reading), RW1c (the Reader tutor), RW2a (the workbench), RW2b + H3
+  (workbench help), RW2c (the help switches), RW2d (the field signals), RW3a (margin cues), RW3b (discovered cues),
+  RW4a/RW4b/RW4d/RW4e (the library compare, the exercise finder, the compare keep, the roles request), RW5a/RW5d
+  (figures, show me, figures in lessons), RW6a (the Reader recap), RW6b (Reader follow-ups and the digest's
+  narrative), RW7a/RW7b (reading paths, the reading guide), RD0-RD10 (the Reader workbench v2: its fences, reads,
+  ink, goal lens, inline checks, lesson windows, video), C0a/C0b/C1/C2b (the coverage judge, the deliverable path, the
+  curriculum's plan, the vault's own notes), DL1/DL2 (the daily plan, the intent control), T6 (the source-retrieval
+  tutor), KM2/KM4 (from mvp-0.7, the canonical projection and the mechanism vocabulary), Slice 2 T1 (recurrence
+  groups), PR-2/PR-5/M2 (the phone's full sync, request origin, the phone host), PF-c (the final-answer check), B5
+  phase 2 (the receipt itemization), B6 (remediation episodes), B8 (decision records). Migration comments name the
+  migration by number and file: "TE1's 234 and TE1b's 236" is "234 and 236 (teacher lessons, lesson suggestions)",
+  "Reader RW5a's 216 and RW7a's 217" is "216 (interactive figures) and 217 (reading paths)", migration 271 by its file
+  `reader_workbench_inline_checks_fix`.
+- Review files whose docstring listed findings now state the case each test holds: the eighteen-round Reader tutor
+  file (`test_reader_rw1c_review.py`: "R1 (F8, the verify's reproduction): ... the old 2,000-character cut turned the
+  gap into "... 2/13"" is "Key 2/13 ... a plain 2,000-character cut would turn the gap into "... 2/13""; its fifteen
+  section headers, "Fix round 3 (orchestrator)" to "Fix round 12 (orchestrator rulings)", became "the replacement row
+  must count where the bound question would", ..., "canonical is a fixed point; the guard reads only delivered
+  text"), the follow-up rounds (`test_reader_followups_round3.py`'s "Round 2 retired a live check ... Round 3 removes
+  retirement by reconciliation" is "Retiring a live check whenever a resumed search stopped selecting it would lose
+  checks ... So nothing is retired by reconciliation"), the workbench help fix rounds 3 to 15, the method-explicit
+  series (`test_required_method_reopened.py`: "The verify found five ways the text ... could still drift" is "ways
+  the text, the ledger or the certification status could drift from the ``required_method`` field", each finding
+  stated as what must not happen and what holds instead), and the re-read safety, reading hardening and
+  rebuild-equivalence reviews. Section headers that named only an id (`-- F15: ...`, `-- Codex review (job ...)`,
+  `-- orchestrator fix round (whole-stage verify ...)`, `== Re-review (Codex, job ...)`) name what their tests hold.
+- Spec sections, gate, note and question ids, UX state ids and owner decisions went ("(spec §12.6.1, decision D15)",
+  "(G47; orchestrator note 2)", "W14 states", "K5: ... (owner 2026-10-26: B3's rule)", "Owner decision 2026-07-20",
+  "owner ruling Q1", "redesign 2026-10-14", "Owner rule 2026-10-13", "UX audit part 4, UX-144"); where a sentence
+  quoted the owner ("this should get passed to glm-ocr then passed as text directly") it became the plain statement.
+- History phrased against a fix ("Before the fix ...", "used to ...", "as before", "today's", "landed after this
+  golden", "now") states the invariant or the hazard: `test_reader_dialogue.py`'s "L3 (regression): ... Before the fix
+  only caller-declared ids were burned" is "... so burning is not left to caller-declared ids";
+  `test_reading_hardening_review_fixes.py`'s "When the settle failed ... the cancel still went through" is "Were a
+  cancel and the settling of the book's reading request two commits, a failed settle ... would let the cancel go
+  through"; the switch-off pins' "(landed after this golden was recorded)" is "(newer than this golden)".
+- The Codex job paths under the home directory (`~/.cache/codex-agent/jobs/...`) in the reading-hardening and
+  reading-request docstrings went: they named a machine path in a tracked file.
+
+### Stale claims fixed
+
+- Version chains: `test_reader_ca2_one_ask.py`, `test_reader_followups_successor.py`,
+  `test_rebuild_equivalence_review.py`, `test_reading_step_switch.py` and `test_recurrence_commands.py` called
+  mvp-0.38, mvp-0.40, mvp-0.22, mvp-0.24 or mvp-0.42 "the latest" (the assertion beside each says mvp-0.87); they
+  now say every later tag follows, up to the latest. `test_reader_dialogue.py` and `test_reader_rw1c_review.py` put
+  the one help rule at mvp-0.34 (it is mvp-0.35, `ONE_ASK_ALGORITHM_VERSION`).
+- `test_reader_observation_records.py`: "Today's only source is RW1a's reconnect ...; the builders ... read nothing
+  until those phases write rows" (``formative_answer_observations`` and ``prediction_observations`` read their rows,
+  and `test_reader_formative_texts.py` gets records from the first) now lists the three sources.
+- `test_reader_formative_texts.py`: "workbench_text ... nothing reads it yet" (``learner_text`` dispatches it to
+  ``workbench_text``) now says an id with no such text reads as nothing.
+- `test_reader_recap.py`: "no ladder before RW2b" is the recap's own rule (its summary sets ``highest_help_level``
+  to None: it does not read the help ladder); "RW5a has not landed" is "no figure prediction in this vault".
+- `test_reader_intentions.py`: "orient, until RW4a and RW7a land" and "Actions ... for phases that have not landed
+  (RW4b, RW4d, RW7a, DL3)" now describe the switched actions and the ids the catalogue does not hold.
+- `test_reader_tutor_offers.py`: ""Make this explorable" waits for RW5b, which is not on main" (the Reader projects
+  figure offers) now says the figures' offers are not tested there.
+- `test_reader_rw2b_fix3.py`: the docstring's "A name resolves only to a definition an earlier step ... writes" and
+  the header "Names: a definition written earlier resolves" (the tests below them say no name resolves) now say a
+  name never resolves.
+- `test_reader_rw3b_migration.py` and `test_reader_rw7a_migration.py`: "The 213 -> 215 upgrade (AD2+AD3 holds 214 on
+  its own branch ...)" (the test upgrades from 214) and the like now state the upgrade the test runs.
+- `test_rebuild_orchestrator.py`: "Teacher TE1 (migration 230)" is migration 234 (`234_teacher_lessons.sql` creates
+  `lesson_weight_state`).
+- `test_recurrence_benchmarks.py`: "Phase 5a's ``learnloop embeddings compare`` ... is not on this branch ... Once 5a
+  merges, the real harness test below runs instead of skipping" (`ops/embedding_compare.py` exists and the next test
+  imports it) now describes the contract copy and the real-harness test.
+- `test_required_method_round3_final_verify.py`: "Every case exists only in a vault that ran this unmerged branch:
+  main has no ``required_method``" now names the vaults that froze method contracts before key identities.
+- `test_remediation_cold_retry.py`: "the §4.3 sweep" is ``sweep_expired_cold_retries``, the call below it.
+
+### What was kept, and why
+
+- `# noqa` directives (72 blocks); version tags beside their behaviour; the floor terms; the algorithm predecessor
+  and successor; the owner lane and its copies; the owner (the vault's owner) and FSRS or grading "review" as domain
+  words; "today's spend" and "Today's plan" (the day's, and the Today screen).
+- Names the code itself uses: router R0/R1/R2a/R2b/R2c, the M1 review run, the M3 report, B1/B3 (the benchmark suite
+  names), P6 (named in `recurrence/benchmarks.py`'s report), U-021 and U-022 (named in the parameter registry and its
+  CLI), `te2` (the module `learnloop.teacher.te2`), the `TE1_*` pins, PF (the PF sandbox's and pipeline's own name).
+- Ledger row pointers present in `docs/reviews/refactor-bug-ledger.md` (`K6-6`, `K6-14`, `D-1`, `D-6`, `D-16`,
+  `D-24`, `D-35`, `D-36`, `D-52`, `D-53`) and the architecture map's row ids (`S11`, `S13`, `S14`, `B2`, from
+  `docs/reviews/architecture-map-2026-11-08.md`), cited as the map's; record pointers under `docs/reviews/` (now
+  marked "record:"); the tree hashes a golden, a fixture or a base run is recorded on (`7d4c5f4ce`, `c9ad9cce1`,
+  `fab576ac1`, `3988cf778`, `a76c8358a`, `09c9f8d3`, `50f502ac0`, `e96075e94`, `9b933cc21`).
+- Fixture labels that look like ids: the rubrics R, R1, R2, the sessions and readings A, B, B1, B2, the passages S1,
+  S2, the questions Q1, Q2, the deletes D1, D2, the fixture book's "Lay §5.2".
+- `test_recurrence_live.py:133` "R1: shortlisted by embedding, rejected by the judge" and
+  `test_required_method_grading.py:111` "(P1)": neither the file nor the code it tests says what R1 or P1 is, so
+  both were left rather than guessed.
+
+### Where I was unsure
+
+Rewrites whose wording rests on an inference from the test body or the source rather than a line that states it
+(line numbers at the group commits):
+
+- Section headers made from the test names below them: `test_reader_rw1c_review.py` (fifteen headers),
+  `test_reader_rd7a_inline_checks.py:578, 896`, `test_reader_workbench_rw2a.py:785, 966, 1055`,
+  `test_reader_rw2b_review.py:554`, `test_reader_rw2b_fix3.py:63`, `test_reader_rw2b_fix6.py:32`,
+  `test_reader_rw5d_p4b_teacher_visuals.py:437`, `test_reader_passage_check.py:324`, `test_reading_paths.py:784,
+  1059`, `test_reread_safety.py:712, 1028`.
+- `test_reader_ca2_one_ask.py:339`: "(the subscription is not metered per request)" for "(Codex review F8, kept by the
+  owner 2026-10-26)", from the asserted ``remaining`` of None on the default route.
+- `test_reader_rw2b_fix4.py:11`: item 5, "(Codex for ``workbench_check``: rejected, no code change)", became "(no
+  rule: the check's route is unchanged)".
+- `test_reader_rw2b_fix14.py:5`: "(rejected as a defect)" became "(by design, not a defect)".
+- `test_reader_rw6b_p2_landing.py`: "C1" read as the curriculum's plan (wave U's naming); the fixture variable `c1`
+  stays.
+- `test_reading_paths.py:109`: "before data capture A5 gave that branch its floor" became "before that branch had its
+  floor".
+- `test_regrade_contract_successor.py:804`: "(pre-existing; see the review's open questions)" became "(as it did
+  before contracts)".
+- `test_recall_coverage_interventions.py:443`: "not facet uncertainty as D2a read it: placement (mvp-0.11) no longer
+  opens that episode, and ``placement.initial_probes`` keeps it, as D2a's group C ports do" became "... placement
+  (mvp-0.11) opens that episode only with ``placement.initial_probes``, which this test turns on".
+- `test_rebuild_writes_no_grade_record.py:1`: the first line, "Review round 3, FR3-6 (class 3: a rebuild writes raw
+  evidence), by the owner's decision (option b)", became a summary of the docstring's own rule.
+- `test_reader_digest_narrative.py`: "part 1" is kept where it names the digest's follow-up plan, as the test names do.
+
+### Data strings left for the follow-up
+
+None of the batch's data strings carries provenance that a reader would trip on: a scan of every non-docstring
+string for finding, round, stage, gate, spec and date patterns found fixture times, SQL and the reading-path labels
+("Next: read §1 Eigenvalues ..."). Names kept by rule: the golden-writing environment variables
+`RW1C_WRITE_GOLDEN` and `LEARNLOOP_WRITE_RW3B_PIN`, and `test_recall_calibration.py`'s skip reason "ledger D-24:
+..." (a ledger pointer).
+
+### Proof and tests
+
+Proof (`python3 proof.py 1d282203cc` over the 181 files this wave changed, after the follow-up commit):
+
+    proof: 181/181 files comment/docstring-only vs 1d282203cc
+
+The only files changed are those 181 `test_*.py` files (the record aside). `commit.sh` ran the proof and `uv run
+--no-sync ruff check` on each group's files before its commit ("All checks passed!" each time). Tests, each run at most
+20 files, `-n 2`, `-m "not arc_close"`, in a 4 GB scope (`MemoryMax=4G`, `MemorySwapMax=1G`), one at a time
+(`runseq.sh`), on committed code with no edit to a file while a run that included it, or a run of the text-reading
+tests, was going:
+
+- first group (48 files, three runs): "208 passed in 48.87s"; "201 passed in 15.56s"; "209 passed in 11.90s";
+- second group (45 files, three runs): "189 passed in 34.18s"; "306 passed in 15.59s"; "134 passed in 13.32s";
+- third group (48 files and the three group 1 files of its commit, three runs): "493 passed in 80.23s (0:01:20)";
+  "165 passed in 44.42s"; "268 passed in 83.56s (0:01:23)";
+- fourth group (40 files, two runs): "271 passed, 2 skipped in 58.31s"; "562 passed in 79.43s (0:01:19)";
+- `test_test_layout.py`, `test_structure_ratchets.py`, `test_public_tip_guards.py`, `test_sqlite_file_copies.py`,
+  `test_notes_never_read.py`, `test_affected_tests.py`, `test_cli_help_snapshot.py`,
+  `test_config_digests_are_provenance.py`, `test_evidence_cutoff_census.py`: "79 passed in 78.07s (0:01:18)";
+- `test_architecture.py` alone: "18 passed in 27.79s"; `test_identity_pins.py` alone: "376 passed in 17.79s";
+  `test_lesson_steps_ls2_census.py` alone: "9 passed in 24.36s";
+- the follow-up commit's file, `test_reader_rd4_emission.py`: "21 passed in 2.72s";
+- in all, 3,509 passed, 2 skipped, nothing failed.
+
+### Slips, and how they were caught
+
+- A `reflow.py` range on `test_reader_tutor_switch_off.py` was one line too long (an earlier replacement had shortened
+  the paragraph) and pulled the docstring's closing quotes onto its last text line; `chk.sh`'s closing-quote count
+  showed it at once and it was put back before the commit. No other closing-quote line moved.
+- A replacement in `test_remaining_decision_records.py` split a bullet's first line but left the rest of the old
+  second line on the new one (158 characters); `chk.sh` caught it and the bullet was rewrapped by hand.
+- Several rewrites ran past 120 characters (`test_reader_rd0_protocol.py`, `test_reader_rd4_migration.py`,
+  `test_reader_rd7_fix_migration.py`, `test_reader_rd7b_cold_followup_parity.py`, `test_reader_rd8a_render.py`,
+  `test_reader_rw3b_migration.py`, `test_reader_rw5d_p4b_teacher_visuals.py`, `test_reader_tutor_switch_off.py`,
+  `test_reading_hardening_landing.py`, `test_rebuild_closed_row_answer.py`, `test_receipt_exactness.py`); each was
+  rewrapped and read. `test_reading_paths.py:64` is a code line with a trailing comment that was 217 characters at the
+  base and is 156 now.
+- The tally's regex misses "verify", "Round N" and "on main"; `extra.py` and a wider scan over all 198 files before the
+  third commit found about thirty-five more (the "The verify's reproduction" comments in the workbench help and
+  method-explicit files, `test_reading_paths.py`'s "Ruling 1 (verify High 1)", the "Round 3:" comments in the
+  method-explicit items file, and three "Round N" comments in group 1's follow-up files, which went into the third
+  commit with a line in its message).
+- The third commit's message first credited it with the teacher migration's number (a group 4 file) and then with
+  "the latest tag"; it was amended twice, message only, before anything else was committed.
+- One rewrite was found too strong after its commit: `test_reader_rd4_emission.py:53`'s "pad text only names gaps"
+  claimed more than the assertion under it (``pad_text`` is a non-serving source kind); it was corrected in its own
+  commit (`cf5bfa6c42`, "pad text is a non-serving source") and that file run again.
+- No code or data string changed in any commit: the proof held each time.
+
+### Where wave Y stopped
+
+All 198 files of `~/.cache/learnloop-csweep/y/order.list` are handled: the last file is `tests/test_rerun_proposals.py`.
+Commits: `da019dd6d4` (test_reader_ca2_fix_orchestrator to test_reader_rd0_guards_migration), `739c58feec`
+(test_reader_rd0_migration to test_reader_rw1b_final_verify), `5341842fd9` (test_reader_rw1b_fix_round4 to
+test_reading_request_sweep, with three group 1 files), `d5d8641c12` (test_reading_step_switch to
+test_rerun_proposals), `cf5bfa6c42` (the follow-up on `test_reader_rd4_emission.py`), then this record. No vault
+note was regenerated (the landing does that).
+
+The tooling (`specs/` with `lines.py`, `chk.sh`, `fixlong.py`, `extra.py`, `kept.py`, `commit.sh`, `tally.py`,
+`runseq.sh`, the run lists and logs) is in `~/.cache/learnloop-csweep/y/`.
