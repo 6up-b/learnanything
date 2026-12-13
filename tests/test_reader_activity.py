@@ -1,11 +1,10 @@
-"""RW1a reader activity: the funnel's events, behind the salience firewall.
+"""Reader activity: the funnel's events, behind the salience firewall.
 
 The Reader records visits, selections, actions, detours, reconnect lines and
-model jobs on EXISTING interaction kinds with a payload ``event`` field (spec
-§4.3: no new kind, no table rebuild). Every row is ``salience_only``: the
-evidence ingestion API rejects it, and recording writes nothing but the event
-(W1 tier 1, G2). The salience-firewall test gains a case per new ``event``
-value (spec §4.3, §11).
+model jobs on EXISTING interaction kinds with a payload ``event`` field (no
+new kind, no table rebuild). Every row is ``salience_only``: the evidence
+ingestion API rejects it, and recording writes nothing but the event. The
+salience-firewall test gains a case per new ``event`` value.
 """
 
 from __future__ import annotations
@@ -41,8 +40,8 @@ CLIENT_CASES = [(kind, None) for kind in RI.CLIENT_ACTIVITY_KINDS] + [
 
 
 def test_the_vocabulary_is_the_spec_list_plus_the_funnels_rows():
-    # Spec §4.3 / §11 name detour_opened, detour_returned and reconnect_answered
-    # for RW1a; the funnel adds the rest. No new interaction kind: every kind
+    # The inquiry's own events are detour_opened, detour_returned and
+    # reconnect_answered; the funnel adds the rest. No new interaction kind: every kind
     # used is already in the envelope's CHECK and the firewall vocabulary.
     assert {"detour_opened", "detour_returned", "reconnect_answered"} <= set(RI.INQUIRY_EVENTS)
     for kind in RI.CLIENT_ACTIVITY_KINDS + ("reader_action_invoked",):

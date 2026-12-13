@@ -1,4 +1,4 @@
-"""Router speed, item 1: R9's AD predictive link (``value.AdLink``) evaluated once per array, with no value changed.
+"""AD's predictive link (``value.AdLink``) evaluated once per array, with no value changed.
 
 mvp-0.50's rollouts evaluated the link's 32-point Gauss-Hermite quadrature four times per graded attempt (``F`` and
 ``logit F`` at the draws' ``η`` and at the belief's, each its own call) and once per topic and draw at every
@@ -164,7 +164,7 @@ def test_the_linear_algebra_shaped_evaluation_is_faster(monkeypatch):
     assert fast < landing * 1.05 or math.isclose(fast, landing, rel_tol=0.1)
 
 
-# -- Codex review F1: serving refines until a deadline, so the held link has its switch --------------------------
+# -- serving refines until a deadline, so the held link has its switch -------------------------------------------
 
 
 class _Charged:
@@ -191,7 +191,8 @@ class _Charged:
             patch.setattr(module, "sigmoid", charged)
 
 
-#: Codex's case: the arxiv_v2-shaped decision (22 topics), seed "speed", merged sessions and the consistent draw.
+#: The case: a decision shaped like a working vault's (22 topics), seed "speed", merged sessions and the consistent
+#: draw.
 _DEADLINE_CASE = dict(n=22)
 _DEADLINE_OPTIONS = dict(merged_sessions=True, consistent_review_draw=True)
 

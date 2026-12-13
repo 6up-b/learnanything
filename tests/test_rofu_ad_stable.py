@@ -1,10 +1,10 @@
-"""The follow-up batch's landing ruling R11: AD's probabilities are drawn from directly, and the combiner reads a
-numerically stable probability-logit of its own.
+"""AD's probabilities are drawn from directly, and the combiner reads a numerically stable probability-logit of its
+own.
 
-R9's ``logit_and_slope`` reused ``memory.logit``, FSRS's retrievability logit, which floors a probability at 1e-4:
-``σ`` of it is not ``F`` near zero, while the returned derivative described the unclipped ``F`` (Codex's N2). Codex's
+A ``logit_and_slope`` that reuses ``memory.logit``, FSRS's retrievability logit, which floors a probability at 1e-4,
+fails near zero: ``σ`` of it is not ``F`` there, while the returned derivative describes the unclipped ``F``. The
 reproduction: an unpractised topic at ``η = −14`` (``F = 1.34e-6``), the combiner at its prior mean, ``u = 5e-5``:
-the graded attempt succeeded, the probe failed, and the forecast read 1e-4. Now an unpractised attempt and a probe
+the graded attempt succeeded, the probe failed, and the forecast read 1e-4. So an unpractised attempt and a probe
 draw from ``F`` itself, the combiner's input is a log-space logit of ``F`` with the matching derivative, and FSRS's
 retrievability keeps its own clip. Fakes only.
 """

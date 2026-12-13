@@ -7,7 +7,7 @@ such a twin is exactly zero, so `evaluate_selection` calls the winner fragile an
 abstains with ``couldnt_reliably_distinguish`` even when the instrument
 separates the hypotheses well and its robust value is many times its cost. The
 probe episode completed on that abstention (refactor bug ledger D-39: every
-planted episode of the checkpoint-3 simulation ended this way at its first
+planted episode of a probe simulation ended this way at its first
 check, with its next observation worth 9 to 20 times its minutes). With the
 robust gate fixes (mvp-0.59) the selectors rank distinct instruments
 (``distinct_instruments``); without them they are mvp-0.58's exactly.

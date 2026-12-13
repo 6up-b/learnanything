@@ -1,4 +1,4 @@
-"""FG1 §3, §6, §10: the journey through the sidecar's doors, models faked.
+"""The follow-up journey through the sidecar's doors, models faked.
 
 A miss with two rivals: the verdict shows at once, the answer and causes are held, one
 question is generated, Next opens it, its answer is admissible and closes the factor, the

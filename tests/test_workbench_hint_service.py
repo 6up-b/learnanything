@@ -1,5 +1,4 @@
-"""Reader workbench RW2b + hints H3: one hint service (spec_reader_workbench_v1 §5.2 "the service", G64; adaptive
-hints §10 H3, G-H3, G-H13).
+"""The Reader workbench and adaptive hints: one hint service.
 
 Every workbench hint, its kind and the suggested rung come from
 ``learnloop.hints`` (``request_hint`` and ``hints.workbench.suggest``,
@@ -8,7 +7,7 @@ map builder (an import-linter contract, and no Reader module names the hint
 routes); its rows are ``help_assists`` rows with ``surface = 'workbench'``;
 its hint calls use ``hint_writer`` and ``hint_chooser`` only and the check
 its own ``workbench_check``. The practice screen's requests, prompts and rows
-are unchanged by the surface (its H2b tests pin them). Help events are
+are unchanged by the surface (its ``hint_h2b`` tests pin them). Help events are
 salience-only. Fakes only.
 """
 
@@ -120,9 +119,9 @@ def test_help_events_are_salience_only(tmp_path):
 
 
 def test_rung_2_with_no_steps_writes_a_question_instead_of_finding_nothing(tmp_path):
-    # Owner capture 2026-11-07: rung 2 points at a step that doesn't hold, so
-    # with no steps it used to answer "No hint fits this request" and call no
-    # writer. It lowers to a written approach question; no rung raises the help.
+    # Rung 2 points at a step that doesn't hold, so with no steps it would find
+    # nothing ("No hint fits this request") and call no writer. It lowers to a
+    # written approach question; no rung raises the help.
     paths, ctx, _session = sidecar(tmp_path)
     wb, _chains = open_problem(ctx, steps=())
     hint = run_job(ctx, call(ctx, "workbench.request_help", {"sessionId": wb, "takenLevel": 2}))
@@ -134,11 +133,11 @@ def test_rung_2_with_no_steps_writes_a_question_instead_of_finding_nothing(tmp_p
     assert (row["hint_kind"], row["level"], row["shown"]) == ("approach_question", 1, 1)
 
 
-# -- "show me the book's way" off the Reader (owner, 2026-11-08) ------------------------------
+# -- "show me the book's way" off the Reader --------------------------------------------------
 
 
 class _Book:
-    """T6's provider stand-in: one verified passage, and every search it was asked for."""
+    """The source retrieval's provider stand-in: one verified passage, and every search it was asked for."""
 
     def __init__(self, spans=({"span_id": "s9", "extraction_id": "ext", "label": "§3.4", "text": "the passage"},)):
         self.spans, self.calls = list(spans), 0

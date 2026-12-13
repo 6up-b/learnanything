@@ -1,4 +1,4 @@
-"""S0: proposal receipts record who asked; Phase 5b's receipts are unchanged."""
+"""Proposal receipts record who asked; without a caller a receipt names none and keeps its plain shape."""
 from __future__ import annotations
 
 import json
@@ -32,8 +32,8 @@ def test_without_a_caller_the_receipt_is_phase_5b_s(tmp_path):
     row = _row(repository, result["proposal_id"])
     assert (row["caller"], row["caller_ref"], row["intent"]) == (None, None, None)
     assert set(json.loads(row["proposed_json"])[0]) == {"practice_item_id", "rank", "relevance"}
-    # New constraint fields at their defaults leave the stored constraints as before, less the two
-    # difficulty-label filters, which no request can name any more.
+    # New constraint fields at their defaults are not stored, and neither are the two difficulty-label
+    # filters, which no request can name.
     assert set(json.loads(row["constraints_json"])) == {
         "limit", "learning_object_ids", "subjects", "facet_ids", "practice_modes", "exclude_item_ids", "rerank"}
 

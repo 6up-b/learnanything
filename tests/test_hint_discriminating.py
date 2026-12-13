@@ -1,10 +1,10 @@
-"""Adaptive hints H2a: discriminating questions (spec_adaptive_hints_v1 §4.2, §5; G-H16).
+"""Adaptive hints: discriminating questions.
 
 Offered only with two or more open rivals; the writer's candidates are
 compiled as instruments and ranked by the existing
 ``instrument_expected_information_gain`` (asserted by monkeypatch) under
 uniform weights (labelled); a candidate whose rivals all predict the same
-answer is never shown; with no positive EIG the hint is §4.2's downgrade with
+answer is never shown; with no positive EIG the hint is the writer's downgrade with
 its why line; the question passes leak control and states neither rival.
 The learner's answer is a ``discriminate_answer`` row, absent from the
 submitted answer and the blind-grading prompt, and writes no posterior or

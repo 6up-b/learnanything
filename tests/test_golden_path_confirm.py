@@ -1,4 +1,4 @@
-"""P2 step 2 -- the ONE atomic confirmation (spec_p2 §3.1, §12.1, §12.6)."""
+"""The golden path's ONE atomic confirmation."""
 
 from __future__ import annotations
 
@@ -113,7 +113,7 @@ def test_fault_after_every_internal_boundary_leaves_no_partial_confirmation(tmp_
         _confirm(repo, bv.id, surface_id, body, fault_hook=hook)
 
     # Nothing became active: no run, no v1 head, no commitment, no live reserve, and
-    # the blueprint activation rolled back too (§3.1 all-or-nothing).
+    # the blueprint activation rolled back too (all-or-nothing).
     counts = _counts(repo)
     assert counts["runs"] == 0
     assert counts["commitments"] == 0
@@ -121,7 +121,7 @@ def test_fault_after_every_internal_boundary_leaves_no_partial_confirmation(tmp_
     assert counts["head"] is None
     assert repo.task_blueprint_version(bv.id)["status"] == "reviewed"
 
-    # A clean retry then yields exactly one of each side effect (§12.6).
+    # A clean retry then yields exactly one of each side effect.
     receipt = _confirm(repo, bv.id, surface_id, body)
     assert receipt.minted is True
     counts = _counts(repo)
@@ -162,7 +162,7 @@ def test_missing_baseline_not_confirmable(tmp_path):
 
 
 def test_reconfirm_differing_only_in_depth_preset_raises_mismatch(tmp_path):
-    """C4: a re-confirm identical except for the depth preset must NOT silently return
+    """A re-confirm identical except for the depth preset must NOT silently return
     the run built with the original preset -- it raises an explicit mismatch."""
 
     repo, bv, surface_id, body = _setup(tmp_path)
@@ -179,7 +179,7 @@ def test_reconfirm_differing_only_in_depth_preset_raises_mismatch(tmp_path):
 
 
 def test_reviewed_edge_absent_from_blueprint_is_refused(tmp_path):
-    """C5: a contract that pins a reviewed depth edge the blueprint does not declare is
+    """A contract that pins a reviewed depth edge the blueprint does not declare is
     refused inside confirmation -- the run can never render an unreviewed depth edge."""
 
     repo, bv, surface_id, body = _setup(tmp_path)

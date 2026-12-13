@@ -1,4 +1,4 @@
-"""Sidecar contract tests for the KM3b provenance-UI RPCs (§9.6):
+"""Sidecar contract tests for the provenance-UI RPCs:
 get_attempt_trace, get_capability_grid, get_facet_evidence_timeline, and the
 re-keyed get_facet_mastery (canonical facet ids + modelVersion)."""
 

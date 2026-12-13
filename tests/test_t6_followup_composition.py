@@ -1,14 +1,15 @@
-"""The T6 follow-up's output-budget policy composed with main (merge 2026-10-13).
+"""The source retrieval's output-budget policy composed with the code beside it.
 
-Main moved on while the follow-up was built (owner batch 2's B1 fixes, the
-ChatGPT-plan provider, learner-text gaps, facet identity, `learnloop ai
-latency`). Each test here failed on the plain merge and pins one composition:
+The recurrence bench, input/output pricing, the ChatGPT-plan provider,
+learner-text gaps, facet identity and `learnloop ai latency` each meet the
+policy; each test here pins one composition:
 
 * PFCaller prices a truncation retry's doubled output at the output rate
-  (owner batch 2's input/output pricing x the policy's retry);
-* B1's writer budget follows the policy (and ``--writer-output-tokens``), and
-  its local runner never lets the transport retry a truncated answer (B1's
-  no-retry rule x the policy's transport retry);
+  (input/output pricing x the policy's retry);
+* the recurrence bench's writer budget follows the policy (and
+  ``--writer-output-tokens``), and its local runner never lets the transport
+  retry a truncated answer (the bench's no-retry rule x the policy's transport
+  retry);
 * the ChatGPT-plan route never receives an output cap field, takes the
   route's reasoning effort, and a truncation retry on it is admitted on the
   subscription;
@@ -96,7 +97,7 @@ def test_pf_caller_prices_a_truncation_retry_at_its_doubled_output_budget(tmp_pa
     assert caller.metered.used.estimated_usd == pytest.approx(reserved(1000) + reserved(2000), rel=1e-9)
 
 
-# -- B1: the writer's default budget is the policy's; no transport retry on the local runner --------
+# -- the recurrence bench: the writer's default budget is the policy's; no transport retry on the local runner --------
 
 
 def _b1_vault(tmp_path):
@@ -123,9 +124,9 @@ def test_b1_writer_budget_follows_the_policy_and_the_flag(tmp_path):
 
 
 def test_b1_local_runner_never_lets_the_transport_retry_a_truncated_writer(tmp_path, monkeypatch):
-    """Owner batch 2: a truncated hypothesis is one failed case, not retried.
-    The policy lets a ReviewSpend unit's transport retry a truncation at double
-    the budget; B1's local runner (``learnloop recurrence bench``) opts out."""
+    """A truncated hypothesis is one failed case, not retried. The policy lets
+    a ReviewSpend unit's transport retry a truncation at double the budget; the
+    bench's local runner (``learnloop recurrence bench``) opts out."""
 
     from learnloop.diagnosis.recurrence.benchmarks import BenchRequest, run_bench
 

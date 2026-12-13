@@ -1,10 +1,10 @@
-"""Reader workbench RW2c: help outcomes, a replayable read (spec_reader_workbench_v1 §5.10, G39).
+"""Help outcomes, a replayable read.
 
 ``help_outcomes`` is deterministic (computed twice, identical), reads only
 existing rows (the database file is unchanged), replays at ``as_of`` (rows
 and attempts after it are not seen), reads the hint service's replies and
-the sources spec's S5 outcomes instead of re-deriving them (and reads S5 as
-absent when its tables are), and its typed lines never carry the item's
+the retrieval intervention outcomes (``s5`` in the module's names) instead of
+re-deriving them (and reads them as absent when their tables are), and its typed lines never carry the item's
 answer or a free-text field. Fakes only; no model is called.
 """
 
@@ -244,7 +244,7 @@ def test_lines_for_ranks_every_requested_facet():
 
 
 # ---------------------------------------------------------------------------
-# Codex review (reader-rw2c-codex-review.md): F3-F6, F10
+# Progress after a hint, further help, comparisons and regrades (docs/reviews/reader-rw2c-codex-review.md)
 # ---------------------------------------------------------------------------
 
 def _problem(tmp_path: Path, rows_for):
@@ -257,7 +257,7 @@ def _problem(tmp_path: Path, rows_for):
 
 
 def test_f4_a_step_already_on_the_page_that_a_later_check_validates_is_not_progress(tmp_path):
-    """F4: the learner's step 1 is valid but never checked; a hint comes
+    """The learner's step 1 is valid but never checked; a hint comes
     before the first check and nothing changes; the later check validates
     the existing step. That is not progress after the hint."""
 
@@ -288,7 +288,7 @@ def test_f4_no_work_recorded_at_delivery_stays_unknown(tmp_path):
 
 
 def test_f4_an_intervening_example_is_further_help_but_the_hints_own_bridge_is_not(tmp_path):
-    """F4: a worked example asked for ("show me") between a hint and the next
+    """A worked example asked for ("show me") between a hint and the next
     check is further help; the bridge shown with the hint is part of it."""
 
     def rows(wb, one, two):
@@ -297,7 +297,7 @@ def test_f4_an_intervening_example_is_further_help_but_the_hints_own_bridge_is_n
             _row("ha_b", wb, "bridge", 1, placement_json=json.dumps({"hint_assist_id": "ha_h", "status": "found"}),
                  shown_at="2026-10-20T10:01:30Z"),
             # A "show me" example stores the verdicts it was searched against
-            # (fix round 3, M1; none on record would read unknown).
+            # (none on record would read unknown).
             _row("ha_x", wb, "example", 2, placement_json=json.dumps({"trigger": "show_me", "status": "found",
                                                                       "role": "worked_example"}),
                  step_snapshot_json=_snapshot(one), step_verdicts_json=_verdicts(one)),
@@ -320,7 +320,7 @@ def test_f4_an_intervening_example_is_further_help_but_the_hints_own_bridge_is_n
 
 
 def test_f3_hints_the_learner_picked_stay_in_the_history_passage_picks_do_not_count_twice(tmp_path):
-    """F3: "a smaller step" (a learner-picked hint) is a hint with its
+    """"A smaller step" (a learner-picked hint) is a hint with its
     outcomes; "another passage" is not a second bridge."""
 
     paths, _wb = _problem(tmp_path, lambda wb, one, two: [
@@ -346,7 +346,7 @@ def test_f3_hints_the_learner_picked_stay_in_the_history_passage_picks_do_not_co
 
 
 def test_f5_a_comparison_gets_no_credit_for_an_attempt_before_it_was_opened(tmp_path):
-    """F5: attempt A Monday, an independent success B Tuesday, A's comparison
+    """Attempt A Monday, an independent success B Tuesday, A's comparison
     opened Wednesday: nothing independent has happened since the comparison."""
 
     paths, ctx, _session = sidecar(tmp_path)
@@ -368,7 +368,7 @@ def test_f5_a_comparison_gets_no_credit_for_an_attempt_before_it_was_opened(tmp_
 
 
 def test_f6_a_later_regrade_never_changes_what_as_of_said(tmp_path):
-    """F6: the independent attempt was graded 1/4 at noon and regraded 4/4 at
+    """The independent attempt was graded 1/4 at noon and regraded 4/4 at
     14:00 (practice_attempts.correctness now 1.0). At 13:00 it was a fail,
     and it stays one; after the regrade it is a pass."""
 
@@ -394,7 +394,7 @@ def test_f6_a_later_regrade_never_changes_what_as_of_said(tmp_path):
 
 
 def test_f6_a_hold_released_after_as_of_still_held_then(tmp_path):
-    """F6: at 13:00 the attempt's grade was held for review (the blind
+    """At 13:00 the attempt's grade was held for review (the blind
     record's route check held it and no criterion was assessed); an
     adjudication at 14:00 wrote assessed evidence over it, releasing it."""
 
@@ -430,7 +430,7 @@ def test_f6_a_hold_released_after_as_of_still_held_then(tmp_path):
 
 
 def test_f10_an_s5_record_naming_a_passage_is_its_outcome_and_is_not_counted_again(tmp_path):
-    """F10: a worked example S5 recorded (by its assist id), its cold outcome
+    """A worked example S5 recorded (by its assist id), its cold outcome
     right-censored: the example's later outcome is S5's (pending), not the
     passage's own derivation (the independent pass an hour later), and the
     record is not a second, generic retrieval help."""

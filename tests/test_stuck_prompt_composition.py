@@ -1,9 +1,8 @@
-"""The stuck prompt (mvp-0.13) composed with what main gained before it merged.
+"""The stuck prompt (mvp-0.13) composed with what precedes it.
 
-The branch was built as mvp-0.11 over mvp-0.10; at the merge it became
-mvp-0.13 over placement (mvp-0.11) and recurrence groups (mvp-0.12), with the
-PF-c unassessed rule and R0's judgment_ledger. These tests pin how a stuck
-answer meets each of them; all model calls are fakes.
+The stuck prompt sits over placement (mvp-0.11) and recurrence groups
+(mvp-0.12), with the PF-c unassessed rule and the judgment_ledger. These tests
+pin how a stuck answer meets each of them; all model calls are fakes.
 """
 
 from __future__ import annotations
@@ -112,7 +111,7 @@ def test_a_stuck_answers_pfc_unverified_criteria_are_unassessed(tmp_path):
             )
         }
     assert row["attempt_id"] == result.attempt_id and row["describes_confusion"] is True
-    # The grader's reading is an llm judgment, one of R0's seven judges.
+    # The grader's reading is an llm judgment, one of the judgment ledger's seven judges.
     assert judges == {"llm"} <= R0_JUDGES
 
 
@@ -131,7 +130,7 @@ def _assumed(tmp_path):
 def test_an_empty_stuck_answer_on_an_assumed_topic_takes_todays_rule_at_once(tmp_path):
     """No diagnosis can arrive for an empty stuck answer (nothing to read; no
     blind grade is recorded), so its miss is decided with the answer by
-    today's rule: the topic goes back to learning (reason ``no_diagnosis``,
+    the ordinary rule: the topic goes back to learning (reason ``no_diagnosis``,
     fallback ``not_blind_graded``)."""
 
     _paths, vault, repository = _assumed(tmp_path)
@@ -147,11 +146,11 @@ def test_an_empty_stuck_answer_on_an_assumed_topic_takes_todays_rule_at_once(tmp
 
 
 def test_an_empty_stuck_answer_is_a_miss_not_learner_side_help(tmp_path):
-    """Unlike "don't know" (learner-side help, today's rule at once), an empty
+    """Unlike "don't know" (learner-side help, the ordinary rule at once), an empty
     stuck answer is an ordinary answer scored 0: behind an earlier miss whose
     diagnosis is pending it waits like any later miss. Once that miss is kept
     (a slip: the check passes into maintenance), the empty answer is a lapse
-    in maintenance that no diagnosis can read: today's rule, back to
+    in maintenance that no diagnosis can read: the ordinary rule, back to
     learning."""
 
     _paths, vault, repository = _assumed(tmp_path)

@@ -3,8 +3,7 @@
 ``EXPECTED`` is the characterization: for every job type the host runs, the
 handler that runs it and whether it applies vault content (the sidecar reloads
 its vault after one), bumps Today's queue revision when it completes, runs in
-the parallel lane, and waits for the learner's one AI OK before it starts. It
-was first checked against the five lists the table replaced, unchanged; since,
+the parallel lane, and waits for the learner's one AI OK before it starts.
 ``legacy_ingest``, ``exam_ingest`` and ``source_exercise_import`` bump the queue
 revision too (they write scheduler-visible practice:
 ``test_queue_revision_after_applying_jobs``).

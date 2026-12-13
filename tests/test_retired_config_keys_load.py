@@ -1,4 +1,4 @@
-"""Config keys removed because nothing read them (refactor step C3) stay harmless in an old learnloop.toml.
+"""Config keys removed because nothing read them stay harmless in an old learnloop.toml.
 
 A vault whose TOML still sets every one of them loads, and its effective config is the effective config of the same
 TOML without them: the nested keys are dropped, and the retired top-level ``[locks]`` table stays an unread extra, as
@@ -11,7 +11,7 @@ from learnloop.ops.doctor import run_doctor
 from learnloop.vault.loader import load_vault
 from tests.helpers import append_config_toml, create_basic_vault
 
-#: The fragment a pre-C3 vault may carry: every removed key, each next to keys that are still read, so the test
+#: The fragment an older vault may carry: every removed key, each next to keys that are still read, so the test
 #: also shows the surviving neighbours load as written.
 OLD_FRAGMENT = """
 [locks]

@@ -1,8 +1,7 @@
-"""KM2 — canonical shared state, lineage, merges, and bounded certification.
+"""Canonical shared state, lineage, merges, and bounded certification.
 
-Pure-function and repository-layer coverage for the KM §16 verification rows
-reachable without the full write path. The write-path/replay rows live in
-test_km2_write_path.py.
+Pure-function and repository-layer coverage of what is reachable without the
+full write path. The write-path/replay checks live in test_km2_write_path.py.
 """
 
 from __future__ import annotations
@@ -25,12 +24,12 @@ def repo(tmp_path) -> Repository:
     return Repository(tmp_path / "state.sqlite")
 
 
-# -- Migration / schema (§16 state schema) ------------------------------------
+# -- Migration / schema -------------------------------------------------------
 
 
 def test_shared_aggregate_rows_unique_despite_null_item(repo: Repository):
     """Two aggregate rows for the same (facet, capability) collide; a per-item
-    row with the same key coexists (partial indexes, §7.1)."""
+    row with the same key coexists (partial indexes)."""
 
     repo.replace_canonical_facet_state(
         recall_rows=[
@@ -79,7 +78,7 @@ def test_shared_aggregate_rows_unique_despite_null_item(repo: Repository):
             )
 
 
-# -- Merges (§16 locks/merges) ------------------------------------------------
+# -- Merges -------------------------------------------------------------------
 
 
 def test_merge_chain_canonicalizes_transitively(repo: Repository):
@@ -101,18 +100,18 @@ def test_cycle_creating_merge_rejected(repo: Repository):
 
 
 def test_merge_never_copies_beta_mass(repo: Repository):
-    """A merge writes only the map row; no belief rows are created/copied (§3.4)."""
+    """A merge writes only the map row; no belief rows are created/copied."""
 
     repo.insert_facet_merge(retired_facet_id="old", surviving_facet_id="new")
     assert repo.canonical_facet_recall_states() == []
 
 
-# -- Localization (§16 observation/replay, ambiguity) --------------------------
+# -- Localization (observation/replay, ambiguity) ------------------------------
 
 
 def test_dependency_branch_failure_preserves_independent_work():
     """A failed criterion makes its descendants unassessable, but an independent
-    branch stays assessable and correct work is preserved (§5.3)."""
+    branch stays assessable and correct work is preserved."""
 
     outcomes = [
         CriterionOutcome("identify", passed=True),
@@ -143,12 +142,12 @@ def test_whole_item_failure_localizes_to_first_error_only():
     assert unassessable == ["step2", "step3"]
 
 
-# -- Bounded certification (§16 certification / certification quantities) ------
+# -- Bounded certification -----------------------------------------------------
 
 
 def test_retrieval_evidence_cannot_certify_method_selection():
     """Certification credit accrues only to the observed capability's ledger
-    cell; a retrieval observation earns nothing for method_selection (§4.2)."""
+    cell; a retrieval observation earns nothing for method_selection."""
 
     # Positive retrieval observation, direct + unassisted.
     credit = certification_credit(1.0, relationship="direct", assistance="unassisted")
@@ -162,7 +161,7 @@ def test_retrieval_evidence_cannot_certify_method_selection():
 
 def test_certification_bounded_per_correlation_group():
     """Several criteria reflecting one upstream error earn no more than their
-    shared group budget (§5.4)."""
+    shared group budget."""
 
     # Three observations in one correlation group, evidence_mass 1.0 => budget 1.0.
     capped = cap_certification_by_group(
@@ -176,7 +175,7 @@ def test_certification_bounded_per_correlation_group():
 
 def test_rich_response_earns_several_group_budgets_capped_by_ceiling():
     """A three-group constructed response earns up to three group budgets, then
-    the attempt-wide ceiling (§5.4 quantity 4)."""
+    the attempt-wide ceiling."""
 
     capped = cap_certification_by_group(
         {"g1": 1.0, "g2": 1.0, "g3": 1.0, "g4": 1.0},

@@ -1,7 +1,7 @@
 """Lessons you can find: the lesson option's reason (display only), and "Teach me this" writing no router row.
 
 The "Something else" panel's lesson option carries its candidate's stored reason in words and as its code (``why``,
-``reason``), shown beside it; ``offered_json`` never keeps them, so a preference row keeps IH3's shape. "Teach me this"
+``reason``), shown beside it; ``offered_json`` never keeps them, so a preference row keeps its shape. "Teach me this"
 on feedback opens a learner-picked lesson through the existing open path and nothing else: no
 ``router_learner_preferences`` row, no change to a waiting offer, the router's decisions or the acceptance model's
 inputs. Fakes only; no model call.
@@ -49,7 +49,7 @@ def test_the_lesson_option_carries_its_reason_for_display_only(tmp_path):
     assert lesson.why and lesson.reason in ("new_goal", "cold_failing", "below_band", "cold_missed")
     shown = live.view()["options"][[o.kind for o in live.options].index(LA.LESSON)]
     assert shown["why"] == lesson.why and shown["reason"] == lesson.reason
-    # offered_json keeps IH3's shape: refs and numbers, never the words.
+    # offered_json keeps its shape: refs and numbers, never the words.
     assert {key for option in live.offered()["options"] for key in option} == {
         "kind", "ref", "minutes", "propensity", "plans_pick", "servable"}
 
@@ -109,7 +109,7 @@ def _acceptance(env) -> tuple[Any, Any]:
 
 def test_teach_me_this_opens_the_lesson_and_writes_no_router_row(tmp_path, offer_first):
     """With an offer on another topic waiting and a scored topic missed, "Teach me this" (the existing learner-picked
-    open) changes nothing the router, its LLM policy, the preference report or IH7 reads."""
+    open) changes nothing the router, its LLM policy, the preference report or a lesson's diagnosis-led sources read."""
 
     from learnloop.daily_plan import engine as E
     from learnloop.teacher import service as S

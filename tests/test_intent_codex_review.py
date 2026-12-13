@@ -1,9 +1,8 @@
-"""Daily-loop DL2 Codex review (job 20261020-000102-fgOsoH): the fail-first tests.
+"""The daily loop's intent planning: fail-first tests from its first review
+(``docs/reviews/daily-loop-dl2-codex-review.md``).
 
-Each test names its finding. Every one failed on ``bbb0b05d3`` (the reviewed
-commit) and passes after the fix; F2 (the successor) was rejected, and its
-test pins the predecessor with commitments populated (intent off). Fakes
-only; no model is ever called.
+Every one failed on ``bbb0b05d3`` (the reviewed commit) and passes after the
+fix. Fakes only; no model is ever called.
 """
 
 from __future__ import annotations
@@ -73,7 +72,7 @@ def _primed_attempt(iv, item_id, at) -> str:
     return attempt_id
 
 
-# -- F1: follow-ups and plans already built honour intent -------------------------------------------
+# -- follow-ups and plans already built honour intent -----------------------------------------------
 
 
 def test_f1_a_pending_follow_up_never_resurrects_a_paused_item(iv):
@@ -134,7 +133,7 @@ def test_f1_a_check_once_chosen_after_the_plan_holds_its_planned_item(iv_old_tag
     assert item.displaced_reason == "intent_check_waiting"
 
 
-# -- F3: "Check once" through the one eligibility decision -------------------------------------------
+# -- "Check once" through the one eligibility decision -----------------------------------------------
 
 
 def test_f3_a_check_whose_answer_the_tutor_revealed_is_not_served_as_a_check_on_your_own(iv):
@@ -221,7 +220,7 @@ def test_f3_an_lo_check_planned_item_exposed_after_planning_is_displaced(iv):
     assert item.displaced_reason == "intent_check_held"
 
 
-# -- F4: a held grade is not the anchor --------------------------------------------------------------
+# -- a held grade is not the anchor ------------------------------------------------------------------
 
 
 def test_f4_a_held_grade_never_becomes_the_anchor_through_the_real_attempt_path(tmp_path):
@@ -249,7 +248,7 @@ def test_f4_a_held_grade_never_becomes_the_anchor_through_the_real_attempt_path(
     assert light != wrong and light > wrong
 
 
-# -- F5: a primed retry moves neither the cost preview nor admission -------------------------------------
+# -- a primed retry moves neither the cost preview nor admission -----------------------------------------
 
 
 def _f5_vault(tmp_path, name, *, primed_retry: bool):
@@ -286,7 +285,7 @@ def test_f5_a_primed_retry_changes_neither_the_cost_preview_nor_the_review_load(
     assert lasts == ["2026-10-01T09:00:00Z", "2026-10-01T09:00:00Z"]
 
 
-# -- F6: re-entry's intent order survives the chooser ---------------------------------------------------
+# -- re-entry's intent order survives the chooser -------------------------------------------------------
 
 
 def test_f6_the_chooser_takes_the_master_block_first_in_re_entry():
@@ -306,11 +305,11 @@ def test_f6_the_chooser_takes_the_master_block_first_in_re_entry():
     choice = LaneQuotaChooser().choose(state, candidates)
     chosen = next(candidate for candidate in candidates if candidate.candidate_id == choice.candidate_id)
     assert chosen.item_ids[0] == "pi_master"
-    # Without intent (tiers None) the order is DL1's exactly: no plan_rank.
+    # Without intent (tiers None) the order is the plain re-entry order: no plan_rank.
     assert all(item.plan_rank is None for item in reentry_order(pool))
 
 
-# -- F7: reading by the source's intent -----------------------------------------------------------------
+# -- reading by the source's intent ---------------------------------------------------------------------
 
 
 def _reading_intent_vault(tmp_path, monkeypatch):
@@ -369,7 +368,7 @@ def test_f7_a_pause_after_the_plan_drops_its_pending_reading(tmp_path, monkeypat
     assert not [block for block in record.blocks if block.is_reading and block.outcome != "displaced"]
 
 
-# -- F8, F9: deadlines ------------------------------------------------------------------------------
+# -- deadlines --------------------------------------------------------------------------------------
 
 
 def _disjoint_facets(iv):
@@ -457,7 +456,7 @@ def test_f9_concurrent_writers_publish_one_goal_and_one_link(iv):
     assert len(links) == 1
 
 
-# -- F10: the headline counts what the plan can serve -----------------------------------------------------
+# -- the headline counts what the plan can serve ----------------------------------------------------------
 
 
 def test_f10_the_headline_leaves_out_excluded_los_and_items(iv):

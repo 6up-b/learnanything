@@ -1,4 +1,4 @@
-"""The M1 probe report (spec §8.3, §10 test_project_report)."""
+"""The M1 probe report."""
 
 from __future__ import annotations
 

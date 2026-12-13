@@ -1,4 +1,4 @@
-"""Slice 2 T6 on the shared compare harness: the source_retrieval report and benchmark B4."""
+"""Source retrieval on the shared compare harness: the source_retrieval report and its benchmark."""
 from __future__ import annotations
 
 from contextlib import closing
@@ -215,7 +215,7 @@ def test_b4_compares_page_images_with_text_chunks_and_decides_conservatively(tmp
     assert {f"text:{QWEN}", f"text:{GEMINI}", f"image:{GEMINI}", "keyword", "hybrid_text",
             "hybrid_image"} == set(results["systems"])
     assert results["decision"]["page_image_default"] is False  # four questions can never clear the bar
-    # Review F5: text-seeded, text-labelled questions favour text by construction,
+    # Text-seeded, text-labelled questions favour text by construction,
     # so the decision is provisional until an image-labelled pass agrees.
     assert results["decision"]["status"] == "provisional"
     assert "Marker" in results["decision"]["bias"] and "page image" in results["decision"]["close_condition"]

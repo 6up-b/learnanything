@@ -1,4 +1,4 @@
-"""The objective's prefetch job refines the numeric policy while the LLM policy is out (refactor fix round, T3).
+"""The objective's prefetch job refines the numeric policy while the LLM policy is out.
 
 Production's job hands ``run_numeric`` a ``keep_going`` that holds while the LLM policy is outstanding and the job's
 deadline has not passed (``objective_chooser._run_job``). The default pin (``tests/pinned_draws.py``) replaces it with one

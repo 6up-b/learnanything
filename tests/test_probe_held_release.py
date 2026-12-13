@@ -1,4 +1,4 @@
-"""K9.17 (mvp-0.79, ``docs/reviews/algorithm-mvp-0.79.md``): a presented probe answer whose grade a later grading
+"""mvp-0.79 (``docs/reviews/algorithm-mvp-0.79.md``): a presented probe answer whose grade a later grading
 revision released (a hold an adjudication or a regrade cleared) or replaced (a regrade) is read, at its own place in
 the episode, as the observation that revision would have made. Below the tag the observation as recorded, exactly."""
 

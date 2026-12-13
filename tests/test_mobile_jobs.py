@@ -1,4 +1,4 @@
-"""Mobile M2a: accepted jobs and the status endpoints (spec §6.3, §6.1, G7).
+"""The phone host: accepted jobs and the status endpoints.
 
 The grader is a fake that can hold a grade open, so a "dropped connection" here is a
 client that got its 202 and went away, and a "restart" is a second host on the same
@@ -59,7 +59,7 @@ def test_a_fast_grade_is_a_plain_200_with_the_same_payload_as_the_receipt(world)
 
 
 def test_a_dropped_connection_yields_one_attempt_and_a_completed_job(world, monkeypatch):
-    """G7: the 202 is the phone's last word; the job runs on and polling reads its end."""
+    """The 202 is the phone's last word; the job runs on and polling reads its end."""
 
     phone, _host, repository, _paths, grader = world
     monkeypatch.setattr(host_module, "JOB_WAIT_SECONDS", 0.05)
@@ -82,7 +82,7 @@ def test_a_dropped_connection_yields_one_attempt_and_a_completed_job(world, monk
 
 
 def test_identical_retries_coalesce_with_one_provider_call(world, monkeypatch):
-    """G7: a retry while it runs and a retry after it finished each find the same job."""
+    """A retry while it runs and a retry after it finished each find the same job."""
 
     phone, _host, repository, _paths, grader = world
     monkeypatch.setattr(host_module, "JOB_WAIT_SECONDS", 0.05)
@@ -114,7 +114,7 @@ def test_a_retry_spelled_differently_is_the_same_request(world):
 
 
 def test_the_same_id_with_different_params_is_409(world):
-    """G7: nothing is overwritten, and no second attempt."""
+    """Nothing is overwritten, and no second attempt."""
 
     phone, _host, repository, *_ = world
     session = phone.start()
@@ -144,7 +144,7 @@ def test_invalid_params_are_refused_before_a_job_exists(world):
 
 
 def test_grading_down_is_a_typed_failure_the_draft_survives_and_the_same_request_retries(world, monkeypatch):
-    """§6.3: 'Phone without self-grade'. The checkpoint keeps the draft; 'retry later' is the same id."""
+    """'Phone without self-grade'. The checkpoint keeps the draft; 'retry later' is the same id."""
 
     phone, _host, repository, _paths, grader = world
     session = phone.start()
@@ -190,7 +190,7 @@ def test_submit_dont_know_and_a_clarification_are_jobs_too(world):
     assert (status, error["code"]) == (422, "validation_error")
 
 
-# -- ownership at acceptance (§6.5) -----------------------------------------------
+# -- ownership at acceptance ------------------------------------------------------
 
 
 def test_a_session_another_device_owns_is_refused_at_acceptance_with_no_job(world):
@@ -204,7 +204,7 @@ def test_a_session_another_device_owns_is_refused_at_acceptance_with_no_job(worl
 
 
 def test_a_job_accepted_before_a_handoff_completes_on_the_phones_surface(world, monkeypatch):
-    """§6.5: queued or running when the desktop takes the session back, it finishes."""
+    """Queued or running when the desktop takes the session back, it finishes."""
 
     phone, host, repository, _paths, grader = world
     monkeypatch.setattr(host_module, "JOB_WAIT_SECONDS", 0.05)
@@ -254,7 +254,7 @@ def test_a_full_job_queue_answers_host_busy_and_writes_nothing(world):
         release.set()
 
 
-# -- status reads (§3.1, §6.1) ----------------------------------------------------
+# -- status reads ----------------------------------------------------------------
 
 
 def test_an_unknown_job_is_404_and_an_unknown_submission_is_unknown(world):
@@ -264,7 +264,7 @@ def test_an_unknown_job_is_404_and_an_unknown_submission_is_unknown(world):
 
 
 def test_the_submission_endpoint_covers_a_desktops_submissions(world):
-    """§6.1: through ``attempt_submission_receipts``, and an attempt with no receipt is running."""
+    """Through ``attempt_submission_receipts``, and an attempt with no receipt is running."""
 
     from learnloop_sidecar.context import SidecarContext
     from learnloop_sidecar.registry import METHOD_REGISTRY
@@ -311,7 +311,7 @@ def test_a_status_read_runs_no_handler_and_never_waits_for_a_grade(world, monkey
 
 
 def test_a_grade_never_blocks_a_short_rpc(world, monkeypatch):
-    """§3.1: two workers. The queue answers while a grade is held open."""
+    """Two workers. The queue answers while a grade is held open."""
 
     phone, _host, _repository, _paths, grader = world
     monkeypatch.setattr(host_module, "JOB_WAIT_SECONDS", 0.05)
@@ -350,7 +350,7 @@ def test_the_request_log_carries_a_submits_status_and_no_payload(world, monkeypa
     assert "my secret answer" not in json.dumps(log)
 
 
-# -- restart recovery (§6.3, G7) ---------------------------------------------------
+# -- restart recovery -------------------------------------------------------------
 
 
 def _left_open(repository, device, *, session_id, submission_id, state="running", boots=0, item=ITEM):
@@ -413,7 +413,7 @@ def test_a_restart_with_a_receipt_marks_it_completed_with_no_handler(tmp_path, m
 
 
 def test_a_restart_with_an_attempt_and_no_receipt_resumes_without_grading_again(tmp_path, monkeypatch):
-    """G7: the handler's ``_cached_submission`` resumes the saved completion."""
+    """The handler's ``_cached_submission`` resumes the saved completion."""
 
     paths, repository = seeded_vault(tmp_path / "vault")
     grader = CountingGrader()
@@ -442,7 +442,7 @@ def test_a_restart_with_an_attempt_and_no_receipt_resumes_without_grading_again(
 
 
 def test_three_boots_is_a_typed_failure_and_the_draft_stays(tmp_path, monkeypatch):
-    """G7: never indefinite ``accepted`` or ``running``."""
+    """Never indefinite ``accepted`` or ``running``."""
 
     paths, repository = seeded_vault(tmp_path / "vault")
     grader = CountingGrader()
@@ -467,7 +467,7 @@ def test_a_job_of_this_run_is_never_recovered_by_itself(world):
 
 
 def test_a_terminal_write_that_keeps_failing_is_paid_without_a_restart(world, monkeypatch):
-    """Codex review F7. The attempt is in and every retry of its row failed: the status reads answer
+    """The attempt is in and every retry of its row failed: the status reads answer
     from what this run owes, and the row is written once the database takes it, with no restart."""
 
     import sqlite3
@@ -530,7 +530,7 @@ def test_a_terminal_failure_that_cannot_be_written_is_read_as_failed(world, monk
     assert status["state"] == "failed" and status["error"]["code"] == "grading_fallback_required"
 
 
-# -- orchestrator ruling R2: "failed" means no attempt committed ----------------
+# -- "failed" means no attempt committed ----------------------------------------
 
 
 def _break_completion(monkeypatch, *, times=None, gate=None):
@@ -580,7 +580,7 @@ def _poll_until(phone, key, *states, timeout=20.0):
 
 
 def test_a_completion_that_stops_after_the_attempt_finishes_under_the_same_key(world, monkeypatch):
-    """Sol's F2 reproduction: never `failed`, one grade, one attempt, and the host re-drives it."""
+    """The reproduction: never `failed`, one grade, one attempt, and the host re-drives it."""
 
     phone, _host, repository, _paths, grader = world
     calls = _break_completion(monkeypatch, times=1)
@@ -764,7 +764,7 @@ def test_another_items_attempt_under_the_key_does_not_rewrite_this_requests_refu
 
 
 def test_the_attempt_of_a_successor_key_counts_for_its_job(world, monkeypatch):
-    """§B4's answering key: the attempt is under a successor of the request's key."""
+    """The answering key: the attempt is under a successor of the request's key."""
 
     import learnloop_sidecar.handlers.practice as practice
 
@@ -809,7 +809,7 @@ def test_finishing_it_moves_the_queue_token_for_the_desktop(world, monkeypatch):
 
 
 def test_a_terminal_write_a_recovery_owes_is_paid_like_any_other(world, monkeypatch):
-    """F7's debt: the row is behind, and what the phone reads is not."""
+    """The row's debt: the row is behind, and what the phone reads is not."""
 
     import sqlite3
 

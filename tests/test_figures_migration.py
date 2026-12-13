@@ -1,4 +1,4 @@
-"""Reader RW5a: migration 216 (spec §8.5, §11; W9).
+"""The Reader's figures: migration 216.
 
 ``interactive_figures`` is WORKFLOW (paid outputs, never re-run on rebuild)
 and ``figure_predictions`` RAW_LEDGER (append-only by trigger, the only update
@@ -54,7 +54,7 @@ def test_figure_checks(tmp_path):
         _insert_figure(connection, "fig_failed", verification="failed", spec_json=None, kind=None)
         _insert_figure(connection, "fig_failed_again", verification="failed", spec_json=None, kind=None)
         _insert_figure(connection, "fig_2", supersedes_id="fig_1", revision_note="start at 0.1", input_hash="h2")
-        # One shown or unsupported figure per input (the reuse index, review F7).
+        # One shown or unsupported figure per input (the reuse index).
         for shown in ({"verification": "illustrative"}, {"verification": "unsupported", "spec_json": None, "kind": None}):
             with pytest.raises(sqlite3.IntegrityError):
                 _insert_figure(connection, "fig_dup", **shown)

@@ -1,4 +1,4 @@
-"""Tests for WB3 Workstream 1 (Reading Path v3 & Goal Posture) and Workstream 4 (Knowledge Map Transparency)."""
+"""WB3: the reading path (v3) and goal posture, and knowledge-map transparency."""
 from __future__ import annotations
 
 import json

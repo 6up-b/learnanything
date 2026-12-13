@@ -1,4 +1,4 @@
-"""R9: a new miss with two or more distinct concrete causes gets a factor on the FG1 workflow path, at
+"""A new miss with two or more distinct concrete causes gets a factor on the follow-up workflow path, at
 the tag, even where the repair lane's own gate would have opened none. Weak cases are the router's.
 """
 

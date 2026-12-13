@@ -1,4 +1,4 @@
-"""P2 step 1 -- reviewed TaskBlueprint versions (spec_p2 §3.2, §12.1)."""
+"""Reviewed TaskBlueprint versions."""
 
 from __future__ import annotations
 
@@ -83,7 +83,7 @@ def test_capability_outside_vocab_rejected(repo):
 def test_exemplar_anchor_has_zero_held_out_weight(repo):
     v = TB.register_blueprint_version(repo, blueprint_slug="bp1", spec=_spec(), clock=CLOCK)
     rows = {r["exemplar_ref"]: r for r in repo.target_exemplars_for(v.id)}
-    # The selected exemplar is a familiar anchor with zero held-out weight (§12.1).
+    # The selected exemplar is a familiar anchor with zero held-out weight.
     assert rows["ex1"]["exposure_status"] == "familiar_anchor"
     assert rows["ex1"]["held_out_weight"] == 0.0
     # The unseen sibling carries held-out weight.

@@ -5,7 +5,7 @@ transcript, the asked criteria's texts and points, the rubric) is in the request
 before the attempt is recorded, so the conversation's retried finish with an unchanged request records that grade
 under the same attempt and run instead of paying again (timed and dated by the retry, as any finish). A regrade of
 the teach-back attempt goes through the vault door (no blind record, never diagnosed) and is kept the same way under
-the attempt's grading epoch. Below the tag nothing is kept, as before.
+the attempt's grading epoch. Below the tag nothing is kept.
 """
 
 from __future__ import annotations

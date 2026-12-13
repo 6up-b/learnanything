@@ -1,19 +1,18 @@
-"""Method-explicit items landed on main as mvp-0.25: the compositions.
+"""Method-explicit items (mvp-0.25) on every surface that shows a question.
 
-The branch rendered "Use {method} in your answer." from ``required_method``
-on every surface it knew. Main gained surfaces since its base, and the
-landing routes each through the same functions (``presented_prompt``,
+"Use {method} in your answer." is rendered from ``required_method`` through
+the same functions on every surface (``presented_prompt``,
 ``fit_presented_prompt``, ``answered_question``/``answered_prompt``):
 
-* router R2a's ``LearnerStateCardV1``: past work shows its pinned contract's
+* the router's ``LearnerStateCardV1``: past work shows its pinned contract's
   question with the frozen method's sentence, whole within the stem limit;
-* RW3a's margin cues: "Open" shows the cited answer's question from its
+* the Reader's margin cues: "Open" shows the cited answer's question from its
   graded contract; "check me" keeps the sentence whole when it clips;
 * the daily plan's item rows and the Reader's video pause points preview the
   question with the sentence whole.
 
-And the one-time statement judgment is registered the way main registers its
-Decider judgments: a Tier-1 content task (``decider_routes.
+And the one-time statement judgment is registered as the other Decider
+judgments are: a Tier-1 content task (``decider_routes.
 required_method_statement``), its Decider defaulting to the Tier-1 route's.
 Fakes only; no network.
 """
@@ -40,7 +39,7 @@ from tests.method_explicit_landing_helpers import (
     _graded_under_method,
 )
 
-# -- the learner state card (router R2a) ---------------------------------------------------------
+# -- the learner state card ----------------------------------------------------------------------
 
 
 def test_the_card_shows_the_frozen_methods_sentence_whole_after_a_shortened_statement(tmp_path, monkeypatch):
@@ -78,7 +77,7 @@ def test_the_card_shows_no_sentence_for_a_contract_that_froze_no_method(tmp_path
     assert SENTENCE not in card["text"]
 
 
-# -- RW3a: "Open" and "check me" ------------------------------------------------------------------
+# -- margin cues: "Open" and "check me" -----------------------------------------------------------
 
 
 def test_open_shows_the_answered_question_with_its_frozen_method_whole(tmp_path):
@@ -96,7 +95,7 @@ def test_open_shows_the_answered_question_with_its_frozen_method_whole(tmp_path)
 
 
 def test_open_without_a_method_is_unchanged(tmp_path):
-    """No method anywhere: the item's question as it is now, clipped as before."""
+    """No method anywhere: the item's question as it is now, clipped as usual."""
 
     from tests.reader_cues_helpers import _active_error, _cue_vault, _plan_and_cues
 
@@ -154,7 +153,7 @@ def test_a_plan_rows_preview_keeps_the_sentence_whole(tmp_path):
 
     preview = row("pi_long")["prompt_preview"]
     assert preview.endswith(" " + SENTENCE) and len(preview) <= PROMPT_PREVIEW_CHARS
-    # Without a method the preview is the statement's first characters, as before.
+    # Without a method the preview is the statement's first characters.
     assert row("pi_svd_define_001")["prompt_preview"] == plain.prompt[:PROMPT_PREVIEW_CHARS]
 
 

@@ -6,7 +6,7 @@ code; see its README): restored, disputed, clarified, flagged, unlocated, held,
 a hold a failed regrade check kept, an adjudicated hold, a not-proof-like
 reading, an unavailable checker and a wrong final answer. Its derived state
 was rebuilt to the fixed point there. Replay reads the blind records and the
-evidence rows, never the check, so a rebuild with today's code must reproduce
+evidence rows, never the check, so a rebuild with the current code must reproduce
 every grade and every hold, and leave every ledger as it was (playbook item
 6), apart from what a successor since reinterprets: the rebuild-equivalence
 successor's bounded replay moves its derived rows once
@@ -14,10 +14,10 @@ successor's bounded replay moves its derived rows once
 holds the one grade whose current epoch cites no contract under its own
 reason. The rebuild after that changes nothing. No model is called.
 
-Those successors' gates are gone (refactor D4: no vault that opens is below
-them), so today's replay is the same at the fixture's own tag and at the floor;
-the replay of mvp-0.17 itself (the derived rows the fixture holds) is no
-longer served at any tag.
+Those successors have no gates (no vault that opens is below them), so the
+current replay is the same at the fixture's own tag and at the floor; the
+replay of mvp-0.17 itself (the derived rows the fixture holds) is served at no
+tag.
 """
 
 from __future__ import annotations
@@ -87,7 +87,7 @@ UNRECORDED = "held_kept_by_failed_regrade"
 
 
 def _assert_grades(repository, *, replayed: bool = True) -> None:
-    """Every grade as the fixture recorded it; once today's replay has run, the
+    """Every grade as the fixture recorded it; once the current replay has run, the
     regrade-contract successor's reason on ``UNRECORDED``."""
 
     attempts = EXPECTED["attempts"]
@@ -125,8 +125,8 @@ def _ledgers_but_the_attempt_rows(state) -> dict[str, list[tuple]]:
 
 
 def test_an_mvp017_history_at_the_floor_replays_its_grades_and_then_changes_nothing(tmp_path):
-    """The fixture's rows in a vault at the floor, as the owner's vaults hold
-    such history: every grade and hold as recorded (``UNRECORDED`` under the
+    """The fixture's rows in a vault at the floor, as a real vault holds such
+    history: every grade and hold as recorded (``UNRECORDED`` under the
     successor's reason), every other ledger unchanged, and the rebuild after
     the first changes nothing."""
 
@@ -146,8 +146,7 @@ def test_an_mvp017_history_at_the_floor_replays_its_grades_and_then_changes_noth
     assert _state(repository) == first
 
 
-#: Rebuild equivalence (2026-10-25; its Codex review F3 and F4): the fixture's
-#: derived rows were written by a replay that read the attempts recorded after
+#: Rebuild equivalence: the fixture's derived rows were written by a replay that read the attempts recorded after
 #: the one it recomputed. Bounded replay moves exactly these tables, on the
 #: LOs with more than one attempt.
 REPLAY_CORRECTED_TABLES = ["attempt_surprise", "learning_object_mastery", "practice_item_quality_state"]
@@ -155,14 +154,14 @@ SINGLE_ATTEMPT_LO = "lo_transpose"
 
 
 def test_the_bounded_replay_corrects_the_copy_in_one_rebuild_and_then_changes_nothing(tmp_path):
-    """F3: the first rebuild completes what it starts, so the rebuild right
+    """The first rebuild completes what it starts, so the rebuild right
     after it changes no derived row, no hypothesis and no ledger row. Its
     learner replay appends no causal-hypothesis version: the version live
     materialization made is reused (an identical one exists), so the recurrence
     projection has nothing to restamp. At the fixture's
     own tag: the bounded replay and the regrade-contract reading apply at every
-    tag a vault opens at, and the copy keeps every serving gate D5 and D6 have
-    not yet removed at mvp-0.17's branch."""
+    tag a vault opens at, and the copy keeps every serving gate that remains at
+    mvp-0.17's branch."""
 
     _root, vault, repository = _copy(tmp_path)
     before = _audited(repository)

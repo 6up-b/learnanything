@@ -1,7 +1,6 @@
-"""Mobile PR-1: ``SidecarContext.load_secondary`` and content-fingerprint reload.
+"""The phone host's secondary: ``SidecarContext.load_secondary`` and content-fingerprint reload.
 
-spec_mobile_tailnet_v1 §3.1 and §3.3 (PR-1), §10 G12; storage spec §6.2 (the
-primary duties a secondary never runs, on first attach, reload and switch).
+A secondary never runs the primary's duties, on first attach, reload and switch.
 "Writes nothing" is checked three ways: every table's rows before and after,
 every vault file's bytes before and after, and an SQLite authorizer that
 refuses (and records) any write statement on a connection opened during the
@@ -194,7 +193,7 @@ def test_reload_and_switch_of_a_secondary_stay_secondary(tmp_path):
 
 
 def test_secondary_handlers_still_write(tmp_path):
-    """Not a read-only mode: only the attach is write-free (spec §3.1)."""
+    """Not a read-only mode: only the attach is write-free."""
 
     paths = create_basic_vault(tmp_path / "vault")
     ctx = SidecarContext()
@@ -252,7 +251,7 @@ def test_secondary_refusals_for_unbuilt_modes(tmp_path):
 
 
 def test_content_fingerprint_reload_within_the_freshness_bound(tmp_path):
-    """G12: a YAML change another process made is loaded by the first request at
+    """A YAML change another process made is loaded by the first request at
     most ``CONTENT_FINGERPRINT_TTL_SECONDS`` after it, as a secondary, writing nothing."""
 
     assert CONTENT_FINGERPRINT_TTL_SECONDS <= 2.0
@@ -280,7 +279,7 @@ def test_content_fingerprint_reload_within_the_freshness_bound(tmp_path):
 
 
 def test_a_change_during_a_slow_load_is_in_the_snapshot_and_the_window_starts_after_it(tmp_path, monkeypatch):
-    """Review F4: a write that races a slow load is never published stale with a fresh
+    """A write that races a slow load is never published stale with a fresh
     window. The snapshot is checked against the files after the load (and loaded again
     when they changed), and the freshness window starts at that check, so an immediate
     request is served the edit."""
@@ -337,7 +336,7 @@ def _rewrite_source_sets(path: Path, *, stamp_ns: int) -> None:
 
 @pytest.mark.parametrize("phase", ["attach", "refresh"])
 def test_a_source_sets_rewrite_during_the_load_never_publishes_empty_protection(tmp_path, monkeypatch, phase):
-    """Review F1: the primary rewrites source_sets.yaml in place (truncate, then write).
+    """The primary rewrites source_sets.yaml in place (truncate, then write).
     A load that reads it empty sees no source sets and no issue; the snapshot must not be
     published, so the exam member stays in the secondary's vault."""
 
@@ -372,7 +371,7 @@ def test_a_source_sets_rewrite_during_the_load_never_publishes_empty_protection(
 
 
 def test_a_source_sets_file_that_stays_truncated_is_refused_not_published(tmp_path, monkeypatch):
-    """Review F1: when no load settles (the file is empty at every try) the attach is
+    """When no load settles (the file is empty at every try) the attach is
     refused and nothing is published; once the rewrite lands, the attach succeeds."""
 
     paths = create_basic_vault(tmp_path / "vault")
@@ -425,7 +424,7 @@ def _break_schema(paths: VaultPaths):
 
 @pytest.mark.parametrize("breaks", [_break_config, _break_schema], ids=["config_parse", "schema_mismatch"])
 def test_a_failed_refresh_is_retried_by_every_later_request(tmp_path, breaks):
-    """Review F2: a refresh whose reload fails never lets the next requests (inside the
+    """A refresh whose reload fails never lets the next requests (inside the
     freshness window) proceed on the old vault: each compares again and fails again,
     until the vault loads; then the window starts from that load."""
 
@@ -471,7 +470,7 @@ def _ordinary(paths: VaultPaths, tmp_path: Path) -> Path:
 
 
 def _subject_named_canonical_sources(paths: VaultPaths, tmp_path: Path) -> Path:
-    """A subject folder whose name is the raw store's, below ``subjects/`` (review F3)."""
+    """A subject folder whose name is the raw store's, below ``subjects/``."""
 
     moved = paths.root / "subjects" / "canonical-sources"
     paths.subject_dir(_ITEM[0]).rename(moved)
@@ -479,7 +478,7 @@ def _subject_named_canonical_sources(paths: VaultPaths, tmp_path: Path) -> Path:
 
 
 def _linked_subject_dir(paths: VaultPaths, tmp_path: Path) -> Path:
-    """A subject directory that is a symlink to one outside the vault (review F3)."""
+    """A subject directory that is a symlink to one outside the vault."""
 
     outside = tmp_path / "elsewhere" / _ITEM[0]
     outside.parent.mkdir(parents=True)
@@ -509,8 +508,8 @@ _LAYOUTS = [_ordinary, _subject_named_canonical_sources, _linked_subject_dir, _l
 
 @pytest.mark.parametrize("layout", _LAYOUTS, ids=[layout.__name__.lstrip("_") for layout in _LAYOUTS])
 def test_fingerprint_covers_every_file_the_loader_reads(tmp_path, layout):
-    """The file set cannot drift from the loader's (spec §3.1): every file a load opens is
-    fingerprinted, for a subject with any folder name and for linked content (review F3),
+    """The file set cannot drift from the loader's: every file a load opens is
+    fingerprinted, for a subject with any folder name and for linked content,
     and an edit to the item the load read changes the fingerprint."""
 
     paths = create_basic_vault(tmp_path / "vault")
@@ -568,7 +567,7 @@ def _alias_sources(paths: VaultPaths) -> None:
 
 
 def test_a_directory_alias_keeps_every_path_the_loader_sees(tmp_path):
-    """Re-review F5: a second name for a directory does not drop the first one's files
+    """A second name for a directory does not drop the first one's files
     from the fingerprint, so a path the loader reads is always fingerprinted under the
     name the loader uses."""
 
@@ -582,7 +581,7 @@ def test_a_directory_alias_keeps_every_path_the_loader_sees(tmp_path):
 
 
 def test_a_directory_alias_does_not_hide_a_truncated_source_sets_file_from_the_sidecar(tmp_path):
-    """Re-review F5: with ``a-sources -> sources``, a source-sets file left truncated by
+    """With ``a-sources -> sources``, a source-sets file left truncated by
     the primary is still caught: the attach is refused, never published without protection."""
 
     paths = create_basic_vault(tmp_path / "vault")
@@ -602,8 +601,8 @@ def test_a_directory_alias_does_not_hide_a_truncated_source_sets_file_from_the_s
 
 
 def test_a_directory_alias_does_not_hide_a_truncated_source_sets_file_from_the_chat_runtime(tmp_path):
-    """Re-review F5, the chat runtime: the same alias and truncation publish a snapshot
-    marked unsettled (protection fails closed), as they did before the alias-deduplicating
+    """The chat runtime: the same alias and truncation publish a snapshot
+    marked unsettled (protection fails closed), as they would without the alias-deduplicating
     walk, and the next settled read is unmarked."""
 
     from learnloop.learner_protection import SNAPSHOT_UNSETTLED
@@ -624,7 +623,7 @@ def test_a_directory_alias_does_not_hide_a_truncated_source_sets_file_from_the_c
 
 
 def test_the_empty_source_sets_check_does_not_trust_a_missing_entry(tmp_path):
-    """Re-review F5: the empty check never reads "not empty" from the source-sets file's
+    """The empty check never reads "not empty" from the source-sets file's
     absence in the snapshot; it looks at the file itself."""
 
     from learnloop.vault.loader import _source_sets_caught_empty
@@ -640,7 +639,7 @@ def test_the_empty_source_sets_check_does_not_trust_a_missing_entry(tmp_path):
 
 
 def test_retargeting_a_directory_link_between_two_fingerprinted_directories_reloads(tmp_path):
-    """Re-review F3: ``practice-items`` links to ``data-a``; ``data-a`` and ``data-b`` both sit
+    """``practice-items`` links to ``data-a``; ``data-a`` and ``data-b`` both sit
     under the vault with the same file names, sizes and mtimes. Retargeting the link to
     ``data-b`` changes what the loader reads, so it changes the fingerprint (link topology
     is fingerprinted), and the secondary reloads instead of staying stale."""
@@ -677,7 +676,7 @@ def test_retargeting_a_directory_link_between_two_fingerprinted_directories_relo
 
 
 def test_retargeting_a_file_link_to_a_same_sized_file_changes_the_fingerprint(tmp_path):
-    """Re-review F3, file links: a link moved to another file with the same size and mtime
+    """File links: a link moved to another file with the same size and mtime
     is a different file for the loader, so the fingerprint changes."""
 
     paths = create_basic_vault(tmp_path / "vault")

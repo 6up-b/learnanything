@@ -1,16 +1,15 @@
-"""Follow-ups Nov 2 (c): curriculum C5's retraction kind ``unlinked``.
+"""The note gaps' retraction kind ``unlinked``.
 
-Closes C5's ruling R2 ("Hiding a link after its note was read leaves existing
-tier-2 gap rows (append-only); a retraction kind needs another FK-safe rebuild
-and is queued as a follow-up"). Migration 235 widens
+Hiding a link after its note was read would leave its tier-2 gap rows
+(append-only) standing, so migration 235 widens
 ``learner_text_gap_reversals.reversal`` with ``unlinked``; when a note's
 snapshot is no longer linked (the learner hid the link, or it is unlinked
 otherwise), each gap read from it gets one ``unlinked`` reversal, written by
 the gap pipeline (``jobs.retract_unlinked_notes``), and every reader that
 leaves out a reversed gap leaves it out. The gap row stays (append-only).
 Switched off (the opt-in, the notes or the pipeline), nothing is read and
-nothing is written. Fakes only: C2b's vault notes (a typed Reader note and a
-capture) in the deliverable vault; no model.
+nothing is written. Fakes only: the vault's own notes (a typed Reader note
+and a capture) in the deliverable vault; no model.
 """
 
 from __future__ import annotations
@@ -54,7 +53,7 @@ def _open_gap_ids(paths, repository) -> set[str]:
 
 
 def test_hiding_a_read_notes_link_sets_its_gaps_aside_and_only_its_own(tmp_path, monkeypatch):
-    """C5 R2: before the fix the hidden note's gap stayed open in every reader."""
+    """The defect: the hidden note's gap stayed open in every reader."""
 
     paths, repository, ctx, goal_id, corpus, lines = _linked(tmp_path, monkeypatch)
     gaps = _read_both(paths, repository)
@@ -133,10 +132,10 @@ def test_unlinked_is_never_a_learners_manual_reversal(tmp_path, monkeypatch):
 
 
 def test_a_note_linked_while_the_retraction_runs_keeps_its_gap(tmp_path, monkeypatch):
-    """Codex review F2: the retraction read the linked notes, then (on another
+    """The defect: the retraction read the linked notes, then (on another
     connection) the gap rows, then wrote. A second sidecar that linked a note and
     wrote its gap between those reads had that gap set aside for good, though its
-    note was never unlinked. Now the links, the gaps, the reversals and the
+    note was never unlinked. The links, the gaps, the reversals and the
     writes are one ``BEGIN IMMEDIATE`` transaction: the second sidecar's write
     waits for it, and the next sweep sees the note linked."""
 

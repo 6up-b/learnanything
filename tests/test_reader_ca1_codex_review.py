@@ -1,14 +1,13 @@
-"""Reader CA1, the Codex review's fixes (docs/reviews/reader-ca1-problem-as-printed-codex-review.md).
+"""The Reader's problem as printed (record: docs/reviews/reader-ca1-problem-as-printed-codex-review.md).
 
-F1: a cold follow-up or an active diagnostic presentation hides the print
-without any "Check once" commitment. F2: a crop never shows any of a block
-that is not the problem's, even one whose centre lies outside the union.
-F3: the switch off turns the multi-block crop form off too (the single-block
-form unchanged). F4: a problem imported from a Reader selection, through the
-real import path, has its print; a region selection's sub-box is the crop.
-F5: a page known without a box still offers the original page and says the
-crop can't be made. F8: a feed refresh never overwrites a report, and two
-reports on two connections both count.
+A cold follow-up or an active diagnostic presentation hides the print without
+any "Check once" commitment. A crop never shows any of a block that is not the
+problem's, even one whose centre lies outside the union. The switch off turns
+the multi-block crop form off too (the single-block form unchanged). A problem
+imported from a Reader selection, through the real import path, has its print;
+a region selection's sub-box is the crop. A page known without a box still
+offers the original page and says the crop can't be made. A feed refresh never
+overwrites a report, and two reports on two connections both count.
 """
 
 from __future__ import annotations
@@ -47,7 +46,7 @@ def _block(span: str, bbox, *, kind: str = "Text", ordinal: int = 0, page: int =
     return DocumentBlock.build(span_id=span, block_type=kind, text=span, ordinal=ordinal, page=page, bbox=bbox)
 
 
-# -- F2: the crop shows none of another block -----------------------------------------------------
+# -- the crop shows none of another block ---------------------------------------------------------
 
 
 def test_a_neighbour_reaching_into_the_gap_is_in_no_crop_though_its_centre_is_outside():
@@ -59,8 +58,7 @@ def test_a_neighbour_reaching_into_the_gap_is_in_no_crop_though_its_centre_is_ou
 
 
 def test_adjacent_blocks_stay_two_crops():
-    """The Astra redesign (F6): never merged (rewritten: this test pinned
-    the join of two blocks sharing an edge)."""
+    """Crops are never merged, even two blocks sharing an edge."""
 
     own = [_block("a", [0, 0, 100, 20], ordinal=1), _block("b", [0, 20, 100, 40], ordinal=2)]
     crops, _ = crop_boxes(own)
@@ -79,7 +77,7 @@ def test_a_crop_is_exactly_its_blocks_box():
 
 
 def test_a_figure_only_crop_never_takes_in_the_stem_beside_it(book):
-    """The figure-only crop (Q10) treats the problem's own text as another
+    """The figure-only crop treats the problem's own text as another
     block: two figures with the stem's text between them stay two crops."""
 
     from learnloop.reader.as_printed import printed_crops
@@ -97,7 +95,7 @@ def test_a_figure_only_crop_never_takes_in_the_stem_beside_it(book):
     assert len(figures["crops"]) == 2 and all(set(crop) == {"index", "image"} for crop in figures["crops"])
 
 
-# -- F1: every administration on your own hides the print -----------------------------------------
+# -- every administration on your own hides the print ---------------------------------------------
 
 
 def _followup(repository, kind: str) -> None:
@@ -156,7 +154,7 @@ def test_an_active_diagnostic_presentation_hides_the_print_until_it_is_answered(
     _assert_figure_only(_call(ctx, "practice.as_printed", {"practiceItemId": ITEM, "render": True}))
 
 
-# -- F3: the switch turns the multi-block form off ------------------------------------------------
+# -- the switch turns the multi-block form off ----------------------------------------------------
 
 
 def test_the_switch_off_crops_nothing_through_the_multi_block_form_and_keeps_the_single_block(book):
@@ -169,7 +167,7 @@ def test_the_switch_off_crops_nothing_through_the_multi_block_form_and_keeps_the
     assert off == {"version": 1, "extractionId": EXTRACTION, "spanIds": OWN, "status": "disabled", "crops": [],
                    "skippedSpanIds": []}
     single = _call(ctx, "reader.block_original_region", {"extractionId": EXTRACTION, "spanId": "e1"})
-    assert single["reason"] == "crop" and single["regionRender"]           # pre-CA1 behaviour unchanged
+    assert single["reason"] == "crop" and single["regionRender"]           # the single-block form unchanged
 
 
 def test_render_and_region_belong_to_the_multi_block_form():
@@ -185,7 +183,7 @@ def test_render_and_region_belong_to_the_multi_block_form():
             model.model_validate(params)
 
 
-# -- F4: a Reader selection import has its print, through the real import path --------------------
+# -- a Reader selection import has its print, through the real import path ------------------------
 
 
 def _import_selection(paths, repository, *, region=None) -> str:
@@ -200,10 +198,9 @@ def _import_selection(paths, repository, *, region=None) -> str:
         raw["region"] = region
     from learnloop.content.authoring.ai_contracts import FigureRolePayload
 
-    # The statement runs over every block selected (Astra batch review: a
-    # single item owns the blocks its statement covers, no more), and the
-    # author calls the figure its input (the Astra redesign: a figure is
-    # owned by its validated role, never by the text).
+    # The statement runs over every block selected (a single item owns the
+    # blocks its statement covers, no more), and the author calls the figure
+    # its input (a figure is owned by its validated role, never by the text).
     client = FakeClient(ExerciseAuthoring(items=[_item(statement_md="block e1 block e2 block f1",
                                                        title="Exercise 6.1.12",
                                                        figure_roles=[FigureRolePayload(span_id="f1",
@@ -276,7 +273,7 @@ def test_the_workbench_session_carries_the_region_it_was_imported_with():
     assert _print_region({"import_request_json": None}) == {}
 
 
-# -- F5: a page without boxes still has its original page ------------------------------------------
+# -- a page without boxes still has its original page ----------------------------------------------
 
 
 def test_a_page_known_without_a_box_offers_the_original_page_and_no_substitute_crop(tmp_path, warm):
@@ -314,7 +311,7 @@ def test_a_page_known_without_a_box_offers_the_original_page_and_no_substitute_c
         AP._pdf_path = original
 
 
-# -- F8: reports are never lost to a refresh or another report ------------------------------------
+# -- reports are never lost to a refresh or another report ----------------------------------------
 
 
 def _origin(vault, repository):
@@ -336,7 +333,7 @@ def test_a_feed_refresh_reading_before_a_report_never_overwrites_it(book, warm, 
     vault, _ = ctx.require_vault()
     MF.report_transcription_mismatch(vault, repository, ITEM, origin=_origin(vault, repository), note="first")
     # The refresh reads the live notices; a report lands between that read
-    # and the refresh's writes (the interleaving the review describes).
+    # and the refresh's writes (the interleaving that could lose a report).
     real = repository.maintenance_notices
     reported = {"done": False}
 
@@ -429,7 +426,7 @@ def test_the_feed_upsert_of_other_notices_is_unchanged(book, warm):
     assert after["detail"] == before["detail"] and after["status"] == "active"
 
 
-# -- Re-review F9: a split selection's items own only their own blocks ----------------------------
+# -- a split selection's items own only their own blocks ------------------------------------------
 
 
 def _split_selection(paths, repository, *, edited_text: str | None = None) -> tuple[str, str]:
@@ -513,7 +510,7 @@ def test_a_split_written_before_ownership_was_kept_withholds_the_free_crop(book,
         assert view["originalPage"]["spanId"] == "e1"
 
 
-# -- Final verify F9: a free crop only where its geometry is the item's alone ---------------------
+# -- a free crop only where its geometry is the item's alone --------------------------------------
 
 SHARED = "ext_ca1_shared"
 #: One block holding two exercises (page 0), and a third on page 1.

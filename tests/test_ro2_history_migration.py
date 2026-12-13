@@ -1,4 +1,4 @@
-"""Router objective RO2, migration 245: ``ad_history_forecast_draws`` (spec_router_objective_v1 §6.3).
+"""Router objective, migration 245: ``ad_history_forecast_draws``.
 
 One append-only RECEIPT table, empty at the head; it changes nothing else. AD's guard classifies it
 (PROTECTED, with its epoch rule) and AD may write it.

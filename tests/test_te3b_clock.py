@@ -1,4 +1,4 @@
-"""Teacher TE3b (spec_teacher_v1 rev 5 §15.1a): a lesson's active minutes on the objective's clock (``price.activity_spans``),
+"""Lesson offers: a lesson's active minutes on the objective's clock (``price.activity_spans``),
 only at the tag with the switch on.
 """
 
@@ -37,8 +37,8 @@ def test_kappa_counts_a_lessons_active_minutes_only_with_lessons_on(tmp_path):
 
 
 def test_the_serving_clock_reads_only_lesson_intervals_received_by_now(tmp_path):
-    """Codex review F4: the serving clock at ``now`` never reads an interval received after ``now``; an outcome
-    window read after the fact (RO5's realized cost) counts every interval that happened in it."""
+    """The serving clock at ``now`` never reads an interval received after ``now``; an outcome window read after
+    the fact (a realized cost) counts every interval that happened in it."""
 
     connection = _lesson_db(tmp_path)
     _lesson(connection, "les_late", T0 - timedelta(minutes=30), [(0, 20)], received=T0 + timedelta(hours=3))

@@ -1,4 +1,4 @@
-"""F2 placement through the sidecar: self-reports, labels, map and the quick check."""
+"""Placement through the sidecar: self-reports, labels, map and the quick check."""
 
 from __future__ import annotations
 
@@ -68,7 +68,7 @@ def test_quick_check_rpcs_carry_the_check_and_withhold_results(tmp_path):
 
 
 def test_map_labels_assumed_points_without_changing_depth_or_beads(tmp_path):
-    """G4 + G6: the assumed label is separate; geometry never reads it."""
+    """The assumed label is separate; geometry never reads it."""
 
     ctx = _blueprint_ctx(tmp_path / "vault")
     before = _call(ctx, "get_knowledge_map", {})
@@ -91,7 +91,7 @@ def test_map_labels_assumed_points_without_changing_depth_or_beads(tmp_path):
 
 
 def test_i_know_this_on_a_card_clears_that_cards_durable_draft(tmp_path):
-    """F6: the self-report clears the matching checkpoint in its own
+    """The self-report clears the matching checkpoint in its own
     transaction, so a restart cannot reopen the skipped card."""
 
     ctx = _placement_ctx(tmp_path / "vault")

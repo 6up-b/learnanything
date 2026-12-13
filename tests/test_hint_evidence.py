@@ -1,4 +1,4 @@
-"""Adaptive hints H2a: evidence, with no new rules (spec_adaptive_hints_v1 §5, §10.1; G-H2, G-H3).
+"""Adaptive hints: evidence, with no new rules.
 
 Through the real sidecar submit path (self-graded, no provider): each shown
 hint at levels 1-3 adds one to the attempt's ``hints_used``; a shown hint at
@@ -8,8 +8,8 @@ level 4-5 sets ``primed`` and adds nothing; a key overlap writes a
 authored reveals stay client-counted, so nothing counts twice; a cancelled,
 withheld or never-delivered hint counts nothing; a discriminating answer
 changes nothing; an earlier submission's rows never reach a later attempt.
-``resolve_attempt_activity_policy`` gives the existing eligibility (the
-reviewer's §10.1 confirmation). Fakes only.
+``resolve_attempt_activity_policy`` gives the existing eligibility. Fakes
+only.
 """
 
 from __future__ import annotations
@@ -81,7 +81,7 @@ def test_levels_one_to_three_add_one_each_and_attach_to_the_attempt(tmp_path):
     attempt = _attempt(paths, result["attemptId"])
     assert attempt["hints_used"] == 3
     # Each shown hint's key overlap is a reveal, so auto-prime's existing sum
-    # applies to hints as to tutor answers (§5); nothing else sets primed here.
+    # applies to hints as to tutor answers; nothing else sets primed here.
     from learnloop.attempts.attempts import AUTO_PRIME_REVEAL_THRESHOLD
 
     total = sum(reveal["amount"] for reveal in reveals(paths.sqlite_path))
@@ -234,7 +234,7 @@ def test_an_earlier_submissions_hints_never_reach_a_later_attempt(tmp_path):
 
 
 def test_a_primed_attempt_with_no_hint_count_is_classified_as_a_counted_one_is():
-    """§10.1's reviewer check: worked help (primed, no count) and a primed
+    """Worked help (primed, no count) and a primed
     attempt that also counted hints resolve to the same policy, as a guided
     redo's (primed, no count) does; the level alone decides, by existing
     rules."""

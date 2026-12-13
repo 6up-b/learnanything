@@ -1,8 +1,8 @@
-"""Teacher TE2-log, part 2: the episode log's detours and ``note_detour`` (spec_teacher_v1 §9, §11.7, §11.9).
+"""The episode log: its detours and ``note_detour``.
 
 Every model is ``TeacherFake``; no network. A detour is one ``lesson_episodes`` row opened by the teacher's
-``note_detour`` (or ``unlogged`` for a plan that inserts a foundation with no note), with item 5's fields as ids
-and numbers, closed once at its re-check or with the lesson. ``teacher.episode_log`` off keeps TE1's prompt, turn
+``note_detour`` (or ``unlogged`` for a plan that inserts a foundation with no note), with its fields as ids and
+numbers, closed once at its re-check or with the lesson. ``teacher.episode_log`` off keeps the log-free prompt, turn
 schema, forecaster family and ledger exactly; a refused row rolls back alone; no protected text is in any row.
 """
 
@@ -232,7 +232,7 @@ def test_switch_off_keeps_the_lesson_without_the_episode_paragraph(tmp_path):
     lesson.act("reply", {"text": "ok"}, turns=[foundation_plan, close_turn()])
     lesson.act("reply", {"text": "done"}, turns=[close_turn()])
     fake = lesson.fake
-    # TE1's schema and prompt with TE2's paragraph alone (every lesson opens under TE2) on every call.
+    # The log-free schema and prompt with the TE2 paragraph alone (every lesson opens under TE2) on every call.
     assert fake.result_models and set(fake.result_models) == {T2.turn_model(TeacherTurnV1, True, goal_topics=True)}
     for purpose, prompt in fake.prompts:
         if purpose != "teacher_turn":
@@ -242,7 +242,7 @@ def test_switch_off_keeps_the_lesson_without_the_episode_paragraph(tmp_path):
                                             "context": context_of(prompt)},
                                            context_tail_fields=("transcript",))
         assert prompt == rebuilt and "note_detour" not in prompt and "p_held" not in prompt
-    # TE1's schema has no note_detour (the fake validates its turns against the schema the lesson asked for).
+    # The log-free schema has no note_detour (the fake validates its turns against the schema the lesson asked for).
     with pytest.raises(Exception):
         TeacherTurnV1.model_validate(detour_turn())
     assert lesson.view["closed"]
@@ -271,7 +271,7 @@ def test_switch_on_offers_the_paragraph_the_schema_and_its_own_forecaster(tmp_pa
                                        {"instructions": T2.instructions(E.instructions(doctrine_text(), True), True, goal_topics=True),
                                         "context": context_of(prompt)}, context_tail_fields=("transcript",))
     assert prompt == rebuilt
-    # §12.2: a new doctrine version is a new forecaster family, so its λ starts from the seeded prior.
+    # A new doctrine version is a new forecaster family, so its λ starts from the seeded prior.
     (family,) = {row[0] for row in _rows(lesson.repository, "SELECT forecaster_version FROM forecast_receipts "
                                                              "WHERE kind = 'lesson_step_retained'")}
     assert family == (f"{S.DOCTRINE_VERSION}+{E.EPISODES_VERSION}+{T2.TE2_VERSION}+{T2.GOAL_VERSION}:fake-teacher-model"
@@ -341,7 +341,7 @@ def test_no_row_holds_any_text(tmp_path):
 
 
 def _log_texts(repository):
-    """Every text value in the TE2-log rows: the episodes and the forecast receipts."""
+    """Every text value in the episode log's rows: the episodes and the forecast receipts."""
 
     out = []
     with repository.connection() as connection:
@@ -358,7 +358,7 @@ def _no_reserved_text(repository):
 
 
 def test_a_note_detour_on_a_node_the_plan_lacks_is_refused_back_and_never_logged(tmp_path):
-    """Codex review F1: a note's ``node`` must name a node of the plan (or a brief LO); reserved text there never
+    """A note's ``node`` must name a node of the plan (or a brief LO); reserved text there never
     reaches a row, and an unknown node is not filed under the goal LO."""
 
     from tests.teacher_fakes import RESERVED_SENTINEL
@@ -407,7 +407,7 @@ def test_reserved_text_in_a_plan_node_id_never_reaches_a_row(tmp_path):
 
 
 def test_a_plan_lo_id_that_is_no_vault_lo_never_reaches_a_row(tmp_path):
-    # An lo_id carrying reserved text is withheld by the identifier guard (landing ruling R1, tested below); one that
+    # An lo_id carrying reserved text is withheld by the identifier guard (tested below); one that
     # is merely no vault LO is accepted and copied nowhere.
     def unknown_lo(context):
         turn = foundation_plan(context)
@@ -424,9 +424,9 @@ def test_a_plan_lo_id_that_is_no_vault_lo_never_reaches_a_row(tmp_path):
     _no_reserved_text(lesson.repository)
 
 
-# --- landing ruling R1: the identifier guard across the vault; refusals by location --------------------------
+# --- the identifier guard across the vault; refusals by location ---------------------------------------------
 
-#: The answer key of a reserved item on a vault LO the lesson's brief does not name (Codex's verify, path 1).
+#: The answer key of a reserved item on a vault LO the lesson's brief does not name.
 OTHER_SENTINEL = "OTHERSENTINEL the reserved orthogonal answer is ninety-one"
 
 
@@ -454,7 +454,7 @@ def _reserve_on_another_lo(paths, repository):
 
 
 def _no_text(repository, *words):
-    """No TE2-log row, receipt or stored plan holds any of ``words``."""
+    """No episode-log row, receipt or stored plan holds any of ``words``."""
 
     texts = list(_log_texts(repository))
     with repository.connection() as connection:
@@ -471,7 +471,7 @@ def _refusals(lesson):
 
 
 def test_a_plan_node_carrying_another_los_reserved_key_is_withheld_by_location(tmp_path):
-    """Ruling R1 (a), Codex's verify path 1: the brief names only ``lo_eigen`` (and its prerequisite); a revised plan
+    """The brief names only ``lo_eigen`` (and its prerequisite); a revised plan
     inserts a node whose id is the reserved key of ``lo_else``, with ``lo_id`` ``lo_else`` and ``p_held``. The guard
     checks every key the vault records, so the turn is withheld and no row, receipt, prompt or screen holds the key."""
 
@@ -492,7 +492,7 @@ def test_a_plan_node_carrying_another_los_reserved_key_is_withheld_by_location(t
 
 
 def test_a_plan_lo_id_carrying_a_reserved_key_is_withheld_by_location(tmp_path):
-    """Ruling R1 (a): a plan node's ``lo_id`` passes the same guard (it reaches a row only as a vault LO, but the
+    """A plan node's ``lo_id`` passes the same guard (it reaches a row only as a vault LO, but the
     guard does not rely on that)."""
 
     def reserved_lo(context):
@@ -509,7 +509,7 @@ def test_a_plan_lo_id_carrying_a_reserved_key_is_withheld_by_location(tmp_path):
 
 
 def test_a_contract_refusal_names_the_field_by_location_never_by_its_text(tmp_path):
-    """Ruling R1 (b), Codex's verify path 2: a plan node whose id is reserved text and whose anchor does not resolve
+    """A plan node whose id is reserved text and whose anchor does not resolve
     is refused at the contract check, before the guard; the refusal names the node by its index, so neither the
     id nor the anchor enters the transcript the teacher reads next."""
 
@@ -531,7 +531,7 @@ def test_a_contract_refusal_names_the_field_by_location_never_by_its_text(tmp_pa
 
 
 def test_a_schema_refusal_names_fields_by_location_never_by_their_input(tmp_path):
-    """Ruling R1 (b): a turn the schema refuses (a node id over its length, carrying reserved text) is refused back
+    """A turn the schema refuses (a node id over its length, carrying reserved text) is refused back
     with the failing fields' locations and messages only, never their input."""
 
     from pydantic import ValidationError
@@ -559,14 +559,14 @@ def test_a_schema_refusal_names_fields_by_location_never_by_their_input(tmp_path
     assert "RESERVEDSENTINEL" not in lesson.fake.all_prompts() and "RESERVEDSENTINEL" not in str(lesson.view)
 
 
-# --- landing ruling R2: TE1's forecast action resolves and guards its node ----------------------------------
+# --- the forecast action resolves and guards its node -------------------------------------------------------
 
 
 def test_te1s_forecast_node_is_resolved_and_guarded_with_the_switch_off(tmp_path):
-    """Ruling R2: TE1's ``forecast`` copies its ``node`` (and the node's LO) into its receipt's key and inputs. With
+    """The lesson's ``forecast`` copies its ``node`` (and the node's LO) into its receipt's key and inputs. With
     ``teacher.episode_log`` off, an unknown node is refused by location, and a plan node whose id or ``lo_id`` carries
-    a reserved key is refused by the identifier guard; no receipt holds the key. A plan is now guarded when it is
-    written, so the reserved plan here is one stored before this landing (inserted directly)."""
+    a reserved key is refused by the identifier guard; no receipt holds the key. A plan is guarded when it is
+    written, so the reserved plan here is one stored before that guard (inserted directly)."""
 
     from learnloop.db.stores import lessons as store
 
@@ -598,7 +598,7 @@ def test_te1s_forecast_node_is_resolved_and_guarded_with_the_switch_off(tmp_path
 
 
 def test_te1s_plan_ids_reaching_the_lesson_receipt_are_guarded_with_the_switch_off(tmp_path):
-    """Rulings R1 (a), R2, found at the landing's smoke: with ``teacher.episode_log`` off, TE1's plan node ids and
+    """With ``teacher.episode_log`` off, the lesson's plan node ids and
     ``lo_id`` reach the lesson receipt's ``nodes`` (and ``lesson_plans``); a posed check's node reaches a visual's
     record. Each is guarded on every turn, so a reserved key there is withheld by location and the closed lesson's
     receipt and plans hold none of it."""
@@ -628,7 +628,7 @@ def test_te1s_plan_ids_reaching_the_lesson_receipt_are_guarded_with_the_switch_o
 
 
 def test_te1s_forecast_on_a_known_node_is_unchanged_with_the_switch_off(tmp_path):
-    """Ruling R2: a forecast on a plan node (or a brief LO) is written exactly as TE1 wrote it."""
+    """A forecast on a plan node (or a brief LO) is written exactly as without the episode log."""
 
     lesson = _Lesson(tmp_path, [plan_turn], config={("teacher", "episode_log"): False})
     lesson.act("reply", {"text": "Go."}, turns=[landed_turn(node="n2")])

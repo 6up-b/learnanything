@@ -1,4 +1,4 @@
-"""ING M8 — provenance-outcome analytics + source_exposure contexts (§11, §9.2).
+"""Provenance-outcome analytics + source_exposure contexts.
 
 Report-only associations gated on min samples with visible uncertainty; the new
 exposure contexts (tutor_citation, provenance_panel, conflict_review) record; and
@@ -67,7 +67,7 @@ def test_repeated_failure_despite_coverage_requires_exposure(tmp_path):
 
     before = analyze_source_outcomes(vault, repo, subject_id="linear-algebra")
     # Coverage exists and the learner failed, but with no exposure the "despite
-    # coverage" claim is withheld (§11: coverage alone never proves they saw it).
+    # coverage" claim is withheld (coverage alone never proves they saw it).
     assert not any(a.kind == "repeated_failure_despite_coverage" for a in before.associations)
 
     # Record an exposure: now the "despite coverage" association is claimable.

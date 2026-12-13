@@ -54,8 +54,7 @@ BOTH = pytest.mark.parametrize("tag", [OLD, NEW])
 
 
 def test_the_tag():
-    # An untaken repair episode's end (mvp-0.64), the application order (mvp-0.65) and the lifecycle inputs (mvp-0.66)
-    # landed after it and keep it.
+    # Twenty-four later tags follow it in the chain, up to the latest.
     assert NEW == "mvp-0.63" == SUCCESSOR_CHAIN[-25] and SUCCESSOR_CHAIN[-1] == LATEST_ALGORITHM_VERSION == "mvp-0.87"
     assert SUCCESSOR_CHAIN[-26] == OLD == "mvp-0.62"
     assert SECTION_END_VERSIONS == frozenset({NEW, "mvp-0.64", "mvp-0.65", "mvp-0.66", "mvp-0.67", "mvp-0.68", "mvp-0.69", "mvp-0.70", "mvp-0.71", "mvp-0.72", "mvp-0.73", "mvp-0.74", "mvp-0.75", "mvp-0.76", "mvp-0.77", "mvp-0.78", "mvp-0.79", "mvp-0.80", NOT_RIGHT_NOW_ALGORITHM_VERSION, "mvp-0.82", "mvp-0.83", "mvp-0.84", "mvp-0.85", "mvp-0.86", "mvp-0.87"})

@@ -1,5 +1,5 @@
-"""Exam and held-out material in the split menu's promoted rows and the scratchpads' gutter proposals (spec §9.1,
-§10.6; the protection matrix, ``docs/reviews/exam-protection.md``).
+"""Exam and held-out material in the split menu's promoted rows and the scratchpads' gutter proposals (the
+protection matrix, ``docs/reviews/exam-protection.md``).
 
 The one predicate (``content.sources.exam_material.exam_withheld``, which ``passage.union_range`` and
 ``passage.content`` read) decides, at read time: a protected passage's words reach no search and no judge, and a
@@ -378,8 +378,8 @@ def _requests(repository):
 
 
 def test_a_highlight_and_a_margin_note_on_held_out_material_are_stored(protected):
-    """The learner marking their own exam material is stored, as before the workbench (proportionate protection): a
-    plain capture queues no model work, so nothing is refused."""
+    """The learner marking their own exam material is stored (proportionate protection): a plain capture queues no
+    model work, so nothing is refused."""
     ctx = protected.ctx
     _hold_out(protected.repository)
     highlight = _mark(ctx, "s_held", "hl-held", "highlight", "", HELD_WORDS)
@@ -447,7 +447,7 @@ def _exam_now(protected):
 ])
 def test_a_shared_destination_keeps_its_own_set_on_exam_material_not_held_out(protected, rpc, params, monkeypatch):
     """The Reader's Ask, its import and checks and the library's anchor read the held-out partition (their rows of
-    ``SURFACE_SETS``): a practice exam that is not held out stays usable there, as before the workbench. The
+    ``SURFACE_SETS``): a practice exam that is not held out stays usable there. The
     destination check refuses only what that destination refused."""
     from learnloop_sidecar.errors import SidecarError
 

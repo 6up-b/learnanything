@@ -1,8 +1,8 @@
-"""Field §3.1 interaction signals as F2 placement routes them (live with mvp-0.11).
+"""The learner field's interaction signals as placement routes them (live with mvp-0.11).
 
 Confusion questions while reading, help before starting and suspected leaks
 keep an LO out of fast-track and teach it first; "I know this" still works;
-curiosity carries no negative signal; asking never changes the record (G13).
+curiosity carries no negative signal; asking never changes the record.
 """
 
 from __future__ import annotations
@@ -116,7 +116,7 @@ def test_suspected_leak_makes_the_answer_non_cold_for_fast_track(tmp_path):
 
 
 def test_asking_never_changes_the_record_only_routing(tmp_path):
-    """G13: with and without the question, evidence, mastery and certification
+    """With and without the question, evidence, mastery and certification
     are byte-identical; only placement routing differs."""
 
     paths, vault, repository = _setup(tmp_path, version=LATEST_ALGORITHM_VERSION, placement_toml=FAST_TRACK)

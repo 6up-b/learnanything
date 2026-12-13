@@ -1,4 +1,4 @@
-"""P0.5 sensitivity certificates (spec §6 U-022 active, design §3)."""
+"""Sensitivity certificates."""
 
 from __future__ import annotations
 
@@ -67,7 +67,7 @@ def test_certificate_records_flip_points():
 
 
 def test_link_coverage_certificate_never_changes_status(tmp_path):
-    # U-022 v2: linking a coverage certificate satisfies audit rule (a) and NEVER
+    # Linking a coverage certificate satisfies audit rule (a) and NEVER
     # changes status -- coverage is descriptive, promotion is a separate gate.
     vault, repo = _vault(tmp_path)
     pr.refresh(vault, repo, clock=CLOCK)
@@ -96,7 +96,7 @@ def test_link_coverage_certificate_never_changes_status(tmp_path):
 
 
 def test_coverage_certificate_with_flip_points_is_valid_coverage(tmp_path):
-    # U-022 v2: a coverage certificate whose sweep found a flip in range is STILL
+    # A coverage certificate whose sweep found a flip in range is STILL
     # valid coverage (documenting flip points is its purpose) and satisfies rule (a).
     vault, repo = _vault(tmp_path)
     pr.refresh(vault, repo, clock=CLOCK)
@@ -146,7 +146,7 @@ def test_promote_requires_covering_evidence(tmp_path):
 
 
 def test_promote_refuses_decision_unstable_evidence(tmp_path):
-    # F4 (re-framed): the decision_stable refusal now lives on PROMOTION EVIDENCE.
+    # The decision_stable refusal lives on PROMOTION EVIDENCE.
     # Both directions asserted against the same entry.
     vault, repo = _vault(tmp_path)
     pr.refresh(vault, repo, clock=CLOCK)

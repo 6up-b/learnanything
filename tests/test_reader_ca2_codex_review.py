@@ -1,25 +1,25 @@
-"""Reader CA2, one Ask: the Codex review's findings (docs/reviews/reader-ca2-one-ask-codex-review.md), backend.
+"""The Reader's one Ask (record: docs/reviews/reader-ca2-one-ask-codex-review.md), backend.
 
 Every scenario is reproduced on real state (a real cold follow-up task, a real
 workbench session, the real draft checkpoint, the hint service's own rows),
 never a mocked predicate; every model is a fake.
 
-* F1: *earlier on this question* opened before Submit costs one hint from the
+* *Earlier on this question* opened before Submit costs one hint from the
   draft's checkpoint, server-side, across a restart and whichever surface
   submits the draft; once.
-* F2 (K9): an Ask answer that would give the answer away is withheld and
+* An Ask answer that would give the answer away is withheld and
   returns the ladder's take step; nothing counts or debits for it, and a
   restored thread never shows it.
-* F3 (K7): the cold status is the server's; a cold item grounds in nothing,
+* The cold status is the server's; a cold item grounds in nothing,
   and a workbench question on it counts as the workbench's cold rule says.
-* F4 (Q4): worked help taken first on a cold follow-up converts the attempt.
-* F6, F10: an unfinished workbench is one attempt (one thread) in every host;
+* Worked help taken first on a cold follow-up converts the attempt.
+* An unfinished workbench is one attempt (one thread) in every host;
   a Reader question needs no practice session from the client and still
   counts at the submit.
-* F7 (K8): the transcript's help record is what Submit folds.
-* F8 (K5): no request bound on a subscription route (kept by the owner
-  2026-10-26); a metered route has the per-attempt cap (B3's rule).
-* F9 (K11): citations carry their book excerpt, live and restored.
+* The transcript's help record is what Submit folds.
+* No request bound on a subscription route; a metered route has the
+  per-attempt cap.
+* Citations carry their book excerpt, live and restored.
 """
 from __future__ import annotations
 
@@ -51,7 +51,7 @@ def _workbench(repository, item_id: str = ITEM) -> str:
     return _bound_session(repository, item_id)
 
 
-# -- F3: the cold status and the cold rule are the server's, on every host ---------------------------
+# -- the cold status and the cold rule are the server's, on every host -------------------------------
 
 
 def test_a_workbench_question_on_a_cold_item_grounds_nothing_and_follows_the_workbench_rule(sidecar):
@@ -96,7 +96,7 @@ def test_off_a_cold_item_the_answer_box_grounds_as_before(sidecar):
     assert (event["source_context"].get("source_retrieval") or {}).get("policy") != "cold_attempt"
 
 
-# -- F6, F10: one unfinished workbench, one attempt, in every host -----------------------------------
+# -- one unfinished workbench, one attempt, in every host --------------------------------------------
 
 
 def test_a_workbench_thread_is_the_same_from_the_practice_steps_and_the_reader(sidecar):
@@ -157,7 +157,7 @@ def test_a_workbench_of_another_item_is_refused(sidecar):
         _call(ctx, "get_tutor_transcript", {"context": "practice", "practiceItemId": ITEM, "workbenchSessionId": wb})
 
 
-# -- F2 (K9): worked help is never served on the spot --------------------------------------------------
+# -- worked help is never served on the spot -----------------------------------------------------------
 
 
 def test_an_answer_that_gives_the_answer_away_is_withheld_with_the_take_step(sidecar):
@@ -200,8 +200,7 @@ def test_an_ordinary_answer_is_delivered(sidecar):
     assert answer["hintEquivalent"] is True
 
 
-# -- F8 (K5), kept by the owner 2026-10-26: no request bound on a subscription route; a metered route keeps
-#    the per-attempt cap (B3's rule) ----------------------------------------------------------------------
+# -- no request bound on a subscription route; a metered route keeps the per-attempt cap -----------------
 
 
 def test_a_subscription_route_has_no_request_bound_and_a_metered_route_keeps_the_per_attempt_cap(tmp_path):
@@ -226,7 +225,7 @@ def test_a_subscription_route_has_no_request_bound_and_a_metered_route_keeps_the
     assert result["remaining"] == 1
 
 
-# -- F7 (K8): the help record is what Submit folds ------------------------------------------------------
+# -- the help record is what Submit folds ---------------------------------------------------------------
 
 
 def test_the_help_record_lists_what_submit_folds_including_an_earlier_serves_question(sidecar):
@@ -262,7 +261,7 @@ def test_a_free_clarification_is_listed_for_its_own_attempt_only(sidecar):
     assert other["items"] == []
 
 
-# -- F9 (K11): citations carry their excerpt, live and restored ----------------------------------------
+# -- citations carry their excerpt, live and restored --------------------------------------------------
 
 
 def test_a_cited_passage_carries_its_excerpt_as_provided_and_stores_it(tmp_path):
@@ -281,7 +280,7 @@ def test_a_cited_passage_carries_its_excerpt_as_provided_and_stores_it(tmp_path)
     assert event["source_context"]["citations"][0]["excerpt"] == citation["excerpt"]
 
 
-# -- F1 (K6, Q2): the earlier attempt's cost is the server's, from the draft ---------------------------
+# -- the earlier attempt's cost is the server's, from the draft ----------------------------------------
 
 
 def _hint_sidecar(tmp_path, updates: dict | None = None):
@@ -352,7 +351,7 @@ def test_a_new_draft_never_inherits_an_earlier_opening(tmp_path):
     assert attempt["hints_used"] == 0
 
 
-# -- F4 (Q4): worked help taken first on a cold follow-up converts the attempt -----------------------
+# -- worked help taken first on a cold follow-up converts the attempt --------------------------------
 
 
 @pytest.mark.parametrize("level, option", [(4, "worked_chunk@L4"), (5, "walkthrough@L5")])

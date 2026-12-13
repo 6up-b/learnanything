@@ -1,15 +1,15 @@
-"""Adaptive hints H0's migration 210: ``help_assists`` (G-H17, Reader G64).
+"""Adaptive hints' migration 210: ``help_assists``.
 
-The table both specs share is created ONCE with every column and every CHECK
-value either writes (spec_adaptive_hints_v1 §9; spec_reader_workbench_v1
-§5.7), so no later phase (H1-H5, RW2b, RW2c) rebuilds it: ``hint_kind``'s
+The table the hints and the Reader workbench share is created ONCE with every
+column and every CHECK value either writes, so neither has to rebuild it for
+its own needs: ``hint_kind``'s
 twelve kinds, ``assist_kind``'s seven values, ``feedback_shortcut``'s four
 (no ``different_approach``), the four surfaces, the chooser's four values,
 the four requests, levels 1-5. The upgrade from 209 adds only this table, its
 indexes and its triggers; the durability lane runs it with production pragmas.
 A binding a surface learns after the row is written (the workbench's practice
 session and submission, filled at Submit; the attempt; the submit time) goes
-from NULL to a value once and is then fixed (review F3).
+from NULL to a value once and is then fixed.
 """
 
 from __future__ import annotations
@@ -55,7 +55,7 @@ from tests.help_assist_figures_migration_helpers import P3_ADDED_OBJECTS, P3_ALT
 from tests.reader_session_digests_migration_helpers import RW6B_ADDED_OBJECTS
 from tests.deliverable_curriculum_migration_helpers import C0B_ADDED_OBJECTS
 from tests.learner_notes_migration_helpers import C2_ADDED_OBJECTS
-# TE1's 234 and TE1b's 236 follow on the way to head (composed in tests/test_teacher_te1b_migration.py).
+# The Teacher's 234 and 236 follow on the way to head (composed in tests/test_teacher_te1b_migration.py).
 from tests.teacher_te1b_migration_helpers import TE1_AND_TE1B_ADDED_OBJECTS as TE1_ADDED_OBJECTS
 from tests.teacher_te1b_migration_helpers import TE1_AND_TE1B_ALTERED_TABLES as TE1_ALTERED_TABLES
 from tests.figure_prefetch_migration_helpers import P5_ADDED_OBJECTS
@@ -97,7 +97,7 @@ from tests.drop_dead_tables_migration_helpers import J2_DROPPED_OBJECTS
 NOW = "2026-10-17T10:00:00.000Z"
 HEAD = MIGRATION_HEAD_FIXTURE / "state.sqlite"
 
-#: spec_adaptive_hints_v1 §9, "This spec's columns".
+#: The hints' own columns.
 HINTS_SPEC_COLUMNS = {
     "id", "surface", "practice_item_id", "practice_item_hash", "practice_session_id", "attempt_id", "hint_kind",
     "level", "horizon", "route_id", "from_node_id", "target_node_id", "map_id", "strategy", "body_md",
@@ -106,26 +106,26 @@ HINTS_SPEC_COLUMNS = {
     "contract_failures_json", "leak_flags_json", "shown", "counted_by", "model", "prompt_version", "input_hash",
     "latency_ms", "requested_at", "shown_at",
 }
-#: spec_adaptive_hints_v1 §9 "The Reader's columns" = spec_reader_workbench_v1 §5.7's workbench columns.
+#: The Reader workbench's columns.
 READER_COLUMNS = {
     "workbench_session_id", "assist_kind", "offered_level", "level_source", "step_snapshot_json",
     "step_verdicts_json", "first_questionable_step_id", "error_kind_guess", "about_step_id",
     "continue_from_step_id", "rivals_json", "predicted_answers_json", "eig_nats", "feedback_step_id",
     "cited_span_ids_json", "retrieval_manifest_json", "alternatives_json",
 }
-#: What §6.2 (hints) and §5.5 (Reader) log on the row that neither §9 list
-#: names (docs/reviews/adaptive-hints-H0.md §3): the drawn option kept apart
-#: from the served kind, and the question-set version and state hash.
+#: What the hints and the Reader log on the row beyond those two lists
+#: (docs/reviews/adaptive-hints-H0.md §3): the drawn option kept apart from
+#: the served kind, and the question-set version and state hash.
 LOGGED_COLUMNS = {"drawn_option_json", "question_set_version", "state_hash"}
-#: What binds a row to its attempt and times it (docs/reviews/hints-h0-codex-review.md
-#: F1, F2, round 2 V3): the client's submission key, when the submission
-#: reached the sidecar before grading (§6.1's "hint shown -> submit"), and the
-#: open-to-submit latency that same submission sent (stamped with it).
+#: What binds a row to its attempt and times it (docs/reviews/hints-h0-codex-review.md):
+#: the client's submission key, when the submission reached the sidecar before
+#: grading (for "hint shown -> submit"), and the open-to-submit latency that
+#: same submission sent (stamped with it).
 SUBMISSION_COLUMNS = {"submission_id", "submitted_at", "submit_latency_seconds"}
-#: Learner data-relax 2 (migration 230; tests/test_help_assist_work_md_migration.py):
-#: the learner's draft itself, beside its hash and length.
+#: The learner's draft itself, beside its hash and length (migration 230;
+#: tests/test_help_assist_work_md_migration.py).
 DRAFT_COLUMNS = {"work_md"}
-#: Reader RW5d P3 (migration 232): the figure a figure row opened.
+#: The figure a figure row opened (migration 232).
 FIGURE_COLUMNS = {"figure_id"}
 
 CHECKED_VALUES = {
@@ -200,17 +200,17 @@ def _upgrade(tmp_path: Path) -> Path:
         applied = apply_migrations(database)
     assert [migration.version for migration in applied][0] == 210
     after = _schema(database)
-    # Later migrations (adaptive hints H1's 211, approach_maps) follow 210 on the way to head.
-    # ... and adaptive difficulty AD1's 213 (its receipts).
+    # Later migrations (adaptive hints' 211, approach_maps) follow 210 on the way to head.
+    # ... and adaptive difficulty's 213 (its receipts).
     assert {name for name in set(after) - set(before)
             if "approach_maps" not in name and name not in AD1_ADDED_OBJECTS | AD23_ADDED_OBJECTS | RW3B_ADDED_OBJECTS | RW5A_ADDED_OBJECTS | RW7A_ADDED_OBJECTS | RW2D_ADDED_OBJECTS | P1_ADDED_OBJECTS | C0A_ADDED_OBJECTS | RW5D_ADDED_OBJECTS | PR4_ADDED_OBJECTS | RW6B_ADDED_OBJECTS | C0B_ADDED_OBJECTS | C2_ADDED_OBJECTS | P3_ADDED_OBJECTS | TE1_ADDED_OBJECTS | P5_ADDED_OBJECTS | RW5C_ADDED_OBJECTS | M2A_ADDED_OBJECTS | DATA_CAPTURE_ADDED_OBJECTS | FOLLOWUP_ADDED_OBJECTS | MARKS_ADDED_OBJECTS | RO0_ADDED_OBJECTS | RO2_ADDED_OBJECTS | RO4_ADDED_OBJECTS | TE2LOG_ADDED_OBJECTS | IH3_ADDED_OBJECTS | B1_ADDED_OBJECTS | SEEN_SPANS_ADDED_OBJECTS | TOPIC_WORK_ADDED_OBJECTS | JOB_PROGRESS_ADDED_OBJECTS | APPLICATION_ORDER_ADDED_OBJECTS | LIFECYCLE_INPUTS_ADDED_OBJECTS | RD0_ADDED_OBJECTS | RD0_GUARDS_ADDED_OBJECTS | MASTERY_SEED_ADDED_OBJECTS | RD4_ADDED_OBJECTS | RD8A_ADDED_OBJECTS | RD10_ADDED_OBJECTS | RD7A_ADDED_OBJECTS} - GRADE_CURVE_OBJECTS - WRITER_FENCE_OBJECTS - WB3_ADDED_OBJECTS - TE6_ADDED_OBJECTS - INPUT_CAPTURE_ADDED_OBJECTS - REVEAL_VERDICTS_ADDED_OBJECTS - PARTIAL_RECEIPTS_ADDED_OBJECTS - LESSON_INPUTS_ADDED_OBJECTS - DEBTS_AND_OUTCOMES_ADDED_OBJECTS - EVIDENCE_ORDER_ADDED_OBJECTS == {
         "help_assists", "idx_help_assists_session_item", "idx_help_assists_attempt", "idx_help_assists_submission",
         "idx_help_assists_workbench",
         "idx_help_assists_requested", "help_assists_no_delete", "help_assists_identity_fixed",
     }
-    # Adaptive hints H2b's 212 rebuilds the two learner-text tables on the way
+    # Adaptive hints' 212 rebuilds the two learner-text tables on the way
     # (their source_kind CHECK only; tests/test_hint_feedback_widening.py).
-    # Adaptive difficulty AD1's 213 adds two practice_attempts columns on the way.
+    # Adaptive difficulty's 213 adds two practice_attempts columns on the way.
     assert {name: sql for name, sql in after.items()
             if name in before and not name.startswith("learner_text_gap") and name not in EVIDENCE_ORDER_ALTERED_TABLES | AD1_ALTERED_TABLES | T1_ALTERED_TABLES | (RW2D_ALTERED_TABLES | CLAIM_POINT_ALTERED_TABLES | PR4_ALTERED_TABLES | DR2_ALTERED_TABLES | P3_ALTERED_TABLES | (TE1_ALTERED_TABLES | (B1_ALTERED_TABLES | (K35_ALTERED_TABLES | SECTION_END_ALTERED_TABLES | ROUTER_STOP_ALTERED_TABLES | WB3_PRE_RD0_ALTERED_TABLES | INPUT_CAPTURE_ALTERED_TABLES)) | RO1_ALTERED_TABLES))} \
         == {name: sql for name, sql in before.items()
@@ -310,11 +310,11 @@ def test_the_ledger_keeps_rows_and_an_attached_attempt(tmp_path):
 
 
 def test_the_workbench_lifecycle_binds_each_deferred_column_once(tmp_path):
-    """Review F3: a workbench hint is written before its practice session
-    exists (practice_session_id NULL; Reader §5.4, the session opened at
-    Submit), its problem may bind an item later, and Submit fills the practice
-    session, the submission key, the submit time and the attempt. Each goes
-    from NULL to a value once; replacing or clearing a binding is refused."""
+    """A workbench hint is written before its practice session exists
+    (practice_session_id NULL; the session opens at Submit), its problem may
+    bind an item later, and Submit fills the practice session, the submission
+    key, the submit time and the attempt. Each goes from NULL to a value once;
+    replacing or clearing a binding is refused."""
 
     from learnloop.db.copies import backup_database
 
@@ -350,7 +350,7 @@ def test_the_workbench_lifecycle_binds_each_deferred_column_once(tmp_path):
             with pytest.raises(sqlite3.IntegrityError, match="fixed"):
                 connection.execute(f"UPDATE help_assists SET {change} WHERE id = 'ha_wb'")
         # A submit time stamped without a latency never gains one later: the
-        # two are one submission's (round 2, V3).
+        # two are one submission's.
         store.insert_assist(connection, _base("ha_late", submission_id="sub-3", submitted_at=NOW))
         with pytest.raises(sqlite3.IntegrityError, match="fixed"):
             connection.execute("UPDATE help_assists SET submit_latency_seconds = 120 WHERE id = 'ha_late'")
@@ -360,7 +360,7 @@ def test_the_workbench_lifecycle_binds_each_deferred_column_once(tmp_path):
 
 
 def test_the_store_attach_matches_the_submission_key_only(tmp_path):
-    """Review F1: rows bind to the attempt of their own submission, never to a
+    """Rows bind to the attempt of their own submission, never to a
     later submission on the same item and session, and the attach is idempotent."""
 
     from learnloop.db.copies import backup_database

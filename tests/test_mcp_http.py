@@ -1,4 +1,4 @@
-"""Chat frontend C1a: streamable HTTP on loopback behind the endpoint gate (spec_mcp_frontend_c1 §3.2).
+"""The chat frontend: streamable HTTP on loopback behind the endpoint gate.
 
 A real uvicorn server on 127.0.0.1 in a thread (no network beyond loopback):
 

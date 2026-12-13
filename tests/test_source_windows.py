@@ -1,4 +1,4 @@
-"""Local contextual retrieval P1: the shared window rule (sections, policy classes, splits, keys)."""
+"""Local contextual retrieval: the shared window rule (sections, policy classes, splits, keys)."""
 from __future__ import annotations
 
 from learnloop.source_retrieval import windows as W
@@ -49,7 +49,7 @@ def test_a_new_exam_mark_changes_the_affected_windows_keys_only():
 
 
 def test_every_window_holds_the_bound_cjk_and_unbroken_text_included():
-    """Codex review F15: a 6,000-character CJK recipe (~6,000 estimated tokens)
+    """A 6,000-character CJK recipe (~6,000 estimated tokens)
     and an unbroken 60,000-byte input both end in windows of at most 4,096."""
 
     cjk = "\u7279\u5f81\u503c" * 2000  # 6,000 CJK characters, 18,000 UTF-8 bytes, no whitespace
@@ -70,7 +70,7 @@ def test_every_window_holds_the_bound_cjk_and_unbroken_text_included():
 
 def test_a_withheld_heading_never_reaches_a_teaching_descendant_and_marking_it_changes_its_keys(
         tmp_path, monkeypatch):
-    """Codex review F1: a held-out section header reads as WITHHELD_HEADING in
+    """A held-out section header reads as WITHHELD_HEADING in
     its teaching descendants' recipes, and the mark gives those windows new keys."""
 
     from tests.source_retrieval_fakes import build_retrieval_vault, loaded

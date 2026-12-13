@@ -1,4 +1,4 @@
-"""S1 (G6): the verifier ladder labels every answer key honestly (§7.3)."""
+"""The verifier ladder labels every answer key honestly."""
 from __future__ import annotations
 
 import pytest

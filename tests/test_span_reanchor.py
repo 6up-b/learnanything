@@ -1,4 +1,4 @@
-"""Deterministic cross-run span re-anchoring (spec_source_ingestion_v2 §2.4, §14 row 2)."""
+"""Deterministic cross-run span re-anchoring."""
 
 from __future__ import annotations
 

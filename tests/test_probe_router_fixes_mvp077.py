@@ -1,4 +1,4 @@
-"""mvp-0.77, the probe router's fix round 3 (``docs/reviews/algorithm-mvp-0.77.md``): what changes at the tag, each
+"""mvp-0.77 (``docs/reviews/algorithm-mvp-0.77.md``): what changes at the tag in the probe router, each
 on both sides of it (below the tag every answer is mvp-0.76's)."""
 
 from __future__ import annotations
@@ -34,7 +34,7 @@ def _config(tag: str, **router: float) -> LearnLoopConfig:
     })
 
 
-# -- G2-R34 (finding 14): a learned draw logs exactly its served arm's share ------------------------------------------
+# -- G2-R34: a learned draw logs exactly its served arm's share -------------------------------------------------------
 
 
 @pytest.mark.parametrize(("tag", "exact"), [(BEFORE, False), (AT, True)])
@@ -73,7 +73,7 @@ def test_r34_a_draw_logs_1_only_when_no_other_option_has_mass():
     assert near.logged_propensity(True) == 1 - 5e-13 and near.logged_propensity(False) == 1.0
 
 
-# -- G2-R25 (finding 5): a head a standing router pin forces is logged with probability 1 -----------------------------
+# -- G2-R25: a head a standing router pin forces is logged with probability 1 -----------------------------------------
 
 
 def _pinned_continuation(tmp_path, monkeypatch, tag: str):
@@ -156,7 +156,7 @@ def test_r25_below_the_tag_the_forced_head_was_recomposed_without_its_pin(tmp_pa
         assert decision["chosen_practice_item_id"] == SECOND and decision["propensity"] < 1.0
 
 
-# -- G2-R33 (finding 13, decided: option (a)): the probe ranking reads expected information over the observed posterior
+# -- G2-R33: the probe ranking reads expected information over the observed posterior
 
 
 @pytest.mark.parametrize("tag", [BEFORE, AT])
@@ -217,7 +217,7 @@ def test_r33_an_observed_family_is_ranked_on_its_information_not_a_hand_set_mult
         assert "ranking_basis" not in after[0].selection_components()
 
 
-# -- G2-R31 (finding 11): the offer and the episode use the same prior -----------------------------------------------
+# -- G2-R31: the offer and the episode use the same prior ------------------------------------------------------------
 
 
 @pytest.mark.parametrize("door", ["entry", "retarget"])

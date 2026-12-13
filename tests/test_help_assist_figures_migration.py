@@ -1,5 +1,5 @@
-"""Reader RW5d P3: migration 232 rebuilds help_assists for figures as a help kind (spec §13.2),
-and figure_predictions for predictions made inside an attempt (Codex review F7, F9).
+"""Migration 232 rebuilds help_assists for figures as a help kind, and figure_predictions for
+predictions made inside an attempt.
 
 ``help_assists`` (RAW_LEDGER, migration 210; ``work_md`` 230) is rebuilt
 temp-then-rename with every row and id kept: ``assist_kind`` gains
@@ -35,7 +35,7 @@ from tests.te3a_migration_helpers import TE3A_ALTERED_TABLES
 from tests.learner_gap_unlinked_migration_helpers import UNLINKED_ALTERED_TABLES
 from tests.learner_notes_vault_origin_migration_helpers import C2B_ALTERED_TABLES
 
-# TE1's 234 and TE1b's 236 follow on the way to head (composed in tests/test_teacher_te1b_migration.py).
+# The Teacher's 234 and 236 follow on the way to head (composed in tests/test_teacher_te1b_migration.py).
 from tests.teacher_te1b_migration_helpers import TE1_AND_TE1B_ADDED_OBJECTS as TE1_ADDED_OBJECTS
 from tests.teacher_te1b_migration_helpers import TE1_AND_TE1B_ALTERED_TABLES as TE1_ALTERED_TABLES
 from tests.figure_prefetch_migration_helpers import P5_ADDED_OBJECTS
@@ -83,12 +83,12 @@ def test_232_is_the_figures_migration_and_help_assists_stays_a_raw_ledger():
     assert names[232] == "232_help_assist_figures.sql"
     assert names[230] == "230_help_assist_work_md.sql"
     assert role_for_table("help_assists") == TableRole.RAW_LEDGER
-    # Router objective RO2 registered it for AD's reads (rung H1 of llm_history_v1's card).
+    # The router objective registered it for AD's reads (rung H1 of llm_history_v1's card).
     assert PT.ROLES["help_assists"] == PT.PROTECTED
 
 
 def _at_231(tmp_path: Path) -> Path:
-    # Curriculum C5's 231 landed first (232 kept its number at P3's landing).
+    # Migration 231 (the note gaps) comes before it.
     from learnloop.db.migrate import apply_migrations
 
     through = tmp_path / "through_231"
@@ -124,9 +124,8 @@ def test_232_widens_three_checks_adds_figure_id_and_keeps_every_row(tmp_path):
                                "VALUES ('ha_bad', 'practice', 'figure', 'none', 1, 't')")
     before = _schema(database)
     with upgrade_allowance(UPGRADE_TEST_HELPER):
-        # Curriculum C2b's 233 (learner_notes) and teacher TE1's 234 (its own tables and source_tool_calls)
-        # follow on the way to head; neither is read here.
-        # Follow-ups Nov 2's 235 (learner_text_gap_reversals) and teacher TE1b's 236 (router tables), not read here, follow too.
+        # 233 (learner_notes), 234 (the Teacher's own tables and source_tool_calls), 235
+        # (learner_text_gap_reversals) and 236 (router tables) follow on the way to head; none is read here.
         assert [migration.version for migration in apply_migrations(database)] == migrations_from(232)
     after = _schema(database)
     assert set(after) - set(before) - TE1_ADDED_OBJECTS - P5_ADDED_OBJECTS - RW5C_ADDED_OBJECTS - M2A_ADDED_OBJECTS - DATA_CAPTURE_ADDED_OBJECTS - FOLLOWUP_ADDED_OBJECTS - MARKS_ADDED_OBJECTS - RO0_ADDED_OBJECTS - RO2_ADDED_OBJECTS - RO4_ADDED_OBJECTS - TE2LOG_ADDED_OBJECTS - IH3_ADDED_OBJECTS - B1_ADDED_OBJECTS - SEEN_SPANS_ADDED_OBJECTS - TOPIC_WORK_ADDED_OBJECTS - JOB_PROGRESS_ADDED_OBJECTS - APPLICATION_ORDER_ADDED_OBJECTS - LIFECYCLE_INPUTS_ADDED_OBJECTS - RD0_ADDED_OBJECTS - RD0_GUARDS_ADDED_OBJECTS - MASTERY_SEED_ADDED_OBJECTS - RD4_ADDED_OBJECTS - RD8A_ADDED_OBJECTS - RD10_ADDED_OBJECTS - RD7A_ADDED_OBJECTS - GRADE_CURVE_OBJECTS - WRITER_FENCE_OBJECTS - WB3_ADDED_OBJECTS - TE6_ADDED_OBJECTS - INPUT_CAPTURE_ADDED_OBJECTS - REVEAL_VERDICTS_ADDED_OBJECTS - PARTIAL_RECEIPTS_ADDED_OBJECTS - LESSON_INPUTS_ADDED_OBJECTS - DEBTS_AND_OUTCOMES_ADDED_OBJECTS - EVIDENCE_ORDER_ADDED_OBJECTS == set(P3_ADDED_OBJECTS)
@@ -160,7 +159,7 @@ def test_232_widens_three_checks_adds_figure_id_and_keeps_every_row(tmp_path):
 
 
 def test_232_rebuilds_figure_predictions_with_every_row_and_the_attempt_link(tmp_path):
-    """Codex review F7, F9: extraction_id nullable (an attempt host's
+    """extraction_id nullable (an attempt host's
     illustration has no home), assist_id (the attempt's figure row, fixed)
     and explained_at (set once with the explanation); every row and id kept."""
 

@@ -1,4 +1,4 @@
-"""FG1 §5 item 1, §3.1: one durable workflow owns a miss's intervention."""
+"""One durable workflow owns a miss's intervention."""
 
 from __future__ import annotations
 
@@ -42,8 +42,8 @@ def test_the_identity_is_stable_and_a_resumed_completion_reuses_it(tmp_path):
 
 
 def test_the_tui_stays_on_the_predecessors_path(tmp_path):
-    # A door with no pending and skip UI names no surface. The phone has them from mobile v2 V2
-    # (surface "phone"): tests/test_mobile_v2_followup.py.
+    # A door with no pending and skip UI names no surface. The phone has them (surface "phone"):
+    # tests/test_mobile_v2_followup.py.
     vault, repository, _paths = rival_causes_vault(tmp_path)
     _result, outcome = miss_with_rivals(vault, repository, surface=None)
     assert outcome.workflow_id is None and _workflows(repository) == []
@@ -71,7 +71,7 @@ def test_auto_generate_on_entry_is_effectively_true_only_while_fg1_is_on(tmp_pat
 
 def test_a_practice_lane_fallback_runs_the_predecessors_chooser_once(tmp_path):
     _paths, vault, repository = split_vault(tmp_path, version=TAG)
-    client = BlindRivalClient()  # one cause: rivals would take the probe lane (R9)
+    client = BlindRivalClient()  # one cause: rivals would take the probe lane
     client.causes, client.shape = 1, "no_target"
     result = submit(vault, repository, client, pipeline=False)
     outcome = run_post_attempt_pipeline(vault, repository, result=result, followup_surface="desktop", clock=CLOCK)

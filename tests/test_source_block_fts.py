@@ -1,4 +1,4 @@
-"""Slice 2 T6: the ``source_block_fts`` keyword index (migration 177, DERIVED)."""
+"""Source retrieval: the ``source_block_fts`` keyword index (migration 177, DERIVED)."""
 from __future__ import annotations
 
 from contextlib import closing
@@ -123,7 +123,7 @@ def test_the_umbrella_rebuild_restores_the_index_without_any_model_or_embedding_
 
 
 def test_a_delete_never_removes_another_blocks_index_row(tmp_path):
-    """Review F14: rowids renumbered under the index (a table rebuild) must not
+    """Rowids renumbered under the index (a table rebuild) must not
     make a delete remove the wrong row; doctor reports the drift and the
     replayer repairs it."""
 
@@ -166,8 +166,8 @@ def _trigger_sql(path) -> dict[str, str]:
 
 
 def test_a_fresh_vault_has_the_identity_delete_paths_through_177(tmp_path):
-    """Re-review F20's trigger repair (the branch's 176) is folded into 177 at
-    the merge: renumbered, no vault had applied an earlier 177."""
+    """The trigger repair is part of 177 itself (no vault applied an earlier
+    177)."""
 
     repository = Repository(tmp_path / "s.sqlite")
     triggers = _trigger_sql(repository.sqlite_path)
@@ -178,7 +178,7 @@ def test_a_fresh_vault_has_the_identity_delete_paths_through_177(tmp_path):
 
 
 def test_migration_177_indexes_a_176_vaults_existing_blocks(tmp_path, migration_upgrade_allowed):
-    """Upgrading a vault at 176 (main's head before T6) applies 177 (and only
+    """Upgrading a vault at 176 applies 177 (and only
     the migrations after it) and indexes the blocks it already holds, page
     furniture excepted."""
 

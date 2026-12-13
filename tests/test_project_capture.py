@@ -1,4 +1,4 @@
-"""Capture (spec §3, §10 test_project_capture): temp repos only."""
+"""Capture: temp repos only."""
 
 from __future__ import annotations
 

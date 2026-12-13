@@ -1,12 +1,11 @@
-"""Instruct hand-off, the owner's decision 4 (Nov 9; spec_instruct_handoff_v1 §1, §8): no gate on ``cold_failing``.
+"""Instruct hand-off: no gate on ``cold_failing``.
 
-"cold_failing can be from 1 severe bayesian surprise cold retrieval failure or 2 mild surprise cold retrieval failures, or
-none since the failures in the cold retrieval were insignificant/trivial arithmetic. This is something for the action
-router/diagnosis/teacher ensemble to decide through the learnloop algorithm." So a topic with a missed cold check since its
-last lesson is a lesson candidate (``cold_missed``), with no threshold on the miss's size, its count or its error type, and
-its reason says what happened and when ("On Nov 8, a check on it wasn't fully right."). "Since" is from when the last
-lesson ended, and an answer the system records as not independent is no cold check (review 3). Off, or below the tag,
-mvp-0.54's ``cold_failing``. Fakes only; no model call.
+One cold retrieval failure with a severe surprise, two with a mild one, or none at all when the failures were trivial
+arithmetic: which of these makes a topic need a lesson is for the router, the diagnosis and the teacher to decide, not a
+fixed rule. So a topic with a missed cold check since its last lesson is a lesson candidate (``cold_missed``), with no
+threshold on the miss's size, its count or its error type, and its reason says what happened and when ("On Nov 8, a
+check on it wasn't fully right."). "Since" is from when the last lesson ended, and an answer the system records as not
+independent is no cold check. Off, or below the tag, mvp-0.54's ``cold_failing``. Fakes only; no model call.
 """
 
 from __future__ import annotations
@@ -179,7 +178,7 @@ def test_the_reason_reads_honestly(tmp_path, utc_zone):
 
 @pytest.mark.parametrize("correctness", [0.0, 0.5, 0.75, 0.9, 0.99])
 def test_the_words_hold_for_every_grade_the_condition_admits(tmp_path, utc_zone, correctness):
-    """Review 3, m1 (R3): a 0.9 is a success to AD and "correct" on the LLM's card, and the offer must not say it "didn't
+    """A 0.9 is a success to AD and "correct" on the LLM's card, and the offer must not say it "didn't
     come out right". Every grade below full is truthfully "wasn't fully right", dated from the attempt itself."""
 
     paths, repository = _world(tmp_path)
@@ -193,8 +192,8 @@ def test_the_words_hold_for_every_grade_the_condition_admits(tmp_path, utc_zone,
 
 
 def test_an_old_miss_followed_by_right_answers_is_dated_as_old(tmp_path, utc_zone):
-    """Review 3, m1 (R4): one miss 200 days ago and ten right answers since. Still a candidate (no age rule), and the
-    words no longer say "recent": they name the day. A miss in an earlier year names the year."""
+    """One miss 200 days ago and ten right answers since. Still a candidate (no age rule), and the words do not say
+    "recent": they name the day. A miss in an earlier year names the year."""
 
     paths, repository = _world(tmp_path)
     _answer(paths, repository, "pi_det_1", SEVERE, days_ago=200)
@@ -250,7 +249,7 @@ def test_the_offer_block_and_the_llms_row_carry_the_dated_words(tmp_path, utc_zo
                                                                  est_minutes=15, p_accept=0.4)
 
 
-# -- review 3, M2: "since the last lesson" is since it ended, and a non-independent answer is no cold check -------------
+# -- "since the last lesson" is since it ended, and a non-independent answer is no cold check ---------------------------
 
 
 def _lesson(paths, repository, *, days_ago: float, minutes: float = 20) -> None:
@@ -273,8 +272,8 @@ def _probe(paths, repository, points: int, *, days_ago: float) -> str:
 
 @pytest.mark.parametrize(("version", "config"), [(TAG, ""), (TAG, OFF), (OLD, "")], ids=["on", "switch_off", "below"])
 def test_a_placement_probe_missed_inside_the_lesson_is_the_lessons_not_a_check_after_it(tmp_path, version, config):
-    """R2: a right answer, a lesson, its placement probe missed five minutes in, the lesson closed. On: no candidate (the
-    miss was while the lesson was open). Off and below the tag: mvp-0.54's rule, as before (no candidate either)."""
+    """A right answer, a lesson, its placement probe missed five minutes in, the lesson closed. On: no candidate (the
+    miss was while the lesson was open). Off and below the tag: mvp-0.54's rule (no candidate either)."""
 
     paths, repository = _world(tmp_path, version=version, config=config)
     _answer(paths, repository, "pi_det_1", RIGHT, days_ago=3)
@@ -282,7 +281,7 @@ def test_a_placement_probe_missed_inside_the_lesson_is_the_lessons_not_a_check_a
     _probe(paths, repository, SEVERE, days_ago=2 - 5 / 1440)
     assert "lo_det" not in _candidates(paths, repository)
     # A check after the lesson ended counts (on). Off, mvp-0.54's rule reads the probe and this one as its two latest
-    # cold checks, as it always did.
+    # cold checks.
     _answer(paths, repository, "pi_det_1", SLIP, days_ago=1)
     found = _candidates(paths, repository)
     assert found["lo_det"].reason == ("cold_missed" if config == "" and version == TAG else "cold_failing")
@@ -318,7 +317,7 @@ def test_off_or_below_an_exposed_answer_counts_as_before(tmp_path, version, conf
     assert _candidates(paths, repository)["lo_det"].reason == "cold_failing"
 
 
-# -- review 3, m2: a topic AD places below its band keeps below_band ------------------------------------------------
+# -- a topic AD places below its band keeps below_band --------------------------------------------------------------
 
 
 def _below(monkeypatch, *los: str) -> dict[str, dict]:

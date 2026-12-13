@@ -1,4 +1,4 @@
-"""P2 step 3 -- golden-path run state machine + resume (spec_p2 §4, §12.6)."""
+"""The golden-path run state machine and resume."""
 
 from __future__ import annotations
 
@@ -90,7 +90,7 @@ def test_never_reopens_a_closed_diagnostic_segment(run):
     repo, receipt = run
     GPR.advance(repo, receipt.run_id, to_state="measuring", reason="baseline", idempotency_key="k1", clock=CLOCK)
     GPR.advance(repo, receipt.run_id, to_state="instructing", reason="teach", idempotency_key="k2", clock=CLOCK)
-    # instructing can never lead back to measuring (invariant 7 / §4.1).
+    # instructing can never lead back to measuring.
     with pytest.raises(GPR.IllegalTransition):
         GPR.advance(repo, receipt.run_id, to_state="measuring", reason="remeasure", idempotency_key="k3", clock=CLOCK)
 
@@ -121,8 +121,8 @@ def test_kill_resume_rebuilds_state_and_next_action_from_events(run):
         GPR.advance(repo, receipt.run_id, to_state=target, reason=target, idempotency_key=f"k{i}", clock=CLOCK)
 
     # Simulate a process kill by corrupting the cached current_state, then rebuild
-    # purely from the event log (§12.6 "rebuild from events reproduces state + next
-    # feasible action").
+    # purely from the event log (a rebuild from events reproduces the state and the
+    # next feasible action).
     with repo.connection() as c:
         c.execute("UPDATE golden_path_runs SET current_state = 'draft' WHERE id = ?", (receipt.run_id,))
         c.commit()

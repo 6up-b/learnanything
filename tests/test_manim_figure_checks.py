@@ -1,4 +1,4 @@
-"""RW5d P2b: a Manim figure's declared functions and their checks (spec §9b.1, §9b.4; G-SM26).
+"""Show me's rich tier: a Manim figure's declared functions and their checks.
 
 * Extraction keeps only the declared top-level defs and the module
   constants they read, with math/numpy imports; the extracted module never
@@ -51,7 +51,7 @@ def test_good_claims_pass_with_scoped_check_lines_and_an_unextractable_claim_is_
     assert [(line["kind"], line["function"]) for line in report.checks] == [("equals", "x"), ("invariant", "x")]
     assert report.checks[0]["expr"] == "exp(a*t)*cos(b*t)" and report.checks[0]["settings"] == 27
     assert report.checks[0]["plotted"] is True and report.plotted == ["x"]
-    # G-SM26: the claim on the function that needs Manim is dropped, not failed.
+    # The claim on the function that needs Manim is dropped, not failed.
     assert report.not_checkable == [{"function": "helper_uses_manim",
                                      "reason": "it needs 'ValueTracker', which is neither math, numpy, a module "
                                                "constant nor another declared function"}]
@@ -112,7 +112,7 @@ def test_declared_json_problems_are_reported_for_the_second_attempt():
         M.parse_figure(_Output(scene_code="", scene_class="", title="", narration_md="", declared_json="[]"))
 
 
-#: Hostile scenes (spec §9b.5's corpus for Manim): each declared function
+#: Hostile scenes (the hostile corpus for Manim): each declared function
 #: reaches for something outside math/numpy; extraction drops it, so nothing
 #: of it reaches the sandboxed run (and the scene validator refuses most of
 #: them before the render too).
@@ -147,7 +147,7 @@ def test_the_scene_validator_refuses_the_hostile_imports_before_any_render():
         assert violations, name
 
 
-# --- Codex review F4: retained constants must stay what the extraction saw ------
+# --- retained constants must stay what the extraction saw -----------------------
 
 _MUTATING_SCENES = {
     "augmented": "A = 1\nA += 1\n",
@@ -162,7 +162,7 @@ _MUTATING_SCENES = {
 
 @pytest.mark.parametrize("prelude", sorted(_MUTATING_SCENES))
 def test_a_constant_the_scene_changes_makes_its_function_not_checkable(prelude):
-    """F4: ``A = 1; A += 1; def f(t): return A * t`` used to pass ``f(t) = t``."""
+    """The defect: ``A = 1; A += 1; def f(t): return A * t`` passed ``f(t) = t``."""
 
     scene = "from manim import *\n" + _MUTATING_SCENES[prelude] + (
         "\n\ndef f(t):\n    return float(A[0]) * t\n" if prelude in ("item", "method", "handed", "out")
@@ -210,7 +210,7 @@ def test_a_declared_function_bound_twice_is_not_checkable():
     assert report.checks == [] and report.not_checkable[0]["function"] == "f"
 
 
-# --- Codex review F5: the plotted function is resolved by binding and argument -----
+# --- the plotted function is resolved by binding and argument ----------------------
 
 _F5_HEAD = "from manim import *\n\ndef f(t):\n    return t\n\ndef g(t):\n    return t * t\n\n"
 
@@ -220,7 +220,7 @@ _F5_HEAD = "from manim import *\n\ndef f(t):\n    return t\n\ndef g(t):\n    ret
     ("axes.plot(function=f)", True),
     ("axes.plot(lambda t: f(t))", True),
     ("ParametricFunction(lambda t: np.array([t, f(t), 0]))", True),
-    # The finding: construct rebinds f before plotting it.
+    # The case: construct rebinds f before plotting it.
     ("f = lambda t: 100 * t\n        axes.plot(f)", False),
     # A name in another argument of the plot call is not its function.
     ("axes.plot(g, x_range=[0, f(1)])", False),
@@ -248,7 +248,7 @@ def test_a_rebound_plot_name_keeps_the_function_check_and_drops_the_curve():
     assert line["function"] == "f" and line["plotted"] is False and report.plotted == []
 
 
-# --- Codex review F2: the oracle's work and the whole check's wall clock are bounded --
+# --- the oracle's work and the whole check's wall clock are bounded -------------------
 
 _ZERO_SCENE = "from manim import *\n\ndef f(t):\n    return 0.0\n\nclass S(Scene):\n    def construct(self):\n        pass\n"
 
@@ -267,7 +267,7 @@ def _expensive_figure(claims=8):
 
 
 def test_a_claim_set_past_the_work_cap_is_refused_before_the_oracle_runs():
-    """F2: 81 settings x 8 claims of a 10,001-term sum (about 823 million steps) used to run unmetered."""
+    """The defect: 81 settings x 8 claims of a 10,001-term sum (about 823 million steps) ran unmetered."""
 
     import time
 

@@ -1,4 +1,4 @@
-"""RW5d P2b: the Manim tier's sandbox, hardened (spec §9b.3, §9b.5; G-SM26).
+"""The Manim tier's sandbox, hardened.
 
 * The bubblewrap profile carries the hardened flags (a mandatory user
   namespace with no further ones, every capability dropped) for figure
@@ -93,11 +93,11 @@ def test_the_scope_probe_runs_once_and_fails_closed_to_prlimit(monkeypatch):
     assert len(calls) == 1 and calls[0][:3] == ["/usr/bin/systemd-run", "--user", "--scope"]
 
 
-# --- Codex review F1: the scope launcher gets the session bus, the sandbox never does --
+# --- the scope launcher gets the session bus, the sandbox never does -------------------
 
 
 def test_the_render_launch_gives_the_scope_the_session_bus_and_unsets_it_in_the_sandbox(monkeypatch, tmp_path):
-    """F1: the render's env dropped DBUS_SESSION_BUS_ADDRESS and XDG_RUNTIME_DIR,
+    """The defect: the render's env dropped DBUS_SESSION_BUS_ADDRESS and XDG_RUNTIME_DIR,
     so ``systemd-run --user`` could not reach the user manager and every render failed."""
 
     monkeypatch.setenv("DBUS_SESSION_BUS_ADDRESS", "unix:path=/run/user/1000/bus")
@@ -154,7 +154,7 @@ def _scope_runs_here() -> bool:
 @needs_bwrap
 @pytest.mark.skipif(not _scope_runs_here(), reason="no user systemd scope can start here")
 def test_the_real_capped_scope_launches_the_sandbox_without_the_session_bus(monkeypatch, tmp_path):
-    """F1, end to end on this machine: the capped scope and the hardened sandbox
+    """End to end on this machine: the capped scope and the hardened sandbox
     start through render_launch (a transient scope around ``env``, never Manim),
     and the sandboxed command sees neither session variable."""
 
@@ -169,12 +169,12 @@ def test_the_real_capped_scope_launches_the_sandbox_without_the_session_bus(monk
     assert f"HOME={tmp_path}" in inner
 
 
-# --- Codex review F3: render output and the video are bounded in the sidecar ---------
+# --- render output and the video are bounded in the sidecar --------------------------
 
 
 def test_bounded_run_stops_a_flood_and_keeps_only_the_tails(tmp_path):
-    """F3: a validator-accepted scene printing without end used to accumulate in
-    the sidecar (capture_output); now the group is killed past the budget."""
+    """A validator-accepted scene printing without end must not accumulate in
+    the sidecar (capture_output): the group is killed past the budget."""
 
     import sys
 
@@ -197,7 +197,7 @@ def test_bounded_run_returns_the_output_tails_and_times_out(tmp_path):
         CA.bounded_run([sys.executable, "-c", "import time; time.sleep(30)"], cwd=str(tmp_path), timeout=0.5)
 
 
-# --- Codex re-review F12: cleanup on Windows (no os.killpg) ---------------------
+# --- cleanup on Windows (no os.killpg) ------------------------------------------
 
 
 def _as_windows(monkeypatch):
@@ -224,7 +224,7 @@ def _gone(pid: int) -> bool:
 
 
 def test_a_timeout_on_windows_ends_the_tree_and_reaps_the_renderer(tmp_path, monkeypatch):
-    """F12: before the fix the timeout cleanup raised AttributeError
+    """The defect: the timeout cleanup raised AttributeError
     (``os.killpg``) and the renderer kept running."""
 
     import subprocess
@@ -363,7 +363,7 @@ def test_hostile_python_reaches_nothing_outside_the_sandbox(tmp_path, monkeypatc
 
 @needs_bwrap
 def test_the_declared_functions_run_in_the_real_sandbox_without_manim():
-    """G-SM26: the extracted module (math and numpy only) runs in the
+    """The extracted module (math and numpy only) runs in the
     sandboxed python and the claims check against the grammar oracle."""
 
     from tests import rich_fixtures as RF

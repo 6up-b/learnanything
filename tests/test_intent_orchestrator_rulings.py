@@ -1,21 +1,19 @@
-"""Daily-loop DL2 fix round 3 (orchestrator rulings R1-R3 on the final verify,
-Codex job 20261020-013947-7LLooy): the fail-first tests.
+""""Check once": one admission predicate and one attributable-disclosure function, the fail-first tests.
 
-F11 (reopened): a never-attempted diagnostic_probe sibling was taken as a
-"Check once"'s cold candidate, withheld the exposed ordinary candidate as
-practice, and was then rejected by the scheduler's freshness gate: the queue
-served neither. R1: one admission predicate
-(``serving_exclusions.admission_reason``) for the build and the check.
+A never-attempted diagnostic_probe sibling was taken as a "Check once"'s cold
+candidate, withheld the exposed ordinary candidate as practice, and was then
+rejected by the scheduler's freshness gate: the queue served neither. The
+rule: one admission predicate (``serving_exclusions.admission_reason``) for
+the build and the check.
 
-F12 (new): a cold check answered through the frozen self-grade flow (the key
-displayed unlinked, exempted at submit by its retry key and frozen trace)
-was counted as exposure when the check read its attempt, and the check was
-postponed seven days, again at every repetition. R2: one "disclosures
-attributable to this attempt" function
-(``serve_eligibility.attributable_disclosure_ids``).
+A cold check answered through the frozen self-grade flow (the key displayed
+unlinked, exempted at submit by its retry key and frozen trace) was counted as
+exposure when the check read its attempt, and the check was postponed seven
+days, again at every repetition. The rule: one "disclosures attributable to
+this attempt" function (``serve_eligibility.attributable_disclosure_ids``).
 
-The behaviour tests ran against ``32040fcbc`` (the verified commit) and
-failed for the reasons the findings give; the controls passed (counts in
+The behaviour tests ran against ``32040fcbc`` and failed for the reasons given
+here; the controls passed (counts in
 ``docs/reviews/daily-loop-dl2-codex-review.md``). Fakes only; no model is
 ever called.
 """
@@ -77,7 +75,7 @@ def _exposed_a1_check(iv):
     return commitment, due_day
 
 
-# -- F11 (reopened) / R1: one admission predicate ------------------------------------------------
+# -- one admission predicate ---------------------------------------------------------------------
 
 
 def test_f11_a_fresh_diagnostic_probe_never_suppresses_the_servable_candidate(probe_iv):
@@ -193,7 +191,7 @@ def test_r1_the_predicate_names_the_freshness_reserve_for_a_check_candidate(prob
     assert admitted("pi_a2") is False
 
 
-# -- F12 / R2: one "disclosures attributable to this attempt" function ------------------------------
+# -- one "disclosures attributable to this attempt" function ----------------------------------------
 
 
 @pytest.fixture
@@ -295,10 +293,10 @@ def test_f12_an_unrelated_disclosure_still_holds(side):
     iv, context = side
     commitment = _check_once(iv, "lo_a", _real_now() - timedelta(days=8))
     # B's own frozen self-grade key, displayed: B's, not A's. B is not
-    # submitted (DL2 fix round 4): a submitted B is itself an on-your-own
-    # answer of the LO's check (its own disclosure is attributable to it), so
-    # the control held only when every write fell in one wall-clock second
-    # (it failed under --durable-sqlite, at 8e0ca1875 as at the tip).
+    # submitted: a submitted B is itself an on-your-own answer of the LO's
+    # check (its own disclosure is attributable to it), so the control would
+    # hold only when every write fell in one wall-clock second (it failed
+    # under --durable-sqlite at 8e0ca1875).
     sibling_session = _call(context, "start_session", {"availableMinutes": 20})["sessionId"]
     _call(context, "save_practice_draft", {
         "sessionId": sibling_session, "practiceItemId": "pi_a2", "answerMd": "my own answer",

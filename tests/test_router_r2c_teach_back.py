@@ -1,4 +1,4 @@
-"""Router R2c: teach-back dialogues summarized into the card's typed evidence (spec §15.1).
+"""Router R2c: teach-back dialogues summarized into the card's typed evidence.
 
 After the grader has graded a teach-back dialogue, the router LLM condenses
 it (what was explained correctly, what was missing or wrong, the learner's
@@ -109,7 +109,7 @@ def test_summaries_run_only_where_the_mixture_serves(tmp_path):
     assert tb.schedule(none.vault, none.repository.sqlite_path, _teach_back(none), runtime=bare) is None
 
 
-# -- Codex review F2: held grades and regrades --------------------------------------------------
+# -- held grades and regrades -------------------------------------------------------------------
 
 
 def _blind_record(env, attempt_id, *, record_id, at, held):
@@ -142,7 +142,7 @@ def _summaries(env):
 
 
 def test_a_held_teach_back_is_never_summarized(tmp_path):
-    # Codex review F2: a grade held for review is no evidence anywhere, so its
+    # A grade held for review is no evidence anywhere, so its
     # dialogue's "explained correctly" conclusions never reach a model.
     from learnloop.held_grades import attempt_grade_held
 
@@ -157,7 +157,7 @@ def test_a_held_teach_back_is_never_summarized(tmp_path):
 
 
 def test_a_summary_leaves_the_card_once_its_grade_is_held_or_regraded(tmp_path):
-    # Codex review F2: a summary is read only while its attempt's grade is not
+    # A summary is read only while its attempt's grade is not
     # held and is the one it summarized. A regrade into a hold removes it; a
     # later release (another regrade) does not bring back the stale summary.
     calls: list = []

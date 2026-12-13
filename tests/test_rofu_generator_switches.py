@@ -1,9 +1,9 @@
-"""The follow-up batch's landing ruling R8: its serving switches are part of RO6's generator payload.
+"""The follow-up batch's serving switches are part of the learned tail's generator payload.
 
 Each switch that changes a logged decision's value or mixture (``combiner_trace_outcomes``, ``merged_sessions``,
 ``consistent_review_draw``, ``scope_extension``) is in the generator version, so flipping one is a change point and
-never changes ``Q`` under the same generator version. ``carried_in_prefetch`` changes only which transitions are
-valued, not the logger, so it is not. A payload without switches (a trace logged before the batch) is RO6's. Fakes only.
+never changes ``Q`` under the same generator version. ``carried_in_prefetch`` changes only which transitions are valued,
+not the logger, so it is not. A payload without switches (a trace logged before the batch) names none. Fakes only.
 """
 
 from __future__ import annotations
@@ -66,7 +66,7 @@ def test_carried_in_prefetch_is_not_part_of_the_generator(tmp_path):
 
 
 def test_a_payload_without_switches_names_none():
-    # A trace logged before the batch carries no switches; its generator payload must stay RO6's.
+    # A trace logged before the batch carries no switches; its generator payload must name none.
     payload = TD.generator_payload(algorithm_version=OLD, objective="o", tail="t", terminal="c", horizon_days=90.0,
                                    llm_schema="s", seeds={}, epsilon=0.05)
     assert "switches" not in payload

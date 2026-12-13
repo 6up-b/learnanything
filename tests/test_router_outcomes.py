@@ -215,7 +215,7 @@ def test_router_tables_survive_rebuild_under_production_pragmas(tmp_path):
         assert connection.execute("PRAGMA journal_mode").fetchone()[0] == "wal"
 
 
-# ── Codex review F8: applicability, finalization, ended sessions ────────────
+# ── applicability, finalization, ended sessions ─────────────────────────────
 
 
 def test_r_next_is_not_applicable_on_a_single_item_learning_object_and_r_cold_finalizes_s(repo):

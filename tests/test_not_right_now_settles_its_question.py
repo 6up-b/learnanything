@@ -1,7 +1,7 @@
 """"Not right now" settles everything the put-off question left behind, and is refused where a workflow has its own
-way out (from the successor tag; below it every deferral is accepted and recorded, as before).
+way out (from the successor tag; below it every deferral is accepted and recorded, as the predecessor records it).
 
-Before: below the tag a deferral also cleared the session's checkpoint and settled its self-grade disclosure (a
+The defects: below the tag a deferral also cleared the session's checkpoint and settled its self-grade disclosure (a
 reveal written, later attempts primed) where the predecessor wrote the deferral's row alone; a newer draft of the same
 question saved in another window, or a new key's second save in the deferral's second, was refused after an older
 draft was put off, so its words were lost on the next start; and a probe or a teach-back accepted the deferral

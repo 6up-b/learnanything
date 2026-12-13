@@ -1,9 +1,9 @@
-"""Mobile v2 §2.3 (stage V4): an image, page or asset prompt becomes phone-eligible once the host serves its bytes.
+"""The phone's media: an image, page or asset prompt becomes phone-eligible once the host serves its bytes.
 
-PR-6's reasons stay for every target the host does not serve by content address (a path, a remote image, raw
-HTML, an ``llpdf:`` link that names no stored file); only targets in the vault's originals store, and of the
+The phone's ineligibility reasons stay for every target the host does not serve by content address (a path, a remote
+image, raw HTML, an ``llpdf:`` link that names no stored file); only targets in the vault's originals store, and of the
 right kind (a page of a stored PDF, a stored image), are lifted, and only under the host's ``phone_reader``
-(``media=True``). Off, the reasons are PR-6's exactly; the desktop never asks.
+(``media=True``). Off, the reasons are exactly those of a host that serves no media; the desktop never asks.
 """
 
 from __future__ import annotations
@@ -27,8 +27,8 @@ def _png() -> bytes:
 
 @pytest.fixture
 def store(tmp_path):
-    """A synthetic vault with a stored image and a real three-page book its Reader covers (Codex review F10: a
-    target is lifted only when the host's page or asset endpoint serves it, so a header-only file is not)."""
+    """A synthetic vault with a stored image and a real three-page book its Reader covers (a target is lifted only
+    when the host's page or asset endpoint serves it, so a header-only file is not)."""
 
     pytest.importorskip("pypdfium2")
     from learnloop.db.repositories import Repository
@@ -52,7 +52,7 @@ def _item(prompt: str):
 
 
 def _reason(vault, prompt: str, *, media: bool) -> str | None:
-    """The phone's reason, with the host's own media predicate injected as the sidecar injects it (F10)."""
+    """The phone's reason, with the host's own media predicate injected as the sidecar injects it."""
 
     from unittest import mock
 

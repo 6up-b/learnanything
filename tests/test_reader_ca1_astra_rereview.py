@@ -1,21 +1,20 @@
-"""Reader CA1, the Codex re-review of the Astra batch fixes (F1, F3, F5, F6).
+"""The Reader's problem as printed: labels before the statement, partial prints, stimulus roles and sub-boxes.
 
-* F1 (High, reopened): words before the statement in its block are allowed
+* Words before the statement in its block are allowed
   only when they are affirmatively a label or heading ("Exercise 6.", "(a)",
   "Problem 3.2:"). "The answer is 4. Compute 2+2." gives no free crop, though
   the leak matcher ignores the lone digit.
-* F3 (Medium, reopened): a solution block that holds part of the statement
+* A solution block that holds part of the statement
   only up to moved spaces ("3+3" printed, "3 + 3" in the prompt), or holds it
   in its middle, never leaves the rest of the problem printed alone: a free
   crop must account for the whole statement, else the whole crop is withheld.
-* F5 (High): a selected figure is the problem's (its crop, its stimulus for
-  a check on your own) only when the import author calls it ``stimulus``
-  (the Astra redesign; these tests first pinned a lexical rule over the
-  statement's words, and were rewritten). A completed answer graph selected
+* A selected figure is the problem's (its crop, its stimulus for a check on
+  your own) only when the import author calls it ``stimulus``, never by the
+  statement's words. A completed answer graph selected
   with "Sketch y=x^2." is neither cropped nor shown cold; an input diagram
   ("the line shown") still is. A legacy import (no role recorded) keeps
-  main's figure rule less solutions: the residual is an owner question.
-* F6 (High): a kept figure keeps the learner's selected sub-box when the
+  the legacy figure rule less solutions: the residual is left open.
+* A kept figure keeps the learner's selected sub-box when the
   text gives no free crop, and when the figure is stimulus without textual
   ownership, so an answer inset elsewhere in the image block stays out of a
   check on your own.
@@ -166,7 +165,7 @@ def _no_free_crop(view: dict, span: str) -> None:
     assert view["originalPage"]["extractionId"] == EXT and view["originalPage"]["spanId"] == span
 
 
-# -- F1: words before the statement must be a label --------------------------------------------------
+# -- words before the statement must be a label ------------------------------------------------------
 
 
 def test_an_answer_before_the_statement_in_its_block_gives_no_free_crop(seeded, warm):
@@ -191,14 +190,14 @@ def test_other_words_before_the_statement_are_not_labels(prefix):
     assert not _is_label(prefix)
 
 
-# -- F3: a partial print up to moved spaces or a solution holding the statement in its middle -------------
+# -- a partial print up to moved spaces or a solution holding the statement in its middle -----------------
 
 
 def test_a_solution_block_holding_part_of_the_statement_up_to_spaces_withholds_the_crop(seeded, warm):
     paths, ctx, repository = seeded
     item_id = _import(paths, repository, ["a1", "b1"], "(a) Compute 2+2. (b) Compute 3+3.", "4 and 6")
     assert _owned(paths, item_id) == [True, True]
-    # The learner moved spaces in part (b) (the review's scenario).
+    # The learner moved spaces in part (b) (the reported scenario).
     _set_prompt(paths, item_id, "(a) Compute 2+2. (b) Compute 3 + 3.")
     _record_solution(paths, repository, item_id, ["a1", "b1"], ["b1"])
     _no_free_crop(_view(ctx, item_id), "a1")
@@ -222,7 +221,7 @@ def test_a_statement_the_kept_blocks_print_whole_still_crops(seeded, warm):
     assert [crop["spanIds"] for crop in _view(ctx, item_id)["crops"]] == [["a1"]]
 
 
-# -- F5: an input diagram, not a completed answer diagram ---------------------------------------------------
+# -- an input diagram, not a completed answer diagram -------------------------------------------------------
 
 
 def test_a_completed_answer_graph_selected_with_sketch_is_not_the_problems(seeded, warm):
@@ -255,11 +254,10 @@ def _as_legacy(paths, item_id: str) -> None:
 @pytest.mark.parametrize("cold_check", [False, True])
 def test_the_legacy_residual_an_old_mark_on_an_unmarked_answer_graph_keeps_mains_rule(seeded, monkeypatch,
                                                                                          cold_check):
-    """The documented residual (rewritten: the lexical rule hid this graph by
-    its statement's words). An import before the redesign recorded no role;
-    nothing marks the completed graph as an answer (no solution span, role
-    or lead), so main's figure rule holds: an owned figure before any
-    solution prints, and a check on your own shows it. Owner question in
+    """The documented residual: an import that recorded no role, where nothing
+    marks the completed graph as an answer (no solution span, role or lead),
+    so the legacy figure rule holds: an owned figure before any solution
+    prints, and a check on your own shows it. Recorded in
     ``docs/reviews/astra-batch1-fixes.md`` (Redesign)."""
 
     import learnloop.intent.checks as checks
@@ -284,7 +282,7 @@ def test_a_required_input_diagram_stays_the_problems_stimulus(seeded, cold):
     assert _share(_image(view["crops"][0]["image"]), GREEN) > 0.5
 
 
-# -- F6: a kept figure keeps its selected sub-box ----------------------------------------------------------
+# -- a kept figure keeps its selected sub-box --------------------------------------------------------------
 
 
 def test_a_kept_figure_keeps_its_sub_box_when_the_text_gives_no_free_crop(seeded, cold):

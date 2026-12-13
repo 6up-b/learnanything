@@ -1,4 +1,4 @@
-"""The follow-up batch's landing ruling R9: where the rollouts read AD's predicted success, AD's own ``F(η)``.
+"""Where the rollouts read AD's predicted success, AD's own ``F(η)``.
 
 AD predicts success as ``F(η) = g + (1 − g − λ)·E_ε[σ(η − a·τ0·ε)]`` (``adaptive_difficulty.model.residual_success``;
 lapse ``λ`` 0.02, so ``F`` tops out at 0.98), on its latent ability, to which practice adds ``γ``. mvp-0.49's
@@ -50,7 +50,7 @@ def test_a_decisions_p_bar_enters_as_ads_latent_and_reads_back_as_itself():
     inputs = _inputs(link=LINK)
     model = ROL._Model(inputs, 16, "link")
     p_bar = M.sigmoid(np.array([t.eta_mean for t in inputs.topics]))
-    # R10: the variance-integrated predictive at the model's latent mean and variance is p̄
+    # The variance-integrated predictive at the model's latent mean and variance is p̄
     assert np.allclose(LINK.p_integrated(np.array(model.eta_means), np.array(model.eta_vars)), p_bar, atol=1e-10)
     # with no variance, the combiner at its prior mean (a0 0, aA 1) on an unpractised topic reads AD's predictive
     # alone at the point: F(η) = p̄
@@ -100,20 +100,20 @@ def test_without_the_link_the_rollouts_are_mvp049s_bitwise():
         assert a.complete
 
 
-# -- R1's probe: R1's draw and R6's combiner, σ (before) and AD's F (after) ---------------------------------------
+# -- the probe: the review draw and the monotone combiner, σ (before) and AD's F (after) --------------------------
 
 PROBE_CASES = ((-0.5, 40.0), (0.5, 40.0), (1.5, 40.0), (0.5, 2.0), (1.5, 2.0))
 
-#: G(0), G(30), G(40) per case with AD's F; the σ side is test_rofu_monotone's "monotone" pins. Moved by landing
-#: ruling R10 (the latent mean is the variance-integrated inverse: η's variance is 0.3 here); R9's own values are in
-#: its commit 8a19c2698b and the review record.
+#: G(0), G(30), G(40) per case with AD's F; the σ side is test_rofu_monotone's "monotone" pins. The latent mean is
+#: the variance-integrated inverse (η's variance is 0.3 here); the values with the point inverse stand at commit
+#: 8a19c2698b.
 PROBE_AFTER = {
     64: {(-0.5, 40.0): (14.93333931874283, 14.95244338284236, 14.955931650899817),
          (0.5, 40.0): (15.060551132781987, 15.074471158417024, 15.08039999738742),
          (1.5, 40.0): (15.142255555818418, 15.152633328578993, 15.155520510015782),
          (0.5, 2.0): (15.01139033677842, 15.035324623431599, 15.037341906877352),
          (1.5, 2.0): (15.098567420654335, 15.115735146532781, 15.119170677356228)},
-    # R11 moves three cases' 512-draw values by under 2e-6 (draws whose η reaches F < 1e-4, formerly clipped)
+    # Drawing from F unclipped moves three cases' 512-draw values by under 2e-6 (draws whose η reaches F < 1e-4)
     512: {(-0.5, 40.0): (14.873996117681113, 14.891026027842795, 14.894582355546172),
           (0.5, 40.0): (15.014200142630242, 15.027989654568888, 15.032036879723488),
           (1.5, 40.0): (15.109772159625606, 15.121911257751687, 15.124715750252323),

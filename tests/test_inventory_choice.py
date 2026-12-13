@@ -1,8 +1,8 @@
-"""Which inventory row synthesis and coverage read for a unit (refactor K3.1).
+"""Which inventory row synthesis and coverage read for a unit.
 
 A unit can hold several inventory rows: one per text (semantic hash), prompt
-label, provider and model. Synthesis used to read the oldest, so a re-inventory
-after a prompt bump, a model change or a re-read was paid for and ignored.
+label, provider and model. Reading the oldest would mean a re-inventory after
+a prompt bump, a model change or a re-read was paid for and ignored.
 """
 
 from __future__ import annotations

@@ -1,4 +1,4 @@
-"""S0 (G20): rendered proposals write impressions; retrieved-only ones don't; nothing burns."""
+"""Rendered proposals write impressions; retrieved-only ones don't; nothing burns."""
 from __future__ import annotations
 
 import sqlite3

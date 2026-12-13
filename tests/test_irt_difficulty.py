@@ -1,6 +1,6 @@
 """Behavioral tests for the difficulty-aware IRT mastery & probe update.
 
-Covers the spec_irt_difficulty.md §9 test plan: mean monotonicity in difficulty,
+Covers mean monotonicity in difficulty,
 boundary-peaked confidence, boundary-outcome registration, the kill switch,
 robustness guards (step cap / mu clamp), difficulty sourcing precedence, and the
 difficulty-aware probe conditionals / EIG ordering.
@@ -61,7 +61,7 @@ def _delta_mu(score: int, item_b: float, *, prior_mean: float = 0.0, variance: f
     return trace.mu_step
 
 
-# --- Headline: the mean move is monotone in difficulty (§4.2) ---------------
+# --- Headline: the mean move is monotone in difficulty ----------------------
 
 
 def test_correct_answer_mean_move_is_monotone_increasing_in_difficulty():
@@ -70,7 +70,7 @@ def test_correct_answer_mean_move_is_monotone_increasing_in_difficulty():
     brutal = _delta_mu(4, BRUTAL_B)
     # Acing a harder item moves mu strictly more: "I aced the hard one, I'm good."
     assert trivial < target < brutal
-    # Pinned to the exact logit-normal posterior within linearization tolerance (§4.2).
+    # Pinned to the exact logit-normal posterior within linearization tolerance.
     assert trivial == pytest.approx(0.11, abs=0.02)
     assert target == pytest.approx(0.40, abs=0.02)
     assert brutal == pytest.approx(0.80, abs=0.02)
@@ -93,7 +93,7 @@ def test_failing_trivial_equals_acing_symmetric_brutal_in_magnitude():
     assert failing_trivial == pytest.approx(-acing_brutal, abs=1e-9)
 
 
-# --- Confidence gain (variance reduction) is boundary-peaked (§4.2) ----------
+# --- Confidence gain (variance reduction) is boundary-peaked -----------------
 
 
 def _variance_reduction(item_b: float, score: int = 4, prior_mean: float = 0.0) -> float:
@@ -127,7 +127,7 @@ def test_variance_reduction_tracks_boundary_distance_for_a_high_prior_learner():
     assert max(reductions, key=reductions.get) == 2.0
 
 
-# --- Surprising boundary outcomes still register (§9) ------------------------
+# --- Surprising boundary outcomes still register -----------------------------
 
 
 def test_surprising_outcome_on_near_certain_item_still_moves_mean():
@@ -147,7 +147,7 @@ def test_kalman_gain_well_defined_at_extreme_difficulty():
     assert obs.innovation_variance > 0.0
 
 
-# --- Kill switch: legacy logit-space update, bit-for-bit (§6.2) --------------
+# --- Kill switch: legacy logit-space update, bit-for-bit ---------------------
 
 
 def _legacy_config() -> MasteryConfig:
@@ -179,11 +179,11 @@ def test_kill_switch_reproduces_logit_kalman_math():
 def test_enabled_ekf_differs_from_legacy_on_target():
     ekf, _ = update_mastery_traced(_prior(), _obs(4), MasteryConfig(), VERSION, item_b=0.0)
     legacy, _ = update_mastery_traced(_prior(), _obs(4), _legacy_config(), VERSION, item_b=0.0)
-    # Different observation spaces -> different numbers (the §9 re-pin).
+    # Different observation spaces -> different numbers (a re-pin).
     assert ekf.logit_mean != pytest.approx(legacy.logit_mean)
 
 
-# --- Robustness guards: step cap + mu clamp (§4.4) ---------------------------
+# --- Robustness guards: step cap + mu clamp ----------------------------------
 
 
 def test_step_cap_limits_overshoot_on_broad_prior():
@@ -217,7 +217,7 @@ def test_sustained_brutal_corrects_do_not_drift_past_mu_abs_max():
     assert state.logit_mean <= cfg.irt.mu_abs_max + 1e-9
 
 
-# --- Difficulty sourcing precedence (§4.3) -----------------------------------
+# --- Difficulty sourcing precedence ------------------------------------------
 
 
 def _pi(difficulty=None) -> PracticeItem:
@@ -244,7 +244,7 @@ def test_the_seam_has_no_item_term_whatever_the_label():
     assert item_irt_params(legacy) == (1.0, 0.0)
 
 
-# --- Difficulty-aware probe conditionals & EIG (§5) --------------------------
+# --- Difficulty-aware probe conditionals & EIG -------------------------------
 
 
 def test_conditional_masses_match_spec_table_at_b_zero():
@@ -308,7 +308,7 @@ def _eig_item() -> PracticeItem:
     )
 
 
-# --- difficulty_source: round-trips but is excluded from the content hash (§6.1) ---
+# --- difficulty_source: round-trips but is excluded from the content hash ----------
 
 
 def test_difficulty_source_is_excluded_from_content_hash():

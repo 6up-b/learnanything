@@ -1,7 +1,7 @@
-"""W2 learner-model & scheduler tests for tutor-question promotion.
+"""Learner-model & scheduler tests for tutor-question promotion.
 
-Covers spec_tutor_promotion.md §3 G2 (claim seeding + gap-declaration signal),
-§3 G3 (tutor_gap staleness). Scheduler floor lives in
+Covers claim seeding, the gap-declaration signal and tutor_gap staleness. The
+scheduler floor lives in
 tests/test_scheduler_requested_floor.py.
 """
 
@@ -118,7 +118,7 @@ def _insert_facet_recall_state(repository, facet_id, *, alpha, beta):
     )
 
 
-# ── claim seeding (spec §3 G2 generalization) ────────────────────────────────
+# ── claim seeding ────────────────────────────────────────────────────────────
 
 
 def test_low_claim_now_seeds_prior(tmp_path):
@@ -165,7 +165,7 @@ def test_no_claim_leaves_neutral_prior(tmp_path):
     )
 
 
-# ── gap-declaration signal (spec §3 G2 + §4b) ────────────────────────────────
+# ── gap-declaration signal ───────────────────────────────────────────────────
 
 
 def test_gap_declaration_bumps_facet_independent_of_question_type(tmp_path):
@@ -249,7 +249,7 @@ def test_failed_attempt_does_not_resolve_gap_declaration(tmp_path):
     assert "recall" in signal.gap_events_by_facet
 
 
-# ── tutor_gap staleness (spec §3 G3) ─────────────────────────────────────────
+# ── tutor_gap staleness ──────────────────────────────────────────────────────
 
 
 def _file_gap_need(repository, *, created_at, target_facets=("recall",), trigger_reason="tutor_gap_declaration"):

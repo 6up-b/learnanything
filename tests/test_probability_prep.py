@@ -1,6 +1,6 @@
 """Paid preparation for the llm_probability arms, with fake endpoints only.
 
-A small real vault (the Slice 1 diagnosis vault: seven graded attempts over
+A small real vault (``build_diagnosis_vault``: seven graded attempts over
 four LOs, one later than the rest) drives the renderers, so the leakage rules
 are checked on stored history, hypotheses and tutor questions.
 
@@ -255,7 +255,7 @@ def test_an_early_offer_moves_the_window_and_the_incumbent_back(seeded):
     inputs = replay(loaded)
 
     def flipped(rows):
-        # The forbidden observations' outcomes reversed (review F2's repro).
+        # The forbidden observations' outcomes reversed.
         return tuple(
             replace(row, outcome=1.0 - row.outcome)
             if row.attempt_id in {"att_03_svd_pass", "att_04_unrelated_fail", "att_05_eigen_fail"} else row
@@ -292,7 +292,7 @@ def test_an_early_offer_moves_the_window_and_the_incumbent_back(seeded):
 
 
 def test_grading_time_never_moves_the_cutoff_and_an_unknown_start_withholds_history(seeded):
-    """Review F1: opened 13:54, submitted 13:59, graded until 14:00."""
+    """Opened 13:54, submitted 13:59, graded until 14:00."""
 
     loaded, paths = seeded
     start = COMPLETED["att_06_svd_fail"] - GRADING - timedelta(seconds=LATENCY)
@@ -672,7 +672,7 @@ def pin_exact_revision(paths, loaded, attempt_id, item_id):
 
 
 def test_history_renders_the_verified_revision_never_todays_edit(seeded):
-    """Review F3: an exact earlier attempt keeps its graded stem and frozen rubric."""
+    """An exact earlier attempt keeps its graded stem and frozen rubric."""
 
     loaded, paths = seeded
     pin_exact_revision(paths, loaded, "att_01_transpose_fail", "pi_transpose_001")
@@ -698,13 +698,13 @@ def test_history_renders_the_verified_revision_never_todays_edit(seeded):
     assert v2["recent_interactions"][0]["item"] == "Transpose the matrix M."
     first = v3["recent_work"][0]
     assert (first["item"], first["revision"]) == ("Transpose the matrix M.", "exact")
-    # The frozen four-point rubric, not today's eight-point one.
+    # The frozen four-point rubric, not the current eight-point one.
     assert first["blind_grade"]["max_points"] == 4.0 and first["blind_grade"]["failed_criteria"] == ["correctness"]
     assert "revision_note" not in first
     later = v3["recent_work"][1]
     assert later["revision"] == "reconstructed_current" and "today's item text" in later["revision_note"]
     # Strict replay: an earlier attempt with no verified revision is omitted and
-    # counted, never filled in from today's content.
+    # counted, never filled in from the current content.
     strict = tuple(replace(row, revision_status="excluded") if row.attempt_id == "att_02_svd_fail" else row
                    for row in inputs["attempts"])
     with snapshot(paths) as connection:
@@ -717,7 +717,7 @@ def test_history_renders_the_verified_revision_never_todays_edit(seeded):
 
 
 def test_rich_state_carries_hypothesis_evidence_and_help_timing_to_both_judges(seeded, tmp_path):
-    """Review F5: evidence for and against, source attempts, as-of status, hint timing."""
+    """Evidence for and against, source attempts, as-of status, hint timing."""
 
     loaded, paths = seeded
     with closing(connect(paths.sqlite_path)) as connection:
@@ -748,7 +748,7 @@ def test_rich_state_carries_hypothesis_evidence_and_help_timing_to_both_judges(s
     assert [(e["ref"], e["kind"]) for e in svd["evidence_against"]] == [("w3", "passed_later")]
     assert (svd["evidence_for_total"], svd["evidence_against_total"]) == (1, 1)
     assert "validated_evidence_count" not in svd
-    # Today's status ("resolved", written after the start) is not shown as of then.
+    # The current status ("resolved", written after the start) is not shown as of then.
     assert hypotheses["Transposes are optional."]["status"] == "unknown_as_of_this_attempt"
     work = {entry["ref"]: entry for entry in card["recent_work"]}
     assert work["w3"]["hints_used"] == 1
@@ -785,7 +785,7 @@ def test_rich_state_carries_hypothesis_evidence_and_help_timing_to_both_judges(s
 
 
 def test_resume_recovers_a_committed_verdict_instead_of_paying_again(seeded, tmp_path, monkeypatch):
-    """Review F4: each persistence boundary of one paid prediction."""
+    """Each persistence boundary of one paid prediction."""
 
     from learnloop.db.repositories import Repository
     from learnloop.field import probability_prep
@@ -864,7 +864,7 @@ def test_resume_recovers_a_committed_verdict_instead_of_paying_again(seeded, tmp
     assert run()["pending"] == 0 and len(decider.states) == before + 4
 
 
-# -- Codex re-review reproductions -----------------------------------------------
+# -- the cutoff, other facets and the budget -------------------------------------
 
 
 def presented_probe(connection, attempt_id, *, presented_at, intent_at, latency):
@@ -898,7 +898,7 @@ def ask(connection, qid, when, *, item="pi_svd_compute_001", attempt_id=None):
 
 
 def test_a_queued_intent_never_moves_the_cutoff_past_the_presentation(seeded):
-    """Re-review F1: shown 13:55, submitted 13:57 (latency 120), intent 13:57:40."""
+    """Shown 13:55, submitted 13:57 (latency 120), intent 13:57:40."""
 
     loaded, paths = seeded
     presented = COMPLETED["att_06_svd_fail"] - timedelta(minutes=5)
@@ -931,7 +931,7 @@ def test_a_queued_intent_never_moves_the_cutoff_past_the_presentation(seeded):
 
 
 def test_only_target_overlap_is_evidence_and_other_same_lo_work_is_context(seeded):
-    """Re-review F7: an attempt testing only another facet of the LO."""
+    """An attempt testing only another facet of the LO."""
 
     from learnloop.db.repositories import Repository
     from learnloop.vault.yaml_io import write_yaml
@@ -972,7 +972,7 @@ def test_only_target_overlap_is_evidence_and_other_same_lo_work_is_context(seede
 
 
 def test_budget_truncation_never_leaves_an_evidence_reference_dangling():
-    """Re-review F8: a 60-attempt card under the default budget."""
+    """A 60-attempt card under the default budget."""
 
     work = [
         {"ref": f"w{i}", "answer": "a" * 600, "item": "i" * 200,

@@ -1,5 +1,5 @@
-"""P3 slice 2 reader sidecar RPC contract: palette + demand-paged synthesis +
-source objects (spec §5-§7, §15.2/§15.3). Drives serve() end-to-end in-process."""
+"""Reader sidecar RPC contract: palette + demand-paged synthesis + source
+objects. Drives serve() end-to-end in-process."""
 
 from __future__ import annotations
 
@@ -71,7 +71,7 @@ def test_enqueue_request_dedupes_and_shows_scope_and_caps(tmp_path: Path) -> Non
     assert first["deduplicated"] is False
     assert "spanIds" in first["scope"]
     assert first["tokenCap"] > 0 and "capRemaining" in first
-    # Same contract -> same request key -> reused standing request (§15.3).
+    # Same contract -> same request key -> reused standing request.
     assert out[2]["result"]["deduplicated"] is True
     assert out[2]["result"]["requestKey"] == first["requestKey"]
 
@@ -88,7 +88,7 @@ def test_question_control_i_dont_understand_routes_to_restoration(tmp_path: Path
 
 
 def test_reading_usable_with_synthesis_worker_down(tmp_path: Path) -> None:
-    # §15.3 / §1.1.1: open, render, capture, and enqueue all succeed WITHOUT ever
+    # Open, render, capture, and enqueue all succeed WITHOUT ever
     # draining the synthesis worker. The request simply stays queued.
     root = _setup(tmp_path)
     sel = {"nodes": [{"spanId": "s1", "quote": "Symmetric"}]}

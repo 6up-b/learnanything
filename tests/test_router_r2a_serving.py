@@ -1,22 +1,22 @@
-"""Router R2a serving gates: G2 (irreversible), G8 (kill switch), G9 (picks),
-the receipt chain through the sidecar, G6 (replay) and order parity.
+"""Router R2a serving: irreversible blocks, the kill switch, learner picks,
+the receipt chain through the sidecar, replay and order parity.
 
-* **G2**: a block holding an irreversible item (one an open cold check holds:
+* **Irreversible blocks**: a block holding an irreversible item (one an open cold check holds:
   serving it spends the check) is chosen only as the staged rule's own,
   deterministic pick (propensity 1) and has propensity 0 otherwise; it is never
   in ``draw_support`` (what R2b's mixture may draw).
-* **G8**: ``router.enabled = false`` at mvp-0.23, or the predecessor, serves
+* **The kill switch**: ``router.enabled = false`` at mvp-0.23, or the predecessor, serves
   DL1's pair exactly: the same block sequence and every ``block_chosen`` detail
-  (ids aside), on the owner's working vaults' backup-API copies.
-* **Order parity** (owner Q1): where no constraint refuses anything, the
+  (ids aside), on backup-API copies of real working vaults.
+* **Order parity**: where no constraint refuses anything, the
   staged frame's blocks are DL1's blocks in DL1's order.
-* **G9**: a learner pick wins with no propensity and logs its own
+* **Learner picks**: a learner pick wins with no propensity and logs its own
   ``learner_pick`` decision; a proposal pick's delivery names its block's
   decision, a new pick block's included.
 * **The receipt chain** through the RPCs: the served step's presentation id,
   sent with the answer, binds the attempt; a wrong, foreign or used id never
   fails the submit.
-* **G6**: rebuilding ``router_outcomes`` twice with model clients forbidden
+* **Replay**: rebuilding ``router_outcomes`` twice with model clients forbidden
   gives the same table, joined through presentations.
 """
 
@@ -43,7 +43,7 @@ from tests.helpers import append_config_toml, create_daily_plan_vault, set_algor
 from tests.daily_plan_build_helpers import _seed_wide, _wide_items, _wide_vault
 from tests.router_r2a_serving_helpers import FROZEN, _call, _hold_cold_check, _plan_trace
 
-# The owner's working vaults: backup-API copies in the owner_vaults lane (S0).
+# Real working vaults: backup-API copies in the owner_vaults lane.
 WORKING_FIXTURES = working_vault_params()
 A = ROUTER_STAGED_FRAME_ALGORITHM_VERSION
 
@@ -84,7 +84,7 @@ def _run(env, *, steps: int = 30) -> list[tuple]:
     ]
 
 
-# -- order parity (Q1) ---------------------------------------------------------------
+# -- order parity --------------------------------------------------------------------
 
 
 def test_with_nothing_refused_the_staged_frame_serves_dl1s_blocks_in_dl1s_order(tmp_path):
@@ -108,7 +108,7 @@ def test_with_nothing_refused_the_staged_frame_serves_dl1s_blocks_in_dl1s_order(
     assert all(row["reason"] for block in routed_blocks for row in [{"reason": block.chosen["why"]}])
 
 
-# -- G2: irreversible ------------------------------------------------------------------
+# -- irreversible blocks ---------------------------------------------------------------
 
 
 def _plan_rows(env) -> list[dict]:
@@ -162,15 +162,15 @@ def test_an_irreversible_block_is_only_the_rules_deterministic_pick(tmp_path):
         assert irreversible_ids.isdisjoint(decision.router_record["draw_support"])
 
 
-# -- G9: learner picks ---------------------------------------------------------------
+# -- learner picks -------------------------------------------------------------------
 
 
 def test_a_learner_pick_wins_with_no_propensity_and_logs_its_own_decision(tmp_path):
-    """G9 (plan §8.2): a pick logs ``learner_pick`` with no propensity. A pick
+    """A pick logs ``learner_pick`` with no propensity. A pick
     outside the planned blocks is its own one-item block whose ``plan_block``
     decision is written in the block's transaction and named by the block
     (``decision_ref``) and by its presentation, so the exact chain decision ->
-    presentation -> attempt holds for picks too (Codex review F4)."""
+    presentation -> attempt holds for picks too."""
 
     env = _routed_env(tmp_path)
     build_plan(env, kind="normal", budget=15.0, remembered=15, minutes_source="chip")
@@ -191,7 +191,7 @@ def test_a_learner_pick_wins_with_no_propensity_and_logs_its_own_decision(tmp_pa
 
 
 def test_an_unplanned_proposal_pick_delivers_with_its_blocks_decision(tmp_path, monkeypatch):
-    """F4 through the RPC: a proposal's item outside every planned block is
+    """Through the RPC: a proposal's item outside every planned block is
     picked; its delivery names the pick block's own logged decision."""
 
     from learnloop.db.stores.practice_index import insert_proposal
@@ -301,7 +301,7 @@ def test_a_wrong_or_used_presentation_never_fails_the_submit(tmp_path, monkeypat
 
 
 def test_a_saved_drafts_presentation_survives_a_restart_and_binds_at_submit(tmp_path, monkeypatch):
-    """Codex review F5: the learner opens a planned item, types, the app
+    """The learner opens a planned item, types, the app
     closes, and the draft is resumed. The draft persists its presentation
     with its submission identity; the restored checkpoint names it, and a
     submit of that draft binds exactly even when the resumed client sends no
@@ -342,7 +342,7 @@ def test_a_drafts_presentation_never_binds_another_submission_or_item(tmp_path, 
     assert checkpoint.get("planPresentationId") is None
 
 
-# -- G6: replay ----------------------------------------------------------------------
+# -- replay --------------------------------------------------------------------------
 
 
 def test_router_outcomes_replay_twice_with_no_model_call(tmp_path, monkeypatch):
@@ -412,7 +412,7 @@ def test_presentations_and_cards_survive_production_pragmas(tmp_path):
         assert connection.execute("PRAGMA foreign_key_check").fetchall() == []
 
 
-# -- G8: the kill switch on the owner's working vaults' copies ------------------------
+# -- the kill switch on copies of real working vaults ---------------------------------
 
 
 @pytest.mark.parametrize("fixture", WORKING_FIXTURES)

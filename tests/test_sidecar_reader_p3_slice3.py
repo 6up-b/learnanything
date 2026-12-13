@@ -1,5 +1,5 @@
-"""P3 slice 3 reader sidecar RPC: authoring + coach + maintenance, arcs + depth +
-primes, and restoration (spec §9-§11). Drives serve() end-to-end in-process."""
+"""Reader sidecar RPC: authoring + coach + maintenance, arcs + depth + primes,
+and restoration. Drives serve() end-to-end in-process."""
 
 from __future__ import annotations
 
@@ -54,7 +54,7 @@ def test_arc_lifecycle_over_rpc(tmp_path: Path) -> None:
 
 
 def test_shrink_envelope_rpc_rejects_widening(tmp_path: Path) -> None:
-    # F4 regression over the RPC path: a "shrink" that widens the envelope on a
+    # Over the RPC path: a "shrink" that widens the envelope on a
     # dimension is surfaced as a validation_error, not an internal crash.
     root = _setup(tmp_path)
     out = _rpc(root, [

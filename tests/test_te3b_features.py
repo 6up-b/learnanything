@@ -1,4 +1,4 @@
-"""Teacher TE3b (spec_teacher_v1 rev 5 §15.1a): RO6's candidate features gain a ``lesson`` indicator, a features-version
+"""Lesson offers: the learned tail's candidate features gain a ``lesson`` indicator, a features-version
 change point.
 """
 
@@ -12,7 +12,7 @@ from learnloop.router_objective import learned_tail as LT
 
 TAG = LATEST_ALGORITHM_VERSION
 
-# --- RO6's features ---------------------------------------------------------------------------------------------
+# --- the learned tail's features --------------------------------------------------------------------------------
 
 
 def test_ro6s_features_gain_the_lesson_indicator_and_the_version_is_a_change_point(tmp_path):
@@ -36,7 +36,7 @@ def test_ro6s_features_gain_the_lesson_indicator_and_the_version_is_a_change_poi
     set_algorithm_version(paths, TAG)
     on = load_vault(paths.root).config
     assert TD.features_version(on) == LT.FEATURES_VERSION_LESSON
-    # With lessons off no offer is a candidate, so the features are RO6's.
+    # With lessons off no offer is a candidate, so the features are the learned tail's own.
     append_config_toml(paths.root, "[teacher]\nenabled = false\n")
     off = load_vault(paths.root).config
     assert TD.features_version(off) == LT.FEATURES_VERSION

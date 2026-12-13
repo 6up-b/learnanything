@@ -1,7 +1,7 @@
-"""Adaptive hints H2a: the verify's reopened items V1-V4 (docs/reviews/hints-h2a-codex-review.md, fix round 2).
+"""Adaptive hints: four more edges, each reproduced (docs/reviews/hints-h2a-codex-review.md).
 
-Each test reproduces one reopened item on the tree the verify read
-(``2153658bc``) and pins its fix. Fakes only (no model is reached): the
+Each test reproduces one edge (as it stood at ``2153658bc``) and pins its
+fix. Fakes only (no model is reached): the
 writer and chooser are ``tests.hint_fakes``'s, the map model
 ``tests.approach_map_fakes``'s.
 """
@@ -42,7 +42,7 @@ def _classes(paths, attempt_id: str) -> list[str]:
 
 
 # ---------------------------------------------------------------------------
-# V1: a delivery racing the submission's evidence snapshot (two sidecars)
+# a delivery racing the submission's evidence snapshot (two sidecars)
 # ---------------------------------------------------------------------------
 
 def _submit(ctx, session, submit: str):
@@ -141,7 +141,7 @@ def test_v1_the_fold_rule_is_the_submits_own():
     dont_know = ServerHintFold(practice_item_id=ITEM, session_id="s", submission_id="k", since=None,
                                folded_hints=0, folded_primed=False, base_hints=3, base_primed=False,
                                max_useful_hints=2, clamp_without_fold=False, stuck_types=())
-    # "I don't know" clamps only when the fold adds (as before H2a); an empty
+    # "I don't know" clamps only when the fold adds (as without adaptive hints); an empty
     # stuck answer's type follows the count.
     assert (dont_know.hints_used(), dont_know.hints_used(1)) == (3, 2)
     assert dont_know.attempt_type("independent_attempt", 0) == "hinted_attempt"
@@ -151,7 +151,7 @@ def test_v1_the_fold_rule_is_the_submits_own():
 
 
 # ---------------------------------------------------------------------------
-# V2: the contract-failure fallback never raises a reply's level
+# the contract-failure fallback never raises a reply's level
 # ---------------------------------------------------------------------------
 
 def _uncited(context):
@@ -195,7 +195,7 @@ def test_v2_more_keeps_the_section_4_6_downgrade(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# V3: unplaceable work gets no route-directed help, whatever the request
+# unplaceable work gets no route-directed help, whatever the request
 # ---------------------------------------------------------------------------
 
 def _unplaced(context):
@@ -317,7 +317,7 @@ def test_v3_worked_help_taken_on_unplaceable_work_starts_from_the_givens(tmp_pat
 
 
 # ---------------------------------------------------------------------------
-# V4: a hint is never delivered without its reveal
+# a hint is never delivered without its reveal
 # ---------------------------------------------------------------------------
 
 def test_v4_a_failed_reveal_write_shows_nothing_and_the_job_retries(tmp_path, monkeypatch):

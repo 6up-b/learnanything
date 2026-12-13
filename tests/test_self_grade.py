@@ -99,14 +99,14 @@ def test_dont_know_forces_zero(tmp_path):
 
 
 def test_dont_know_attributes_recall_failure(tmp_path):
-    # Spec §"Attempt-type handling": a don't-know is deterministically attributed
+    # A don't-know is deterministically attributed
     # to recall_failure (score 0, no grading role) and must write an active error
     # event so it feeds surprise and cross-LO propagation downstream.
     repository, result = _attempt(tmp_path, points={"correctness": 4}, confidence=3, attempt_type="dont_know")
     assert result.rubric_score == 0
     assert result.error_event_ids
     events = repository.error_events_for_attempt(result.attempt_id)
-    # In KM4's mechanism vocabulary (mvp-0.7, error_taxonomy_map): recall_failure -> retrieval_failure.
+    # In the mechanism vocabulary (mvp-0.7, error_taxonomy_map): recall_failure -> retrieval_failure.
     assert [event["error_type"] for event in events] == ["retrieval_failure"]
     assert all(event["status"] == "active" for event in events)
 

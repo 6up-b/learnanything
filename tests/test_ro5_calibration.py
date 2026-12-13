@@ -1,13 +1,15 @@
-"""Router objective RO5 §9 items 3, 4, 5 and 7, and the calibration report. Fakes only.
+"""Router objective: fitted models, the goal-date read, provisional labels, the probe contrast, and the calibration
+report. Fakes only.
 
-* **Item 7 (RO4's follow-ups)**: the rollouts read AD's fitted ``γ`` and reading curve (the subject view's posterior
-  moments) at the tag with ``fitted_models``, RO4's priors off or below it; the memory combiner is fitted on resolved
-  randomized checks (their frozen sensors against §6.2's label), its labelled prior with none.
-* **Item 3, the goal-date read**: the pool forecast's recalibration moves with planted overconfident checks; the
+* **Fitted models**: the rollouts read AD's fitted ``γ`` and reading curve (the subject view's posterior
+  moments) at the tag with ``fitted_models``, the priors off or below it; the memory combiner is fitted on resolved
+  randomized checks (their frozen sensors against the history resolver's label), its labelled prior with none.
+* **The goal-date read**: the pool forecast's recalibration moves with planted overconfident checks; the
   transfer slope is its wide prior with no imported result; "Am I ready?" reads are flagged self-selected.
-* **Item 4**: ``S``'s ``α`` is labelled provisional; a randomized check's presentation is never a block decision's
-  action in the router's outcomes.
-* **Item 5**: the probe-versus-continue contrast from FG1's ``no_intervention`` floor, and the follow-up rule.
+* **Provisional labels**: ``S``'s ``α`` is labelled provisional; a randomized check's presentation is never a block
+  decision's action in the router's outcomes.
+* **The probe contrast**: the probe-versus-continue contrast from the follow-up workflow's ``no_intervention`` floor,
+  and the follow-up rule.
 * **The first week** on the copy-shaped synthetic vault: the coin's draws and offers, the checks assigned,
   administered and completed per day, each arm's minutes, and whether ``w`` moved.
 """
@@ -75,7 +77,7 @@ def test_the_combiner_is_fitted_on_resolved_checks_and_is_its_prior_with_none(tm
 
     monkeypatch.setattr(C, "resolve", resolve)
     fitted = OI._combiner(env.repository, env.now_iso())
-    # Landing ruling R1: the checks as of the decision itself.
+    # The checks as of the decision itself.
     assert seen and seen[0] == C.Closure.at(env.now_iso())
     assert fitted.n == 40 and "resolved randomized checks" in fitted.source
     assert fitted.mean != M.COMBINER_PRIOR_MEAN

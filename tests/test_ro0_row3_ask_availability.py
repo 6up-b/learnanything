@@ -1,4 +1,4 @@
-"""RO0 row 3 (spec_router_objective_v1 §4): whether Ask was available, per presentation and Reader visit."""
+"""Receipt row 3: whether Ask was available, per presentation and Reader visit."""
 
 from __future__ import annotations
 

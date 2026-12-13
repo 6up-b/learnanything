@@ -1,4 +1,4 @@
-"""One owner of a probe episode's state (G2-R24 and on: the probe router's fix round 3).
+"""One owner of a probe episode's state (ledger G2-R24 and the rows after it).
 
 A decision is validated against the episode as it is inside the write transaction, not as it was read before the
 valuation: the continuation job cannot overwrite the learner's "Stop diagnosing and teach me", nor pin against an old

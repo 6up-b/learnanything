@@ -81,7 +81,7 @@ def test_a_duplicate_candidate_is_merged_before_the_gates_and_undo_re_mints_it(t
         "facet_symmetry_definition", "facet_spectral_applicability"}
     # The merged pair of the three c_sym candidates is ledgered; the two
     # kept-apart pairs were never shortlisted (no lexical near-duplicate, no
-    # embeddings), so they write no row (owner decision 2026-10-12).
+    # embeddings), so they write no row: the ledger keeps merged and shortlisted pairs.
     rows = _ledger(repo.sqlite_path)
     assert len(rows) == 1 and {row[0] for row in rows} == {"facet_candidate"}
     assert [row[1] for row in rows] == ["same"]
@@ -235,8 +235,8 @@ def test_append_attaches_a_new_facet_to_the_registered_one_it_restates(tmp_path)
     from tests.source_append_helpers import FakeAppendClient, _bootstrap_and_add, _first_new_span
 
     root, repo = _bootstrap_and_add(tmp_path)
-    # The bootstrap's probe episodes used to lock the registered facet; facet
-    # locks were removed (owner, 2026-10-12), so its examples grow.
+    # The bootstrap's probe episodes lock nothing (there are no facet locks),
+    # so the registered facet's examples grow.
     restated = "Symmetry of a real square matrix means it coincides with its transpose."
 
     def builder(context, _n):
@@ -281,7 +281,7 @@ def test_append_attaches_a_new_facet_to_the_registered_one_it_restates(tmp_path)
     assert restated not in vault.evidence_facets["facet_symmetry_definition"].positive_examples
 
 
-# --- review F2: attach never adds a precondition (facet locks are gone) ----------
+# --- attach never adds a precondition (facet locks are gone) ---------------------
 
 
 def test_an_absorbed_precondition_never_grows_a_registered_facet(tmp_path):
@@ -294,7 +294,7 @@ def test_an_absorbed_precondition_never_grows_a_registered_facet(tmp_path):
 
 
 def test_the_retired_strict_lock_policy_no_longer_keeps_an_absorbed_example_out(tmp_path):
-    """Review F2's strict policy kept a locked facet's examples unchanged; the
+    """A strict lock policy would keep a locked facet's examples unchanged; the
     key is retired, so an absorbed example grows the registered facet."""
 
     root, repo, result, restated = _attach_absorb(tmp_path, absorb_as="example", strict=True)
@@ -323,7 +323,7 @@ def test_the_alias_only_append_gate_refuses_a_precondition_growth():
     assert not _is_alias_only_facet_append(item({"positive_examples": ["e2"]}), ctx)
 
 
-# --- review F7: two judged sets on one in-run survivor undo as one -------------------
+# --- two judged sets on one in-run survivor undo as one ------------------------------
 
 DUP2_ID = "facet_symmetry_definition_third"
 DUP2_CLAIM = "Symmetric matrices are exactly the square matrices equal to their own transposes."
@@ -378,7 +378,7 @@ def test_two_sets_on_one_in_run_survivor_are_one_action_that_undoes_both(tmp_pat
     assert vault.evidence_facets[DUP2_ID].claim == DUP2_CLAIM
 
 
-# --- review F5: every dry run names the judge's route and caps, and changes nothing --------
+# --- every dry run names the judge's route and caps, and changes nothing -------------------
 
 
 def test_the_synthesize_dry_run_plans_the_ingest_judge(tmp_path, monkeypatch):
@@ -435,7 +435,7 @@ def test_the_dedupe_dry_run_never_migrates_the_database(tmp_path, monkeypatch):
     assert report["status"] == "dry_run" and report["estimate"]["calls"] == 1
 
 
-# --- review F10: the kill switch also stops a stored plan from replaying ------------------
+# --- the kill switch also stops a stored plan from replaying ------------------------------
 
 
 def test_revalidation_with_the_switch_off_replays_no_stored_plan(tmp_path, monkeypatch):
@@ -484,7 +484,7 @@ def test_the_gate_knows_aliases_only_while_facet_identity_is_on():
     assert _known_facet_references(proposal, ctx(False)) == {"facet_a", "facet_b"}
 
 
-# --- review F6/F9: what the desktop needs to show live, accurate state --------------------
+# --- what the desktop needs to show live, accurate state ----------------------------------
 
 
 def test_the_run_summary_names_its_run_and_each_action_its_evidence_and_undo_limits(tmp_path):

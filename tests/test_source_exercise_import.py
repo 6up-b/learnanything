@@ -1,4 +1,4 @@
-"""S1: importing a picked textbook exercise: the book's solution, authoring, the ladder, the write."""
+"""Importing a picked textbook exercise: the book's solution, authoring, the ladder, the write."""
 from __future__ import annotations
 
 import json
@@ -146,7 +146,7 @@ def test_a_model_failure_while_authoring_fails_the_import_and_is_receipted(textb
     assert "exercise_authoring" in purposes or "authoring" in purposes, purposes
 
 
-# -- Codex sources-build review F5: process death around both commit boundaries -------------------
+# -- process death around both commit boundaries -------------------
 
 
 @pytest.mark.parametrize("boundary", ["after_vault_write", "inside_written_commit"])
@@ -185,8 +185,8 @@ def test_a_process_death_around_the_written_commit_never_loses_the_check(textboo
 
 
 def test_a_retried_written_import_restores_a_missing_check(textbook, monkeypatch):
-    """The old commit order: ``written`` committed, then the process died
-    before the check row. Retrying used to return at once and never restore it."""
+    """``written`` committed, then the process died before the check row. A
+    retry that returned at once would never restore it."""
 
     paths, repository, spans = textbook
     llm = FakeServiceLLM()
@@ -241,7 +241,7 @@ def test_a_background_check_lost_with_its_process_is_resumed_at_startup(textbook
     # This process's own pending check is never taken over.
     assert SEI.pending_import_checks(repository) == []
     # A new process starts: another token, the real ladder. A different token
-    # alone is not a dead process: the old lease must have lapsed (F9).
+    # alone is not a dead process: the old lease must have lapsed.
     monkeypatch.setattr(SEI, "PROCESS_TOKEN", "proc_next")
     monkeypatch.setattr(SEI, "run_key_ladder", real_ladder)
     monkeypatch.setattr(SEI, "_finish_pending", real_finish)
@@ -318,7 +318,7 @@ def test_the_sidecar_resumes_pending_checks_at_startup(textbook, monkeypatch):
 
 @pytest.mark.parametrize("recovery", ["job_retry", "startup"])
 def test_recovery_never_binds_a_verdict_to_content_edited_before_the_commit(textbook, monkeypatch, recovery):
-    """Codex re-review F1: the ladder verified the draft, the item was written,
+    """The ladder verified the draft, the item was written,
     the process died before ``_commit_written``, and the item was edited before
     recovery. The persisted verdict belongs to the draft's content only."""
 
@@ -440,7 +440,7 @@ def test_a_fenced_resume_keeps_its_paid_answer_for_retry(textbook, monkeypatch):
 
 
 def test_a_live_check_in_another_process_is_never_taken_over(textbook, monkeypatch):
-    """Codex re-review F9: one sidecar is still checking an import when another
+    """One sidecar is still checking an import when another
     process opens the vault. A different process token is not a dead process."""
 
     paths, repository, spans = textbook
@@ -463,7 +463,7 @@ def test_a_live_check_in_another_process_is_never_taken_over(textbook, monkeypat
 
 
 def test_overlapping_recoveries_run_one_check(textbook, monkeypatch):
-    """Codex re-review F9: a recovery that runs while another recovery of the
+    """A recovery that runs while another recovery of the
     same import is still checking never launches a second ladder."""
 
     import threading
@@ -503,7 +503,7 @@ def test_overlapping_recoveries_run_one_check(textbook, monkeypatch):
 
 
 def test_a_late_check_whose_lease_was_taken_over_records_nothing(textbook, monkeypatch):
-    """Codex re-review F9: a check whose lease expired (its process hung) and
+    """A check whose lease expired (its process hung) and
     was re-claimed by recovery is fenced out: one check row, the recovery's."""
 
     import threading

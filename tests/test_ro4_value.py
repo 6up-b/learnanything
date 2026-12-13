@@ -1,4 +1,4 @@
-"""RO4 §3.2, §8.1, §8.10 "Form": the value estimator on hand-computed cases. Pure; no vault, no model."""
+"""The router objective's value estimator on hand-computed cases. Pure; no vault, no model."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from learnloop.scheduling.fsrs import MemoryState, Rating, apply_review, forgett
 from tests.ro4_value_helpers import W, _inputs, _logit
 
 def test_the_eve_of_exam_regression():
-    """T1's case (spec §3.4): cramming that adds .01 to exam performance at a block price of .02 has a
+    """Cramming that adds .01 to exam performance at a block price of .02 has a
     continue-vs-stop advantage of −.010, not +.780; stopping keeps the exam's whole value."""
 
     gamma = _logit(0.79) - _logit(0.78)
@@ -189,7 +189,7 @@ def test_the_gain_curve_rises_with_todays_minutes():
     assert g[0.0] < g[10.0] < g[20.0]
 
 
-# -- Codex review (router-ro4, job 20261105-044310-mIr8Nh): each fails on the pre-fix value estimator ------------
+# -- cases a value estimator can get wrong ----------------------------------------------------------------------
 
 
 def _probe_case():
@@ -207,7 +207,7 @@ def test_f2_the_probe_branch_never_sees_the_repairs_future_result():
     leaves the choice of every draw unchanged."""
 
     inputs, probe = _probe_case()
-    # A price at which the repair is worth it after some results and not others (re-review: after a miss only, on
+    # A price at which the repair is worth it after some results and not others (after a miss only, on
     # the branches' averages; at 0.05 the averaged repair wins after either result).
     inputs = replace_inputs(inputs, price=OT.Price(kappa0=0.1, remembered=10.0))
     model = ROL._Model(inputs, 64, "f2")
@@ -304,7 +304,7 @@ def test_f5_a_sequence_values_its_steps_in_order_with_their_own_kinds():
 
 
 def test_f6_the_effect_feature_is_the_difference_of_forecast_probabilities():
-    """§8.4: f = 0.99 − 0.5 and ΔG = α + β·f; with α = 0 and β = 0.2 the correction is 0.098 on the logit scale."""
+    """f = 0.99 − 0.5 and ΔG = α + β·f; with α = 0 and β = 0.2 the correction is 0.098 on the logit scale."""
 
     inputs = _inputs(effect=OT.EffectSlope(alpha=(0.0, 0.0), beta=(0.2, 0.0)), reference_forecast=0.5)
     model = ROL._Model(inputs, 4, "f6")
@@ -337,7 +337,7 @@ def test_f7_a_refinement_cut_by_the_deadline_keeps_the_last_complete_batch():
     assert out.reference is not None and len(seen) == 1
 
 
-# -- Codex re-review (router-ro4, job 20261105-053337-BJGTug): each fails on the pre-fix value estimator ---------
+# -- more cases a value estimator can get wrong -----------------------------------------------------------------
 
 
 def _permute_world(world, perm):
@@ -348,13 +348,13 @@ def _permute_world(world, perm):
         if isinstance(array, np.ndarray):
             setattr(world.streams, name, array[perm].copy())
     for name, array in vars(world.theta).items():
-        # RO5's return model leaves its fields None when there is none.
+        # The stop coin's return model leaves its fields None when there is none.
         if isinstance(array, np.ndarray):
             setattr(world.theta, name, array[perm].copy())
 
 
 def test_f2_reopened_the_branch_is_chosen_on_the_average_over_imagined_outcomes():
-    """§8.1: on each result, the repair or no repair, whichever ``Q̄`` on the updated posterior prefers. Draws with the
+    """On each result, the repair or no repair, whichever ``Q̄`` on the updated posterior prefers. Draws with the
     same post-probe belief make the same choice (whatever their probe's duration), and moving the imagined outcomes
     between draws (the same average) changes no choice."""
 

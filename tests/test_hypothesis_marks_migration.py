@@ -1,4 +1,4 @@
-"""Migration 242: FG1c's additive tables, the head fixture holding them, and their roles.
+"""Migration 242: the hypothesis marks' additive tables, the head fixture holding them, and their roles.
 
 Additive: no existing object changes, no row is written, nothing replay reads. Earlier migrations'
 additivity tests downgrade the head, so they read ``MARKS_ADDED_OBJECTS``.

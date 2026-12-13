@@ -1,4 +1,4 @@
-"""FG1 §4.2: a generated probe is served once and never again, at every door."""
+"""A generated probe is served once and never again, at every door."""
 
 from __future__ import annotations
 

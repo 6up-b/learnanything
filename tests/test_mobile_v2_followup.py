@@ -1,15 +1,14 @@
-"""Mobile v2 stage V2, J3 partial (spec §8's V2 row; Codex review of V2, F3): the follow-up panel through
-the real phone handlers, without probes.
+"""The follow-up panel through the real phone handlers, without probes (the V2 rows).
 
 * A held workflow is held on the phone too, whichever device's miss opened it: the bundle, the diagnosis
-  poll and the answer's display refuse what the desktop refuses (before this, a phone reopening a held
-  desktop miss saw the repairs and causes before the pending question).
+  poll and the answer's display refuse what the desktop refuses (otherwise a phone reopening a held
+  desktop miss sees the repairs and causes before the pending question).
 * The phone's bundle carries the workflow's read and the marks panel, exactly as the desktop's.
 * *Show anyway* from the phone releases it, and the bundle the phone then reads is the desktop's.
 * A phone miss opens its own workflow (surface ``phone``), held; its question is still served on the
   desktop only (the phone's plan holds a generated probe, ``tests/test_mobile_v2_plan.py``).
 
-FG1's own fixtures (a synthetic vault, the faked author); no model and no network.
+The follow-up generation's own fixtures (a synthetic vault, the faked author); no model and no network.
 """
 
 from __future__ import annotations

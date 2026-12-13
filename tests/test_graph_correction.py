@@ -1,6 +1,6 @@
-"""Graph-prior correction + config retirement (knowledge-model §8.1/§8.3/§16).
+"""Graph-prior correction + config retirement.
 
-Covers the §16 acceptance rows: every semantic ``part_of``/``related``/
+Covers the acceptance rows: every semantic ``part_of``/``related``/
 ``analogous_to``/``confusable_with`` edge produces zero belief change; the
 prerequisite direction is respected; the live disagreement weighting is disabled
 so calibration-session ordering reverts to plain predictive rate and the signal
@@ -141,11 +141,11 @@ def test_non_prerequisite_edges_produce_zero_belief_change(tmp_path, monkeypatch
         repository = Repository(paths.sqlite_path)
         masteries = {PREREQ_LO: _mastery(PREREQ_LO)}
         monkeypatch.setattr(repository, "mastery_state", lambda lo_id: masteries.get(lo_id))  # noqa: B023  called within this iteration, before the loop rebinds it
-        # A non-prerequisite edge carries no learner-belief effect (§8.1).
+        # A non-prerequisite edge carries no learner-belief effect.
         assert graph_propagated_prior(vault, repository, SVD_LO) is None
 
 
-# -- Calibration ordering reversion (§16 graph correction) ---------------------
+# -- Calibration ordering reversion --------------------------------------------
 
 
 def _two_lo_vault(root: Path):
@@ -283,7 +283,7 @@ def test_calibration_ordering_reverts_to_plain_rate(tmp_path):
     assert episode_priority_disagreement(loaded, repository, SVD_LO) > 0.0
 
 
-# -- Config retirement (§8.3/§15) ----------------------------------------------
+# -- Config retirement ---------------------------------------------------------
 
 
 def test_retired_cross_lo_propagation_config_warns(tmp_path):

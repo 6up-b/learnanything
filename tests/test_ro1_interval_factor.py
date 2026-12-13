@@ -1,4 +1,4 @@
-"""Router objective RO1 §5.1-5.2: the surprise interval factor is not applied at mvp-0.46.
+"""Router objective: the surprise interval factor is not applied at mvp-0.46.
 
 At the tag, with ``[scheduler.surprise] remove_interval_factor`` on (the default), ``due_at`` follows
 ``interval_for_retention(S)``; the FSRS rating, S, D and surprise itself are unchanged, and

@@ -1,4 +1,4 @@
-"""Adaptive hints H2b: the report's rows (spec_adaptive_hints_v1 §6.1, §6.3).
+"""Adaptive hints: the report's rows.
 
 On ``help_assists`` rows and attempts seeded through the real sidecar with
 fake models: per kind and level, "doesn't connect" by shortcut, the level of
@@ -52,7 +52,7 @@ def _submit(ctx, session, key, grade=PARTIAL, *, answer=WORK):
         "hintsUsed": 0, "selfGrade": grade, "submissionId": key})["attemptId"]
     # Attempts are stamped to the second, and a hint requested in the same
     # second as the item's last attempt of the session is refused as already
-    # submitted (H2a's keyless fence, round 3 W1): the next one waits a second.
+    # submitted (the keyless fence): the next one waits a second.
     time.sleep(1.05)
     return attempt
 
@@ -151,7 +151,7 @@ def test_the_expertise_reversal_split_reads_the_state_logged_at_request(tmp_path
     paths, _seeded_rows = _seeded(tmp_path, monkeypatch)
     split = _report(paths)["expertise_reversal"]
     intents = {(row["hint_kind"], row["placement_intent"]) for row in split["by_placement_intent"]}
-    assert ("next_step", "not_logged") not in intents  # H2b's rows log the state
+    assert ("next_step", "not_logged") not in intents  # the hint rows log the state
     assert all(row["placement_intent"] in ("assumed", "learning", "maintenance", "unknown")
                for row in split["by_placement_intent"])
     for row in split["by_placement_intent"] + split["by_p_success"]:

@@ -663,12 +663,11 @@ def test_an_add_asks_once_naming_z_ai_then_reads_and_records_the_spend(monkeypat
 
 
 def test_a_book_carrying_the_retired_keep_local_choice_is_read_like_any_other(monkeypatch, tmp_path):
-    """The per-book "keep this book on this computer" is retired (owner,
-    2026-10-13; docs/reviews/reading-hardening.md, part 3): a book whose
+    """The per-book "keep this book on this computer" is retired
+    (docs/reviews/reading-hardening.md, part 3): a book whose
     ``source_artifacts.keep_local`` is still set asks for the one-time OK
     naming z.ai like any other book and is read by GLM-OCR once it is given,
-    and a stale ``keep_local`` on a job changes nothing (the landing onto
-    main replaced the branch's kept-local tests with this one)."""
+    and a stale ``keep_local`` on a job changes nothing."""
 
     import sqlite3
 
@@ -878,7 +877,7 @@ def test_settings_save_the_key_and_report_it(monkeypatch, tmp_path):
     assert "ZAI_API_KEY" not in global_settings_path().read_text()
 
 
-# -- the second review (docs/reviews/glm-ocr-ingest.md, "Second review") -------------------
+# -- repairs, the OK, timeouts, fallbacks and paid windows (docs/reviews/glm-ocr-ingest.md) 
 
 
 def _ctx(root, payload=None, **job):
@@ -902,9 +901,8 @@ def plain_pypdf(monkeypatch):
 
 
 def test_r2_f1_a_local_repair_never_goes_to_a_glm_server_on_another_computer(monkeypatch, tmp_path):
-    """Adapted at the landing onto main: the kept-local book this finding
-    was about is retired, and the same guard now serves a repair the learner
-    OK'd as local (third review F10)."""
+    """The kept-local book is retired; the same guard serves a repair the
+    learner OK'd as local."""
 
     from learnloop.content.pipeline.import_jobs import default_extract, default_extraction_identity
     from tests.ux_phase1_support import fresh_library, set_config
@@ -952,7 +950,7 @@ def test_r2_f2_an_import_without_the_ok_reads_locally_and_offers_text_recognitio
     assert job["result"]["health"]["flags"][-1] == "glm_ocr_needs_upload_ok"
     line = source_status_line(repo, load_vault(root), job["result"]["source_id"])
     assert line["action"] == {"kind": "text_recognition", "label": "Read it with text recognition"}
-    assert "z.ai" in line["details"] and "glm_ocr" not in line["details"]  # plain words (third review F14)
+    assert "z.ai" in line["details"] and "glm_ocr" not in line["details"]  # plain words
 
     # An explicit engine still asks rather than switch, and says where the OK is.
     batch = runner.enqueue_batch("import", [JobSpec("import", {"source": str(path), "pdf_config": {"engine": "glm_ocr"}})])
@@ -1100,8 +1098,7 @@ def test_r2_f8_page_sizes_come_from_data_info_before_a_regions_own_size():
 
 
 def test_r2_f9_a_scan_offers_text_recognition_or_where_to_set_it_up(monkeypatch):
-    """Adapted at the landing onto main: the kept-local scan lines are
-    retired with the per-book choice; what remains is that a scan offers the
+    """The kept-local scan lines are retired with the per-book choice; what remains is that a scan offers the
     re-read when a key is set and Settings (where the key goes) when not."""
 
     from learnloop.config import LearnLoopConfig
@@ -1123,8 +1120,8 @@ def test_r2_f9_a_scan_offers_text_recognition_or_where_to_set_it_up(monkeypatch)
 
 
 def test_r2_f4_cancelling_stops_the_windows_not_yet_sent(monkeypatch, tmp_path):
-    """Adapted at the landing onto main: the keep-local half (a book kept
-    on this computer part-way through) is retired with the per-book choice."""
+    """Without the keep-local half (a book kept on this computer part-way
+    through): it is retired with the per-book choice."""
 
     from learnloop.ai.spend import SpendCancelled
     from learnloop.content.pipeline.import_jobs import default_extract
@@ -1205,7 +1202,7 @@ def test_r2_f7_a_stand_in_reading_is_stored_with_its_own_model_versions(monkeypa
     assert run["model_versions"] == {"fallback_from": "glm_ocr"}
 
 
-# -- the third review (docs/reviews/glm-ocr-ingest.md, "Third review") ---------------------
+# -- local repairs, the card's OK, stored versions, stale windows, plain details -----------
 
 
 def _repairable(repo, root, result) -> None:
@@ -1222,8 +1219,7 @@ def _repairable(repo, root, result) -> None:
 
 @pytest.mark.parametrize("engine", ["auto", "glm_ocr"])
 def test_r3_f10_a_local_repair_never_leaves_this_computer(monkeypatch, tmp_path, engine):
-    """Adapted at the landing onto main: the kept-local book is retired, so
-    one book is repaired. A repair OK'd as local is read here whatever the
+    """The kept-local book is retired, so one book is repaired. A repair OK'd as local is read here whatever the
     engine; one OK'd with "external VLM" goes to z.ai (the OK naming z.ai
     given)."""
 
@@ -1415,7 +1411,7 @@ def test_r3_f14_the_cards_details_are_plain_words(monkeypatch):
         assert line["details"] and "_" not in line["details"], line
 
 
-# -- the landing onto main (docs/reviews/glm-ocr-ingest.md, "Landing onto main") -----------
+# -- every reading queues the source-block backfill ----------------------------------------
 
 
 @pytest.mark.parametrize("path", ["hosted_windows", "fallback", "scan_after_the_ok"])
@@ -1490,7 +1486,7 @@ def test_every_glm_ocr_reading_queues_the_source_block_backfill(monkeypatch, tmp
 
 # -- content quality (docs/reviews/glm-ocr-quality.md) ---------------------------------------
 #
-# The first live runs on the owner's books (2026-10-14) found: an estimate
+# Live runs on real books found: an estimate
 # about twice the real tokens per page; `<div align="center">` around every
 # title and caption; every heading at level 2; labels split as "1. 11";
 # currency dollars paired as maths; boxed results labelled `algorithm` read
@@ -1582,7 +1578,7 @@ def _math_spans(text: str) -> list[str]:
 
 
 def test_q1_the_estimate_is_3500_tokens_a_page_from_the_live_receipts():
-    # Receipts 2026-10-14: books 2,765 and 3,052 tokens a page (highest window
+    # Measured receipts: books 2,765 and 3,052 tokens a page (highest window
     # 3,336), small PDFs 1,652 and 2,104, a dense two-column paper 5,411, a
     # scan 1,376.
     assert glm.ESTIMATED_TOKENS_PER_PAGE == 3500
@@ -2009,7 +2005,7 @@ def test_q3_text_layer_boxes_follow_the_rotated_crop_box_the_reader_draws_in():
     assert 496 <= turned.x0 <= 504 and turned.x1 <= 512
 
 
-# -- the Codex review of the content-quality stage (docs/reviews/glm-ocr-quality-codex-review.md) --
+# -- content quality: pdfium, list numbers, currency, bookmarks, equation numbers, footnotes -------
 
 
 def _footnote_pdf_answer(body):

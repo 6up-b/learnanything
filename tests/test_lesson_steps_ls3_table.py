@@ -1,4 +1,4 @@
-"""Lesson steps LS3-2 (spec_lesson_steps_background_v1 §5.3, §13.5): every row of the resolution table.
+"""Lesson steps: every row of the lesson outbox's resolution table.
 
 For each action, each outcome the table names (success, no-op, refusal) reaches exactly its terminal state, naming
 exactly its row (or its disposition), written in the transaction of that row; and a crash (a ``BaseException``: no
@@ -92,7 +92,7 @@ def _reply_closed(tmp_path, outcome):
 
 
 class _ProbeLesson:
-    """TE2's probe lesson (``_Lesson``), its steps sent under request ids."""
+    """The probe lesson (``_Lesson``), its steps sent under request ids."""
 
     def __init__(self, tmp_path, turns_, *, served=True):
         self.inner = _Lesson(tmp_path, turns_)
@@ -338,7 +338,7 @@ ROWS: dict[str, Callable[..., Case]] = {
     "answer_check": _check, "answer_probe": _probe, "stop": _stop, "teach_anyway": _teach_anyway, "resume": _resume,
     "close": _close, "open": _open,
 }
-#: (row, outcome) for every cell of §5.3's table that is not "—".
+#: (row, outcome) for every cell of the resolution table that is not "—".
 CELLS = [
     ("reply", "success"), ("reply", "refusal"), ("reply_empty", "refusal"), ("reply_closed", "refusal"),
     ("reply_probe_open", "refusal"),

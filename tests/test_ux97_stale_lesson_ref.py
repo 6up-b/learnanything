@@ -3,8 +3,8 @@
 "Something else would help" sends the ref of the option it showed. When the plan no longer offers that lesson (its
 candidate changed since the panel was read), the choice is refused with ``no_longer_available`` before anything is
 written, on the desktop and on the phone: no lesson of another topic opens, and no ``router_*``, ``attention_*`` or
-``daily_plan*`` row changes. A current ref still opens its own topic. Other kinds keep their substitution (the
-orchestrator's ruling on the design's question 7). Fakes only; no model call.
+``daily_plan*`` row changes. A current ref still opens its own topic. Other kinds keep their substitution. Fakes
+only; no model call.
 """
 
 from __future__ import annotations

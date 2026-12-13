@@ -1,16 +1,17 @@
-"""Reader RW5a: the owner's scope decision and the redesign (2026-10-21).
+"""Every built figure is an illustration, and one gate admits every request.
 
 See docs/reviews/reader-rw5a-codex-review.md, "Owner scope decision and redesign".
 
-Class A: RW5a makes no "matches the book's equation (checked)" claim. Every
-figure is an illustration, the source check (spec §8.3 step 3) is RW5c's,
-and no code path stores or renders "verified" or "checked".
+Class A: the figure build makes no "matches the book's equation (checked)"
+claim. Every figure is an illustration, the source check is separate, and no
+code path stores or renders "verified" or "checked" outside code-owned
+constants.
 
 Class B: one :class:`~learnloop.figure_admission.FiguresGate` admits every
 physical request of a build and of a figure prediction's learner-text
 reading. Before each one it compares the configuration as it is now with
 the start; any change stops the work with no further call. Switched off, a
-figure text already queued takes main's path (it has nothing to read).
+figure text already queued takes the usual path (it has nothing to read).
 
 The admission sweeps enumerate every request (fakes that enter
 ``model_call``, as a real provider does), so a call added later is covered.
@@ -93,7 +94,7 @@ def test_no_figure_is_labelled_checked(tmp_path, spec):
 
 
 def test_a_stored_verified_row_is_rendered_as_an_illustration(tmp_path):
-    """A row stored "verified" before the scope decision is shown as RW5a's rules make it."""
+    """A row stored "verified" by older code is shown as an illustration."""
 
     paths, repository = build_figure_vault(tmp_path / "vault")
     ctx = context(paths.root, author=AuthorFake([flagship()]))
@@ -135,9 +136,9 @@ def _code_strings(path: Path) -> str:
 
 
 def test_no_code_path_can_store_or_render_verified_or_checked():
-    """Static: the claim's words appear only as code-owned frame constants (RW5c
-    brought the claim back through an element's closed role: the labels module and
-    the Reader's FIGURE_FRAME, kept equal by a test), and "verified" only as the
+    """Static: the claim's words appear only as code-owned frame constants (the
+    claim exists only through an element's closed role: the labels module and the
+    Reader's FIGURE_FRAME, kept equal by a test), and "verified" only as the
     store's constant; no verifier route exists."""
 
     from learnloop.ai import routing
@@ -158,9 +159,9 @@ def test_no_code_path_can_store_or_render_verified_or_checked():
     for path in python:
         literals = [value for value in _python_strings(path) if value == "verified"]
         if path.name == "figures.py" and path.parent.name == "stores":
-            continue  # SHOWN and VERIFIED_RW5C: the stored value migration 216 keeps for RW5c
+            continue  # SHOWN and VERIFIED_RW5C: the stored values migration 216 keeps
         assert literals == [], path
-    # RW5d P2b: the rich author shares the figure envelope; still no verifier route.
+    # The rich author shares the figure envelope; still no verifier route.
     assert not hasattr(R, "VERIFIER_TASK") and R.OWNER_KINDS == (R.AUTHOR_TASK, "figure_rich_author")
     assert "figure_verifier" not in AIRoutingConfig.model_fields
     assert "figure_verifier" not in Path(routing.__file__).read_text(encoding="utf-8")

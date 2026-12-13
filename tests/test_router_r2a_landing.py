@@ -1,12 +1,11 @@
-"""Router R2a composed with main at its landing: the one exam predicate.
+"""Router R2a and the one exam predicate.
 
-R2a was built before exam protection landed, so its learner-state card read
-main's corpus predicate and matched only an item's provenance refs by
-extraction and span id. On main the card reads the one exam predicate
+A learner-state card that matched only an item's provenance refs by
+extraction and span id would miss exam material. The card reads the one exam predicate
 (``content.sources.exam_material``) through ``item_exam_status``: an item
 reserved for a goal's held-out exam, or one whose own source (its canonical
 exercise, a block-level source ref) is exam or held-out material. That is a
-model-context protection (R2b will send the card), so it is not behind
+model-context protection (R2b sends the card to a model), so it is not behind
 ``goals.held_out_selection``. A diagnosed cause resting on such work keeps its
 topic and status but not its statement.
 
@@ -64,7 +63,7 @@ def _rewrite(root, item_id: str, **fields) -> None:
 
 def _textbook_world(tmp_path):
     """The textbook vault with three kinds of exam material, none of which
-    R2a's provenance-only match saw: an item whose canonical exercise lies in
+    a provenance-only match sees: an item whose canonical exercise lies in
     a held-out unit, an item reserved for a goal's held-out exam, and an item
     citing a block of the exam source by its ``block_span_v1`` locator."""
 

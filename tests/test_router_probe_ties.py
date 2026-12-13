@@ -2,7 +2,7 @@
 
 Before ``mvp-0.15`` the Today queue's seeded exploration never displaced a
 PROBE-intent best and never explored to a PROBE-intent item, so probe
-decisions always logged propensity 1 or 0 (spec_action_router_v1 §2). From
+decisions always logged propensity 1 or 0. From
 ``mvp-0.15`` they are ordinary near-ties with a logged propensity (the
 switch went once every vault was past the tag).
 """
@@ -122,7 +122,7 @@ def test_a_probe_near_tie_carries_a_true_propensity(tmp_path):
     assert after["propensity"] == after["detail_json"]["head_distribution"][after["chosen_practice_item_id"]]
 
 
-# ── Codex review F4: an explored probe's presentation says it was drawn ──────
+# ── an explored probe's presentation says it was drawn ───────────────────────
 
 
 def test_an_explored_probe_presentation_is_marked_as_drawn_not_as_the_eig_choice(tmp_path, monkeypatch):
@@ -158,7 +158,7 @@ def test_a_greedy_probe_presentation_carries_no_exploration_mark(tmp_path, monke
     assert presentation is not None and "scheduler_exploration" not in presentation.selection_components
 
 
-# ── owner decision D11 (2026-10-12): teach-back stays in the probe tie-break ──
+# ── teach-back stays in the probe tie-break ───────────────────────────────────
 
 
 _TEACH_BACK = {
@@ -183,7 +183,7 @@ _TEACH_BACK = {
 
 
 def test_teach_back_items_are_probe_near_ties(tmp_path):
-    """D11: a teach-back dialogue is a high-value probe, so a teach-back item is
+    """A teach-back dialogue is a high-value probe, so a teach-back item is
     a PROBE-intent near-tie the seeded exploration may draw (its cost belongs in
     the router's cost term, not in an exclusion)."""
 

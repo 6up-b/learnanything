@@ -1,24 +1,24 @@
-"""PF-c unassessed criteria, read the same way outside the grade (Codex review).
+"""PF-c unassessed criteria, read the same way outside the grade.
 
-The stage made a PF-c unverified criterion unassessed in the grade, the
-canonical projection, the evidence timeline and the attempt step. The review
-found readers that still turned it into evidence:
+A PF-c unverified criterion is unassessed in the grade, the canonical
+projection, the evidence timeline and the attempt step. These are the readers
+that could still turn it into evidence:
 
-* F1: the attempt step and the learner field fell back to "every facet gets
+* the attempt step and the learner field fell back to "every facet gets
   the attempt's outcome" when an item has no criterion -> facet map, so the
   unverified criterion's facet still got credit there;
-* F2: an attempt with NOTHING assessed (correct only for scheduling) could
+* an attempt with NOTHING assessed (correct only for scheduling) could
   confirm a repair through the cold-retry hook;
-* F3: a pinned probe's deterministic sensor read the unverified criterion's
+* a pinned probe's deterministic sensor read the unverified criterion's
   raw points as a measured feature;
-* F4: the diagnoser's history listed it as a failed criterion and accepted a
+* the diagnoser's history listed it as a failed criterion and accepted a
   recurrence citation on it;
-* F5: records written before the rule carried no mark of the interpretation
+* records written before the rule carried no mark of the interpretation
   they were written under;
-* F6: retention eligibility still read the informational review flag as an
+* retention eligibility still read the informational review flag as an
   unresolved grade;
-* F7 (re-review): the flag replaced any other review concern the grade had
-  (low grader confidence, the grader's own recommendation), so F6's exemption
+* the flag replaced any other review concern the grade had (low grader
+  confidence, the grader's own recommendation), so the retention exemption
   admitted a genuinely unresolved grade.
 
 Fakes only; no network.
@@ -128,7 +128,7 @@ def _apply_graded(
     )
 
 
-# -- F1: the criterion -> facet map comes from the rubric's targets --------------------
+# -- the criterion -> facet map comes from the rubric's targets ------------------------
 
 
 def test_an_ordinary_item_gives_the_unverified_criterion_s_facet_nothing(tmp_path):
@@ -188,7 +188,7 @@ def test_a_criterion_without_targets_shares_its_facets_with_the_assessed_one(tmp
     assert _field_outcomes(vault, repository, result.attempt_id) == {"recall": 1.0, "compute": 1.0}
 
 
-# -- F2: an attempt with nothing assessed never verifies a repair ------------------------
+# -- an attempt with nothing assessed never verifies a repair ----------------------------
 
 
 @pytest.mark.parametrize("assessed", [True, False], ids=["assessed", "nothing_assessed"])
@@ -309,7 +309,7 @@ def test_the_cold_verification_guard_refuses_an_unassessed_attempt_directly(tmp_
     assert repository.unresolved_cause_factor(str(factor["id"]))["status"] == "open"
 
 
-# -- F3: a pinned probe never reads an unassessed criterion as a feature ----------------
+# -- a pinned probe never reads an unassessed criterion as a feature --------------------
 
 
 @pytest.mark.parametrize(
@@ -359,7 +359,7 @@ def test_a_pinned_probe_declines_to_classify_an_unassessed_criterion(tmp_path, p
     assert auto_classify_pinned_probe(vault, repository, attempt_id=probe.attempt_id, clock=P2_CLOCK) is None
 
 
-# -- F4: the diagnoser's history never reads an unassessed criterion as a failure ---------
+# -- the diagnoser's history never reads an unassessed criterion as a failure -------------
 
 
 def test_a_later_diagnosis_cannot_cite_an_unassessed_shortfall_as_a_recurrence(tmp_path):
@@ -433,11 +433,11 @@ def test_a_later_diagnosis_cannot_cite_an_unassessed_shortfall_as_a_recurrence(t
     assert result.validated_citations == ()
 
 
-# -- F5: each record names the interpretation it was written under ------------------------
+# -- each record names the interpretation it was written under ----------------------------
 
 
 def test_a_record_written_before_the_rule_keeps_its_interpretation_until_regraded(tmp_path, monkeypatch):
-    """F5: replay never reinterprets a base-implementation PF-c record (its
+    """Replay never reinterprets a base-implementation PF-c record (its
     persisted 3/4 and its M2 evidence stay paired); a new record carries the
     unassessed mark; a regrade is the upgrade path."""
 
@@ -499,7 +499,7 @@ def test_a_record_written_before_the_rule_keeps_its_interpretation_until_regrade
     assert _mass(repository, "recall") == pytest.approx(recall_before)
 
 
-# -- F6: the informational flag is not an unresolved grade ---------------------------------
+# -- the informational flag is not an unresolved grade -------------------------------------
 
 
 def _retention_world(tmp_path):
@@ -567,7 +567,7 @@ def test_retention_exclusions_distinguish_the_review_reasons():
     assert retention_exclusions({**pfc, "outcome_pfc_assessment": PFC_NOTHING_ASSESSED}) == ["outcome_unassessed"]
 
 
-# -- F7: the informational flag never masks a separate review concern -------------------------
+# -- the informational flag never masks a separate review concern -----------------------------
 
 
 class _PartialWithAConcern(_PartialWithoutAttribution):

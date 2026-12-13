@@ -1,5 +1,4 @@
-"""The workbench's nouns in the sidecar's learner messages (the owner's naming decision, 2026-11-23: "companion,
-pad, saved question, cold check").
+"""The workbench's nouns in the sidecar's learner messages ("companion, pad, saved question, cold check").
 
 The messages the desks' handlers raise reach the learner as they are written, so they say pad (never scratchpad),
 saved question and save for later (never carried question or carry), the companion for the ask surface, and cold

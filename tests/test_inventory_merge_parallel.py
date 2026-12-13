@@ -1,6 +1,6 @@
 """Merged-section inventory batching + concurrent inventory execution.
 
-Learner ``merge_with_next`` overrides (§5.3) fold adjacent same-role units into
+Learner ``merge_with_next`` overrides fold adjacent same-role units into
 ONE inventory call over the merged view (cached under the composite ``u1+u2``
 identity), and cache-missed units execute their model calls concurrently while
 all SQLite access stays on the runner thread.

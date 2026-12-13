@@ -85,7 +85,7 @@ def test_low_score_with_misconception_shifts_posterior_and_persists_belief(tmp_p
     assert posterior is not None
     # A low score carrying the fatal error rules out `mastered` (a capable-no-error
     # learner cannot trigger a fatal error) and confirms the misconception: under the
-    # corrected §5.1 model the probing item caps the misconception learner low and
+    # corrected model the probing item caps the misconception learner low and
     # attributes the score to E, so (low, E) is its diagnostic outcome.
     assert posterior.posterior["mastered"] == pytest.approx(0.0)
     assert posterior.posterior["misconception:conceptual_slip"] > prior_misconception
@@ -191,7 +191,7 @@ def test_dont_know_outcome_does_not_break_posterior(tmp_path):
 
 
 def test_mid_scores_run_probe_to_target_not_one(tmp_path):
-    # Frozen legacy replay semantics (Checkpoint 0): the live pipeline no longer
+    # Frozen legacy replay semantics: the live pipeline no longer
     # advances lo_probe_state, so the legacy advancement step is driven directly.
     vault_root = tmp_path / "vault"
     paths = create_basic_vault(vault_root)

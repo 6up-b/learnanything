@@ -121,7 +121,7 @@ def test_dry_run_plans_coverage_without_calls_or_writes(seeded, monkeypatch, tmp
     coverage = plan["content"]["by_revision_status"]["reconstructed_current"]
     assert coverage["attempts"] == len(ITEMS) and coverage["stem_vector"] == len(ITEMS)
     assert plan["unavailable"]["success_head+difficulty"].startswith("no solver_panel")
-    # Phase 5a registers item/skeleton; this vault has no PF-b skeletons yet.
+    # item/skeleton is a registered recipe; this vault has no PF-b skeletons yet.
     assert plan["content"]["skeleton"].startswith("available")
     assert coverage["skeleton_vector"] == 0
     assert not (tmp_path / "out").exists()
@@ -160,7 +160,7 @@ def test_report_runs_all_arms_read_only_and_aggregate_only(seeded, monkeypatch, 
     assert verdict["smallest_worthwhile_gain_nats_per_attempt"] == .005
     assert report["manifest"]["t8"]["smallest_worthwhile_gain_nats_per_attempt"] == .005
     assert report["manifest"]["t8"]["decision_interval"] == "cluster_robust_t_cr1"
-    # Every interval in the report clusters on items, and the manifest says so (review F1).
+    # Every interval in the report clusters on items, and the manifest says so.
     assert report["manifest"]["bootstrap"]["unit"] == "item"
     intervals, stack = [], [report]
     while stack:
@@ -179,7 +179,7 @@ def test_report_runs_all_arms_read_only_and_aggregate_only(seeded, monkeypatch, 
     assert t8["gated"]["success_head+difficulty"]["status"] == "unavailable"
     assert t8["descriptive"]["llm_zero_data"]["status"] == "unavailable"
     assert report["manifest"]["embedding_model"] == vault.config.embedding.model
-    # Phase 5a registers item/skeleton, so the index carries both views; this
+    # item/skeleton is a registered recipe, so the index carries both views; this
     # vault has no skeletons, so the skeleton block of every design row is zero.
     assert report["manifest"]["t8"]["views"] == ["stem", "skeleton"]
     files = [output / name.rsplit("/", 1)[-1] for name in runs[0]["reports"].values()]
@@ -249,7 +249,7 @@ def _ledgered(paths):
 
 
 def test_llm_prepare_dry_run_then_fake_codex_then_cache_only_replay(seeded, monkeypatch, tmp_path):
-    """T8's zero-data arm is R0's llm_probability/v2/llm under T8's names (owner, 2026-10-12)."""
+    """T8's zero-data arm is router R0's llm_probability/v2/llm under T8's names."""
     from learnloop.ai.transport import ISOLATED_TURN, STRUCTURED_COMPLETION
 
     paths, vault = seeded
@@ -307,7 +307,7 @@ def test_llm_prepare_dry_run_then_fake_codex_then_cache_only_replay(seeded, monk
 
 
 def test_the_t8_alias_and_the_v2_llm_arm_are_one_arm_paid_for_once(seeded, monkeypatch, tmp_path):
-    """Owner decision 2026-10-12: comparable, and never paid for twice."""
+    """Comparable, and never paid for twice."""
     from learnloop.ai.transport import ISOLATED_TURN, STRUCTURED_COMPLETION
 
     paths, _ = seeded
@@ -440,7 +440,7 @@ def test_loader_clears_ambiguous_identities_and_reads_skeletons_for_current_text
 
 
 def test_loader_reads_phase_5a_skeletons_keyed_by_item_id(tmp_path):
-    """Phase 5a merge: the real item/skeleton recipe yields each item's current
+    """The real item/skeleton recipe yields each item's current
     PF-b skeleton keyed by item id, and its stored vector reaches the view."""
     from learnloop.db.stores.pf import insert_skeleton
     from learnloop.vault.hashes import skeleton_content_hash

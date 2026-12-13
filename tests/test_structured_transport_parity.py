@@ -1,4 +1,4 @@
-"""§N parity oracle for every feature-owned structured AI operation."""
+"""The parity oracle for every feature-owned structured AI operation."""
 
 from __future__ import annotations
 

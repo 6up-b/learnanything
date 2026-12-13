@@ -1,14 +1,14 @@
 """Plan determinism (docs/reviews/plan-determinism.md).
 
-Owner rule (2026-10-13): staged plans are deterministic; the router's
+Staged plans are deterministic; the router's
 exploration comes only from the mixture's logged floor. A plan's pool is the
 scheduler's ranked list, and the scheduler's seeded exploration (router R1's
 ``scheduler_seeded_exploration``: with probability
 ``scheduler.selection_exploration_rate`` a near-tie moves to the front, hashed
 from the session id, the UTC date and the candidate ids) reordered that pool,
 so the same vault state planned different blocks for different sessions while
-the ``plan_block`` row logged a deterministic choice. That made
-``test_reader_rw3a_landing``'s 25-minute case fail about one run in ten (each
+the ``plan_block`` row logged a deterministic choice, and
+``test_reader_rw3a_landing``'s 25-minute case failed about one run in ten (each
 run's session id is a fresh ULID).
 
 * Where the router composes Today (``mvp-0.23`` with the router on) the pool
@@ -16,24 +16,24 @@ run's session id is a fresh ULID).
   the same vault state plans the same blocks in every session, and the plan's
   builds never draw.
 * DL1's own pair (the router switched off, or a vault below ``mvp-0.23``)
-  keeps the scheduler's draw exactly (G8). That draw is a logged design: its
+  keeps the scheduler's draw exactly. That draw is a logged design: its
   seed material (session, UTC date, candidate ids), rate and window, the
   design probabilities and the realized outcome are on the slate each plan
   build writes, and they reproduce the plan's pick.
 
-The Codex review (docs/reviews/plan-determinism-codex-review.md):
+Two more rules (record: docs/reviews/plan-determinism-codex-review.md):
 
-* F1: a contrast pair's member order (Meas §3.A4) was a second
-  session-seeded draw in the pool, so a staged plan still chose a different
-  member, or ordered a block differently, by session. A staged plan now draws
-  it per pair (seeded on the pair alone, still recorded for A4's check), and
-  every other queue build keeps the per-session draw. The re-review's F1:
-  Start's build has no session, and it skipped the pair's draw; it now takes
-  it (and writes no serving row), so Start plans what every session plans.
-* F2: the rule is a live change behind ``plan.deterministic_staged_plans``
-  (the owner's standing ruling for serving changes replay never reads), not a
-  successor tag. Off, the staged plan's pool is built under the predecessor's
-  scheduler session, both draws per session again; replay never reads it.
+* A contrast pair's member order (A4) is a second session-seeded draw in the
+  pool, so a staged plan would still choose a different member, or order a
+  block differently, by session. A staged plan draws it per pair (seeded on
+  the pair alone, still recorded for A4's check), and every other queue build
+  keeps the per-session draw. Start's build has no session, so it would skip
+  the pair's draw; it takes it (and writes no serving row), so Start plans
+  what every session plans.
+* The rule is a live change behind ``plan.deterministic_staged_plans`` (a
+  serving change replay never reads needs no tag), not a successor tag. Off,
+  the staged plan's pool is built under the predecessor's scheduler session,
+  both draws per session again; replay never reads it.
 """
 
 from __future__ import annotations
@@ -122,7 +122,7 @@ def test_the_same_vault_state_plans_the_same_staged_blocks_in_every_session(tmp_
     staged = _template(tmp_path, "staged")
     dl1 = _template(tmp_path, "dl1", toml=ROUTER_OFF)
     staged_shapes = {_plan(_copy(staged, tmp_path / f"staged_{sid}"), sid) for sid in SESSIONS}
-    # Start builds the plan with no session (re-review F1): the same plan.
+    # Start builds the plan with no session: the same plan.
     staged_shapes.add(_plan_at_start(_copy(staged, tmp_path / "staged_start")))
     dl1_shapes = {_plan(_copy(dl1, tmp_path / f"dl1_{sid}"), sid) for sid in SESSIONS}
     assert len(staged_shapes) == 1
@@ -137,7 +137,7 @@ def test_a_staged_plan_never_takes_the_schedulers_draw(tmp_path, frozen, monkeyp
     """Every outcome of the draw, forced: the staged plan's builds never draw
     and plan the greedy blocks; their slates log the greedy design (one on the
     head, no realized exploration). DL1's pair takes the same forced outcome
-    and plans differently (G8 keeps it)."""
+    and plans differently."""
 
     staged = _template(tmp_path, "staged")
     dl1 = _template(tmp_path, "dl1", toml=ROUTER_OFF)
@@ -274,11 +274,11 @@ def test_dl1s_draw_is_seeded_from_logged_state_and_its_log_reproduces_the_pick(t
     assert decisions[0][1] == promoted
 
 
-# -- contrast pairs: a staged plan's member order is the pair's own (Codex review F1) --
+# -- contrast pairs: a staged plan's member order is the pair's own --------------------
 
 def _pair_template(tmp_path: Path, name: str, item_minutes: float, *, toml: str | None = None) -> Path:
     """The placement vault plus one LO whose two items are a contrast pair
-    (Meas §3.A4: each names the other in ``contrast_of``)."""
+    (A4: each names the other in ``contrast_of``)."""
 
     from learnloop.vault.yaml_io import read_yaml, write_yaml
 
@@ -294,7 +294,7 @@ def _pair_template(tmp_path: Path, name: str, item_minutes: float, *, toml: str 
 
 @pytest.mark.parametrize("fit", sorted(FITS))
 def test_a_contrast_pair_plans_the_same_staged_block_in_every_session(tmp_path, frozen, fit):
-    """Codex review F1. A contrast pair's member order (Meas §3.A4) was drawn
+    """The defect: a contrast pair's member order (A4) was drawn
     per session, seeded on the session and the pair, and the plan packs its
     pool in that order. So when both members fit a block, the block's order
     and its logged choice varied by session; when only one fits, the plan
@@ -303,11 +303,11 @@ def test_a_contrast_pair_plans_the_same_staged_block_in_every_session(tmp_path, 
     In a staged plan the order is the pair's own draw, seeded on the pair
     alone: thirty sessions on copies of one vault state plan one block with one
     logged choice, and each session's serving row records that order and its
-    seed for A4's order-effect check. DL1's pair keeps the per-session draws
-    (G8): the same thirty sessions plan both orders there (and, where R1's
+    seed for A4's order-effect check. DL1's pair keeps the per-session draws:
+    the same thirty sessions plan both orders there (and, where R1's
     draw promotes a near-tie, other blocks).
 
-    Re-review F1: Start builds and persists the plan with no session
+    The second defect: Start builds and persists the plan with no session
     (``useDailyPlan(null)``), and the scheduler left a sessionless queue in
     its greedy order, so Start planned ``[pi_pair_a, pi_pair_b]`` (or chose
     ``pi_pair_a`` alone) where every named session planned the pair's own
@@ -368,7 +368,7 @@ def test_the_per_session_draw_keeps_its_own_path(tmp_path, frozen):
     }
 
 
-# -- the kill switch, not a successor (Codex review F2) -------------------------------
+# -- the kill switch, not a successor -------------------------------------------------
 
 
 def test_the_switch_acts_only_where_the_router_composes_today(tmp_path):
@@ -401,7 +401,7 @@ def test_with_the_switch_off_the_schedulers_draw_reaches_the_staged_plan_again(t
     """Rollback parity, R1's draw: off, the staged plan's pool is built under
     the predecessor's session (the call ``6dabbc33c`` made, compared field for
     field above), so a forced draw moves the staged plan's first block as it
-    did before the fix, and the build draws."""
+    does in that session, and the build draws."""
 
     staged = _template(tmp_path, "staged")
     off = _template(tmp_path, "off", toml=SWITCH_OFF)
@@ -419,8 +419,8 @@ def test_with_the_switch_off_the_schedulers_draw_reaches_the_staged_plan_again(t
 def test_with_the_switch_off_a_contrast_pair_follows_the_session_again(tmp_path, frozen):
     """Rollback parity, A4's draw: off, the staged plan orders the pair by
     session (both orders across thirty sessions) and records each session's
-    seed, as before the fix. Start's sessionless build leaves the pair in the
-    greedy order, unrecorded, as before the re-review's fix."""
+    seed, as the predecessor's session does. Start's sessionless build leaves
+    the pair in the greedy order, unrecorded."""
 
     from learnloop.diagnosis import contrast_pairs
 

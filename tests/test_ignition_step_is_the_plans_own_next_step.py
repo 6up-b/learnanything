@@ -1,6 +1,6 @@
 """Today's Ignition step names no question of its own: pressing it serves the plan's next step through the router.
 
-Before, the launch surface ordered ``practice_item_state`` itself (due first, then lowest retrievability), put that
+The defect: the launch surface ordered ``practice_item_state`` itself (due first, then lowest retrievability), put that
 item's whole prompt on the Today card and opened it with no scheduler candidate: no router decision recorded the
 pick, no exposure record covered the stem shown before the attempt, and the pick could be an item the router held as
 a cold or delayed check, or exam material.

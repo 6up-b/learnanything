@@ -1,5 +1,4 @@
-"""P0.4 terminal-contract versions + consumer pins (spec_p0_measurement_correctness
-§3.4, §7.3, §9.4)."""
+"""Terminal-contract versions and consumer pins."""
 
 from __future__ import annotations
 
@@ -42,7 +41,7 @@ def _confirm(repo, goal_id="g1", **overrides):
     )
 
 
-# --- §9.4 line 1 -----------------------------------------------------------
+# --- a draft cannot pin; confirm mints v1 once -----------------------------
 
 def test_draft_cannot_pin_and_confirm_mints_v1_once(repo):
     v1 = _confirm(repo)
@@ -79,7 +78,7 @@ def test_confirm_without_blueprint_raises(repo):
     assert exc.value.reason in {"no_reviewed_blueprint", "no_exemplar"}
 
 
-# --- §9.4 line 2 -----------------------------------------------------------
+# --- every edit appends a successor ----------------------------------------
 
 def test_every_edit_appends_successor_prior_bytes_unchanged(repo):
     v1 = _confirm(repo)
@@ -125,7 +124,7 @@ def test_append_successor_requires_confirmed_head(repo):
         gc.append_successor(repo, goal_id="never", proposed_body=_body(), clock=CLOCK)
 
 
-# --- §9.4 line 3 (progression reads latest head) ---------------------------
+# --- progression reads the latest head -------------------------------------
 
 def test_progression_reads_latest_head(repo):
     _confirm(repo)
@@ -135,7 +134,7 @@ def test_progression_reads_latest_head(repo):
     assert gc.resolve_head(repo, "g1").version == 2
 
 
-# --- §9.4 line 4 -----------------------------------------------------------
+# --- a support change flags the reserve; a reweight does not ---------------
 
 def test_support_change_flags_reserve_reweight_does_not(repo):
     v1 = _confirm(repo)
@@ -163,7 +162,7 @@ def test_support_change_flags_reserve_reweight_does_not(repo):
     assert v1.support_hash != v3.support_hash
 
 
-# --- §9.4 line 5 + certification cites exact version -----------------------
+# --- certification cites the exact version ---------------------------------
 
 def test_certification_cites_exact_assessed_version(repo):
     v1 = _confirm(repo)
@@ -180,7 +179,7 @@ def test_certification_cites_exact_assessed_version(repo):
 
 
 def test_append_version_rejects_stale_predecessor(repo):
-    """L3 (§3.4): appending a successor whose predecessor is no longer the head is
+    """Appending a successor whose predecessor is no longer the head is
     rejected as StaleContractHead inside the transaction -- never a silent fork of
     the head projection."""
 
@@ -198,7 +197,7 @@ def test_append_version_rejects_stale_predecessor(repo):
 
 
 def test_certification_terminal_when_observation_terminal(repo):
-    """M3 (§4.5): a citation over a terminal-eligible observation is a terminal claim."""
+    """A citation over a terminal-eligible observation is a terminal claim."""
     v1 = _confirm(repo)
     admin_id = _fake_administration(repo, target_version_id=v1.id, support_hash=v1.support_hash)
     surface_id = repo.fetch_administration(admin_id)["surface_id"]
@@ -213,11 +212,11 @@ def test_certification_terminal_when_observation_terminal(repo):
 
 
 def test_certification_non_terminal_when_feedback_before_response(repo):
-    """M3 (§4.5): certification must read the observation's evidence_eligibility. A
+    """Certification must read the observation's evidence_eligibility. A
     feedback-before-response administration yields an ineligible observation, so the
     citation is NON-terminal and carries the eligibility reason.
 
-    Before the fix certify_from_administration never read evidence_eligibility, so it
+    The defect: certify_from_administration never read evidence_eligibility, so it
     minted a terminal-looking citation for a burned-by-feedback administration."""
 
     v1 = _confirm(repo)
@@ -245,7 +244,7 @@ def test_certify_missing_target_pin_raises(repo):
         gc.certify_from_administration(repo, administration_id=admin_id)
 
 
-# --- §9.4 line 6 + 7 (authorized depth) ------------------------------------
+# --- authorized depth ------------------------------------------------------
 
 def _envelope():
     return {
@@ -315,11 +314,11 @@ def test_depth_rejections_become_nonpinnable_drafts(repo, mutate, expected_reaso
 
 
 def test_depth_edge_matching_but_flips_admin_condition_rejected(repo):
-    """H2 (§3.4): an edge-matching, in-envelope concept addition that ALSO changes a
+    """An edge-matching, in-envelope concept addition that ALSO changes a
     support dimension the envelope never authorizes (administration_conditions) must
     fail closed as an outside_envelope draft.
 
-    Before the fix, Check 3 only diffed facet_scope.concepts, so this successor --
+    The defect: Check 3 only diffed facet_scope.concepts, so this successor --
     which adds the authorized concept 'eig' AND flips open_book -- pinned silently."""
 
     _confirm_with_envelope(repo)
@@ -341,7 +340,7 @@ def test_depth_edge_matching_but_flips_admin_condition_rejected(repo):
 
 def test_depth_admin_condition_change_authorized_when_bounds_name_it(repo):
     """The same admin-condition flip pins when the envelope bounds explicitly name
-    the administration_conditions dimension (H2: named dimensions are authorized)."""
+    the administration_conditions dimension (named dimensions are authorized)."""
 
     envelope = _envelope()
     envelope["bounds"]["administration_conditions"] = {"open_book": True}
@@ -419,11 +418,11 @@ def test_depth_predecessor_not_head_rejected(repo):
 
 
 def test_append_successor_refuses_envelope_dimension_edit_without_milestone(repo):
-    """M5 (§2.5): a plain successor that grows an envelope-governed dimension (adds a
+    """A plain successor that grows an envelope-governed dimension (adds a
     concept named in bounds.target_additions) must be refused even when the baseline
     milestone is unchanged -- it has to go through the authorized-depth path.
 
-    Before the fix the guard only fired on a baseline_milestone change, so this edit
+    The defect: the guard only fired on a baseline_milestone change, so this edit
     silently appended a plain support_change and grew terminal support with no edge
     or evidence receipt."""
 
@@ -440,7 +439,7 @@ def test_append_successor_refuses_envelope_dimension_edit_without_milestone(repo
 
 
 def test_append_successor_allows_ungoverned_support_change_with_envelope(repo):
-    """M5 other direction: a support change on a dimension the envelope does NOT
+    """The other direction: a support change on a dimension the envelope does NOT
     govern stays a plain support_change even while an envelope is active."""
 
     _confirm_with_envelope(repo)
@@ -457,7 +456,7 @@ def test_append_successor_allows_ungoverned_support_change_with_envelope(repo):
 
 
 def test_append_successor_plain_support_change_without_envelope(repo):
-    """M5: goals with no active envelope keep the plain support_change route."""
+    """Goals with no active envelope keep the plain support_change route."""
 
     _confirm(repo, goal_id="gn")  # no depth_envelope
     v2 = gc.append_successor(
@@ -478,7 +477,7 @@ def test_append_successor_refuses_milestone_advance(repo):
         )
 
 
-# --- §9.4 line 8 (deeper successor preserves earlier cert + no reserve reuse) --
+# --- a deeper successor keeps the earlier certificate, reuses no reserve -------
 
 def test_deeper_successor_preserves_earlier_certification(repo):
     v1 = _confirm_with_envelope(repo)

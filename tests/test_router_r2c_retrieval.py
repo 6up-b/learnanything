@@ -1,12 +1,12 @@
-"""Router R2c: similar past decisions (``decision/context``), G5 and G6.
+"""Router R2c: similar past decisions (``decision/context``), their maturity and replay.
 
-* **G5 (retrieval maturity)**: a past decision is shown only when its R_next
+* **Retrieval maturity**: a past decision is shown only when its R_next
   or R_cold attempt was made before the current decision's time, in another
   session and another plan; outcomes are derived on the fly from the ledgers.
 * **The inclusion coin** is logged, seeded by the boundary key, and withholds
   the similar decisions from the models on its other side.
 * **Gating**: with ``embedding.enabled`` off it is a logged no-op.
-* **G6**: replay never needs a vector: removing every vector leaves the
+* **Replay** never needs a vector: removing every vector leaves the
   outcome rebuild identical, and the ids shown stay on the decision row.
 * **The backfill** (``learnloop router embed-decisions``) dry-runs first.
 """
@@ -188,7 +188,7 @@ def test_replay_never_needs_a_vector(tmp_path):
 
 
 def test_the_query_embedding_is_admitted_by_the_daily_guard(tmp_path):
-    # Codex review F3: the prefetch's query embedding is a metered request
+    # The prefetch's query embedding is a metered request
     # like the models'. With no money left today it is refused before it is
     # sent, and retrieval is a logged "unavailable" (reason: spend).
     from learnloop.clock import utc_now_iso
@@ -213,7 +213,7 @@ def test_the_backfill_dry_runs_and_then_embeds_what_is_missing(tmp_path, monkeyp
     assert result.exit_code == 0, result.output
     report = json.loads(result.output)
     assert report["dry_run"] is True and report["pending"] == report["decisions"] > 0 and report["embedded"] == 0
-    # Codex review F3: the dry run prices the work and names the caps it would run under.
+    # The dry run prices the work and names the caps it would run under.
     assert report["estimate"]["estimated_usd"] > 0 and report["caps"]["max_estimated_usd"] == 0.25
     with env.repository.connection() as connection:
         assert connection.execute("SELECT COUNT(*) FROM embedding_vectors").fetchone()[0] == 0
@@ -243,7 +243,7 @@ def test_the_backfill_dry_runs_and_then_embeds_what_is_missing(tmp_path, monkeyp
 
 
 def test_the_backfill_is_held_to_its_money_cap(tmp_path):
-    # Codex review F3: the backfill runs under an enforced budget: a cap
+    # The backfill runs under an enforced budget: a cap
     # below the priced estimate refuses the run before any request is sent.
     from learnloop.ai.spend import SpendCaps
     from learnloop.db.repositories import Repository

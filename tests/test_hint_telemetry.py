@@ -1,13 +1,12 @@
-"""Adaptive hints H0: authored-hint reveal telemetry (spec_adaptive_hints_v1
-§9 "H0's authored-reveal rows", §10 H0, G-H1's telemetry clause, G-H10).
+"""Adaptive hints: authored-hint reveal telemetry.
 
 ``practice.record_hint_reveal`` writes one ``help_assists`` row per authored
 hint the practice screen reveals (which hint, when, a hash and length of the
 draft), under the screen's stable submission key; ``submit_attempt`` and
 ``submit_dont_know`` attach the rows recorded under their submission key to
-the attempt (and only those: review F1), a retried submit or a recovery
-repairs a failed attach, and the submit time is stamped before grading
-(review F2). Telemetry only: the attempt's ``hints_used``,
+the attempt (and only those), a retried submit or a recovery
+repairs a failed attach, and the submit time is stamped before grading.
+Telemetry only: the attempt's ``hints_used``,
 ``primed``, reveal events and every evidence table are byte-identical with
 the telemetry on or off, and replay never reads the table. Fakes only: the
 vault is the tests' basic vault, graded by self-grade (no provider at all).
@@ -96,8 +95,8 @@ def test_a_reveal_writes_one_authored_hint_row(tmp_path, frozen):
     }
     assert row["practice_item_hash"] == practice_item_hash(item)
     assert row["work_hash"] == hashlib.sha256(answer.encode()).hexdigest() and row["work_chars"] == len(answer)
-    # Learner data-relax 2 (migration 230; owner principle 2026-11-01): the
-    # draft itself is kept (bounded) in work_md and nowhere else on the row;
+    # The draft itself is kept (bounded) in work_md (migration 230) and
+    # nowhere else on the row;
     # every later phase's column is empty.
     assert row["work_md"] == answer
     assert answer not in json.dumps({key: value for key, value in row.items() if key != "work_md"})
@@ -142,8 +141,7 @@ def test_the_rpc_validates_the_item_and_the_index(tmp_path):
 
 
 def test_an_older_client_without_a_submission_key_is_refused_and_nothing_else_changes(tmp_path):
-    """Review round 2 (Codex job 20261018-000003-fesMOi): a reveal sent by a
-    client from before F1 has no ``submissionId``. It is refused and no row
+    """A reveal sent by an older client has no ``submissionId``. It is refused and no row
     is written (the screen's call is fire and forget, so its reveal is
     unchanged), and the submit still records the client's count."""
 
@@ -167,7 +165,7 @@ def test_submit_attaches_its_submissions_rows_and_keeps_the_clients_count(tmp_pa
     _reveal(ctx, session_id, 0)
     _reveal(ctx, session_id, 1)
     # The client counts one (say, a restore lost a reveal): the attempt keeps
-    # the client's count, never the rows' (telemetry only, §9).
+    # the client's count, never the rows' (telemetry only).
     payload = _submit(ctx, session_id, hints=1, key="k1")
     attempt = Repository(paths.sqlite_path).fetch_practice_attempt(payload["attemptId"])
     assert attempt["hints_used"] == 1
@@ -297,7 +295,7 @@ def test_a_failed_write_never_fails_the_reveal_or_the_submit(tmp_path, monkeypat
     assert Repository(paths.sqlite_path).fetch_practice_attempt(payload["attemptId"])["hints_used"] == 1
 
 
-# -- no evidence change (G-H1's telemetry clause; §5, H1) ------------------------------
+# -- no evidence change ----------------------------------------------------------------
 
 def test_hints_used_primed_reveals_and_evidence_are_identical_with_telemetry_on_or_off(
     tmp_path, frozen, monkeypatch
@@ -321,10 +319,10 @@ def test_hints_used_primed_reveals_and_evidence_are_identical_with_telemetry_on_
         reveals = connection.execute("SELECT COUNT(*) FROM reveal_events").fetchone()[0]
     # The don't-know after a hint is an empty stuck answer from mvp-0.13 on (the head): a hinted attempt.
     assert attempts == [("hinted_attempt", 1, 0), ("hinted_attempt", 1, 0)]
-    assert reveals == 0  # authored reveals still write no reveal row (§10.1 successor 3)
+    assert reveals == 0  # authored reveals still write no reveal row
 
 
-# -- G-H10: replay never reads it, and calls no model ---------------------------------
+# -- replay never reads it, and calls no model ----------------------------------------
 
 
 def test_rebuild_with_help_assists_populated_calls_no_model_and_never_reads_it(tmp_path, monkeypatch, frozen):
@@ -377,7 +375,7 @@ def test_rebuild_with_help_assists_populated_calls_no_model_and_never_reads_it(t
     assert _rows(paths.sqlite_path) == rows_after
 
 
-# -- the report (§6.3's descriptive rows, authored hints the baseline) ----------------
+# -- the report (descriptive rows, authored hints the baseline) -----------------------
 
 
 def test_the_report_describes_authored_reveals_and_what_followed(tmp_path):
@@ -434,12 +432,12 @@ def test_the_report_cli_reads_the_vault_read_only(tmp_path):
     assert report["totals"]["shown"] == 1 and report["hints"] == {
         "telemetry_enabled": True, "price_per_million": None,
         "maps": {"enabled": True, "build_on_serve": True, "max_daily_cost_usd": 0.5},
-        # Adaptive hints H2a's keys (the report shows the section as configured).
+        # The adaptive hint service's keys (the report shows the section as configured).
         "adaptive_enabled": True, "chooser_enabled": True, "choice_policy": "sample",
         "chooser_timeout_seconds": 3.0, "help_style": "balanced", "max_daily_cost_usd": 1.0,
-        # Adaptive hints H2b's keys.
+        # The authored-offer delay and outcome placement keys.
         "authored_offer_after_seconds": 4.0, "outcome_placement_enabled": True}
-    # Adaptive hints H1's section, read from the same read-only connection's database.
+    # The approach maps' section, read from the same read-only connection's database.
     assert report["maps"]["versions_stored"] == 0 and report["maps"]["validation"]["failures_by_reason"] == {}
     assert hashlib.sha256(paths.sqlite_path.read_bytes()).hexdigest() == before
     bad = runner.invoke(app, ["hints", "report", "--vault", str(paths.root), "--surface", "reader"])
@@ -451,7 +449,7 @@ def test_work_digest_keeps_only_a_hash_and_a_length():
     assert telemetry.work_digest("") == (hashlib.sha256(b"").hexdigest(), 0)
 
 
-# -- review fixes (docs/reviews/hints-h0-codex-review.md) -----------------------------
+# -- attach, submit time and outcome (docs/reviews/hints-h0-codex-review.md) ----------
 
 
 def _broken(*args, **kwargs):
@@ -459,7 +457,7 @@ def _broken(*args, **kwargs):
 
 
 def test_a_failed_attach_is_repaired_by_recovery_and_never_given_to_the_next_attempt(tmp_path, monkeypatch):
-    """F1: attempt A commits but its attach fails (or the process stops before
+    """Attempt A commits but its attach fails (or the process stops before
     it); B, on the same item in the same session, must not take A's reveal,
     and recovering A (or retrying its submit) attaches it to A."""
 
@@ -510,7 +508,7 @@ def test_a_retried_submit_repairs_a_failed_attach(tmp_path, monkeypatch):
 
 
 def test_an_attempt_without_its_receipt_is_attached_when_its_completion_resumes(tmp_path, monkeypatch):
-    """F1: the process stops after the attempt commits and before the receipt
+    """The process stops after the attempt commits and before the receipt
     (and the attach): the resumed completion attaches the rows."""
 
     paths = _vault(tmp_path)
@@ -539,7 +537,7 @@ def _moving_clock(monkeypatch, start: datetime) -> dict:
 
 
 def test_reveal_to_submit_ends_at_the_submit_not_at_the_graded_attempt(tmp_path, monkeypatch):
-    """F2: opened 09:00:00, hint at 09:00:50, submit at 09:01:00, the grade
+    """Opened 09:00:00, hint at 09:00:50, submit at 09:01:00, the grade
     applied at 09:01:30: 10 s from reveal to submit and 50 s into the attempt."""
 
     from learnloop.hints.report import build_hints_report
@@ -568,7 +566,7 @@ def test_reveal_to_submit_ends_at_the_submit_not_at_the_graded_attempt(tmp_path,
 
 
 def test_a_grading_fallback_keeps_the_first_submit_time(tmp_path, monkeypatch):
-    """F2: the grader is unavailable at the first submit; the learner's
+    """The grader is unavailable at the first submit; the learner's
     self-grade a minute later commits the attempt. The submit time is the
     first submit's."""
 
@@ -608,7 +606,7 @@ def _set_correctness(database: Path, attempt_id: str, value) -> None:
 
 
 def test_an_ungraded_next_attempt_is_reported_ungraded_never_fail(tmp_path, monkeypatch):
-    """F4: the next independent attempt has no grade. It stays that attempt's
+    """The next independent attempt has no grade. It stays that attempt's
     outcome (``ungraded``), neither imputed a failure nor skipped for a later
     attempt's pass."""
 
@@ -652,7 +650,7 @@ def test_an_ungraded_hinted_attempt_and_no_later_attempt(tmp_path):
 
 
 def test_unaided_next_progress_is_settled_by_the_grade_where_it_can_be(tmp_path, monkeypatch):
-    """F5 (§6.1): a fully correct submission with no further help after the
+    """A fully correct submission with no further help after the
     hint reached the goal; every other case is unknown with its reason."""
 
     from learnloop.hints.report import build_hints_report
@@ -675,7 +673,7 @@ def test_unaided_next_progress_is_settled_by_the_grade_where_it_can_be(tmp_path,
 
     attempt("reached", 1)                      # one hint, then a correct answer: reached
     attempt("two", 2)                          # the first is followed by more help; the second is at the cap
-    attempt("wrong", 1, points=0)              # not correct: needs H2's outcome placement
+    attempt("wrong", 1, points=0)              # not correct: needs outcome placement
     attempt("tutor", 1, hints=2)               # help the rows cannot order (say, a tutor question)
     attempt("primed", 1, primed=True)          # worked help or a disclosed answer
     [kind] = _report(paths)["kinds"]
@@ -691,7 +689,7 @@ def test_unaided_next_progress_is_settled_by_the_grade_where_it_can_be(tmp_path,
 
 
 def test_shares_and_summaries_carry_intervals_with_explicit_small_sample_behaviour():
-    """F6 (§6: every number with its sample size and interval)."""
+    """Every number with its sample size and interval."""
 
     from learnloop.hints.report import _percentiles, _share
 
@@ -723,7 +721,7 @@ def test_shares_and_summaries_carry_intervals_with_explicit_small_sample_behavio
     assert large["p95_interval"]["coverage"] >= 0.95
 
 
-# -- review round 2 (orchestrator, after Codex job 20261018-000003-fesMOi) -------------
+# -- stable binomial terms, capped counts and timing -----------------------------------
 
 
 def _exact_interval(ordered: list, q: float) -> dict:
@@ -773,7 +771,7 @@ def _check_summary(summary: dict, ordered: list) -> None:
 
 @pytest.mark.parametrize("n", [1, 2, 5, 1030, 20000])
 def test_order_statistic_intervals_hold_at_any_sample_size(n):
-    """V1: the binomial terms are computed stably (log space), equal to the
+    """The binomial terms are computed stably (log space), equal to the
     exact ones wherever those can be computed, and never overflow."""
 
     from learnloop.hints.report import _percentiles
@@ -794,7 +792,7 @@ def test_the_stable_terms_reproduce_every_exact_interval_below_the_overflow():
 
 @pytest.mark.parametrize("n", [1, 2, 5, 1030, 20000])
 def test_the_report_summarises_any_number_of_rows(tmp_path, n):
-    """V1 through a full report: n rows, each its own item and session."""
+    """Through a full report: n rows, each its own item and session."""
 
     from learnloop.db.copies import backup_database
     from learnloop.hints.report import build_hints_report
@@ -835,7 +833,7 @@ def _question(
 
 
 def test_capped_tutor_help_never_reads_as_unaided_progress(tmp_path, monkeypatch):
-    """V2, Codex's case: the item caps the combined count at 1; an authored
+    """The capped case: the item caps the combined count at 1; an authored
     hint, then a substantive tutor answer (no answer overlap), then a correct
     submit records hints_used == 1 == one recorded reveal. The tutor's help
     is recorded, uncapped, in question_events: unknown, never "reached". The
@@ -856,7 +854,7 @@ def test_capped_tutor_help_never_reads_as_unaided_progress(tmp_path, monkeypatch
 
 
 def test_unaided_progress_is_reached_only_when_the_uncapped_records_show_no_other_help(tmp_path, monkeypatch):
-    """V2: "reached" needs the submission's rows to be all the help the
+    """"Reached" needs the submission's rows to be all the help the
     attempt had, from records no cap applies to; each other case is unknown
     with its reason."""
 
@@ -903,7 +901,7 @@ def test_unaided_progress_is_reached_only_when_the_uncapped_records_show_no_othe
 
 
 def test_a_count_at_the_cap_with_nothing_else_recorded_is_still_unknown(tmp_path, monkeypatch):
-    """V2: one reveal, one hint counted, the item's cap 1, no other record: the
+    """One reveal, one hint counted, the item's cap 1, no other record: the
     client's count may have been larger than the cap kept, so the rows cannot
     be shown to be all the help."""
 
@@ -917,7 +915,7 @@ def test_a_count_at_the_cap_with_nothing_else_recorded_is_still_unknown(tmp_path
 
 
 def test_a_workbench_problem_holding_a_hint_is_workbench_state_unknown(tmp_path, monkeypatch):
-    """V2, round 4: an open workbench problem on the item that carried a hint
+    """An open workbench problem on the item that carried a hint
     is folded into the count (the larger of it and the client's), so it can
     hide behind the one recorded reveal. Its help as of the attempt cannot be
     read from its current state, so the case is unknown."""
@@ -941,7 +939,7 @@ def test_a_workbench_problem_holding_a_hint_is_workbench_state_unknown(tmp_path,
 
 
 def test_seconds_into_the_attempt_after_a_grading_fallback_is_the_first_submits(tmp_path, monkeypatch):
-    """V3, the exact scenario: opened 09:00:00, hint at 09:00:50, first submit
+    """The exact scenario: opened 09:00:00, hint at 09:00:50, first submit
     at 09:01:00 (latency 60) answered by the self-grade fallback, the retry at
     09:02:00 sending latency 120. Reveal to submit is 10 s and the hint came
     50 s into the attempt (not 110): the first submit's time and latency,
@@ -969,7 +967,7 @@ def test_seconds_into_the_attempt_after_a_grading_fallback_is_the_first_submits(
 
 
 def test_seconds_into_the_attempt_is_unknown_without_the_submits_latency(tmp_path, monkeypatch):
-    """V3: a submission that sent no latency (or a row whose submit time is
+    """A submission that sent no latency (or a row whose submit time is
     unknown) is never timed from the attempt's own latency."""
 
     now = _moving_clock(monkeypatch, FROZEN)
@@ -994,7 +992,7 @@ def test_seconds_into_the_attempt_is_unknown_without_the_submits_latency(tmp_pat
     assert kind["seconds_reveal_to_submit"]["n"] == 1 and kind["timing_unknown"] == 1
 
 
-# -- review round 3 (after Codex job 20261018-002703-ixJaw2) ----------------------------
+# -- feedback displays and same-second boundaries ---------------------------------------
 
 
 def _stamp(at: datetime) -> str:
@@ -1015,7 +1013,7 @@ def _progress(paths) -> dict:
 
 
 def test_the_attempts_own_feedback_display_in_its_second_is_not_help_before_it(tmp_path, monkeypatch):
-    """W1: the attempt's own post-attempt feedback display, stored in the same
+    """The attempt's own post-attempt feedback display, stored in the same
     second as the attempt, is attributed to it: after the submit, not help."""
 
     now = _moving_clock(monkeypatch, FROZEN)
@@ -1031,7 +1029,7 @@ def test_the_attempts_own_feedback_display_in_its_second_is_not_help_before_it(t
 
 
 def test_a_later_revisit_of_the_previous_attempts_feedback_is_not_help(tmp_path, monkeypatch):
-    """W2: a display attributed to the previous attempt A counts for B only
+    """A display attributed to the previous attempt A counts for B only
     before B (attribution relaxes the lower bound, never the upper): A's
     feedback revisited after B leaves B reached; A's feedback before B does not."""
 
@@ -1049,7 +1047,7 @@ def test_a_later_revisit_of_the_previous_attempts_feedback_is_not_help(tmp_path,
 
 
 def test_help_in_a_boundarys_second_is_order_ambiguous_never_reached(tmp_path, monkeypatch):
-    """W3: attempts and tutor events are stamped to the second. A tutor answer
+    """Attempts and tutor events are stamped to the second. A tutor answer
     in the previous attempt's second, with no attribution, cannot be placed
     before or after it: unknown (help_order_ambiguous), never reached. The
     grading fold's count (``created_at > since``) is left as it is: it does
@@ -1071,7 +1069,7 @@ def test_help_in_a_boundarys_second_is_order_ambiguous_never_reached(tmp_path, m
 
 
 def test_help_in_the_attempts_own_second_is_order_ambiguous(tmp_path, monkeypatch):
-    """W3, the upper boundary: an unattributed reveal or tutor answer in the
+    """The upper boundary: an unattributed reveal or tutor answer in the
     evaluated attempt's own second may have come before its submit or after."""
 
     now = _moving_clock(monkeypatch, FROZEN)
@@ -1089,7 +1087,7 @@ def test_help_in_the_attempts_own_second_is_order_ambiguous(tmp_path, monkeypatc
         assert _progress(paths) == {"reached": 0, "help_order_ambiguous": 1}, name
 
 
-# -- review round 4 (after Codex job 20261018-003635-bF1uGX) ----------------------------
+# -- workbench help as of the attempt ---------------------------------------------------
 
 
 def _workbench(paths, problem_id: str, *, created_at: str, closed_at: str | None = None, origin: str = "reader",
@@ -1105,7 +1103,7 @@ def _workbench(paths, problem_id: str, *, created_at: str, closed_at: str | None
 
 
 def test_hiding_the_book_after_the_submit_never_flips_the_attempt(tmp_path, monkeypatch):
-    """Round 4, Codex's scenario: a Reader problem on the item with the book
+    """The scenario: a Reader problem on the item with the book
     shown and no steps (it counts one hint-equivalent at submit), a correct
     submit, then the book hidden. The report must not change with that later
     state: the workbench help as of the attempt is unknown, before and after."""
@@ -1158,7 +1156,7 @@ def test_a_workbench_problem_with_an_unreadable_time_could_have_been_open(tmp_pa
     assert _progress(paths) == {"reached": 0, "workbench_state_unknown": 1}
 
 
-# -- review round 5 (after Codex job 20261018-004402-IAnAPx) ----------------------------
+# -- a rebound imported problem ---------------------------------------------------------
 
 
 def _open_import(paths, *, bind_to: str | None = None) -> str:
@@ -1186,7 +1184,7 @@ def _hinted_attempt(paths, monkeypatch) -> None:
 
 
 def test_rebinding_an_imported_problem_to_another_item_never_flips_the_attempt(tmp_path, monkeypatch):
-    """Round 5, Codex's scenario: an imported problem bound to the item is open
+    """The scenario: an imported problem bound to the item is open
     during the attempt; ``workbench.bind`` later rebinds it to item B. Its
     current binding proves nothing about the window: unknown, before and after."""
 

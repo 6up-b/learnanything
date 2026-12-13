@@ -20,7 +20,7 @@ def test_pypdf_engine_resolves_locally():
 
 def test_pypdf_text_with_lone_surrogates_reads_with_replacement_characters(monkeypatch):
     # pypdf returns lone UTF-16 surrogates for some unmapped maths-font glyphs
-    # (an arXiv paper's equations); hashing them used to fail the extraction.
+    # (an arXiv paper's equations); hashing them must not fail the extraction.
     import io
 
     from pypdf import PdfWriter

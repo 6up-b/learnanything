@@ -1,4 +1,4 @@
-"""Daily-loop DL2 RPCs: the control, deadlines, and the served check's DTOs.
+"""Intent RPCs: the control, deadlines, and the served check's DTOs.
 
 ``get_intent`` shows the current setting and every choice's consequence and
 cost; ``set_intent`` applies one; ``set_intent_deadline`` links a learner goal.

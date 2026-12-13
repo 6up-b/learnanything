@@ -1,4 +1,4 @@
-"""S4 (§10.1): five typed tools; strict arguments; no policy field."""
+"""Five typed tools; strict arguments; no policy field."""
 from __future__ import annotations
 
 import pytest
@@ -42,7 +42,7 @@ def test_unknown_ids_are_dropped_and_reported(tmp_path):
                               {"kind": "lo", "id": "lo_matrices"}]})
     kept, dropped = drop_unknown_ids(loaded(paths), repository, args)
     assert kept.facet_ids == ["facet_eigen"] and kept.learning_object_ids == ["lo_matrices"]
-    assert [ref.kind for ref in kept.target_hypotheses] == ["learning_object"]  # aliases canonical (F13)
+    assert [ref.kind for ref in kept.target_hypotheses] == ["learning_object"]  # aliases canonical
     reasons = {(entry["field"], entry["why"]) for entry in dropped}
     assert ("facet_ids", "unknown facet") in reasons
     # Learner-text gaps are merged on main, so a named gap is looked up (and

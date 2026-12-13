@@ -1,15 +1,15 @@
-"""Adaptive hints H2b, fix round 3: the orchestrator's ruling R1 (docs/reviews/hints-h2b-codex-review.md).
+"""Adaptive hints: a workbench submit folds the answer box's hints (docs/reviews/hints-h2b-codex-review.md).
 
-A workbench submit folds the answer box's hints by the rule H2a already uses
-for a keyless submit: the practice session's shown, unattached,
+A workbench submit folds the answer box's hints by the rule a keyless submit
+uses: the practice session's shown, unattached,
 server-counted hint rows of the item requested after the item's last attempt
 in this practice session, whatever their submission key. It takes that fold
 again inside the attempt's own write transaction and attaches exactly those
 rows to its attempt. Whichever attempt of the session and item commits first
 takes the rows; a later one never counts them again. The record line reads
-the same window. This replaces the link and release design, which lost the
-hint when problems were reopened and resumed (the verify's F1) and counted it
-twice after an interrupted answer-box attach (F10). Fakes only.
+the same window. A link and release design would lose the hint when problems
+are reopened and resumed, and count it twice after an interrupted answer-box
+attach. Fakes only.
 """
 
 from __future__ import annotations
@@ -27,10 +27,10 @@ from tests.hint_h2b_review_helpers import (  # noqa: F401 - ``grader`` is a fixt
     grader,
 )
 
-# The practice screen sends no hand-off now: the server's window needs none.
-# The tree before ruling R1 (f528311a5) needed the answer box's key and
-# session on every open, so on that tree these helpers send what its screen
-# sent; that is how each test below reproduces the verify's scenario there.
+# The practice screen sends no hand-off: the server's window needs none.
+# The link and release design (f528311a5) needed the answer box's key and
+# session on every open, so these helpers send what its screen sent; that is
+# how each test below reproduces the scenario on that tree.
 _BEFORE_R1 = "carried_submission_id" in WorkbenchOpenInput.model_fields
 
 
@@ -60,7 +60,7 @@ def _answer_box(ctx, session, key):
 
 
 def _two_problems(ctx, session, key="k1"):
-    """The verify's F1 sequence up to Submit: open W1, abandon it, open W2,
+    """The reopen-and-resume sequence up to Submit: open W1, abandon it, open W2,
     leave it, reopen W1, resume W2. Neither problem has submitted."""
 
     first = _open(ctx, session, key)["sessionId"]
@@ -73,7 +73,7 @@ def _two_problems(ctx, session, key="k1"):
     return first, second
 
 
-# -- the verify's F1 sequence --------------------------------------------------------------------
+# -- the reopen-and-resume sequence --------------------------------------------------------------
 
 
 def test_r1_the_verify_sequence_counts_the_hint_once(tmp_path, grader):

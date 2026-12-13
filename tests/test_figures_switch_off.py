@@ -1,9 +1,9 @@
-"""RW5a's kill switch restores the Reader of before RW5a byte for byte (spec §8.6, W3, U13).
+"""The figures kill switch restores the Reader without figures, byte for byte.
 
 With ``figures.enabled`` off, the Reader's prompt contract (its intent box's
 palettes included) is exactly what the base tree (``e14b4e4ff``) produced:
 no ``figures`` key and no "make this explorable". The golden file was
-recorded on that tree, before any RW5a code existed (an export of it, with
+recorded on that tree, before any figure code existed (an export of it, with
 ``RW5A_WRITE_GOLDEN=1``); every figure RPC then refuses and no route is
 called (tests/test_figures_rpc.py).
 """
@@ -26,8 +26,8 @@ WRITE = os.environ.get("RW5A_WRITE_GOLDEN") == "1"
 def _record(tmp_path: Path, *, enabled: bool | None, engine: bool = True) -> dict:
     paths, _repository, _spans = build_library_vault(tmp_path / "vault")
     if not WRITE:
-        # The learner-blindness relax (after this golden): off, so the contract's
-        # version and manifest lists are the base's; these pins are RW5a's.
+        # The Reader tutor's learner state (newer than this golden): off, so the contract's
+        # version and manifest lists are the base's; these pins are about the figures switch.
         set_config(paths, "reader_tutor", learner_state_enabled=False)
     if enabled is not None:
         set_config(paths, "figures", enabled=enabled)
@@ -38,27 +38,26 @@ def _record(tmp_path: Path, *, enabled: bool | None, engine: bool = True) -> dic
     return {"contract": contract if WRITE else _without_later_stages(contract)}
 
 
-#: What main gained after the golden's tree (e14b4e4ff), each stage behind its
-#: own switch and pinned by its own tests (RW5a landing): RW4d's
-#: ``compareKeep`` and RW7a's ``readingPaths`` with Orient's "what matters
-#: here?" in the contract; RW4d's ``comparisons``, RW4e's ``roles`` and RW7a's
-#: ``reading_paths`` in the report. These pins are about RW5a's switch, so
-#: everything else stays byte for byte. Reader CA5a's ``correspondence``
-#: (find this section in my other books) is pinned by
-#: tests/test_reader_ca5a_find_section.py; Reader CA6's ``sideBySide`` by
-#: tests/test_reader_ca6_side_by_side.py.
+#: What the Reader gained after the golden's tree (e14b4e4ff), each feature
+#: behind its own switch and pinned by its own tests: the kept comparisons'
+#: ``compareKeep`` and the reading paths' ``readingPaths`` with Orient's "what
+#: matters here?" in the contract; ``comparisons``, ``roles`` and
+#: ``reading_paths`` in the report. These pins are about the figures switch, so
+#: everything else stays byte for byte. ``correspondence`` (find this section
+#: in my other books) is pinned by tests/test_reader_ca5a_find_section.py;
+#: ``sideBySide`` by tests/test_reader_ca6_side_by_side.py.
 LATER_CONTRACT_KEYS = ("compareKeep", "readingPaths", "correspondence", "sideBySide",
-                       "notes")  # curriculum C2b: the vault's own notes, pinned by tests/test_notes_linked.py
+                       "notes")  # the vault's own notes, pinned by tests/test_notes_linked.py
 LATER_REPORT_KEYS = ("comparisons", "roles", "reading_paths")
 
 
 def _without_later_stages(contract: dict) -> dict:
     for key in LATER_CONTRACT_KEYS:
         contract.pop(key)
-    # Reader CA3 (on by default, pinned by tests/test_reader_ca3_compare_anywhere.py):
+    # Compare anywhere (on by default, pinned by tests/test_reader_ca3_compare_anywhere.py):
     # libraryAsk.compareScope and Transfer's "how do my other books treat this?".
     assert contract["libraryAsk"].pop("compareScope") is True
-    # Reader CA4 (on by default, pinned by tests/test_reader_ca4_table_by_point.py): libraryAsk.compareByPoint.
+    # The table by point (on by default, pinned by tests/test_reader_ca4_table_by_point.py): libraryAsk.compareByPoint.
     assert contract["libraryAsk"].pop("compareByPoint") is True
     for group in contract["intent"]["palette"]:
         group["actions"] = [action for action in group["actions"]
@@ -80,9 +79,9 @@ def test_figures_on_adds_only_its_key_and_its_action(tmp_path):
         pytest.skip("the golden is written by the switch-off case")
     recorded = _record(tmp_path, enabled=True)["contract"]
     golden = json.loads(GOLDEN.read_text(encoding="utf-8"))["contract"]
-    # RW5b adds offers; RW5d P1 show_me (neither has a switch of its own); RW5d
-    # P2's sketch (wherever the sealed engine runs: it does here); RW5d P3's help
-    # (figures.help_kind_enabled, on by default).
+    # Offers and showMe have no switch of their own; the sketch is on wherever
+    # the sealed engine runs (it does here); help is figures.help_kind_enabled,
+    # on by default.
     assert recorded.pop("figures") == {"predictions": True, "region": True, "revisions": True, "offers": True,
                                        "showMe": True, "sketch": True, "help": True}
     added = []
@@ -95,9 +94,9 @@ def test_figures_on_adds_only_its_key_and_its_action(tmp_path):
 
 
 def test_sketch_on_adds_only_its_flag(tmp_path):
-    """RW5d P2's sketch, wherever the sealed engine runs (it does here): the
+    """The sketch tier, wherever the sealed engine runs (it does here): the
     contract gains figures.sketch and nothing else; where it can't run, the
-    contract is P1's byte for byte."""
+    contract is the one without the sketch, byte for byte."""
 
     if WRITE:
         pytest.skip("the golden is written by the switch-off case")
@@ -110,7 +109,7 @@ def test_sketch_on_adds_only_its_flag(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# Fix round 3: the Reader report with figures off is the base report
+# the Reader report with figures off is the base report
 # ---------------------------------------------------------------------------
 
 REPORT_GOLDEN = Path(__file__).parent / "fixtures" / "figures_switch_off_report.json"
@@ -144,7 +143,7 @@ def _report(tmp_path: Path, *, figures: bool | None) -> dict:
         return build_reader_report(repo.sqlite_path, now=NOW + timedelta(minutes=60))
     _seed_figure_rows(repo)
     report = build_reader_report(repo.sqlite_path, now=NOW + timedelta(minutes=60), figures_enabled=figures)
-    for key in LATER_REPORT_KEYS:  # main's later blocks (RW5a landing; see LATER_CONTRACT_KEYS)
+    for key in LATER_REPORT_KEYS:  # the later blocks (see LATER_CONTRACT_KEYS)
         report.pop(key)
     return report
 
@@ -203,7 +202,7 @@ def _flip(root: Path) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Fix round 4: figure-derived learner text is switched off with figures
+# Figure-derived learner text is switched off with figures
 # ---------------------------------------------------------------------------
 
 BACKLOG_GOLDEN = Path(__file__).parent / "fixtures" / "figures_switch_off_backlog.json"
@@ -222,7 +221,7 @@ def _backlog_dry_run(root: Path) -> dict:
 def test_figures_off_backlog_dry_run_is_the_base_output(tmp_path):
     """Recorded on an export of e14b4e4ff (RW5A_WRITE_GOLDEN=1, -o pythonpath=<export>/src). Here the vault
     also holds an unread missed prediction with its explanation (no job), which figures off never sees.
-    Plan-first transport T1 re-recorded only the route names (codex_* tiers -> chatgpt_* tiers)."""
+    The plan-first transport re-recorded only the route names (codex_* tiers -> chatgpt_* tiers)."""
 
     from tests.reader_report_helpers import _seed
 
@@ -255,8 +254,8 @@ def test_figures_off_queues_and_reads_no_figure_text(tmp_path):
     assert gap_jobs.sweep_backlog(vault, repository)["reader_formative"] == 0
     llm, clients = _clients()
     outcome = gap_jobs.process_next_gap_job(paths.root, repository, owner="t", clients=clients)
-    # Main's path for a source with nothing to read (owner decision
-    # 2026-10-21: a figure text queued while figures are off is dropped).
+    # The usual path for a source with nothing to read: a figure text queued
+    # while figures are off is dropped.
     assert (outcome.state, outcome.error) == ("skipped", None)
     assert llm.calls == []  # no model call
     with repository.connection() as connection:
@@ -275,8 +274,8 @@ def gap_sources_text(vault, repository, source_id):
 
 
 # ---------------------------------------------------------------------------
-# The owner's scope decision (2026-10-21): an already-queued figure job with
-# figures off takes main's path, so the output is main's by construction
+# An already-queued figure job with figures off takes the usual path, so the
+# output is the base's by construction
 # ---------------------------------------------------------------------------
 
 QUEUED_GOLDEN = Path(__file__).parent / "fixtures" / "figures_switch_off_queued_job.json"
@@ -306,8 +305,8 @@ def test_an_already_queued_figure_job_with_figures_off_is_the_base_output(tmp_pa
     """Recorded on an export of e14b4e4ff (RW5A_WRITE_GOLDEN=1, -o pythonpath=<export>/src): a vault
     with a queued reader_formative/fpr_ job. Here the vault also holds that prediction's rows and
     figures are off: `learnloop gaps run --backlog --dry-run --json` and the processing run
-    (`learnloop gaps run --json`) both equal main's. Plan-first transport T1 re-recorded only the
-    route names (codex_* tiers -> chatgpt_* tiers)."""
+    (`learnloop gaps run --json`) both equal the base tree's. The plan-first transport re-recorded only
+    the route names (codex_* tiers -> chatgpt_* tiers)."""
 
     from learnloop.diagnosis.text_gaps.jobs import enqueue
     from tests.reader_report_helpers import _seed

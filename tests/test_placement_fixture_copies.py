@@ -1,11 +1,11 @@
-"""G9 on backup-API copies of the tracked working fixtures.
+"""Placement's switch-off parity on backup-API copies of real working vaults.
 
 With ``placement.enabled = false`` an ``mvp-0.11`` vault opens the same initial
 episodes and serves the same queue, in the same order, as its predecessors in the
 chain, ``mvp-0.10`` and ``mvp-0.9``; so does ``placement.initial_probes = true``.
 With placement on, sync opens no opening episode and the episodes these copies
 already carry are kept (never rewritten or closed), but the unanswered ones are
-ignored (owner decision 2026-10-12): their never-practised LOs start as learning.
+ignored: their never-practised LOs start as learning.
 """
 
 from __future__ import annotations
@@ -32,7 +32,7 @@ from learnloop.vault.repository import open_vault_repository
 from tests.owner_vaults import owner_vault, working_vault_params
 from tests.helpers import append_config_toml, set_algorithm_version
 
-# The owner's working vaults: backup-API copies in the owner_vaults lane (S0).
+# Real working vaults: backup-API copies in the owner_vaults lane.
 WORKING_FIXTURES = working_vault_params()
 MOMENT = FrozenClock(datetime(2026, 10, 12, 9, 30, tzinfo=UTC))
 
@@ -92,8 +92,7 @@ def test_kill_switch_matches_the_predecessor_on_fixture_copies(tmp_path, fixture
 
 @pytest.mark.parametrize("fixture", WORKING_FIXTURES)
 def test_placement_ignores_unanswered_opening_episodes_on_fixture_copies(tmp_path, fixture):
-    """Owner decision 2026-10-12 (Phase 6 open question 1): the opening
-    episodes earlier versions opened, all still unanswered on these copies, are
+    """The opening episodes earlier versions opened, all still unanswered on these copies, are
     kept as they are but ignored while placement serves, so the copies' never-
     practised LOs start as learning (new material) instead of waiting behind
     an opening probe."""

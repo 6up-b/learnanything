@@ -1,13 +1,12 @@
 """The canonical projection and the facet evidence timeline fold the same ledger the same way.
 
-Both folds once took the reliability-discounted mass (P0) and the regrade-contract epoch reading only at or
-above their tags; refactor D5 removed both tag gates from the two folds together. This pins that, on a vault
-at the head, the two agree on the rows those readings exist for: a cold-calibrated self-grade (its mass is
-discounted), a grade revised by an adjudication (two epochs, the current one last), a grade written before
-contract lineage (rows citing no contract, keyed by their stamp), and a regrade written before regrade
-contracts (its current epoch's contract is unrecorded, so replay holds it and both folds bank nothing), also when
-the regrade kept every mark, and a regrade under an item retargeted since the grade (the current epoch no longer
-names a facet the first one credited)."""
+Neither fold gates the reliability-discounted mass or the regrade-contract epoch reading by tag, and the two must read
+them alike. This pins that, on a vault at the head, the two agree on the rows those readings exist for: a
+cold-calibrated self-grade (its mass is discounted), a grade revised by an adjudication (two epochs, the current one
+last), a grade written before contract lineage (rows citing no contract, keyed by their stamp), and a regrade written
+before regrade contracts (its current epoch's contract is unrecorded, so replay holds it and both folds bank nothing),
+also when the regrade kept every mark, and a regrade under an item retargeted since the grade (the current epoch no
+longer names a facet the first one credited)."""
 
 from __future__ import annotations
 

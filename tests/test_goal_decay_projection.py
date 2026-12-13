@@ -1,6 +1,6 @@
-"""B4 decay-projection series: monotone do-nothing decay, held-flat exclusion
+"""The decay-projection series: monotone do-nothing decay, held-flat exclusion
 with honest coverage counts, a fixture golden, and the zero-coverage case that
-lets the UI suppress the projection (spec §4.1)."""
+lets the UI suppress the projection."""
 
 from __future__ import annotations
 
@@ -19,10 +19,10 @@ from tests.helpers import NOW, create_basic_vault, seed_due_item
 from tests.owner_vaults import owner_vaults, require_owner_vault
 from tests.goal_decay_projection_helpers import _add_application_item
 
-# The golden below is pinned to the FROZEN vault, not the live one. Pointing it
-# at `fixtures/linear_algebra` made the suite fail the moment anyone practised
-# or created a goal in the working vault — which is what that vault is for.
-# A backup-API copy in the owner_vaults lane since S0 (tests/owner_vaults.py):
+# The golden below is pinned to a FROZEN vault, not a live one. Pointed at a
+# working vault, the suite would fail the moment anyone practised or created a
+# goal in it — which is what a working vault is for.
+# A backup-API copy in the owner_vaults lane (tests/owner_vaults.py):
 # ``linear_algebra_legacy``, read through require_owner_vault.
 
 

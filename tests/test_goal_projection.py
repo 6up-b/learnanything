@@ -372,8 +372,8 @@ def test_legacy_lo_without_a_contract_is_untouched(tmp_path):
 def test_mismatch_above_is_not_treated_as_unreachable(tmp_path):
     """The evidence exists one rung up: the remedy is projection, not attempts.
 
-    Abstaining here would overstate the gap — §5.8.2's B1 downward-dominance
-    propagation closes these cells without a single new instrument.
+    Abstaining here would overstate the gap — downward-dominance propagation
+    closes these cells without a single new instrument.
     """
 
     vault, _paths, repository = _loaded_with_contract(tmp_path, [("recall", "retrieval")])

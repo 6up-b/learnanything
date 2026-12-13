@@ -1,4 +1,4 @@
-"""S4 (G3): results returned to a model never carry an item's answer."""
+"""Results returned to a model never carry an item's answer."""
 from __future__ import annotations
 
 import json
@@ -41,7 +41,7 @@ SOLUTION_QUERY = "subtracting 5 gives 3x = 15 so the eigenvalue is x = 5"
 
 
 def test_an_unbound_agent_never_reads_a_solution_block_or_an_exam(tmp_path):
-    """F1 (Codex sources-build review): no item is bound, so the answer filter
+    """No item is bound, so the answer filter
     accepts everything; the model-reader role and assessment exclusions still
     apply, by effective role (Marker calls a solution block ``Text``)."""
 

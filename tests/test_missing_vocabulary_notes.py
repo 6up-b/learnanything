@@ -1,8 +1,8 @@
-"""Aug A5 / causal §5.8 rule 4: the missing-vocabulary note store.
+"""The missing-vocabulary note store.
 
 The signal under test is capture, not clustering: an abstention that reaches the
 store is a permanent record that the vocabulary could not name something, and one
-that does not is lost forever (standing constraint 6).
+that does not is lost forever.
 """
 
 from __future__ import annotations
@@ -224,7 +224,7 @@ def test_a_resolved_diagnosis_writes_no_note(tmp_path):
 
 
 def test_authoring_facet_abstention_notes_read_the_criteria(tmp_path):
-    """Causal §5.8 rule 4: an item that names no canonical facet is the
+    """An item that names no canonical facet is the
     authoring-side half of the same signal."""
 
     notes = authoring_facet_abstention_notes(

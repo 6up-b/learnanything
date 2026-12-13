@@ -1,4 +1,4 @@
-"""Mobile v2 stage V3, migration 250: ``help_assists.surface`` gains ``'phone_practice'`` (V2's landing ruling R5).
+"""Migration 250: ``help_assists.surface`` gains ``'phone_practice'``.
 
 The table is rebuilt temp-then-rename with every row and id preserved: the same columns, CHECKs (the surface list
 widened by one value), indexes and append-only triggers. Nothing else in the schema changes. An item's own hint

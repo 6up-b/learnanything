@@ -25,7 +25,7 @@ from learnloop.vault.yaml_io import read_yaml, write_yaml
 from tests.helpers import NOW_ISO, create_basic_vault, seed_due_item
 from tests.owner_vaults import owner_vault, owner_vaults
 
-# A backup-API copy in the owner_vaults lane since S0 (tests/owner_vaults.py).
+# A backup-API copy in the owner_vaults lane (tests/owner_vaults.py).
 FIXTURE_VAULT = owner_vault("linear_algebra")
 
 BLUEPRINTED_LO = "lo_blueprinted_no_items"

@@ -1,13 +1,14 @@
-"""The staged block planner's short session (spec_p4 §12.2, §16.1 "one three-minute
-activity completes a session", §16.9).
+"""The staged block planner's short session ("one three-minute activity completes a
+session").
 
 A short session is not a separate controller: ``staged_policy.decide`` with a small
 ``available_minutes`` plans a block that completes within them. These tests drive
 ``decide`` directly:
 
-- §16.1 -> ``test_three_minute_activity_completes_a_session`` (+ the honest-stop,
+- one three-minute activity completes a session ->
+  ``test_three_minute_activity_completes_a_session`` (+ the honest-stop,
   short-pattern-preference and retry variants);
-- §16.9 bullet 4 -> ``test_short_session_depth_edge_stops_if_it_cannot_fit``.
+- a depth edge only when it fits -> ``test_short_session_depth_edge_stops_if_it_cannot_fit``.
 """
 
 from __future__ import annotations
@@ -44,12 +45,12 @@ def _session(minutes: float):
 
 
 # --------------------------------------------------------------------------
-# §16.1 -- one three-minute activity completes a session
+# One three-minute activity completes a session
 # --------------------------------------------------------------------------
 
 
 def test_three_minute_activity_completes_a_session(wired):
-    """§16.1: a 3-minute session plans a block that COMPLETES within it -- one activity
+    """A 3-minute session plans a block that COMPLETES within it -- one activity
     is the whole block -- with the budget = the available minutes."""
 
     vault, repo = wired
@@ -69,7 +70,7 @@ def test_three_minute_activity_completes_a_session(wired):
 
 
 def test_short_session_stops_honestly_when_nothing_fits(wired):
-    """§12.2: if no meaningful candidate fits the conservative duration bound, return
+    """If no meaningful candidate fits the conservative duration bound, return
     stop:no_feasible_activity -- never fill time with low-value leftovers."""
 
     vault, repo = wired
@@ -84,7 +85,7 @@ def test_short_session_stops_honestly_when_nothing_fits(wired):
 
 
 def test_short_session_prefers_admitted_short_p1_patterns(wired):
-    """§12.2: a short session PREFERS the admitted short P1 patterns
+    """A short session PREFERS the admitted short patterns
     (setup_only/example_completion/example_comparison) whose duration fits."""
 
     vault, repo = wired
@@ -102,7 +103,7 @@ def test_short_session_prefers_admitted_short_p1_patterns(wired):
 
 
 def test_short_session_retry_after_commit_is_idempotent(wired):
-    """§16.10 operability: a retry after the commit boundary yields ONE decision (the
+    """Operability: a retry after the commit boundary yields ONE decision (the
     short-session path replays the standing decision, not a fresh choice)."""
 
     vault, repo = wired
@@ -143,7 +144,7 @@ def _planted_snapshot(*, remaining: float, conservative: float):
 
 
 def test_short_session_depth_edge_stops_if_it_cannot_fit(wired, monkeypatch):
-    """§16.9 bullet 4: a short session may activate a reviewed edge already authorized by
+    """A short session may activate a reviewed edge already authorized by
     auto_within_envelope ONLY when the transition fits safely; otherwise it stops."""
 
     vault, repo = wired

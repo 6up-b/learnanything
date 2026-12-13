@@ -1,33 +1,29 @@
 """One exact independence primitive, everywhere.
 
-`spec_diagnostic_augmentation_v1.md` §8:
-*"`learnloop.scheduling.progression` already
-treats a tight soft-kinship cluster as exactly one independent group. v1 §5.6's
-promotion condition (b) needs precisely this... Call that implementation; do not
-grow 'item fingerprint family' as a parallel notion. Six errors on six
-near-clones of one item are one observation, everywhere, from one code path."*
+Six errors on six near-clones of one item are one observation, everywhere, from
+one code path, not a parallel "item fingerprint family" notion.
 
 The exact primitive is `canonical_projection.surface_group_id`, which collapses a
 shared stimulus, a source-example family and a solution-template family before
-falling back to the authored `surface_family` string. Four boundaries used to
-compare the raw string instead, and each got the same class of thing wrong:
+falling back to the authored `surface_family` string. A boundary comparing the raw
+string instead gets the same class of thing wrong at each of four places:
 
-* **promotion** (`misconceptions._promotion_reason`) — promoted a DURABLE,
+* **promotion** (`misconceptions._promotion_reason`) — promotes a DURABLE,
   learner-wide belief from what is really one observation;
-* **probe exposure** (`probe_episodes.eligible_instruments`) — re-served a
+* **probe exposure** (`probe_episodes.eligible_instruments`) — re-serves a
   near-clone inside one episode as though it were a fresh surface;
-* **probe completion** (`probe_completion._surface_key`) — believed an episode had
-  covered two surfaces when it had asked one question twice;
-* **exam novelty** (`exam_pool`) — reserved a near-clone of an item the learner
-  had already practised, which is the leakage a held-out pool exists to prevent.
+* **probe completion** (`probe_completion._surface_key`) — believes an episode has
+  covered two surfaces when it has asked one question twice;
+* **exam novelty** (`exam_pool`) — reserves a near-clone of an item the learner
+  has already practised, which is the leakage a held-out pool exists to prevent.
 
-Meas §3.A2's laddered stems are what make this reachable by construction rather
+Laddered stems are what make this reachable by construction rather
 than by accident: a stem's parts share one stimulus BY DEFINITION, and each part
 is a separate item free to carry its own `surface_family`.
 
 Soft kinship (`familiarity.tight_kinship_clusters`) is deliberately NOT used
-here. That is a strictly stronger notion with its own descoped spec item; this
-file pins the exact-group correction only.
+here. That is a strictly stronger notion, out of scope for this file, which
+pins the exact-group correction only.
 """
 
 from __future__ import annotations
@@ -91,7 +87,7 @@ def test_genuinely_unrelated_items_stay_distinct():
 
 
 # ---------------------------------------------------------------------------
-# §5.6 arm (b): promotion to a durable belief
+# Promotion to a durable belief
 # ---------------------------------------------------------------------------
 
 
@@ -100,7 +96,7 @@ def test_two_parts_of_one_stem_do_not_promote_a_durable_belief():
 
     A durable misconception is a learner-wide claim. Promoting one from a single
     stimulus is precisely "six errors on six near-clones of one item are one
-    observation" inverted, and A2 made it reachable by design.
+    observation" inverted, and laddered stems make it reachable by design.
     """
 
     vault = _Vault(

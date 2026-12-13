@@ -1,6 +1,6 @@
-"""Learner-text gaps: regression tests for the Codex review findings (F1-F16).
+"""Learner-text gaps: regression tests from the pipeline's first review.
 
-Each test reproduces a failure path the first round's fakes missed. Every
+Each test reproduces a failure path the first fakes missed. Every
 model is a fake; no call leaves the process."""
 
 from __future__ import annotations
@@ -70,7 +70,7 @@ def _source_note(root):
              related_los=["lo_diag"], clock=FrozenClock(NOW))
 
 
-# -- F1: only settled verdicts decide -------------------------------------------------------------
+# -- only settled verdicts decide -----------------------------------------------------------------
 
 
 def _fails_on_the_true_match(first: str, second: str) -> str:
@@ -104,7 +104,7 @@ def test_f1_a_fenced_pair_is_not_a_verdict():
     assert gap_pipeline._unsettled([fenced]) == [{"id": "lo", "status": "fenced", "error": "lease_lost"}]
 
 
-# -- F2: a spend stop never finalizes a text --------------------------------------------------------
+# -- a spend stop never finalizes a text ------------------------------------------------------------
 
 
 def test_f2_a_spend_stop_leaves_both_texts_queued_and_stops_the_run(tmp_path):
@@ -146,7 +146,7 @@ def test_f2_a_refused_draft_is_deferred_not_logged_unmatched(tmp_path):
     assert _gaps(repository) == [] and _created_los(root) == []
 
 
-# -- F3: crash-safe writes ------------------------------------------------------------------------------
+# -- crash-safe writes ----------------------------------------------------------------------------------
 
 
 def test_f3_a_creation_retried_after_a_failed_sync_writes_once_and_is_logged(tmp_path, monkeypatch):
@@ -239,7 +239,7 @@ def test_f3_a_job_that_gives_up_after_writing_names_the_creation_and_the_owner_c
     assert load_vault(root).learning_objects[created].status == "dormant"
 
 
-# -- F4: no grounded subject, no vault-wide candidates --------------------------------------------------
+# -- no grounded subject, no vault-wide candidates ------------------------------------------------------
 
 
 def test_f4_without_a_grounded_subject_only_the_anchors_are_judged_and_nothing_is_created(tmp_path):
@@ -266,7 +266,7 @@ def test_f4_without_a_grounded_subject_only_the_anchors_are_judged_and_nothing_i
     assert _created_los(root) == []
 
 
-# -- F5: several "same" verdicts, or the item's own LO -------------------------------------------------
+# -- several "same" verdicts, or the item's own LO -----------------------------------------------------
 
 
 def test_f5_several_same_verdicts_are_ambiguous_and_target_nothing(tmp_path):
@@ -294,7 +294,7 @@ def test_f5_a_match_on_the_items_own_lo_is_no_prerequisite_target(tmp_path):
     assert not [s for s in signals if s.lo_id == "lo_spectral" and s.signal_type == "prerequisite"]
 
 
-# -- F6: a gap target is available from when the gap was read -------------------------------------------
+# -- a gap target is available from when the gap was read -----------------------------------------------
 
 
 def test_f6_a_question_retargeted_by_a_later_reading_is_observed_at_the_reading(tmp_path):
@@ -311,7 +311,7 @@ def test_f6_a_question_retargeted_by_a_later_reading_is_observed_at_the_reading(
     assert SIGNAL_VERSION == "interaction-signals-v2"
 
 
-# -- F8: stuck answers are queued when they are recorded -----------------------------------------------
+# -- stuck answers are queued when they are recorded ---------------------------------------------------
 
 
 def test_f8_a_stuck_answer_is_queued_at_recording_without_a_diagnosis(tmp_path, monkeypatch):
@@ -340,14 +340,14 @@ def test_f8_the_adapter_reads_the_marker_before_scanning(tmp_path, monkeypatch):
         scans.append(1)
         return []
 
-    # The default adapter is the stuck prompt's own module (merged as mvp-0.13).
+    # The default adapter is the stuck prompt's own module (mvp-0.13).
     monkeypatch.setattr(stuck, "stuck_answers", stuck_answers)
     assert stuck_text_for(repository, attempt.attempt_id) is None and scans == []
     with closing(connect(repository.sqlite_path)) as connection, connection:
         connection.execute("UPDATE practice_attempts SET declared_stuck = 1 WHERE id = ?", (attempt.attempt_id,))
     found = stuck_text_for(repository, attempt.attempt_id)
-    # Read by its id, never by scanning every stuck answer (re-review F4;
-    # its reading: test_rr_f4_a_stuck_answer_is_read_by_its_id_with_its_current_reading).
+    # Read by its id, never by scanning every stuck answer (its reading:
+    # test_rr_f4_a_stuck_answer_is_read_by_its_id_with_its_current_reading).
     assert found is not None and found.text == "I don't get what an eigenvalue is" and scans == []
 
 
@@ -361,7 +361,7 @@ def test_f8_a_diagnosis_no_longer_scans_stuck_answers(tmp_path, monkeypatch):
     assert len(queued) == 1 and _jobs(repository)[0]["source_kind"] == "diagnosis"
 
 
-# -- F9: every reversal is a verdict --------------------------------------------------------------------
+# -- every reversal is a verdict ------------------------------------------------------------------------
 
 
 def test_f9_undoing_an_edge_or_a_creation_is_a_ledger_verdict(tmp_path):
@@ -388,7 +388,7 @@ def test_f9_an_owner_not_what_i_meant_is_an_owner_verdict(tmp_path):
     assert [(r[4], r[5]) for r in _ledger(repository, "same_belief")] == [("owner", "different")]
 
 
-# -- F10: the edge switch neutralizes added edges; the cycle check is under the lock --------------------
+# -- the edge switch neutralizes added edges; the cycle check is under the lock -------------------------
 
 
 def test_f10_switching_edges_off_removes_their_effect_and_keeps_them_in_the_file(tmp_path):
@@ -424,7 +424,7 @@ def test_f10_the_cycle_is_rechecked_on_the_file_inside_the_lock(tmp_path):
     assert (edge_id, status) == (None, "refused_cycle")
 
 
-# -- F11: the report answers "Decider or LLM" on outcomes ----------------------------------------------
+# -- the report answers "Decider or LLM" on outcomes ---------------------------------------------------
 
 
 def _accept_seed(root, learning_object_id, item_id="pi_ltg_seed_accepted"):
@@ -494,7 +494,7 @@ def test_f11_pair_agreement_honours_since(tmp_path):
     assert later["judges"]["same_prerequisite"]["pairs_judged_by_both"] == 0
 
 
-# -- F12: a live daily cap; the seed unit on the costlier route ----------------------------------------
+# -- a live daily cap; the seed unit on the costlier route ---------------------------------------------
 
 
 def test_f12_the_live_daily_cap_defers_to_the_next_day_without_using_a_retry(tmp_path):
@@ -536,7 +536,7 @@ def test_f12_the_seed_unit_is_admitted_on_a_metered_tutor_route(tmp_path):
     assert gap_pipeline._seed_route(subscription) == gap_pipeline.DRAFT_ROUTE
 
 
-# -- F13: the whole pipeline's kill switch equals the predecessor --------------------------------------
+# -- the whole pipeline's kill switch equals the predecessor -------------------------------------------
 
 
 def test_f13_the_pipeline_switched_off_queues_exactly_as_the_predecessor_version(tmp_path):
@@ -559,7 +559,7 @@ def test_f13_the_pipeline_switched_off_queues_exactly_as_the_predecessor_version
     assert off == predecessor and off
 
 
-# -- F14: one gap observation per answer ---------------------------------------------------------------
+# -- one gap observation per answer --------------------------------------------------------------------
 
 
 def test_f14_a_stuck_answer_and_its_diagnosis_give_one_observation():
@@ -577,7 +577,7 @@ def test_f14_a_stuck_answer_and_its_diagnosis_give_one_observation():
     assert sorted(signal.signal_id for signal in signals) == ["learner_gap:g_other", "learner_gap:g_stuck"]
 
 
-# -- F16: polling a reading whose edge is gone does not reload every time ------------------------------
+# -- polling a reading whose edge is gone does not reload every time -----------------------------------
 
 
 def test_f16_a_removed_edge_reloads_once_and_bumps_nothing(tmp_path, monkeypatch):

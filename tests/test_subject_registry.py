@@ -1,9 +1,9 @@
-"""Registry review (spec_source_ingestion_v2 §5.7; spec_knowledge_model §3.4, §12.2).
+"""Registry review.
 
-Facet-contract cards for a subject, and the owner's merge: since facet locks
-were removed (owner, 2026-10-12) it applies live through the facet-identity
-merge, with the same one-tap undo as a judge's merge. (It used to file a facet
-``deactivate`` review item that proposal apply could not compile.)
+Facet-contract cards for a subject, and the owner's merge: with no facet locks
+it applies live through the facet-identity merge, with the same one-tap undo as
+a judge's merge (not as a facet ``deactivate`` review item, which proposal
+apply cannot compile).
 """
 
 from __future__ import annotations
@@ -48,8 +48,8 @@ def test_subject_registry_facet_contract_cards(tmp_path):
                 "error_signatures", "instructional_repairs", "status"):
         assert key in card
     assert set(card["conditions"]) == {"preconditions", "postconditions", "applicability"}
-    # This LO carries probe episodes, which used to lock the facet and disable
-    # its merge; facet locks were removed, so the card carries no lock state.
+    # This LO carries probe episodes; they lock nothing (there are no facet
+    # locks), so the card carries no lock state.
     for retired_key in ("locked", "lock_reasons", "can_merge"):
         assert retired_key not in card
     assert card["version"] == 1

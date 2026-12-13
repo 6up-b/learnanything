@@ -1,8 +1,8 @@
 """Router R2b: the two models' requests and the strict parsing of their answers.
 
-Fail-first (plan §9 R2b, test 1): a fake LLM that names a block nobody
+Fail-first: a fake LLM that names a block nobody
 offered is rejected at parse: its answer is not used, its weight goes to the
-staged rule, and the unknown id can never be chosen (G1).
+staged rule, and the unknown id can never be chosen.
 """
 
 from __future__ import annotations

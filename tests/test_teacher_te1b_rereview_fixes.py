@@ -1,10 +1,10 @@
-"""Teacher TE1b: the Codex re-review's reopened findings (docs/reviews/teacher-te1b-router-suggestions-codex-review.md).
+"""Lesson suggestions: two rules (docs/reviews/teacher-te1b-router-suggestions-codex-review.md).
 
-* F2: a Start whose lesson never opened is offered again on a later day (not only the same day), before
+* A Start whose lesson never opened is offered again on a later day (not only the same day), before
   any new draw, and goes once a lesson on its LOs opens.
-* F5: the day's target is drawn the router's way (spec_teacher_v1 §15.1): ``router.mode = "mixture"`` is
-  the router's own ``model_mixture`` with the configured weights and floor (the models not asked about
-  lesson candidates, so their weight is the staged rule's, G7), and ``staged`` is the randomization
+* The day's target is drawn the router's way: ``router.mode = "mixture"`` is the router's own
+  ``model_mixture`` with the configured weights and floor (the models not asked about lesson
+  candidates, so their weight is the staged rule's), and ``staged`` is the randomization
   layer's ``epsilon_tiebreak``.
 
 Every model is a fake; no network.
@@ -29,7 +29,7 @@ from tests.teacher_te1b_suggestions_helpers import _clock, _decisions, _suggesti
 from tests.ux_phase1_support import set_config
 
 
-# --- F2: an accepted Start whose lesson never opened, across a day boundary ------------------------------
+# --- an accepted Start whose lesson never opened, across a day boundary ----------------------------------
 
 
 def test_a_start_left_unopened_overnight_is_offered_the_next_day(tmp_path, shown, no_network):
@@ -82,12 +82,12 @@ def test_a_reserved_lesson_is_dropped_once_teach_me_opened_one_on_it(tmp_path, s
     assert len(_decisions(repository)) == 2
 
 
-# --- F5: the target is the router's draw for its mode -----------------------------------------------------
+# --- the target is the router's draw for its mode ---------------------------------------------------------
 
 
 def test_mixture_mode_draws_the_target_by_the_routers_model_mixture(tmp_path, shown):
     """Default ``router.mode = "mixture"``: the logged target record is the router's ``model_mixture``: the
-    configured weights, the models not asked (their weight on the staged rule, G7), the staged pick the top
+    configured weights, the models not asked (their weight on the staged rule), the staged pick the top
     value, the ``epsilon_min`` floor, and ``mixture.recompute`` gives back the logged ``pi``."""
 
     paths, repository = _vault(tmp_path, version=LESSON_SUGGESTIONS_ALGORITHM_VERSION)

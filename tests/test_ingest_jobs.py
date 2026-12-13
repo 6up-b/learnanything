@@ -1,7 +1,6 @@
-"""Durable single-source ingest wrapper (spec §6.2).
+"""Durable single-source ingest wrapper.
 
-These replace the old in-memory/subprocess IngestJobManager tests: the wrapper now
-enqueues into the durable queue and reads job state from it. Side effects are
+The wrapper enqueues into the durable queue and reads job state from it. Side effects are
 stubbed via RunnerServices so no provider/LLM runs; the wrapper is driven
 synchronously (background=False) so there are no threads or sleeps.
 """
@@ -208,7 +207,7 @@ def test_durable_ingest_job_completes(tmp_path):
 
 
 def test_the_revision_poll_finds_a_completed_job_once_and_only_of_its_types(tmp_path):
-    """Mobile PR-7: the poll's own read, cheaper than the batch views, same answer."""
+    """The phone's revision poll has its own read, cheaper than the batch views, same answer."""
 
     def run_legacy(*, vault_root, source, subject_id, mode, progress, clock, **_):
         return _FakeResult()
@@ -646,7 +645,7 @@ def test_plain_retry_clears_candidate_recovery_flags(tmp_path):
 
 def test_kick_reader_drain_runs_model_synthesis_foreground(tmp_path):
     """The sidecar worker (foreground in tests) drains queued demand-paged reader
-    requests with the injected client — the loop that previously never ran."""
+    requests with the injected client: the loop must actually run."""
 
     from learnloop.reader import reader_requests as RR
     from tests.helpers import create_basic_vault
@@ -761,7 +760,7 @@ def test_reader_drain_client_routes_via_canonical_ingest(tmp_path, monkeypatch):
 
 
 def test_import_batch_is_not_a_build_and_its_ladder_says_so(tmp_path):
-    """Regression for the build-plan screen's old "start batch" (§8.6.2).
+    """An import batch's checkpoint ladder stops at ``extracted``.
 
     An import batch carries a single `import` job — no inventory, no synthesis —
     and for an already-imported source it finishes on the extraction cache with
@@ -783,7 +782,7 @@ def test_import_batch_is_not_a_build_and_its_ladder_says_so(tmp_path):
 def test_source_set_build_enqueues_inventory_then_synthesis_with_budgets(tmp_path):
     """The build-plan screen's "start build" path: the batch that actually spends
     tokens is [inventory per member -> bootstrap_synthesis], with any per-run
-    ceilings snapshotted onto the synthesis job's payload (§1/§8)."""
+    ceilings snapshotted onto the synthesis job's payload."""
 
     jobs = DurableIngestJobs()
     jobs.bind(Repository(tmp_path / "state.sqlite"), tmp_path, background=False)

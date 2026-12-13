@@ -1,5 +1,5 @@
-"""FG1c, spec §7: where marks go (the learner state card and the diagnoser's context, as attributed
-opinion) and how the sensor is measured (``learnloop data-capture report``)."""
+"""Where marks go (the learner state card and the diagnoser's context, as attributed opinion) and how
+the sensor is measured (``learnloop data-capture report``)."""
 
 from __future__ import annotations
 

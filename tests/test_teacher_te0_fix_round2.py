@@ -1,11 +1,10 @@
-"""Teacher TE0, fix round 2 (docs/reviews/teacher-te0-codex-review.md, the
-scoped verify's two Mediums).
+"""The teacher's confidence events: two rules (docs/reviews/teacher-te0-codex-review.md).
 
-* R2-1: an offline review's history takes an attempt's hold from the same
+* an offline review's history takes an attempt's hold from the same
   source as its score: a review grade that holds a previously scored attempt
   renders "held for review" (no score) in a later target's history, never
   "wrong";
-* R2-2: the card's confidence metadata (the stated limit and the omission
+* the card's confidence metadata (the stated limit and the omission
   notice) counts in the token budget and drops when it does not fit, so the
   card never exceeds the budget whenever the predecessor's card would fit.
 
@@ -27,7 +26,7 @@ from tests.teacher_te0_review_fixes_helpers import HELD_SUPPORT
 HELD_EVENT = "marked 5/5 sure; held for review (no score yet)"
 
 
-# -- R2-1: held offline grades in the history ------------------------------------------------
+# -- held offline grades in the history ------------------------------------------------------
 
 
 class _HeldRecord:
@@ -116,7 +115,7 @@ def test_the_live_history_keeps_the_ledgers_hold(tmp_path):
     assert shown.score is None and shown.confidence_event == HELD_EVENT
 
 
-# -- R2-2: the confidence metadata counts in the card budget ---------------------------------
+# -- the confidence metadata counts in the card budget ---------------------------------------
 
 
 def _topics(pad: int) -> dict:
@@ -131,7 +130,7 @@ def _events() -> dict:
 
 
 def _pair(pad: int):
-    """TE0's inputs (12 events, the limit, a tap on each work line) and the
+    """The confidence inputs (12 events, the limit, a tap on each work line) and the
     predecessor's (the same card with the kill switch off and no confidence)."""
 
     te0 = replace(_card_inputs(work=["marked 5/5 sure; right"] * 4, confidence_7d=_events(),

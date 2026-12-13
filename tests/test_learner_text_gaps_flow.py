@@ -256,7 +256,7 @@ def test_the_queue_runs_a_text_once_retries_failures_and_respects_the_switch(tmp
     broken = PipelineClients(judge=lambda: (_ for _ in ()).throw(RuntimeError("boom")))
     failing = GapLLMFake(decide=word_match("eigenvalues"), fail={"learner_gap_same_prerequisite"})
     outcome = process_next_gap_job(root, repository, owner="t", clients=_clients(failing), clock=_at(2))
-    # A failed judge call settles nothing (Codex review F1): no row, retried.
+    # A failed judge call settles nothing: no row, retried.
     assert outcome.state == "retry_later" and outcome.gap_id is None
     with closing(connect(repository.sqlite_path, read_only=True)) as connection:
         assert store.gap_for_source(connection, "tutor_question", event_id) is None

@@ -1,8 +1,8 @@
-"""Follow-ups batch 6, scoped Codex verify fixes V1 and V2.
+"""Prebuilds and the stored plan's open items; plan-wait retries on real learner activity only.
 
-V1: a prebuild's rich job never asks the plan again, sends or stores while its saved context
+A prebuild's rich job never asks the plan again, sends or stores while its saved context
 touches a passage of an item the stored day plan holds open, on the Reader's retry path and in
-the worker too (one core: ``protection.item_passages`` always reads the stored plan). V2: a pass's
+the worker too (one core: ``protection.item_passages`` always reads the stored plan). A pass's
 plan-wait retries run only when the pass carries real learner activity: the gap worker's passes
 (poll ticks, deferred drains) and Today's reads (which background work can fire) never retry.
 
@@ -74,7 +74,7 @@ def _waiting_rig(tmp_path, monkeypatch):
     return paths, repository, ctx, rich_author, job, item_id
 
 
-# --- V1: the stored plan's open items, on every path -------------------------------------------------
+# --- the stored plan's open items, on every path -----------------------------------------------------
 
 
 def test_v1_the_readers_read_never_requeues_a_prebuild_a_later_plan_holds(tmp_path, monkeypatch):
@@ -227,7 +227,7 @@ def test_v1_the_open_items_are_the_plan_records_own(tmp_path):
     assert FP.stored_plan_open_items(repository, clock=FrozenClock(datetime(2026, 10, 1, 12, 0, tzinfo=UTC))) == []
 
 
-# --- V2: retries ride on real learner activity only ---------------------------------------------------
+# --- retries ride on real learner activity only -------------------------------------------------------
 
 
 def _due(job_id: str) -> None:
@@ -328,7 +328,7 @@ def test_v2_a_lessons_turn_carries_learner_activity(tmp_path, monkeypatch):
 
 
 def test_v2_characterization_a_worker_origin_pass_still_runs_ordinary_builds(tmp_path, monkeypatch):
-    """Recorded, not decided here: V2 changes only the retry step. A build the pass deferred for
+    """Recorded, not decided here: the activity rule changes only the retry step. A build the pass deferred for
     power is built by the next pass, whatever fired it, the gap worker's poll tick included."""
 
     paths, repository, ctx, rich_author = _rig(tmp_path, monkeypatch, [RF.scene_output()])

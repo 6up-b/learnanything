@@ -1,4 +1,4 @@
-"""S5 (§11.2, G13): the outcome join rebuilds deterministically from one replayer, with no model call."""
+"""The outcome join rebuilds deterministically from one replayer, with no model call."""
 from __future__ import annotations
 
 from datetime import timedelta
@@ -25,7 +25,7 @@ def test_outcome_states(tmp_path):
     assert state([_attempt("a", later, correctness=0.0)])["cold_outcome_state"] == "cold_failure"
     assert state([_attempt("a", later, attempt_type="hinted_attempt")])["cold_outcome_state"] == \
         "contaminated_or_assisted"
-    # A submitted "don't know" is an unaided answer (F12), not declining.
+    # A submitted "don't know" is an unaided answer, not declining.
     assert state([_attempt("a", later, declared_dont_know=1)])["cold_outcome_state"] == "cold_dont_know"
     assert state([_attempt("a", later, attempt_type="dont_know", correctness=None)])["cold_outcome_state"] == \
         "cold_dont_know"
@@ -78,7 +78,7 @@ def test_the_replayer_is_registered_deterministic_and_calls_nothing(tmp_path):
     assert table_counts(repository, ["model_call_receipts", "judgment_ledger"]) == before
 
 
-# -- Codex sources-build review F12 -----------------------------------------------------------------
+# -- an assisted attempt does not mask a later independent one --------------------------------------
 
 
 def test_an_assisted_attempt_no_longer_masks_a_later_independent_one(tmp_path):

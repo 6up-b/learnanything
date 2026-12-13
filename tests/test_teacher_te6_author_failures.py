@@ -1,4 +1,4 @@
-"""Teacher TE6: a delayed check's author failing leaves no word of its draft anywhere (spec_teacher_v2 §7.2).
+"""Generated delayed checks: a check's author failing leaves no word of its draft anywhere.
 
 The author's answer is the sealed question, so its receipts keep no text. A malformed answer fails validation, and a
 validator's error quotes what it rejected: the failure that reaches the worker's log, the job's row and the check's

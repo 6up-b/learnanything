@@ -1,4 +1,4 @@
-"""Pilot audit, regrade agreement, and shadow report (spec §13, Checkpoint 4/5)."""
+"""Pilot audit, regrade agreement, and shadow report."""
 
 from __future__ import annotations
 

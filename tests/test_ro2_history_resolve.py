@@ -1,4 +1,4 @@
-"""Router objective RO2 §6.2, §6.4, §6.5: the versioned resolver's two bindings, the report, the audit
+"""Router objective: the versioned resolver's two bindings, the report, the audit
 and the serve's added cost.
 
 * The resolver: the first qualifying outcome (a graded first attempt on an unseen item of the LO, after
@@ -79,7 +79,7 @@ def test_log_time_interpolation():
 
 def test_both_bindings_score_an_unexposed_cold_outcome(tmp_path):
     """No exposure between the block and an unseen item's first attempt: both bindings score it at its
-    realized lag; the clocks are recorded (fails before RO2: no lo_cold_success receipt, no resolver)."""
+    realized lag; the clocks are recorded."""
 
     paths, _pid, start, unseen = _setup(tmp_path)
     cold = _attempt(paths, "att_cold", unseen[0], _iso(start + timedelta(days=3)))
@@ -114,11 +114,11 @@ def test_an_intervening_lesson_censors_per_protocol_and_is_recorded_under_itt(tm
 
 
 def test_a_reread_past_ads_daily_dose_cap_is_an_intervening_exposure(tmp_path, monkeypatch):
-    """Codex review F3: the learner reads a passage on the LO before the block and rereads it after it,
+    """The learner reads a passage on the LO before the block and rereads it after it,
     the same day; AD's dose cap records one ``passage_viewed`` receipt per LO per day, so the reread has
     none. Coldness reads the uncapped source events through the material view: per protocol is censored
-    ``intervening_exposure`` with the reread listed and the exposure clock from it (fails before the
-    fix: scored, ``exposures == []``, the delay measured from the block)."""
+    ``intervening_exposure`` with the reread listed and the exposure clock from it (the defect: scored,
+    ``exposures == []``, the delay measured from the block)."""
 
     from learnloop.adaptive_difficulty import reading as AR
 
@@ -144,9 +144,9 @@ def test_a_reread_past_ads_daily_dose_cap_is_an_intervening_exposure(tmp_path, m
 
 
 def test_a_helped_answer_of_unknown_timing_scores_as_a_delayed_failure(tmp_path):
-    """Codex review F4: a correct cold answer with a hint whose timing is unknown (AD's censored category)
+    """A correct cold answer with a hint whose timing is unknown (AD's censored category)
     is not an unassisted success: AD's binary event scores it 0, under both bindings, with its help state
-    recorded, never censored away (fails before the fix: censored ``censored_outcome`` under both)."""
+    recorded, never censored away (the defect: censored ``censored_outcome`` under both)."""
 
     from learnloop.adaptive_difficulty.model import CENSORED
 
@@ -180,7 +180,7 @@ def test_a_seen_item_is_not_a_cold_check(tmp_path):
 
 
 def test_the_report_compares_on_the_same_presentations_and_reports_missing_pairs(tmp_path):
-    """``learnloop ad report``'s RO2 block: H3 against mastery_ekf, lo_general+composite and llm_v3 and
+    """``learnloop ad report``'s history forecaster block: H3 against mastery_ekf, lo_general+composite and llm_v3 and
     the lower rung on the same presentations, each with its interval, exploratory, and the draw's pairs."""
 
     from learnloop.adaptive_difficulty.scoring import history_report
@@ -212,10 +212,10 @@ def test_calibration_slopes_shrink_a_new_version_to_the_population():
 
 
 def test_calibration_slopes_converge_on_a_reversed_forecaster():
-    """Codex review F2: a perfectly reversed forecaster's posterior optimum has a negative slope; the fit
+    """A perfectly reversed forecaster's posterior optimum has a negative slope; the fit
     reaches it (the gradient of the log posterior vanishes there) and states its uncertainty at it,
-    never an iterate left at the iteration limit (fails before the fix: undamped Newton oscillated and
-    returned the prior's slope 1.0 with the prior's sds)."""
+    never an iterate left at the iteration limit (the defect: undamped Newton oscillated and returned the
+    prior's slope 1.0 with the prior's sds)."""
 
     from learnloop.adaptive_difficulty import scoring as S
 
@@ -236,7 +236,7 @@ def test_calibration_slopes_converge_on_a_reversed_forecaster():
 
 
 def test_an_unconverged_calibration_fit_is_reported_not_presented():
-    """Codex review F2: a fit that does not converge within its iterations states so, with no slope."""
+    """A fit that does not converge within its iterations states so, with no slope."""
 
     from learnloop.adaptive_difficulty import scoring as S
 
@@ -267,10 +267,10 @@ def test_the_audit_dry_run_calls_and_writes_nothing(tmp_path):
 
 
 def test_the_dry_run_estimates_the_runs_own_output_budget_and_retry(tmp_path):
-    """Codex review F5: with the route's output budget at 16,384 tokens, the dry run reserves what the run
+    """With the route's output budget at 16,384 tokens, the dry run reserves what the run
     reserves (``route.output_tokens`` on each call, passed to ``PaidCalls`` by ``sending.ask_llm``) and
     states the worst case with the one allowed retry at double; the run's own caps read the same charge,
-    so the run admits what the dry run planned (fails before the fix: the dry run used 1,200)."""
+    so the run admits what the dry run planned (the defect: the dry run used 1,200)."""
 
     from learnloop.adaptive_difficulty import history_forecast as HF
     from learnloop.adaptive_difficulty.history_audit import plan_audit
@@ -300,7 +300,7 @@ def test_the_dry_run_estimates_the_runs_own_output_budget_and_retry(tmp_path):
     assert abs(plan["estimated_tokens"] - estimated_call_tokens(prompt, HF.HistoryForecastV1, 16_384)) < 20_000
     assert plan["estimated_tokens"] > 16_384 > 1_200
     assert plan["estimated_tokens_with_retries"] > 2 * plan["estimated_tokens"]
-    # RO2 landing: the dry run says what the estimate counts (prompt bytes as tokens, the reserved output).
+    # The dry run says what the estimate counts (prompt bytes as tokens, the reserved output).
     assert plan["reserved_output_tokens"] == 16_384 and plan["prompt_bytes"] > 0
     assert plan["estimated_tokens"] >= plan["prompt_bytes"] + plan["reserved_output_tokens"]
     assert "upper bound" in plan["estimate_counts"] and "not expected usage" in plan["estimate_counts"]
@@ -356,7 +356,7 @@ def test_the_permuted_run_sends_another_presentations_history(tmp_path):
 
 
 def test_the_serve_transactions_added_cost_is_measured(tmp_path, monkeypatch, record_property):
-    """§6.5: the serve transaction's added cost, measured on a synthetic vault (300 earlier attempts with
+    """The serve transaction's added cost, measured on a synthetic vault (300 earlier attempts with
     answers on the LO, 40 help rows and 40 questions): the time inside ``freeze_history_inputs`` (the
     draw, the bounded reads, both cards and their writes) against the whole serve. The record carries
     the numbers."""

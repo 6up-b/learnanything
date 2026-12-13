@@ -1,4 +1,4 @@
-"""Follow-ups batch 6 (G1): teacher TE1b's router card preference lines.
+"""The lesson-suggestion router card's preference lines.
 
 A pending card's "Not now" (``released``, after a Start whose lesson never opened) is the learner's
 answer, in its own words after the Start's line, never folded into a decline's "not now on X"; an

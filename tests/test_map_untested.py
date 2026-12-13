@@ -1,4 +1,4 @@
-"""Slice A F1: the map exposes evidence, never a default prior as Ready."""
+"""The map exposes evidence, never a default prior as Ready."""
 
 from types import SimpleNamespace
 

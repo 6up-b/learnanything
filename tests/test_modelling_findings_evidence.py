@@ -1,5 +1,5 @@
-"""Modelling-paper observations 15, 17, 18 and 19: misconception resolution, adjudicated certainty, schedule-refusal
-receipts and the Bayesian surprise. Triage: ``docs/reviews/modelling-paper-findings-triage.md`` sections 15 to 19.
+"""Misconception resolution, adjudicated certainty, schedule-refusal receipts and the Bayesian surprise. Triage:
+``docs/reviews/modelling-paper-findings-triage.md`` sections 15 to 19.
 """
 
 from __future__ import annotations
@@ -45,7 +45,7 @@ def test_15_a_held_grade_leaves_a_misconceptions_posterior_where_it_was(tmp_path
 
 
 def test_17_an_adjudicated_lower_bound_never_exceeds_its_posteriors_certainty(tmp_path):
-    """Observation 17: before landing 2 a bounded-trust clarification that disagrees with the grade stored a
+    """The defect: a bounded-trust clarification that disagrees with the grade stored a
     ``shared_certainty_lcb`` of 0.495 above its posterior's certainty 0.294 (the grade's own was 0.696)."""
 
     _paths, vault, repository = split_vault(tmp_path)
@@ -120,10 +120,9 @@ def _with_choice_item(paths, repository):
 
 
 def test_d5_a_deterministic_grade_goes_through_the_calibration_channel(tmp_path):
-    """D5 (MP-27), decided by the owner on 2026-12-08 ("dont exempt"): a deterministic option-letter grade is not
-    exempt from the calibration-channel discount. Certification reads it through the heuristic channel (provider
-    ``deterministic`` resolves to the global prior), so a correct pick banks 0.696 of its attempt mass, like any grade.
-    Until the decision this test was a strict xfail asserting the whole mass (the exemption the old records claimed)."""
+    """A deterministic option-letter grade is not exempt from the calibration-channel discount (ledger MP-27).
+    Certification reads it through the heuristic channel (provider ``deterministic`` resolves to the global prior), so
+    a correct pick banks 0.696 of its attempt mass, like any grade."""
 
     from types import SimpleNamespace
 
@@ -149,7 +148,7 @@ def test_d5_a_deterministic_grade_goes_through_the_calibration_channel(tmp_path)
 
 
 def test_c6_an_adjudications_certainty_discount_is_its_posteriors_certainty(tmp_path):
-    """C6 (MP-34): before landing 2 the adjudicated row stored the trust-blended 0.495 as ``certainty_discount`` where
+    """The defect (ledger MP-34): the adjudicated row stored the trust-blended 0.495 as ``certainty_discount`` where
     every other interpretation stores its own posterior's certainty (0.294 here)."""
 
     _paths, vault, repository = split_vault(tmp_path)
@@ -186,7 +185,7 @@ def test_17_the_invariant_moves_no_certification_mass(tmp_path):
                         vault=vault)
     new_row = dict(repository.active_interpretation_for_observation(observation["id"]))
     posterior = json.loads(new_row["response_posterior_json"])
-    blended = 0.5 * gc.certainty(posterior) + 0.5 * gc.certainty(base)  # what the row stored before landing 2
+    blended = 0.5 * gc.certainty(posterior) + 0.5 * gc.certainty(base)  # what the defect stored
     assert float(new_row["shared_certainty_lcb"]) == pytest.approx(gc.certainty(posterior), abs=1e-12)
     assert gc.certainty(posterior) < blended
     old_row = {**new_row, "shared_certainty_lcb": blended, "certainty_discount": blended}

@@ -1,12 +1,12 @@
 """Who answers "should a probe be asked after this miss?" today, at every site, and what each one writes.
 
-The sites, lettered as the G2 design's inventory (``docs/reviews/refactor-g2-design.md`` §1):
+The sites, lettered as the design's inventory (``docs/reviews/refactor-g2-design.md`` §1):
 
 - A: which lane a miss takes (the rival count), ``followup_run.lanes``;
 - B: the causal repair gate, ``causal_orchestrator.causal_repair_status``;
 - C: the repair entry's hold, ``remediation.start_remediation_episode``;
-- D: FG1's hard refusals, ``followup_run.router.hard_refusal``;
-- E: FG1's class verdict, on the record and never deciding (``followup_run.router.observational``);
+- D: the follow-up workflow's hard refusals, ``followup_run.router.hard_refusal``;
+- E: the follow-up workflow's class verdict, on the record and never deciding (``followup_run.router.observational``);
 - F: the post-miss router, ``followup_run.router.decide`` and the objective gate it draws on;
 - G: the general follow-up's value suppression, ``followups.evaluate_intervention_followup``;
 - H: the scheduler's admission of a probe by value (``read_due_queue``);
@@ -14,11 +14,11 @@ The sites, lettered as the G2 design's inventory (``docs/reviews/refactor-g2-des
 - J: a diagnostic block's continuation, ``probe_blocks.block_complete``;
 - K: an episode's completion by value, ``probe_completion``.
 
-Each test pins the answer the code gives now and the rows it leaves, on the automatic follow-up lane (FG1's
+Each test pins the answer the code gives now and the rows it leaves, on the automatic follow-up lane (the follow-up
 workflow) or on the learner's repair lane (the feedback screen's status, offer and repair calls), for the cases the
 design names: no plan, no room to wait, a lesson at the same boundary, a manual request, a retry, and a presentation
-already committed. They are characterization tests: where an answer is one the probe router's successor means to
-change, the successor's tag changes it and its test says so; below that tag these answers stay.
+already committed. They are characterization tests: where an answer is one the probe router's successor means to change,
+the successor's tag changes it and its test says so; below that tag these answers stay.
 """
 
 from __future__ import annotations
@@ -239,7 +239,7 @@ def test_b_an_existing_pin_is_reused_and_acceptance_asks_no_gate(tmp_path):
     assert stale.accepted and stale.presentation_id == first.presentation_id
 
 
-# -- D and E: FG1's hard refusals and its logged class verdict, on the automatic lane ------------------------------
+# -- D and E: the follow-up workflow's hard refusals and its logged class verdict, on the automatic lane -----------
 
 
 def test_d_not_now_refuses_before_the_router_and_no_question_is_written(tmp_path):
@@ -392,8 +392,9 @@ def test_f_with_no_plan_an_existing_presentation_is_served_with_no_new_value_adm
 
 
 def _lane(env, row, *, offer: bool = True):
-    """The generation slot's decision on the standing plan, the real gates' (FG1's hard refusals and value checks find
-    no factor here and refuse nothing), with the author refusing after it so the arm's own path is what remains."""
+    """The generation slot's decision on the standing plan, the real gates' (the workflow's hard refusals and value
+    checks find no factor here and refuse nothing), with the author refusing after it so the arm's own path is what
+    remains."""
 
     clients = SimpleNamespace(author=AuthorFake(), authoring=None, runtime=env.policy.restraint.runtime)
     jobs._run_probe_lane(env.vault, env.repository, row, choice=SimpleNamespace(factor_id="f", hypothesis_ids=()),
@@ -583,7 +584,7 @@ def test_j_a_generated_followups_block_ends_at_its_one_question_and_value_ends_a
     row = wf.get(repository, outcome.workflow_id)
     vault, _ = ctx.require_vault()
     episode = repository.probe_episode(str(row["probe_episode_id"]))
-    # FG1's one question closes its block whatever value would say, before any observation.
+    # The follow-up workflow's one question closes its block whatever value would say, before any observation.
     _minutes(monkeypatch, 0.01)
     assert block_complete(vault, repository, episode, str(row["presentation_id"])) is True
     # A block of three ordinary probes: its first answer closes it only when the next observation does not pay.

@@ -1,4 +1,4 @@
-"""Reader RW5d P5 (spec_reader_show_me_figures_v1 §10b): ``figures/prefetch.py`` is a composition layer.
+"""``figures/prefetch.py`` is a composition layer.
 
 Nothing imports it back but the desktop sidecar's prefetch runtime (and the tests): not the figure
 service, the plan, the teacher, the evidence side or any host. The import-linter's frozen-cycles
@@ -25,7 +25,7 @@ def test_nothing_imports_the_prefetch_service_back():
 
 
 def test_the_decision_ledger_is_never_read_by_evidence_scheduling_or_serving():
-    """The evidence-never-reads-figures packages (and the plan, the hints) never name the P5 tables;
+    """The evidence-never-reads-figures packages (and the plan, the hints) never name the prefetch tables;
     AD's table and column classes name them only to deny and classify them."""
 
     packages = ("substrate", "learner", "attempts", "scheduling", "goals", "diagnosis", "placement", "field",

@@ -1,5 +1,4 @@
-"""Teacher v2 TE8a: who writes a partial receipt and when, and what the lesson does after it (spec_teacher_v2 §8.3 D,
-§7.2).
+"""Open lessons: who writes a partial receipt and when, and what the lesson does after it.
 
 * One writer, at a desktop boundary: a step (after midnight or otherwise) writes nothing; only the desktop's origin, on
   a writable repository, writes; a boundary while the learner is still in the lesson writes a harmless receipt.
@@ -249,7 +248,7 @@ def test_a_reserved_only_offer_prices_no_check_and_keeps_its_delivery_statistics
     """The only vault item on the topic is held by another lesson's check, and the delivery record has a past success:
     availability is false and generated checks are not priced, so the offer prices no check at all (not one at the
     historical delivery rate); the statistics stay on the record. Below the tag the record has no such field and its
-    check is priced as before."""
+    check is priced from the record."""
 
     from types import SimpleNamespace
 

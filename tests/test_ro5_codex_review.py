@@ -1,16 +1,16 @@
-"""Router objective RO5, Codex review (job 20261105-084800-81ZdBg): each finding reproduced by a test that fails on
-the pre-fix source. Fakes and synthetic data only; no model is asked.
+"""Router objective, the randomized checks and the stop coin: each defect reproduced by a test that fails on the
+source before its fix. Fakes and synthetic data only; no model is asked.
 
-* F1: a check whose grade is held for review, assesses nothing in its current epoch, or has no correctness is no
+* A check whose grade is held for review, assesses nothing in its current epoch, or has no correctness is no
   observation (never a zero), and does not count as completed.
-* F2: the check's administration does not depend on the action: a drawn item the policy also chose is reclassified
+* The check's administration does not depend on the action: a drawn item the policy also chose is reclassified
   as the check, never dropped.
-* F3: the return model is identified by the coin alone: a busy-day confounder that shortens sessions and lengthens
+* The return model is identified by the coin alone: a busy-day confounder that shortens sessions and lengthens
   gaps leaves the slope at zero; a planted causal slope is recovered.
-* F4: the comparison score's cost is the objective's own: minutes carried from before the decision and Reader time.
-* F5: with the check arm off the weight is RO4's even after scores accumulated.
-* F6: a dated use is scored on the goal's own date, never on truncated elapsed days.
-* F7: the goal-date read has a frozen forecast for a goal past the evaluation window.
+* The comparison score's cost is the objective's own: minutes carried from before the decision and Reader time.
+* With the check arm off the weight is its seed even after scores accumulated.
+* A dated use is scored on the goal's own date, never on truncated elapsed days.
+* The goal-date read has a frozen forecast for a goal past the evaluation window.
 * Closed scores stay closed: the completion rate a score reads is the one at its window's close.
 """
 
@@ -39,7 +39,7 @@ from tests.ro5_checks_helpers import _env, _row, _trace, grade_checks
 from tests.ro5_stop_coin_helpers import ARMS_OFF
 
 
-# -- F1 ------------------------------------------------------------------------------------------------------
+# -- a check with no correctness is no observation -----------------------------------------------------------
 
 
 def _completed(env):
@@ -105,7 +105,7 @@ def test_f1_a_missing_label_is_excluded_never_a_zero():
     assert C._label({"correctness": 1.0, "hints_used": 1}, assisted=False) == 0.0
 
 
-# -- F2 ------------------------------------------------------------------------------------------------------
+# -- the check does not depend on the action -----------------------------------------------------------------
 
 
 def test_f2_the_check_is_administered_whatever_the_policy_chose(tmp_path):
@@ -132,7 +132,7 @@ def test_f2_the_check_is_administered_whatever_the_policy_chose(tmp_path):
     assert chose_others[0].replaced == "c" and chose_others[0].detail["collision"] is False
 
 
-# -- F3 ------------------------------------------------------------------------------------------------------
+# -- the return model is identified by the coin alone --------------------------------------------------------
 
 
 def _coin_rows(rng, n, *, slope, p=0.1, confounder=1.0, observed_availability=False):
@@ -172,7 +172,7 @@ def test_f3_a_planted_causal_slope_is_recovered_through_the_coin():
     assert SC.fit_return_slope(policy_only, 0.5).source == "prior"
 
 
-# -- F4 ------------------------------------------------------------------------------------------------------
+# -- the score's cost is the objective's own -----------------------------------------------------------------
 
 
 def _activity_db(attempts, reader=()):
@@ -212,7 +212,7 @@ def test_f4_the_cost_counts_reader_time_as_the_serving_clock_does():
     assert _scored_cost(_activity_db([], reader=[("2026-01-02T12:00:00Z", 1800)])) == pytest.approx(18.0)
 
 
-# -- F5 ------------------------------------------------------------------------------------------------------
+# -- with the check arm off the weight stays at its seed -----------------------------------------------------
 
 
 def _planted_scores(*_args, **_kwargs):
@@ -239,7 +239,7 @@ def test_f5_the_check_arm_off_restores_ro4s_weight_after_scores_accumulated(tmp_
     assert "scores_version" not in weights["off"][1]
 
 
-# -- F6 ------------------------------------------------------------------------------------------------------
+# -- a dated use is scored on its own date -------------------------------------------------------------------
 
 
 def test_f6_a_fractional_delay_is_scored_on_the_goals_own_date():
@@ -257,7 +257,7 @@ def test_f6_a_fractional_delay_is_scored_on_the_goals_own_date():
     assert S.dated_use_date({}, row, {"goal_id": "g1", "at_days": 0.75}) == "2026-01-02"
 
 
-# -- F7 ------------------------------------------------------------------------------------------------------
+# -- a frozen forecast for a goal past the window ------------------------------------------------------------
 
 
 def test_f7_the_trace_freezes_every_dated_goals_forecast_beyond_the_window():
@@ -305,7 +305,7 @@ def test_a_closed_scores_completion_rate_is_the_one_at_its_close(tmp_path, monke
 
     monkeypatch.setattr(S, "score_decision", spy)
     calls = []
-    # Landing ruling R1: the rate is read through the ledger as of the window's closure.
+    # The rate is read through the ledger as of the window's closure.
     monkeypatch.setattr(C.Ledger, "completion", lambda self, closure: calls.append(closure.local_date) or {"rate": 0.5})
     connection = sqlite3.connect(":memory:")
     connection.row_factory = sqlite3.Row

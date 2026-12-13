@@ -1,11 +1,11 @@
-"""UX-13: a new learner's first document gets its questions (UX journey audit, part 2).
+"""A new learner's first document gets its questions.
 
-The walks on the live route (the ChatGPT plan) wrote answers a little over the
+On the live route (the ChatGPT plan) a model writes answers a little over the
 size each step asks for: inventory windows up to 3,169 output tokens against
-3,000, a synthesis pass 10,352 against 10,000. Each was refused after it was
-paid for, nothing retried on its own, and the book's questions never came.
+3,000, a synthesis pass 10,352 against 10,000. Refusing each after it was paid
+for, with nothing retried on its own, would leave the book without questions.
 
-The rule now: the working size is what the model is asked to aim for; a
+The rule: the working size is what the model is asked to aim for; a
 complete, valid answer is kept up to the step's ceiling (an inventory window:
 ``inventory_output_ceiling_tokens``; a synthesis pass: what the run's total
 output budget leaves), and an answer over it is refused and not kept. An

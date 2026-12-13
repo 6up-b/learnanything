@@ -1,18 +1,15 @@
-"""UX Phase 1 landing on main: the composition checks main's tracks ask of it.
+"""The Add flow composed with the exam, spend and quick-check rules.
 
-* Exams (main's facet-locks landing: ``held_out_evaluation`` units are exam
-  material whatever their member's role, withheld from tutor and models): an
-  automatic build never takes exam material as teaching, and the reading step
-  never offers it as reading. Both read main's exam predicate
-  (``source_retrieval.corpus``), the book's own held-out units included
-  before its first study map exists.
-* Spend (the owner's 2026-10-13 caps direction): the request gate an
-  automatic build installs works with no money limit (no per-operation cap)
-  and still stops a cancelled build's requests.
-* RW1a's passage-scoped quick check: the landing refused it for a book kept
-  on this computer (UX review F1). That per-book choice is retired (owner,
-  2026-10-13; reading-hardening part 3), so the two tests below now pin that
-  a book still carrying it gets its check like any other.
+* Exams (``held_out_evaluation`` units are exam material whatever their
+  member's role, withheld from tutor and models): an automatic build never
+  takes exam material as teaching, and the reading step never offers it as
+  reading. Both read the exam predicate (``source_retrieval.corpus``), the
+  book's own held-out units included before its first study map exists.
+* Spend: the request gate an automatic build installs works with no money
+  limit (no per-operation cap) and still stops a cancelled build's requests.
+* The passage-scoped quick check: the per-book "keep on this computer"
+  choice is retired, so the two tests below pin that a book still carrying
+  it gets its check like any other.
 """
 
 from __future__ import annotations
@@ -122,12 +119,11 @@ def test_the_request_gate_works_without_a_money_limit():
         gate.admit(Metered(), purpose="chat_request", prompt="x", budget=10)
 
 
-# -- RW1a's passage check for a book that kept the retired choice -------------
+# -- the passage check for a book that kept the retired choice ----------------
 #
-# The landing refused RW1a's reconnect quick check for a book kept on this
-# computer, when asked and when its job ran. The per-book choice is retired
-# (owner, 2026-10-13): a book whose ``source_artifacts.keep_local`` is still
-# set gets its check, both ways.
+# The per-book "keep on this computer" choice is retired: a book whose
+# ``source_artifacts.keep_local`` is still set gets its reconnect quick check,
+# when asked and when its job runs.
 
 
 def _carry_retired_keep_local(repo, source_id):

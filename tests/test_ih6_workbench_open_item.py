@@ -1,4 +1,4 @@
-"""Instruct hand-off IH6 (spec_instruct_handoff_v1 §7b): an open workbench is an open item for the plan.
+"""Instruct hand-off: an open workbench is an open item for the plan.
 
 While a workbench problem of the plan's current practice session is open, a read of the plan writes no decision and starts
 no job; a serve still decides; closing the problem lets the next read draw. Fakes only; no model call.
@@ -260,8 +260,8 @@ def _reader_problem(env) -> dict[str, Any]:
 
 
 def test_with_no_session_open_a_reader_problem_touched_today_holds(tmp_path):
-    """The owner's decision 3 (Nov 9): with no practice session open, an open Reader problem holds a read, if it was
-    touched on the plan's current day."""
+    """With no practice session open, an open Reader problem holds a read, if it was touched on the plan's current
+    day."""
 
     env = _env(tmp_path, toml=QUIET, session_id=None)
     env.session_id = None
@@ -294,7 +294,7 @@ def test_with_no_session_open_a_reader_problem_from_an_earlier_day_holds_nothing
     ("2026-07-01T03:30:00Z", "2026-06-30T04:00:00Z"),  # the local date, not the UTC one
 ])
 def test_the_days_start_is_local_midnight_on_daylight_saving_change_days(monkeypatch, now, midnight):
-    """Review 3, m4: decision 3's day boundary is the local date's own midnight, with that instant's UTC offset, not
+    """The no-session rule's day boundary is the local date's own midnight, with that instant's UTC offset, not
     today's offset applied to hour 0 (an hour off on change days)."""
 
     import time as _time
@@ -330,7 +330,7 @@ def test_with_no_session_open_a_serve_still_decides_over_a_reader_problem(tmp_pa
 
 
 def test_with_a_session_open_a_reader_problem_from_before_it_still_holds_nothing(tmp_path):
-    """Decision 3 is only for no session open: with one open, membership stays the session's (§7b item 5)."""
+    """The no-session rule is only for no session open: with one open, membership stays the session's."""
 
     env = _env(tmp_path, toml=QUIET, session_id=None)
     env.session_id = None
@@ -378,7 +378,8 @@ def test_a_reader_problem_that_is_not_an_item_yet_counts(world):
 
 
 def test_leaving_it_for_now_does_not_close_it(world):
-    """"Leave for now" keeps the problem open (RW2a), and looking something up mid-question logs one: the Nov 8 failure."""
+    """"Leave for now" keeps the problem open, and looking something up mid-question logs one: a real failure's
+    shape."""
 
     env = world
     workbench = _open_workbench(env)
@@ -403,8 +404,8 @@ def test_a_problem_whose_item_was_answered_on_the_answer_box_holds_nothing(world
 
 
 def test_a_long_lived_problem_in_a_long_lived_session_holds_reads_only_and_can_be_left(tmp_path):
-    """The Nov 7-8 shape: one practice session across a day, its problem still open the next morning. No time limit: the
-    plan waits for the learner's step, and Today says so."""
+    """A real trace's shape: one practice session across a day, its problem still open the next morning. No time
+    limit: the plan waits for the learner's step, and Today says so."""
 
     env = _env(tmp_path, toml=QUIET)
     _start_session(env, at=iso(env.clock.now() - timedelta(minutes=5)))
@@ -431,7 +432,7 @@ def test_a_long_lived_problem_can_be_stepped_past_with_a_serve(tmp_path):
     assert advance(env, serve=True)[1]["kind"] != E.QUESTION_IN_PROGRESS_STEP
 
 
-# -- IH2 and IH3 ---------------------------------------------------------------------------------------------------------
+# -- offers, follow-ups and the learner's choices ------------------------------------------------------------------------
 
 
 @pytest.mark.usefixtures("offerable")
@@ -514,7 +515,7 @@ def test_the_options_read_draws_nothing_and_a_choice_is_still_served(world):
     assert len(rows(env, "learner_pick")) == 1
 
 
-# -- the Nov 8 shape ----------------------------------------------------------------------------------------------------
+# -- a real trace's shape -----------------------------------------------------------------------------------------------
 
 
 def test_the_nov_8_shape_draws_after_the_attempt_with_that_attempt_in_its_evidence(tmp_path):
@@ -527,7 +528,7 @@ def test_the_nov_8_shape_draws_after_the_attempt_with_that_attempt_in_its_eviden
     workbench = _open_workbench(env, item)  # 12:34 pm
     env.clock.advance(3)
     decisions = len(_plan_rows(env))
-    assert advance(env, serve=False)[1]["kind"] == E.QUESTION_IN_PROGRESS_STEP  # 12:37 pm: what drew the offer on Nov 8
+    assert advance(env, serve=False)[1]["kind"] == E.QUESTION_IN_PROGRESS_STEP  # 12:37 pm: what drew the offer
     assert len(_plan_rows(env)) == decisions
     env.clock.advance(31)
     answered_at = env.now_iso()  # 1:08 pm

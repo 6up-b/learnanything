@@ -1,4 +1,4 @@
-"""A teach-back summary with the learner's words owes a point or quote: asked once more, then saved as before."""
+"""A teach-back summary with the learner's words owes a point or quote: asked once more, then saved anyway."""
 
 import json
 from types import SimpleNamespace

@@ -1,4 +1,4 @@
-"""Reader workbench RW2c: the logged draw between equally good passages (spec_reader_workbench_v1 §5.10, G39).
+"""The Reader workbench: the logged draw between equally good passages.
 
 A draw happens only between passages that all passed the judge (a verified
 retrieval; for worked examples, the best verdict class, so
@@ -32,7 +32,7 @@ class BridgeFake:
 
     def __call__(self, vault, repository, *, context, question_md, learning_object_ids, item):
         self.calls.append(context)
-        # T6's manifest names the spans its judge passed (fix round 2, 4).
+        # The source retrieval's manifest names the spans its judge passed.
         return self.spans, {"basis": self.basis,
                             "span_keys": [f"{span['extraction_id']}/{span['span_id']}" for span in self.spans]}
 
@@ -49,7 +49,7 @@ def test_the_draw_is_uniform_logged_and_reproduces_from_its_seed():
     assert json.loads(columns["drawn_option_json"])["option_id"] == f"ext:s{drawn.index + 1}"
     assert columns["propensity"] == drawn.propensity and columns["seed"] == "seed-a"
     assert sum(json.loads(columns["probabilities_json"]).values()) == pytest.approx(1.0)
-    # Fewer than two options: nothing is drawn (the first is shown as before).
+    # Fewer than two options: nothing is drawn (the first is shown).
     assert passage_draw.draw(SPANS[:1], seed="x") is None
 
 

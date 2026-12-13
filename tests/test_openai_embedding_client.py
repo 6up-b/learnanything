@@ -153,7 +153,7 @@ def test_explicit_embedding_route_never_uses_env_active_or_fallback(tmp_path, mo
     config = LearnLoopConfig()
     config.embedding.enabled = True
     config.ai.fallback_provider = "codex"
-    # Unset is the code-default embedding profile (owner, 2026-10-12), never
+    # Unset is the code-default embedding profile, never
     # LEARNLOOP_AI_PROVIDER, the active provider or the fallback.
     assert config.ai.routing.embedding == "openrouter_embedding"
     selection = provider_for_task(config, "embedding")
@@ -222,8 +222,8 @@ def test_template_keeps_ai_comments_on_ai_and_no_project_jargon():
 
 
 def test_embedding_route_defaults_but_a_vault_that_never_enables_embeddings_sends_nothing(tmp_path, monkeypatch):
-    """Owner decision 2026-10-12: the route defaults to openrouter_embedding,
-    still gated by embedding.enabled (default false)."""
+    """The route defaults to openrouter_embedding, still gated by
+    embedding.enabled (default false)."""
     from learnloop.config.schema import AIRoutingConfig
 
     module = install_fake_openai(monkeypatch)
@@ -243,7 +243,7 @@ def test_embedding_route_defaults_but_a_vault_that_never_enables_embeddings_send
 
 
 def test_gemini_embedding_2_embeds_page_images_through_openrouter_multimodal_input(monkeypatch):
-    # Slice 2 T6's B4: an image is one {"content": [image_url part]} input; the
+    # An image is one {"content": [image_url part]} input; the
     # receipt hashes only a digest of the image, never the bytes.
     built, sdk = client(monkeypatch, response([0, 2], [3, 4]), model="google/gemini-embedding-2")
     assert built.modalities == {"text", "image"}

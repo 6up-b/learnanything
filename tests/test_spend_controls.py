@@ -1,4 +1,4 @@
-"""Spend admission uses no provider, owner settings, or tracked working vault."""
+"""Spend admission uses no provider, developer settings, or tracked working vault."""
 from dataclasses import replace
 import json
 from types import SimpleNamespace
@@ -94,7 +94,7 @@ def test_failed_attempt_actual_cost_overrun_stops_next_request():
 def test_caps_and_estimates_reject_invalid_numbers(dimension, bad):
     if dimension == "estimated_usd" and bad is None:
         # None is a budget with no money cap (an unset per-operation cap of the
-        # source service, owner 2026-10-13; shared envelopes still bound it)
+        # source service; shared envelopes still bound it)
         # and an unknown estimate: both accepted.
         assert SpendCaps(max_estimated_usd=None).max_estimated_usd is None
         assert SpendEstimate(estimated_usd=None).estimated_usd is None
@@ -224,7 +224,7 @@ def test_declared_caps_persist_on_real_receipt_for_success_and_failure(tmp_path)
 
 
 def test_subscription_budget_estimates_only_and_keeps_count_caps():
-    """Slice A §5 rule 6: Codex runs on the subscription without token/USD caps."""
+    """Codex runs on the subscription without token/USD caps."""
     from learnloop.ai.spend import is_subscription_transport
 
     caps = SpendCaps(max_candidates=1, max_pairs=1, max_calls=2, max_retries=0,

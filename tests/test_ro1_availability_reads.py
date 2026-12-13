@@ -1,8 +1,8 @@
-"""Router objective RO1 §5.3, landing ruling R1: every decision-time read of ``practice_attempts`` with a
+"""Router objective: every decision-time read of ``practice_attempts`` with a
 time cutoff goes through one availability predicate (``learnloop.db.attempt_availability.attempt_time_sql`` in
 SQL, ``known_at`` over a loaded row).
 
-* Codex's reproductions (scoped verify 20261104-185356-AhtxsL): an exam that happened May 1 and was
+* The reproductions: an exam that happened May 1 and was
   imported May 19 is not in the adaptive-difficulty frozen history card, the diagnoser's prior
   history, the confidence taps or the learner context at a May 5 cutoff, at the tag with
   ``[router_objective] available_at_reads`` on; with the switch off and below the tag it is, as in
@@ -12,7 +12,7 @@ SQL, ``known_at`` over a loaded row).
 * :func:`test_every_time_cutoff_read_of_attempts_uses_the_predicate_or_is_allowlisted`: an upper time
   bound on ``created_at`` in any SQL that reads ``practice_attempts`` in ``src/`` either sits in a
   function that asks the predicate or is named, with its reason, on :data:`OCCURRENCE_TIME_READS`
-  (outcomes, FSRS, mastery, write paths and reports keep occurrence time, spec §5.3).
+  (outcomes, FSRS, mastery, write paths and reports keep occurrence time).
 
 Fakes only; no model call.
 """
@@ -120,8 +120,8 @@ def test_the_exam_rows_before_an_imported_target_follow_the_import(tmp_path, ver
 # -- a backdated ordinary attempt (the confidence taps, the reader's learner state) ---------------------------
 #
 # Exam material is withheld from these contexts and an exam import carries no tap, so the cutoff is shown
-# on an ordinary answer written with a past created_at and its receipt time, as ruling R5 requires of any
-# future backdating writer.
+# on an ordinary answer written with a past created_at and its receipt time, as any backdating writer must
+# record.
 
 
 def _backdated(tmp_path, version: str, toml: str | None):
@@ -215,7 +215,7 @@ _READS_ATTEMPTS = re.compile(r"\b(?:FROM|JOIN)\s+practice_attempts\b", re.I)
 _UPPER_BOUND = re.compile(
     r"\bcreated_at\s*(?:<=|<(?!>))|(?:>=|>)\s*(?:\w+\.)?created_at\b|\bcreated_at\s+BETWEEN\b", re.I)
 
-#: Reads that keep occurrence time (spec §5.3: outcomes, FSRS, mastery and reports; and write paths,
+#: Reads that keep occurrence time (outcomes, FSRS, mastery and reports; and write paths,
 #: which label the attempt being written), each with its reason. ``(module, function)``.
 OCCURRENCE_TIME_READS: dict[tuple[str, str], str] = {
     ("learnloop/db/stores/answered_revision.py", "all_answered_revisions"):
@@ -379,7 +379,7 @@ def test_a_cutoff_assembled_from_fragments_is_discovered():
 
 
 def test_the_decision_time_readers_ask_the_predicate():
-    """The readers ruling R1 names, and every other decision-time one: they ask the predicate (a
+    """The readers the reproductions name, and every other decision-time one: they ask the predicate (a
     Python-side cutoff over loaded rows is not visible to the SQL scan, so these are named)."""
 
     expected = {
@@ -392,11 +392,11 @@ def test_the_decision_time_readers_ask_the_predicate():
         ("learnloop/confidence_events.py", "learner_events"),
         ("learnloop/learner_context.py", "_traces"),
         ("learnloop/reader_learner_state.py", "_build"),
-        # RO2: the full-history forecaster's card (its scope's attempts and the other topics').
+        # The full-history forecaster's card (its scope's attempts and the other topics').
         ("learnloop/adaptive_difficulty/history_card.py", "attempts"),
-        # Router objective RO6 (§10): every feature read of the learned tail (the traces and RO0's receipts it
-        # rebuilds features from) and the dated reward's imported result ask the predicate; the imported result is
-        # read by one as-of reader the transitions and the contrasts' returns share (Codex review of RO6, F5).
+        # Every feature read of the learned tail (the traces and the receipts it rebuilds features from) and the
+        # dated reward's imported result ask the predicate; the imported result is read by one as-of reader the
+        # transitions and the contrasts' returns share.
         ("learnloop/router_objective/tail_data.py", "logged"),
         ("learnloop/router_objective/tail_data.py", "_receipt"),
         ("learnloop/router_objective/scores.py", "exam_result_known"),
@@ -413,7 +413,7 @@ def test_the_decision_time_readers_ask_the_predicate():
 def _table_named_cutoff_reads() -> Iterator[tuple[str, str, int, bool]]:
     """(module, function, line, asks the predicate) for each call that names ``practice_attempts`` as a
     table argument beside a WHERE literal with an upper time bound on ``created_at``: reads through a
-    material view's ``rows(connection, table, where, ...)`` or a bounded wrapper (RO2's history card),
+    material view's ``rows(connection, table, where, ...)`` or a bounded wrapper (the history card),
     which carry no ``FROM practice_attempts`` for :func:`_cutoff_reads` to see."""
 
     for path in sorted(SRC.rglob("*.py")):
@@ -435,7 +435,7 @@ def _table_named_cutoff_reads() -> Iterator[tuple[str, str, int, bool]]:
 
 
 def test_table_named_cutoff_reads_of_attempts_ask_the_predicate():
-    """RO2's landing: the structural guard covers reads that name the table rather than spell its SQL
+    """The structural guard covers reads that name the table rather than spell its SQL
     (the history card's bounded reads through the serve's material view). Each asks the predicate, and
     the history card's is among them (no stale scan)."""
 

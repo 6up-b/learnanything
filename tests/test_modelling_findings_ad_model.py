@@ -1,8 +1,7 @@
-"""Modelling-paper observations 7 and 9 and the plan review's C5: AD's subject-view coordinate creation
-(``adaptive_difficulty.model.Bank``, ``adaptive_difficulty.relatedness.VaultStructure``,
-``adaptive_difficulty.state.View.projection``). All are reached only with ``learned_coupling`` on (off by default and
-in every vault, owner 2026-12-08). Triage: ``docs/reviews/modelling-paper-findings-triage.md`` sections 7 and 9, C5
-and "Landing: AD coupling".
+"""AD's subject-view coordinate creation (``adaptive_difficulty.model.Bank``,
+``adaptive_difficulty.relatedness.VaultStructure``, ``adaptive_difficulty.state.View.projection``). All are reached only
+with ``learned_coupling`` on (off by default and in every vault). Triage:
+``docs/reviews/modelling-paper-findings-triage.md`` sections 7 and 9, C5 and "Landing: AD coupling".
 """
 
 from __future__ import annotations
@@ -35,7 +34,7 @@ def _two_partners_sharing_a_facet() -> tuple[M.Bank, VaultStructure]:
 
 
 def test_07_a_virtual_coordinate_predicts_what_the_created_one_holds():
-    """Before the coupling landing ``Bank.virtual`` assigned a repeated regressor (last write wins) where creation
+    """The defect: ``Bank.virtual`` assigned a repeated regressor (last write wins) where creation
     summed it: at the grid's most-coupled row the virtual F:f had mean 0.2033 and variance 0.6859, the created one
     0.6098 and 0.9703."""
 
@@ -62,7 +61,7 @@ def _many_name_one() -> VaultStructure:
 
 
 def test_09_the_prior_correlation_of_two_coupled_facets_does_not_depend_on_creation_order():
-    """Before the coupling landing each LO kept its own top three after symmetrizing (L kept M1-M3, M4 kept L), so
+    """The defect: each LO kept its own top three after symmetrizing (L kept M1-M3, M4 kept L), so
     the prior correlation of F:f and F:g4 was 0.375 when f was created first and 0.0 when g4 was."""
 
     structure = _many_name_one()
@@ -116,7 +115,7 @@ def test_09_a_proposal_in_force_later_changes_the_matching_only_from_its_time():
 
 
 def test_09_the_matching_cache_keeps_one_matching_whatever_the_proposal_history():
-    """The review of the coupling landing: a cache keyed per proposal boundary kept one matching per boundary visited
+    """The defect: a cache keyed per proposal boundary kept one matching per boundary visited
     (1,000 for 1,000 proposals). Only the latest is kept; an earlier time recomputes, with the same result as a
     structure that never cached."""
 
@@ -146,7 +145,7 @@ def test_09_the_matching_cache_keeps_one_matching_whatever_the_proposal_history(
 
 
 def test_c5_two_new_coupled_facets_on_one_item_carry_their_mutual_covariance():
-    """The plan review's C5: ``View.projection`` virtualized each new coordinate against the existing ones only, so an
+    """The defect: ``View.projection`` virtualized each new coordinate against the existing ones only, so an
     item on two new coupled facets was predicted as if their topic parts were independent, while answering it
     creates the second regressed on the first. The prediction must equal the one after the item's coordinates are
     created (exact for a Gaussian: creating a coordinate no observation touched changes no prediction)."""
@@ -197,11 +196,12 @@ def _count_reach(monkeypatch) -> dict[str, int]:
 
 def test_with_learned_coupling_off_ad_computes_the_base_codes_bytes(monkeypatch):
     """The untagged claim as an equality: a fixed synthetic history replayed with coupling off (its structure coupled
-    in every way the landing changed) gives every view's state hash, the serialized state rows and trace, and the
+    in every way the coupling code reads) gives every view's state hash, the serialized state rows and trace, and the
     float64 bytes of the projections and predictions of probes on missing multi-facet and partially existing
-    coordinates, exactly as the code before the landing computed them (``tests/goldens/ad_coupling_off.json``, written
-    by ``origin/main`` ``65837ad0f5``, rewritten label-free at the second floor; ``tests/ad_coupling_off_golden_helpers.py``). A one-ULP change to a predicted
-    variance fails it (checked when it was written). None of the changed paths is reached."""
+    coordinates, exactly as the code without coupling computed them (``tests/goldens/ad_coupling_off.json``, written
+    by ``origin/main`` ``65837ad0f5``, rewritten label-free at the second floor;
+    ``tests/ad_coupling_off_golden_helpers.py``). A one-ULP change to a predicted variance fails it (checked when it
+    was written). None of the coupling paths is reached."""
 
     from tests.ad_coupling_off_golden_helpers import GOLDEN, compute
 
@@ -215,7 +215,7 @@ def test_with_learned_coupling_off_ad_computes_the_base_codes_bytes(monkeypatch)
 
 
 def test_with_learned_coupling_off_the_coupling_landing_is_never_reached(tmp_path, monkeypatch):
-    """Why the coupling landing needs no tag (owner 2026-12-08: ``learned_coupling`` is off in every vault): with it
+    """Why the coupling code needs no tag (``learned_coupling`` is off in every vault): with it
     off the structure holds no coupling, so the matching keeps no pair, no coordinate is regressed and no virtual
     coordinate is chained, and AD's replay, rebuild and predictions are those of the code before it. The same vault
     with coupling on reaches the matching and the regression (the control). The equality with the base code's bytes

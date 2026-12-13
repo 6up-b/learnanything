@@ -1,6 +1,6 @@
-"""Slice 2 T6 at its merge: retrieval degrades when Codex is out.
+"""Source retrieval degrades when Codex is out.
 
-T6's four routes are unset by default, so the live rewrite (``source_query_rewrite``)
+Its four routes are unset by default, so the live rewrite (``source_query_rewrite``)
 and the tutor-span verification (``source_rerank``) follow ``ai.active_provider``,
 which is Codex. When Codex is exhausted (every turn raises ``CodexUnavailable``)
 or not ready at all, the design is: the library search keeps its keyword and
@@ -47,7 +47,7 @@ class ExhaustedCodex:
 
 @pytest.fixture
 def codex(monkeypatch):
-    """Route T6's unset LLM routes to a fake Codex; ``codex.ready`` toggles readiness."""
+    """Route source retrieval's unset LLM routes to a fake Codex; ``codex.ready`` toggles readiness."""
 
     import learnloop.practice_index.paid as paid
 
@@ -58,8 +58,8 @@ def codex(monkeypatch):
         if task not in T6_LLM_ROUTES:
             return real(vault_root, config, task, explicit=explicit, **kwargs)
         state.tasks.append((task, explicit))
-        # The profile the route resolved (T1 landing: a routed plan route now
-        # resolves unpinned, and resolve_client checks it is the planned one).
+        # The profile the route resolved (a routed plan route resolves
+        # unpinned, and resolve_client checks it is the planned one).
         from learnloop.ai.routing import provider_for_task
 
         name = explicit or provider_for_task(config, task).provider_name
@@ -84,7 +84,7 @@ def test_the_unset_t6_routes_follow_the_active_plan_profile(tmp_path):
 
     paths, _repository = setup(tmp_path, embed=False)
     vault = loaded(paths)
-    # Plan-first transport T1: the active profile is the tool-free ChatGPT plan.
+    # The plan-first transport: the active profile is the tool-free ChatGPT plan.
     assert vault.config.ai.active_provider == "chatgpt"
     for task in T6_LLM_ROUTES:
         assert getattr(vault.config.ai.routing, task) is None

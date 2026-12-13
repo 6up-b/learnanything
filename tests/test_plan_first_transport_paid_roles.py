@@ -1,21 +1,19 @@
-"""Plan-first transport T1, landing onto main: the paid roles ask too.
+"""Plan-first transport: the paid roles ask too.
 
-T1's route-resolution property (``tests/test_plan_first_transport.py``,
+The route-resolution property (``tests/test_plan_first_transport.py``,
 section 1) resolves every ``AITask`` through ``ready_client_for_task``. The
-paid roles do not: hints, the workbench check and RW2c's comparison lines
-(``workbench.check.CheckRoute``), RW2c's worked-example search (the
-``source_retrieval`` roles), RW5a's figure author (``figures.routes``), the
+paid roles do not: hints, the workbench check and its comparison lines
+(``workbench.check.CheckRoute``), the worked-example search (the
+``source_retrieval`` roles), the figure author (``figures.routes``), the
 AD LLM routes, the practice-index and source-service judges each plan a
 ``PaidRoute`` (``practice_index.paid.plan_route``) and build it with
-``resolve_client``. That path must follow the same owner decisions
-(2026-10-21): every such route resolves to a plan profile by default, an
+``resolve_client``. That path must follow the same rules: every such route resolves to a plan profile by default, an
 unavailable plan reports "unavailable" AND asks about OpenRouter (when it is
 set up and the feature's price is set), a grant routes the task to OpenRouter
 priced as metered (never as the subscription), a ready plan is always used
 first, and a pinned selection or a readiness probe is never replaced. Nothing
 is sent anywhere. Every task on the merged tree is enumerated
-(``get_args(AITask)``), so a task a later stage adds is covered by
-construction.
+(``get_args(AITask)``), so a task added later is covered by construction.
 """
 from __future__ import annotations
 

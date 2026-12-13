@@ -1,4 +1,4 @@
-"""First questions arrive, the screen half (UX audit P11, F20): the facts a book
+"""First questions arrive, the screen half: the facts a book
 card's status line carries so Today can offer a new learner's first questions,
 or say truthfully what must happen first.
 
@@ -82,7 +82,7 @@ class _InterruptedSynthesis(FakeBookSynthesisClient):
         raise AIInterrupted("Stopped.")
 
 
-# -- A1: how far a build is ---------------------------------------------------------
+# -- how far a build is -------------------------------------------------------------
 
 
 def _job(job_type, status, current=None, total=None):
@@ -114,7 +114,7 @@ def test_a_building_books_line_says_how_far_along_it_is(tmp_path):
     line = _line(root, repo, item)
 
     assert line["tone"] == "working"
-    assert line["text"] == "Getting Ch. 1–2 ready for questions"  # the card says what Today says (UX-30)
+    assert line["text"] == "Getting Ch. 1–2 ready for questions"  # the card says what Today says
     # Two chapters: two inventory windows kept, then the synthesis on its one pass.
     inventory = next(job for job in repo.ingest_jobs_for_batch(batch_id) if job["job_type"] == "inventory")
     assert (inventory["current_window"], inventory["total_windows"]) == (2, 2)
@@ -125,7 +125,7 @@ def test_a_building_books_line_says_how_far_along_it_is(tmp_path):
 
 def test_the_duration_is_this_librarys_own_measured_one(tmp_path):
     root, repo, jobs, _first, _first_batch = _book(tmp_path)
-    # Another book: the same bytes under another name are the first book again (UX-57).
+    # Another book: the same bytes under another name are the first book again.
     root, repo, _jobs_, item, batch_id = _book(tmp_path, name="second_book.md", root=root,
                                                text=BOOK_MARKDOWN + "\nA second book's own closing line.\n")
     _as_running(repo, batch_id)
@@ -137,7 +137,7 @@ def test_the_duration_is_this_librarys_own_measured_one(tmp_path):
     assert line["minutes"] == 0.0
 
 
-# -- A2: whether a stopped build already tried again on its own ----------------------
+# -- whether a stopped build already tried again on its own --------------------------
 
 
 def _row(status="failed", code="AITurnTimeout", job_type="bootstrap_synthesis", auto=True, reuse=False):
@@ -183,7 +183,7 @@ def test_a_build_that_stopped_without_a_retry_says_so_too(tmp_path):
     assert line["retried"] is False
 
 
-# -- A3: the questions the learner's finished sections gave --------------------------
+# -- the questions the learner's finished sections gave ------------------------------
 
 
 def _finish_section(repo, item, section_id):
@@ -606,7 +606,7 @@ def test_chapters_found_does_not_borrow_question_progress(tmp_path, monkeypatch)
     assert "progress" not in line
 
 
-# -- UX-44: which of a book's questions can be asked now ---------------------------------------------------------------
+# -- which of a book's questions can be asked now ----------------------------------------------------------------------
 
 
 def _answer(root, repo, item_id, *, clock=None):

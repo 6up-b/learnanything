@@ -1,21 +1,21 @@
-"""Reader RW5d P3: figures as a help kind (spec_reader_show_me_figures_v1 §6.4, §11.2-§11.4; G-SM15..G-SM18).
+"""Figures as a help kind.
 
-* **G-SM15.** A figure opened during an attempt adds exactly one
+* **One hint-equivalent.** A figure opened during an attempt adds exactly one
   hint-equivalent at Submit, however often it is reopened (its job read
   again, ``figure.open``, a "not right?" version); feedback-screen figures
   add none; a figure whose text overlaps the key writes the ``tutor_answer``
   reveal with basis ``figure:<id>``.
-* **G-SM16.** On a check on your own: no figure is offered; a request
+* **A check on your own.** On a check on your own: no figure is offered; a request
   without the take step's token is refused under ``cold_attempt`` before
   any model call; the take step converts the attempt first (its row is the
   one hint-equivalent) and the request carrying its token is built under
   ``assisted_practice``.
-* **G-SM17.** ``explore_figure`` is an option only with a qualifying
+* **The chooser.** ``explore_figure`` is an option only with a qualifying
   existing figure (its place in the books treats the item's topic), never
   one built from the item's own blocks; its propensity is logged; never
   offered cold.
-* **G-SM18.** ``help_outcomes`` lists ``figure`` deterministically
-  (computed twice); the diagnoser's context hashes as before without a
+* **Help outcomes.** ``help_outcomes`` lists ``figure`` deterministically
+  (computed twice); the diagnoser's context hashes unchanged without a
   figure trace, and reads ``+figures-v1`` with one.
 * **Switch off** (``figures.help_kind_enabled = false``): no figure in
   attempts, no chooser kind, help outcomes unchanged.
@@ -51,7 +51,7 @@ from tests.figures_help_helpers import (
 )
 
 # ---------------------------------------------------------------------------
-# G-SM15: one hint-equivalent per figure per attempt; feedback adds none; the reveal
+# one hint-equivalent per figure per attempt; feedback adds none; the reveal
 # ---------------------------------------------------------------------------
 
 def test_a_figure_on_the_answer_box_adds_one_hint_equivalent_however_often_reopened(tmp_path):
@@ -160,7 +160,7 @@ def test_the_workbench_fold_counts_a_figure_once():
 
 
 # ---------------------------------------------------------------------------
-# G-SM16: the cold take step and its token
+# the cold take step and its token
 # ---------------------------------------------------------------------------
 
 @pytest.fixture
@@ -245,7 +245,7 @@ def test_take_step_availability_follows_the_hint_ladders_take_step(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# G-SM17: explore_figure in the chooser
+# explore_figure in the chooser
 # ---------------------------------------------------------------------------
 
 def _request(**overrides: Any) -> Any:
@@ -368,7 +368,7 @@ def test_a_figure_built_from_the_items_own_blocks_never_qualifies(tmp_path, monk
 
 
 # ---------------------------------------------------------------------------
-# G-SM18: help outcomes, the report and the diagnoser's trace
+# help outcomes, the report and the diagnoser's trace
 # ---------------------------------------------------------------------------
 
 def _attempt_with_figure(tmp_path, author: AuthorFake | None = None):
@@ -469,7 +469,7 @@ def test_the_context_hashes_as_before_without_a_figure_trace():
 
 
 # ---------------------------------------------------------------------------
-# The switch off: today, byte for byte
+# The switch off: unchanged, byte for byte
 # ---------------------------------------------------------------------------
 
 def test_switched_off_no_figure_in_attempts(tmp_path):

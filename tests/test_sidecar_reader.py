@@ -1,4 +1,4 @@
-"""P2 reader-dialogue sidecar contract tests (spec §7.6, U-033; design B.11).
+"""Reader-dialogue sidecar contract tests.
 
 Drives the real serve() over in-memory stdio (mirrors test_sidecar_golden_path).
 Covers the non-AI reader RPCs; reader.ask (a live tutor call) is exercised at the
@@ -27,7 +27,7 @@ def test_reader_prompt_contract_rpc(tmp_path):
     ])
     result = resp[1]["result"]
     assert result["notSocraticByDefault"] is True
-    assert result["readerEnabled"] is False  # explicitly disabled (§12.3.2 gating)
+    assert result["readerEnabled"] is False  # explicitly disabled
 
 
 def test_reader_set_answer_mode_rpc(tmp_path):
@@ -152,7 +152,7 @@ def test_reader_restore_source_rpc(tmp_path):
 
 
 def test_reader_rpcs_are_gated_when_reader_disabled(tmp_path):
-    """L8 contract test: with the reader disabled, every mutating/answering reader.* RPC
+    """Contract test: with the reader disabled, every mutating/answering reader.* RPC
     is refused server-side; only reader.prompt_contract answers (it reports the flag)."""
 
     root = _setup(tmp_path, enable_reader=False)  # reader OFF (explicit opt-out)

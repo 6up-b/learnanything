@@ -1,4 +1,4 @@
-"""KM5 sim shadow gates.
+"""Sim shadow gates: residual activation and the shadow intent planner.
 
 A planted capability-divergent student (strong retrieval, weak method_selection
 on one shared facet):

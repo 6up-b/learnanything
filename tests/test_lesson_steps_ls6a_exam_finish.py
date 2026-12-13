@@ -1,6 +1,6 @@
 """An exam answer saved at Next, on an item with a due cold retry whose answer a display showed between Next and Finish:
 Finish applies each answer as an ``exam_attempt``, and submit's cold guard refuses it there, though an exam attempt
-never answers a cold measurement. Ledgered (UX-186): the owner has not decided the exemption, so no eligibility
+never answers a cold measurement. Ledger UX-186: whether exam attempts are exempt is undecided, so no eligibility
 decision changes here."""
 
 from __future__ import annotations

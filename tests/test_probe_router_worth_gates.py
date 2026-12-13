@@ -1,4 +1,4 @@
-"""G2: downstream of the router's selection no worth gate decides a probe again (``docs/reviews/refactor-g2-design.md``
+"""Downstream of the router's selection no worth gate decides a probe again (``docs/reviews/refactor-g2-design.md``
 §2c, sites G to K; ``learnloop.diagnosis.probe_authority``).
 
 At ``PROBE_ROUTER_ALGORITHM_VERSION`` a probe the router selected (its presentation pins the router's decision) is

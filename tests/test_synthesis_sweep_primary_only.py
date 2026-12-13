@@ -1,12 +1,12 @@
-"""Mobile PR-3: the abandoned-synthesis sweep belongs to primary hosts only.
+"""The abandoned-synthesis sweep belongs to primary hosts only.
 
-``spec_mobile_tailnet_v1`` §3.3 PR-3 and §10 G6a: a synchronous synthesis run
+A synchronous synthesis run
 (the desktop's RPC, a CLI command) holds no ingest lease, so the startup sweep
 ``_finalize_abandoned_synthesis_runs_locked`` cannot tell one the desktop is
 still executing from one an earlier process abandoned. A secondary host binds
 with ``sweep_abandoned_synthesis=False``: it still fences expired leases, and a
-desktop run older than the lease cutoff survives its start. The primary's
-default is unchanged.
+desktop run older than the lease cutoff survives its start. The primary
+sweeps by default.
 
 Durability lane: production pragmas and WAL on a fresh vault, the
 configuration the desktop and the host share.
@@ -103,7 +103,7 @@ def test_recover_stale_leases_skips_only_the_sweep_when_asked(tmp_path):
 
 
 def test_a_desktop_synchronous_run_survives_a_secondary_start_in_another_process(tmp_path):
-    """G6a's synthesis clause, with a real second process on WAL."""
+    """The same rule, with a real second process on WAL."""
 
     paths, repository, run_id, job_id = _seed(tmp_path)
     context = multiprocessing.get_context("spawn")

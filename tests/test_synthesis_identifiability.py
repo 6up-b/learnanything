@@ -1,6 +1,6 @@
-"""Synthesis-time identifiability gate (knowledge-model §11.3, ING M6 §8.7).
+"""Synthesis-time identifiability gate.
 
-The real check the M5 gate stubbed: non-identifiable distinctions emit a
+Non-identifiable distinctions emit a
 generate-discriminator need FIRST; a coarsening item only when no distinguishing
 assessment exists AND the instructional repairs are identical.
 """

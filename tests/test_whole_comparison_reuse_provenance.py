@@ -1,12 +1,11 @@
-"""Reader follow-ups (Nov 1), Codex review F1 [High]: cached comparisons omit
-the current request's provenance.
+"""Cached comparisons read the current request's provenance too.
 
 ``compare_sources`` reuses a stored comparison of the same question over the
-same counterparts. RW4d's whole-comparison rule (``comparison_withheld``) read
-only the stored row's provenance, so a contributor the REUSING call brought
-(an exam-material pin it dropped, the tutor question it was asked for) was
-never checked: the cached comparison was shown where the same request, made
-fresh, is withheld whole. Now the rule reads the union of the stored
+same counterparts. A whole-comparison rule (``comparison_withheld``) that read
+only the stored row's provenance would never check a contributor the REUSING
+call brought (an exam-material pin it dropped, the tutor question it was asked
+for): the cached comparison would be shown where the same request, made
+fresh, is withheld whole. So the rule reads the union of the stored
 provenance and the current call's (its question, anchor, dropped pins and
 unverified sources), and the reuse's dropped pins and unverified sources are
 persisted on the stored comparison so later reads (the library's deliveries
@@ -203,7 +202,7 @@ def test_f1_a_cached_tutor_comparison_checks_the_current_questions_passage(tmp_p
         assert connection.execute("SELECT COUNT(*) FROM source_comparisons").fetchone()[0] == 1
 
 
-# -- Codex re-review F1: a direct tutor RPC's reuse persists its question --------------------------
+# -- a direct tutor RPC's reuse persists its question ----------------------------------------------
 
 
 def _question_of(repository, tool_call_id: str) -> str:
@@ -214,12 +213,12 @@ def _question_of(repository, tool_call_id: str) -> str:
 
 
 def test_f1_rereview_a_direct_tutor_reuse_persists_its_question_for_later_readers(tmp_path, monkeypatch):
-    """Codex re-review F1: a direct ``compare_sources`` RPC for a tutor question
-    reused a stored comparison while its question's passage was readable, and
-    no row linked that question to the comparison (only a tool run writes
-    one). Once the passage was held out, later readers still got the
-    comparison. The reuse now persists the question on the stored comparison,
-    so RW4d's rule reads it on every later read."""
+    """A direct ``compare_sources`` RPC for a tutor question reuses a stored
+    comparison while its question's passage is readable, and only a tool run
+    writes a row linking that question to the comparison; once the passage is
+    held out, later readers would still get the comparison. So the reuse
+    persists the question on the stored comparison, and the whole-comparison
+    rule reads it on every later read."""
 
     from learnloop.reader import source_objects as SO
 
@@ -266,15 +265,14 @@ def test_f1_rereview_a_reuse_for_an_unknown_question_is_not_persisted(tmp_path, 
     assert not SO.withheld_comparisons(vault, repository, [(comparison_id, None)])
 
 
-# -- Reader follow-ups Nov 1b, item 4: the FRESH path's pin naming no passage ---------------------
+# -- the FRESH path's pin naming no passage -------------------------------------------------------
 
 
 def test_nov1_open_item_3_a_fresh_comparisons_pin_naming_no_passage_is_not_persisted(library):
-    """Reader follow-ups Nov 1, open item 3 (pre-existing RW4d fresh path):
-    before the fix a FRESH comparison stored every dropped pin, including one
-    dropped as "no such passage", which RW4d's ``comparison_passages`` cannot
-    resolve, so the stored comparison was withheld whole for every later
-    reader. Now the fresh path writes it as the reuse path does: not at all.
+    """A FRESH comparison that stored every dropped pin, including one dropped
+    as "no such passage", which ``comparison_passages`` cannot resolve, would
+    be withheld whole for every later reader. So the fresh path writes it as
+    the reuse path does: not at all.
     The current call still fails closed on it."""
 
     from learnloop.reader import source_objects as SO

@@ -162,7 +162,7 @@ def test_a_marker_worker_that_crashes_or_hangs_is_recorded_and_the_import_falls_
         extract_with_fallback(raw, MarkerDocumentExtractor(), {"engine": "marker"}, _context())  # fails as itself
     assert stopped.value.health_flag == "marker_worker_crashed"
 
-    monkeypatch.setenv("FAKE_MARKER_MODE", "raise")  # Marker's own error: a plain fallback, as before
+    monkeypatch.setenv("FAKE_MARKER_MODE", "raise")  # Marker's own error: a plain fallback
     failed = extract_with_fallback(raw, MarkerDocumentExtractor(), {"engine": "auto"}, _context())
     assert "marker_failed_pypdf_fallback" in failed.health.flags
     assert not {"marker_worker_crashed", "marker_worker_timed_out"} & set(failed.health.flags)
@@ -265,7 +265,7 @@ def test_every_process_the_marker_worker_started_ends_with_its_reading(fake_mark
     """With ``pdftext_workers`` above 1, pdftext starts a pool of processes
     under the worker. However the reading ends (out of time, cancelled, the
     worker crashed, Marker raised, or it answered), none of them is left
-    running (Codex review F1)."""
+    running."""
 
     from learnloop.ai.spend import SpendCancelled
     from learnloop.ingest.extractors import MarkerDocumentExtractor, extract_with_fallback, marker_worker
@@ -310,7 +310,7 @@ def test_every_process_the_marker_worker_started_ends_with_its_reading(fake_mark
 @pytest.mark.skipif(sys.platform == "win32", reason="POSIX signals")
 def test_a_marker_worker_and_its_pool_stop_when_the_process_that_started_it_dies(fake_marker, monkeypatch, tmp_path):
     """The sidecar quitting (or killed) never leaves Marker reading on its
-    own, nor any process Marker started (Codex review F1)."""
+    own, nor any process Marker started."""
 
     monkeypatch.setenv("FAKE_MARKER_MODE", "hang")
     parent, temp = _start_reading_in_a_parent(tmp_path, {"output_format": "markdown", "pdftext_workers": 2})
@@ -338,7 +338,7 @@ def test_a_marker_readings_api_key_never_reaches_the_disk_even_when_its_parent_d
 ):
     """The legacy path's ``use_llm`` puts an API key in Marker's options: the
     worker gets them through its stdin, never a file, so a sidecar killed
-    mid-reading leaves no credential behind (Codex review F2)."""
+    mid-reading leaves no credential behind."""
 
     secret = f"sk-synthetic-{uuid.uuid4().hex}"
     monkeypatch.setenv("FAKE_MARKER_MODE", "hang")

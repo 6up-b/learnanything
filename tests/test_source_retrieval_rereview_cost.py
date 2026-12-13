@@ -1,8 +1,8 @@
-"""Slice 2 T6 Codex re-review: the retrieval time box, typing cost and honest hints.
+"""Source retrieval: the time box, typing cost and honest hints.
 
-F15: the query embedding request carries the time left. F16: typing searches
-reuse the meaning-search coverage until the library changes. F18: the "Enter
-also searches by meaning" state checks the embedding route.
+The query embedding request carries the time left. Typing searches reuse the
+meaning-search coverage until the library changes. The "Enter also searches by
+meaning" state checks the embedding route.
 """
 from __future__ import annotations
 
@@ -83,7 +83,7 @@ def _ask(paths, repository, tutor, provider, *, context="practice", question=QUE
                         clock=CLOCK)
 
 
-# --- F15 ------------------------------------------------------------------------------------
+# --- the embedding request carries the time left --------------------------------------------
 
 
 class TimeoutRecordingEmbedder(HashingEmbedder):
@@ -114,7 +114,7 @@ def test_the_tutors_query_embedding_request_carries_the_time_left_when_the_time_
 
 
 def test_by_default_the_tutors_query_embedding_has_no_time_box(tmp_path):
-    # Owner, 2026-10-12: no deadline cancellation for the tutor; the time is logged.
+    # No deadline cancellation for the tutor; the time is logged.
     paths, repository = build_retrieval_vault(tmp_path / "vault")
     _backfill(paths)
     append_config_toml(paths.root, "[source_retrieval]\nretrieval_timeout_seconds = 7\n")
@@ -161,7 +161,7 @@ def test_the_openai_embedding_client_sends_the_request_timeout(monkeypatch):
     assert "timeout" not in sdk.embedding_requests[1]  # the client default otherwise
 
 
-# --- F16 ------------------------------------------------------------------------------------
+# --- typing reuses the meaning coverage -----------------------------------------------------
 
 
 def test_typing_searches_reuse_the_coverage_until_the_library_changes(tmp_path, monkeypatch):
@@ -195,7 +195,7 @@ def test_typing_searches_reuse_the_coverage_until_the_library_changes(tmp_path, 
     assert changed["meaning_search"]["sources"] == first["meaning_search"]["sources"] + 1
 
 
-# --- F18 ------------------------------------------------------------------------------------
+# --- the Enter hint checks the embedding route ----------------------------------------------
 
 
 def test_meaning_search_is_unavailable_when_the_embedding_route_is_not_ready(tmp_path, monkeypatch):

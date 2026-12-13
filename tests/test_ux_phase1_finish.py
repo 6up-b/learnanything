@@ -1,17 +1,15 @@
-"""Fail-first tests for UX Phase 1's finishing pass (docs/reviews/ux-phase1-finish.md),
-the backend half: Codex's final verify of usability round 2
-(``~/.cache/codex-agent/jobs/20261013-130030-Ux113F``).
+"""Fail-first tests for the Add flow's keep-ahead path (docs/reviews/ux-phase1-finish.md),
+the backend half.
 
-* F8 (reopened) — a failed startup reconciliation stranded reading advancement:
-  after a restart cleared the in-memory retry map, a reconciliation enqueue
-  failure was only logged, and later progress reports for the same section
-  coalesced against the empty map, so the durable pending position was never
-  retried.
-* F9 — an older background retry erased a newer deferred reading position: the
-  worker's retry queued its build, a Reader report deferred a newer section
-  while that work ran, and the worker's unconditional clear then deleted it.
+* A failed startup reconciliation must not strand reading advancement: after a
+  restart cleared the in-memory retry map, an enqueue failure that was only
+  logged, with later progress reports for the same section coalesced against
+  the empty map, would leave the durable pending position never retried.
+* An older background retry must not erase a newer deferred reading position:
+  the worker's retry queued its build, a Reader report deferred a newer section
+  while that work ran, and an unconditional clear by the worker would delete it.
 
-The keep-ahead path now has one authoritative state: the book's durable
+The keep-ahead path has one authoritative state: the book's durable
 reading request (position, revision, failed attempts, next retry) in
 ``source_auto_build_state``. Every model call is a house fake.
 """
@@ -86,7 +84,7 @@ def _pending(ctx, source_id):
 
 
 # ---------------------------------------------------------------------------
-# F8 (reopened) — a failed startup reconciliation is retried, not stranded
+# A failed startup reconciliation is retried, not stranded
 # ---------------------------------------------------------------------------
 
 
@@ -170,11 +168,10 @@ def test_f8_the_start_acts_at_once_and_rearms_a_backed_off_request(tmp_path, mon
 
 
 def test_f8_a_retry_falling_due_after_the_worker_stepped_aside_is_acted_on_by_the_sweep(tmp_path, monkeypatch):
-    """Codex's follow-up F1 (finish review) found the worker's idle exit could
-    strand a retry that fell due between its scan and its exit check. The
-    worker no longer decides that (reading-hardening, part 1): the real worker
-    loop steps aside with the retry still to come, and the reading sweep acts
-    on it once it is due."""
+    """The worker's idle exit could strand a retry that fell due between its
+    scan and its exit check, so the worker does not decide that: the real
+    worker loop steps aside with the retry still to come, and the reading
+    sweep acts on it once it is due."""
 
     from datetime import UTC, datetime, timedelta
 
@@ -214,7 +211,7 @@ def jobs_iso(moment):
 
 
 # ---------------------------------------------------------------------------
-# F9 — an older retry never erases a newer position
+# An older retry never erases a newer position
 # ---------------------------------------------------------------------------
 
 
@@ -228,7 +225,7 @@ def _wait_for(predicate, timeout=10.0) -> bool:
 
 
 def test_f9_an_older_retry_never_erases_a_newer_deferred_position(tmp_path, monkeypatch):
-    """Codex's interleaving, run on real threads and made deterministic with
+    """The interleaving, run on real threads and made deterministic with
     events: the worker's retry for u3 queues Ch. 3's build and pauses before it
     settles; a Reader report reaches u4 (Ch. 3) meanwhile, while Ch. 3's work
     runs; then the retry finishes. u4 must survive and be built after Ch. 3."""
@@ -331,7 +328,7 @@ def test_f8_a_saved_report_keeps_its_ask_even_when_acting_cannot_start(tmp_path,
 
 def test_f8_a_request_waiting_on_running_work_is_quiet_for_the_reader(tmp_path):
     """A request deferred while the book's work runs is not a failure: reading
-    on inside the section stays coalesced (round-2 F1), and the worker acts on
+    on inside the section stays coalesced, and the worker acts on
     it once the work ends."""
 
     _root, ctx, source_id, extraction_id = _added_book(tmp_path)

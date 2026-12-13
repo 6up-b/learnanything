@@ -1,4 +1,4 @@
-"""Reader workbench RW2b: the workbench rows of ``learnloop hints report`` (spec_reader_workbench_v1 §13 RW2b checkpoint, §15).
+"""The Reader workbench: the workbench rows of ``learnloop hints report``.
 
 Read-only, from ``help_assists``, the ``hint_fit`` verdicts and the
 attempts: checks (shown, latency, verdict methods, guesses), the rung taken

@@ -1,19 +1,19 @@
-"""Learner-text gaps composed with what merged before them (mvp-0.16).
+"""Learner-text gaps composed with the features around them (mvp-0.16).
 
-* The stuck prompt (mvp-0.13): stuck text is read through main's own
+* The stuck prompt (mvp-0.13): stuck text is read through its own
   ``learnloop.attempts.stuck`` module, one attempt by its id
   (``stuck_answer``), never a scan of every stuck answer; an empty
   "I'm stuck" (a deterministic zero, no model call) is no learner text.
-* Phase 6 placement reads derived interaction signals: a gap's
+* Placement reads derived interaction signals: a gap's
   question-time prerequisite target is a signal only at mvp-0.16 (the
   version set), and with the successor's kill switch off serving is
   mvp-0.15's exactly.
-* A stuck answer that describes confusion keeps main's ``stuck_confusion``
+* A stuck answer that describes confusion keeps the stuck prompt's ``stuck_confusion``
   row (the item's own LO, no mass) next to its one learner-gap observation
   (another LO).
-* Slice 2 T6: the tutor's verified source spans and the tutor's named gap
+* The tutor's verified source spans and the tutor's named gap
   are both persisted on the same answer.
-* Daily-loop DL1: a check a learner-text gap brought forward, or a created
+* A check a learner-text gap brought forward, or a created
   prerequisite's one check, is labelled as what it is in the plan.
 
 Every model is a fake.
@@ -182,7 +182,7 @@ def test_an_empty_stuck_answer_is_no_learner_text(tmp_path):
     assert sweep_backlog(load_vault(paths.root), repository, clock=_at(5), dry_run=True)["stuck_answer"] == 0
 
 
-# -- Phase 6 serving reads the gap's signal only with the mvp-0.16 successor's switch on ---------
+# -- Serving reads the gap's signal only with the mvp-0.16 successor's switch on -----------------
 
 
 def test_the_gap_signal_changes_serving_only_with_its_switch(tmp_path):
@@ -222,7 +222,7 @@ def test_the_gap_signal_changes_serving_only_with_its_switch(tmp_path):
     assert ("question_event:" + event_id + ":lo_eigen_basics", "lo_eigen_basics", "prerequisite", 0.15) in successor[0]
     assert "lo_eigen_basics" in successor[1]
     # ... and nowhere with the successor's kill switch or the pipeline off: the
-    # F11 grounded rule exactly as at mvp-0.15.
+    # grounded rule exactly as at mvp-0.15.
     assert predecessor == grounded == switched_off
     assert "lo_eigen_basics" not in predecessor[1]
     assert not [s for s in predecessor[0] if s[1] == "lo_eigen_basics"]
@@ -253,7 +253,7 @@ def test_a_stuck_answer_keeps_its_confusion_signal_and_adds_one_gap_observation(
     assert [(s.lo_id, s.signal_type, s.outcome, s.effective_mass) for s in gaps] == expected
 
 
-# -- Slice 2 T6: verified spans and the named gap on one answer -----------------------------------
+# -- verified spans and the named gap on one answer -----------------------------------------------
 
 
 def test_t6_verified_spans_and_the_tutors_named_gap_both_hold(tmp_path):
@@ -273,7 +273,7 @@ def test_t6_verified_spans_and_the_tutors_named_gap_both_hold(tmp_path):
                           clock=CLOCK)
     spans = tutor.contexts[0].source_spans
     assert spans and all(span["extraction_id"] != "ext_exam" for span in spans)
-    # T6: only spans that were provided (and verified) are cited and persisted.
+    # Only spans that were provided (and verified) are cited and persisted.
     assert {(c["extraction_id"], c["span_id"]) for c in result["citations"]} == {
         (span["extraction_id"], span["span_id"]) for span in spans}
     event = repository.question_event(result["event_id"])
@@ -290,7 +290,7 @@ def test_t6_verified_spans_and_the_tutors_named_gap_both_hold(tmp_path):
     assert (text.reading.kind, text.reading.prerequisite_name) == ("prerequisite", "Eigenvalues")
 
 
-# -- Daily-loop DL1: honest labels for gap checks ---------------------------------------------------
+# -- honest labels for gap checks -------------------------------------------------------------------
 
 
 @pytest.mark.parametrize(

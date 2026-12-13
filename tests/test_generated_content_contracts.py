@@ -165,7 +165,7 @@ def call_receipts(repo, purpose):
 
 
 def ends_as_before(case, client):
-    """What a call that ends with its rejected answer does: as before the correction, the draft and the exercise batch
+    """What a call that ends with its rejected answer does: as without the correction, the draft and the exercise batch
     are returned to their callers' own handling, and a reader check's own checks refuse it with their error."""
 
     if case.family in ("prerequisite", "exercise"):
@@ -248,7 +248,7 @@ def test_passage_truncation_and_contract_share_existing_two_call_cap(tmp_path, f
     cut = AIOutputTruncated("cut off")
     good = ReadingQuickCheck(question_md="Q", expected_answer_md="A", span_ids=["s1"])
     client = AnswerSequence(*([bad, cut] if first == "bad" else [cut, bad]), good)
-    # Either way the blank answer is the last one in hand, refused by the check's own validation as before.
+    # Either way the blank answer is the last one in hand, refused by the check's own validation.
     with pytest.raises(RQC.ReaderQuickCheckError, match="empty question"):
         _author(repo, client, _root(vault, repo), spend=_spend(price_per_million=1))
     assert len(client.requests) == 2 and client.answers == [good]
@@ -263,7 +263,7 @@ def test_passage_daily_limit_counts_rejected_answers(tmp_path, limit):
     invoke = lambda: _author(repo, client, _root(vault, repo), clock=None,
                              spend=_spend(price_per_million=1, max_checks_per_day=limit))
     if limit == 1:
-        # Today's count refuses the correction; the blank first answer meets the check's own validation as before.
+        # Today's count refuses the correction; the blank first answer meets the check's own validation.
         with pytest.raises(RQC.ReaderQuickCheckError, match="empty question"):
             invoke()
     else:
@@ -272,7 +272,7 @@ def test_passage_daily_limit_counts_rejected_answers(tmp_path, limit):
 
 
 def test_a_twice_blank_prerequisite_ends_where_it_ended_before_the_contract():
-    """After the one correction the draft is returned as the model gave it, as before step 8 (no failure)."""
+    """After the one correction the draft is returned as the model gave it, as without the contract (no failure)."""
 
     blank = draft(concept_title=" \n")
     client = AnswerSequence(blank, blank, draft())

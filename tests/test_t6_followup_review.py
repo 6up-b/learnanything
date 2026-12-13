@@ -1,11 +1,11 @@
-"""T6 follow-up Codex review (2026-10-13): regressions for F1-F6.
+"""Source retrieval's output budgets and report verification: six rules.
 
-F1 a transport-owned truncation retry is reserved at its doubled allowance;
-F2 every verification attempt in the report passes the harness's shared caps,
-and only after the cache was checked; F3 the dry run plans every candidate and
-pair the run charges; F4 a failed verification is never scored as a ranking or
-a verdict; F5 the report verifies the pool the tutor would verify; F6 a caller
-retry never "doubles" past the transport's ceiling.
+A transport-owned truncation retry is reserved at its doubled allowance; every
+verification attempt in the report passes the harness's shared caps, and only
+after the cache was checked; the dry run plans every candidate and pair the run
+charges; a failed verification is never scored as a ranking or a verdict; the
+report verifies the pool the tutor would verify; a caller retry never "doubles"
+past the transport's ceiling.
 """
 from __future__ import annotations
 
@@ -84,7 +84,7 @@ def _fresh():
     clear_cache()
 
 
-# -- F1: a transport retry is reserved at the allowance it is sent with ----------------------------
+# -- a transport retry is reserved at the allowance it is sent with --------------------------------
 
 
 @pytest.mark.parametrize(("cap", "admitted"), [(49_552, True), (49_551, False)])
@@ -129,7 +129,7 @@ def test_project_calls_reserve_the_transport_retry_at_its_doubled_allowance(tmp_
         assert _wire(fake) == [16_384]
 
 
-# -- F6: a caller-owned retry never re-sends the same ceiling ----------------------------------------
+# -- a caller-owned retry never re-sends the same ceiling --------------------------------------------
 
 
 def test_a_route_override_cannot_exceed_the_profile_maximum():
@@ -204,7 +204,7 @@ def test_the_compare_harness_never_resends_a_profile_maximum(practice_vault, mon
     assert [event["next"] for event in caller.truncations] == ["fail"]
 
 
-# -- F2: verification attempts pass the shared caps, after the cache -------------------------------
+# -- verification attempts pass the shared caps, after the cache -----------------------------------
 
 
 def _charged_caller(paths, *, calls: int, metered: int, subscription: int) -> PFCaller:
@@ -256,7 +256,7 @@ def test_a_cached_verification_is_served_even_when_the_caps_are_spent(tmp_path):
     assert again.status == "cached"
 
 
-# -- F3: the dry run plans every candidate and pair the run charges ---------------------------------
+# -- the dry run plans every candidate and pair the run charges -------------------------------------
 
 
 def _clients(llm, verifier=None):
@@ -292,7 +292,7 @@ def test_insufficient_candidate_caps_fail_at_the_dry_run(tmp_path):
     assert report["status"] == "complete", report.get("reason")
 
 
-# -- F4: a failed verification is not a ranking and blocks its verdicts -----------------------------
+# -- a failed verification is not a ranking and blocks its verdicts ---------------------------------
 
 
 def test_a_failed_verification_is_never_scored_and_blocks_its_verdicts(tmp_path):
@@ -317,7 +317,7 @@ def test_a_failed_verification_is_never_scored_and_blocks_its_verdicts(tmp_path)
     assert "| hybrid_verify - hybrid |" in markdown and "hybrid_verify - hybrid blocked:" in markdown
 
 
-# -- F5: the report verifies the pool the tutor would verify ------------------------------------------
+# -- the report verifies the pool the tutor would verify ----------------------------------------------
 
 
 class UnitEmbedder(HashingEmbedder):

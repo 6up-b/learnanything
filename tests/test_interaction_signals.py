@@ -142,7 +142,7 @@ def test_missing_only_cache_resume_ledger_and_no_replay_calls(repository):
         before = tuple(connection.iterdump())
         assert derive([missing], cache=cache)
         assert derive([missing], cache=cache)
-        assert tuple(connection.iterdump()) == before  # G13: every stored byte/value unchanged
+        assert tuple(connection.iterdump()) == before  # every stored byte/value unchanged
     assert len(calls) == 1
 
 
@@ -231,7 +231,7 @@ def test_classification_cli_is_offline_lazy_bounded_and_resumable(repository, mo
     )
     loaded = SimpleNamespace(root=root, config=config, learning_objects={}, evidence_facets={})
     def load(path, *, load_environment):
-        # A dry run reads only the TOML; a paid run loads keys like T8's paid steps.
+        # A dry run reads only the TOML; a paid run loads keys like the success head's paid steps.
         assert path == root and load_environment is (not dry_run)
         return loaded
     monkeypatch.setattr(cli, "load_vault", load)
@@ -272,8 +272,8 @@ def test_classification_cli_is_offline_lazy_bounded_and_resumable(repository, mo
         assert len(calls) == 1
 
 
-# Owner decision 2026-10-12 (Slice A §5 rule 6): a Codex classifier runs on the
-# subscription without a physical-request bound; cost is estimated only.
+# A Codex classifier runs on the subscription without a physical-request bound;
+# cost is estimated only.
 
 def _classification_cli(repository, monkeypatch, *, profile_type, client=None):
     from typer.testing import CliRunner
@@ -597,8 +597,8 @@ def test_tied_linked_practice_assistance_independent_flags(flags):
     assert enriched.features.cold is ("seconds_into_attempt" in flags)
 
 
-# Carried fix (owner, 2026-10-12): classify-questions sends isolated turns and
-# loads settings the way T8's success-head paid steps do.
+# classify-questions sends isolated turns and loads settings the way the
+# success head's paid steps do.
 
 def test_classification_loads_settings_only_for_a_paid_run(repository, monkeypatch):
     from learnloop.cli import field_classification as cli

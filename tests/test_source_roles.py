@@ -1,7 +1,7 @@
-"""RW4e: instructional roles as source-object proposals (spec_reader_workbench_v1 §7.9; G44).
+"""Instructional roles as source-object proposals.
 
 * Each role on each passage is one ``source_objects`` proposal: ``object_type``
-  by §3.4 item 14, ``authorial_role`` the role, the confidence, judge, ledger
+  mapped from the role, ``authorial_role`` the role, the confidence, judge, ledger
   id and prompt version in ``content_json``, ``authorship = 'ai'``, ``status
   = 'proposed'``, one citation with the span, its block hash and the revision.
 * A second judge proposing the same role on the same passage adds a version
@@ -10,7 +10,7 @@
 * Exam and held-out passages are never proposed, and a proposal whose passage
   is held out later is never returned by any reader, filter or grouping (the
   one predicate, fail closed).
-* Roles add, never exclude (G44): teaching exclusions, item exclusions, the
+* Roles add, never exclude: teaching exclusions, item exclusions, the
   model-reader filter and item-bound scopes are the same with proposals as
   without; a proposal never admits a solution or an item's linked block.
 * Writes touch only the three proposal tables: no concept edge, learning
@@ -241,7 +241,7 @@ def test_a_proposal_held_out_later_is_never_returned(library):
     # The rows stay in the ledger (nothing is deleted); only what is returned is filtered.
     with repository.connection() as connection:
         assert connection.execute("SELECT COUNT(*) FROM source_objects").fetchone()[0] == 3
-    # The P3 review read hides them too (RW4d's hidden_source_objects).
+    # The proposal review read hides them too (``hidden_source_objects``).
     visible = SO.source_objects_for_source(vault, repository, source_id="src_text")
     assert visible == []
 
@@ -260,7 +260,7 @@ def test_a_failing_protection_read_returns_no_proposal(library, monkeypatch):
     assert len(RS.role_proposals(loaded(paths), repository)) == 1
 
 
-# -- roles add, never exclude (G44) -----------------------------------------------------------------
+# -- roles add, never exclude -----------------------------------------------------------------------
 
 
 def _exclusions(vault, repository):
@@ -364,7 +364,7 @@ def test_intent_lists_read_proposals_by_role_and_by_their_mapped_type(library):
     assert source_object_lists(vault, repository, "explain", ["ext_text"]) == {"source_objects": [("ext_text", "t2")]}
     assert source_object_lists(vault, repository, "worked_example", ["ext_text"]) == {
         "source_objects": [("ext_text", "t5")]}
-    # Codex review F3: the low one only when nothing better exists, not last.
+    # The low one only when nothing better exists, not last.
     assert source_object_lists(vault, repository, "alternative", ["ext_text", "ext_book"]) == {
         "source_objects": [("ext_book", "s6")]}
     assert source_object_lists(vault, repository, "alternative", ["ext_text"]) == {
@@ -393,7 +393,7 @@ def _spy_lists(monkeypatch):
 
 
 def test_an_intent_list_takes_a_low_confidence_proposal_only_when_no_stronger_one_is_in_scope(library, monkeypatch):
-    """Codex review F3 (sources §9.2), through ``find_sources``: a weak
+    """Through ``find_sources``: a weak
     ``alternative_treatment`` beside a strong ``intuition`` gets no boost; it
     counts once the caller's scope leaves no stronger candidate."""
 
@@ -422,7 +422,7 @@ def test_an_intent_list_takes_a_low_confidence_proposal_only_when_no_stronger_on
 
 
 def test_a_stronger_proposal_the_scope_excludes_never_blocks_the_low_confidence_one(library, monkeypatch):
-    """Codex review F3: the stronger candidate must be eligible in the
+    """The stronger candidate must be eligible in the
     effective scope (here a solution, which a practice caller's teaching scope
     excludes), for an intent list and for the ``roles`` filter alike."""
 
@@ -450,7 +450,7 @@ def test_a_stronger_proposal_the_scope_excludes_never_blocks_the_low_confidence_
 
 
 def test_a_stronger_proposal_the_roles_filter_rejects_never_blocks_the_low_confidence_one(library, monkeypatch):
-    """Codex re-review F5: with ``roles=``, the intent list's "stronger
+    """With ``roles=``, the intent list's "stronger
     candidate" must also pass the role filter. A strong ``intuition`` the
     ``alternative_treatment`` filter rejects never suppresses the weak
     ``alternative_treatment`` passage, which (no keyword match of its own)
@@ -485,7 +485,7 @@ def test_a_stronger_proposal_the_roles_filter_rejects_never_blocks_the_low_confi
     assert seen[-1]["source_objects"] == [("ext_text", "t3")]
     assert pools[-1] == [("ext_text", "t3")]
     assert hits.manifest["search"]["role_basis"]["low_confidence"] == 1
-    # The role filter that admits the strong one keeps it alone, as before.
+    # The role filter that admits the strong one keeps it alone.
     FS.find_sources_for_caller(vault, repository, query, caller=reading, intent="alternative",
                                roles=["intuition"], rerank_client=FakeServiceLLM())
     assert seen[-1]["source_objects"] == [("ext_text", "t2")]
@@ -512,8 +512,7 @@ def _spy_pools(monkeypatch):
 
 def test_a_stronger_proposal_the_caller_excluded_never_blocks_the_low_confidence_one_under_roles(library,
                                                                                                monkeypatch):
-    """Fix round 3 (Codex job 20261020-220340-vS2cMy, F5 reopened): the
-    caller's exclusions apply before the "does a stronger candidate remain?"
+    """The caller's exclusions apply before the "does a stronger candidate remain?"
     decision, in the intent list and the ``roles=`` filter alike. A strong
     ``alternative_treatment`` on A the caller excluded never suppresses the
     weak one on B, which (no keyword match of its own) reaches the pool only
@@ -531,7 +530,7 @@ def test_a_stronger_proposal_the_caller_excluded_never_blocks_the_low_confidence
     seen, pools = _spy_pools(monkeypatch)
     reading = CallerContext(kind="reader")
     query = "eigenvalues characteristic polynomial"
-    # Nothing excluded: A alone, as before.
+    # Nothing excluded: A alone.
     FS.find_sources_for_caller(vault, repository, query, caller=reading, intent="alternative",
                                roles=["alternative_treatment"], rerank_client=FakeServiceLLM())
     assert seen[-1]["source_objects"] == [("ext_text", "t2")]
@@ -547,7 +546,7 @@ def test_a_stronger_proposal_the_caller_excluded_never_blocks_the_low_confidence
 
 
 def test_the_roles_filter_falls_back_when_the_caller_excluded_every_stronger_passage(library, monkeypatch):
-    """Fix round 3, the ``roles=`` search path alone (an ``explain`` call has
+    """The ``roles=`` search path alone (an ``explain`` call has
     no ``intuition`` intent list): a strong ``intuition`` proposal the caller
     excluded leaves the filter's low-confidence passage, where before the
     filter kept only the excluded one and the call returned nothing."""

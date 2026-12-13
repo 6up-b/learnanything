@@ -1,6 +1,4 @@
-"""Teacher TE3a, migration 249 (built as 248, renumbered after TE2's 248 at landing): ``ad_reading_opportunities``'
-kind CHECK gains ``'lesson'``
-(spec_teacher_v1 rev 5 §14.2, §18.2, §20 row TE3a, §24).
+"""The teacher's lesson opportunity, migration 249: ``ad_reading_opportunities``' kind CHECK gains ``'lesson'``.
 
 The table is rebuilt temp-then-rename with every row and id preserved: the same columns, unique keys, indexes and
 append-only triggers; only the kind list widens. Nothing else in the schema changes.
@@ -36,7 +34,7 @@ _ROW = ("INSERT INTO ad_reading_opportunities(id, opportunity_key, kind, subkind
 def test_249_is_the_head_and_the_table_stays_a_receipt_ad_reads_by_its_rules():
     names = {migration.version: migration.path.name for migration in discover_migrations()}
     assert names[249] == "249_ad_lesson_opportunities.sql"
-    assert names[248] == "248_teacher_te2_sources.sql"  # TE2's, landed first
+    assert names[248] == "248_teacher_te2_sources.sql"  # the lesson probes' sources, just before it
     assert TABLE_ROLES[TABLE] is TableRole.RECEIPT
     assert ROLES[TABLE] == PROTECTED
 

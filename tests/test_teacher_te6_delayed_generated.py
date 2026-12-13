@@ -1,6 +1,7 @@
-"""Teacher v2 TE6: a lesson's delayed retention check, generated (spec_teacher_v2 §7.2-§7.3; mvp-0.80).
+"""Generated delayed checks: a lesson's delayed retention check, generated (mvp-0.80).
 
-Every model is a fake (``TeacherFake`` for the teacher and the grader, ``DelayedAuthor`` for FG1's author); no network.
+Every model is a fake (``TeacherFake`` for the teacher and the grader, ``DelayedAuthor`` for the follow-up author); no
+network.
 A landed node's retention check is committed as it lands, with a logged vault-or-generated draw; a generated question
 is written from landing and sealed (no practice item holds it), screened against the whole lesson at its close,
 published as an item only by the serving build on or after its date, burned at first serve, and missing (with its
@@ -58,7 +59,7 @@ def test_a_generated_check_is_committed_at_landing_written_screened_at_close_and
     assert lesson.rows("SELECT created_action FROM commitments WHERE id = ?", (check.commitment_id,)) == [
         ("test_me_later",)]
     assert check.due == entry["due"]
-    # Still sealed until the serving build on its date publishes it, with FG1's identity, parked.
+    # Still sealed until the serving build on its date publishes it, with the follow-up workflow's identity, parked.
     assert is_sealed(lesson, item_id)
     serve_today(lesson, due_clock(check, -1))
     assert is_sealed(lesson, item_id)

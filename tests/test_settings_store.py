@@ -140,7 +140,7 @@ def test_copy_ai_settings_copies_routing_and_materialized_profiles(tmp_path):
     assert config.ai.providers[name].model == "anthropic/claude-sonnet-4.5"
     assert config.ai.providers[name].api_key_env == "OPENROUTER_API_KEY"
     # Unconfigured use-cases keep the template defaults, template comments
-    # survive, and no Codex table is written (plan-first transport T1).
+    # survive, and no Codex table is written (the plan-first transport).
     text = target_path.read_text(encoding="utf-8")
     assert config.ai.routing.grading == "chatgpt_low"
     assert "# AI is optional (manual without it); routes use your ChatGPT plan: learnloop ai signin chatgpt." in text

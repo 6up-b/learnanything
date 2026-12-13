@@ -1,19 +1,19 @@
-"""Lesson steps in the background, LS3 (spec_lesson_steps_background_v1 §5, §13.5): durable input, the lesson outbox.
+"""Lesson steps in the background: durable input, the lesson outbox.
 
-* LS3-1: the input is in the outbox before any model request of its action (default).
-* LS3-3: the same id twice is one row and one request; another input under it is ``request_reused`` (default).
-* LS3-4: a P1 answer from a second window after P2 opened is ``returned(stale_prediction)``; a reply based on an old
+* The input is in the outbox before any model request of its action (default).
+* The same id twice is one row and one request; another input under it is ``request_reused`` (default).
+* A P1 answer from a second window after P2 opened is ``returned(stale_prediction)``; a reply based on an old
   revision is ``returned(stale_revision)`` (default).
-* LS3-5: a retry of a journaled id after a restart and from another instance is answered from its tombstone
+* A retry of a journaled id after a restart and from another instance is answered from its tombstone
   (subprocess).
-* LS3-6: an opening killed during its resolution is listed vault-wide and resent under its id (subprocess).
-* LS3-7 (default half; the screen's half is the desktop's ``LessonScreen.inputs.test.tsx``): returned words survive a
-  crash and being read back, and are released only by a discard or a journaled replacement.
-* LS3-8: Close resolves its own request, the saved submission's and the lesson's other pending inputs in one
+* An opening killed during its resolution is listed vault-wide and resent under its id (subprocess).
+* Returned words survive a crash and being read back, and are released only by a discard or a journaled replacement
+  (the default half; the screen's half is the desktop's ``LessonScreen.inputs.test.tsx``).
+* Close resolves its own request, the saved submission's and the lesson's other pending inputs in one
   transaction (default, with a crash on either side of that commit).
-* LS3-9: no JSONL file of the export contains an outbox row; the export's database copy keeps them (default).
+* No JSONL file of the export contains an outbox row; the export's database copy keeps them (default).
 
-The table of §5.3 (LS3-2) is ``tests/test_lesson_steps_ls3_table.py``. Fakes only; no model call, no network.
+The resolution table is ``tests/test_lesson_steps_ls3_table.py``. Fakes only; no model call, no network.
 """
 
 from __future__ import annotations
@@ -45,7 +45,7 @@ from tests.lesson_steps_ls3_helpers import (
 from tests.teacher_fakes import TeacherFake, build_teacher_vault, check_turn, clients, plan_turn
 
 
-# -- LS3-1: in the outbox before any model request -------------------------------------------------------------------
+# -- in the outbox before any model request --------------------------------------------------------------------------
 
 
 class _Watching(TeacherFake):
@@ -103,7 +103,7 @@ def test_ls3_1_the_input_is_in_the_outbox_before_any_model_request_of_its_action
     assert outbox(repository, fake.request_id)["state"] in ("journaled", "done")
 
 
-# -- LS3-3: one row, one request; another input under the same id -----------------------------------------------------
+# -- one row, one request; another input under the same id ------------------------------------------------------------
 
 
 def test_ls3_3_the_same_id_twice_is_one_row_and_one_request(tmp_path):
@@ -143,7 +143,7 @@ def test_ls3_3_another_input_under_the_same_id_is_request_reused_and_writes_noth
     assert outbox(lesson.repository, "req_one")["state"] == "journaled"
 
 
-# -- LS3-4: exact references and revisions ----------------------------------------------------------------------------
+# -- exact references and revisions -----------------------------------------------------------------------------------
 
 
 def test_ls3_4_an_answer_to_p1_from_a_second_window_after_p2_opened_is_returned_stale_prediction(tmp_path):
@@ -198,7 +198,7 @@ def test_ls3_4_the_revision_counts_only_the_learners_own_rows_after_it_as_seen(t
         assert view["input"]["state"] == "journaled"
 
 
-# -- LS3-5: tombstones answer a retry after a restart and from another instance (subprocess) --------------------------
+# -- tombstones answer a retry after a restart and from another instance (subprocess) ---------------------------------
 
 
 @pytest.mark.slow
@@ -226,7 +226,7 @@ def test_ls3_5_a_retry_of_a_journaled_id_is_answered_from_its_tombstone_after_a_
     assert other["code"] == "request_reused"
 
 
-# -- LS3-6: an opening killed during its resolution (subprocess) ------------------------------------------------------
+# -- an opening killed during its resolution (subprocess) -------------------------------------------------------------
 
 
 @pytest.mark.slow
@@ -266,7 +266,7 @@ def test_ls3_6_an_opening_killed_during_its_resolution_is_listed_vault_wide_and_
         assert connection.execute("SELECT COUNT(*) FROM lessons").fetchone()[0] == 1
 
 
-# -- LS3-7 (default half): returned words survive, released only by a discard or a journaled replacement --------------
+# -- the default half: returned words survive, released only by a discard or a journaled replacement ------------------
 
 
 def _returned(tmp_path):
@@ -367,7 +367,7 @@ def test_ls3_7_a_discard_waits_out_no_step_it_cannot_overlap(tmp_path):
     assert outbox(lesson.repository, "req_back")["payload"] == {"text": "My returned words."}
 
 
-# -- LS3-8: Close resolves three kinds of input in one transaction -----------------------------------------------------
+# -- Close resolves three kinds of input in one transaction ------------------------------------------------------------
 
 
 def _close_setup(tmp_path):
@@ -452,7 +452,7 @@ def test_ls3_8_a_budget_close_journals_the_answer_it_keeps_in_the_same_transacti
     assert closed["input"]["state"] == "journaled"
 
 
-# -- LS3-9: the export -------------------------------------------------------------------------------------------------
+# -- the export --------------------------------------------------------------------------------------------------------
 
 
 def test_ls3_9_no_jsonl_file_of_the_export_contains_an_outbox_row(tmp_path):

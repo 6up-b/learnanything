@@ -1,4 +1,4 @@
-"""Curriculum C0a: migration 222 (section_coverage), its table role and AD classification."""
+"""The curriculum's section coverage: migration 222 (section_coverage), its table role and AD classification."""
 from __future__ import annotations
 
 from tests.input_capture_migration_helpers import INPUT_CAPTURE_ADDED_OBJECTS, INPUT_CAPTURE_ALTERED_TABLES
@@ -27,7 +27,7 @@ from tests.help_assist_figures_migration_helpers import P3_ADDED_OBJECTS, P3_ALT
 from tests.reader_session_digests_migration_helpers import RW6B_ADDED_OBJECTS
 from tests.deliverable_curriculum_migration_helpers import C0B_ADDED_OBJECTS
 from tests.learner_notes_migration_helpers import C2_ADDED_OBJECTS
-# TE1's 234 and TE1b's 236 follow on the way to head (composed in tests/test_teacher_te1b_migration.py).
+# The teacher's 234 and 236 follow on the way to head (composed in tests/test_teacher_te1b_migration.py).
 from tests.teacher_te1b_migration_helpers import TE1_AND_TE1B_ADDED_OBJECTS as TE1_ADDED_OBJECTS
 from tests.teacher_te1b_migration_helpers import TE1_AND_TE1B_ALTERED_TABLES as TE1_ALTERED_TABLES
 from tests.reader_ca2_fix_orchestrator_helpers import CA2_ALTERED_TABLES
@@ -90,16 +90,16 @@ def _schema(database: Path) -> dict[str, str]:
 
 
 def test_222_adds_one_table_and_alters_nothing(tmp_path):
-    # Built on LP-min (a)'s 221 at the landing (the branch had 222 on 220; the runner is set-based).
+    # Built on 221, the migration before it.
     database = _database_at(tmp_path, 221)
     before = _schema(database)
     with upgrade_allowance(UPGRADE_TEST_HELPER):
         applied = apply_migrations(database)
     assert [migration.version for migration in applied] == migrations_from(222)
     after = _schema(database)
-    # Reader CA2's 223 (one workbench_sessions column) and RW5d P1's 224 (its table, and
-    # interactive_figures rebuilt) follow on the way to head.
-    # The successor mvp-0.36's 225 (one learner_claims column) and mobile PR-4's 226 too.
+    # 223 (one workbench_sessions column) and 224 (the figures' table, and
+    # interactive_figures rebuilt) follow on the way to head, and 225 (one
+    # learner_claims column) and 226 too.
     assert {name for name in before if before[name] != after.get(name)} - (J2_DROPPED_OBJECTS | J3_DROPPED_OBJECTS) - INPUT_CAPTURE_ALTERED_TABLES - EVIDENCE_ORDER_ALTERED_BESIDE_EARLIER == (
         CA2_ALTERED_TABLES | RW5D_ALTERED_TABLES | SUPERSEDED_ALTERED_TABLES | PR4_ALTERED_TABLES | DR2_ALTERED_TABLES | C5_ALTERED_TABLES | P3_ALTERED_TABLES | UNLINKED_ALTERED_TABLES | (TE1_ALTERED_TABLES | (B1_ALTERED_TABLES | (K35_ALTERED_TABLES | SECTION_END_ALTERED_TABLES | ROUTER_STOP_ALTERED_TABLES | WB3_PRE_RD0_ALTERED_TABLES)) | RO1_ALTERED_TABLES | TE3A_ALTERED_TABLES)
     )
@@ -108,7 +108,7 @@ def test_222_adds_one_table_and_alters_nothing(tmp_path):
 
 def test_the_head_fixture_is_at_222_in_rollback_mode():
     versions = applied_versions(HEAD)
-    assert 221 in versions  # rebuilt at the landing on main's head 221 (LP-min (a)'s claim fixes)
+    assert 221 in versions  # the fixture holds 221 beneath 222
     assert HEAD.read_bytes()[18:20] == b"\x01\x01"
     with closing(sqlite3.connect(f"file:{HEAD}?mode=ro", uri=True)) as connection:
         assert connection.execute("PRAGMA journal_mode").fetchone()[0] == "delete"

@@ -1,21 +1,21 @@
-"""Every supported path that rewords a facet keeps the old wording (Codex review of facet locks).
+"""Every supported path that rewords a facet keeps the old wording.
 
-The stage made a proposal apply that changes an existing facet's meaning write
-a facet version (a ``reword`` action with an undo). The review found three
-gaps around it, each pinned here:
+A proposal apply that changes an existing facet's meaning writes a facet
+version (a ``reword`` action with an undo). The paths around it, each pinned
+here (docs/reviews/facet-locks-and-depends-on-codex-review.md):
 
-* F1: the desktop Library writes ``facets.yaml`` as plain text, so an owner
-  edit of an evidenced facet's claim bypassed the version entirely. It now
-  goes through the same locked, write-ahead reword record.
-* F4: undoing a reword is the owner's verdict on that wording, so it appends
-  to ``judgment_ledger`` (handoffs §0 rule 6), once, even across a crash.
-* F5: ``version`` is server-managed for an existing facet. A payload's own
+* the desktop Library writes ``facets.yaml`` as plain text, so an owner edit
+  of an evidenced facet's claim would bypass the version entirely; it goes
+  through the same locked, write-ahead reword record.
+* undoing a reword is the owner's verdict on that wording, so it appends to
+  ``judgment_ledger``, once, even across a crash.
+* ``version`` is server-managed for an existing facet. A payload's own
   ``version`` (stale or oversized) never overwrites it, so a later write can
   not break an earlier reword's undo.
-* F2 and re-review F6: an append restructure can reword a facet, and the
-  reword obeys the §4.2 authority matrix: it cites its supporting spans,
-  exam-only support fails ``exam_authority``, and an uncited one waits for
-  the owner's confirm (owner, 2026-10-13; it used to be dropped).
+* an append restructure can reword a facet, and the reword obeys the
+  ingestion authority matrix: it cites its supporting spans, exam-only support
+  fails ``exam_authority``, and an uncited one waits for the owner's confirm
+  rather than being dropped.
 """
 
 from __future__ import annotations
@@ -64,7 +64,7 @@ def _ledger(repository, task: str = "facet_reword") -> list[dict]:
     return [dict(row) for row in rows]
 
 
-# --- F5: version is server-managed --------------------------------------------------------
+# --- version is server-managed ------------------------------------------------------------
 
 
 def test_a_stale_version_on_an_unchanged_meaning_keeps_the_current_version_and_the_undo(tmp_path):
@@ -130,7 +130,7 @@ def test_a_reword_after_a_reword_undoes_in_order_with_server_versions(tmp_path):
     assert _entry(paths, SHARED)["claim"] == OLD_CLAIM and _entry(paths, SHARED).get("version", 1) == 1
 
 
-# --- F4: a reword undo is the owner's verdict ----------------------------------------------
+# --- a reword undo is the owner's verdict --------------------------------------------------
 
 
 def test_undoing_a_reword_appends_the_owners_verdict_to_the_judgment_ledger(tmp_path):
@@ -183,7 +183,7 @@ def test_an_interrupted_reword_undo_records_the_verdict_once(tmp_path, monkeypat
     assert _entry(paths, SHARED)["claim"] == OLD_CLAIM
 
 
-# --- F1: the Library editor writes facets.yaml through the reword record --------------------
+# --- the Library editor writes facets.yaml through the reword record ------------------------
 
 
 def _edited_registry(paths, **changes) -> str:
@@ -225,7 +225,7 @@ def test_a_library_edit_that_rewords_an_evidenced_facet_records_a_version_with_u
     assert undone["action"]["status"] == "undone"
     restored = _entry(paths, SHARED)
     assert restored["claim"] == OLD_CLAIM and restored.get("version", 1) == 1
-    assert len(_ledger(repository)) == 1  # the undo is the owner's verdict (F4)
+    assert len(_ledger(repository)) == 1  # the undo is the owner's verdict
     assert _belief(repository) == belief
 
 
@@ -307,7 +307,7 @@ def test_a_library_reword_interrupted_after_the_write_is_finished_by_recovery(tm
 
     outcomes = recover_interrupted_actions(paths.root, repository, clock=_CLOCK)
 
-    # The reword and the save's intent (Codex re-review 2, F7) both land.
+    # The reword and the save's intent both land.
     assert sorted((row.get("kind", "action"), row["to"]) for row in outcomes) == [
         ("action", "applied"), ("library_save", "applied")]
     undo_action(paths.root, repository, record["id"], clock=_CLOCK)
@@ -339,7 +339,7 @@ def test_a_library_reword_whose_write_never_landed_is_withdrawn_by_recovery(tmp_
     assert facet_history(repository, SHARED)[0]["status"] == "abandoned"
 
 
-# --- F2: an append restructure can reword a facet ------------------------------------------
+# --- an append restructure can reword a facet ----------------------------------------------
 
 def test_the_append_schema_lets_a_provider_reword_a_facet():
     from learnloop.ai.strict_schema import strict_output_schema
@@ -423,10 +423,10 @@ def test_an_append_facet_restructure_that_cannot_apply_is_dropped_with_a_diagnos
     assert diag["severity"] == "review" and target in diag["entity_refs"]
 
 
-# --- F6 (re-review): a facet reword obeys the exam-authority rule ---------------------------
+# --- a facet reword obeys the exam-authority rule -------------------------------------------
 #
-# Exam material MUST NOT modify a canonical claim on its own (ingestion §4.2, the
-# §8.7 ``exam_authority`` gate). A facet reword changes a canonical claim, so it
+# Exam material MUST NOT modify a canonical claim on its own (the ingestion
+# ``exam_authority`` gate). A facet reword changes a canonical claim, so it
 # cites the spans that support its new wording, the roles come from their
 # extraction runs, and the gates judge them like a new facet's provenance.
 
@@ -471,7 +471,7 @@ def test_an_uncited_facet_reword_waits_for_the_owners_confirm(tmp_path, add_role
     """Exam units never reach the model as text, so an exam-driven reword arrives uncited.
 
     It is never written as it stands: it waits for the owner's confirm, which
-    shows that it cites no source (owner, 2026-10-13; it used to be dropped).
+    shows that it cites no source; it is never dropped.
     """
 
     from learnloop.content.facet_identity.actions import pending_reword_confirms
@@ -568,6 +568,6 @@ def test_a_facet_reword_citation_that_does_not_resolve_is_dropped_not_fatal(tmp_
         cited = [ref["extraction_id"] for ref in item["payload"]["provenance"]["source_refs"]]
         assert "ext_alt" in cited and "ext_not_in_the_set" not in cited
     else:
-        # Left uncited, it waits for the owner's confirm (owner, 2026-10-13).
+        # Left uncited, it waits for the owner's confirm.
         assert "provenance" not in item["payload"]
         assert any(diag["gate"] == "facet_reword_confirm" for diag in result.gate_diagnostics)

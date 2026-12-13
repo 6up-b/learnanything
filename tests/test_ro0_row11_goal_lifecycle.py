@@ -1,4 +1,4 @@
-"""RO0 row 11 (spec_router_objective_v1 §4): a goal's lifecycle, detected at load from the vault's YAML."""
+"""Receipt row 11: a goal's lifecycle, detected at load from the vault's YAML."""
 
 from __future__ import annotations
 

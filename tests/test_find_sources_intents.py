@@ -1,4 +1,4 @@
-"""S3 (G2, G11, G21): find_sources with intents, policies, correction refs and the Reader's contract."""
+"""find_sources with intents, policies, correction refs and the Reader's contract."""
 from __future__ import annotations
 
 import pytest
@@ -156,7 +156,7 @@ def test_the_rpc_derives_the_caller_and_refuses_a_wider_policy(textbook):
 
 
 def test_reader_consumer_contract_calls(textbook):
-    """G21: each call exactly as the Reader spec writes it returns the documented fields."""
+    """Each call exactly as the Reader's contract writes it returns the documented fields."""
     paths, repository, spans = textbook
     vault = loaded(paths)
     reading = CallerContext(kind="reader")
@@ -177,7 +177,7 @@ def test_reader_consumer_contract_calls(textbook):
     assert ("ext_book", "s2") not in {(hit["extraction_id"], hit["span_id"]) for hit in keys.hits}
 
 
-# -- Codex sources-build review F14: the rest of the Reader's contract -----------------------------
+# -- the rest of the Reader's contract -------------------------------------------------------------
 
 
 def _propose_role(repository, span_id, role, *, confidence=None):
@@ -189,7 +189,7 @@ def _propose_role(repository, span_id, role, *, confidence=None):
 
 
 def test_roles_match_an_rw4e_proposal(textbook):
-    """A Reader RW4e role proposal (``authorial_role``) satisfies the positive
+    """A Reader role proposal (``authorial_role``) satisfies the positive
     filter; ingest's hints have no counterexample or intuition role."""
 
     paths, repository, spans = textbook
@@ -266,8 +266,8 @@ def test_find_sources_compare_delegates_to_compare_sources(textbook):
 
 
 def test_the_compare_switch_holds_on_every_entry_point(textbook, monkeypatch):
-    """Codex re-review F8: with ``source_service.compare`` off, ``find_sources(intent="compare")``
-    reached ``compare_sources`` (and its paid calls) through the delegate. The
+    """With ``source_service.compare`` off, ``find_sources(intent="compare")`` must not reach
+    ``compare_sources`` (and its paid calls) through the delegate. The
     switch is enforced at the shared comparison boundary, for both public
     entry points (``propose_sources`` and ``propose_comparison``), the RPCs and
     the tool, and nothing reaches the comparison's model."""

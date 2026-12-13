@@ -1,4 +1,4 @@
-"""Slice 2 T7: knowledge-map neighbours from stored item-text vectors.
+"""Knowledge-map neighbours from stored item-text vectors.
 
 Display only. The spokes may come from item-text similarity, but the map's
 geometry, its facet field and all learner state stay exactly as they were, and
@@ -218,7 +218,7 @@ def test_missing_and_stale_stems_degrade_per_item(vault_paths):
     snapshot = _map(vault_paths.root)
     assert snapshot["itemTextNeighbors"]["embedded"] == 4
     assert {point["neighborBasis"] for point in snapshot["points"]} == {"facet_graph"}
-    # Prompts are not part of the blended distance, so these are today's lists.
+    # Prompts are not part of the blended distance, so these are the facet/graph lists, unchanged.
     assert {point["id"]: point["neighbors"] for point in snapshot["points"]} == {
         item_id: point["neighbors"] for item_id, point in baseline.items()
     }
@@ -233,8 +233,8 @@ def test_other_task_prefixes_are_ignored(vault_paths):
 
 def test_a_previous_model_ranks_alone_and_is_named(vault_paths):
     # Vectors of a model other than `embedding.model` (the vault's previous
-    # model) keep ranking until the configured model's re-embed catches up
-    # (Slice 2 §4). They rank alone: the configured model's two stored stems
+    # model) keep ranking until the configured model's re-embed catches up.
+    # They rank alone: the configured model's two stored stems
     # never mix in, and the summary names both models.
     item_ids = sorted(load_vault(vault_paths.root).practice_items)
     configured = load_vault(vault_paths.root).config.embedding.model
@@ -329,7 +329,7 @@ REPLACEMENT_MODEL = "other/replacement-embedder"
 
 
 def test_interrupted_replacement_backfill_keeps_the_activated_model(vault_paths):
-    """Slice 2 §4: retrieval moves to a new `embedding.model` only after its full re-embed."""
+    """Retrieval moves to a new `embedding.model` only after its full re-embed."""
     item_ids = sorted(load_vault(vault_paths.root).practice_items)
     model_a = load_vault(vault_paths.root).config.embedding.model
     _store_vectors(vault_paths, _random_vectors(item_ids), model_id=model_a)

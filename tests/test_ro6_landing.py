@@ -1,19 +1,19 @@
-"""Router objective RO6's landing onto main: the orchestrator's rulings, each reproduced by a test (Codex's final
-verify, job 20261105-152054-h2C3A5, for R1-R3; each fails on the source before its fix).
+"""Router objective, the learned tail's estimator and serving rules: each reproduced by a test that fails on the
+source before its fix.
 
-* **R1** (F1 reopened): every term of a window's realized return whose measurement can be missing (an exam result
+* **Missing terms**: every term of a window's realized return whose measurement can be missing (an exam result
   not known as of the window's closure, a use with no check support, a forced draw with no return) is carried as
   missing through calibration, bounded by its structural range, and ``ŵ`` reads the slope and rank at the fill least
   favourable to the residual (Manski's worst case): selectively missing outcomes never move ``ŵ`` above zero, and
   with no missing term the estimate is the unbounded one exactly;
-* **R2** (F8): the objective's definition is hashed into each trace and is part of the generator key; a transition
-  whose two decisions carry different objective hashes is censored ``objective_changed``;
-* **R3** (F9): the carried valuation never runs on the learner's serving path: the no-model branch answers within
-  its first pass's time, and the transition into it is censored ``cutoff_unmatched``;
-* **R4**: a stop-coin draw that the waiting-follow-up rule superseded after the draw (the ledger logs the forced block
-  deterministic; the coin's row and the trace keep the drawn arm and the coin's served candidate with its exact
-  probability, as RO5's landing records) is used intent-to-treat: its contrast is by the assignment drawn, never by
-  the action served.
+* **The objective's hash**: the objective's definition is hashed into each trace and is part of the generator key; a
+  transition whose two decisions carry different objective hashes is censored ``objective_changed``;
+* **Off the serving path**: the carried valuation never runs on the learner's serving path: the no-model branch answers
+  within its first pass's time, and the transition into it is censored ``cutoff_unmatched``;
+* **Intent to treat**: a stop-coin draw that the waiting-follow-up rule superseded after the draw (the ledger logs the
+  forced block deterministic; the coin's row and the trace keep the drawn arm and the coin's served candidate with its
+  exact probability, as the stop coin records) is used intent-to-treat: its contrast is by the assignment drawn, never
+  by the action served.
 
 Fakes only; no model request.
 """
@@ -74,13 +74,13 @@ def test_r4_a_coin_draw_superseded_by_a_waiting_follow_up_is_used_intent_to_trea
         [(row.decision_id, row.realized, row.tail, row.residual) for row in found]
 
 
-# -- R1: missing terms carried as missing, bounded, and ŵ at the least favourable fill ---------------------------
+# -- missing terms carried as missing, bounded, and ŵ at the least favourable fill -------------------------------
 
 AT = "2026-11-01T00:00:00Z"
 DAY = "2026-10-02"
 
 
-from tests.router_model_fakes import block_drawing_seed  # noqa: E402  (R8; shared with RO4's and RO5's tests, R14)
+from tests.router_model_fakes import block_drawing_seed  # noqa: E402  (shared with the other objective tests)
 
 
 def _sigmoid(x: float) -> float:
@@ -90,7 +90,7 @@ def _sigmoid(x: float) -> float:
 def _selective(monkeypatch, n: int = 8000, *, seed: int = 11, rate: float = 0.05, censor: float = 0.6,
                mode: str = "dated", planted: float | None = None, beside: int = 0,
                lost_in_arm: str | None = None, completion: float = 1.0) -> tuple[list, dict]:
-    """Codex's final-verify reproduction (job 20261105-152054-h2C3A5, F1) through the real path
+    """The reproduction through the real path
     ``scores.observed_returns(complete=True) → tail_data.contrasts → learned_tail.residual_weight``, with synthetic
     read adapters: a balanced coin at ``rate``, the residual's predicted contrast ``x``, zero costs and baselines,
     and each window's one term ``Y``: identical potential outcomes ``sigmoid(x)`` in both arms (``planted``: the
@@ -98,11 +98,11 @@ def _selective(monkeypatch, n: int = 8000, *, seed: int = 11, rate: float = 0.05
     ``censor`` the term goes missing for negative-``x`` offer-stop draws and positive-``x`` present-next draws:
     ``mode`` ``dated`` (an exam result not known as of the window's closure) or ``unsupported`` (the window's undated
     use had check support at the draw, frozen in the trace as the serve freezes it, and has none on its day,
-    ``r = 0``: support lost after the draw). R7: ``beside`` undated uses per window whose topics had no check support
+    ``r = 0``: support lost after the draw). ``beside``: undated uses per window whose topics had no check support
     at the draw (nor on the day); ``lost_in_arm``: the support of every window of that arm is lost after the draw.
-    R10: ``mode`` ``skipped`` keeps every topic's support on its day and represents the same selective losses as
-    drawn checks that were skipped (Codex's scoped verify, job 20261105-170936-WEjALK); ``completion``: the pooled
-    completion rate the as-of reader carries (Codex: 1, and 7742/8000)."""
+    ``mode`` ``skipped`` keeps every topic's support on its day and represents the same selective losses as
+    drawn checks that were skipped; ``completion``: the pooled completion rate the as-of reader carries (the
+    reproductions used 1, and 7742/8000)."""
 
     rng = random.Random(seed)
     rows, traces, exams, support, resolved = [], {}, {}, {}, {}
@@ -161,7 +161,7 @@ def test_r1_selectively_missing_terms_never_move_w_hat(monkeypatch, mode):
     found, record = _selective(monkeypatch, mode=mode)
     weight = LT.residual_weight(found, prior_sd=1.0, at=AT)
     # Before the fix: the missing terms were read as zero (the complete return), status identified, and ŵ ≈ 0.2
-    # from the observation pattern alone (Codex: 0.201, slope 0.201 ± 0.031).
+    # from the observation pattern alone (measured: 0.201, slope 0.201 ± 0.031).
     assert weight.w_hat == 0.0
     as_dict = weight.as_dict()
     assert as_dict["bound"] == LT.LEAST_FAVOURABLE and as_dict["missing"]["contrasts"] > 0
@@ -181,17 +181,17 @@ def test_r1_complete_outcomes_recover_the_planted_slope_and_equal_the_unbounded_
     as_dict = weight.as_dict()
     assert as_dict["bound"] == "none" and as_dict["missing"]["contrasts"] == 0
     assert (as_dict["unbounded"]["w_hat"], as_dict["unbounded"]["slope_mean"]) == (weight.w_hat, weight.slope_mean)
-    # Identical arms, complete: no contrast (Codex's complete-outcome control, ŵ = 0 within noise).
+    # Identical arms, complete: no contrast (the complete-outcome control, ŵ = 0 within noise).
     found, _record = _selective(monkeypatch, censor=0.0)
     null = LT.residual_weight(found, prior_sd=1.0, at=AT)
     assert null.w_hat < 0.15 and abs(null.slope_mean) < 3 * null.slope_sd + 1e-9
 
 
-# -- R13: the least-favourable fill of the estimator used for the bound -------------------------------------------
+# -- the least-favourable fill of the estimator used for the bound ------------------------------------------------
 
 
 def test_r13_the_fill_is_the_exact_minimum_of_the_bound_estimator_at_the_unbounded_noise():
-    """Codex's scoped-verify reproduction (Low): contrast design rows (tail, residual) (−1, 0), (1, −2), (−2, 0),
+    """The reproduction: contrast design rows (tail, residual) (−1, 0), (1, −2), (−2, 0),
     (1, −2), realized [0, 0, 5, 0], the first missing within [−10, 10], prior sd 1. Before the fix the fill minimized
     the slope at a fixed noise and then refit the noise: the reported slope −0.575348 was not the minimum of that
     estimator (the interior fill 0 gave −0.814779). The bound now holds the noise at the unbounded fit's value, so the
@@ -222,7 +222,7 @@ def test_r13_the_fill_is_the_exact_minimum_of_the_bound_estimator_at_the_unbound
         "bound_definition"]
 
 
-# -- R7: terms unsupported at the draw are outside the measurable target, not missing ------------------------------
+# -- terms unsupported at the draw are outside the measurable target, not missing ----------------------------------
 
 
 def test_r7_a_planted_slope_on_supported_terms_is_recovered_beside_many_unsupported_at_the_draw(monkeypatch):
@@ -300,12 +300,12 @@ def test_r7_a_served_decision_freezes_its_support_and_the_measurable_tail(tmp_pa
             assert logged[row["decision_id"]].q_measurable == pytest.approx(q)
 
 
-# -- R10: every post-draw loss is a missing term; one classification -----------------------------------------------
+# -- every post-draw loss is a missing term; one classification ----------------------------------------------------
 
 
 @pytest.mark.parametrize("completion", [1.0, 7742 / 8000], ids=["no_pooled_rate", "pooled_rate"])
 def test_r10_selectively_skipped_checks_never_move_w_hat(monkeypatch, completion):
-    """Codex's scoped-verify reproduction: the seed-11 draws with support kept and the same selective losses as
+    """The reproduction: the seed-11 draws with support kept and the same selective losses as
     drawn checks that were skipped. Before the fix: missing 0, bound none, ŵ 0.201373 (0.208070 with the pooled
     completion rate 7742/8000)."""
 
@@ -379,7 +379,7 @@ def test_r10_one_function_classifies_every_term_of_a_window():
         (0.0, 2.0))
     lost = classify(None, r=0.0)
     assert (lost.kind, lost.reason) == (S.MISSING, S.RO6_NO_CHECK_SUPPORT) and lost.bounds() == (0.0, 1.0)
-    assert classify(C.SKIPPED, support=0.0).kind == S.EXCLUDED_AT_DRAW  # R7 before anything after the draw
+    assert classify(C.SKIPPED, support=0.0).kind == S.EXCLUDED_AT_DRAW  # excluded at the draw first
     dated = {"evaluation": {"window_days": 0, "uses": {"topics": [], "dated": [
         {"goal_id": "g", "lo": "L", "due_at": "2026-10-02T09:00:00Z", "omega": 2.0, "m0": 0.5}]}}}
     known, = S.classify_window(None, row, dated, resolved={}, r_lookup=lambda _d: {}, exam_result=lambda *_a: 0.8)
@@ -388,7 +388,7 @@ def test_r10_one_function_classifies_every_term_of_a_window():
     assert unknown.bounds() == pytest.approx((-1.0, 1.0))  # ω·([0, 1] − m⁰)
 
 
-# -- R9: a trace does not grow with the log ------------------------------------------------------------------------
+# -- a trace does not grow with the log ----------------------------------------------------------------------------
 
 
 def _residual_with_windows(monkeypatch, windows: int) -> dict:
@@ -436,7 +436,7 @@ def test_r9_the_trace_keeps_a_summary_of_the_calibration_whatever_the_logs_lengt
     assert {"w_hat", "slope_mean", "rank", "p_rank", "bound", "unbounded", "missing", "excluded"} <= set(weight)
 
 
-# -- R2: the objective's definition is part of the generator; a change censors objective_changed ----------------
+# -- the objective's definition is part of the generator; a change censors objective_changed --------------------
 
 
 def _objective_trace(decision_id: str, *, goals: dict, previous: dict | None = None) -> dict:
@@ -449,9 +449,9 @@ def _objective_trace(decision_id: str, *, goals: dict, previous: dict | None = N
 
 
 def test_r2_a_goal_added_between_two_decisions_censors_the_transition_objective_changed(monkeypatch, utc):
-    """Codex's F8: two decisions one day apart, ``H = 6``, zero costs and undated density; between them a goal three
-    days away with weight 10 and predicted performance 0.78. Under the earlier objective the carried cutoff's value
-    is 0; with the later inputs it is 7.8, and before the fix the backup accepted 7.8 under one generator."""
+    """The reproduction: two decisions one day apart, ``H = 6``, zero costs and undated density; between them a goal
+    three days away with weight 10 and predicted performance 0.78. Under the earlier objective the carried cutoff's
+    value is 0; with the later inputs it is 7.8, and before the fix the backup accepted 7.8 under one generator."""
 
     width = len(LT.NAMES)
     _quiet(monkeypatch, {"d1": "d2"})
@@ -480,7 +480,7 @@ def test_r2_a_goal_added_between_two_decisions_censors_the_transition_objective_
 
 
 def test_r11_a_retention_density_change_with_no_goal_censors_the_transition_objective_changed(monkeypatch, utc):
-    """Codex's scoped verify (F8 reopened): with no goals, a retention topic's density 0.1 → 0.9 between two
+    """With no goals, a retention topic's density 0.1 → 0.9 between two
     decisions an hour apart (its stop value 0.646 → 6.316). Before the fix the hash read goals and the horizon only,
     so the carried backup was kept across the change."""
 
@@ -527,14 +527,14 @@ def test_r2_a_served_decision_logs_its_objective_under_the_generator_it_served(t
         assert residual["generator"] == TD.generator(trace, ROUTER_LEARNED_TAIL_ALGORITHM_VERSION)
 
 
-# -- R3: the carried valuation never runs on the learner's serving path ----------------------------------------
+# -- the carried valuation never runs on the learner's serving path --------------------------------------------
 
 
 def test_r3_the_no_model_branch_answers_within_the_first_pass_and_censors_the_carried_backup(tmp_path, monkeypatch):
-    """Codex's F9 with an instrumented clock: 100 ms for each evaluation at the decision's own cutoff, 472 ms for one at
-    a carried cutoff. Before the fix the no-model branch ran both before answering (572 ms); now its answer returns
-    within the first pass's time, the carried valuation is not run on the serving path, and the transition into the
-    decision is censored ``cutoff_unmatched``."""
+    """The reproduction, with an instrumented clock: 100 ms for each evaluation at the decision's own cutoff, 472 ms for
+    one at a carried cutoff. Before the fix the no-model branch ran both before answering (572 ms); now its answer
+    returns within the first pass's time, the carried valuation is not run on the serving path, and the transition into
+    the decision is censored ``cutoff_unmatched``."""
 
     from learnloop.algorithm_versions import ROUTER_LEARNED_TAIL_ALGORITHM_VERSION
     from learnloop.daily_plan import objective_chooser as OC
@@ -566,7 +566,7 @@ def test_r3_the_no_model_branch_answers_within_the_first_pass_and_censors_the_ca
         return policy
 
     monkeypatch.setattr(OC, "run_numeric", timed)
-    # R8: the seed is pinned to one that draws a block at every boundary (two decisions at least, deterministically).
+    # The seed is pinned to one that draws a block at every boundary (two decisions at least, deterministically).
     env = mixture_env(tmp_path, fake_runtime(seed=block_drawing_seed()), version=ROUTER_LEARNED_TAIL_ALGORITHM_VERSION)
     run(env, steps=16)
     with env.repository.connection() as connection:
@@ -575,7 +575,7 @@ def test_r3_the_no_model_branch_answers_within_the_first_pass_and_censors_the_ca
     assert len(traces) >= 2 and all(trace["policies"]["numeric"]["status"] == "answered" for trace in traces)
     later = [trace["residual"]["previous"] for trace in traces[1:]]
     assert all(previous["status"] == TS.CARRIED for previous in later)
-    # Before the fix: each decision after the first answered after its first pass plus 472 ms (Codex: 572 ms).
+    # Before the fix: each decision after the first answered after its first pass plus 472 ms (measured: 572 ms).
     assert len(served) == len(traces) and all(spent == first for spent, first in served), served
     assert all(previous["q_status"] == TS.NOT_ON_THE_SERVING_PATH and "q" not in previous for previous in later)
     with env.repository.connection() as connection:
@@ -584,11 +584,11 @@ def test_r3_the_no_model_branch_answers_within_the_first_pass_and_censors_the_ca
     assert steps.censored.get(TD.CUTOFF_UNMATCHED, 0) >= 1
 
 
-# -- R12: publication releases the serving wait on every branch ---------------------------------------------------
+# -- publication releases the serving wait on every branch --------------------------------------------------------
 
 
 def test_r12_with_the_carried_evaluation_blocked_the_choosers_wait_returns(tmp_path, monkeypatch):
-    """Codex's scoped verify (F9 reopened), event-controlled: the real prefetch job and wait on threads, both models
+    """Event-controlled: the real prefetch job and wait on threads, both models
     answering through fakes, every evaluation at a carried cutoff blocked on an event. Before the fix the job set
     the numeric policy's completion event only after the carried valuation, so the chooser's wait ran to its timeout
     (and then served the published, uncorrected answer)."""

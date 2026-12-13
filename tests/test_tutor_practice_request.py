@@ -1,4 +1,4 @@
-"""S0: the tutor's deterministic "Practice this" request, and its server-side caller."""
+"""The tutor's deterministic "Practice this" request, and its server-side caller."""
 from __future__ import annotations
 
 import pytest

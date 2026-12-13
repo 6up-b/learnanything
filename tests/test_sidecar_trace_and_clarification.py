@@ -1,6 +1,6 @@
-"""Sidecar surface for Meas §3.A6 trace evidence and §3.A8 clarification.
+"""Sidecar surface for trace evidence and clarification.
 
-Implementation-plan items 6.2 / 6.3. The services themselves are covered by
+The services themselves are covered by
 ``test_conjunctive_instruments.py``; what is tested here is the boundary the
 desktop actually consumes, and specifically the three places where a careless
 RPC would undo the property the service is protecting:
@@ -75,7 +75,7 @@ def _attempt(
 ) -> str:
     """One recorded attempt, composed the way the submission path composes it.
 
-    ``explanation_md`` is the §3.A6 structured field. The trace is built by the
+    ``explanation_md`` is the trace's structured field. The trace is built by the
     module that owns the format, never by pasting a heading into the answer here
     — a test that hand-rolls the delimiter is a test that keeps working after the
     submission path stops producing it.
@@ -117,7 +117,7 @@ def _clarify(ctx, attempt_id: str, *, hours: int = 48) -> str:
 
 
 # ---------------------------------------------------------------------------
-# §3.A6 — the elicitation travels on the serve, and only on a serve
+# Trace evidence — the elicitation travels on the serve, and only on a serve
 # ---------------------------------------------------------------------------
 
 
@@ -213,7 +213,7 @@ def test_a_blank_volunteered_line_spends_no_budget_and_leaves_no_trace(ctx):
 
 def test_the_submission_path_composes_the_trace_so_no_client_knows_the_delimiter(ctx):
     """`explanationMd` is its own submission field. The sidecar joins it into the
-    ONE trace the grader reads — which is the point of A6 — but the join happens
+    ONE trace the grader reads — which is the point of the field — but the join happens
     server-side, so the heading is not a contract any surface has to reproduce."""
 
     _make_item_underdetermined(ctx)
@@ -253,7 +253,7 @@ def test_another_sessions_volunteered_lines_do_not_spend_this_sessions_budget(ct
 
 
 # ---------------------------------------------------------------------------
-# §3.A6 — the reward is absent, never zero
+# Trace evidence — the reward is absent, never zero
 # ---------------------------------------------------------------------------
 
 
@@ -314,7 +314,7 @@ def test_trace_evidence_read_rejects_an_unknown_attempt(ctx):
 
 
 # ---------------------------------------------------------------------------
-# §3.A8 — the question, and what answering it may and may not do
+# Clarification — the question, and what answering it may and may not do
 # ---------------------------------------------------------------------------
 
 
@@ -432,8 +432,8 @@ def test_measurement_health_carries_both_revert_criteria(ctx):
 
 
 def test_measurement_health_carries_every_instrument_class_revert_criterion(ctx):
-    """Plan item 6.4's four producers shipped CLI-only. A revert criterion only a
-    terminal can read is a rung kept on judgement, which §3 forbids."""
+    """The four instrument producers reach the app, not only the CLI. A revert
+    criterion only a terminal can read is a rung kept on judgement."""
 
     audit = _call(ctx, "get_measurement_health", {})["instrumentAudit"]
 
@@ -475,16 +475,16 @@ def test_a_thin_clarification_denominator_is_unavailable_and_never_zero(ctx):
 
 
 # ---------------------------------------------------------------------------
-# §3.A8 — an answer whose re-grade never ran is recoverable, not stranded
+# Clarification — an answer whose re-grade never ran is recoverable, not stranded
 # ---------------------------------------------------------------------------
 
 
 def test_an_answer_recorded_without_a_grader_is_awaiting_regrade_not_answered(ctx):
-    """The state an earlier version could not represent.
+    """A state between the answer and its re-grade.
 
     The learner's answer is persisted BEFORE the re-grade is attempted — the
     answer is the un-backfillable half and the re-grade can always be re-run. A
-    provider outage between the two used to leave a clarification reading
+    provider outage between the two would otherwise leave a clarification reading
     `answered` with no resolved grade behind it: the learner could not resubmit
     (an answer exists) and nothing retried (every other route looks for *pending*
     work). The exchange sat complete and unconsumed.

@@ -1,4 +1,4 @@
-"""Empty diagnostic-probe pools are never silent (owner decision).
+"""Empty diagnostic-probe pools are never silent.
 
 The lifetime never-before-seen gate can leave an open probe episode (or a
 pending diagnostic replenishment need) with an EMPTY eligible pool on a small
@@ -88,7 +88,7 @@ def _vault(tmp_path, *, opening_probes: bool = False):
     root = tmp_path / "vault"
     paths = create_basic_vault(root)
     if opening_probes:
-        # D2a: the head opens no opening episode per new LO (mvp-0.11 placement) and leaves a pristine one
+        # The head opens no opening episode per new LO (mvp-0.11 placement) and leaves a pristine one
         # out of the pool sweep; a test of an open episode's empty pool keeps it with placement.initial_probes.
         append_config_toml(root, "[placement]\ninitial_probes = true\n")
     _add_item(root, DIAG_ITEM)
@@ -196,7 +196,7 @@ def test_empty_pool_raises_exactly_one_urgent_deduplicated_notice(tmp_path):
 def test_never_authored_pool_is_distinguished_from_excluded_as_seen(tmp_path):
     root = tmp_path / "vault"
     paths = create_basic_vault(root)
-    # D2a: keeps the opening episode the head no longer opens (see _vault).
+    # Keeps the opening episode the head does not open (see _vault).
     append_config_toml(root, "[placement]\ninitial_probes = true\n")
     # Remove every practice item: the LO has never had a probe-capable surface.
     for item_path in root.rglob("practice-items/*.yaml"):
@@ -218,7 +218,7 @@ def test_never_authored_pool_is_distinguished_from_excluded_as_seen(tmp_path):
 
 def test_pending_items_episode_with_fresh_surfaces_is_not_an_empty_pool(tmp_path):
     # A pending_items episode whose LO still has fresh surfaces is the ordinary
-    # §10 missing-instrument-binding state, already parked with its own
+    # missing-instrument-binding state, already parked with its own
     # generation need — not the urgent empty-pool condition.
     vault, repository = _vault(tmp_path)
     episode = enter_episode(vault, repository, LO_ID, clock=CLOCK)

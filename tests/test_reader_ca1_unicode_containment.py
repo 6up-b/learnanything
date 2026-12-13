@@ -1,4 +1,4 @@
-"""Reader CA1, the landing finding: a block carrying Unicode math is read in
+"""The Reader's problem as printed: a block carrying Unicode math is read in
 the form the import wrote it, so a verbatim statement still gets its free
 crop, and containment is otherwise exactly as strict.
 
@@ -74,8 +74,7 @@ def seeded(book):
 
 
 def _import(paths, repository, span: str, statement: str) -> str:
-    """A Reader import whose author echoes the converted text verbatim (the
-    landing's case D)."""
+    """A Reader import whose author echoes the converted text verbatim."""
 
     from learnloop.content.authoring import exercise_authoring as EX
     from learnloop.content.authoring.ai_contracts import ExerciseAuthoring

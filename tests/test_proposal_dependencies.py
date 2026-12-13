@@ -83,7 +83,7 @@ def test_depends_on_normalized_into_dependency_table(tmp_path):
     paths = create_basic_vault(tmp_path / "vault")
     _seed_agent_run(paths.sqlite_path)
     repository = Repository(paths.sqlite_path)
-    # facet -> blueprint -> criterion dependency chain (§10.2 / §12).
+    # facet -> blueprint -> criterion dependency chain.
     items = [
         _item("facet_client", "facet", id="f_a"),
         _item("bp_client", "task_blueprint", depends_on_client_item_ids=["facet_client"]),

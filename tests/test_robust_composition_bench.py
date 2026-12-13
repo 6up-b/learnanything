@@ -1,4 +1,4 @@
-"""P0.3 micro-benchmark (design §3.3, spec §9.3): a realistic selection decision
+"""Micro-benchmark: a realistic selection decision
 (12 candidates x 4 hypotheses x 3 classes x 4 conf buckets, 128 draws) completes
 well under the interactive budget. Bound: <100ms; justified fallback <250ms."""
 

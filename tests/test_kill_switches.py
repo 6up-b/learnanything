@@ -34,9 +34,10 @@ NOT_A_TABLED_SWITCH = {
 }
 
 #: ADR-019's kept-because list, as it stands when the table landed: every switch whose tag is at or below the floor is
-#: still in the code, so each is here. A removal batch of D7 deletes a switch's field, its table row and its line here
-#: in one commit; a line left behind fails ``test_the_kept_because_list_names_only_live_switches_at_or_below_the_floor``.
-#: A switch that stays after D7 keeps its line with the reason it stays, and the list is the short one the rule asks for.
+#: still in the code, so each is here. A removal batch deletes a switch's field, its table row and its line here in
+#: one commit; a line left behind fails ``test_the_kept_because_list_names_only_live_switches_at_or_below_the_floor``.
+#: A switch that stays after the removals keeps its line with the reason it stays, and the list is the short one the
+#: rule asks for.
 _STANDING_WHEN_THE_TABLE_LANDED = (
     "placement.enabled",
     "placement.initial_probes",
@@ -113,8 +114,8 @@ KEPT_BECAUSE_AT_OR_BELOW_THE_FLOOR: dict[str, str] = dict.fromkeys(
 KEPT_BECAUSE_AT_OR_BELOW_THE_FLOOR["mastery.claim_fixes_enabled"] = (
     "Retirement changes the C1/C2 MasteryConfig shape pin in identity_shapes.toml."
 )
-# The second floor (mvp-0.84) passed mvp-0.59's two switches. They are retired with their gates once the owner's
-# vault report shows no vault sets them off (docs/reviews/refactor-floor-2-design.md §2.5, step F4).
+# The second floor (mvp-0.84) passed mvp-0.59's two switches. They are retired with their gates once a vault report
+# shows no vault sets them off (docs/reviews/refactor-floor-2-design.md, "Kill switches at or below the new floor").
 for _path in ("facet_diagnostic.canonical_belief_fixes", "probe.episode.robust_gate_fixes"):
     KEPT_BECAUSE_AT_OR_BELOW_THE_FLOOR[_path] = (
         "passed by the second floor; retired with its gates in the floor's F4 step, after the owner's vault report")

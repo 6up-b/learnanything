@@ -1,17 +1,17 @@
-"""The sources daily cap counts every request exactly once (sources-spend-accounting).
+"""The sources daily cap counts every request exactly once.
 
-Codex's verification of ee3115d5 left two findings in the shared daily cap
-(``source_service.max_daily_cost_usd``):
+Two ways the shared daily cap (``source_service.max_daily_cost_usd``) could
+miscount:
 
-* F2 (reopened): a receipt that names its reservation was left out of the
-  total even when the reservation had never been reconciled with it. A worker
-  that dies after its $0.90 receipt is written but before ``PaidCalls._reconcile``
-  leaves the reservation at its $0.15 estimate, and the next $0.20 request was
+* A receipt that names its reservation left out of the total even when the
+  reservation had never been reconciled with it. A worker that dies after its
+  $0.90 receipt is written but before ``PaidCalls._reconcile`` leaves the
+  reservation at its $0.15 estimate, and the next $0.20 request would be
   admitted under a $1 cap ($1.10 spent).
-* F14: after the upgrade, a request settled before receipts named their
-  reservation was counted twice: by its ledger row and by its unlinked receipt.
+* After the upgrade, a request settled before receipts named their
+  reservation counted twice: by its ledger row and by its unlinked receipt.
 
-One accounting function now serves admission, recovery and reports: a
+One accounting function serves admission, recovery and reports: a
 reservation counts the larger of its own charge and what its receipts show
 while its owner lives, what its receipts show once reconciled, and nothing
 once released with no receipt; a receipt that names no reservation counts
@@ -119,11 +119,11 @@ def _admits(envelope, usd: float) -> bool:
     return True
 
 
-# -- F2 (reopened): a linked receipt counts until its reservation is reconciled with it -----------------
+# -- a linked receipt counts until its reservation is reconciled with it --------------------------------
 
 
 def test_a_receipt_written_before_reconciliation_counts_its_cost(tmp_path):
-    """Codex's reproduction: reserve $0.15 under a $1 cap, persist a completed
+    """The reproduction: reserve $0.15 under a $1 cap, persist a completed
     $0.90 receipt naming that reservation, leave the reservation unreconciled
     (the worker died between the receipt and ``PaidCalls._reconcile``), then
     ask for $0.20. Before the fix the total was $0.15 and the request was
@@ -597,7 +597,7 @@ def test_subscription_requests_are_never_refused_by_the_shared_daily_cap(tmp_pat
     assert envelope.report()["estimated_only"]["tokens"] == 3000
 
 
-# -- F14: the upgrade counts each request recorded before reservation links once -------------------
+# -- the upgrade counts each request recorded before reservation links once ------------------------
 
 
 def _at(midnight: datetime, seconds: float) -> str:
@@ -616,10 +616,9 @@ def test_an_upgrade_counts_every_request_and_reports_the_unprovable_overlap(tmp_
     linked $0.10 request. The linked request counts once. The $0.20 import's
     receipt cannot be tied to its legacy row by anything durable (only its
     amount and a second-resolution window match), so both count: $0.85, with
-    the receipt's $0.20 reported as possibly counted twice. (This test used to
-    expect $0.65, which relied on matching the receipt to the row by amount;
-    the Codex verify 20261013-125339-TBEVSp showed amount matching can
-    suppress another request's receipt and undercount, so the rule is now
+    the receipt's $0.20 reported as possibly counted twice. (Matching the
+    receipt to the row by amount would give $0.65, but amount matching can
+    suppress another request's receipt and undercount, so the rule is
     conservative: never less than was spent.)"""
 
     before = tmp_path / "migrations_194"
@@ -670,7 +669,7 @@ def test_an_upgrade_counts_every_request_and_reports_the_unprovable_overlap(tmp_
     assert _admits(envelope, 0.15)
 
 
-# -- Codex review of this stage, F1, and its verify (20261013-125339-TBEVSp): a legacy row covers no receipt ------
+# -- a legacy row covers no receipt -------------------------------------------------------------------------------
 
 
 def _database_at_194(tmp_path):
@@ -731,15 +730,14 @@ def _upgraded_accounting(sqlite_path) -> tuple[dict, Repository]:
 
 
 def test_a_same_second_pre_ledger_receipt_is_not_a_legacy_requests_own(tmp_path, migration_upgrade_allowed):
-    """Codex's reproduction: a pre-ledger $0.80 receipt starts at …50.100; a
+    """The reproduction: a pre-ledger $0.80 receipt starts at …50.100; a
     $0.10 reservation is made later that second (stamped …50Z, to the second)
     and its own receipt starts at …50.600. Migration 195 marks the reservation
-    legacy. Before the first fix both receipts fell in its lifetime window and
-    were taken for its own: the day counted $0.10, not $0.90, and admitted
-    $0.20 more under a $1 cap. The first fix then took the $0.10 receipt for
-    the row's own by its amount; the verify's rule takes nothing by amount,
-    so the row's charge and both receipts count ($1.00, never less than the
-    $0.90 spent) and the two receipts in its window are reported uncertain."""
+    legacy. Taking both receipts in its lifetime window for its own, the day
+    would count $0.10, not $0.90, and admit $0.20 more under a $1 cap. Nothing
+    is taken by amount either (the next test shows why), so the row's charge
+    and both receipts count ($1.00, never less than the $0.90 spent) and the
+    two receipts in its window are reported uncertain."""
 
     sqlite_path = _database_at_194(tmp_path)
     _day, midnight = _today()
@@ -810,13 +808,13 @@ def test_an_ambiguous_legacy_request_counts_conservatively_and_says_so(tmp_path,
 
 
 def test_a_legacy_row_never_suppresses_a_receipt_it_only_matches_by_amount(tmp_path, migration_upgrade_allowed):
-    """Codex verify (20261013-125339-TBEVSp): a legacy embedding reservation
+    """A legacy embedding reservation
     settled at its $0.10 estimate; its own receipt (a practice_query_embedding,
     outside the service's receipt kinds) reports $0.09; an unrelated service
-    receipt in the same legacy window reports $0.10. Before the fix that
-    receipt was the row's unique dollar-matching candidate and was suppressed:
-    the day counted $0.10, not $0.19, with nothing uncertain, and admitted
-    another $0.85 under a $1 cap ($1.04 spent). A legacy row has no durable
+    receipt in the same legacy window reports $0.10. Were that receipt, the
+    row's unique dollar-matching candidate, suppressed, the day would count
+    $0.10, not $0.19, with nothing uncertain, and admit another $0.85 under a
+    $1 cap ($1.04 spent). A legacy row has no durable
     identity link to any receipt, so it suppresses none: both count ($0.20,
     never less than was spent), and the overlap is reported as uncertain."""
 
@@ -839,7 +837,7 @@ def test_a_legacy_row_never_suppresses_a_receipt_it_only_matches_by_amount(tmp_p
     assert _admits(envelope, 0.80)
 
 
-# -- Codex review of this stage, F2: a reported cost is never repriced ---------------------------------
+# -- a reported cost is never repriced -----------------------------------------------------------------
 
 
 def _embedding_request(repository, envelope, *, cost: float | None, tokens: int, recorded_price: float) -> None:
@@ -864,10 +862,10 @@ def _embedding_request(repository, envelope, *, cost: float | None, tokens: int,
 
 
 def test_a_settled_embedding_counts_its_reported_cost_not_its_tokens_at_the_service_rate(tmp_path):
-    """Codex's reproduction: a settled embedding reports 10,000 tokens and
-    $0.001. Before the fix the day took the larger of that and the tokens at
-    the service's generic $10 per million ($0.10), and refused a $0.95 request
-    under a $1 cap."""
+    """The reproduction: a settled embedding reports 10,000 tokens and
+    $0.001. Taking the larger of that and the tokens at the service's generic
+    $10 per million ($0.10), the day would refuse a $0.95 request under a $1
+    cap."""
 
     vault, repository = _database(tmp_path)
     _embedding_request(repository, _process(vault, repository), cost=0.001, tokens=10_000, recorded_price=0.02)

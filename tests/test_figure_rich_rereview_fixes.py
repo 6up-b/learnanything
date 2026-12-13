@@ -1,10 +1,10 @@
-"""RW5d P2b, the Manim half: the Codex re-review's service findings, each reproduced first.
+"""Two service edges of the Manim tier, each reproduced first (docs/reviews/reader-rw5d-p2b-manim-codex-review.md).
 
-* F13: "try a different kind of figure" on an animation is its own input:
+* "try a different kind of figure" on an animation is its own input:
   its hash differs from the ordinary correction with the same note, so it
   never takes that correction's pending job or its stored animation, and
   re-runs the tier choice.
-* F14: a correction of an animation whose rich job ended with a stored
+* a correction of an animation whose rich job ended with a stored
   failure keeps the earlier animation and lists a failed line (the reason,
   and "try again", which asks the rich author afresh).
 
@@ -22,7 +22,7 @@ from tests.figure_fixtures import EXTRACTION, flagship, rows
 from tests.figure_rich_job_helpers import WHY, _Rig
 from tests.figure_rich_rereview_fixes_helpers import WRONG, _first_animation, _revision
 
-# --- F13 ----------------------------------------------------------------------
+# --- "different kind" is its own input ----------------------------------------
 
 
 def test_a_different_kind_hashes_apart_from_the_ordinary_correction(tmp_path, monkeypatch):
@@ -32,7 +32,7 @@ def test_a_different_kind_hashes_apart_from_the_ordinary_correction(tmp_path, mo
     other = _revision(rig, first["figure_id"], "red", different_kind=True)
     context = FGR.source_context(rig.vault, rig.repository, ordinary)
     assert FB.request_hash(ordinary, context, None) != FB.request_hash(other, context, None)
-    # Every request without the flag hashes exactly as before it existed (stored figures stay reusable).
+    # Every request without the flag hashes exactly as it would with no such flag (stored figures stay reusable).
     from learnloop.ai.execution import content_key
 
     key = {"spec_version": FB.S.SPEC_VERSION, "prompt_version": FB.R.author_prompt_version(),
@@ -43,7 +43,7 @@ def test_a_different_kind_hashes_apart_from_the_ordinary_correction(tmp_path, mo
 
 
 def test_a_different_kind_never_takes_the_pending_ordinary_correction(tmp_path, monkeypatch):
-    """F13: before the fix the "different kind" request returned the
+    """The defect: the "different kind" request returned the
     ordinary correction's pending animation job (one hash for both)."""
 
     rig = _Rig(tmp_path, monkeypatch, [("rich", "manim", RF.brief(), WHY), flagship(kind="illustrative")])
@@ -56,7 +56,7 @@ def test_a_different_kind_never_takes_the_pending_ordinary_correction(tmp_path, 
 
 
 def test_a_different_kind_never_reuses_the_ordinary_corrections_animation(tmp_path, monkeypatch):
-    """F13: before the fix, once the ordinary correction was stored, the
+    """The defect: once the ordinary correction was stored, the
     "different kind" request reused that animation without a tier choice."""
 
     rig = _Rig(tmp_path, monkeypatch, [("rich", "manim", RF.brief(), WHY), flagship(kind="illustrative")])
@@ -68,11 +68,11 @@ def test_a_different_kind_never_reuses_the_ordinary_corrections_animation(tmp_pa
     assert rig.author.calls == 2
 
 
-# --- F14 ----------------------------------------------------------------------
+# --- a stored failure keeps a line --------------------------------------------
 
 
 def test_a_failed_animation_correction_keeps_the_earlier_version_and_says_so(tmp_path, monkeypatch):
-    """F14: before the fix the correction's pending line vanished when its
+    """The defect: the correction's pending line vanished when its
     job stored a failure, with no reason and no retry."""
 
     rig = _Rig(tmp_path, monkeypatch, [("rich", "manim", RF.brief(), WHY)],

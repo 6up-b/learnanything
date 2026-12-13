@@ -1,4 +1,4 @@
-"""TE5 review fix round, paid work and answers across a crash (TE5-R4, TE5-R7).
+"""A lesson's paid work and answers across a crash (TE5-R4, TE5-R7).
 
 R4: a teacher turn whose response returned but whose acceptance did not commit is not bought again on resume (its
 validated answer is saved under the request's identity); a check's answer is saved before its grader is called and its

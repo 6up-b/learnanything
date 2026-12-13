@@ -1,4 +1,4 @@
-"""Long-form structured trace tests (spec_probe_eig_redesign.md §8.2, §16 tests 23/24)."""
+"""Long-form structured trace tests."""
 
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ def _chain(count: int) -> list[TraceObligation]:
     ]
 
 
-# --- §16 test 23: bounded task evidence mass --------------------------------------
+# --- bounded task evidence mass ---------------------------------------------------
 
 
 def test_eight_dependent_obligations_cannot_exceed_task_mass():
@@ -53,7 +53,7 @@ def test_mass_stays_bounded_with_partial_failure():
     assert abs(trace.assessable_mass - 3.0 / 8) < 1e-9
 
 
-# --- §16 test 24: correct prefix + dependent downstream unassessable ----------------
+# --- correct prefix + dependent downstream unassessable -----------------------------
 
 
 def test_first_error_preserves_prefix_and_marks_dependents_unassessable():

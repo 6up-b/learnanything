@@ -147,9 +147,9 @@ def test_registry_has_exactly_one_owner_on_the_outcome_view():
 
 
 def test_dont_know_is_an_observed_failure_review(tmp_path):
-    # ``_attempt`` writes a pre-calibration attempt (no grade observation, as written before P0.2): it is an observed
-    # failure review all the same, and with no interpretation it carries no ability mass (the reliability discount
-    # fails closed; below P0, mvp-0.8, no vault opens any more, its criterion ledger was the observation).
+    # ``_attempt`` writes a pre-calibration attempt (no grade observation, as written before grade observations
+    # existed): it is an observed failure review all the same, and with no interpretation it carries no ability mass
+    # (the reliability discount fails closed; no vault below mvp-0.8 opens, its criterion ledger was the observation).
     vault, repo = _vault(tmp_path)
     _attempt(repo, 0, attempt_type="dont_know", rubric_score=0)
     row, = _rows(vault, repo)
@@ -181,7 +181,7 @@ def test_legacy_calibration_is_not_invented_for_ability_arms(tmp_path):
     vault.config = vault.config.model_copy(update={"algorithms": p0})
     _attempt(repo, 0)
     row, = _rows(vault, repo)
-    # A P0 vault without an interpretation has no ability mass, but the graded
+    # An mvp-0.8 vault without an interpretation has no ability mass, but the graded
     # cold retrieval is still an FSRS review for the memory arms.
     assert row.effective_mass == 0
     assert row.memory_eligible
@@ -282,7 +282,7 @@ def test_family_grouping_is_current_authored_and_retrospective(tmp_path):
 
 
 def test_rebuild_and_evaluation_fold_the_same_leak_aware_rows(tmp_path):
-    """Review F7: question-only leak telemetry voids coldness in both folds.
+    """Question-only leak telemetry voids coldness in both folds.
 
     A linked ``leak_suspected`` tutor question with no reveal-ledger row (a
     historical vault, or a failed best-effort reveal write) makes the attempt

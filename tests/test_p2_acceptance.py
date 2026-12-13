@@ -1,12 +1,11 @@
-"""P2 ACCEPTANCE -- what the narrow golden path's §12 acceptance contract still proves
+"""ACCEPTANCE -- what the narrow golden path's acceptance contract still proves
 about the services the Golden Path removal kept (the run machine, the diagnostic pack,
 the cold assessment and the probe episodes).
 
 The ten-step walk and the planted-learner rung routing went with the pattern ladder
 and the practice pool. What stays: instruction closes the diagnostic segment and a
-re-entry is fresh (P0 invariant 7), event-replay equivalence of the run and
-certification projections (§12.6), and the diagnostic-baseline write boundary's
-fault injection (§12.6).
+re-entry is fresh, event-replay equivalence of the run and certification
+projections, and the diagnostic-baseline write boundary's fault injection.
 """
 
 from __future__ import annotations
@@ -43,8 +42,8 @@ def _open_repo(fx) -> Repository:
 
 
 # ---------------------------------------------------------------------------
-# C1 -- instruction closes the diagnostic segment; re-entry mints a FRESH episode
-# (P0 invariant 7 / §12.2). Regression: fails before the close hook existed.
+# 1. Instruction closes the diagnostic segment; re-entry mints a FRESH episode.
+# Without the close hook it fails.
 # ---------------------------------------------------------------------------
 
 def test_starting_instruction_closes_measurement_segment_and_reentry_is_fresh(tmp_path):
@@ -87,7 +86,7 @@ def test_starting_instruction_closes_measurement_segment_and_reentry_is_fresh(tm
 
 
 # ---------------------------------------------------------------------------
-# 2. Event-replay equivalence (§12.6) -- rebuild projections from events alone
+# 2. Event-replay equivalence -- rebuild projections from events alone
 # ---------------------------------------------------------------------------
 
 def test_event_replay_equivalence_after_full_walk(tmp_path):
@@ -142,7 +141,7 @@ def test_event_replay_equivalence_after_full_walk(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# 3. Fault-injection completeness on the golden path's write boundaries (§12.6)
+# 3. Fault-injection completeness on the golden path's write boundaries
 # ---------------------------------------------------------------------------
 
 def test_fault_injection_diagnostic_baseline_boundary_yields_exactly_one(tmp_path):

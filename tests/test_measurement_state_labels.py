@@ -1,12 +1,12 @@
-"""Meas §B2/§E2 three-state (+claimed) measurement labels — plan item 3.2.
+"""Three-state (+claimed) measurement labels.
 
 The vocabulary is ``measured | inferred | claimed | unknown`` and it says *how we
 came to believe* a displayed number, orthogonal to the
 ``unexamined | uncertain | known_gap | solid`` bucket that says *what* we believe.
 Coverage here is the licensing rule per label, the closedness of the vocabulary,
-the motivating case (the pooled ``predicted_facet_recall`` that used to render
-unlabelled now carries ``inferred``), and §B2's own "revert if": that nothing
-written or certified reads the label.
+the motivating case (the pooled ``predicted_facet_recall``, which would otherwise
+render unlabelled, carries ``inferred``), and the labels' own "revert if": that
+nothing written or certified reads the label.
 """
 
 from __future__ import annotations
@@ -85,7 +85,7 @@ def test_ignorance_is_unknown_and_never_inferred():
 
     ``predicted_facet_recall`` returns a flat 0.5 when there is neither facet
     mass nor an evidenced mastery row. Labelling that as ``inferred`` is exactly
-    the confident wrongness §B2 exists to prevent.
+    the confident wrongness the labels exist to prevent.
     """
 
     assert predicted_facet_recall(None, 0, None, 0.0, BLEND) == pytest.approx(0.5)
@@ -105,7 +105,7 @@ def test_ignorance_is_unknown_and_never_inferred():
 
 
 def test_claimed_is_licensed_only_by_absence_and_never_outranks_evidence():
-    """§E2: claimed, unverified — a distinct state from unknown, and a prior only."""
+    """Claimed, unverified — a distinct state from unknown, and a prior only."""
 
     assert (
         classify_measurement_state(
@@ -249,10 +249,10 @@ def _insert_claim(repository) -> None:
 
 
 def test_pooled_prediction_that_rendered_unlabelled_now_carries_inferred(tmp_path):
-    """The §B2 defect: no facet evidence, a real LO backbone, ``unexamined`` on
-    the diagnostic axis — and a Ready number that used to render exactly like a
-    measurement. The provenance axis now says ``inferred``, and the diagnostic
-    axis is unchanged."""
+    """The defect: no facet evidence, a real LO backbone, ``unexamined`` on the
+    diagnostic axis — and a Ready number rendered exactly like a measurement.
+    The provenance axis says ``inferred``, and the diagnostic axis is
+    unchanged."""
 
     vault, _paths, repository = _loaded(tmp_path)
     report = goal_report(vault, repository, vault.goals[0], clock=FrozenClock(NOW))
@@ -297,7 +297,7 @@ def test_unknown_label_when_there_is_nothing_at_all(tmp_path):
 
 
 def test_claimed_label_when_only_a_learner_claim_covers_the_cell(tmp_path):
-    """§E2: the claim moves the label off ``unknown`` and nothing else."""
+    """The claim moves the label off ``unknown`` and nothing else."""
 
     vault, paths, repository = _loaded(tmp_path, seed=False)
     _insert_claim(repository)
@@ -322,7 +322,7 @@ def test_claimed_label_when_only_a_learner_claim_covers_the_cell(tmp_path):
 
 
 def test_capability_grid_labels_the_ready_number(tmp_path):
-    """§B2 names this surface: the grid renders Ready for untested cells."""
+    """The surface the labels are for: the grid renders Ready for untested cells."""
 
     vault, _paths, repository = _loaded(tmp_path)
     grid = capability_grid(vault, repository, LO_ID)
@@ -342,7 +342,7 @@ def test_capability_grid_labels_the_ready_number(tmp_path):
     assert all(cell.demonstrated is False for cell in relabelled.cells)
 
 
-# -- §B2's "revert if": nothing written or certified reads the label ----------
+# -- the labels' "revert if": nothing written or certified reads the label ---
 
 
 def _db_snapshot(repository) -> str:
@@ -420,7 +420,7 @@ def test_label_does_not_move_a_threshold_a_number_or_a_certification(tmp_path):
 
 
 def test_no_certification_or_write_path_reads_the_label():
-    """§B2's audit: the label is display-only, so its blast radius is enumerated.
+    """The audit: the label is display-only, so its blast radius is enumerated.
 
     A canary over the source tree — wiring the vocabulary into a new module has
     to be a deliberate act, and it may never be a module that certifies or

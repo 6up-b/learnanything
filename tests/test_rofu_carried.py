@@ -1,8 +1,7 @@
-"""The follow-up batch, item 4 (RO6's landing open items 1 and 3, on its rulings R12 and R3): the carried valuation
-of a decision served before it existed runs in the next boundary's prefetch (the no-model branch: a thread of its
-own after the serve), never on the serving path, and a later decision's trace records it (``carried_for``: keyed by
-the decision, read as of the carrying trace's own time), so the transition into that decision is no longer censored
-``cutoff_unmatched``. Fakes only.
+"""The carried valuation of a decision served before it existed runs in the next boundary's prefetch (the no-model
+branch: a thread of its own after the serve), never on the serving path, and a later decision's trace records it
+(``carried_for``: keyed by the decision, read as of the carrying trace's own time), so the transition into that decision
+is not censored ``cutoff_unmatched``. Fakes only.
 """
 
 from __future__ import annotations
@@ -86,7 +85,7 @@ def _carried_threads(timeout: float = 30.0) -> None:
 
 
 def test_the_no_model_branch_defers_its_carried_valuation_off_the_serving_path(tmp_path, monkeypatch):
-    """R3's instrumented case, at the tag: the answer returns within its first pass (the carried valuation is not
+    """The instrumented case, at the tag: the answer returns within its first pass (the carried valuation is not
     run by run_numeric on the serving thread, and a blocked one never holds a serve); after it runs, a later trace
     records it and the transition into that decision reads it."""
 
@@ -153,7 +152,7 @@ def _step_key(step) -> tuple:
 
 
 def test_the_switch_turned_off_after_carriers_exist_reads_the_predecessors_transitions(tmp_path, monkeypatch):
-    """Codex review F1: carriers are in the log, then the owner sets ``carried_in_prefetch = false``: the late
+    """Carriers are in the log, then the owner sets ``carried_in_prefetch = false``: the late
     records are no longer read (no transition is admitted that mvp-0.49 censors), so eligibility and the fits equal
     the predecessor's reading of the same traces (``_with_late_carried`` as the identity) exactly."""
 
@@ -205,7 +204,7 @@ def test_below_the_tag_the_no_model_branch_is_r3s(tmp_path):
 
 
 def test_with_models_the_wait_returns_and_the_next_prefetch_runs_it(tmp_path, monkeypatch):
-    """R12's event-controlled case, at the tag: every evaluation at a carried cutoff blocked; the chooser's wait
+    """The event-controlled case, at the tag: every evaluation at a carried cutoff blocked; the chooser's wait
     returns on the published answer, the carried valuation never runs in its own decision's job, and the next
     boundary's prefetch runs it once released."""
 
@@ -258,7 +257,7 @@ def _join_jobs(timeout: float = 60.0) -> None:
 
 
 def test_an_early_publication_served_keeps_its_carried_valuation(tmp_path, monkeypatch):
-    """Codex review F3: the LLM is slow, so the serve's wait runs out and the numeric job's early, uncorrected
+    """The LLM is slow, so the serve's wait runs out and the numeric job's early, uncorrected
     publication serves (``published_uncorrected``) before the job's completion installs anything. The publication
     carries its own carried valuation (frozen to its own inputs: no LLM correction), so the serve hands it to the next
     boundary's prefetch; once the job and the next prefetch run, a later trace records it and the transition into the
@@ -283,10 +282,10 @@ def test_an_early_publication_served_keeps_its_carried_valuation(tmp_path, monke
 
     monkeypatch.setattr(CV, "evaluate", spy)
     gate = threading.Event()
-    # Router speed, item 4: the serve's wait runs out right after the numeric job's early publication, by events,
+    # The serve's wait runs out right after the numeric job's early publication, by events,
     # never by a real 3 s wait against a publication that takes about 2.2 s (later than 3 s on a loaded machine, so
     # the serve found nothing published). A prefetch with no numeric component, and every serve once the LLM is
-    # released, waits as before.
+    # released, waits as usual.
     from learnloop.daily_plan import objective_job as J
     from learnloop.daily_plan import router_runtime as RR
 

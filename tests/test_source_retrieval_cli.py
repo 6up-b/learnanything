@@ -1,4 +1,4 @@
-"""Slice 2 T6: `learnloop sources search` and `learnloop sources suggest-lo`."""
+"""Source retrieval: `learnloop sources search` and `learnloop sources suggest-lo`."""
 from __future__ import annotations
 
 import json

@@ -81,7 +81,7 @@ def test_probability_arms_need_a_cache_and_the_switches(seeded, tmp_path):
 
 
 def test_the_phase2_numeric_arm_is_retired(seeded, tmp_path):
-    """Owner decision 2026-10-12: --llm-cache and --prepare-llm serve only the V1-V3 arms."""
+    """--llm-cache and --prepare-llm serve only the V1-V3 arms."""
     for extra in (("--llm-cache", str(tmp_path / "cache")),
                   ("--llm-cache", str(tmp_path / "cache"), "--prepare-llm", "--dry-run")):
         code, report = run("eval", "--vault", str(seeded.root), "--section", "field", *extra, "--json")
@@ -146,7 +146,7 @@ def test_judges_reports_routes_disclosures_and_needs_no_network(seeded, monkeypa
     assert routes["llm_probability_llm"]["billing"] == "subscription"
     assert routes["llm_probability_llm"]["consumer_status"] == "on"
     assert routes["router_decider"]["consumer_status"] == "no consumer until router R2"
-    # Review F5: the Tier-1 routes, with whether they send anything now.
+    # The Tier-1 routes, with whether they send anything now.
     assert routes["tier1_decider"]["consumer_status"].startswith("on (") or \
         routes["tier1_decider"]["consumer_status"].startswith("off (")
     assert "facet_span_support" in routes["tier1_decider"]["consumer_status"]
@@ -174,7 +174,7 @@ def test_judges_live_check_is_one_capped_call_with_no_learner_data(seeded, monke
 
 
 def test_judges_live_check_dry_run_estimates_without_a_key_client_or_receipt(seeded, monkeypatch):
-    """Review F6: the paid readiness call has a dry run like every paid command."""
+    """The paid readiness call has a dry run like every paid command."""
 
     import socket
     import sqlite3
@@ -198,7 +198,7 @@ def test_judges_live_check_dry_run_estimates_without_a_key_client_or_receipt(see
 
 
 def test_judges_dry_run_never_loads_dotenv_or_machine_settings(seeded, monkeypatch):
-    """Re-review F9: the dry run's own vault load must not read credentials."""
+    """The dry run's own vault load must not read credentials."""
 
     import os
 

@@ -1,4 +1,4 @@
-"""Instruct hand-off IH3 (docs/specs/spec_instruct_handoff_v1.md §6, §10): "Something else would help".
+"""Learner preferences: "Something else would help".
 
 The learner names the router's next action. An override serves the action as a ``learner_pick`` decision (no propensity,
 ``parent_decision_id`` the drawn decision) and writes the preference row in the same transaction, idempotent on retry; a

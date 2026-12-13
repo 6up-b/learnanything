@@ -1,5 +1,5 @@
-"""Teacher TE6: a generated delayed check is a cold measurement only if nothing on its topic was shown from the
-moment it was committed to the moment it is answered (spec_teacher_v2 §7.2 step 4).
+"""Generated delayed checks: a generated delayed check is a cold measurement only if nothing on its topic was shown
+from the moment it was committed to the moment it is answered.
 
 Exposure is tracked from the commitment, so another lesson that re-teaches the LO while the question is still being
 written counts, and it is checked again in the answer's transaction, so something shown between opening the check and

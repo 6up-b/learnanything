@@ -1,4 +1,4 @@
-"""Mobile PR-4: migration 226 (spec_mobile_tailnet_v1 §6.5, §8; 225 on its branch, renumbered at landing).
+"""Session ownership: migration 226.
 
 ``sessions`` gains ``owner_device_id`` (NULL is the desktop) and
 ``owner_generation`` (0); every existing row keeps its values and reads as a

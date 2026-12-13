@@ -1,5 +1,4 @@
-"""RW5d P2b: the author's V3 contract, the neutral tier menu and tiers_allowed
-(spec_reader_show_me_figures_v1 §7.2, §8.4; G-SM20).
+"""The author's V3 contract, the neutral tier menu and tiers_allowed.
 
 * V3 off (``figures.rich_tiers_enabled`` off, or no rich tier available
   here): the author's contract, prompt and reuse key are V2's (or V1's) byte
@@ -49,7 +48,7 @@ RANKING_WORDS = ("prefer", "preferred", "instead", "fallback", "last resort", "c
 
 
 def test_the_menu_is_neutral_facts_in_order_golden():
-    """G-SM20: one neutral sentence per offered medium, in the spec's order, no ranking word."""
+    """One neutral sentence per offered medium, in a fixed order, no ranking word."""
 
     text = R.tier_menu_text(("grammar", "sketch", "manim"))
     assert text == GOLDEN_MENU
@@ -67,7 +66,7 @@ def test_v3_instructions_replace_the_preference_and_carry_the_rich_brief():
     assert f"{RICH.RICH_BRIEF_MAX:,}" in instructions
     with pytest.raises(ValueError):  # the cap is the build's to pass; a rich menu without it is a caller's bug
         R.author_instructions(sketch=True, tiers=("grammar", "sketch", "manim"))
-    assert R.STATUS_V2 not in instructions  # rev 1's "prefer the grammar" sentence is gone
+    assert R.STATUS_V2 not in instructions  # no "prefer the grammar" sentence
     assert "Write a sketch only for what it cannot express" not in instructions
     assert "RICH (rich_json" in instructions and "SketchProgramV1" in instructions
     assert R.author_prompt_version(sketch=True, tiers=("grammar", "sketch", "manim")) == \
@@ -79,7 +78,7 @@ def test_v3_instructions_replace_the_preference_and_carry_the_rich_brief():
 
 @pytest.mark.parametrize("tiers", [None, ("grammar",), ("grammar", "sketch")])
 def test_with_no_rich_tier_on_the_menu_the_contract_is_v2s_byte_for_byte(tiers):
-    """G-SM20 (off): no rich tier on the menu is P2's (or RW5b's) contract, prompt and version exactly."""
+    """Off: no rich tier on the menu is the V2 (or V1) contract, prompt and version exactly."""
 
     for sketch in (False, True):
         assert R.author_instructions(sketch=sketch, tiers=tiers) == R.author_instructions(sketch=sketch)
@@ -173,7 +172,7 @@ def test_a_build_with_manim_on_the_menu_sends_v3_and_records_the_menu(tmp_path, 
 
 
 def test_without_a_way_to_start_the_job_no_rich_tier_is_offered(tmp_path, monkeypatch):
-    """The CLI and other hosts with no durable queue: the menu is P2's."""
+    """The CLI and other hosts with no durable queue: the menu is the V2 one."""
 
     paths, repository, vault = _vault(tmp_path)
     RF.ready_manim(monkeypatch)

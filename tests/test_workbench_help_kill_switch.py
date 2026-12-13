@@ -1,10 +1,10 @@
-"""Reader workbench RW2b: the switch-off pins (spec_reader_workbench_v1 §5.9, W3, W11).
+"""The workbench's help: the switch-off pins.
 
-With ``workbench.help_enabled`` off every RW2b RPC refuses before reading or
-writing, and the RW2a workbench is byte-identical: the same config DTO
+With ``workbench.help_enabled`` off every help RPC refuses before reading or
+writing, and the workbench without help is byte-identical: the same config DTO
 ``workbench`` key, the same session views and record line, the same submit,
-no help rows. With it on and no help taken the workbench reads as RW2a's
-apart from the DTO's ``help`` key. Fakes only.
+no help rows. With it on and no help taken the workbench reads as it does
+without help, apart from the DTO's ``help`` key. Fakes only.
 """
 
 from __future__ import annotations
@@ -38,10 +38,10 @@ def _shape(tmp_path, config):
 def test_switched_off_the_rw2a_workbench_is_byte_identical(tmp_path, grader):
     off = _shape(tmp_path / "off", "[workbench]\nhelp_enabled = false\n")
     on = _shape(tmp_path / "on", "")
-    # IH6 (the head's tag, failure_share_tag) adds ``openItem`` beside RW2a's keys, whatever the help switch.
+    # The head's tag (failure_share_tag) adds ``openItem`` beside the workbench's keys, whatever the help switch.
     assert off["workbench_key"] == {"enabled": True, "openSessionDays": 30, "openItem": True}
-    # RW2b fix round 13: the help block carries the symbolic switch (off by default).
-    # Reader RW2c's three DTO flags are on by default (present only while on).
+    # The help block carries the symbolic switch (off by default).
+    # The examples, compareMethods and passageDraw flags are on by default (present only while on).
     assert on["workbench_key"] == {**off["workbench_key"], "help": {"enabled": True, "bridge": True,
                                                                      "symbolic": False, "examples": True,
                                                                      "compareMethods": True, "passageDraw": True}}

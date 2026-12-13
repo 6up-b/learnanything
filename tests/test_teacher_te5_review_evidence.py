@@ -1,4 +1,4 @@
-"""TE5 review fix round, evidence (TE5-R5, TE5-R6, TE5-R14).
+"""Lesson evidence (TE5-R5, TE5-R6, TE5-R14).
 
 R5: a check posed on a topic the learner just added credits that topic: it is read against the turn's own plan.
 R6: teaching on a topic with no practice item yet still records what was shown, so a generated probe on it is not

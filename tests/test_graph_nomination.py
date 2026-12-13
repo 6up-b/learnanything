@@ -1,9 +1,9 @@
-"""Slice 2 T5: embedding nominations for ingest and graph review.
+"""Embedding nominations for ingest and graph review.
 
 Nominations only, never identity: these tests pin that embeddings shortlist and
 the deciding model (or the owner) decides, that review passes never pay, that
 every degraded path falls back to today's lexical behaviour with an honest
-label, and that the kill switch restores the pre-T5 behaviour exactly.
+label, and that the kill switch restores the behaviour without nominations exactly.
 """
 
 from __future__ import annotations
@@ -353,7 +353,7 @@ def test_inventory_queries_are_deterministic_and_deduplicated():
 
 
 def test_mint_shadow_never_changes_a_disposition(vault):
-    """R1: an identical definition embedding alone never aliases a candidate."""
+    """An identical definition embedding alone never aliases a candidate."""
 
     loaded, repo, _paths = vault
     embedder = BagOfWordsEmbedder()
@@ -473,7 +473,7 @@ def test_synthesis_gate_and_facet_candidates_show_cosine_beside_jaccard(vault):
     assert registry_pairs and all(pair["cosine"] is not None for pair in registry_pairs)
 
 
-# --- Codex review regressions -------------------------------------------------
+# --- concept mentions, the backfill, call counts ------------------------------
 
 
 _RING_ALGEBRA = ("A ring is a set with addition and multiplication where "
@@ -490,8 +490,8 @@ def _ring_inventory(statement: str, *, kind: str = "definition") -> dict:
 
 
 def test_concept_queries_carry_their_linked_definitions(vault):
-    """F4: a concept mention is embedded with the claims that define it (§8:
-    definitions, not bare labels); the same name with two meanings is two
+    """A concept mention is embedded with the claims that define it
+    (definitions, not bare labels); the same name with two meanings is two
     queries, and a mention with no linked claim stays lexical."""
 
     loaded, repo, _paths = vault
@@ -530,7 +530,7 @@ def test_concept_queries_carry_their_linked_definitions(vault):
 
 
 def test_backfill_reuses_a_vector_paid_at_ingest_under_another_id(vault):
-    """F5: a candidate embedded at ingest under its client id is not bought
+    """A candidate embedded at ingest under its client id is not bought
     again by the backfill once apply gives it a canonical id; the canonical
     identity row is materialized from the paid vector."""
 
@@ -566,7 +566,7 @@ def test_backfill_reuses_a_vector_paid_at_ingest_under_another_id(vault):
 
 
 def test_dry_run_counts_the_calls_each_query_group_sends(vault):
-    """F7 (re-review): an append embeds its claim queries and its concept
+    """An append embeds its claim queries and its concept
     queries in separate requests, so the plan counts calls per group, and a
     call cap the run would hit is reported."""
 

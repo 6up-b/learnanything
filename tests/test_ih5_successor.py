@@ -1,7 +1,7 @@
-"""Instruct hand-off IH5's successor (mvp-0.55, after phone V3's mvp-0.54): one constant, its defaults, its gate, its
-upgrade, and the mix's failure rule (docs/specs/spec_instruct_handoff_v1.md §7a).
+"""The failure-share successor (mvp-0.55, after mvp-0.54): one constant, its defaults, its gate, its upgrade, and the
+mix's failure rule.
 
-A failed policy's share of the router objective's mix goes to the OTHER policy, no longer to staged. The upgrade is the
+A failed policy's share of the router objective's mix goes to the OTHER policy, not to staged. The upgrade is the
 chain's next journalled link (a projection activation; nothing recorded changes, no migration).
 ``[router_objective] failure_share_to_other_policy = false`` serves mvp-0.54's mix exactly. Fakes only; no model call.
 """
@@ -38,7 +38,7 @@ from tests.daily_plan_build_helpers import _wide_items
 
 TAG = FAILURE_SHARE_ALGORITHM_VERSION
 OLD = PHONE_PROBES_ALGORITHM_VERSION
-#: IH5's key and IH2's, on the same unreleased tag (spec_instruct_handoff_v1 §5, §7a).
+#: The failure-share key and the lessons-compete key, on the same tag.
 IH5_KEYS = {"failure_share_to_other_policy": True, "lessons_compete_with_followups": True, "learner_preferences": True,
             "workbench_is_open_item": True, "lesson_sources_follow_diagnosis": True,
             "preferences_inform_router": True, "lesson_candidate_after_cold_miss": True}
@@ -90,7 +90,7 @@ def test_the_prefetch_key_names_the_switch_as_it_serves(tmp_path):
     assert {k: v for k, v in on.items() if k not in IH5_KEYS} == {k: v for k, v in below.items() if k not in IH5_KEYS}
 
 
-# -- the mix's failure rule (spec §7a) -----------------------------------------------------------------------
+# -- the mix's failure rule ----------------------------------------------------------------------------------
 
 SUPPORT = ["lesson_offer", "block_a", "block_b", "block_c"]
 EPSILON = 0.02
@@ -199,7 +199,7 @@ class _DownLLM(FakeLLM):
     (OLD, "", 0.2, 0.8, None, {"numeric", "staged"}),
 ])
 def test_a_real_chooser_with_the_llm_failing_logs_the_rule_it_drew_under(tmp_path, version, toml, numeric, staged, rule, components):
-    """The review's m9: the table above, through a real chooser and a logged decision, not only the mix's own functions."""
+    """The table above, through a real chooser and a logged decision, not only the mix's own functions."""
 
     env = mixture_env(tmp_path, fake_runtime(decider=FakeDecider(), llm=_DownLLM()), version=version,
                       toml='[router_objective]\nstop_coin = 0.0\ncheck_rate = "off"\n' + toml, items=lambda: list(_wide_items()))
@@ -243,7 +243,7 @@ def test_a_logged_decision_replays_to_its_logged_mu_under_its_own_rule():
 
 
 def test_replay_under_both_rules_on_a_synthetic_history_reports_how_often_the_served_choice_changes():
-    """The spec's replay: the same seeds drawn under both rules. Only a decision with exactly one policy failed can
+    """A replay: the same seeds drawn under both rules. Only a decision with exactly one policy failed can
     differ, and it can only change when the other policy's pick is not the one the old mix served."""
 
     rng = random.Random(11)

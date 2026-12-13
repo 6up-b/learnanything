@@ -1,11 +1,11 @@
-"""Follow-ups batch 7 (C): the module catalog names every source module, and only those.
+"""The module catalog names every source module, and only those.
 
-Every landing that added modules left ``Reference/Modules`` stale until someone regenerated it.
+A change that adds modules leaves ``Reference/Modules`` stale until someone regenerates it.
 ``module_validate.py`` runs in about 3 s, but its whole check reads each note's contents, links and
 test anchors, which change with ordinary edits. So this guard runs only its inventory, by path:
 a source module with no note, or a note with no module.
 
-Verify V2: only what git tracks, as the fixture walkers do (``tests/test_public_tip_guards.py``), so a
+Only what git tracks, as the fixture walkers do (``tests/test_public_tip_guards.py``), so a
 stray local file or a generated one (an untracked probe, an ignored ``build/`` directory, a temporary
 note) can't fail an unrelated suite. ``module_validate.main`` keeps its whole-tree inventory.
 """

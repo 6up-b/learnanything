@@ -1,4 +1,4 @@
-"""Teacher TE2-log, part 4: ``p_held`` on plan nodes and the ``lesson_node_held`` forecast (spec_teacher_v1 §9, §11.3).
+"""The episode log: ``p_held`` on plan nodes and the ``lesson_node_held`` forecast.
 
 A plan node's ``p_held`` (the teacher's forecast that the learner would answer a cold question on it right now) is
 one ``lesson_node_held`` forecast receipt on the node's LO, bound to the first qualifying cold outcome on the LO (as
@@ -108,7 +108,7 @@ def test_a_refused_forecast_rolls_back_alone_and_the_plan_stands(tmp_path, monke
 
 
 def test_one_refused_node_forecast_leaves_its_siblings(tmp_path, monkeypatch):
-    """Codex review F2: three nodes with ``p_held``, only the middle insert refused: both siblings are written."""
+    """Three nodes with ``p_held``, only the middle insert refused: both siblings are written."""
 
     from learnloop.db.stores import forecast_receipts as receipt_store
 

@@ -1,4 +1,4 @@
-"""S3 (G11): ranked, verified remediation passages; today's choice when verification can't run; switch parity."""
+"""Ranked, verified remediation passages; the unranked choice when verification can't run; switch parity."""
 from __future__ import annotations
 
 import pytest
@@ -14,7 +14,7 @@ from tests.source_service_fakes import FakeServiceLLM, build_textbook_vault, loa
 @pytest.fixture
 def case(tmp_path):
     paths, repository, spans = build_textbook_vault(tmp_path / "vault")
-    # The facet's first linked span (today's choice) is the chapter's eigenvalue
+    # The facet's first linked span (the unranked choice) is the chapter's eigenvalue
     # sentence; the passage that actually corrects the confusion is the
     # determinant one.
     for span in (spans["ch5"][1], spans["ch5"][2]):

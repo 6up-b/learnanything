@@ -1,11 +1,10 @@
-"""Adaptive hints H2a: the hint service (spec_adaptive_hints_v1 §4.1, §4.5, §4.7, §4.8, §6.2, §7.2-7.3;
-G-H7, G-H8, G-H11, G-H12).
+"""Adaptive hints: the hint service.
 
 State assembly from local reads; the options and their preconditions; the
 chooser's draws and propensities (joint, conditional on a taken level, 1 for
 one option, argmax 1, fallback 1, the learner's picks none); the fallback
-(authored hints in order, then ``next_step``); the writer's Codex refusal
-(D9); the daily spend cap; the labels and the wording lint. Fakes only.
+(authored hints in order, then ``next_step``); the writer's Codex refusal;
+the daily spend cap; the labels and the wording lint. Fakes only.
 """
 
 from __future__ import annotations
@@ -228,7 +227,7 @@ def test_every_decider_request_is_one_hint_choice_row_with_labelled_receipts(tmp
     assert receipt["state_hash"]
 
 
-# -- the fallback (G-H8) ----------------------------------------------------------------------
+# -- the fallback -----------------------------------------------------------------------------
 
 
 @pytest.mark.parametrize("case", ["disabled", "unavailable", "timeout", "error"])
@@ -267,7 +266,7 @@ def test_authored_hints_the_client_revealed_are_not_served_again(tmp_path):
     assert result.labels["origin"] == K.FROM_THE_ITEM and result.labels["kind"] == "from the item"
 
 
-# -- the writer route: Codex refused (D9), spend (G-H11) ----------------------------------------
+# -- the writer route: Codex refused, spend -----------------------------------------------------
 
 
 def test_the_writer_never_runs_on_codex_and_says_why(tmp_path):
@@ -329,7 +328,7 @@ def test_a_chatgpt_plan_writer_is_estimated_only(tmp_path):
     assert S.hints_envelope(vault, repository).report()["metered_usd"] == pytest.approx(0.0, abs=1e-6)
 
 
-# -- labels and the wording lint (G-H12) ---------------------------------------------------------
+# -- labels and the wording lint -----------------------------------------------------------------
 
 
 def test_every_kind_has_the_readers_plain_words_and_worked_help_is_marked():
@@ -340,7 +339,7 @@ def test_every_kind_has_the_readers_plain_words_and_worked_help_is_marked():
         "worked_parallel": "the same move on another example", "authored": "from the item",
         "continuation": "the next part, written for you", "worked_chunk": "a worked piece, from the goal back",
         "walkthrough": "the rest, worked through",
-        # Reader RW5d P3 (§11.4): offered only with a qualifying figure.
+        # Figures as help: offered only with a qualifying figure.
         "explore_figure": "a figure to explore",
     }
     assert {name: kind.label for name, kind in K.KINDS.items()} == expected

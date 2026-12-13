@@ -1,4 +1,4 @@
-"""KM5 §8.4 residual-dependence diagnostics (report-only, deterministic)."""
+"""Residual-dependence diagnostics (report-only, deterministic)."""
 
 from __future__ import annotations
 

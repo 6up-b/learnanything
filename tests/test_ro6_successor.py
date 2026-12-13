@@ -1,8 +1,8 @@
-"""Router objective RO6's successor mvp-0.49: one constant, its defaults, its gates, and its upgrade.
+"""The router objective's successor mvp-0.49: one constant, its defaults, its gates, and its upgrade.
 
 The upgrade is the chain's next journalled link: from mvp-0.48 (or mvp-0.9 onwards through the chain), one
 transaction with the projection's activation under the tag and the config's publication last. Nothing already
-recorded changes (RO6 adds no table and no column). ``learned_tail = false`` serves mvp-0.48. Fakes only; no model
+recorded changes (the tag adds no table and no column). ``learned_tail = false`` serves mvp-0.48. Fakes only; no model
 call.
 """
 
@@ -31,7 +31,7 @@ RO6_KEYS = {"learned_tail": True, "residual_prior_sd": 0.01, "residual_weight_pr
 
 def test_the_successor_is_one_constant_after_ro5_and_the_latest():
     assert SUCCESSOR_CHAIN[SUCCESSOR_CHAIN.index(TAG) - 1] == OLD == "mvp-0.48"
-    # The follow-up batch (mvp-0.50) and teacher TE2 (mvp-0.51) landed after it and keep it.
+    # Thirty-eight later tags follow it in the chain, up to the latest.
     assert TAG == "mvp-0.49" == SUCCESSOR_CHAIN[-39] and SUCCESSOR_CHAIN[-1] == LATEST_ALGORITHM_VERSION == "mvp-0.87"
 
 

@@ -1,4 +1,4 @@
-"""Migration 269 (pen and ink, fix round): `ink_transcriptions`' replacing-INSERT guard refuses an insert meeting either
+"""Migration 269 (pen and ink): `ink_transcriptions`' replacing-INSERT guard refuses an insert meeting either
 key (the primary key, or the owner and strokes), so a reading's receipt cannot be replaced; nothing else changes. The
 number is the file name alone (``MIGRATION``)."""
 

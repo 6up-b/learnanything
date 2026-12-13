@@ -1,13 +1,12 @@
-"""Synthesis keeps a criterion's ``depends_on`` to sibling criteria (doctor investigation 2026-10-12).
+"""Synthesis keeps a criterion's ``depends_on`` to sibling criteria.
 
-The study-map normalizer copied each criterion's ``depends_on`` exactly as the
-model wrote it, and the model often wrote facet or blueprint ids there (the
-dependency-closure rule invited it). Those entries name no criterion: at
-grading a missing dependency counts as passed, so the gating was silently
-lost, and doctor reports ``criterion:unknown_dependency`` for each one. Now
-``_normalize`` keeps only sibling criterion ids and drops the rest with a
-review diagnostic; ``learnloop doctor --fix-content`` repairs vaults written
-before the fix.
+The model often writes facet or blueprint ids into a criterion's ``depends_on``
+(the dependency-closure rule invites it), and a normalizer that copied it as
+written would keep them. Those entries name no criterion: at grading a missing
+dependency counts as passed, so the gating is silently lost, and doctor reports
+``criterion:unknown_dependency`` for each one. So ``_normalize`` keeps only
+sibling criterion ids and drops the rest with a review diagnostic;
+``learnloop doctor --fix-content`` repairs vaults written with such entries.
 """
 
 from __future__ import annotations
@@ -230,7 +229,7 @@ def _localizations(root: Path, item_id: str) -> dict[tuple[bool, ...], list]:
 
 
 def test_fix_content_keeps_a_self_dependency_because_removing_it_changes_failure_attribution(tmp_path):
-    """Codex review F3: a criterion that names itself is blocked by its own
+    """A criterion that names itself is blocked by its own
     failure (unassessable, no first error). Removing that entry would make the
     failure count, so ``--fix-content`` removes only entries naming no
     criterion, reports the self-reference for a hand correction, and the

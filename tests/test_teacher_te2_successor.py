@@ -1,10 +1,9 @@
-"""Teacher TE2's successor (spec_teacher_v1 rev 5 §18.3, §24 row TE2): one constant, its defaults, its gate, its upgrade.
+"""The teacher's TE2 successor: one constant, its defaults, its gate, its upgrade.
 
 The upgrade is the chain's next journalled link: from mvp-0.50 (or mvp-0.9 onwards through the chain), one
 transaction with the projection's activation under the tag and the config's publication last. Nothing already
 recorded changes. TE2 serves wherever lessons are on (its switch went once every vault was past the tag). Fakes
 only; no model call.
-Built as mvp-0.50 on mvp-0.49 and renumbered at landing to mvp-0.51 on the router follow-up batch's mvp-0.50.
 """
 
 from __future__ import annotations
@@ -31,7 +30,7 @@ OLD = ROUTER_FOLLOWUPS_ALGORITHM_VERSION
 
 def test_the_successor_is_one_constant_after_the_router_followups_and_the_latest():
     assert SUCCESSOR_CHAIN[SUCCESSOR_CHAIN.index(TAG) - 1] == OLD == "mvp-0.50"
-    # Teacher TE3a's AD successor (mvp-0.52) landed after it and keeps it.
+    # Thirty-six later tags follow it in the chain, up to the latest.
     assert TAG == "mvp-0.51" == SUCCESSOR_CHAIN[-37] and SUCCESSOR_CHAIN[-1] == LATEST_ALGORITHM_VERSION == "mvp-0.87"
 
 

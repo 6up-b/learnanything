@@ -1,4 +1,4 @@
-"""Teacher TE6: what an author writes stays inside the seal, its labels included (spec_teacher_v2 §7.2).
+"""Generated delayed checks: what an author writes stays inside the seal, its labels included.
 
 The author names its rubric's criteria and its question's surface family, and a name can carry the answer
 (``eigenvalue_is_four``). Until the check is served those names are the question's content: the ordinary ledger (the
@@ -20,7 +20,7 @@ LABELS = ("eigenvalue_is_four", "stretch_by_four")
 
 
 class LabelledAuthor(DelayedAuthor):
-    """FG1's author naming a criterion and the surface family after the answer."""
+    """A follow-up author naming a criterion and the surface family after the answer."""
 
     def run_followup_probe_authoring(self, context: Any) -> Any:
         authored = super().run_followup_probe_authoring(context)

@@ -1,10 +1,10 @@
-"""Instruct hand-off IH4 (docs/specs/spec_instruct_handoff_v1.md §7, §10): how preferences inform the non-LLM parts.
+"""How learner preferences inform the router's non-LLM parts.
 
-"I would take this" is about acceptance: a request for a lesson updates TE1b's acceptance model, flagged unprompted, through
-the model. "This would help me" is a claim to check against outcomes: a choice model frozen as a sensor, entering the value
-through one coefficient, ``w_pref``, starting at 0 and fitted on the mix's randomized draws, never on a pick. Staged reads
-nothing. The LLM's card carries the learner's own statements within its budget, with nothing protected. Off, or below the
-tag, as IH3 left it. Fakes only; no model call.
+"I would take this" is about acceptance: a request for a lesson updates the lesson suggestions' acceptance model,
+flagged unprompted, through the model. "This would help me" is a claim to check against outcomes: a choice model frozen
+as a sensor, entering the value through one coefficient, ``w_pref``, starting at 0 and fitted on the mix's randomized
+draws, never on a pick. Staged reads nothing. The LLM's card carries the learner's own statements within its budget,
+with nothing protected. Off, or below the tag, preferences inform none of this. Fakes only; no model call.
 """
 
 from __future__ import annotations
@@ -259,7 +259,7 @@ def test_a_learner_asked_lesson_reaches_p_accept_flagged_unprompted(tmp_path, dr
     scored = LS.Candidate.from_dict(new_record["card"]["candidates"][0])
     mean, _sd = LO.accept_moments(state, context, scored)
     assert new_record["p_accept"]["mean"] == pytest.approx(mean, abs=1e-8)
-    # TE1b's own daily draw reads nothing of it: where it runs, the objective doesn't serve the plan.
+    # The lesson suggestions' own daily draw reads nothing of it: where it runs, the objective doesn't serve the plan.
     with env.repository.connection() as connection:
         assert SG._model(connection, with_offers=True)[0].unprompted_updates == 0
 
@@ -318,7 +318,7 @@ def test_with_nothing_on_record_every_kind_is_equal():
     p = state.predict(features, list(LA.KINDS))
     assert state.updates == 0 and counts["on_record"] == 0
     assert len(set(p.values())) == 1 and sum(p.values()) == pytest.approx(1.0)
-    # One in six at the reference: the seeded centre, TE1b's construction.
+    # One in six at the reference: the seeded centre, the lesson suggestions' construction.
     raw = PF.gaussian_sigmoid_mean(float(PF._prior()[0][0]), 2.0)
     assert raw == pytest.approx(1.0 / len(LA.KINDS), abs=1e-9)
 
@@ -340,7 +340,7 @@ def test_the_kind_chosen_rises_and_nothing_reads_a_decision_where_the_link_was_n
 
 
 def _phone_agrees(env, draw):
-    """A phone's "learn this" on the offer the desktop drew: nothing on its screen showed it (second review, R2-m3)."""
+    """A phone's "learn this" on the offer the desktop drew: nothing on its screen showed it."""
 
     step = _open_offer(env, draw)
     desktop = env.device
@@ -437,7 +437,7 @@ def test_no_module_of_this_stage_branches_on_a_score_or_a_stuck_flag():
 
 @pytest.mark.usefixtures("served_horizon")
 def test_with_no_preference_the_trace_gains_nothing_and_the_numbers_are_the_predecessors(tmp_path, monkeypatch):
-    join_carried_valuations(monkeypatch)  # review 3, m5: the twins compare residual numbers across serves
+    join_carried_valuations(monkeypatch)  # the twins compare residual numbers across serves
     pinned = _pin(monkeypatch)
     on = mixture_env(tmp_path / "on", fake_runtime(seed=pinned), version=TAG, toml=QUIET, session_id="s1")
     off = mixture_env(tmp_path / "off", fake_runtime(seed=pinned), version=TAG, toml=OFF, session_id="s1")
@@ -449,7 +449,7 @@ def test_with_no_preference_the_trace_gains_nothing_and_the_numbers_are_the_pred
 
 
 def _twins_with_one_slow_carry(tmp_path, monkeypatch, *, joined: bool) -> tuple[list[Any], list[Any]]:
-    """The reviewer's reproduction (review 3, m5): one twin's carried-valuation thread runs late, as a loaded machine
+    """The reproduction: one twin's carried-valuation thread runs late, as a loaded machine
     would schedule it; the draw count is untouched."""
 
     import time
@@ -517,7 +517,7 @@ def test_w_pref_at_zero_changes_nothing_bit_for_bit_with_preferences_on_record(t
     """The same boundary with the switch on and off, preferences on record: the sensor is in the trace, and every value,
     the choice, its tie rule and the mix are the same bits. (A lesson request is another channel: the next test.)"""
 
-    join_carried_valuations(monkeypatch)  # review 3, m5: the twins compare residual numbers across serves
+    join_carried_valuations(monkeypatch)  # the twins compare residual numbers across serves
     pinned = _pin(monkeypatch)
     envs = {name: mixture_env(tmp_path / name, fake_runtime(seed=pinned), version=TAG, toml=toml, session_id="s1")
             for name, toml in (("on", QUIET), ("off", OFF))}
@@ -534,8 +534,8 @@ def test_w_pref_at_zero_changes_nothing_bit_for_bit_with_preferences_on_record(t
 
 @pytest.mark.usefixtures("offerable")
 def test_at_w_pref_zero_only_the_acceptance_channel_moves_a_lesson_offers_value(tmp_path, draw, monkeypatch):
-    """§7 item 1 and item 3 kept apart: a lesson request reaches the offer's ``Q̄`` through ``P(accept)`` and nothing else
-    (the offer's Beta, its branches); no other candidate's value and no block moves."""
+    """Acceptance and help claims kept apart: a lesson request reaches the offer's ``Q̄`` through ``P(accept)`` and
+    nothing else (the offer's Beta, its branches); no other candidate's value and no block moves."""
 
     pinned = _pin(monkeypatch)
     envs = {name: mixture_env(tmp_path / name, fake_runtime(seed=pinned), version=TAG, toml=toml, session_id="s1")
@@ -656,7 +656,7 @@ def test_one_draw_moves_nothing_where_a_fit_through_it_would():
     one = _contrast(1, b=1.0)
     fit = PF.fitted([one], prior_sd=1.0)
     assert fit.n == 1 and fit.w_hat == 0.0
-    # RO6's estimate on the same row reports no noise, and so drops the prior.
+    # The residual weight's estimate on the same row reports no noise, and so drops the prior.
     assert LT.residual_weight([one], prior_sd=1.0).sigma2 < fit.sigma2
 
 
@@ -989,11 +989,11 @@ def test_a_new_preference_starts_a_new_job_and_moves_no_seed(make_world, spy):
     assert len(world.runtime._entries) == len(jobs) + 1
 
 
-# -- a read IH7 left outside the availability predicate ------------------------------------------------------------------
+# -- a read the availability predicate covers ----------------------------------------------------------------------------
 
 
 def test_the_miss_a_lesson_reads_is_what_was_known_at_the_decision(tmp_path):
-    """IH7's ``_miss`` (``test_ro1_availability_reads``): an answer imported after the decision, dated before it, isn't it."""
+    """``_miss`` (``test_ro1_availability_reads``): an answer imported after the decision, dated before it, isn't it."""
 
     from learnloop.teacher.diagnosed_sources import _miss
 

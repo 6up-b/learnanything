@@ -17,7 +17,7 @@ from learnloop.db.migrate import (
 from tests.owner_vaults import owner_vaults, require_owner_vault
 
 #: These tests build older databases and upgrade them directly: the test
-#: suite's named allowance (F8 of the coordinated-migration verify).
+#: suite's named allowance.
 pytestmark = pytest.mark.usefixtures("migration_upgrade_allowed")
 
 

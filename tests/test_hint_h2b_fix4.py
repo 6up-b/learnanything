@@ -1,11 +1,11 @@
-"""Adaptive hints H2b, fix round 4 (docs/reviews/hints-h2b-codex-review.md): the orchestrator's rulings on F12-F14.
+"""Adaptive hints: grading, the vault-open pass, the recorded map (docs/reviews/hints-h2b-codex-review.md).
 
-F12: a hint delivered while a workbench submit is being graded is counted
+A hint delivered while a workbench submit is being graded is counted
 and taken by the attempt's transactional refold. The submit's admission time
 goes with the fold, so that row gets its ``submitted_at`` too (the first
-stamp stays, no latency). F13: an interrupted placement stops the vault-open
+stamp stays, no latency). An interrupted placement stops the vault-open
 pass at once, and a failure that may follow a model call counts against
-``RECONCILE_LIMIT``. F14: a placement judges each hint against the map
+``RECONCILE_LIMIT``. A placement judges each hint against the map
 recorded on its own row, never against today's map. When that map cannot
 judge it (the item was revised since), the hint gets a terminal ``unknown``
 (``map_changed``) and no call is made. Fakes only.
@@ -36,7 +36,7 @@ from tests.hint_h2b_review_helpers import (  # noqa: F401 - ``grader`` is a fixt
 from tests.hint_outcome_helpers import OutcomeFake
 
 
-# -- F12: a hint delivered during grading keeps its submit time ----------------------------------
+# -- a hint delivered during grading keeps its submit time ---------------------------------------
 
 
 def test_f12_a_hint_delivered_during_a_workbench_grade_is_stamped_when_the_attempt_takes_it(
@@ -72,7 +72,7 @@ def test_f12_a_hint_delivered_during_a_workbench_grade_is_stamped_when_the_attem
     assert kind["seconds_into_attempt_unknown"]["no_submit_latency"] == 1
 
 
-# -- F13: the vault-open pass and interrupted or failed placements --------------------------------
+# -- the vault-open pass and interrupted or failed placements -------------------------------------
 
 
 def _backlog(tmp_path, count):
@@ -125,7 +125,7 @@ def test_f13_failures_that_may_follow_a_call_never_exceed_the_bound(tmp_path, mo
     assert [result.status for result in results] == ["failed", "failed"]
 
 
-# -- F14: the map recorded on the hint ----------------------------------------------------------
+# -- the map recorded on the hint ---------------------------------------------------------------
 
 
 def _revise_and_rebuild(paths):

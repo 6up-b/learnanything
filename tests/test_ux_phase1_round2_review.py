@@ -1,15 +1,15 @@
-"""Fail-first tests for the Codex review of UX Phase 1 usability round 2
+"""Fail-first tests for the reading-progress path and a book's question line
 (docs/reviews/ux-phase1-round2-codex-review.md), the backend half:
 
-* F1 — every reading-progress update ran the real "keep one chapter ahead"
-  planner on the sidecar's serial RPC path, and that planner built the full
+* A reading-progress update must not run the real "keep one chapter ahead"
+  planner on the sidecar's serial RPC path: that planner builds the full
   outline, which loads the book's text once per unit (630 loads for one update
-  of a 630-unit book) and parsed the whole vault.
-* F2 — the reading step's new selection (from the furthest section read,
-  skipping front matter) changed what Today serves under ``mvp-0.14`` with no
+  of a 630-unit book) and parses the whole vault.
+* The reading step's selection (from the furthest section read, skipping
+  front matter) changes what Today serves under ``mvp-0.14``, so it needs a
   way back to DL1's selection.
-* F6 — collection membership alone, or a completed but never applied study-map
-  build, silenced a book's "No questions for this book yet · Build them".
+* Collection membership alone, or a completed but never applied study-map
+  build, must not silence a book's "No questions for this book yet · Build them".
 """
 
 from __future__ import annotations
@@ -36,7 +36,7 @@ def _count_text_loads(monkeypatch, repo) -> list[str]:
 
 
 # ---------------------------------------------------------------------------
-# F1 — reading progress stays off the expensive outline
+# Reading progress stays off the expensive outline
 # ---------------------------------------------------------------------------
 
 
@@ -105,7 +105,7 @@ def test_f1_progress_within_a_section_already_reached_plans_nothing_again(tmp_pa
 
 
 # ---------------------------------------------------------------------------
-# F2 — the reading step's selection has a switch back to DL1's
+# The reading step's selection has a switch back to DL1's
 # ---------------------------------------------------------------------------
 
 def _dl1_first_unfinished(repository, extraction_id):
@@ -187,8 +187,8 @@ def test_f2_todays_plan_follows_the_switch(tmp_path, monkeypatch, toml, expected
     from learnloop_sidecar.context import SidecarContext
     from tests.helpers import create_daily_plan_vault
 
-    # The switch acts wherever the plan acts (a live change; the successor tag
-    # the re-review added was dropped at the landing on main, owner ruling).
+    # The switch acts wherever the plan acts (a live change, not a successor
+    # tag).
     paths = create_daily_plan_vault(tmp_path / "vault", plan_toml=toml or None)
     extraction_id = _seed_book(paths)
     repo = Repository(paths.sqlite_path)
@@ -212,7 +212,7 @@ def test_f2_the_switch_is_on_by_default_and_documented():
 
 
 # ---------------------------------------------------------------------------
-# F6 — a book's "No questions … Build them" depends on applied questions
+# A book's "No questions … Build them" depends on applied questions
 # ---------------------------------------------------------------------------
 
 _NO_QUESTIONS = {

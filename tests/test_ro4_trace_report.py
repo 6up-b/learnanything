@@ -1,5 +1,5 @@
-"""RO4 §8.4 (card v3), §8.8 (the trace and its plain words), §8.9 (the report), §8.10 (protection on both cards,
-the first-day report on a synthetic vault against the predecessor, latency deadlines). Fakes only."""
+"""Router objective: card v3, the trace and its plain words, the report, protection on both cards, the first-day
+report on a synthetic vault against the predecessor, latency deadlines. Fakes only."""
 
 from __future__ import annotations
 
@@ -53,7 +53,7 @@ def test_the_cli_prints_a_decisions_trace_and_the_report(tmp_path):
 def test_the_why_surface_offers_the_trace_in_plain_words(tmp_path):
     from tests.router_model_fakes import block_drawing_seed
 
-    # RO6's landing ruling R14: a seed pinned to serve a block first (unpinned, a first draw of stop left no decided
+    # A seed pinned to serve a block first (unpinned, a first draw of stop left no decided
     # block: the known flake).
     env = mixture_env(tmp_path, fake_runtime(seed=block_drawing_seed()), version=LATEST_ALGORITHM_VERSION)
     run(env)
@@ -108,7 +108,7 @@ def test_protection_holds_on_the_llm_policys_card(tmp_path):
 
 
 def test_the_first_day_report_against_the_predecessor_on_a_synthetic_vault(tmp_path):
-    """§8.10's first day: on a copy-shaped synthetic vault with no outcomes, stop's share at each boundary, session
+    """The first day: on a copy-shaped synthetic vault with no outcomes, stop's share at each boundary, session
     length and each policy's share, against the predecessor. Reported, never holding the upgrade."""
 
     old = mixture_env(tmp_path / "old", fake_runtime(), version=OLD)
@@ -153,8 +153,8 @@ def test_the_numeric_policy_honours_its_deadline():
 
 
 def test_the_report_counts_how_often_the_days_seed_fell_back():
-    """Landing ruling R5: κ0's fallback to the tail's average marginal gain stands until RO5, and the report counts
-    the days whose seed fell back (and to what), so the owner can see it."""
+    """κ0 can fall back to the tail's average marginal gain, and the report counts the days whose seed fell back
+    (and to what), so the owner can see it."""
 
     import sqlite3
 
@@ -181,6 +181,6 @@ def test_the_report_counts_how_often_the_days_seed_fell_back():
     seed = report["serving"]["kappa_seed"]
     assert seed == {"days": 4, "by_how": {"day_seed": 1, "floored_at_last_positive": 1, "tail_average": 2},
                     "fell_back": 3, "fell_back_to_tail_average": 2,
-                    # RO5 (its landing, merging this count): days priced by κ0's posterior are counted apart.
+                    # Days priced by κ0's posterior are counted apart.
                     "posterior_days": 0, "note": seed["note"]}
     assert any("fell back" in line and "2 of 4 days" in line for line in objective_report.lines(report))

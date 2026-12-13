@@ -1,4 +1,4 @@
-"""Chat frontend C1a (spec_mcp_frontend_c1): the MCP tools through the SDK's in-process client.
+"""The chat frontend: the MCP tools through the SDK's in-process client.
 
 * **Surface**: six tools with structured outputs and honest annotations (the
   five views read-only; ``find_sources`` records exposure, so it is not).
@@ -6,13 +6,13 @@
   row in ``interaction_events`` (origin ``chat_host``, surface ``chat_mcp``,
   host, tool, argument and result hashes, salience-only); a call that cannot
   be recorded returns nothing.
-* **Leakage (G5)**: no answer key, contract key, exam text, cold-check stem
+* **Leakage**: no answer key, contract key, exam text, cold-check stem
   or passage, reserved stem, probe stem or held score in any payload; a held
   grade reads "held for review".
 * **Shared latent state**: ``learning_context`` returns the misconceptions,
   candidates, hypotheses (evidence for and against, repairs tried),
   recurrence groups, answer traces, open gaps and retention risks the app has;
-  wording a model wrote is held back (the narrow stage, owner 2026-10-14).
+  wording a model wrote is held back (the narrow rule, ``tests/test_mcp_c1a_narrow.py``).
 * **Grounding**: ``find_sources`` withholds exam material, reference solutions
   and passages held for a check, returns full blocks with citations, and
   records the shown passages as exposure first: an item built on a shown
@@ -159,7 +159,7 @@ def test_no_protected_text_reaches_any_payload(world, server):
 
 
 def test_learning_context_is_the_apps_latent_state(world, server):
-    """The same learner the app has, narrowed (owner decision 2026-10-14):
+    """The same learner the app has, narrowed:
     every entry, count, status and label shows; the learner's own pinned
     answers and the questions as graded show; wording a model wrote is held
     back until LearnLoop records what it was written from."""
@@ -206,7 +206,7 @@ def test_learning_context_is_the_apps_latent_state(world, server):
 
 
 def test_read_model_fields_match_the_router_card_for_convergence(world, server):
-    """R2a's LearnerStateCardV1 (not on main yet) can adopt this read model:
+    """The router's LearnerStateCardV1 could adopt this read model:
     its ``recent_work`` and ``open_hypotheses`` entry keys are all here."""
 
     (result,) = _call_all(server, [("learning_context", {})])
@@ -263,7 +263,7 @@ def test_shown_passages_are_exposure_for_the_items_built_on_them(world, server):
     exposures = world.repository.source_exposure_events(entity_type="chat_tool_call", entity_id=call_id)
     assert {(row["extraction_id"], row["span_id"]) for row in exposures} == set(shown)
     assert len(event["payload"]["exposure_event_ids"]) == len(shown)
-    # An item built on the shown passage is no longer an unexposed independent check (§5.4 rule 3).
+    # An item built on the shown passage is no longer an unexposed independent check (the exposure rule).
     vault = load_vault(world.root)
     verdict = independent_check_eligibility(
         vault, world.repository, {"practice_item_id": "pi_determinant_2", "extraction_id": "ext_book",
@@ -378,7 +378,7 @@ def test_today_shows_the_stored_plan_and_writes_nothing(tmp_path, monkeypatch):
     from tests.helpers import RANDOMIZED_CHECKS_OFF, create_daily_plan_vault
 
     no_model_calls(monkeypatch)
-    # RO5's check arm at zero: its block would be today's first, and a check carries no why (it is shown to the
+    # The randomized check arm at zero: its block would be today's first, and a check carries no why (it is shown to the
     # learner as an ordinary item), so the computed why this view must show would not be there.
     paths = create_daily_plan_vault(tmp_path / "plan", learning_objects={"lo_m1": [("pi_m1a", 2.0), ("pi_m1b", 2.0)]},
                                     plan_toml=RANDOMIZED_CHECKS_OFF)
@@ -397,7 +397,7 @@ def test_today_shows_the_stored_plan_and_writes_nothing(tmp_path, monkeypatch):
     assert view["plan_enabled"] is True and view["plan"]["blocks"]
     block = view["plan"]["blocks"][0]
     assert {"minutes", "why", "topics", "lane", "items"} <= set(block)
-    # Authored topics only: the computed why and the titles show (Q12's control).
+    # Authored topics only: the computed why and the titles show (the control).
     assert block["why"] and block["why_note"] is None and block["topics"] == ["M1"]
     assert "Question pi_m1" not in json.dumps(view)  # no question text in a plan view
     server = build_server(runtime, clock=clock)

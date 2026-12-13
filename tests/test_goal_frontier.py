@@ -101,7 +101,7 @@ def test_known_gap_and_uncertain_facets_are_both_on_frontier(tmp_path):
         repository, status="open", top_label="facet_absent:recall", opened_by_attempt_id=result.attempt_id
     )
     queue = read_due_queue(vault, repository, clock=FrozenClock(NOW))
-    # Uncertain now counts as not-on-track (previously excluded).
+    # Uncertain counts as not-on-track (it is not excluded).
     assert queue[0].components["goal_frontier"] == pytest.approx(0.8 * exposure)
 
 

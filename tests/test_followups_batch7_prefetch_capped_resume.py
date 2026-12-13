@@ -1,10 +1,10 @@
-"""Follow-ups batch 7 (A): a decision capped for today's budget resumes while its horizon is open.
+"""A decision capped for today's budget resumes while its horizon is open.
 
-A positive decision became ``capped`` when today's capacity was exhausted, and that was final:
-``pending_builds`` left it out, so the next day, with the section still unread and capacity free,
-no build ran and the row stayed open (Codex verify job 20261102-181511-QNGSpd, P2).
+The defect: a positive decision became ``capped`` when today's capacity was exhausted, and that was
+final: ``pending_builds`` left it out, so the next day, with the section still unread and capacity
+free, no build ran and the row stayed open.
 
-Now a capped decision waits as a power-deferred one does: the same queue, every background guard
+A capped decision waits as a power-deferred one does: the same queue, every background guard
 again, plus both caps rechecked before any request; no new draw (the original row and its propensity
 stay the record); the report and the model count the build. A closed horizon stays closed. Fakes for
 the judge and the author; the real pass, its real model and real rows.
@@ -273,9 +273,9 @@ def test_a_decision_whose_build_stored_its_request_but_never_linked_it_is_still_
 
 @pytest.mark.parametrize("deferral", ["capped", "deferred_power"])
 def test_a_resumed_planned_visual_is_the_lesson_steps_own_request(tmp_path, deferral):
-    """``pending_builds`` rebuilt a lesson's candidate from its anchor alone, so a resumed planned
-    visual was built on that passage, with a rich job on the menu, under an input hash the step
-    never asks for. It is the very request the step will make, as a fresh one is (landing ruling R5)."""
+    """The defect: ``pending_builds`` rebuilt a lesson's candidate from its anchor alone, so a resumed
+    planned visual was built on that passage, with a rich job on the menu, under an input hash the
+    step never asks for. It is the very request the step will make, as a fresh one is."""
 
     from learnloop.teacher import service as S
     from tests.figures_prefetch_review_fixes_helpers import _planned_lesson
@@ -343,7 +343,7 @@ def test_a_capped_decision_is_coming_only_while_the_budget_has_room(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# Codex review F1: a stored request is linked before horizons close and before any build guard
+# a stored request is linked before horizons close and before any build guard
 # ---------------------------------------------------------------------------
 
 def _stored_unlinked(monkeypatch: Any, tmp_path: Any) -> tuple[Any, Any, Any, AuthorFake, dict[str, Any], dict[str, Any]]:

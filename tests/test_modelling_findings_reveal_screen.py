@@ -1,6 +1,6 @@
-"""Modelling-paper observation 16: the lexical reveal stand-in's token list/set and measurability mismatches
-(``tutor.tutor_qa``), and what they do to the generated delayed check's screen (``teacher.delayed_generated.screen``,
-observation 6's stand-in). Triage: ``docs/reviews/modelling-paper-findings-triage.md`` section 16.
+"""The lexical reveal stand-in's token list/set and measurability mismatches (``tutor.tutor_qa``), and what they do to
+the generated delayed check's screen (``teacher.delayed_generated.screen``, a lexical stand-in too). Triage:
+``docs/reviews/modelling-paper-findings-triage.md`` section 16.
 """
 
 from __future__ import annotations

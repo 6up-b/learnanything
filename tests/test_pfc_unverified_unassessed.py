@@ -1,4 +1,4 @@
-"""PF-c unverified criteria are unassessed everywhere (owner decision 2026-10-12).
+"""PF-c unverified criteria are unassessed everywhere.
 
 The valid-alternative gate fires when the deterministic final-answer check
 verifies the answer but the blind grader marked a criterion down without
@@ -11,7 +11,7 @@ by the learner's route, so it is neither credit nor failure, consistently:
   attempt is no evidence at all;
 * the canonical projection, the evidence timeline and the learner field write
   no facet evidence for it, live, on a regrade and on replay;
-* joint vaults never carry the block, so they replay exactly as before.
+* joint vaults never carry the block, so the rule never touches their replay.
 
 Fakes only; no network.
 """
@@ -377,7 +377,7 @@ def test_joint_fixture_replays_through_the_unchanged_path(tmp_path, monkeypatch)
 @pytest.mark.parametrize("mapped", [True, False], ids=["authored_map", "targets_only"])
 def test_field_projection_and_timeline_read_unverified_criteria_the_same_way(tmp_path, mapped):
     """With the authored criterion -> facet map and without it (the ordinary
-    item: only the criteria's targets name the facets; review F1)."""
+    item: only the criteria's targets name the facets)."""
 
     _paths, vault, repository = (_mapped_split_vault if mapped else split_vault)(tmp_path)
     project_canonical_facet_state(vault, repository)

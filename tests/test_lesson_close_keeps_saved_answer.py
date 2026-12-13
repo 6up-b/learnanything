@@ -1,11 +1,11 @@
-"""UX-115: a lesson the learner closes keeps an answer that was saved but never graded.
+"""A lesson the learner closes keeps an answer that was saved but never graded.
 
 An answer to a lesson's check or quick question is saved before its grader is called (``_save_submission``). When the
 grade fails (an outage, not the spending cap) the answer waits, saved and ungraded. Closing the lesson then (*Close
-it* on Today, *Close the lesson* on the Lessons tab, *Stop the lesson*) used to close it with that answer kept nowhere
-the transcript shows. Now the close keeps it as the learner's answer turn marked unassessed, once, in the close's
-transaction, exactly as the budget close keeps a refused answer (``_keep_answer_unassessed``): no grade, no attempt, no
-evidence, nothing else. With no saved answer a close writes what it wrote before. Fakes only; no model call.
+it* on Today, *Close the lesson* on the Lessons tab, *Stop the lesson*) must not leave that answer kept nowhere the
+transcript shows: the close keeps it as the learner's answer turn marked unassessed, once, in the close's transaction,
+exactly as the budget close keeps a refused answer (``_keep_answer_unassessed``): no grade, no attempt, no evidence,
+nothing else. With no saved answer a close writes nothing more. Fakes only; no model call.
 """
 
 from __future__ import annotations
@@ -118,7 +118,7 @@ def test_close_from_today_or_the_lessons_tab_keeps_it_through_the_sidecar(tmp_pa
 
 
 def test_close_with_lessons_switched_off_keeps_it(tmp_path, monkeypatch):
-    """UX-112's read-only lesson: with lessons off, *Close the lesson* is the lesson's own close."""
+    """The read-only lesson: with lessons off, *Close the lesson* is the lesson's own close."""
 
     paths, repository, _fake, lesson_id, check_ref = _check_lesson(tmp_path, monkeypatch)
     set_config(paths.root, {("teacher", "enabled"): False})

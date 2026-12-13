@@ -1,5 +1,5 @@
-"""B3 forecast ledger: idempotent issuance, censoring over practiced intervals,
-and pace resolution at the first pass beyond the horizon (spec §6.3)."""
+"""The forecast ledger: idempotent issuance, censoring over practiced intervals,
+and pace resolution at the first pass beyond the horizon."""
 
 from __future__ import annotations
 
@@ -78,7 +78,7 @@ def test_do_nothing_forecast_is_censored_when_scope_was_practiced(tmp_path):
     forecast = _issue(repository, kind="decay", horizon_days=3, predicted=0.9)
     # The learner practiced the scoped LO inside the forecast interval. Grading
     # the do-nothing projection against post-intervention reality would punish
-    # exactly the learners who follow the plan (spec §6.3).
+    # exactly the learners who follow the plan.
     _insert_attempt(repository, "att_interval", created_at=_iso(NOW + timedelta(days=1)))
     # Also give the post-horizon window a cold outcome that would grade the
     # forecast badly wrong if censoring were skipped.

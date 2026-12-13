@@ -1,4 +1,4 @@
-"""Daily-loop DL2: per-intent recall targets at serving time (§5.3, Q8, G4).
+"""Intent: per-intent recall targets at serving time.
 
 The ratio, identity at 0.90, the kill switches, the anchor rule and its
 fallbacks, and (on backup-API copies of the tracked fixtures) the anchor
@@ -33,7 +33,7 @@ from tests.owner_vaults import owner_vault, working_vault_params
 from tests.daily_plan_fakes import iso
 from tests.intent_fakes import NOW, make_intent_vault
 
-# The owner's working vaults: backup-API copies in the owner_vaults lane (S0).
+# Working vaults: backup-API copies in the owner_vaults lane.
 WORKING_FIXTURES = working_vault_params()
 W = FSRS6_DEFAULT_WEIGHTS
 
@@ -163,9 +163,9 @@ def test_stored_due_at_never_changes(tmp_path):
     assert after == before
 
 
-#: At the floor the owner copies' history is re-derived under K5-8 (mvp-0.61: a rung-variant request writes no FSRS
+#: At the floor the copies' history is re-derived under K5-8 (mvp-0.61: a rung-variant request writes no FSRS
 #: review), so the anchor reader's remaining pre-K5-8 rule shows: it still takes a request as the item's anchor (ledger
-#: MP-26, fixed by its own tagged successor; docs/reviews/refactor-floor-2-design.md §8).
+#: MP-26, fixed by its own tagged successor; docs/reviews/refactor-floor-2-design.md).
 _ANCHOR_COUNTS_VARIANT_REQUESTS = pytest.mark.xfail(
     strict=True,
     reason="MP-26: at the floor the copies are re-derived under K5-8, and anchors_from_attempts still counts a "
@@ -200,7 +200,7 @@ def test_the_anchor_reproduces_every_stored_due_at_on_fixture_copies(tmp_path, f
     finally:
         connection.close()
     if not states:
-        # Nothing to reproduce: no item on this copy holds a due time (arxiv_v2 at the floor, whose only reviews were
+        # Nothing to reproduce: no item on this copy holds a due time (a vault at the floor, whose only reviews were
         # rung-variant requests, which from K5-8 leave the item's clock as it was).
         pytest.skip(f"{fixture}: no item holds a due time on this copy")
     checked = 0

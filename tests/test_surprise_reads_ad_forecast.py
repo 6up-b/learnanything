@@ -1,4 +1,4 @@
-"""From the label's retirement (arm H, H3): mastery reads no difficulty label, and surprise is scored against adaptive
+"""From the label's retirement: mastery reads no difficulty label, and surprise is scored against adaptive
 difficulty's forecast made before the answer (the serve-time receipt of its plan presentation, else the grade-time
 receipt every grade now records, else mastery's own prediction), the row saying which. Replay reads receipts, so a
 rebuild reproduces the live rows and writes no receipt; history graded before the tag falls back to mastery."""
@@ -351,7 +351,7 @@ def test_a_later_regrade_never_enters_an_earlier_forecast(served, tmp_path, tag,
     """FR3-5: an answer recorded after the history but dated before a regrade of an earlier answer (the regrade is
     known on day 150, the answer is dated day 120, after everything else the shared fixture may hold) cannot be forecast from AD's state, which holds the corrected score;
     from mvp-0.76 it gets no grade-time receipt and its surprise reads mastery. Without the regrade the same answer is
-    forecast. Below the tag (failed before at the tag): the regrade's replacement grade event carries the regraded
+    forecast. Below the tag (the defect at the tag): the regrade's replacement grade event carries the regraded
     answer's own time, so the guard, which read the latest grade event's time, let the corrected score in."""
 
     from learnloop.db.copies import copy_tree_with_databases

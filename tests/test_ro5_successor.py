@@ -1,4 +1,4 @@
-"""Router objective RO5's successor mvp-0.48: one constant, its defaults, its gates, and its upgrade.
+"""The router objective's successor mvp-0.48: one constant, its defaults, its gates, and its upgrade.
 
 The upgrade is the chain's next journalled link: from mvp-0.47 (or mvp-0.9 onwards through the chain), one
 transaction with the projection's activation under the tag and the config's publication last. Nothing already
@@ -33,8 +33,7 @@ RO5_KEYS = {
 
 def test_the_successor_is_one_constant_after_ro4_and_the_latest():
     assert SUCCESSOR_CHAIN[SUCCESSOR_CHAIN.index(TAG) - 1] == OLD == "mvp-0.47"
-    # Router objective RO6 (mvp-0.49), the follow-up batch (mvp-0.50) and teacher TE2 (mvp-0.51) landed after it and
-    # keep it.
+    # Thirty-nine later tags follow it in the chain, up to the latest.
     assert TAG == "mvp-0.48" == SUCCESSOR_CHAIN[-40] and SUCCESSOR_CHAIN[-1] == LATEST_ALGORITHM_VERSION == "mvp-0.87"
 
 

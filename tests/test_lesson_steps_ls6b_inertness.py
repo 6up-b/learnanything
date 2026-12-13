@@ -334,7 +334,7 @@ def test_an_interrupted_fence_check_skips_and_an_unfenced_door_raises_nothing(tm
 
 
 def _differs(tmp_path, monkeypatch, mutation):
-    """Whether the differential comparison of the cold journey tells the landed code, with ``mutation`` applied,
+    """Whether the differential comparison of the cold journey tells the real code, with ``mutation`` applied,
     from the stub."""
 
     _run(tmp_path / "warm", "cold_answered", stubbed=True, monkeypatch=monkeypatch)

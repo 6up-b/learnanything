@@ -2,12 +2,12 @@
 capability observability, append `items_off`, and the recalibration boundary
 stamped at content-apply time.
 
-These cover the fixes that closed the ingest bypass: the synthesis lanes used
-to persist practice items with no Stage-5.3/6 instrument judgement, the
-canonical lane auto-applied them, `any_of`-shaped recipes could be authored
-under semantics certification no longer honours, a parse-time capability
-default was unobservable, the append lane ignored `items_off`, and applying
-ingested content armed a deferred, misattributed recalibration boundary.
+These close an ingest bypass: the synthesis lanes could persist practice items
+with no instrument judgement, the canonical lane auto-applied them,
+`any_of`-shaped recipes could be authored under semantics certification does not
+honour, a parse-time capability default was unobservable, the append lane
+ignored `items_off`, and applying ingested content armed a deferred,
+misattributed recalibration boundary.
 """
 
 from __future__ import annotations
@@ -167,7 +167,7 @@ def test_single_alternative_any_of_gets_review_diagnostic(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# 3. Capability observability (D3 pattern extended)
+# 3. Capability observability
 # ---------------------------------------------------------------------------
 
 

@@ -1,15 +1,15 @@
-"""Router objective RO6, Codex re-review (job 20261105-140523-n40uvz): each finding reproduced by a test that fails on
-the pre-fix source (``02a3ee8563``).
+"""Router objective, the learned tail: each defect reproduced by a test that fails on the source before its fix
+(``02a3ee8563``).
 
-* **F1 (reopened)**: observation that depends on a pre-coin feature is not corrected by any share of observed
+* **Selective observation**: observation that depends on a pre-coin feature is not corrected by any share of observed
   returns, pooled or by arm. Every window's return is read complete (the bracket over the uses a check could
   observe, a dated use with no known result left out of every window holding it alike), and a forced draw that
   still has no return leaves the contrast unidentified;
-* **F3 (reopened)**: the backup's next value is the next decision's candidates valued with every rollout run at
-  the earlier decision's cutoff (the tail's ranking, a probe's branch choice, the quadrature's boundaries and the
+* **The backup's next value**: the backup's next value is the next decision's candidates valued with every rollout run
+  at the earlier decision's cutoff (the tail's ranking, a probe's branch choice, the quadrature's boundaries and the
   end), never this cutoff's rollouts trimmed; its next features are taken at that cutoff;
-* **F7**: a trace frozen by an earlier RO6 build (thirteen features) is rebuilt with this build's function, and the
-  features version its residual served with is part of its generator version.
+* **The features version**: a trace frozen by an earlier build (thirteen features) is rebuilt with this build's
+  function, and the features version its residual served with is part of its generator version.
 
 Fakes only; no model request.
 """
@@ -36,11 +36,11 @@ from tests.ro6_codex_review_helpers import (CFG, FAR, STOP, _logged, _quiet, _ro
 AT = "2026-11-01T00:00:00Z"
 
 
-# -- F1 -------------------------------------------------------------------------------------------------------
+# -- selective observation is never corrected -----------------------------------------------------------------
 
 
 def _feature_censored(n: int, *, seed: int = 11, rate: float = 0.05, censor: float = 0.6) -> list[LT.CoinDraw]:
-    """Codex's reproduction: a balanced coin, identical potential returns in both arms (``G = 1 + x``, ``x`` the
+    """The reproduction: a balanced coin, identical potential returns in both arms (``G = 1 + x``, ``x`` the
     residual's predicted contrast: it tracks the return's level, never the arm's effect), and observation that
     depends on the pre-coin ``x`` (offer stop loses low-``x`` returns, present next high-``x`` ones)."""
 
@@ -64,7 +64,7 @@ def test_f1_observation_on_a_pre_coin_feature_leaves_the_contrast_unidentified()
     # Before the fix: status "identified" (pooled shares 0.683 and 0.673) and ŵ = 0.493 (slope 0.493, sd 0.121) from
     # the observation pattern alone.
     assert record["status"] == LT.UNIDENTIFIED and found == []
-    # RO6's landing ruling R1: a draw with no return at all is an unbounded missing term (no observation model).
+    # A draw with no return at all is an unbounded missing term (no observation model).
     assert "unbounded missing term" in record["why"]
     assert record["unobserved"][SC.OFFER_STOP]["no_result"] == record["assigned"][SC.OFFER_STOP] - record["observed"][SC.OFFER_STOP]
     assert LT.residual_weight(found, prior_sd=1.0, at=AT).w_hat == 0.0
@@ -108,19 +108,19 @@ def test_f1_a_complete_return_leaves_an_unknown_dated_use_out_and_keeps_a_window
         cost = S.window_cost(connection, start=row["created_at"], end="2026-05-04T10:00:00.000000Z",
                              gap_minutes=float(vault.config.router_objective.session_gap_minutes),
                              prices=S._day_prices(connection), own=(0.0, 20.0))
-    assert default["d1"] == (None, "no_result")  # RO5's reading and the cross-check's: unchanged
+    assert default["d1"] == (None, "no_result")  # the default reading and the cross-check's: unchanged
     found = before["d1"]
-    # RO6's landing ruling R1 (superseding this fix's "left out"): the exam imported later is a missing term,
-    # bounded by ω·[0, 1] less its baseline, never zero; the observed terms are the cost term alone (−(C − C⁰)).
+    # The exam imported later is a missing term, never left out: bounded by ω·[0, 1] less its baseline, never
+    # zero; the observed terms are the cost term alone (−(C − C⁰)).
     assert isinstance(found, S.Bounded) and found.value == pytest.approx(-cost)
     assert (found.missing, found.lo, found.hi, found.reason) == (1, 0.0, 1.0, "dated_missing:1")
-    # RO6's landing (ruling R4 on RO5's R1 and R10): each window reads as of its own closure, so an import received
+    # Each window reads as of its own closure, so an import received
     # after the window closed (May 19, the window May 4) is never that window's, however late the read.
     assert after["d1"] == found
     assert default_after["d1"] == (None, "no_result")
 
 
-# -- F3 -------------------------------------------------------------------------------------------------------
+# -- the backup's next value ----------------------------------------------------------------------------------
 
 
 def test_f3_a_carried_cutoff_runs_every_rollout_at_it(monkeypatch):
@@ -181,8 +181,8 @@ def test_f3_the_chooser_values_the_candidates_again_at_the_carried_cutoff(tmp_pa
 
     from tests.router_model_fakes import block_drawing_seed
 
-    # Enough items for a second block decision whatever the blocks' sizes (the first has no earlier decision). RO6's
-    # landing ruling R8: the decision seed is pinned to one that draws a block at every boundary, so the run has two
+    # Enough items for a second block decision whatever the blocks' sizes (the first has no earlier decision). The
+    # decision seed is pinned to one that draws a block at every boundary, so the run has two
     # decisions deterministically (unpinned, the mix's draw followed the plan's random id and could draw stop first).
     env = mixture_env(tmp_path, fake_runtime(llm=FakeLLM(answer=policy_answer), seed=block_drawing_seed()),
                       version=ROUTER_LEARNED_TAIL_ALGORITHM_VERSION)
@@ -195,7 +195,7 @@ def test_f3_the_chooser_values_the_candidates_again_at_the_carried_cutoff(tmp_pa
                == TS.CARRIED]
     assert carried, [((trace.get("residual") or {}).get("status"), (trace.get("residual") or {}).get("previous"),
                       (trace.get("residual") or {}).get("error")) for trace in traces]
-    # Lesson offers serve at this vault (TE3b), so the features are RO6's with the lesson indicator.
+    # Lesson offers serve at this vault, so the features are the learned tail's with the lesson indicator.
     span_at = LT.NAMES_LESSON.index("cutoff_span")
     for trace in carried:
         previous = trace["residual"]["previous"]
@@ -210,7 +210,7 @@ def test_f3_the_chooser_values_the_candidates_again_at_the_carried_cutoff(tmp_pa
             assert [v for k, v in enumerate(vector) if k != span_at] == [v for k, v in enumerate(own) if k != span_at]
 
 
-# -- F7 -------------------------------------------------------------------------------------------------------
+# -- an earlier build's trace is rebuilt ----------------------------------------------------------------------
 
 
 V1 = "ro6_belief_features_v1"

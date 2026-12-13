@@ -1,4 +1,4 @@
-"""Reader workbench RW2b: the step graph and the error-kind guess (spec_reader_workbench_v1 §5.2 restored rows 18 and 60; G38, G60).
+"""The Reader workbench: the step graph and the error-kind guess.
 
 A questionable step marks only the steps that depend on it as not standing,
 so ``continue_from`` may be a later independent valid step; without a graph,

@@ -1,5 +1,5 @@
-"""The probe router's decisions hold together (``docs/reviews/algorithm-probe-router.md``): each test failed on main
-before its fix.
+"""The probe router's decisions hold together (``docs/reviews/algorithm-probe-router.md``): each test fails without
+its fix.
 
 Authority comes from the decision itself. A probe pinned by a router decision made below the probe router's
 tag keeps its predecessor treatment after the vault is upgraded, mid-episode and in replay; only a decision the row
@@ -664,8 +664,8 @@ def test_r19_the_repair_entry_holds_while_the_router_decides(tmp_path, monkeypat
 
 
 def test_r18_two_identical_reads_at_once_append_one_pending_receipt(tmp_path, monkeypatch):
-    """G2-R18's residue: the lookup and the insertion of a facts receipt are one write transaction, so two identical
-    reads that both look before either inserts cannot append two receipts."""
+    """Ledger G2-R18, the rest of it: the lookup and the insertion of a facts receipt are one write transaction, so two
+    identical reads that both look before either inserts cannot append two receipts."""
 
     import threading
 

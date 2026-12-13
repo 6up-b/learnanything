@@ -1,11 +1,11 @@
-"""Teacher TE1b, Codex review fixes (docs/reviews/teacher-te1b-router-suggestions-codex-review.md).
+"""Lesson suggestions: six rules (docs/reviews/teacher-te1b-router-suggestions-codex-review.md).
 
-F2 a Start whose lesson never opened stays recoverable; F3 the logged propensity matches the
-target-specific outcome (a heterogeneous-target, zero-effect check); F4 an accepted alternative's
+A Start whose lesson never opened stays recoverable; the logged propensity matches the
+target-specific outcome (a heterogeneous-target, zero-effect check); an accepted alternative's
 delayed check reaches its decision through the predeclared scope, and an unshown decision has its
-outcome; F5 the learner's answers are preference lines on the router's learner card; F6 the
-below-band reason is adaptive difficulty's out-of-band rule on ``P_band``, not the mastery model's
-expected success; F7 the acceptance model keeps the gap since the last suggestion beyond one day.
+outcome; the learner's answers are preference lines on the router's learner card; the below-band
+reason is adaptive difficulty's out-of-band rule on ``P_band``, not the mastery model's expected
+success; the acceptance model keeps the gap since the last suggestion beyond one day.
 Every model is a fake; no network.
 """
 
@@ -52,7 +52,7 @@ def _outcome(repository, decision_id: str) -> dict:
     return outcome
 
 
-# --- F2: a Start whose lesson never opened ---------------------------------------------------------
+# --- a Start whose lesson never opened -------------------------------------------------------------
 
 
 def test_a_start_interrupted_before_its_lesson_opened_stays_on_the_card(tmp_path, shown, no_network):
@@ -112,7 +112,7 @@ def test_a_provider_failure_before_the_lesson_is_saved_leaves_an_idempotent_open
     assert view["lesson_id"] == lesson_id
 
 
-# --- F3: the propensity of the target-specific outcome -------------------------------------------------
+# --- the propensity of the target-specific outcome -----------------------------------------------------
 
 
 def _half_and_half(seed: str) -> LS.Target:
@@ -164,7 +164,7 @@ def test_the_draw_logs_the_joint_target_and_arm_probability():
         assert result.scope[0] is result.drawn and len(result.scope) == 2
 
 
-# --- F4: the predeclared scope's delayed checks ----------------------------------------------------------
+# --- the predeclared scope's delayed checks --------------------------------------------------------------
 
 
 def test_an_accepted_alternatives_delayed_check_reaches_its_decision(tmp_path, shown):
@@ -211,7 +211,7 @@ def test_an_unshown_decision_has_its_itt_outcome_over_the_same_scope(tmp_path, m
     assert [entry["ref"] for entry in out_detail["scope"]] == [entry["ref"] for entry in detail["target_scope"]]
 
 
-# --- F5: preference lines on the router's learner card ---------------------------------------------------
+# --- preference lines on the router's learner card -------------------------------------------------------
 
 
 def test_the_learners_answers_are_preference_lines_on_the_router_card(tmp_path, shown):
@@ -247,7 +247,7 @@ def test_a_chosen_alternative_reads_as_a_choice_over_the_suggestion():
                          "- 2026-11-01 no answer on SVD", "- 2026-10-31 started the suggested lesson on Eigen"]
 
 
-# --- F6: below the band is adaptive difficulty's, on P_band ----------------------------------------------
+# --- below the band is adaptive difficulty's, on P_band --------------------------------------------------
 
 
 def test_below_band_reads_adaptive_difficultys_posterior_not_the_mastery_model(tmp_path, monkeypatch):
@@ -316,7 +316,7 @@ def test_band_positions_thresholds_p_band_and_reads_the_side_from_expected_succe
     assert out["likely"]["calibrate_below"] == 0.25 and out["likely"]["band"] == [0.7, 0.8]
 
 
-# --- F7: the gap since the last suggestion -------------------------------------------------------------
+# --- the gap since the last suggestion -----------------------------------------------------------------
 
 
 def test_the_spacing_feature_keeps_every_multi_day_gap():

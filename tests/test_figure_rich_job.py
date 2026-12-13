@@ -1,5 +1,4 @@
-"""RW5d P2b: the rich job and progressive delivery, through the figure service and the durable queue
-(spec_reader_show_me_figures_v1 §6.8, §8.6, §9b.3; G-SM21, G-SM22, G-SM26).
+"""The rich job and progressive delivery, through the figure service and the durable queue.
 
 * A rich status with a quick figure: the quick one is shown at once with
   its fuller line pending; the rich job (on the ingest queue) writes, checks,
@@ -32,7 +31,7 @@ from tests.figure_fixtures import EXTRACTION, flagship, rows
 from tests.figure_rich_job_helpers import WHY, _Rig, _ledger
 
 def test_the_quick_figure_shows_first_and_the_fuller_one_lands_under_it(tmp_path, monkeypatch):
-    """G-SM21: the quick figure before the rich job runs; then one line, two versions."""
+    """The quick figure before the rich job runs; then one line, two versions."""
 
     rig = _Rig(tmp_path, monkeypatch, [("rich", "manim", RF.brief(), WHY, flagship(kind="illustrative"))])
     outcome = rig.build()
@@ -123,7 +122,7 @@ def test_rich_only_shows_the_pending_line_and_never_asks_twice(tmp_path, monkeyp
     assert line["anchor_span_id"] == "p3"
     (asked, second) = rows(rig.repository, "figure_requests")
     assert asked["figure_id"] == line["figure_id"]
-    # The tier receipt is the request's (Codex review F10), which names the figure.
+    # The tier receipt is the request's, which names the figure.
     (tier,) = _ledger(rig.repository, "figure_tier")
     assert tier["left_kind"] == "figure_request" and tier["left_id"] == asked["id"] and tier["verdict"] == "manim"
     # A later request reuses the stored animation with no call.
@@ -157,7 +156,7 @@ def test_a_render_failure_gets_one_repair_with_the_stderr(tmp_path, monkeypatch)
 
 
 def test_a_restart_never_wedges_a_row(tmp_path, monkeypatch):
-    """G-SM22: a rich job running when LearnLoop stopped is recovered as
+    """A rich job running when LearnLoop stopped is recovered as
     interrupted; no rich row exists in any unfinished state, and the line says so."""
 
     rig = _Rig(tmp_path, monkeypatch, [("rich", "manim", RF.brief(), WHY, flagship(kind="illustrative"))])

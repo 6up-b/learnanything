@@ -176,7 +176,7 @@ def _schema_state(paths):
 
 @pytest.mark.durability
 def test_batch_dry_runs_never_migrate_an_older_rollback_database(tmp_path):
-    """F2: planning attaches read-only; a dry run applies no migration and keeps the journal."""
+    """Planning attaches read-only; a dry run applies no migration and keeps the journal."""
     from learnloop.practice_index.evaluation import run_retrieval_evaluation
 
     paths = build_practice_vault(tmp_path / "vault")

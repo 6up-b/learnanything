@@ -115,7 +115,7 @@ def test_deadline(mobile, monkeypatch):
 
 
 def test_offline_backlog_flushes_without_per_device_throttle(mobile):
-    """Spec §4.6 (revision 3+): no per-token rate limits; admission bounds work."""
+    """No per-token rate limits; admission bounds work."""
     from learnloop.ids import new_ulid
 
     client, _, repo, device, headers = mobile
@@ -213,7 +213,7 @@ def test_slow_capture_has_separate_bounded_lane(mobile, monkeypatch):
                 release.set()
                 results = await asyncio.gather(first, *([second] if second else []))
             assert all(response.status_code == 201 for response in results)
-            # Mobile v2 V4: ``pages`` is the media lane's page and asset reads.
+            # V4: ``pages`` is the media lane's page and asset reads.
             assert host.active == {"short": 0, "capture": 0, "media": 0, "rpc": 0, "pages": 0}
     asyncio.run(run())
 
@@ -309,7 +309,7 @@ def test_desktop_only_and_main_rpcs_are_http_denied_for_every_phone_scope(mobile
     ):
         assert method in METHOD_REGISTRY
         if scope == "app" and method in PHONE_ALLOWED:
-            continue  # §4.5's M2 row and mobile v2's V2 row; their tests hold what each may do.
+            continue  # the M2 row and the V2 row; their tests hold what each may do.
         response = client.post("/rpc", json={"method": method, "params": {"captureId": "c"}},
                                headers=phone)
         assert response.status_code == 403, (scope, method)

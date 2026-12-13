@@ -1,19 +1,19 @@
-"""Lesson steps in the background, LS2 (spec_lesson_steps_background_v1 §7, §13.4): ownership, the lesson lock.
+"""Lesson steps in the background: ownership, the lesson lock.
 
-* LS2-1 (subprocess): two sidecars resuming one pending turn send one request, write one turn and one reservation;
+* (subprocess) Two sidecars resuming one pending turn send one request, write one turn and one reservation;
   the second either waits for the first and finds nothing pending, or is refused (``lesson_busy``) with nothing written.
-* LS2-2 (subprocess): SIGKILL of the holder frees the lock at once (a real kill, never a context drop).
-* LS2-3 (subprocess): a view while another process holds the lock writes nothing (the read-only view, which says a step
+* (subprocess) SIGKILL of the holder frees the lock at once (a real kill, never a context drop).
+* (subprocess) A view while another process holds the lock writes nothing (the read-only view, which says a step
   runs and where; ``working`` on the lesson lists), and the next holder writes the owed result (a quick question's
   first serve) once.
-* LS2-4 (subprocess): a probe generated while a step runs commits its item, ``probe_ready`` and the job's terminal state
+* (subprocess) A probe generated while a step runs commits its item, ``probe_ready`` and the job's terminal state
   after the step, once; and (default) ``probe_ready`` and the terminal state commit in one transaction.
-* LS2-5: the acquire refuses inside a transaction, the vault mutation lock or the completion lock, and again on a thread
+* The acquire refuses inside a transaction, the vault mutation lock or the completion lock, and again on a thread
   that holds it without its token.
-* LS2-6 (simulated): without ``fcntl`` the background capability is off and the lock is in-process only.
-* LS2-7: an unopenable lock file refuses lesson writers and shared holders (the probe worker); views are read-only.
+* (simulated) Without ``fcntl`` the background capability is off and the lock is in-process only.
+* An unopenable lock file refuses lesson writers and shared holders (the probe worker); views are read-only.
 
-The census (LS2-8, static) is in ``tests/test_lesson_steps_ls2_census.py``. Fakes only; no model call, no network.
+The static census is in ``tests/test_lesson_steps_ls2_census.py``. Fakes only; no model call, no network.
 """
 
 from __future__ import annotations
@@ -43,7 +43,7 @@ def _actions(repository, lesson_id):
         return [turn["action"] for turn in store.turns(connection, lesson_id)]
 
 
-# -- LS2-1: two sidecars, one pending turn ------------------------------------------------------------------------
+# -- two sidecars, one pending turn -------------------------------------------------------------------------------
 
 
 def _pending_lesson(tmp_path):
@@ -97,7 +97,7 @@ def test_ls2_1_two_sidecars_resuming_one_pending_turn_send_one_request(tmp_path,
     assert not S.awaiting_teacher(S.load_state(repository, lesson_id))
 
 
-# -- LS2-2: a killed holder frees the lock at once ----------------------------------------------------------------
+# -- a killed holder frees the lock at once -----------------------------------------------------------------------
 
 
 def test_ls2_2_sigkill_of_the_holder_frees_the_lock_at_once(tmp_path):
@@ -126,7 +126,7 @@ def test_ls2_2_sigkill_of_the_holder_frees_the_lock_at_once(tmp_path):
     assert SL.running_step(repository.sqlite_path) is None
 
 
-# -- LS2-3: a view while another process holds the lock -----------------------------------------------------------
+# -- a view while another process holds the lock ------------------------------------------------------------------
 
 
 def _ready_probe_lesson(tmp_path):
@@ -171,7 +171,7 @@ def test_ls2_3_a_view_while_another_process_holds_the_lock_writes_nothing_and_th
     assert _actions(lesson.repository, lesson.lesson_id).count(PR.SERVED) == 1
 
 
-# -- LS2-4: the probe worker as a waiting shared holder -----------------------------------------------------------
+# -- the probe worker as a waiting shared holder ------------------------------------------------------------------
 
 
 class _WhileTheTeacherWrites(TeacherFake):
@@ -241,7 +241,7 @@ def test_ls2_4_probe_ready_and_the_jobs_terminal_state_commit_in_one_transaction
     assert _probe_jobs(lesson.repository) != [("done",)]
 
 
-# -- LS2-5: the order -----------------------------------------------------------------------------------------------
+# -- the order ------------------------------------------------------------------------------------------------------
 
 
 def test_ls2_5_the_acquire_refuses_inside_a_transaction_the_vault_lock_or_the_completion_lock(tmp_path):
@@ -286,7 +286,7 @@ def test_ls2_5_a_lesson_step_inside_a_transaction_is_refused_before_it_writes(tm
     assert dump(lesson.repository) == before
 
 
-# -- LS2-6: without fcntl -------------------------------------------------------------------------------------------
+# -- without fcntl --------------------------------------------------------------------------------------------------
 
 
 def test_ls2_6_without_fcntl_background_is_off_and_the_lock_is_in_process_only(tmp_path, monkeypatch):
@@ -315,7 +315,7 @@ def test_ls2_6_without_fcntl_background_is_off_and_the_lock_is_in_process_only(t
     assert lesson.act("reply", {"text": "go"}, turns=[{"message": "Good."}])["step"]["running"] is False
 
 
-# -- LS2-7: an unopenable lock file ---------------------------------------------------------------------------------
+# -- an unopenable lock file ----------------------------------------------------------------------------------------
 
 
 def test_ls2_7_an_unopenable_lock_file_refuses_writers_and_held_requests(tmp_path):
@@ -347,7 +347,7 @@ def test_ls2_7_an_unopenable_lock_file_refuses_writers_and_held_requests(tmp_pat
 
 
 def test_ls2_3_a_read_only_view_never_verifies_an_old_sketch_again_and_the_next_holder_does_once(tmp_path):
-    """Review fix 3: a lesson figure made under an older sketch engine is verified again before it is shown, and that
+    """A lesson figure made under an older sketch engine is verified again before it is shown, and that
     verdict is a ledger write. The read-only view withholds the figure for now (never its stale check lines) and writes
     nothing; the next view holding the lock verifies it, records the verdict once, and shows it."""
 

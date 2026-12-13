@@ -1,5 +1,4 @@
-"""UX Phase 3 (docs/specs/ux_learnloop_v1.md §7.1, §10 3.3): Today's one
-backend addition, ``workbench.open_problems`` -- every source's open problems
+"""Today's one backend addition, ``workbench.open_problems`` -- every source's open problems
 for "Pick up a thread". A pure read: open problems only (set-aside and
 submitted ones are not threads), newest first, each with the source it opens
 in; a problem whose source cannot be found is left out; switched off it
@@ -27,7 +26,7 @@ from tests.reader_workbench_rw2a_helpers import (  # noqa: F401 - grader is a fi
 
 
 def _readings(repository) -> None:
-    """Reader CA6b fix round 5: the sidecar checks a problem's passages against
+    """The sidecar checks a problem's passages against
     its reading (fail closed), so the readings these problems name exist, with
     those passages. Sources are still mapped by the fixture below."""
 
@@ -56,7 +55,7 @@ def _readings(repository) -> None:
 
 @pytest.fixture
 def sources(monkeypatch):
-    """Map extractions to sources (the RW2a harness has no extraction runs)."""
+    """Map extractions to sources (the workbench harness has no extraction runs)."""
 
     import learnloop_sidecar.handlers.workbench as handler
 
@@ -116,7 +115,7 @@ def test_switched_off_open_problems_refuses_like_every_workbench_rpc(tmp_path):
 
 
 def test_a_problem_on_an_earlier_reading_of_its_book_is_not_a_thread(tmp_path, grader, sources):
-    """Fix round 1 (F3): the book was read again (its current reading is
+    """The book was read again (its current reading is
     EXTRACTION); a problem left on the earlier reading cannot be reopened by
     the Reader, which opens the current one, so Today does not offer it."""
 

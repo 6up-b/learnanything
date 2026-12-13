@@ -1,4 +1,4 @@
-"""S4 (§10.1, G1, G2): the dispatcher derives the policy from the caller."""
+"""The dispatcher derives the policy from the caller."""
 from __future__ import annotations
 
 import pytest
@@ -43,7 +43,7 @@ def test_each_caller_gets_its_policy_and_both_rows(textbook):
         if label == "practice":
             assert all(not passage["text"].startswith(("1.", "2.", "3.", "4."))
                        for passage in result["result"]["passages"])
-    assert table_counts(repository, tables) == before  # tools never serve (G1)
+    assert table_counts(repository, tables) == before  # tools never serve
 
 
 def test_a_cold_administration_refuses_every_tool(textbook, monkeypatch):
@@ -89,8 +89,8 @@ def test_a_request_cannot_name_an_item_or_widen_its_policy(textbook):
 
 
 def test_a_find_practice_tool_result_can_be_continued(textbook):
-    """Codex re-review F5: a tool response kept no continuation and the tool
-    arguments could not take one. A stopped search returns ``continue_from``
+    """A tool response keeps a continuation and the tool arguments take one:
+    a stopped search returns ``continue_from``
     (the stored proposal, never an editable cursor) and a later call resumes
     the same search for the same caller."""
 
@@ -123,9 +123,9 @@ def test_a_find_practice_tool_result_can_be_continued(textbook):
 
 
 def test_a_continuation_with_narrower_filters_is_refused(textbook):
-    """Codex third pass F12: a continuation was bound to its query and intent
-    only, so narrower facets resumed the search and restored carried
-    candidates the new filters reject. It is bound to every constraint."""
+    """A continuation bound to its query and intent only would let narrower
+    facets resume the search and restore carried candidates the new filters
+    reject. It is bound to every constraint."""
 
     from learnloop.instructional.wiring import find_practice_injections
 

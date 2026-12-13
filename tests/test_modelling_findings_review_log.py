@@ -1,5 +1,5 @@
-"""Outside-assessment defects D3 and D4 (``docs/reviews/modelling-assessment-adjudication-2026-12-08.md``): two readers
-of the FSRS history that count attempts the live schedule never reviewed.
+"""Two readers of the FSRS history that count attempts the live schedule never reviewed (D3 and D4 of
+``docs/reviews/modelling-assessment-adjudication-2026-12-08.md``).
 
 The live review (``attempts.attempts``: ``reviewed = not held and not variant_request and
 causal_activity.eligible_for_fsrs``) skips a primed attempt (a repair activity), a diagnostic administration and,

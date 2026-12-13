@@ -1,4 +1,4 @@
-"""Tests for WB3 Workstream 2: In-Text Flow Instruments & wigglystuff FormulaDAG (FI1–FI6)."""
+"""WB3: in-text flow instruments and the wigglystuff FormulaDAG."""
 
 from __future__ import annotations
 

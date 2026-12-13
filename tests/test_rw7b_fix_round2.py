@@ -1,12 +1,12 @@
-"""Reader workbench RW7b, fix round 2 (scoped Codex verify 20261025-143353-i8EshF).
+"""Reading paths: auto-completed plans and the projection.
 
-* **Medium (F1 for auto-completed plans)** When the path excluded every
+* **Auto-completed plans** When the path excluded every
   remaining reading and no practice was left, the plan closed by itself
   (``complete``). Turning ``reading_paths.enabled`` off must reopen it and put the predecessor's
-  reading back (G47 for existing plans), recorded on the receipt's
+  reading back, recorded on the receipt's
   transition. A plan the learner ended ("Done for today") or one with a
   reading started or ended stays as it is.
-* **Low (the projection)** A path reading the switch withdrew
+* **The projection** A path reading the switch withdrew
   (``reading_path_off``) is no reading of the day in ``simulate_blocks``
   either, so the projected readings show the predecessor's section that live
   selection now chooses.

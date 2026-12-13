@@ -1,11 +1,10 @@
-"""Reader follow-ups (Nov 1), item 1: whole-comparison provenance on the S3/S4
-surfaces. Closes the RW4d record's queued follow-up "whole-comparison
-provenance for ``compare_sources`` and tutor tool runs (RW4a/S3/RW1c
-surfaces)" (``docs/reviews/reader-workbench-RW4d.md``, open items).
+"""Whole-comparison provenance for ``compare_sources`` and tutor tool runs
+(``docs/reviews/reader-workbench-RW4d.md``, open items).
 
-Before, the direct ``compare_sources`` RPC and the tutor tool run's comparison
-view (``instructional/tools.py`` ``_comparison_view``) withheld only the
-displayed passages. Now both apply RW4d's rule through its own helper
+Withholding only the displayed passages is not enough: the direct
+``compare_sources`` RPC and the tutor tool run's comparison view
+(``instructional/tools.py`` ``_comparison_view``) both apply the syntopic
+reading's whole-comparison rule through its own helper
 (``reader.source_objects.withheld_comparisons``): a comparison any of whose
 contributing passages (its sources, counterparts, dropped pins, the tutor
 question it was asked for) is exam or held out now is refused whole
@@ -100,7 +99,7 @@ def test_rw4d_followup_the_rule_fails_closed_on_the_direct_rpc(library, monkeypa
     def unresolvable(*_args, **_kwargs):
         raise LookupError("provenance unreadable")
 
-    # RW4d's helper itself: a comparison whose provenance cannot be read is withheld.
+    # The helper itself: a comparison whose provenance cannot be read is withheld.
     monkeypatch.setattr(SO, "comparison_passages", unresolvable)
     with pytest.raises(SidecarError) as caught:
         _compare(ctx, PINS)
@@ -177,9 +176,9 @@ def test_rw4d_followup_find_sources_compare_intent_applies_the_rule(library, mon
 
 
 def test_rw4d_followup_an_agent_callers_comparison_is_not_withheld_as_unresolvable(tmp_path):
-    """Gate finding: RW4d's helper read every non-tutor caller's ref as a reading,
-    so an agent's ("cli") comparison was "unresolvable" and refused whole. Only a
-    Reader caller's ref is a reading; any other names no passage."""
+    """Only a Reader caller's ref is a reading; any other names no passage
+    (reading every non-tutor caller's ref as a reading would make an agent's
+    ("cli") comparison "unresolvable" and refuse it whole)."""
 
     from learnloop.instructional.policy import caller_for
     from learnloop.instructional.tools import run_tool

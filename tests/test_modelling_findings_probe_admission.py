@@ -1,4 +1,4 @@
-"""Modelling-paper observation 22(d): the probe-family admission gate measures separation on the authored rows.
+"""The probe-family admission gate measures separation on the authored rows.
 
 ``diagnosis.probe_families.run_family_admission_gate`` rejects a card whose hypotheses "answer similarly" (pairwise
 total variation below ``minimum_pair_separation``) on ``instrument.rows``; every live use (EIG, selection, updates)

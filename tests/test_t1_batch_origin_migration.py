@@ -1,8 +1,7 @@
-"""Plan-first transport T1, redesign D round 5: migration 218 (``ingest_batches.origin_method``).
+"""Plan-first transport: migration 218 (``ingest_batches.origin_method``).
 
 The action (RPC method) whose request created an ingest batch, so a batch
-resumed after a sidecar restart asks again as its action (Codex verify of
-ad6dad0c4, Medium 2). One nullable column, nothing else; the queue store's
+resumed after a sidecar restart asks again as its action. One nullable column, nothing else; the queue store's
 batch decoder leaves it out of every payload.
 """
 from __future__ import annotations
@@ -40,7 +39,7 @@ from tests.help_assist_figures_migration_helpers import P3_ADDED_OBJECTS, P3_ALT
 from tests.reader_session_digests_migration_helpers import RW6B_ADDED_OBJECTS
 from tests.deliverable_curriculum_migration_helpers import C0B_ADDED_OBJECTS
 from tests.learner_notes_migration_helpers import C2_ADDED_OBJECTS
-# TE1's 234 and TE1b's 236 follow on the way to head (composed in tests/test_teacher_te1b_migration.py).
+# The teacher's 234 and 236 follow on the way to head (composed in tests/test_teacher_te1b_migration.py).
 from tests.teacher_te1b_migration_helpers import TE1_AND_TE1B_ADDED_OBJECTS as TE1_ADDED_OBJECTS
 from tests.teacher_te1b_migration_helpers import TE1_AND_TE1B_ALTERED_TABLES as TE1_ALTERED_TABLES
 from tests.figure_prefetch_migration_helpers import P5_ADDED_OBJECTS
@@ -108,7 +107,8 @@ def test_218_adds_the_batch_origin_column_and_nothing_else(tmp_path):
         connection.commit()
     with upgrade_allowance(UPGRADE_TEST_HELPER):
         applied = apply_migrations(database)
-    # RW2d's 219 (its receipt table, and a workbench_sessions column) and local retrieval P1's 220 (its three tables) follow on the way to head.
+    # 219 (the workbench signals' receipt table, and a workbench_sessions column) and local retrieval's 220 (its three
+    # tables) follow on the way to head.
     assert [migration.version for migration in applied] == migrations_from(218)
     after = _schema(database)
     assert set(after) - RW2D_ADDED_OBJECTS - P1_ADDED_OBJECTS - C0A_ADDED_OBJECTS - RW5D_ADDED_OBJECTS - PR4_ADDED_OBJECTS - RW6B_ADDED_OBJECTS - C0B_ADDED_OBJECTS - C2_ADDED_OBJECTS - P3_ADDED_OBJECTS - TE1_ADDED_OBJECTS - P5_ADDED_OBJECTS - RW5C_ADDED_OBJECTS - M2A_ADDED_OBJECTS - DATA_CAPTURE_ADDED_OBJECTS - FOLLOWUP_ADDED_OBJECTS - MARKS_ADDED_OBJECTS - RO0_ADDED_OBJECTS - RO2_ADDED_OBJECTS - RO4_ADDED_OBJECTS - TE2LOG_ADDED_OBJECTS - IH3_ADDED_OBJECTS - B1_ADDED_OBJECTS - SEEN_SPANS_ADDED_OBJECTS - TOPIC_WORK_ADDED_OBJECTS - JOB_PROGRESS_ADDED_OBJECTS - APPLICATION_ORDER_ADDED_OBJECTS - LIFECYCLE_INPUTS_ADDED_OBJECTS - RD0_ADDED_OBJECTS - RD0_GUARDS_ADDED_OBJECTS - MASTERY_SEED_ADDED_OBJECTS - RD4_ADDED_OBJECTS - RD8A_ADDED_OBJECTS - RD10_ADDED_OBJECTS - RD7A_ADDED_OBJECTS - GRADE_CURVE_OBJECTS - WRITER_FENCE_OBJECTS - WB3_ADDED_OBJECTS - TE6_ADDED_OBJECTS - INPUT_CAPTURE_ADDED_OBJECTS - REVEAL_VERDICTS_ADDED_OBJECTS - PARTIAL_RECEIPTS_ADDED_OBJECTS - LESSON_INPUTS_ADDED_OBJECTS - DEBTS_AND_OUTCOMES_ADDED_OBJECTS - EVIDENCE_ORDER_ADDED_OBJECTS == set(before) - (J2_DROPPED_OBJECTS | J3_DROPPED_OBJECTS)

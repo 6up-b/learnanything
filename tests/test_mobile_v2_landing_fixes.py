@@ -1,12 +1,12 @@
-"""Mobile v2 stage V2, the final verify's findings (docs/reviews/phone-v2-codex-review.md, "Final
-verify"), reproduced, with the orchestrator's rulings at landing:
+"""The phone's V2 rows: defects reproduced from the final check (docs/reviews/phone-v2-codex-review.md,
+"Final verify"), with the rules that fix them:
 
-* R1 (F6): a phone write's ownership check revalidates the session and generation it pinned when
+* A phone write's ownership check revalidates the session and generation it pinned when
   it started, independently of the current-session lookup: a session that disappeared, ended or
   was replaced refuses the write with ``session_moved``, and nothing commits.
-* R2 (F8): *Done for today* on a pending stop records acceptance of that stop (its decision's stop
+* *Done for today* on a pending stop records acceptance of that stop (its decision's stop
   response) while the plan stays open for the held work; the session's end is the accepted stop.
-* R3 (F9): *Keep going* computes the re-split first, then commits the override receipt and the plan
+* *Keep going* computes the re-split first, then commits the override receipt and the plan
   update in one ownership-checked transaction: a ``session_moved`` refusal leaves no receipt.
 
 No model and no network.
@@ -29,11 +29,11 @@ from tests.mobile_v2_review_fixes_helpers import _stop_past_held_work
 _PLANS = "SELECT id, minutes_budget, remembered_minutes, split_json, status FROM daily_plans"
 
 
-# -- R1 (F6) ----------------------------------------------------------------------------------------
+# -- a phone write revalidates the session it pinned -------------------------------------------------
 
 
 def _desktop_adopts_and_ends_during_the_pool_build(monkeypatch, repository, session_id: str, *, then=None):
-    """Codex's reproduction: during a phone write's slow pool build the desktop adopts the phone's
+    """The reproduction: during a phone write's slow pool build the desktop adopts the phone's
     session and ends it; ``then`` runs after (the phone starting a replacement)."""
 
     real = engine._classified_pool
@@ -93,7 +93,7 @@ def test_r1_the_desktops_sessionless_write_still_goes_through_with_the_phones_se
     assert _call(_desktop(paths.root), "set_plan_minutes", {"minutes": 45})["enabled"] is True
 
 
-# -- R2 (F8) ----------------------------------------------------------------------------------------
+# -- Done for today on a pending stop ---------------------------------------------------------------
 
 
 def _receipts(repository, kind: str):
@@ -143,11 +143,11 @@ def test_r2_keep_going_after_done_on_a_pending_stop_is_the_overridden_response(p
         assert stop_coin._decision_stop_responses(connection) == {decision: "overridden"}
 
 
-# -- R3 (F9) ----------------------------------------------------------------------------------------
+# -- Keep going: the re-split first, then one checked transaction ------------------------------------
 
 
 def test_r3_a_refused_keep_going_leaves_no_override_receipt(plan_world, monkeypatch):
-    """Codex's reproduction: Keep going on a pending stop; during the re-split's slow work the desktop
+    """The reproduction: Keep going on a pending stop; during the re-split's slow work the desktop
     adopts the session and the phone adopts it back; the plan update is refused ``session_moved``."""
 
     phone, _host, repository, _paths = plan_world

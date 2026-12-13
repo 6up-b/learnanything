@@ -1,9 +1,8 @@
-"""TE5 review fix round, protection (TE5-R1, TE5-R2): nothing protected reaches a model, nothing protected is shown
-again.
+"""Lesson protection (TE5-R1, TE5-R2): nothing protected reaches a model, nothing protected is shown again.
 
 R1: the topic resolver's catalog is screened record by record (``deliverables.catalog_screen``), whichever topic the
 request is about: a clean proposal never carries another topic's summary that quotes a question kept for an exam.
-R2: ``lesson.view`` and every action's returned feed pass the saved strings through today's protection: a turn that
+R2: ``lesson.view`` and every action's returned feed pass the saved strings through the current protection: a turn that
 quotes a question reserved since it was written is withheld in plain words, the closing action's response included.
 """
 from __future__ import annotations

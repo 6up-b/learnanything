@@ -1,17 +1,12 @@
-"""UX Phase 1, usability round 1 (docs/reviews/ux-phase1.md, "Usability round 1").
+"""The Add flow's usability (docs/reviews/ux-phase1.md, "Usability round 1").
 
-Fail-first tests for the blockers and majors two personas hit on the Phase 1
-path (sessions in the stage's scratchpad, summarised in the review):
+Fail-first tests for what two personas hit on the Add path:
 
-* U1 — in a library with months of practice, every new book's questions were
-  refused: "Bootstrap synthesis refused: subject '<new book>' has locked
-  identities", because the lock check read the whole library, not the subject
-  being built (source-ingestion §8.2: "legal only where nothing touched is
-  identity-locked"). The branch scoped the check to the subject; on main
-  facet locks are gone altogether (owner, 2026-10-12; the facet-locks
-  landing), so at the UX landing the per-subject reading was dropped with
-  them: no bootstrap is refused for a goal-scoped facet, in this subject or
-  another (main's own pin: ``test_source_set_synthesis.py::
+* In a library with months of practice, a new book's questions must not be
+  refused ("Bootstrap synthesis refused: subject '<new book>' has locked
+  identities"). There are no facet locks, so no bootstrap is refused for a
+  goal-scoped facet, in this subject or another (pinned by
+  ``test_source_set_synthesis.py::
   test_a_vault_whose_facets_used_to_be_locked_still_bootstraps``).
 """
 
@@ -126,7 +121,7 @@ def test_u1_a_subject_with_a_goal_scoped_facet_rebuilds_too(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# U2 — the original PDF follows the learner even without block geometry: a
+# The original PDF follows the learner even without block geometry: a
 # text-only (pypdf) extraction knows each passage's page, and the Reader needs
 # that to jump to a section, track the reading position and resume it.
 # ---------------------------------------------------------------------------
@@ -174,7 +169,7 @@ def test_u2_pdf_view_lists_each_passages_page_for_a_text_only_extraction(tmp_pat
 
 
 # ---------------------------------------------------------------------------
-# U4 — Today's reading step for a new book is never the table of contents,
+# Today's reading step for a new book is never the table of contents,
 # and the Reader's reading position (how far into each section) is what moves
 # both the plan and the "one chapter ahead" build.
 # ---------------------------------------------------------------------------
@@ -235,7 +230,7 @@ def test_u4_reaching_a_section_keeps_the_questions_a_chapter_ahead(tmp_path, mon
 
 
 # ---------------------------------------------------------------------------
-# U7 — a scanned PDF: one honest line, the one action that can help, and no
+# A scanned PDF: one honest line, the one action that can help, and no
 # "Try again" that can only fail the same way.
 # ---------------------------------------------------------------------------
 
@@ -302,9 +297,9 @@ def test_u7_reading_a_scan_with_text_recognition_also_builds_its_questions(tmp_p
 
 
 # ---------------------------------------------------------------------------
-# U8 — "Questions ready … · Undo" sent the learner looking for questions that
-# come as they read; the line now says where they come from, and Undo lives
-# in details (one quiet line, no surprise verb).
+# The line says where questions come from ("Questions ready … · Undo" would
+# send the learner looking for questions that come as they read), and Undo
+# lives in details (one quiet line, no surprise verb).
 # ---------------------------------------------------------------------------
 
 
@@ -320,7 +315,7 @@ def test_u8_a_built_book_says_its_questions_come_as_you_read(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# U10 — a new book's subject never becomes the default subject of the
+# A new book's subject never becomes the default subject of the
 # learner's other screens: the subjects a library practises come first.
 # ---------------------------------------------------------------------------
 
@@ -357,8 +352,7 @@ def test_u10_a_book_card_names_its_subject_by_title(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# A link still being fetched has a readable name on the shelf, not its URL
-# (usability round 1, minor: the video card's title was the raw URL).
+# A link still being fetched has a readable name on the shelf, not its URL.
 # ---------------------------------------------------------------------------
 
 
@@ -388,8 +382,7 @@ def test_a_link_being_fetched_has_a_readable_name(tmp_path, source, title):
 
 def test_u4_the_reading_step_continues_where_the_learner_left_off(tmp_path):
     """A learner who jumped to chapter 2 and read some of it continues there,
-    not at the chapter they skipped (Codex reviewer: "Continue §1.2 where you
-    stopped")."""
+    not at the chapter they skipped ("Continue §1.2 where you stopped")."""
 
     from learnloop.daily_plan.reading import next_reading_target
     from tests.ux_phase1_add_source_helpers import call

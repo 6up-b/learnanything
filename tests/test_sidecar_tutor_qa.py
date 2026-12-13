@@ -21,8 +21,8 @@ from tests.http_provider_double import serve_structured
 import pytest
 from tests.sidecar_tutor_qa_helpers import _TutorServer, _configure_http_provider, _init, _rpc, _tutor_vault
 
-# The legacy Codex HTTP adapter is refused by the tool lockdown (hardening round 2,
-# H3); these tests drive an in-process HTTP server through it as a provider double.
+# The legacy Codex HTTP adapter is refused by the tool lockdown; these tests drive an
+# in-process HTTP server through it as a provider double.
 pytestmark = pytest.mark.usefixtures("legacy_codex_http_double")
 
 
@@ -44,10 +44,10 @@ def test_sidecar_ask_rate_transcript_and_limit(tmp_path):
     server.start()
     try:
         vault_root, _paths = _tutor_vault(tmp_path, server)
-        # The count cap this test pins is the predecessor's (B3's) rule: with
-        # the Ask panel on, the subscription route (this legacy http Codex
-        # adapter) has no request bound at all (Reader CA2, Codex review F8;
-        # tests/test_reader_ca2_codex_review.py pins both routes).
+        # The count cap this test pins is the predecessor's rule: with the Ask
+        # panel on, the subscription route (this legacy http Codex adapter) has
+        # no request bound at all (tests/test_reader_ca2_codex_review.py pins
+        # both routes).
         from tests.ux_phase1_support import set_config
 
         set_config(vault_root, {("ask", "panel_enabled"): False})
@@ -375,7 +375,7 @@ def test_sidecar_ask_requires_ready_provider(tmp_path):
     assert response["error"]["data"]["retryable"] is True
 
 
-# --- preview_tutor_opening (§12.1 proactive handoff) ------------------------
+# --- preview_tutor_opening (the proactive handoff) --------------------------
 
 
 def test_preview_tutor_opening_after_stop_diagnosing(tmp_path):
@@ -432,7 +432,7 @@ def test_preview_tutor_opening_after_stop_diagnosing(tmp_path):
             ]
         )[1]["result"]
         assert transcript["events"] == []
-        # Codex review F8: no request bound on the subscription route.
+        # No request bound on the subscription route.
         assert transcript["remaining"] is None
     finally:
         server.stop()
@@ -464,7 +464,7 @@ def test_preview_tutor_opening_without_decision_degrades_silently(tmp_path):
         server.stop()
 
 
-# --- promote_tutor_question (spec_tutor_promotion.md §8 W4) -----------------
+# --- promote_tutor_question -------------------------------------------------
 
 
 def test_sidecar_promote_tutor_question_dedup_route_is_idempotent(tmp_path):
@@ -476,7 +476,7 @@ def test_sidecar_promote_tutor_question_dedup_route_is_idempotent(tmp_path):
             "question_nature": "mechanism",
             "attempted_in_thread": True,
             # Dedup short-circuit: the analysis names an existing item that already
-            # covers this probe, so nothing gets authored (§3 Step 0).
+            # covers this probe, so nothing gets authored.
             "covered_by_practice_item_id": "pi_svd_define_001",
         }
     )
@@ -542,8 +542,8 @@ def test_sidecar_promote_tutor_question_dedup_route_is_idempotent(tmp_path):
         )
         assert analysis_calls_after_second == analysis_calls_after_first
 
-        # The transcript surfaces the persisted promotion state (spec §2
-        # idempotency: chip instead of button on remount).
+        # The transcript surfaces the persisted promotion state (idempotent: a
+        # chip instead of a button on remount).
         transcript = _rpc(
             [
                 _init(vault_root),
@@ -566,7 +566,7 @@ def test_sidecar_promote_tutor_question_dedup_route_is_idempotent(tmp_path):
 
 
 def test_sidecar_promote_tutor_question_gap_rejected_in_library_context(tmp_path):
-    """Gap route requires an origin LO — restricted to practice/feedback (§3, §7 Q7)."""
+    """Gap route requires an origin LO — restricted to practice/feedback."""
 
     server = _TutorServer()
     server.start()

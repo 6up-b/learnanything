@@ -4,10 +4,9 @@
 Every serve path asks the one decision submit asks, so an item served as a cold
 check is accepted as one, and an item submit would prime is never served as a
 cold check: it is served as ordinary practice and its cold check, which it can
-no longer take cold, is withdrawn with its typed disposition (Codex review F2,
-F3), never left due to walk into a refusal or re-timed into a check that cannot
-be cold. The successor is ``mvp-0.27`` (F4): these tests run their vaults
-there. Fakes only; no network, no paid call.
+no longer take cold, is withdrawn with its typed disposition, never left due
+to walk into a refusal or re-timed into a check that cannot be cold. The
+successor is ``mvp-0.27``: these tests run their vaults there. Fakes only; no network, no paid call.
 """
 
 from __future__ import annotations
@@ -38,7 +37,7 @@ def _answer(env, item_id: str, moment: datetime, *, hints: int = 0):
     )
 
 
-# -- §12.9 (1): the cold lane and submit agree on a non-routine reveal ---------------------------
+# -- the cold lane and submit agree on a non-routine reveal --------------------------------------
 
 
 def test_the_12_9_reproduction_is_served_as_practice_and_its_check_withdrawn(tmp_path):
@@ -47,7 +46,7 @@ def test_the_12_9_reproduction_is_served_as_practice_and_its_check_withdrawn(tmp
     an attempt, and that attempt is a hard exposure of the cold item), so the
     check is withdrawn with its typed disposition and the answer accepted
     (primed, as submit has always recorded it), never refused after it was
-    written. No cold check on the item comes back (Codex review F2)."""
+    written. No cold check on the item comes back."""
 
     from learnloop.daily_plan.engine import advance, get_or_create_today
 
@@ -76,7 +75,7 @@ def test_the_12_9_reproduction_is_served_as_practice_and_its_check_withdrawn(tmp
 
 
 def test_the_queue_serves_a_cold_retry_submit_would_prime_as_practice_and_ends_it_honestly(tmp_path):
-    """The queue's cold lane (Codex review F2's scenario): a tutor answer on
+    """The queue's cold lane: a tutor answer on
     the cold item before its task was created (the scheduler's deferral never
     saw it) primes the item at submit, so the lane does not serve it as the
     cold retry. The item is in the queue as practice, with the reason; the
@@ -156,7 +155,7 @@ def test_submit_refusal_names_the_change_since_the_serve(tmp_path):
         )
 
 
-# -- §12.9 (2): the CLI validates before it prompts -------------------------------------------------
+# -- the CLI validates before it prompts ------------------------------------------------------------
 
 
 def _cli(*args: str):
@@ -166,8 +165,8 @@ def _cli(*args: str):
 
 
 def test_the_cli_attempt_refuses_an_inadmissible_type_without_prompting(tmp_path):
-    """§12.9's reproduction: ``--attempt-type diagnostic_probe`` used to print
-    ``Answer []:``, wait for the answer, then exit 1."""
+    """The defect: ``--attempt-type diagnostic_probe`` printed ``Answer []:``,
+    waited for the answer, then exited 1."""
 
     from tests.helpers import create_basic_vault, seed_due_item
 
@@ -238,7 +237,7 @@ def test_a_refused_cli_attempt_writes_nothing(tmp_path):
     assert repository.causal_cold_outcomes() == []
 
 
-# -- Q33: a historical writer counts only reveals at or before its instant --------------------------
+# -- a historical writer counts only reveals at or before its instant -------------------------------
 
 
 def test_q33_an_exam_seeded_before_a_later_reveal_is_not_primed(tmp_path):
@@ -347,7 +346,7 @@ def test_every_serve_agrees_with_submit_at_the_same_instant(seed):
     after the decision's writes, is admissible; a serve as the cold check is
     never one submit would prime; and no open cold check is left on an item
     that can no longer take it cold (its answer shown with no lapse, or the
-    item attempted since the check was set: Codex review F2, F3). A probe or
+    item attempted since the check was set). A probe or
     quick-check offer is never made on an item submit would prime."""
 
     rng = random.Random(seed)
@@ -462,7 +461,7 @@ def test_the_real_serve_paths_agree_with_submit(tmp_path, seed):
                 repository, AttemptDraft(practice_item_id=cold_item, learner_answer_md="x"), clock=clock,
             )
             assert not draft.primed, f"the queue served the cold retry primed at {moment}"
-            # Never one the item can no longer take cold (F3): no attempt on it since the task.
+            # Never one the item can no longer take cold: no attempt on it since the task.
             (task,) = [row for row in repository.open_followup_tasks_for_item(cold_item) if row["kind"] == "cold_retry"]
             last = repository.list_recent_attempts_by_practice_item(cold_item, limit=1)
             assert not last or last[0]["created_at"] <= task["created_at"]

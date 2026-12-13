@@ -10,7 +10,7 @@ from learnloop.vault.yaml_io import write_yaml
 
 from tests.helpers import NOW, NOW_ISO, admit_probe_instrument_card, append_config_toml, create_basic_vault
 
-# D2a: the head opens no opening episode per new LO (mvp-0.11 placement) and ignores a pristine one, so
+# The head opens no opening episode per new LO (mvp-0.11 placement) and ignores a pristine one, so
 # these tests of an open episode's probe EIG keep it with placement.initial_probes.
 OPENING_PROBES = "[placement]\ninitial_probes = true\n"
 
@@ -35,7 +35,7 @@ def _setup_probe_vault(tmp_path, *, voi_stopping: bool = True):
         }
     )
     loaded = load_vault(vault_root)
-    # Probe redesign §9: probe candidacy requires an executable instrument
+    # Probe candidacy requires an executable instrument
     # binding, so the scheduler tests admit a card for the basic vault's item.
     admit_probe_instrument_card(repository)
     enter_episode(loaded, repository, "lo_svd_definition", clock=FrozenClock(NOW))
@@ -141,10 +141,10 @@ def test_probe_eig_persisted_in_scheduler_explanation(tmp_path):
 def test_probe_eig_uses_prospective_familiarity_discount(tmp_path):
     """Facet-overlap familiarity from a DIFFERENT surface discounts probe EIG.
 
-    An attempt on the probe item itself no longer merely discounts — the
+    An attempt on the probe item itself does more than discount: the
     never-before-seen gate hard-excludes the whole surface group from probe
     candidacy (see test_diagnostic_probe_freshness.py). The discount path pinned
-    here is the surviving one: incidental practice on a sibling surface with
+    here is the other one: incidental practice on a sibling surface with
     overlapping facets makes the probe's evidence less independent.
     """
 
@@ -153,7 +153,7 @@ def test_probe_eig_uses_prospective_familiarity_discount(tmp_path):
     # From mvp-0.21 (voi_stopping) the discounted probe's value (0.08 min) no longer pays its
     # 0.75 min, so value of information stops the probe before any discount shows. The discount
     # is the head's; the test runs it with `voi_stopping.enabled` off (the count-capped
-    # predecessor of the stop rule only), until D7 removes that switch.
+    # predecessor of the stop rule only), while that switch exists.
     vault_root, repository = _setup_probe_vault(tmp_path, voi_stopping=False)
     upsert_practice_item(
         vault_root,

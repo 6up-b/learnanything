@@ -1,4 +1,4 @@
-"""The six llm_probability arms in the unified harness (field §7.2, G11).
+"""The six llm_probability arms in the unified harness.
 
 Store-free tests: arms read a prepared cache only, predict before any outcome,
 recalibrate on their own past predictions, and can never be active.

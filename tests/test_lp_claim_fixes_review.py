@@ -1,11 +1,11 @@
-"""LP-min (a) Codex review fixes (docs/reviews/lp-claim-fixes-codex-review.md).
+"""The claim fixes, from their review (docs/reviews/lp-claim-fixes-codex-review.md).
 
-F1 an interrupted or concurrent gap promotion applies its claim exactly once;
-F2 an upgrade that dies between the config's publication and the commit is
-completed from its journal; F3 activation re-seeds claim-covered LOs without
-attempts as a full rebuild does; F4 a claim never lowers a variance, cold or
-warm; F5 claims and attempts stamped in the same second replay in the order
-they were written; F6 the review that resolves an "I know this" says so, once.
+An interrupted or concurrent gap promotion applies its claim exactly once; an
+upgrade that dies between the config's publication and the commit is completed
+from its journal; activation re-seeds claim-covered LOs without attempts as a
+full rebuild does; a claim never lowers a variance, cold or warm; claims and
+attempts stamped in the same second replay in the order they were written; the
+review that resolves an "I know this" says so, once.
 """
 
 from __future__ import annotations
@@ -37,7 +37,7 @@ from tests.lp_claim_fixes_review_helpers import (
 OFF = "[mastery]\nclaim_fixes_enabled = false\n"
 
 
-# ── F1: atomic, retry-safe gap application ──────────────────────────────────
+# ── atomic, retry-safe gap application ──────────────────────────────────
 
 
 def test_f1_a_gap_promotion_interrupted_before_its_row_applies_its_claim_once_on_retry(tmp_path, monkeypatch):
@@ -105,13 +105,13 @@ def test_f1_off_the_predecessor_writes_a_plain_claim(tmp_path):
     assert "_gap_" not in claim["id"]
 
 
-# ── F2: an interrupted activation is completed, never left half-done ────────
+# ── an interrupted activation is completed, never left half-done ────────
 
 
-# ── F3: activation equals a same-version rebuild ────────────────────────────
+# ── activation equals a same-version rebuild ────────────────────────────
 
 
-# ── F4: a claim never lowers a variance ─────────────────────────────────────
+# ── a claim never lowers a variance ─────────────────────────────────────
 
 
 def test_f4_a_gap_on_a_cold_lo_moves_the_mean_and_keeps_the_cold_variance(tmp_path):
@@ -148,7 +148,7 @@ def test_f4_off_the_predecessor_seed_variance_is_kept(tmp_path):
     assert state.logit_variance == vault.config.mastery.claim_prior_min_variance
 
 
-# ── F5: same-second claims and attempts keep the order they were written ────
+# ── same-second claims and attempts keep the order they were written ────
 
 
 @pytest.mark.parametrize("order", ["attempt_then_gap", "gap_then_attempt"])
@@ -181,7 +181,7 @@ def test_f5_a_rung_request_claim_still_precedes_its_same_second_attempt(tmp_path
     assert _mastery(_rebuild(paths)) == pytest.approx(live, rel=1e-12, abs=1e-12)
 
 
-# ── F6: the review that resolves "I know this" says so, once ────────────────
+# ── the review that resolves "I know this" says so, once ────────────────
 
 
 def _call(ctx, name, params):

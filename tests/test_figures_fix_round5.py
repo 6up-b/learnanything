@@ -1,8 +1,7 @@
-"""Reader RW5a fix round 5 (orchestrator): the verify's findings under the scope ruling.
+"""The Reader's figures: what "checked" certifies, and a percent readout's scaled value.
 
-The source-check (spec §8.3 step 3) and admission tests these rounds added were removed
-with that machinery by the owner's scope decision of 2026-10-21; their successors
-are in tests/test_figures_scope_redesign.py. What stays here still holds.
+The source-check and admission tests that stood here went with that machinery;
+their successors are in tests/test_figures_scope_redesign.py.
 
 See docs/reviews/reader-rw5a-codex-review.md, "Fix round 5 (orchestrator)".
 

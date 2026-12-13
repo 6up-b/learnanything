@@ -1,7 +1,6 @@
-"""Teacher TE3a's AD successor (mvp-0.52; built as mvp-0.50, renumbered at landing after the router follow-up batch's
-mvp-0.50 and TE2's mvp-0.51): one constant, its defaults, its gate, and its upgrade.
+"""The lesson opportunity's AD successor (mvp-0.52): one constant, its defaults, its gate, and its upgrade.
 
-The upgrade is the chain's next journalled link: from TE2's mvp-0.51 (or mvp-0.9 onwards through the chain), one
+The upgrade is the chain's next journalled link: from mvp-0.51 (or mvp-0.9 onwards through the chain), one
 transaction with the projection's activation under the tag and the config's publication last. Nothing already
 recorded changes (migration 249 is the vault's; the lesson receipts already exist). ``lesson_opportunities = false``
 serves mvp-0.51. Fakes only; no model call.
@@ -30,7 +29,7 @@ TE3A_KEYS = {"lesson_opportunities": True}
 
 def test_the_successor_is_one_constant_after_te2_and_the_latest():
     assert SUCCESSOR_CHAIN[SUCCESSOR_CHAIN.index(TAG) - 1] == OLD == "mvp-0.51"
-    # Teacher TE3b's router successor (mvp-0.53) landed after it and keeps it.
+    # Thirty-five later tags follow it in the chain, up to the latest.
     assert TAG == "mvp-0.52" == SUCCESSOR_CHAIN[-36] and SUCCESSOR_CHAIN[-1] == LATEST_ALGORITHM_VERSION == "mvp-0.87"
 
 

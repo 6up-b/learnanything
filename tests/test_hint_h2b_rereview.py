@@ -1,13 +1,13 @@
-"""Adaptive hints H2b, the Codex re-review's backend findings (docs/reviews/hints-h2b-codex-review.md).
+"""Adaptive hints: closed problems, submit times, the vault-open pass (docs/reviews/hints-h2b-codex-review.md).
 
-F1 (reopened): a service hint shown before a problem the learner closed goes
-with the work into the next problem opened in its place (fix round 3,
-ruling R1: every workbench submit folds the keyless window of its practice
-session and item, so closing or reopening a problem changes nothing), never
-into another practice session. F9: the window's rows are stamped when the
+A service hint shown before a problem the learner closed goes with the work
+into the next problem opened in its place (every workbench submit folds the
+keyless window of its practice session and item, so closing or reopening a
+problem changes nothing), never into another practice session. The window's
+rows are stamped when the
 workbench submission reaches the sidecar (first submit kept), with no latency: the
 problem's open-to-submit latency starts when the problem opened, after the
-hint was shown, so it is not on the row's basis. F8: the vault-open
+hint was shown, so it is not on the row's basis. The vault-open
 placement pass pages past candidates it cannot place, so older unplaceable
 attempts never starve a placeable one; only placements count against the
 pass's bound. Fakes only.
@@ -35,7 +35,7 @@ from tests.hint_h2b_review_helpers import (  # noqa: F401 - ``grader`` is a fixt
 from tests.hint_outcome_helpers import OutcomeFake
 
 
-# -- F1: close the problem, work in steps again, submit ------------------------------------------
+# -- close the problem, work in steps again, submit ----------------------------------------------
 
 
 def test_f1_a_hint_carried_into_a_closed_problem_counts_on_the_next_problem(tmp_path, grader):
@@ -51,7 +51,7 @@ def test_f1_a_hint_carried_into_a_closed_problem_counts_on_the_next_problem(tmp_
     attempt = _attempt(paths, _wb_submit(ctx, second["sessionId"], session)["attemptId"])
     assert (attempt["hints_used"], attempt["primed"]) == (1, 0)
     [row] = assists(paths.sqlite_path)
-    # No problem link (ruling R1); the attempt takes it.
+    # No problem link; the attempt takes it.
     assert (row["workbench_session_id"], row["attempt_id"]) == (None, attempt["id"])
 
 
@@ -117,7 +117,7 @@ def test_f1_released_hints_stay_in_their_practice_session(tmp_path, grader):
     assert row["attempt_id"] is None
 
 
-# -- F9: the window's rows' submit time --------------------------------------------------------------
+# -- the window's rows' submit time ------------------------------------------------------------------
 
 
 def test_f9_window_rows_are_stamped_at_the_workbench_submit(tmp_path, grader):
@@ -157,7 +157,7 @@ def test_f9_the_first_submit_time_stays(tmp_path, grader):
     assert row["submitted_at"] == "2026-10-18T00:00:00.000Z" and row["attempt_id"] is not None
 
 
-# -- F8: the vault-open placement pass pages past what it cannot place ---------------------------
+# -- the vault-open placement pass pages past what it cannot place -------------------------------
 
 
 def test_f8_unplaceable_candidates_never_starve_a_placeable_one(tmp_path, monkeypatch):

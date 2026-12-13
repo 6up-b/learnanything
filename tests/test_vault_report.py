@@ -1,4 +1,4 @@
-"""The owner's read-only vault report (``scripts/vault_report.py``, refactor strategy v3 §2.6 D1), on synthetic vaults.
+"""The owner's read-only vault report (``scripts/vault_report.py``), on synthetic vaults.
 
 It names the tag, the migration head, an activation journal, the removal steps' keys and the kill switches a vault
 sets (with each switch's value and default, and no other value, id or learner text); and it changes nothing on disk

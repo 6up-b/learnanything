@@ -1,19 +1,19 @@
-"""RW5d P2b, the Manim half: the Codex review's job and service findings, each reproduced first.
+"""The Manim tier's job and service edges, each reproduced first (docs/reviews/reader-rw5d-p2b-manim-codex-review.md).
 
-* F6: a cancel pressed while the render runs is noticed before anything is
+* a cancel pressed while the render runs is noticed before anything is
   stored or asked again, and a cancel raised inside the render repair is
   never stored as an honest failure.
-* F7: "try again" after a stored rich-only failure starts a new generation:
+* "try again" after a stored rich-only failure starts a new generation:
   the author and then the rich author are asked afresh (their prompts, and so
   their paid checkpoints, differ), while a crash rerun keeps the generation.
-* F8: the rich job's intent commits with the quick figure; a stop (or a
+* the rich job's intent commits with the quick figure; a stop (or a
   failed enqueue) between the two is recovered by the next read, never
   twice, and never for a build that was cancelled.
-* F9: a rich-only build that ended with no row (interrupted) stays as a
+* a rich-only build that ended with no row (interrupted) stays as a
   failed line with its reason, and can be tried again (the same job).
-* F10: a rich-only build's ``figure_tier`` receipt is appended against its
+* a rich-only build's ``figure_tier`` receipt is appended against its
   request when the author's choice is accepted (once), whatever the job does.
-* F11: "not right?" on an animation goes to the rich author with the note
+* "not right?" on an animation goes to the rich author with the note
   and the earlier program; the new version supersedes the old (kept); "try a
   different kind of figure" re-runs the tier choice instead.
 
@@ -54,11 +54,11 @@ def _interrupt(rig, job_id):
     IngestRunner(rig.repository, vault_root=rig.paths.root, worker_id="w2").recover_stale_leases()
 
 
-# --- F6 -----------------------------------------------------------------------
+# --- a cancel during the render -----------------------------------------------
 
 
 def test_a_cancel_during_the_render_stores_nothing(tmp_path, monkeypatch):
-    """F6: before the fix the rendered figure was stored after the cancel (its job ended cancelled)."""
+    """The defect: the rendered figure was stored after the cancel (its job ended cancelled)."""
 
     class CancellingRenders(RF.Renders):
         def __call__(self, scene_code, scene_class, **kwargs):
@@ -93,7 +93,7 @@ def test_a_cancel_during_a_failed_render_never_asks_for_the_repair(tmp_path, mon
 
 
 def test_a_cancel_raised_inside_the_render_repair_propagates(tmp_path, monkeypatch):
-    """F6: _repair_render's broad handler used to store a JobCancelled as an honest failure."""
+    """The defect: _repair_render's broad handler stored a JobCancelled as an honest failure."""
 
     class Cancelled(Exception):
         pass
@@ -108,11 +108,11 @@ def test_a_cancel_raised_inside_the_render_repair_propagates(tmp_path, monkeypat
     assert len(rows(rig.repository, "interactive_figures")) == 1
 
 
-# --- F7 -----------------------------------------------------------------------
+# --- "try again" starts a new generation --------------------------------------
 
 
 def test_try_again_after_a_stored_rich_failure_asks_afresh(tmp_path, monkeypatch):
-    """F7: the retry generation counted only grammar/sketch rows, and the rich
+    """The defect: the retry generation counted only grammar/sketch rows, and the rich
     prompt dropped the request identity, so "try again" recovered the failed answer."""
 
     wrong = RF.scene_output(declared={**RF.DECLARED, "claims": [
@@ -147,12 +147,12 @@ def test_a_crash_rerun_keeps_the_generation_and_the_rich_prompt(tmp_path, monkey
     assert first == again  # the requeued job's rich prompt (and checkpoint) are the same
 
 
-# --- F8 -----------------------------------------------------------------------
+# --- the rich intent commits with the quick figure ----------------------------
 
 
 def test_a_stop_between_the_quick_figure_and_the_enqueue_is_recovered_once(tmp_path, monkeypatch):
-    """F8: the quick figure committed and the process stopped before the
-    enqueue: before the fix the animation was lost with no line."""
+    """The quick figure committed and the process stopped before the
+    enqueue (the defect: the animation was lost with no line)."""
 
     monkeypatch.setattr(FB._RichSpawn, "after_quick", lambda self, *args, **kwargs: None)  # the stop
     rig = _Rig(tmp_path, monkeypatch, [_quick_answer()])
@@ -197,11 +197,11 @@ def test_a_normal_build_or_a_cancelled_one_is_never_restarted_by_recovery(tmp_pa
     assert len(rig.batches) == 1 and rig.listed()[0]["fuller"]["state"] == "cancelled"
 
 
-# --- F9 -----------------------------------------------------------------------
+# --- an interrupted rich-only build -------------------------------------------
 
 
 def test_an_interrupted_rich_only_build_stays_as_a_failed_line_and_can_be_tried_again(tmp_path, monkeypatch):
-    """F9: before the fix the pending line vanished with no explanation."""
+    """The defect: the pending line vanished with no explanation."""
 
     rig = _Rig(tmp_path, monkeypatch, [("rich", "manim", RF.brief(), WHY)])
     outcome = rig.build()
@@ -244,12 +244,12 @@ def test_a_stored_rich_only_failure_lists_once(tmp_path, monkeypatch):
     assert FL.rich_pending(rig.vault, rig.repository, EXTRACTION) == []  # its row lists it, not a second line
 
 
-# --- F10 ----------------------------------------------------------------------
+# --- the tier receipt on acceptance -------------------------------------------
 
 
 @pytest.mark.parametrize("ending", ["completed", "cancelled", "interrupted", "waiting"])
 def test_a_rich_only_tier_judgment_is_receipted_once_against_its_request(tmp_path, monkeypatch, ending):
-    """F10: before the fix only _store appended it, which waiting, cancelled
+    """The defect: only _store appended it, which waiting, cancelled
     and interrupted builds never reach."""
 
     from learnloop.ai.errors import AIProviderUnavailable
@@ -273,11 +273,11 @@ def test_a_rich_only_tier_judgment_is_receipted_once_against_its_request(tmp_pat
         assert asked["id"] == tier["left_id"] and asked["figure_id"] == figure["figure_id"]
 
 
-# --- F11 ----------------------------------------------------------------------
+# --- "not right?" on an animation ---------------------------------------------
 
 
 def test_not_right_on_an_animation_goes_to_the_rich_author_with_the_note_and_program(tmp_path, monkeypatch):
-    """F11: before the fix the revision was refused (rich_revision_later)."""
+    """The defect: the revision was refused (rich_revision_later)."""
 
     better = RF.scene_output(scene=RF.SCENE.replace("color=BLUE", "color=RED"))
     rig = _Rig(tmp_path, monkeypatch, [("rich", "manim", RF.brief(), WHY)], [RF.scene_output(), better])

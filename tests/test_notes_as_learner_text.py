@@ -1,13 +1,11 @@
-"""Curriculum C5: notes as learner text (spec_deliverable_curriculum_v1 §10.2, §12 C5), with
-C2b's rules: the notes are the vault's own and note text is learner text.
+"""Notes as learner text, with the vault-native notes' rules: the notes are the vault's own and note text is learner
+text.
 
-With the learner's opt-in (``notes.gaps_enabled``, default off; owner Q9) a LINKED note is a
-tier-2 learner-text-gaps input (``source_kind = 'learner_note'``), keyed to the topics and
-passages it is linked to, read with its snapshot's text like any other learner text (C2b: the
-pipeline's ordinary routes, the Decider and the embedding shortlist; the row keeps the words).
-A hidden link or an unlinked note never feeds gaps; switched off the gaps code reads no note
-row; a note linked to (or written beside) protected material is never read; an unmatched
-prerequisite named from a note is never drafted.
+With the learner's opt-in (``notes.gaps_enabled``, default off) a LINKED note is a tier-2 learner-text-gaps input
+(``source_kind = 'learner_note'``), keyed to the topics and passages it is linked to, read with its snapshot's text like
+any other learner text (the gap pipeline's ordinary routes, the Decider and the embedding shortlist; the row keeps the
+words). A hidden link or an unlinked note never feeds gaps; switched off the gaps code reads no note row; a note linked
+to (or written beside) protected material is never read; an unmatched prerequisite named from a note is never drafted.
 
 Every note is synthetic vault data (tests/notes_fixtures.py). Every model is a fake; background
 work runs inline and the post-attempt worker never starts a thread (jobs are run by hand).
@@ -55,7 +53,7 @@ from tests.notes_as_learner_text_helpers import (
 GAP_TABLES = {"learner_text_gaps", "learner_text_gap_jobs", "judgment_ledger", "model_call_receipts",
               "judgment_work_claims", "model_call_spend", "text_write_provenance"}
 # A receipt, never learner state: at the head the gap reader asks the tier-1 Decider (mvp-0.22 on), and its
-# exclusion while the Decider is not ready leaves a decision record (arc B, ``learnloop.provenance``).
+# exclusion while the Decider is not ready leaves a decision record (``learnloop.provenance``).
 GAP_TABLES = GAP_TABLES | {"decision_records"}
 # A derived display row, never learner state: a written gap's passages (the passage the note is linked to by hand).
 GAP_TABLES = GAP_TABLES | {"learner_text_gap_spans"}
@@ -93,7 +91,7 @@ def test_learner_note_is_a_readable_tier_2_kind_read_like_other_learner_text():
     assert load_vault  # (imported for the tests below)
 
 
-# -- switched off: today's, byte for byte, and no note row read --------------------------------------
+# -- switched off: the gaps-free contract, byte for byte, and no note row read -----------------------
 
 def test_switched_off_the_gaps_code_reads_no_note_row_and_queues_nothing(tmp_path, monkeypatch):
     paths, repository, ctx, goal_id, corpus, lines = _linked(tmp_path, monkeypatch, gaps=False)
@@ -102,7 +100,7 @@ def test_switched_off_the_gaps_code_reads_no_note_row_and_queues_nothing(tmp_pat
     assert _jobs(repository) == []  # the link run queued nothing
     contract = call(ctx, "reader.prompt_contract", {})
     assert contract["notes"] == {"enabled": True, "meaning": False, "pocketNotesLabel": NL.POCKET_NOTES_LABEL,
-                                 "takePrefix": NL.TAKE_PREFIX}  # C2's contract exactly: no `gaps`
+                                 "takePrefix": NL.TAKE_PREFIX}  # the linked notes' contract exactly: no `gaps`
     # From here on any read of a note row by the gaps code fails the test.
     from learnloop.db.stores import learner_notes as notes_store
     from learnloop.source_retrieval import note_gaps
@@ -119,7 +117,7 @@ def test_switched_off_the_gaps_code_reads_no_note_row_and_queues_nothing(tmp_pat
             patched.setattr(note_gaps, name, refuse)
         before = table_counts(repository)
         swept = J.sweep_backlog(vault, repository, include_history=True)
-        assert set(swept) == set(J.BACKLOG_KINDS) and "learner_note" not in swept  # today's keys exactly
+        assert set(swept) == set(J.BACKLOG_KINDS) and "learner_note" not in swept  # the keys without notes, exactly
         assert J.enqueue_learner_notes(vault, repository) == 0
         assert learner_text(vault, repository, "learner_note", snapshot_id) is None
         assert table_counts(repository) == before
@@ -151,7 +149,7 @@ def test_switched_off_the_pipeline_and_the_reader_are_todays(tmp_path, monkeypat
 def test_only_linked_notes_are_queued_with_their_snapshot_and_their_topics(tmp_path, monkeypatch):
     paths, repository, ctx, goal_id, corpus, lines = _linked(tmp_path, monkeypatch)
     snapshots = _snapshots(repository)
-    assert set(snapshots) == {TYPED, CAPTURED}  # only linked notes are stored (C2)
+    assert set(snapshots) == {TYPED, CAPTURED}  # only linked notes are stored
     queued = {row[0] for row in _jobs(repository)}
     assert queued == set(snapshots.values())  # the link run queued exactly the linked notes' snapshots
     assert J.enqueue_learner_notes(load_vault(paths.root), repository) == 0  # idempotent
@@ -238,7 +236,7 @@ def test_reading_a_note_is_tier_2_only_and_keeps_its_words_like_any_learner_text
     assert (gap["source_kind"], gap["source_id"], gap["kind"], gap["target_id"]) == (
         "learner_note", snapshots[TYPED], "prerequisite", "lo_det")
     assert gap["anchor_learning_object_id"] == "lo_eigen" and gap["edge_id"] is None
-    assert SENTINEL in gap["learner_text"]  # C2b: the row keeps the note's words (learner text)
+    assert SENTINEL in gap["learner_text"]  # the row keeps the note's words (learner text)
     assert gap["chooser"] == load_vault(paths.root).config.learner_text_gaps.chooser
     detail = json.loads(gap["detail_json"])
     assert detail["embedding"] != "never_for_notes" and detail.get("edge") == "not_applicable"
@@ -270,7 +268,7 @@ def test_reading_a_note_is_tier_2_only_and_keeps_its_words_like_any_learner_text
 
 
 def test_a_notes_receipts_keep_the_prompt_like_any_learner_text(tmp_path, monkeypatch):
-    """C2b: the withheld receipt input is gone for notes (note text is learner text)."""
+    """No withheld receipt input for notes (note text is learner text)."""
 
     paths, repository, ctx, goal_id, corpus, lines = _linked(tmp_path, monkeypatch)
     snapshots = _snapshots(repository)
@@ -287,7 +285,7 @@ def test_a_notes_receipts_keep_the_prompt_like_any_learner_text(tmp_path, monkey
 # -- the ordinary transport: the Decider and the gap routes, like any learner text ------------------
 
 def test_a_note_is_read_on_the_ordinary_routes_with_the_decider(tmp_path, monkeypatch):
-    """C2b: no plan-only rule for a note's reading: the gap reader and judge's own routes read
+    """No plan-only rule for a note's reading: the gap reader and judge's own routes read
     it (a client that is not the ChatGPT plan), and the Decider is asked."""
 
     from learnloop.ai import plan_fallback
@@ -311,11 +309,10 @@ def test_a_note_is_read_on_the_ordinary_routes_with_the_decider(tmp_path, monkey
 # -- exam material never reaches the gap model through a note's context ------------------------------
 
 def test_gc1_exam_sentinels_never_reach_the_gap_model_via_a_notes_context(tmp_path, monkeypatch):
-    """G-C1 for C5, on C3's exam-scope fixture with C2's FAKE tend over synthetic notes. A note's
-    own words are the learner's and are sent as such (one synthetic note copies a past-paper
-    question); everything else in every gap reading (the topics, the passages' books, sections
-    and openings) names no exam material, no held-out section and not the syllabus. A note the
-    learner linked by hand to an exam unit is not read at all."""
+    """No exam material in a note's gap reading, on the exam-scope fixture with a FAKE over synthetic notes. A note's
+    own words are the learner's and are sent as such (one synthetic note copies a past-paper question); everything else
+    in every gap reading (the topics, the passages' books, sections and openings) names no exam material, no held-out
+    section and not the syllabus. A note the learner linked by hand to an exam unit is not read at all."""
 
     from learnloop.diagnosis.text_gaps.sources import SourceWithheld
     from learnloop.source_retrieval import deliverable_path as DP
@@ -356,7 +353,7 @@ def test_gc1_exam_sentinels_never_reach_the_gap_model_via_a_notes_context(tmp_pa
             "SELECT id FROM learner_notes WHERE note_key = ?", (f"capture:{hand}",))]
     with pytest.raises(SourceWithheld):
         learner_text(vault, repository, "learner_note", held_id)
-    # The note reading's request gate refuses it too (Codex review F3: protection read now).
+    # The note reading's request gate refuses it too (protection is read at the request).
     from learnloop.diagnosis.text_gaps.sources import learner_note_refusal
 
     assert learner_note_refusal(vault, repository, held_id) == "the note is linked to protected material"
@@ -399,7 +396,7 @@ def test_settings_opt_in_writes_the_switch_queues_the_linked_notes_and_off_reads
     assert load_vault(paths.root).config.notes.gaps_enabled is True
     assert call(ctx, "reader.prompt_contract", {})["notes"]["gaps"] is True
     assert {row[0] for row in _jobs(repository)} == set(_snapshots(repository).values())
-    # Off again: the contract is C2's, and a queued note job is skipped unread.
+    # Off again: the contract is the linked notes' own, and a queued note job is skipped unread.
     ctx.post_attempt_worker.autostart = False
     assert call(ctx, "notes.set_gaps", {"enabled": False})["gapsEnabled"] is False
     assert "gaps" not in call(ctx, "reader.prompt_contract", {})["notes"]
@@ -422,7 +419,7 @@ def test_a_vault_opened_with_the_opt_in_on_queues_its_linked_notes(tmp_path, mon
         reopened.close()
 
 
-# -- Codex review (C5) fixes -------------------------------------------------------------------------
+# -- a gap reading stopped when its inputs change ----------------------------------------------------
 
 class PhysicalPlanFake(PlanGapFake):
     """The plan's gap model whose every answer is one PHYSICAL request (a real plan client's
@@ -466,9 +463,9 @@ def _clear_backoff(repository, source_id: str) -> None:
 
 
 def test_c2b_a_notes_belief_is_handled_like_any_learner_texts(tmp_path, monkeypatch):
-    """C2b drops C5's Codex F1 rule (a note's belief never a holding-pen candidate, its words
-    never kept): the gap row keeps the named belief, and no ``never_a_candidate_from_a_note``
-    refusal is recorded."""
+    """Note text is learner text, so there is no rule keeping a note's belief out of the holding pen
+    or its words out of the row: the gap row keeps the named belief, and no
+    ``never_a_candidate_from_a_note`` refusal is recorded."""
 
     paths, repository, ctx, goal_id, corpus, lines = _linked(tmp_path, monkeypatch)
     snapshots = _snapshots(repository)
@@ -482,7 +479,7 @@ def test_c2b_a_notes_belief_is_handled_like_any_learner_texts(tmp_path, monkeypa
 
 
 def test_c2b_a_reader_note_written_beside_material_protected_since_is_never_read(tmp_path, monkeypatch):
-    """C2b: a linked Reader note whose own anchor became protected material after it was
+    """A linked Reader note whose own anchor became protected material after it was
     linked (its book marked exam, say) is not read for gaps: the reading is refused and the
     request gate refuses it too."""
 
@@ -508,7 +505,7 @@ def test_c2b_a_reader_note_written_beside_material_protected_since_is_never_read
 
 
 def test_f3_revoking_consent_before_dispatch_sends_nothing(tmp_path, monkeypatch):
-    """Codex review F3: the text is built, then the learner turns the opt-in off before the
+    """The text is built, then the learner turns the opt-in off before the
     first request: the request gate refuses it, nothing is sent or logged, the job is skipped."""
 
     from learnloop.ops.settings_store import apply_config_updates
@@ -541,7 +538,7 @@ def test_f3_revoking_consent_before_dispatch_sends_nothing(tmp_path, monkeypatch
 
 
 def test_f3_hiding_the_link_between_requests_stops_the_reading_and_writes_nothing(tmp_path, monkeypatch):
-    """Codex review F3: the learner hides the link after the reading request: the pair
+    """The learner hides the link after the reading request: the pair
     verdicts are never sent and no gap row is written; *undo* queues it again."""
 
     paths, repository, ctx, goal_id, corpus, lines = _linked(tmp_path, monkeypatch)
@@ -567,7 +564,7 @@ def test_f3_hiding_the_link_between_requests_stops_the_reading_and_writes_nothin
 
 
 def test_f3_switched_off_before_the_final_write_writes_nothing(tmp_path, monkeypatch):
-    """Codex review F3: the opt-in turned off after the last request: the gap row is not written."""
+    """The opt-in turned off after the last request: the gap row is not written."""
 
     from learnloop.ops.settings_store import apply_config_updates
 
@@ -586,7 +583,7 @@ def test_f3_switched_off_before_the_final_write_writes_nothing(tmp_path, monkeyp
 
 
 def test_c2b_a_note_and_an_ordinary_gap_share_the_gap_readers_route(tmp_path, monkeypatch):
-    """C2b: one command budget across a note and an ordinary gap: both are read on the gap
+    """One command budget across a note and an ordinary gap: both are read on the gap
     reader's own route (metered, charged), never a separate notes route."""
 
     from learnloop.ai.spend import SpendCaps
@@ -613,7 +610,7 @@ def test_c2b_a_note_and_an_ordinary_gap_share_the_gap_readers_route(tmp_path, mo
     assert (shared.spend.estimated_usd.get("learner_gap_reader") or 0.0) > 0.0
 
 
-# -- Codex re-review (C5) fixes ----------------------------------------------------------------------
+# -- a prepared request revalidated before it is sent ------------------------------------------------
 
 PROTECTED_PASSAGE = ("ext_book", "ch_eigen", "s1")
 SAME_LEAD_PASSAGE = ("ext_book", "ch_eigen", "s2")
@@ -621,7 +618,7 @@ SAME_LEAD_PASSAGE = ("ext_book", "ch_eigen", "s2")
 
 @pytest.mark.parametrize("change", ["link_removed", "same_lead_elsewhere"])
 def test_f3_rereview_the_gate_is_bound_to_the_prepared_passages(tmp_path, monkeypatch, change):
-    """Codex re-review F3: the text is prepared with its linked passage's opening, then that
+    """The text is prepared with its linked passage's opening, then that
     passage becomes protected and its link goes, while the note stays linked (by its topic;
     or, second case, to another passage whose opening reads the same). The gate revalidates
     the passages the prepared request was BUILT from, and the payload itself, before every
@@ -685,7 +682,7 @@ def test_f3_rereview_the_gate_is_bound_to_the_prepared_passages(tmp_path, monkey
 
 
 def test_f3_rereview_a_payload_changed_after_preparation_is_not_sent(tmp_path, monkeypatch):
-    """Codex re-review F3: a topic linked after the text was prepared changes what the request
+    """A topic linked after the text was prepared changes what the request
     would carry: the prepared request is stale, so the reading stops before sending it."""
 
     from learnloop.source_retrieval import note_gaps
@@ -722,7 +719,7 @@ def test_f3_rereview_a_payload_changed_after_preparation_is_not_sent(tmp_path, m
 
 
 def test_f6_hidden_before_pair_dispatch_then_undo_resumes_without_an_abandoned_claim(tmp_path, monkeypatch):
-    """Codex re-review F6: the learner hides the link after the reading, so the gate refuses
+    """The learner hides the link after the reading, so the gate refuses
     the pair request after its work claim was taken. The claim is released as the stop
     unwinds (no lease left behind); after *undo* the note is read to the end, its pair
     verdict sent once, never ``claimed_elsewhere`` until it fails."""
@@ -755,7 +752,7 @@ def test_f6_hidden_before_pair_dispatch_then_undo_resumes_without_an_abandoned_c
     assert len(_gaps(repository)) == 1
 
 
-# -- landing step 0: note jobs never reuse a checkpointed reading or decision ------------------------
+# -- note jobs never reuse a checkpointed reading or decision ----------------------------------------
 
 #: A synthetic sentinel in the protected passage's opening (never a real book's words).
 PASSAGE_SENTINEL = "PASSAGE-SENTINEL-c5-L0"
@@ -826,7 +823,7 @@ def _protected_passage_changes(monkeypatch, typed_id: str):
 
 
 def test_step0_a_checkpointed_note_reading_is_never_reused_after_its_inputs_change(tmp_path, monkeypatch):
-    """Codex re-review F3, third reopening (job 20261101-190354-nKrEQg): the note is read with
+    """The note is read with
     its linked passage's opening (the plan's model echoes that passage's sentinel into the
     prerequisite it names), and the pair verdicts wait for the plan. The passage then becomes
     protected and its link goes, while the note stays linked by its topic. The retry must not
@@ -844,7 +841,7 @@ def test_step0_a_checkpointed_note_reading_is_never_reused_after_its_inputs_chan
     echoed = LearnerGap(kind="prerequisite", prerequisite_name=f"the determinant of a matrix {PASSAGE_SENTINEL}")
     first = PairsDownPlanFake(reading=echoed, decide=word_match("determinant"))
     outcome = _run(paths, repository, _clients(first), source=source)
-    assert outcome.state == "retry_later"  # the pair verdicts failed: retried later (C2b: no plan wait)
+    assert outcome.state == "retry_later"  # the pair verdicts failed: retried later (no plan wait)
     assert len(_readings(first)) == 1
     payload = _payload_of(repository, typed_id)
     assert "reading" not in payload and "decided" not in payload, payload
@@ -868,7 +865,7 @@ def test_step0_a_checkpointed_note_reading_is_never_reused_after_its_inputs_chan
 @pytest.mark.parametrize("state", ["queued", "skipped"])
 def test_step0_a_legacy_checkpointed_note_reading_is_cleared_on_requeue_and_ignored_on_retry(
         tmp_path, monkeypatch, state):
-    """A note job checkpointed before step 0 (its payload holds the plan's reading and decision,
+    """A note job checkpointed by older code (its payload holds the plan's reading and decision,
     echoing the protected passage): a requeue of a skipped job clears both fields, and a retry
     of a queued job ignores them, re-preparing from the current links and reading afresh."""
 

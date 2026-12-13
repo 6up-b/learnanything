@@ -103,7 +103,7 @@ def test_guided_redo_serves_prefix_and_instruction(tmp_path):
     assert redo["redo_instruction"] == (
         "Preserve the factorization and repair only the transpose."
     )
-    # G9: composition is always prefix + rewrite — the trace schema preserves
+    # Composition is always prefix + rewrite — the trace schema preserves
     # only a prefix, so the dead "mid_splice" signal is gone from the contract.
     assert "insertion_kind" not in redo
     assert redo["repair_class_id"]
@@ -136,7 +136,7 @@ def test_guided_redo_binds_open_episode_and_closes_the_funnel(tmp_path):
     assert bound["cold_item_id"] == SIBLING
 
     # The primed redo attempt (correct this time) binds to the episode and
-    # schedules the delayed cold retry with the §6.2 context resolved NOW.
+    # schedules the delayed cold retry with its verification context resolved NOW.
     primed_clock = FrozenClock(NOW + timedelta(minutes=10))
     primed = _self_graded(vault, repository, ITEM, clock=primed_clock, primed=True)
     scheduled = repository.remediation_episode(episode["id"])
@@ -173,7 +173,7 @@ def test_guided_redo_binds_open_episode_and_closes_the_funnel(tmp_path):
 
 
 def test_guided_redo_establishes_episode_without_overlay(tmp_path):
-    """G6 E2E: fail → guided redo DIRECTLY (no Repair overlay visit).
+    """End to end: fail → guided redo DIRECTLY (no Repair overlay visit).
 
     An episode is established through the sanctioned entry
     (``start_remediation_episode`` → ``causal_repair_status``), the primed
@@ -240,8 +240,8 @@ def test_guided_redo_establishes_diagnosis_episode_from_hypothesis(tmp_path):
 
 
 def test_primed_attempt_without_episode_records_typed_disposition(tmp_path):
-    """G6 fallback: a primed attempt carrying a diagnosed repair class that
-    finds NO episode leaves a typed §4.3 disposition (reason ``no_episode``)
+    """The fallback: a primed attempt carrying a diagnosed repair class that
+    finds NO episode leaves a typed disposition (reason ``no_episode``)
     instead of silently dropping the repair activity."""
 
     vault, repository = _setup(tmp_path)
@@ -270,7 +270,7 @@ def test_clean_primed_attempt_without_receipt_records_nothing(tmp_path):
 
 
 def test_guided_redo_reports_case_unresolvable(tmp_path, monkeypatch):
-    """G7: an episode whose case no longer resolves reports
+    """An episode whose case no longer resolves reports
     ``case_unresolvable`` — not ``no_independent_surface``, which would send a
     reader authoring surfaces that change nothing."""
 
@@ -290,7 +290,7 @@ def test_guided_redo_reports_case_unresolvable(tmp_path, monkeypatch):
 
 
 def test_feedback_reports_guided_redo_availability(tmp_path):
-    """G4: the feedback bundle carries the server truth the button gates on —
+    """The feedback bundle carries the server truth the button gates on —
     the same rule ``start_guided_redo`` enforces."""
 
     from learnloop_sidecar.handlers.serializers import feedback_bundle

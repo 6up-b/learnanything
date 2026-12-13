@@ -206,10 +206,10 @@ def test_priors_are_a_priori_and_recorded():
 # -- the pre-registered analysis ------------------------------------------------
 
 V2_HASH = "746e4938a258896ac884aeaf95d544d3a148e26429a86b9307f83532a1e142ee"
-# v3 as first staged, with the six-item cutoff that review F2 removed.
+# v3 as first staged, with the six-item cutoff the final v3 dropped.
 V3_STAGED_HASH = "e7a174f459e7613857e072a59d00c92b5dd495047e31f7bf01c9729117dc9976"
 V3_HASH = "a2beed27c4ee19db039c55d112e732850c223c2e6cbb277ee6cbdd9278cc1372"
-# v4 as first staged, before its review moved emb_ridge_vs_tag_logistic to the t interval (F4).
+# v4 as first staged, before emb_ridge_vs_tag_logistic moved to the t interval.
 V4_STAGED_HASH = "6c7223178ce70c10b83364e356fc5bafea7e7c799c6bed8f60f213fa97717e18"
 DELTA = .005
 T_METHOD, BOOTSTRAP_METHOD = "cluster_robust_t_cr1", "item_bootstrap_percentile"
@@ -295,7 +295,7 @@ def test_a_null_effect_is_undecided_until_the_upper_bound_falls_below_delta():
 
 
 def test_a_real_gain_below_delta_is_kill_with_its_reason():
-    # v4 (owner, 2026-10-12): an interval wholly inside (0, delta) is a real
+    # v4: an interval wholly inside (0, delta) is a real
     # gain too small to build on. v3 called it embeddings_add_value.
     verdict = _primary(_arrays(8000, {"emb_ridge": (.0125, .05)}, samples=1000))
     assert 0 < verdict["ci95"][0] and verdict["ci95"][1] < DELTA
@@ -304,11 +304,11 @@ def test_a_real_gain_below_delta_is_kill_with_its_reason():
     assert verdict["reason"].startswith("lower bound ")
     assert f"δ = {DELTA}" in verdict["reason"] and "smaller than the smallest worth building" in verdict["reason"]
     # The reason says which delta would have decided otherwise, so delta can be monitored;
-    # the number is also a field (review F3), and never above the upper bound.
+    # the number is also a field, and never above the upper bound.
     flip = re.findall(r"it would be embeddings_add_value for any δ <= (\S+)\)", verdict["reason"])
     assert flip and float(flip[0]) <= verdict["ci95"][1] == verdict["flipping_delta"]
     assert verdict["smallest_worthwhile_gain_nats_per_attempt"] == DELTA
-    # Review F2: the realized prequential gain includes the embedding block's
+    # The realized prequential gain includes the embedding block's
     # learning period, so this kill is provisional, and every report says so.
     assert "provisional: " in verdict["reason"] and "rerun when the data has grown" in verdict["reason"]
     assert PREREGISTRATION["decision_rule"]["real_gain_below_delta"].startswith("provisional")
@@ -333,7 +333,7 @@ def _interval_only(lower, upper):
 
 
 BOUNDARIES = {
-    # Review F3: an upper bound just under delta, which 4 significant figures print as delta.
+    # An upper bound just under delta, which 4 significant figures print as delta.
     "just_under_delta": (.001, .0049996, "kill", "real_gain_below_delta"),
     "upper_at_delta": (.001, DELTA, "embeddings_add_value", "lower_bound_above_margin"),
     "lower_at_margin": (0., .004, "kill", "upper_bound_below_delta"),
@@ -345,7 +345,7 @@ BOUNDARIES = {
 
 @pytest.mark.parametrize("case", BOUNDARIES)
 def test_the_verdict_at_the_boundaries_never_contradicts_its_reason(case):
-    # Review F3: the rule at exactly upper = delta and lower = m, and a reason
+    # The rule at exactly upper = delta and lower = m, and a reason
     # whose printed numbers always sit on the side of m and delta the rule says.
     lower, upper, decision, code = BOUNDARIES[case]
     verdict = _verdict(_interval_only(lower, upper), 100)
@@ -360,7 +360,7 @@ def test_the_verdict_at_the_boundaries_never_contradicts_its_reason(case):
         assert flips and float(flips[0]) <= upper and float(flips[0]) > lower, reason
     else:
         assert not flips
-    # The delta at which the verdict changes is a number, not only text (review F3).
+    # The delta at which the verdict changes is a number, not only text.
     assert verdict["flipping_delta"] == upper
 
 
@@ -387,7 +387,7 @@ def test_the_flipping_delta_is_where_the_verdict_changes(monkeypatch):
 
 
 def test_the_primary_comparison_is_never_reported_with_a_second_interval():
-    # Review F4: with e* = tag_logistic the descriptive emb_ridge_vs_tag_logistic
+    # With e* = tag_logistic the descriptive emb_ridge_vs_tag_logistic
     # comparison is the primary comparison; it carries the verdict's t interval,
     # not the narrower percentile bootstrap.
     analysis = make_t8_analysis()(_arrays(400, {"tag_logistic": .03, "emb_ridge": (.032, .05)},
@@ -464,7 +464,7 @@ def test_a_few_items_are_decided_by_their_interval_alone(items):
 
 
 def test_every_interval_in_the_t8_report_clusters_items_and_names_its_method():
-    # Review F1: 60 attempts on three items. The whole T8 report, not only
+    # 60 attempts on three items. The whole T8 report, not only
     # analyses.t8, clusters on items (report 1 metrics, splits and the incumbent
     # comparisons included), and the manifest says so. v4: the verdict
     # intervals are cluster-robust t; every other interval stays a percentile
@@ -507,7 +507,7 @@ def test_every_interval_in_the_t8_report_clusters_items_and_names_its_method():
         difference[finite], samples=50, seed=0, clusters=clusters[finite])
     t8 = report["analyses"]["t8"]
     verdict = t8["primary"]["verdict"]
-    assert verdict["item_clusters"] == 3 and verdict["ci95"] is not None  # no item floor (F2)
+    assert verdict["item_clusters"] == 3 and verdict["ci95"] is not None  # no item floor
     assert verdict["method"] == T_METHOD
     assert t8["primary"]["comparison"]["log_loss_gain"] == cluster_t_interval(
         _loss(y, arrays.predictions[t8["primary"]["comparison"]["baseline"]])[scored]
@@ -525,7 +525,7 @@ def test_every_interval_in_the_t8_report_clusters_items_and_names_its_method():
             stack.extend(value)
     assert set(methods) == {T_METHOD, BOOTSTRAP_METHOD}
     descriptive = t8["descriptive"]["emb_ridge_vs_tag_logistic"]
-    assert descriptive["log_loss_gain"]["method"] == T_METHOD  # review F4
+    assert descriptive["log_loss_gain"]["method"] == T_METHOD
     assert all(split["method"] == BOOTSTRAP_METHOD
                for split in t8["primary"]["comparison"]["splits"]["item_position"].values())
     assert "verdict intervals name their method" in report["manifest"]["bootstrap"]["scope"]
@@ -557,7 +557,7 @@ def test_only_embeddings_add_value_opens_the_gate(primary):
 @pytest.mark.parametrize("secondary", GATE_INPUTS)
 def test_each_secondary_verdict_gates_the_next_comparison(secondary):
     # Primary passes; success_head gets each verdict; success_head+difficulty
-    # would win, but is read only after an embeddings_add_value (review F2).
+    # would win, but is read only after an embeddings_add_value.
     analysis = make_t8_analysis()(_arrays(400, {
         "emb_ridge": ADDS_VALUE, "success_head": GATE_INPUTS[secondary],
         "success_head+difficulty": ADDS_VALUE}))
@@ -586,7 +586,7 @@ def test_the_report_shows_how_far_the_data_is_from_a_decision():
 
 
 def test_delta_and_the_interval_are_recorded_in_every_report():
-    # The owner monitors whether delta itself needs changing: every T8 report
+    # So that whether delta itself needs changing can be monitored, every T8 report
     # records the delta in force, m, n, the item count, the interval and its
     # method, in the JSON and in the markdown.
     analysis = make_t8_analysis()(_arrays(400, {"emb_ridge": ADDS_VALUE, "success_head": NULL}))
@@ -652,7 +652,7 @@ def test_preregistration_v4_changes_the_hash_and_every_report_carries_it():
     assert PREREGISTRATION["decision_interval"]["method"] == T_METHOD
     assert PREREGISTRATION["decision_interval"]["degrees_of_freedom"] == "items - 1"
     assert PREREGISTRATION["decision_rule"]["kill"].startswith("ci95 upper bound < smallest_worthwhile_gain")
-    # Review F2: no minimum item count; only degenerate inputs have no interval.
+    # No minimum item count; only degenerate inputs have no interval.
     assert PREREGISTRATION["no_interval"]["zero_spread_nats"] == ZERO_SPREAD
     assert "min_clusters" not in json.dumps(dict(PREREGISTRATION))
     digest = preregistration_hash()

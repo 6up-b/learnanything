@@ -1,4 +1,4 @@
-"""Tests for WB3 Workstream 5: Daily Adherence, Habit Architecture & Practice Craft (DA1–DA8)."""
+"""WB3: daily adherence, habit architecture and practice craft."""
 
 from __future__ import annotations
 
@@ -105,7 +105,7 @@ def _insert_item_state(
 
 
 # ---------------------------------------------------------------------------
-# DA4: Pause Days, Humane Streak, 14-day rhythm, Fresh Start > 2d
+# Pause Days, Humane Streak, 14-day rhythm, Fresh Start > 2d
 # ---------------------------------------------------------------------------
 
 
@@ -160,7 +160,7 @@ def test_fresh_start_triggers_strictly_after_two_unpaused_gap_days(conn: sqlite3
 
 
 # ---------------------------------------------------------------------------
-# DA4: 3-Arc Calm Daily Rings & 28-Day Tier-1 Capability Trends
+# 3-Arc Calm Daily Rings & 28-Day Tier-1 Capability Trends
 # ---------------------------------------------------------------------------
 
 
@@ -196,7 +196,7 @@ def test_three_arc_rings_and_28d_tier1_trends(conn: sqlite3.Connection) -> None:
 
 
 # ---------------------------------------------------------------------------
-# DA5: Exponential-Backoff Deferrals (1d -> 3d -> 7d), 3x Triage, Zero FSRS Penalty
+# Exponential-Backoff Deferrals (1d -> 3d -> 7d), 3x Triage, Zero FSRS Penalty
 # ---------------------------------------------------------------------------
 
 
@@ -248,7 +248,7 @@ def test_not_right_now_backoff_1_3_7_triage_and_zero_fsrs_mutation(conn: sqlite3
 
 
 # ---------------------------------------------------------------------------
-# DA7: attempt_reactions Blind-Grader & FSRS Isolation + Plain-Word Context
+# attempt_reactions Blind-Grader & FSRS Isolation + Plain-Word Context
 # ---------------------------------------------------------------------------
 
 
@@ -301,7 +301,7 @@ def test_attempt_reactions_isolation_return_bridge_and_plain_word_rendering(conn
 
 
 # ---------------------------------------------------------------------------
-# DA8: Motivation Anchors strictly post-answer & user-authored/goal-linked only
+# Motivation Anchors strictly post-answer & user-authored/goal-linked only
 # ---------------------------------------------------------------------------
 
 
@@ -338,7 +338,7 @@ def test_motivation_anchor_hidden_pre_answer_and_strictly_scoped(conn: sqlite3.C
 
 
 # ---------------------------------------------------------------------------
-# DA6: RE3 setup_only micro-drill & blind grader input
+# setup_only micro-drill & blind grader input
 # ---------------------------------------------------------------------------
 
 
@@ -365,7 +365,7 @@ def test_re3_setup_only_prompt_and_blind_grader_input() -> None:
 
 
 # ---------------------------------------------------------------------------
-# DA1, DA3, DA5: Launch Surface, Evergreen Revisit, Wrap-Up & Ambient Thread
+# Launch Surface, Evergreen Revisit, Wrap-Up & Ambient Thread
 # ---------------------------------------------------------------------------
 
 
@@ -441,7 +441,7 @@ def test_launch_surface_wrap_up_evergreen_and_ambient_no_debt_count(conn: sqlite
 
 
 # ---------------------------------------------------------------------------
-# DA8: Figure "Test My Step" Overlay
+# Figure "Test My Step" Overlay
 # ---------------------------------------------------------------------------
 
 
@@ -482,7 +482,7 @@ def test_figure_overlay_learner_step_expression_and_params() -> None:
 
 
 # ---------------------------------------------------------------------------
-# DA2: Companion Ask learner_hunch persistence & prompt delivery + Adherence RPCs
+# Companion Ask learner_hunch persistence & prompt delivery + Adherence RPCs
 # ---------------------------------------------------------------------------
 
 

@@ -1,4 +1,4 @@
-"""P4 step 2 -- the transparent staged decision policy (spec_p4 §4, §16.1; design §F).
+"""The transparent staged decision policy.
 
 Covers: each planted state selects the expected canonical action; one staged rule +
 complete exclusion trace per decision; one-edge discipline; affect check BEFORE any
@@ -60,7 +60,7 @@ def _auto_commitment(cid="cm1", *, policy="auto_within_envelope", milestone="m1"
     )
 
 
-# --- §4.2 ladder: each planted state selects the expected action ------------------
+# --- the ladder: each planted state selects the expected action -------------------
 
 @pytest.mark.parametrize(
     "signals, expect_action, expect_subtype, expect_rule",

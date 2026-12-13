@@ -1,13 +1,13 @@
-"""Reader RW5a final round (orchestrator): the verify's findings that are fixed.
+"""Three edges of the figure author and the Reader's figure view.
 
 See docs/reviews/reader-rw5a-codex-review.md, "Final round (orchestrator)".
 
-High 4 (+5): the figure author runs as an isolated, tool-free turn (no files,
+* The figure author runs as an isolated, tool-free turn (no files,
 tools, workspace or vault), like every other source-only Reader route, and a
 provider that cannot isolate it is refused before any request.
-High 2: the Reader report counts a legacy "verified" as an illustration,
+* The Reader report counts a legacy "verified" as an illustration,
 through the figure view's one normalization.
-High 1 (the fixed part): the frame is code-owned; the server sends only
+* The frame is code-owned; the server sends only
 closed property-check keys (the Reader's badge test is in FigureInline.test.tsx).
 """
 
@@ -119,9 +119,8 @@ def test_the_view_sends_closed_property_check_keys_only(tmp_path):
     assert figure["propertyChecks"] == ["values_finite", "integrates_to_one", "nonnegative", "shaded_areas"]
     assert set(figure["propertyChecks"]) <= set(FV.PROPERTY_CHECKS)
     # The model's words reach the Reader as model text, inside the code-owned
-    # frame; the badge is the Reader's own. Reader follow-ups Nov 1b (§9b.4,
-    # P2b ruling R2): free text that reads like a check label is repaired, and
-    # still there after the repair it is left out (a panel's label is drawn
-    # inside the frame and is not the rule's field).
+    # frame; the badge is the Reader's own. Free text that reads like a check
+    # label is repaired, and still there after the repair it is left out (a
+    # panel's label is drawn inside the frame and is not the rule's field).
     assert figure["demonstrates"] == "" and figure["verification"] == "illustrative"
     assert claim in figure["specJson"]

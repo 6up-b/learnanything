@@ -1,10 +1,10 @@
-"""Reader CA1: the problem as printed (ux_reader_compare_ask_v1 §8; K15, C10, Q10, Q12).
+"""The Reader's problem as printed.
 
 The crop holds only the problem's own blocks (a neighbouring block between
 two of them splits the crop, never shows in it), one per page in reading
 order, from a real PDF made here (no book text is committed); a check on
 your own gets nothing but the figure the problem needs, with no locator; a
-variant shows nothing; the switch off restores today. *Your photo* finds the
+variant shows nothing; the switch off restores the view without it. *Your photo* finds the
 capture a card was written from. The transcription report is a maintenance
 notice that resolves when the wording changes. The original page opened
 before Submit is kept with the draft (it counts as the book). Nothing here
@@ -56,7 +56,7 @@ def _exposures(repository) -> int:
         return connection.execute("SELECT COUNT(*) FROM source_exposure_events").fetchone()[0]
 
 
-# -- the crop: only the problem's own blocks (C10) -------------------------------------------------
+# -- the crop: only the problem's own blocks -------------------------------------------------------
 
 
 def _blocks(spans):
@@ -65,9 +65,8 @@ def _blocks(spans):
 
 
 def test_each_of_the_problems_blocks_is_its_own_crop_in_reading_order():
-    """The Astra redesign (F6): never merged, so a crop is exactly one
-    block's box (rewritten: this test pinned the old join of consecutive
-    blocks into their union)."""
+    """Crops are never merged, so a crop is exactly one block's box, never the
+    union of consecutive blocks."""
 
     crops, skipped = crop_boxes(_blocks(OWN))
     assert [(crop.page, crop.span_ids) for crop in crops] == [(0, ("e1",)), (0, ("e2",)), (0, ("f1",)), (1, ("e3",))]
@@ -112,7 +111,7 @@ def test_without_the_original_the_geometry_is_kept_and_nothing_is_drawn(tmp_path
     assert [crop["image"] for crop in printed["crops"]] == [None, None, None, None]
 
 
-# -- the practice view (K15) -----------------------------------------------------------------------
+# -- the practice view -----------------------------------------------------------------------------
 
 
 def test_the_practice_view_locates_the_problem_outside_a_check_and_records_nothing(book, warm):
@@ -152,7 +151,7 @@ def test_a_check_on_your_own_without_a_figure_shows_nothing(book, cold):
 
 
 def test_a_due_check_on_your_own_is_read_on_the_server(tmp_path):
-    """D46 itself, not a stub: a due "Check once" on the item hides the print."""
+    """The real commitment, not a stub: a due "Check once" on the item hides the print."""
 
     from learnloop.clock import FrozenClock
     from learnloop.curriculum import commitments as C
@@ -338,7 +337,7 @@ def test_the_crop_rpc_takes_a_problems_blocks(book):
             METHOD_REGISTRY["reader.block_original_region"].params_model.model_validate(params)
 
 
-# -- the original page opened before Submit stays with the draft (Q12) -----------------------------
+# -- the original page opened before Submit stays with the draft -----------------------------------
 
 
 def test_the_draft_keeps_page_seen_under_its_retry_key(tmp_path):

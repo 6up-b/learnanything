@@ -1,9 +1,8 @@
-"""G2: the action router is the probe decider on the automatic follow-up lane (``docs/reviews/refactor-g2-design.md``,
-the owner's option f of 2026-11-20 and his 2026-11-23 ruling on the share).
+"""The action router is the probe decider on the automatic follow-up lane (``docs/reviews/refactor-g2-design.md``).
 
 At ``PROBE_ROUTER_ALGORITHM_VERSION`` a probe the router cannot yet value is not one of its policies' options: the
 automatic lane decides before the probe is written, so its answer pattern is unknown and the probe earns no
-information credit (the design's decision 1), and no policy may pick it. The mix decides between no intervention and a
+information credit, and no policy may pick it. The mix decides between no intervention and a
 lesson where one is offered; beside it, the probe coin asks the probe on a small randomized share of eligible misses,
 at the stop coin's rate (``probe_coin.share``: one config field prices both arms), on its own seed, with an exact
 served distribution and its own assignment row. No room to wait, no plan and the router switched off take the same

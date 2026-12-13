@@ -1,13 +1,13 @@
-"""Lesson steps in the background, LS1b (spec_lesson_steps_background_v1 §13.3): ``lesson.goal`` off the serial loop.
+"""Lesson steps in the background: ``lesson.goal`` off the serial loop.
 
-* LS1b-1: through the stdio loop itself (``server.serve``), ``rpc.ping`` and a Today read answer while the typed goal's
+* Through the stdio loop itself (``server.serve``), ``rpc.ping`` and a Today read answer while the typed goal's
   resolver is blocked; the goal box's poll (``lesson.goal_job``) then reads the resolution, which is what the
   synchronous call returned and wrote.
-* The review's focus, a vault switch during the job: the job stays its vault's (a poll from the other vault does not
+* A vault switch during the job: the job stays its vault's (a poll from the other vault does not
   find it, nothing is written there, and its result is not delivered when its vault is opened again).
 * A repeat of the same request id answers the same job (one resolution), other words under it are ``request_reused``.
 
-Fakes only (C0b's resolver over ``DeliverableFake``); no model call, no network.
+Fakes only (the deliverable scope resolver over ``DeliverableFake``); no model call, no network.
 """
 
 from __future__ import annotations
@@ -29,7 +29,7 @@ GOAL_TEXT = "eigenvalues, and when diagonalization fails"
 
 
 class _HeldResolver:
-    """C0b's typed-goal resolver with ``DeliverableFake`` as its model, held until released (each call counted)."""
+    """The typed-goal resolver with ``DeliverableFake`` as its model, held until released (each call counted)."""
 
     def __init__(self, monkeypatch: pytest.MonkeyPatch, *, hold: bool = True) -> None:
         from learnloop.source_retrieval import deliverables as DL
@@ -47,7 +47,7 @@ class _HeldResolver:
         def held(*args: Any, **kwargs: Any) -> Any:
             self.calls += 1
             self.reached.set()
-            # Bounded, so the synchronous handler (before LS1b) fails the test instead of hanging the loop for ever.
+            # Bounded, so a synchronous handler fails the test instead of hanging the loop for ever.
             if not self.release.wait(5.0):
                 self.timed_out = True
             return original(*args, **{**kwargs, "client": fake})
@@ -134,7 +134,7 @@ def test_ls1b_1_ping_and_a_today_read_answer_while_the_resolver_is_blocked(tmp_p
 
 
 def test_ls1b_a_vault_switch_during_the_job_keeps_the_job_its_own_vaults(tmp_path, monkeypatch):
-    """The review's focus. The job reads and writes only the vault it started in: polled from the vault opened next it
+    """The job reads and writes only the vault it started in: polled from the vault opened next it
     is not found and nothing is written there; when its own vault is opened again it reads ``failed``
     (``interrupted``): its result is never delivered after the switch."""
 
@@ -211,7 +211,7 @@ def test_ls1b_the_same_request_id_answers_the_same_job_and_other_words_are_refus
 
 
 def test_ls1b_a_refusal_before_any_call_is_the_jobs_failure_with_its_words(tmp_path, monkeypatch):
-    """Words that reproduce a question kept for an exam are refused before any call, as before; now the job says so."""
+    """Words that reproduce a question kept for an exam are refused before any call, and the job says so."""
 
     from learnloop_sidecar.handlers import lesson as H
     from tests.teacher_fakes import RESERVED_SENTINEL

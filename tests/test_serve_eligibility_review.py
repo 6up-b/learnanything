@@ -1,14 +1,14 @@
-"""The Codex review of the one eligibility decision (job 20261017-004842-PHYZEz,
-``docs/reviews/serve-eligibility-decision-codex-review.md``).
+"""The one eligibility decision's edge cases
+(``docs/reviews/serve-eligibility-decision-codex-review.md``).
 
-* F1: an auto-primed draft is refused a cold check like any primed draft, also
+* An auto-primed draft is refused a cold check like any primed draft, also
   when its cold task fell due (or its routine display lapsed) during grading.
-* F2: a cold check its item can no longer take cold is withdrawn with its typed
+* A cold check its item can no longer take cold is withdrawn with its typed
   disposition, never re-timed into a check the practice answer contaminates.
-* F3: nothing is anchored to a queue build: a delayed open or a delayed submit
+* Nothing is anchored to a queue build: a delayed open or a delayed submit
   after a withdrawing build is plain practice, and a cold check is never served
   on an item practised since the check was set.
-* F4: the successor ``mvp-0.27`` (its kill switch went once every vault was
+* The successor ``mvp-0.27`` (its kill switch went once every vault was
   past the tag).
 
 Fakes only; no network, no paid call.
@@ -55,7 +55,7 @@ def _cold_task(repository, *, not_before: datetime, created: datetime, item: str
     )
 
 
-# -- F1: an auto-primed draft is not exempt ----------------------------------------------------------
+# -- an auto-primed draft is not exempt --------------------------------------------------------------
 
 
 def _routine_display_lapsing_at(repository, release: datetime) -> None:
@@ -70,12 +70,12 @@ def _routine_display_lapsing_at(repository, release: datetime) -> None:
 
 
 def test_f1_an_auto_primed_draft_is_refused_when_its_cold_task_falls_due_during_grading(tmp_path):
-    """Codex F1's transition: a routine display covers the item until 10:00:01,
+    """The transition: a routine display covers the item until 10:00:01,
     when its deferred cold task becomes due. An ordinary answer starts grading
     at 10:00:00 and is auto-primed; grading finishes at 10:02, when the ledger
     no longer primes it and the task is due. The draft is still primed, so it
     is refused the cold task (the base guard, kept), and the refusal says
-    why. Fail-first: the branch accepted it and let the primed
+    why. Fail-first: unfixed, the decision accepted it and let the primed
     answer consume the cold task."""
 
     vault, repository, _misconception = _repair(tmp_path)
@@ -109,7 +109,7 @@ def test_f1_the_decision_refuses_any_primed_draft_and_names_its_provenance():
     assert declared.message.endswith("it was declared primed")
 
 
-# -- F2: the measurement ends honestly, the practice item is not its target -------------------------
+# -- the measurement ends honestly, the practice item is not its target -----------------------------
 
 
 def test_f2_every_open_cold_check_on_an_item_whose_answer_stands_is_withdrawn():
@@ -178,7 +178,7 @@ def test_f2_a_non_persisting_read_withdraws_nothing(tmp_path):
     assert repository.causal_cold_outcomes() == []
 
 
-# -- F3: nothing is anchored to a queue build ------------------------------------------------------
+# -- nothing is anchored to a queue build ----------------------------------------------------------
 
 
 def _f3_setup(tmp_path):
@@ -191,11 +191,11 @@ def _f3_setup(tmp_path):
 
 
 def test_f3_a_delayed_open_and_submit_after_a_withdrawing_build_are_plain_practice(tmp_path):
-    """Codex F3's timeline: a build on Monday at 10:00 meets a revealed item
-    (on the branch it re-timed the check to Tuesday 10:00). The learner opens
+    """The timeline: a build on Monday at 10:00 meets a revealed item
+    (unfixed, the decision re-timed the check to Tuesday 10:00). The learner opens
     it Tuesday at 09:59 and submits at 10:00, or at 09:59:30: plain practice
     either way, accepted, and no cold check follows thirty seconds later.
-    Fail-first: the branch refused the 10:00 submit as a primed cold retry."""
+    Fail-first: unfixed, the decision refused the 10:00 submit as a primed cold retry."""
 
     from learnloop.scheduling.scheduler import serve_due_queue, cold_check_serve_decision
 
@@ -263,7 +263,7 @@ def test_f3_a_cold_check_served_unpractised_is_still_served(tmp_path):
     assert repository.followup_task(task["id"])["consumed_attempt_id"] == answered.attempt_id
 
 
-# -- F4: the successor and its kill switch ---------------------------------------------------------
+# -- the successor and its kill switch -------------------------------------------------------------
 
 
 def test_f4_the_successor_follows_regrade_contracts_and_keeps_every_predecessor():
@@ -285,9 +285,7 @@ def test_f4_new_vaults_start_at_the_successor(tmp_path):
 
     init_vault(tmp_path / "fresh", clock=FrozenClock(T0))
     fresh = load_vault(tmp_path / "fresh")
-    # A new vault starts at the latest successor (mvp-0.40 since curriculum C1, after Reader RW6b's mvp-0.39, the cold-retry reschedule's mvp-0.38, mobile PR-4's mvp-0.37, the kept replaced claims' mvp-0.36, Reader CA2's mvp-0.35 and rebuild equivalence's
-    # mvp-0.34, LP-min (a)'s mvp-0.33, RW7b's mvp-0.32, RW2d's mvp-0.31, AD2+AD3's mvp-0.30 and the intent successor mvp-0.29),
-    # which keeps this one.
+    # A new vault starts at the latest successor, which keeps this one.
     assert fresh.config.algorithms.algorithm_version == "mvp-0.87"
 
 
@@ -319,7 +317,7 @@ def test_f4_a_probe_of_an_item_submit_would_prime_is_refused(tmp_path):
 
 
 def test_f4_q33s_bounded_window(tmp_path):
-    """A seeded exam answer before a later tutor answer: unprimed (Q33)."""
+    """A seeded exam answer before a later tutor answer: unprimed."""
 
     from learnloop.goals.exam_seeding import seed_exam_attempts
     from learnloop.vault.loader import load_vault
@@ -340,7 +338,7 @@ def test_f4_q33s_bounded_window(tmp_path):
     assert not by_item["pi_exam_q1"]["primed"]
 
 
-# -- the direct opens at the successor (the landing test's successor half) -------------------------
+# -- the direct opens at the successor -------------------------------------------------------------
 
 
 @pytest.fixture()
@@ -393,11 +391,11 @@ def test_a_cold_check_on_a_direct_open_is_withdrawn_when_its_item_can_no_longer_
     assert _administration_receipts(repository) == 0
 
 
-# -- re-review F5: a withdrawal decides on the task as it stands under the lock ----------------------
+# -- a withdrawal decides on the task as it stands under the lock ------------------------------------
 
 
 def test_f5_a_withdrawal_racing_a_consume_leaves_the_consume_time_disposition_free(tmp_path, monkeypatch):
-    """Codex re-review F5: a submit that consumes the cold retry between the
+    """A submit that consumes the cold retry between the
     withdrawal's look at the task and its transaction (its post-attempt
     verification still to run) must win. The withdrawal reads the task inside
     its BEGIN IMMEDIATE, sees it consumed and writes nothing, so the consume's

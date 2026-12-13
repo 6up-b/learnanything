@@ -1,4 +1,4 @@
-"""RW5d P2: the sketch engine and its sidecar runner (spec_reader_show_me_figures_v1 §9.2-9.4; G-SM13).
+"""Show-me figures: the sketch engine and its sidecar runner.
 
 The pinned artifact, its digest in three places, the deny-all import surface,
 the compiled-in caps, chunking-independent seeding, the status of each cap,
@@ -152,7 +152,7 @@ def test_a_new_load_starts_from_nothing():
 
 
 def test_a_digest_mismatch_refuses_to_load(tmp_path):
-    """G-SM13: a tampered or different engine is never run."""
+    """A tampered or different engine is never run."""
 
     tampered = tmp_path / "sketch-engine.wasm"
     data = bytearray(E.ENGINE_PATH.read_bytes())
@@ -176,7 +176,7 @@ def test_a_trapped_instance_is_never_called_again(monkeypatch):
 
 
 # ---------------------------------------------------------------------------
-# Codex review F7: one sketch's timeout never stops another
+# One sketch's timeout never stops another
 # ---------------------------------------------------------------------------
 
 #: A native loop the interpreter barely polls (one poll per copy of 16 MB):
@@ -200,8 +200,8 @@ def _timed_init(engine: SketchEngine, n: int, out: dict, key: str) -> None:
 def test_one_sketchs_timeout_does_not_stop_a_concurrent_one(monkeypatch):
     """Two stores of the one cached wasmtime Engine run at once; A has a
     0.3 s deadline and endless native work, B has the normal allowance and
-    ~0.5 s of work. A is stopped at its deadline; B finishes. (Before F7's
-    fix, A's timer advanced the shared epoch and trapped B too.)"""
+    ~0.5 s of work. A is stopped at its deadline; B finishes. (With one
+    shared epoch, A's timer would advance it and trap B too.)"""
 
     import threading
     import time

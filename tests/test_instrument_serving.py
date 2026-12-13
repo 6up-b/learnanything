@@ -1,23 +1,15 @@
 """Servability, after the retirement: the seam stays, the two arms are gone.
 
-Spec: ``spec_measurement_efficiency_v1.md`` §3.A2/§3.A3; implementation plan item
-6.4 and the Stage 6 adversarial review, whose fix these tests used to pin.
-
-WHAT CHANGED AND WHY THESE TESTS ARE INVERTED. The predicate refused two
-instrument classes outright — every error hunt (§3.A3) and every laddered-stem
-part (§3.A2) — because the serving surface carried neither stimulus, and serving
-one produced a *silent* failure: the learner asked to repair work they cannot
-see, the grader (which does receive the solution) marking every plant missed, and
-the projection banking negative facet mass for a repair nobody was shown the
-material to make.
-
-That fact is now false. ``handlers/serializers.item_presentation`` emits
+WHY THE ARMS ARE GONE. A class the serving surface cannot show is refused
+outright, because serving one is a *silent* failure: the learner asked to repair
+work they cannot see, the grader (which does receive the solution) marking every
+plant missed, and the projection banking negative facet mass for a repair nobody
+was shown the material to make. Error hunts and laddered-stem parts are not such
+classes: ``handlers/serializers.item_presentation`` emits
 ``laddered_stem_stimulus`` and ``error_hunt_worked_solution`` blocks, and
 ``components/ItemPresentation.tsx`` renders them on the practice, exam and
-golden-path surfaces. The module docstring named exactly one legitimate way to
-remove the filter — "make the fact false: render the stimulus, then delete the
-arm here" — so the arms are deleted, and these tests, which existed to make that
-deletion visible, now assert the other half of the same claim: both classes are
+golden-path surfaces. Rendering the stimulus is the one legitimate way to remove
+a refusal, so these tests assert both halves of the claim: both classes are
 servable, and the seam every boundary calls is still there for the next class
 that ships ahead of its renderer.
 
@@ -47,7 +39,7 @@ def _arms() -> set[str]:
 
 
 class _Item:
-    """The two fields the predicate used to read, and nothing else."""
+    """The two fields a class arm would read, and nothing else."""
 
     def __init__(self, *, error_hunt=None, laddered_stem=None) -> None:
         self.id = "pi_1"
@@ -60,15 +52,15 @@ def test_an_ordinary_item_is_servable():
 
 
 def test_an_error_hunt_is_servable_now_that_the_worked_solution_renders():
-    """§3.A3's arm, retired. The presentation payload carries the solution and
-    the surface frames it, so the class is no longer a reason to refuse."""
+    """The error hunt's arm, retired. The presentation payload carries the solution
+    and the surface frames it, so the class is not a reason to refuse."""
 
     assert unservable_reason(_Item(error_hunt=object())) is None
     assert unservable_refusal(_Item(error_hunt=object())) is None
 
 
 def test_a_laddered_stem_part_is_servable_now_that_the_stimulus_renders():
-    """§3.A2's arm, retired. Every part carries the shared setup it climbs, so a
+    """The laddered stem's arm, retired. Every part carries the shared setup it climbs, so a
     part met days after part 1 is answerable on its own."""
 
     assert unservable_reason(_Item(laddered_stem=object())) is None
@@ -84,8 +76,8 @@ def test_the_predicate_currently_declares_no_arms():
 
     A future arm makes this fail, which is the intended prompt: adding a
     renderer-blocked class means adding the arm, its remedy, and a journey in
-    ``tests/test_instrument_servability_journeys.py`` — the same three edits the
-    Stage 6 review found half-done.
+    ``tests/test_instrument_servability_journeys.py``, all three, since a
+    refusal missing at one boundary lets the class through there.
     """
 
     assert _arms() == set()
@@ -111,7 +103,7 @@ def test_the_seam_survives_the_retirement():
 
     ~10 boundaries (scheduler, exam pool, probe episodes, remediation,
     follow-ups, the staged constraint set, the cold probe, two sidecar handlers)
-    ask this question today. Deleting the predicate with its arms would mean
+    ask this question. Deleting the predicate with its arms would mean
     re-threading it through all of them the next time a class ships ahead of its
     renderer, which is precisely how the gap was created.
     """

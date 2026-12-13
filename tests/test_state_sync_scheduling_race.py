@@ -1,11 +1,11 @@
-"""Mobile PR-2: content sync never restores stale scheduling state.
+"""Content sync never restores stale scheduling state.
 
 ``sync_vault_state`` (and the desktop's incremental watcher refresh) reads the
 item states, then writes back the items whose content hash or active flag
-changed. Before PR-2 that write carried the snapshot's difficulty, stability,
-retrievability, due date and last-attempt time, so an attempt committed by
+changed. Were that write to carry the snapshot's difficulty, stability,
+retrievability, due date and last-attempt time, an attempt committed by
 another process (the phone host, the desktop sidecar, the TUI) between the read
-and the write was erased. Each test here commits a real attempt inside that
+and the write would be erased. Each test here commits a real attempt inside that
 window, through a second connection or a second process, and checks that the
 attempt's scheduling fields survive while the content columns still reconcile.
 
@@ -310,7 +310,7 @@ complete_self_graded_attempt(
 
 
 def test_an_attempt_from_a_second_process_survives_a_concurrent_content_sync(tmp_path, monkeypatch):
-    """G6b's PR-2 clause with a real second process on the WAL database."""
+    """The same guarantee with a real second process on the WAL database."""
 
     paths, repository = _fresh_vault(tmp_path)
     original_hash = repository.practice_item_state(ITEM).content_hash
@@ -355,15 +355,15 @@ def test_an_attempt_from_a_second_process_survives_a_concurrent_content_sync(tmp
     assert state.active is True
 
 
-# --- Codex review F1/F2: the active decision is taken under the write lock ----
+# --- the active decision is taken under the write lock -----------------------
 #
 # A sync that must write decides ``active`` from the row and the lifecycle
 # tables (review parking, measurement corrections) as they stand inside the
 # same ``BEGIN IMMEDIATE`` transaction as its write. Each test below commits a
 # real lifecycle change right after one of the reads the decision depends on.
-# Before the fix the change landed between that read and the write and the
-# sync reactivated the item. With the fix, the read that feeds the decision is
-# taken under the write lock, so the change cannot land there: the hook checks
+# Were that read taken before the lock, the change could land between it and
+# the write and the sync would reactivate the item. The read that feeds the
+# decision is taken under the write lock, so the change cannot land there: the hook checks
 # that the lock is held (a second connection's ``BEGIN IMMEDIATE`` is refused
 # at once) and commits the change after the sync instead.
 
@@ -407,7 +407,7 @@ def _change_after_read(monkeypatch, repository: Repository, method: str, change,
 
 
 def test_a_probe_attempt_after_the_fallback_read_stays_retired(tmp_path, monkeypatch):
-    """F1: another sync moves the row, then a real probe attempt lands right
+    """Another sync moves the row, then a real probe attempt lands right
     after the read the activation decision uses; the probe must stay retired."""
 
     paths = create_basic_vault(tmp_path / "vault", fresh=True)
@@ -465,7 +465,7 @@ def test_a_probe_attempt_after_the_fallback_read_stays_retired(tmp_path, monkeyp
 def test_a_measurement_correction_after_the_lifecycle_reads_keeps_the_original_retired(
     tmp_path, monkeypatch
 ):
-    """F2: a real correction (with its own sync) commits after this sync read
+    """A real correction (with its own sync) commits after this sync read
     ``measurement_superseded``; the superseded original must stay inactive."""
 
     from learnloop.attempts.measurement_corrections import create_measurement_correction
@@ -505,7 +505,7 @@ def test_a_measurement_correction_after_the_lifecycle_reads_keeps_the_original_r
 
 
 def test_review_parking_after_the_lifecycle_reads_keeps_the_item_inactive(tmp_path, monkeypatch):
-    """F2's ``review_parked`` twin: an item parked behind instance review after
+    """The correction test's ``review_parked`` twin: an item parked behind instance review after
     this sync read the parked set must not be reactivated by it."""
 
     paths, repository = _fresh_vault(tmp_path)

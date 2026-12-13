@@ -1,4 +1,4 @@
-"""Daily-loop DL2: disposition exclusion (§5.2, §5.3 step 2).
+"""Intent: disposition exclusion.
 
 Pause, Reference and Let go keep an item out of the open queue, the plan and
 the request floor, at every scope; resuming (a later choice) brings it back;

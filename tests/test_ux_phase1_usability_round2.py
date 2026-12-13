@@ -1,17 +1,17 @@
-"""UX Phase 1, usability round 2 (docs/reviews/ux-phase1.md, "Usability round 2 fixes").
+"""The Add flow's usability (docs/reviews/ux-phase1.md, "Usability round 2 fixes").
 
-Fail-first tests for what the re-test of the round-1 revisions found on the
-Phase 1 path (the backend half; the frontend half is in vitest):
+Fail-first tests for the Add path (the backend half; the frontend half is in
+vitest):
 
-* R4 — "Read it again with text recognition" was offered on every readable
-  book while text recognition isn't installed, and ended in "Something went
-  wrong. Try again."; the backend's own clear sentence never reached the
-  screen.
-* Minors — the scan details pasted the extractor's raw "install marker-pdf for
-  OCR support"; an 11-page paper was a "book" with "Questions … in about 13
-  min" for a build that took seconds; the one-time OK named ChatGPT to a Codex
-  user; a book added through Ingest got its file name as its title and no line
-  at all; with no AI the cards still said questions "come up as you read".
+* "Read it again with text recognition" is offered only where text
+  recognition is installed, and the backend's own clear sentence reaches the
+  screen, not "Something went wrong. Try again.".
+* Smaller things: the scan details do not paste the extractor's raw "install
+  marker-pdf for OCR support"; an 11-page paper is not a "book" with
+  "Questions … in about 13 min" for a build that takes seconds; the one-time
+  OK does not name ChatGPT to a Codex user; a book added through Ingest gets
+  the title it carries and one line; with no AI the cards do not say questions
+  "come up as you read".
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ from tests.ux_phase1_add_source_helpers import _draining_ctx, _held_ctx, call
 from tests.ux_phase1_support import fresh_library, grant_consent, write_book, write_pdf
 from tests.ux_phase1_usability_round2_helpers import _pdf_with_units
 
-# What a learner may never read on these surfaces (spec §9), in the backend's
+# What a learner may never read on these surfaces, in the backend's
 # own words too.
 _JARGON = ("marker", "ocr", "pypdf", "pip install", "extraction", "synthesis", "codex_")
 
@@ -49,7 +49,7 @@ def _added_book(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# R4 — text recognition is offered only where it can run, and says why not
+# Text recognition is offered only where it can run, and says why not
 # ---------------------------------------------------------------------------
 
 
@@ -219,9 +219,8 @@ def test_a_book_with_no_questions_says_so_with_one_action(tmp_path):
 
 
 def test_a_book_filed_in_a_collection_still_says_it_has_no_questions(tmp_path):
-    """Round 2 expected silence here; the Codex review of round 2 (F6) found
-    that filing a book builds nothing. Silence needs applied questions:
-    tests/test_ux_phase1_round2_review.py (F6)."""
+    """Filing a book builds nothing, so it does not silence the line here:
+    silence needs applied questions (tests/test_ux_phase1_round2_review.py)."""
 
     from learnloop.vault.writer import upsert_source_set
 
@@ -311,7 +310,7 @@ def test_the_estimate_scales_with_the_sections_a_build_covers(tmp_path):
 
 
 def test_the_synthesis_is_a_fixed_part_of_the_estimate_not_multiplied_by_the_sections(tmp_path):
-    """UX journey audit part 4, UX-129 (notes-r4 #68, #139): a one-section build of about 5 minutes, most of it the
+    """UX-129: a one-section build of about 5 minutes, most of it the
     synthesis (which does not grow with the sections), made a 49-section build "about 249 min"."""
 
     from learnloop.content.pipeline.add_source import AUTO_STUDY_MAP_JOB, build_minutes_phrase, planner_outcome

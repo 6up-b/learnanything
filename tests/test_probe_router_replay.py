@@ -1,4 +1,4 @@
-"""G2: the probe router changes future decisions, never what replay derives from recorded history; so its upgrade row is
+"""The probe router changes future decisions, never what replay derives from recorded history; so its upgrade row is
 ``Link(PROBE_ROUTER_ALGORITHM_VERSION, idempotent_projection)`` (``docs/reviews/refactor-g2-design.md`` §3, "Upgrade
 action", and §8's bounded verification: "one same-history rebuild test with a stored value-stopped episode").
 
@@ -150,8 +150,8 @@ def test_the_same_history_rebuilds_to_the_same_rows_at_the_predecessor_and_at_th
 
 
 def _automatic_decision(repository, vault, factor: str, chosen_ref: str) -> str:
-    """The automatic lane's real router decision on the factor (FG1, as below the probe router's tag): a probe-lane
-    workflow on a graded miss an hour before, naming its committed decision."""
+    """The automatic lane's real router decision on the factor (the follow-up workflow, as below the probe router's
+    tag): a probe-lane workflow on a graded miss an hour before, naming its committed decision."""
 
     from learnloop.db.stores import followup_serve as store
     from learnloop.router.plan_log import log_followup_decision

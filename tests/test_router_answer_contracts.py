@@ -21,7 +21,7 @@ def test_incomplete_router_answer_is_corrected_inside_daily_guard(tmp_path):
 
 @pytest.mark.parametrize("second", ["bad", "good"])
 def test_a_refused_or_spent_correction_leaves_the_last_answer_to_the_parser(tmp_path, second):
-    # As before the correction existed: the caller parses the answer and records the component INVALID.
+    # With no correction to use, the caller parses the answer and records the component INVALID.
     from learnloop.router import requests as rq
 
     repo, request, bad, good, run = router_case(tmp_path / "vault")

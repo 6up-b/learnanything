@@ -1,10 +1,10 @@
-"""Handwritten work as workbench steps (owner decision 2026-11-23: "feed the transcription into the existing workbench
-steps"). The problem pad writes each ink line's text as a step through the workbench's own step writer, under a key
-derived from the line, and asks for help as for typed steps (`surface = 'workbench'`). This pins what the client relies
-on, server side: the same key answers the step it already made (a reopened problem finds its line's step, never a
-second one); the learner's correction is an edit, and help reads the correction, never the reading it replaced; worked
-help on that step marks the later attempt as the existing fold marks a typed one. Nothing here is new server code: the
-client's ink work goes through these unchanged. Every model is a fake."""
+"""Handwritten work as workbench steps: the transcription feeds the existing workbench steps. The problem pad writes
+each ink line's text as a step through the workbench's own step writer, under a key derived from the line, and asks for
+help as for typed steps (`surface = 'workbench'`). This pins what the client relies on, server side: the same key
+answers the step it already made (a reopened problem finds its line's step, never a second one); the learner's
+correction is an edit, and help reads the correction, never the reading it replaced; worked help on that step marks the
+later attempt as the existing fold marks a typed one. Nothing here is new server code: the client's ink work goes
+through these unchanged. Every model is a fake."""
 
 from __future__ import annotations
 

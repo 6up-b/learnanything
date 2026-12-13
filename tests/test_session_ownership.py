@@ -1,11 +1,11 @@
-"""Mobile PR-4: atomic session operations and ownership (G10's PR-4 clauses).
+"""Atomic session operations and ownership.
 
-``spec_mobile_tailnet_v1`` §6.5. Each operation is one ``BEGIN IMMEDIATE``
+Each operation is one ``BEGIN IMMEDIATE``
 transaction shared by the desktop sidecar and the phone host:
 
-* interleaved starts from two writers leave exactly one open session (before
-  PR-4 the start created its session and ended the others in two commits, so
-  two starts could end each other);
+* interleaved starts from two writers leave exactly one open session (a start
+  that created its session and ended the others in two commits let two starts
+  end each other);
 * a session another device owns is never ended silently
   (``session_open_elsewhere``); a stale ``replace`` is refused, and starting
   fresh keeps the replaced draft in ``session_handoffs``;
@@ -14,10 +14,8 @@ transaction shared by the desktop sidecar and the phone host:
 * every session-scoped write from a device that no longer owns the session
   fails with ``session_moved`` and writes nothing; reads stay open.
 
-The phone host does not exist yet (M2), so the other device here is a second
-``Repository`` acting as one (``owner_device_id = dev_phone``); the desktop is
-the sidecar with no request origin (NULL). ``test_request_origin.py`` drives the
-same checks through a host origin (PR-5).
+The other device here is a second ``Repository`` acting as the phone host (``owner_device_id = dev_phone``); the desktop
+is the sidecar with no request origin (NULL). ``test_request_origin.py`` drives the same checks through a host origin.
 
 Durability lane: production pragmas and WAL on fresh vaults.
 """
@@ -87,10 +85,9 @@ def _draft(repository: Repository, session_id: str, answer: str = "First line of
 
 
 def test_interleaved_starts_from_two_writers_leave_exactly_one_open_session(tmp_path, monkeypatch):
-    """The fail-first interleaving: the first start pauses right after creating
-    its session. Before PR-4 the second start created its own session and the
-    two then ended each other (no session open); now the second waits for the
-    first's transaction and ends the first's session."""
+    """The fail-first interleaving: the first start pauses right after creating its session. Without one shared
+    transaction the second start created its own session and the two then ended each other (no session open); now the
+    second waits for the first's transaction and ends the first's session."""
 
     paths, _repository = _vault(tmp_path)
     original = Repository.create_session
@@ -226,7 +223,7 @@ def test_starting_fresh_keeps_the_replaced_draft_and_ends_that_session(tmp_path)
 
 
 def test_a_retried_replacement_never_ends_the_session_it_created(tmp_path):
-    """Codex review F2. The phone replaced the desktop's session A with B, the
+    """The phone replaced the desktop's session A with B, the
     response was lost, B got a draft, and the original ``replace=A`` request
     is retried. A is no longer open, so the retry is stale: before the fix B
     was the caller's own session, so the replacement was never validated and
@@ -357,7 +354,7 @@ _WRITES = (
     ("submit_dont_know", {"practiceItemId": ITEM}),
     ("acknowledge_practice_submission", {"practiceItemId": ITEM, "submissionId": _SUBMISSION}),
     ("end_session", {}),
-    # Codex review F3: §6.5's list is examples, not an exemption list.
+    # The listed writes are examples, not an exemption list.
     ("record_self_grade_disclosure", {"practiceItemId": ITEM, "submissionId": _SUBMISSION,
                                       "answerMd": "a later desktop edit"}),
     ("record_self_grade_disclosure", {"practiceItemId": ITEM, "submissionId": _SUBMISSION,
@@ -388,7 +385,7 @@ def test_every_session_scoped_write_from_the_old_owner_is_session_moved(tmp_path
                                        "answerMd": "my draft", "submissionId": _SUBMISSION})
     if "displayId" in params:
         # The display branch needs a frozen trace: the desktop froze it, then
-        # the phone adopted the session with that checkpoint (Codex review F3).
+        # the phone adopted the session with that checkpoint.
         _call(ctx, "record_self_grade_disclosure", {"sessionId": session_id, "practiceItemId": ITEM,
                                                     "submissionId": _SUBMISSION, "answerMd": "my draft"})
     repository.adopt_session(session_id, PHONE, 0)
@@ -412,7 +409,7 @@ def test_every_session_scoped_write_from_the_old_owner_is_session_moved(tmp_path
 
 
 def test_a_skip_never_clears_the_draft_of_a_device_that_adopted_while_the_queue_was_built(tmp_path, monkeypatch):
-    """Codex review F1. The desktop's skip passes its ownership check, then
+    """The desktop's skip passes its ownership check, then
     builds the queue (outside any transaction). Meanwhile the phone adopts the
     session and saves its own draft through a second connection. Before the
     fix the skip then published its offer and cleared the checkpoint

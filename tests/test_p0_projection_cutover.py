@@ -1,6 +1,5 @@
-"""P0.3 (spec §4.3, §9.2/§9.3) under ruling A (2026-07-27): the non-superseded
-``grading_evidence`` revisions are the single directional authority for
-criterion outcomes; the interpretation channel carries confidence/mass only.
+"""The non-superseded ``grading_evidence`` revisions are the single
+directional authority for criterion outcomes; the interpretation channel carries confidence/mass only.
 Covers the supersession contract (superseded rows inert, non-superseded rows
 authoritative, attempt summary columns still caches), adjudication reversal
 through the superseding-revision door + receipts, the append-only write
@@ -73,9 +72,8 @@ def _cells(repo):
 
 
 # ---------------------------------------------------------------------------
-# Ruling A (2026-07-27), replacing the §7.2 "grading_evidence is a cache"
-# reading: the NON-SUPERSEDED grading_evidence revisions are the single
-# directional authority; superseded revisions are inert history; the
+# The NON-SUPERSEDED grading_evidence revisions are the single directional
+# authority, not a cache; superseded revisions are inert history; the
 # practice_attempts summary columns remain caches the rebuild ignores.
 # ---------------------------------------------------------------------------
 
@@ -106,8 +104,8 @@ def test_ruling_a_superseded_rows_inert_nonsuperseded_rows_authoritative(tmp_pat
     project_canonical_facet_state(vault, repo)
     assert _cells(repo) == before
 
-    # 2. Adjudicating down writes a superseding revision (the ruling's whole
-    #    point), so the original full-credit rows become inert history.
+    # 2. Adjudicating down writes a superseding revision (what makes the ledger
+    #    the authority), so the original full-credit rows become inert history.
     observation = repo.observation_by_attempt(result.attempt_id)
     raw = repo.raw_grade_events_for_observation(observation["id"])[0]
     adj = append_adjudication(
@@ -153,7 +151,7 @@ def test_ruling_a_superseded_rows_inert_nonsuperseded_rows_authoritative(tmp_pat
 
 
 # ---------------------------------------------------------------------------
-# §9.2 bullet 6: adjudication reverses current projection via appended events,
+# Adjudication reverses current projection via appended events,
 # historical decision receipt preserved.
 # ---------------------------------------------------------------------------
 
@@ -170,9 +168,9 @@ def test_adjudication_reverses_projection_and_preserves_history(tmp_path):
     original_row = repo.grade_interpretation(original_head["id"])
     raw = repo.raw_grade_events_for_observation(observation["id"])[0]
 
-    # Adjudicate the coarse class down to `other` (a corrected verdict). Under
-    # ruling A this writes a superseding grading_evidence revision — the ledger
-    # is the directional authority — alongside the new interpretation head.
+    # Adjudicate the coarse class down to `other` (a corrected verdict). This
+    # writes a superseding grading_evidence revision — the ledger is the
+    # directional authority — alongside the new interpretation head.
     adj = append_adjudication(
         repo,
         observation_id=observation["id"],
@@ -196,10 +194,10 @@ def test_adjudication_reverses_projection_and_preserves_history(tmp_path):
     activate_p0_projection(vault, repo, clock=CLOCK)
     after = _cells(repo)
 
-    # Current projection self-corrected: full-credit success collapses. This is
-    # the ruling's exhibit inverted — before it, adjudicating DOWN raised the
-    # banked credit (certainty jumped to 1.0 while direction still read the
-    # original full-credit fractions).
+    # Current projection self-corrected: full-credit success collapses. Were the
+    # ledger a cache, adjudicating DOWN would raise the banked credit (certainty
+    # jumping to 1.0 while direction still read the original full-credit
+    # fractions).
     assert after != before
     total_after = sum(v[2] for v in after.values())
     total_before = sum(v[2] for v in before.values())
@@ -219,7 +217,7 @@ def test_adjudication_reverses_projection_and_preserves_history(tmp_path):
         (r.local_grader_id or "").startswith("adjudication:human_owner") for r in live
     )
 
-    # Both folds agree on the corrected direction (ruling A keeps one tape):
+    # Both folds agree on the corrected direction (the ledger is one tape):
     # the learner-facing timeline's final banked value equals the ledger cell.
     from learnloop.learner.facet_evidence_timeline import facet_evidence_timeline
 
@@ -341,7 +339,7 @@ def test_grading_evidence_write_discipline_is_append_only_with_supersession():
 
 
 # ---------------------------------------------------------------------------
-# §9.2 bullet 3: ledger lineage present; a projector dropping it fails.
+# Ledger lineage present; a projector dropping it fails.
 # ---------------------------------------------------------------------------
 
 
@@ -381,7 +379,7 @@ def test_ledger_v2_carries_lineage_and_strict_projector_requires_it(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# §7.2: activation records a rebuild receipt.
+# Activation records a rebuild receipt.
 # ---------------------------------------------------------------------------
 
 
@@ -398,15 +396,15 @@ def test_activation_records_derived_state_rebuild(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# §9.3 bullet 2: narrowing the model continuously increases mass; no jump.
+# Narrowing the model continuously increases mass; no jump.
 # ---------------------------------------------------------------------------
 
 
 def test_narrowing_model_monotonically_increases_effective_mass():
     """Sweeping the LCB upward (a narrower calibration ensemble) monotonically
-    raises effective mass with no status-gated discontinuity (§9.3 bullet 2).
+    raises effective mass with no status-gated discontinuity.
 
-    P4.2 revision: the mass discount is the EPISTEMIC factor ``lcb / certainty``,
+    The mass discount is the EPISTEMIC factor ``lcb / certainty``,
     so mass rises strictly while the ensemble tightens (lcb below the point
     certainty — the only regime the robust bound produces, since certainty_lcb
     is floored by the mean-member certainty) and saturates at the full attempt
@@ -439,7 +437,7 @@ def test_narrowing_model_monotonically_increases_effective_mass():
 
 
 # ---------------------------------------------------------------------------
-# §4.3/§4.4 mastery wiring: new-version writes source grader confidence from the
+# Mastery wiring: new-version writes source grader confidence from the
 # calibrated certainty LCB (the SAME certainty certification consumes), not the
 # raw grader confidence. The resolve_reliability product shape is unchanged
 # (pinned by test_characterization_mastery_reliability, which stays green).
@@ -463,7 +461,7 @@ def test_mvp08_mastery_reliability_sources_certainty_lcb(tmp_path):
     assert 0.0 < lcb < 1.0
 
     # A uniform channel drives the certainty LCB toward zero -> a low-reliability,
-    # small mastery step (a uniform interpretation is uninformative, §4.3).
+    # small mastery step (a uniform interpretation is uninformative).
     from learnloop.diagnosis import robust_composition as rc
 
     uniform_alpha = {

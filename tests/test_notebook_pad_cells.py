@@ -1,4 +1,4 @@
-"""A pad's marimo cells (spec §10.4 `cell`, §11.5): written, edited, moved and removed with the pad ops every block
+"""A pad's marimo cells (the `cell` block): written, edited, moved and removed with the pad ops every block
 uses; the notebook the runtime opens is generated from them (the same cells give the same bytes), written as a
 derived file under the vault, with a revision that follows the cells' shape, not their code; a cell's code is never
 learner text. The runtime is a recording fake here; the real sandbox is tests/test_notebook_runtime_sandbox.py."""

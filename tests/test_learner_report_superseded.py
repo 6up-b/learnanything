@@ -1,7 +1,6 @@
 """Successor mvp-0.36: a replaced learner claim is kept, so replay applies it at its own time.
 
-The Medium recorded at the rebuild-equivalence landing
-(``docs/reviews/lp-learner-report-superseded.md``): a second learner report on
+The defect (``docs/reviews/lp-learner-report-superseded.md``): a second learner report on
 one LO (a too_easy/too_hard retirement or a rung-variant request) replaced the
 LO's earlier claim of that source by DELETING it (the replace seam), though the
 earlier claim's live re-anchor had already moved mastery. Replay cannot apply a
@@ -78,8 +77,7 @@ def _rows(repository):
 
 def test_the_tag_is_one_constant_after_mvp035_and_the_latest():
 
-    # Mobile PR-4's mvp-0.37, the cold-retry reschedule's mvp-0.38, Reader RW6b's mvp-0.39 and curriculum C1's mvp-0.40 (the latest)
-    # follow it (and keep it).
+    # Every later tag, up to the latest, follows it and keeps it.
     assert SUCCESSOR_CHAIN[-53:] == ("mvp-0.35", "mvp-0.36", "mvp-0.37", "mvp-0.38", "mvp-0.39", "mvp-0.40", "mvp-0.41", "mvp-0.42", "mvp-0.43", "mvp-0.44", "mvp-0.45", "mvp-0.46", "mvp-0.47", "mvp-0.48", "mvp-0.49", "mvp-0.50", "mvp-0.51", "mvp-0.52", "mvp-0.53", "mvp-0.54", "mvp-0.55", "mvp-0.56", "mvp-0.57", "mvp-0.58", "mvp-0.59", "mvp-0.60", "mvp-0.61", "mvp-0.62", "mvp-0.63", "mvp-0.64", "mvp-0.65", "mvp-0.66", "mvp-0.67", "mvp-0.68", "mvp-0.69", "mvp-0.70", "mvp-0.71", "mvp-0.72", "mvp-0.73", "mvp-0.74", "mvp-0.75", "mvp-0.76", "mvp-0.77", "mvp-0.78", "mvp-0.79", "mvp-0.80", NOT_RIGHT_NOW_ALGORITHM_VERSION, "mvp-0.82", "mvp-0.83", "mvp-0.84", "mvp-0.85", "mvp-0.86", "mvp-0.87")
     assert TAG == "mvp-0.36" == SUCCESSOR_CHAIN[-52] and LATEST_ALGORITHM_VERSION == "mvp-0.87"
     assert PREDECESSOR == "mvp-0.35"
@@ -145,12 +143,11 @@ def test_a_new_starting_level_keeps_the_old_one_for_an_lo_first_practised_under_
 
 @pytest.mark.parametrize("version", [PREDECESSOR, TAG])
 def test_below_mvp067_a_global_claim_made_after_materialization_rebuilds_to_other_mastery(tmp_path, version):
-    """A separate class found by this stage (not its subject), kept as characterization below the tag that fixes
-    it: a claim that never re-anchors (an init-wizard starting level, a manual claim) made after an LO's row was
-    materialized (every LO is at the vault's first sync) leaves the live row as it was, while replay seeds the LO
-    from the claims in force at its first attempt, and an attempt-free LO from the claims in force at rebuild time.
-    From mvp-0.67 the seed is recorded where the row was first persisted and replayed (the test below,
-    ``tests/test_mastery_seed_replay.py``)."""
+    """A separate class (not this file's subject), kept as characterization below the tag that fixes it: a claim that
+    never re-anchors (an init-wizard starting level, a manual claim) made after an LO's row was materialized (every LO
+    is at the vault's first sync) leaves the live row as it was, while replay seeds the LO from the claims in force at
+    its first attempt, and an attempt-free LO from the claims in force at rebuild time. From mvp-0.67 the seed is
+    recorded where the row was first persisted and replayed (the test below, ``tests/test_mastery_seed_replay.py``)."""
 
     paths, vault, repository = _vault(tmp_path, version=version)
     seed_global_learner_claim(repository, "some_exposure", clock=_at(1))
@@ -178,7 +175,7 @@ def test_a_global_claim_made_after_materialization_rebuilds_to_live(tmp_path, bo
 def test_two_rung_requests_on_a_cold_lo_then_an_attempt_rebuild_to_live(tmp_path):
     """A rung request replaced by a second one on an LO never answered before.
     Each request also writes a self-report attempt (so the second claim lands
-    after an attempt, not on a zero-evidence row; review F3's correction): the
+    after an attempt, not on a zero-evidence row): the
     attempt-free case, two retirement reports and no attempt at all, is
     ``test_two_retirements_on_an_lo_without_attempts_rebuild_to_the_variance_the_replaced_one_left``."""
 
@@ -302,7 +299,7 @@ def test_random_attempts_and_learner_reports_rebuild_to_live(tmp_path, seed):
 # -- the chain and its journalled activation ----------------------------------------------------------
 
 
-# -- Codex review (2026-10-27): one transaction per report, supersession order, attempt-free history --
+# -- one transaction per report, supersession order, attempt-free history -----------------------------
 
 
 def _attempt_count(repository) -> int:
@@ -321,10 +318,10 @@ def _rebuilds_to_live(paths, repository):
 
 
 def test_two_writers_on_one_warm_lo_apply_their_reports_in_the_order_replay_reads(tmp_path, monkeypatch):
-    """Review F1. Writer A commits its replacement claim and pauses before its
+    """Writer A commits its replacement claim and pauses before its
     re-anchor; writer B reports on the same LO meanwhile. The replacement, its
     application position and its re-anchor are one transaction, so B waits for
-    A's whole report: live applies A then B, as replay does (before the fix B's
+    A's whole report: live applies A then B, as replay does (the defect: B's
     claim and re-anchor landed between A's, and the precision-weighted merges
     ran in an order replay cannot see)."""
 
@@ -375,7 +372,7 @@ def test_two_writers_on_one_warm_lo_apply_their_reports_in_the_order_replay_read
 def test_a_failure_between_the_replacement_and_its_re_anchor_leaves_the_earlier_report_in_force(
     tmp_path, monkeypatch
 ):
-    """Review F1, fault injection: the re-anchor fails after the replacement was
+    """Fault injection: the re-anchor fails after the replacement was
     written. Nothing of the report commits: the earlier report is still the one
     in force (no ``superseded_by``), no new claim is on record, and the vault
     still rebuilds to live."""
@@ -399,7 +396,7 @@ def test_a_failure_between_the_replacement_and_its_re_anchor_leaves_the_earlier_
 
 
 def _report_in_child(root, sqlite_path, item_id, reason, minutes, claim_id, conn):
-    """A second process's report whose claim id sorts BEFORE the first process's (review F2):
+    """A second process's report whose claim id sorts BEFORE the first process's:
     ULIDs are monotonic only within one process."""
 
     try:
@@ -422,7 +419,7 @@ def _report_in_child(root, sqlite_path, item_id, reason, minutes, claim_id, conn
 def test_a_replacement_from_another_process_whose_id_sorts_first_replays_after_the_claim_it_replaced(
     tmp_path, warm
 ):
-    """Review F2. Two reports on one LO in the same second at the same attempt
+    """Two reports on one LO in the same second at the same attempt
     count, the second written by another process whose claim id sorts before
     the first's. Replay places the replacing claim after the claim it replaced
     (the supersession edge), whatever the ids say: on a warm LO the two
@@ -470,7 +467,7 @@ def _set_report_config(paths, pseudo_count, level=0.70):
 
 
 def test_two_retirements_on_an_lo_without_attempts_rebuild_to_the_variance_the_replaced_one_left(tmp_path):
-    """Review F3. No attempt at all on the LO (retirements write none; rung
+    """No attempt at all on the LO (retirements write none; rung
     requests would). The first retirement report at pseudo-count 0.25 seeds the
     row at variance 4; the second, after the setting moves to 2, replaces it.
     Live keeps 4 (a re-anchor never lowers a zero-evidence row's variance); the
@@ -490,7 +487,7 @@ def test_two_retirements_on_an_lo_without_attempts_rebuild_to_the_variance_the_r
 
 
 def test_after_what_they_replaced_moves_only_a_replacement_that_would_sort_first():
-    """The ordering rule on its own (review F2): a replacing claim whose key ties
+    """The ordering rule on its own: a replacing claim whose key ties
     or sorts before the claim it replaced is placed just after it (chains
     included); every other key, and every key without a supersession edge, is
     unchanged."""
@@ -515,12 +512,12 @@ def test_after_what_they_replaced_moves_only_a_replacement_that_would_sort_first
     assert after_what_they_replaced(no_edges, keys) == keys
 
 
-#: Re-review F4: a chain longer than Python's default recursion limit (1000).
+#: A chain longer than Python's default recursion limit (1000).
 _LONG_CHAIN = 1_100
 
 
 def test_after_what_they_replaced_handles_a_chain_longer_than_the_recursion_limit():
-    """Re-review F4, the ordering rule on its own: a replacement chain longer
+    """The ordering rule on its own: a replacement chain longer
     than the default recursion limit, both already in order (keys unchanged)
     and fully inverted (each replacing claim's key sorts before what it
     replaced, so each is lifted just after its predecessor). Resolved
@@ -547,10 +544,10 @@ def test_after_what_they_replaced_handles_a_chain_longer_than_the_recursion_limi
 
 
 def test_a_report_chain_longer_than_the_recursion_limit_replays_and_seeds(tmp_path):
-    """Re-review F4 through the production seam: more sequential reports on one
+    """Through the production seam: more sequential reports on one
     warm LO than the default recursion limit, each replacing the last
     (``replace_claim_and_reanchor``). The claim stream opens over the chain and
-    the attempt-free seed reads it (before the fix both raised
+    the attempt-free seed reads it (recursion would make both raise
     ``RecursionError``), and the vault rebuilds to live."""
 
     from learnloop.learner.mastery import initial_mastery_state_for_learning_object, replace_claim_and_reanchor

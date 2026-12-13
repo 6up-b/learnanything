@@ -1,4 +1,4 @@
-"""S5 (§11.1): an intervention row only when retrieval is shown or served."""
+"""An intervention row only when retrieval is shown or served."""
 from __future__ import annotations
 
 import pytest
@@ -143,7 +143,7 @@ def test_the_switch_off_writes_nothing(textbook):
 
 @pytest.mark.parametrize("interventions_on", [True, False])
 def test_an_opened_offer_records_exposure_that_independence_reads(textbook, interventions_on):
-    """F3 (Codex sources-build review): before, opening a passage offer wrote
+    """The defect: opening a passage offer wrote
     only a retrieval intervention, so the exercise it showed stayed "unseen"."""
 
     from learnloop.instructional.exposure import independent_check_eligibility

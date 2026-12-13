@@ -1,4 +1,4 @@
-"""Local contextual retrieval P1: the space resolver seam in ``search_spans``.
+"""Local contextual retrieval: the space resolver seam in ``search_spans``.
 
 Byte-identity at the defaults and with the default left at Qwen; the Voyage
 fallback serving what Qwen does not cover (with receipts and reasons); the
@@ -122,7 +122,7 @@ def test_the_fallback_serves_a_source_qwen_does_not_cover(tmp_path, monkeypatch)
                                   "AND parent_call_id IS NULL").fetchone()[0]
     assert paid >= 2  # Qwen's query and Voyage's, each receipted
     # The space (its identity) is part of every delivery receipt; the
-    # consumer's boundary writes the deliveries (Codex review F9).
+    # consumer's boundary writes the deliveries.
     rows = _feedback(repository)
     assert [row["event"] for row in rows] == ["query"] and rows[0]["consumer"] == "library"
     feedback.deliver(loaded(paths), repository, result, [hit.key for hit in result.hits])
@@ -259,10 +259,10 @@ def test_the_seed_serves_while_the_learned_rule_is_only_logged(tmp_path, monkeyp
     selection = learned.space_selection
     assert selection["weights"]["source"] == "learned"
     assert "voyage" in selection["contributing"] and client.query_calls
-    # Codex review F14: the posterior's rrf_k serves with its coefficients.
+    # The posterior's rrf_k serves with its coefficients.
     assert selection["rrf_k"] == 15.0
-    # Codex review F7: a Thompson draw, its query propensities logged. Under
-    # the policy (re-review F18), Qwen alone covers the second source, so it
+    # A Thompson draw, its query propensities logged. Under the policy, Qwen
+    # alone covers the second source, so it
     # is selected for every draw (its stand-in), and the set's probability is
     # Voyage's being drawn positive.
     propensity = selection["weights"]["query_propensity"]
@@ -271,7 +271,7 @@ def test_the_seed_serves_while_the_learned_rule_is_only_logged(tmp_path, monkeyp
 
 
 def test_a_successor_space_never_inherits_its_predecessors_weights(tmp_path, monkeypatch):
-    """Codex review F12: a posterior learned for one Voyage model is not the
+    """A posterior learned for one Voyage model is not the
     posterior of another: the new space is a new list, at its own prior."""
 
     paths, repository = _vault(tmp_path)
@@ -318,7 +318,7 @@ def test_exploration_is_its_own_switch_and_logs_its_delivered_propensities(tmp_p
 
 
 def test_the_fallback_query_spends_from_the_callers_budget_and_is_planned(tmp_path, monkeypatch):
-    """Codex review F2: a Voyage query is admitted against the caller's budget
+    """A Voyage query is admitted against the caller's budget
     (a zero budget sends nothing) and the dry run plans it."""
 
     from learnloop.ai.spend import SpendBudget
@@ -356,7 +356,7 @@ class _DownEmbedder(HashingEmbedder):
 
 
 def test_a_failed_query_hands_its_sources_to_an_available_fallback(tmp_path, monkeypatch):
-    """Codex review F6: Qwen and Voyage both cover the book; Qwen holds the
+    """Qwen and Voyage both cover the book; Qwen holds the
     weight, but its query fails. Voyage answers for it, and coverage counts
     only what an answered query covers."""
 
@@ -376,18 +376,18 @@ def test_a_failed_query_hands_its_sources_to_an_available_fallback(tmp_path, mon
     clear_cache()
     alone = search_spans(loaded(paths2), repository2, QUERY, library_scope(repository2), deep=True, rewrite=False,
                          embedder=HashingEmbedder(), pool="hybrid_rrf", consumer="library")
-    assert alone.space_selection == {}  # (resolver off: today's path)
+    assert alone.space_selection == {}  # (resolver off: the default path)
 
 
 def test_a_challenger_learns_its_way_up_from_resolver_receipts(tmp_path, monkeypatch):
-    """Codex review F7, through the production path: Qwen covers everything and
+    """Through the production path: Qwen covers everything and
     is the default; Voyage starts at zero weight. With learned fusion on, the
     Thompson draws query Voyage some of the time, its ranks are observed, the
     learner opens what Voyage ranks first, and the refit raises Voyage's
     weight. No rank or posterior is injected: every row is the resolver's.
 
     The draws' seeds run in call order: a receipt's id is random, and the draws
-    it seeds decide the history. One gate failed here with learned_weights None
+    it seeds decide the history. One run failed here with learned_weights None
     (0 of 259 reruns did), so the assertion must not rest on the draw."""
 
     seeds = itertools.count(1)
@@ -430,7 +430,7 @@ def test_a_challenger_learns_its_way_up_from_resolver_receipts(tmp_path, monkeyp
 
 
 def test_ordinary_use_completes_the_loop_opens_ask_citations_and_the_background_refit(tmp_path, monkeypatch):
-    """Codex review F11: the library search hands back its receipt for the
+    """The library search hands back its receipt for the
     open signal; a library ask's tutor citations join the ask's own
     deliveries; the ingest host refits at its start and then nightly, only
     when receipts arrived."""
@@ -496,7 +496,7 @@ def test_the_open_rpc_records_nothing_with_the_switches_off(tmp_path):
 
 
 def test_an_unknown_rewrite_is_planned_at_its_largest_encoding_and_never_found_cached(tmp_path, monkeypatch):
-    """Codex re-review F2: a dry run cannot know the rewrite's text, so both
+    """A dry run cannot know the rewrite's text, so both
     query embeddings plan it at MAX_QUERY_CHARS code points of four UTF-8
     bytes (a valid 2,000-character CJK rewrite admits under the plan, never
     2,000 ASCII bytes), and a placeholder is never looked up in a cache."""
@@ -512,7 +512,7 @@ def test_an_unknown_rewrite_is_planned_at_its_largest_encoding_and_never_found_c
     plan = library.plan_library_search(loaded(paths), repository, query=question, deep=True)
     assert plan["rewrite"]["status"] == "would_call", plan["rewrite"]
     largest = "\U0001d400" * MAX_QUERY_CHARS  # four UTF-8 bytes each
-    cjk = "基" * MAX_QUERY_CHARS  # a valid rewrite of the reviewer's probe
+    cjk = "基" * MAX_QUERY_CHARS  # a valid rewrite at the length limit
     fallback = plan["fallback_query_embedding"]
     assert fallback["estimated_tokens"] == (fallback_space.token_upper_bound(question)
                                             + fallback_space.token_upper_bound(largest))
@@ -532,7 +532,7 @@ def test_an_unknown_rewrite_is_planned_at_its_largest_encoding_and_never_found_c
 
 
 def test_a_cli_budget_has_room_for_every_query_encoder_and_the_rewrite(tmp_path, monkeypatch):
-    """Codex re-review F17: the rewrite (one candidate), Qwen's query and its
+    """The rewrite (one candidate), Qwen's query and its
     rewrite (two), then Voyage's two for a source only it covers, all under
     one roomy ``learnloop sources search`` budget: Voyage is admitted."""
 
@@ -558,7 +558,7 @@ def test_a_cli_budget_has_room_for_every_query_encoder_and_the_rewrite(tmp_path,
 
 
 def test_the_logged_selection_probability_is_the_resolvers_joint_one(tmp_path, monkeypatch):
-    """Codex re-review F18, through the resolver: under a zero-mean posterior
+    """Through the resolver: under a zero-mean posterior
     with independent coefficients, the selection logged with each query is
     the joint probability of the set it chose, the forced cheapest fallback
     included (Qwen alone: 1/2; Voyage alone or both: 1/4), and the fit's

@@ -1,9 +1,7 @@
-"""Router R2b + R2c landing onto main (docs/reviews/router-r2bc.md, "Landing onto main").
+"""Router R2b and R2c beside the Reader's "check me", the tutor delivery fixes and OCR
+(docs/reviews/router-r2bc.md, "Landing onto main"). The compositions checked here:
 
-Main gained RW3a (the Reader's "check me"), the tutor delivery fixes and
-GLM-OCR after the branch's base. The compositions checked here:
-
-* **RW3a's "check me" under the mixture.** At mvp-0.24 Today's blocks are
+* **The Reader's "check me" under the mixture.** At mvp-0.24 Today's blocks are
   drawn from the model mixture and a read may leave the next block's decision
   open. "Check me" still goes through ``plan_learner_pick``: the pick logs
   exactly one router decision (the learner's own, no propensity) or none (a
@@ -100,12 +98,12 @@ def _answer_binds_by_presentation(paths, ctx, session_id, check, step):
     return submitted["attemptId"], outcomes
 
 
-# -- RW3a's "check me" under the mixture ------------------------------------------------------
+# -- the Reader's "check me" under the mixture ------------------------------------------------
 
 
-#: RW3a's cases under the mixture. Not ``new_pick_block``: it needs an open plan without the checked item, and at B no
-#: budget gives one with the items valued without their difficulty labels (since the second version floor); the new
-#: pick block's own decision is pinned at the head by ``test_reader_rw3a_landing.py``.
+#: The "check me" cases under the mixture. Not ``new_pick_block``: it needs an open plan without the checked item, and
+#: at B no budget gives one with the items valued without their difficulty labels (since the second version floor); the
+#: new pick block's own decision is pinned at the head by ``test_reader_rw3a_landing.py``.
 MIXTURE_CASES = sorted(set(CASES) - {"new_pick_block"})
 
 
@@ -334,7 +332,7 @@ def test_router_embeddings_and_the_source_backfill_each_answer_to_their_own_guar
         ("completed", "complete")] * 2
 
     # 4. The backfill's cap spent out: a third extraction's backfill is held
-    # over budget, while the router (its guard raised again) embeds as before.
+    # over budget, while the router (its guard raised again) still embeds.
     _set_line(root, r"^max_daily_cost_usd = [0-9.]+$", "max_daily_cost_usd = 5.0")
     _set_line(root, r"^backfill_enabled = true$", "backfill_enabled = true\nsource_backfill_max_cost_usd = 0.0")
     _reload(env)

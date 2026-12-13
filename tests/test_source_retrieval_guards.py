@@ -1,11 +1,10 @@
-"""Slice 2 T6 review fixes: what the tutor's retrieval may never read, and what it costs.
+"""Source retrieval: what the tutor's retrieval may never read, and what it costs.
 
-F1: an item's own exercise and solution never reach the tutor, short numeric
+An item's own exercise and solution never reach the tutor, short numeric
 answers included, and a cited span's overlap with the expected answer is a
-reveal. F6/F7: assessment material is excluded in every extraction and for
-every locator shape. F8: nothing is paid for when verification cannot run.
-F10: at most four spans. F11: one listwise judge. F13: the manifest names the
-spans the tutor saw.
+reveal. Assessment material is excluded in every extraction and for every
+locator shape. Nothing is paid for when verification cannot run. At most four
+spans; one listwise judge; the manifest names the spans the tutor saw.
 """
 from __future__ import annotations
 
@@ -108,7 +107,7 @@ def _members(*extra):
 
 
 def _with_problem_set(tmp_path):
-    """The review's F1 reproduction: a problem set whose exercise is linked to the item."""
+    """The reproduction: a problem set whose exercise is linked to the item."""
 
     paths, repository = build_retrieval_vault(tmp_path / "vault")
     seed_source(repository, source_id="src_ps", revision_id="rev_ps", extraction_id="ext_ps",
@@ -138,7 +137,7 @@ def _provider(llm=None, **kwargs):
                              clock=CLOCK, **kwargs), llm
 
 
-# --- F1 -------------------------------------------------------------------------------------
+# --- an item's own exercise never reaches the tutor -----------------------------------------
 
 
 def test_short_answers_are_measured_in_source_spans():
@@ -279,7 +278,7 @@ def test_linked_spans_without_retrieval_are_not_debited(tmp_path):
     assert "source_review" not in kinds  # the kill-switch path is unchanged
 
 
-# --- F6, F7 ---------------------------------------------------------------------------------
+# --- assessment material in every extraction ------------------------------------------------
 
 
 def test_an_exam_reimport_is_excluded_whatever_revision_the_set_pins(tmp_path):
@@ -322,7 +321,7 @@ def test_an_assessment_link_without_an_extraction_excludes_its_sources_extractio
 def test_a_unit_override_is_resolved_on_its_reading_and_an_unmarked_reimport_is_held_back_whole(tmp_path):
     """An exam unit override is resolved on the reading its scope names. The
     book's re-import (a new revision, units renumbered) never inherits it by
-    label (protection redesign, re-read safety 2026-10-15): with no exam
+    label: with no exam
     material marked on it, the whole re-import stays out of teaching until the
     owner marks it."""
 
@@ -373,7 +372,7 @@ def seed_source_extraction(repository, revision_id, extraction_id, units):
     _persist(repository, ir, revision_id=revision_id, extraction_id=extraction_id)
 
 
-# --- F8 -------------------------------------------------------------------------------------
+# --- nothing paid when verification cannot run ----------------------------------------------
 
 
 def test_nothing_is_paid_for_when_verification_cannot_run(tmp_path):
@@ -392,7 +391,7 @@ def test_nothing_is_paid_for_when_verification_cannot_run(tmp_path):
     assert manifest["reason"].startswith("verification skipped: metered route")
 
 
-# --- F10, F11, F13 --------------------------------------------------------------------------
+# --- four spans, one judge, the manifest ----------------------------------------------------
 
 
 def test_at_most_four_spans_reach_the_tutor(tmp_path):

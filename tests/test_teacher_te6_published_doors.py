@@ -1,5 +1,5 @@
-"""Teacher TE6: a delayed check published by its serve, opened or not, reaches no AD model input until answered, and
-every door sees it again once it is.
+"""Generated delayed checks: a delayed check published by its serve, opened or not, reaches no AD model input until
+answered, and every door sees it again once it is.
 
 From its serve to its answer the check is held for an assessment, as an exam item is (``exam_material.held_items``):
 the class's own tests (``tests/test_assessment_hold.py``, ``tests/test_assessment_hold_census.py``) walk its doors for

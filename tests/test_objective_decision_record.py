@@ -1,5 +1,5 @@
-"""Refactor E2 (rule L6): the objective choice returns its own ``plan_block`` record, and the record the container
-writes from it is the one the container derived from the chooser's record dict before, field for field.
+"""The objective choice returns its own ``plan_block`` record (a core returns its record), and the record the
+container writes from it is, field for field, the one the container derives from the chooser's record dict.
 
 A plan journey on the wide vault with the objective serving (both models answering and the stop coin at its highest
 rate, so offered stops, present-next and the policy arm all occur; then no model at all), every boundary's

@@ -1,4 +1,4 @@
-"""Reader CA2, the Codex review of the Astra fixes, F4: the handoff that keeps
+"""The Reader's one Ask: the handoff that keeps
 one metered Ask allowance across answer box -> Work in Steps -> Reader is
 committed with the open (or resume) that exposes the problem, never after it.
 

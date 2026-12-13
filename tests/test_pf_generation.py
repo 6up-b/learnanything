@@ -1,4 +1,4 @@
-"""PF-b generate -> verify -> filter -> select -> publish (Slice 2 §5.3-§5.4, §13 PF gates)."""
+"""PF-b generate -> verify -> filter -> select -> publish."""
 from __future__ import annotations
 
 import hashlib
@@ -461,7 +461,7 @@ def test_an_unparseable_parent_reference_records_the_parents_zero_rate_and_no_la
         assert row["difficulty"] is None and row["difficulty_source"] is None
 
 
-# -- Codex review F1: every PF role is an isolated, tool-free turn -------------------------
+# -- every PF role is an isolated, tool-free turn ------------------------------------------
 
 
 class _NonIsolating(PFFake):
@@ -505,7 +505,7 @@ def test_a_route_that_cannot_isolate_is_refused_before_any_request(pf):
     assert not rows(repository, "status='published'")
 
 
-# -- Codex review F3: a final isomorph always has a passing structure check ----------------
+# -- a final isomorph always has a passing structure check ---------------------------------
 
 
 @needs_bwrap
@@ -542,7 +542,7 @@ def test_an_isomorph_verdict_without_preserved_checkpoints_is_never_a_final_isom
     assert all(row["final_relation"] != "isomorph" for row in rows(repository, "round='r2'"))
 
 
-# -- Codex review F6: publication recovery preserves existing practice state --------------
+# -- publication recovery preserves existing practice state -------------------------------
 
 
 @needs_bwrap
@@ -588,7 +588,8 @@ def test_publication_recovery_never_erases_scheduling_state(pf, monkeypatch):
 
 @needs_bwrap
 def test_a_degenerate_equivalence_check_verifies_no_ensemble_candidate(pf):
-    """F10's production twin: the same confirmation rule guards the solve-first agreement."""
+    """The production twin of the sandbox's negative controls (``tests/test_pf_sandbox.py``): the same confirmation
+    rule guards the solve-first agreement."""
     from tests.pf_fakes import ALWAYS_TRUE_CHECK
 
     _, repository, paths = pf
@@ -601,7 +602,7 @@ def test_a_degenerate_equivalence_check_verifies_no_ensemble_candidate(pf):
         == {"degenerate_check"}
 
 
-# -- Codex review F7: a new round generates new material; a resumed job reuses its own -----
+# -- a new round generates new material; a resumed job reuses its own ----------------------
 
 
 @needs_bwrap
@@ -627,7 +628,7 @@ def test_a_new_round_asks_the_proposers_again_with_its_own_generation_seed(pf):
     assert all_calls(again) == 0
 
 
-# -- Codex review F2: a quote must support the answer, not merely appear in the source -----
+# -- a quote must support the answer, not merely appear in the source ----------------------
 
 
 def _with_parent_quote(paths, quote):
@@ -678,7 +679,7 @@ def test_an_unrelated_or_contradicted_quote_never_verifies_a_reference(pf):
 @needs_bwrap
 @pytest.mark.parametrize("failure", ["interrupted", "provider_failed"])
 def test_a_quote_check_without_its_span_support_verdict_is_never_verified(pf, tmp_path, failure):
-    """Codex re-review F15: the exact-quote pass alone never reports a verified reference."""
+    """The exact-quote pass alone never reports a verified reference."""
     from learnloop.ai.errors import AIProviderUnavailable
     from learnloop.ops.pf_reports import pilot_report
 
@@ -715,7 +716,7 @@ def test_a_quote_check_without_its_span_support_verdict_is_never_verified(pf, tm
 
 
 def test_each_path_is_verified_only_by_its_complete_reference_contract():
-    """Codex re-review F15: every required check, all passing; an unknown path never verifies."""
+    """Every required check, all passing; an unknown path never verifies."""
     def verdicts(*checks, failing=()):
         return {"references": {(check, "v1"): ("fail" if check in failing else "pass", {"check": check})
                                for check in checks}}
@@ -732,7 +733,7 @@ def test_each_path_is_verified_only_by_its_complete_reference_contract():
     assert not store.verdict_verified(verdicts("panel_agreement"), "unknown_path")
 
 
-# -- Codex review F14: every filter and deterministic selection verdict is ledgered --------
+# -- every filter and deterministic selection verdict is ledgered --------------------------
 
 
 @needs_bwrap
@@ -812,7 +813,7 @@ def test_publication_reads_the_ledger_so_forged_workflow_state_cannot_publish(pf
         publish_candidate(load_vault(paths.root), repository, near["id"], clock=DAY)
 
 
-# -- Codex review F5: publication revalidates the judged parent contract -------------------
+# -- publication revalidates the judged parent contract ------------------------------------
 
 
 @needs_bwrap
@@ -854,10 +855,10 @@ def test_a_selection_whose_parent_contract_changed_is_never_published(pf, change
 
 @needs_bwrap
 def test_a_published_variant_of_a_textbook_exercise_keeps_its_own_verification(pf):
-    """Codex sources-build review F11: PF verified the variant, then publication
-    copied ``canonical_exercise`` (``variant_of``) and the C3 gate read it as an
-    unchecked exercise import (``model_answer``). The publication now records a
-    check bound to the published content, from PF's own verification of it."""
+    """The defect: PF verified the variant, then publication copied
+    ``canonical_exercise`` (``variant_of``) and the exam-scope gate read it as an
+    unchecked exercise import (``model_answer``). The rule: the publication records
+    a check bound to the published content, from PF's own verification of it."""
 
     from learnloop.db.stores.source_service import (
         VERIFIED_STATUSES, effective_key_status, key_checks_for_item, reference_content_hash,

@@ -1,4 +1,4 @@
-"""KM2b — consumer re-key: consumers read canonical shared facet state, and the
+"""Consumer re-key: consumers read canonical shared facet state, and the
 legacy per-LO write bridge is retired.
 
 Drives real attempts through the write path on the shared hand-authored

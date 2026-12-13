@@ -133,7 +133,8 @@ def test_production_mints_a_new_random_calibration_model_id_for_each_vault_and_k
 
 def test_the_lane_fixes_only_the_model_ids_so_two_vaults_draw_the_same_bound(tmp_path):
     """Fail-first: with only the schema ids fixed, two vaults seeded alike resolved different model hashes (the global
-    prior's id is in it), so their certainty bounds differed about 1 run in 60 (the AD3 reading flake)."""
+    prior's id is in it), so their certainty bounds differed about 1 run in 60 (a flake in the subject-view reading
+    tests)."""
 
     from tests.daily_plan_fakes import MovableClock
 

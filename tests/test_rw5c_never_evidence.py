@@ -1,4 +1,4 @@
-"""Reader RW5c (G23h): "checked" is never evidence, mastery, certification or help weight (spec §11.2)."""
+"""Checked labels: "checked" is never evidence, mastery, certification or help weight."""
 
 from __future__ import annotations
 

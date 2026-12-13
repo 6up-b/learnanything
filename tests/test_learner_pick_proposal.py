@@ -1,4 +1,4 @@
-"""S0: a picked proposal is served through the plan's learner pick and leaves its usage verdict."""
+"""A picked proposal is served through the plan's learner pick and leaves its usage verdict."""
 from __future__ import annotations
 
 import pytest
@@ -72,7 +72,7 @@ def test_not_what_i_asked_keeps_the_learner_text(ctx):
     assert "I wanted a proof, not a computation" in rationale
 
 
-# -- Codex sources-build review F16: selection before serving, delivery after it ----------------
+# -- selection before serving, delivery after it ------------------------------------------------
 
 
 def test_a_failed_pick_leaves_no_delivered_intervention(ctx, monkeypatch):
@@ -95,8 +95,8 @@ def test_a_failed_pick_leaves_no_delivered_intervention(ctx, monkeypatch):
 
 
 def _without_r1_logging(context, paths):
-    """Router R1 (merged on main) logs every plan block decision by default;
-    these tests hold it off to isolate the delivery's own contract."""
+    """The router logs every plan block decision by default; these tests hold
+    it off to isolate the delivery's own contract."""
 
     set_config(paths, "router", log_decisions=False)
     context.load(paths.root)
@@ -105,23 +105,23 @@ def _without_r1_logging(context, paths):
 
 @pytest.mark.parametrize("promoted", [None, "pi_svd_define_001"])
 def test_the_delivery_carries_r1s_decision_of_the_block_that_served_it(ctx, monkeypatch, promoted):
-    """With router R1 merged, the block that serves the pick has R1's
-    ``plan_block`` row as its ``decision_ref``; the delivery names that row.
+    """The block that serves the pick has the router's ``plan_block`` row as
+    its ``decision_ref``; the delivery names that row.
 
     Greedy (``None``), the picked item is planned and its block (the chooser's)
     serves it. With the scheduler's draw on ``pi_svd_define_001`` the plan's
     first block is that item's, so the pick is outside the plan and its own
-    one-item block serves it, with its own logged decision (R2a review F4).
-    Before F4 that block logged none: this was the test's flake (the draw
-    lands there in about one session in forty)."""
+    one-item block serves it, with its own logged decision. A block that
+    logged none would make this test flaky (the draw lands there in about one
+    session in forty)."""
 
     _draw(monkeypatch, promoted)
     context, paths = ctx
     # The router's kill switch off: both cases are DL1's chooser pair, which builds the plan up front from the
     # scheduler's pool (the greedy block's propensity 1, the seeded draw's promotion). With the router on, the
     # staged frame's pool ignores the scheduler's draw and the objective plans one block at a time, so the pick is
-    # never inside the plan; the delivery's own contract on the head is the next test's. RO5's check arm at zero
-    # too: it still places its block with the router off (ledger D-17), which DL1's pair never had.
+    # never inside the plan; the delivery's own contract on the head is the next test's. The randomized check arm
+    # at zero too: it still places its block with the router off (ledger D-17), which DL1's pair never had.
     set_config(paths, "router", enabled=False)
     append_config_toml(paths.root, RANDOMIZED_CHECKS_OFF)
     context.load(paths.root)
@@ -229,9 +229,9 @@ def test_an_import_that_has_not_written_the_item_is_refused_before_serving(ctx, 
 
 @pytest.mark.parametrize("kind", ["item", "imported_exercise"])
 def test_with_the_plan_off_delivery_is_recorded_when_the_item_is_opened(ctx, kind):
-    """Codex re-review F10: with the plan off, clicking a proposal recorded
-    S5's delivery at once, although the item is served only when the learner
-    opens it from the open list. The pick records the selection; the open
+    """The defect: with the plan off, clicking a proposal recorded the delivery
+    at once, although the item is served only when the learner opens it from
+    the open list. The pick records the selection; the open
     (``get_practice_item`` with the proposal identity) records the delivery,
     once however often the item is loaded."""
 
@@ -262,7 +262,7 @@ def _reserve_for_an_exam(repository, item_id):
 
 
 def test_a_pick_of_an_item_reserved_for_an_exam_since_its_proposal_is_refused_before_serving(ctx):
-    """Exam protection (2026-10-13, gap c): the plan's pick re-checks the exam
+    """Exam protection: the plan's pick re-checks the exam
     reservation, so nothing is recorded or served."""
 
     context, _paths = ctx

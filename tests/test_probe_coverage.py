@@ -1,4 +1,4 @@
-"""Hypothesis-contrast / family coverage report (spec §9.5, Checkpoint 3.3)."""
+"""Hypothesis-contrast / family coverage report."""
 
 from __future__ import annotations
 
@@ -36,7 +36,7 @@ def test_report_flags_uncovered_contrasts_without_bindings(tmp_path):
 
 def test_direct_plus_shifted_bindings_cover_a_contrast(tmp_path):
     loaded, repository = _setup(tmp_path)
-    # A shifted instrument alone is not §9.5 coverage...
+    # A shifted instrument alone is not coverage...
     admit_probe_instrument_card(repository, items=("pi_svd_define_001",))
     ensure_instrument_card(loaded, repository, LO_ID, PERTURBATION_V1, clock=CLOCK)
     partial = family_coverage_report(loaded, repository)

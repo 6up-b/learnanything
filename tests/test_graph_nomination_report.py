@@ -1,4 +1,4 @@
-"""Slice 2 T5 report: nomination recall on doctor-found duplicates (spec §13)."""
+"""The graph nomination report: nomination recall on doctor-found duplicates."""
 
 from __future__ import annotations
 

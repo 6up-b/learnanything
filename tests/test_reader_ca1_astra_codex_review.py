@@ -1,17 +1,16 @@
-"""Reader CA1, the Codex review of the Astra batch fixes (F1-F3).
+"""The Reader's problem as printed: stem-only boundaries, stimulus figures and partial prints.
 
-* F1 (High): a free crop needs an affirmative stem-only boundary. A block
+* A free crop needs an affirmative stem-only boundary. A block
   with words after the statement ("Compute 2+2. The answer is 4.") gives
   no free crop, whatever the leak matcher says (it ignores a lone digit and
   a short word), and neither does an owned block that shares no words with
   the statement (nothing says it is the stem).
-* F2 (High): a single-exercise import keeps the figure the author calls
+* A single-exercise import keeps the figure the author calls
   its stimulus, whether or not the statement echoes the figure's text, so
   a check on your own still shows the figure; a problem with no free crop
-  keeps it too. One the author does not call stimulus is not (the Astra
-  redesign: roles from the author's structured output, never from words;
-  rewritten from the lexical rule these tests first pinned).
-* F3 (Medium): a block the import's check names as the book's solution that
+  keeps it too. One the author does not call stimulus is not (roles come from
+  the author's structured output, never from words).
+* A block the import's check names as the book's solution that
   also holds part of the statement is not dropped from the crop (a partial
   print): the whole crop is withheld, the original page still offered.
 
@@ -104,8 +103,8 @@ def _text(span: str) -> str:
 
 def _import(paths, repository, spans: list[str], statement: str, answer: str, *,
             roles: dict[str, str] | None = None) -> str:
-    """``roles``: the author's figure roles (the Astra redesign: a figure is
-    the problem's only as a validated ``stimulus``)."""
+    """``roles``: the author's figure roles (a figure is the problem's only as
+    a validated ``stimulus``)."""
 
     from learnloop.content.authoring import exercise_authoring as EX
     from learnloop.content.authoring.ai_contracts import ExerciseAuthoring, FigureRolePayload
@@ -131,7 +130,7 @@ def _no_free_crop(view: dict, span: str) -> None:
     assert view["originalPage"]["extractionId"] == EXT and view["originalPage"]["spanId"] == span
 
 
-# -- F1: an affirmative stem-only boundary -------------------------------------------------------------
+# -- an affirmative stem-only boundary -----------------------------------------------------------------
 
 
 @pytest.mark.parametrize(("span", "statement", "answer"), [
@@ -142,7 +141,7 @@ def test_words_after_the_statement_in_its_block_give_no_free_crop(seeded, warm, 
     from learnloop.tutor.tutor_qa import span_leaks_expected
 
     paths, ctx, repository = seeded
-    # The leak matcher alone would call the block safe (the review's scenario).
+    # The leak matcher alone would call the block safe (the reported scenario).
     assert not span_leaks_expected(_text(span), answer)
     item_id = _import(paths, repository, [span], statement, answer)
     assert _owned(paths, item_id) == [True]
@@ -169,7 +168,7 @@ def test_an_owned_block_sharing_no_words_with_the_statement_gives_no_free_crop(s
     _no_free_crop(_view(ctx, item_id), "a1")
 
 
-# -- F2: the stimulus figure of a single-exercise import -----------------------------------------------
+# -- the stimulus figure of a single-exercise import ---------------------------------------------------
 
 
 def test_a_statement_that_names_but_does_not_echo_its_figure_keeps_it(seeded, warm):
@@ -200,7 +199,7 @@ def test_a_paraphrased_statement_keeps_its_figure_for_a_check_on_your_own(seeded
 
 
 def test_a_figure_the_statement_does_not_refer_to_is_not_its_stimulus(seeded, cold):
-    """Codex re-review F5: selected is not enough. The author did not call
+    """Selected is not enough. The author did not call
     the figure beside "Compute 2+2." its stimulus, so it is not shown."""
 
     paths, ctx, repository = seeded
@@ -214,7 +213,7 @@ def test_a_paraphrase_shows_no_free_crop_of_its_figure_alone(seeded, warm):
     _no_free_crop(_view(ctx, item_id), "t1")
 
 
-# -- F3: a named solution block that also holds part of the statement -----------------------------------
+# -- a named solution block that also holds part of the statement ---------------------------------------
 
 
 def test_a_named_solution_block_holding_part_of_the_statement_withholds_the_whole_crop(seeded, warm):

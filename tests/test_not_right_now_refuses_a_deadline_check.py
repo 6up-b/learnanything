@@ -1,14 +1,14 @@
 """"Not right now" is never offered on a question that is a measurement with a deadline, and the server refuses it.
 
-Before, a deferral of an open check either ended it on the learner's word (recorded as a declined cold opportunity,
+The defect: a deferral of an open check either ended it on the learner's word (recorded as a declined cold opportunity,
 whether or not the learner had seen the question) or held it past the moment it fell due; the phone's waiting room
-offered "Not right now" on such a question with nothing said. Now a due cold retry or certification check taken cold,
-a due "Check once", the day's randomized check and an exam-class item refuse the deferral on every surface (the
+offered "Not right now" on such a question with nothing said. The rule: a due cold retry or certification check taken
+cold, a due "Check once", the day's randomized check and an exam-class item refuse the deferral on every surface (the
 practice serve offers no control and says why, the RPC refuses with ``not_deferrable`` and writes nothing, the waiting
-room never lists one), and a check falling due later is served when it falls due, whatever the backoff of the
-question put off. The refusal is decided before the queue is prepared (a refused deferral leaves every stored value as
-it was), reads a frozen self-grade's own disclosure as submit does, and applies from the successor tag only: below
-it every deferral is accepted and recorded, as before.
+room never lists one), and a check falling due later is served when it falls due, whatever the backoff of the question
+put off. The refusal is decided before the queue is prepared (a refused deferral leaves every stored value as it was),
+reads a frozen self-grade's own disclosure as submit does, and applies from the successor tag only: below it every
+deferral is accepted and recorded, as the predecessor records it.
 """
 
 from __future__ import annotations
@@ -247,7 +247,7 @@ def test_a_refused_deferral_prepares_no_queue_settles_nothing_and_starts_no_job(
     _refused_and_nothing_written(iv.root, ctx, session_id, "pi_b1")
 
     assert prepared == []
-    # The same deferral of an ordinary question prepares the queue as before (the spy sees it).
+    # The same deferral of an ordinary question still prepares the queue (the spy sees it).
     call(ctx, "practice.defer_not_now", {"practiceItemId": "pi_a1", "sessionId": session_id})
     assert prepared == [session_id]
 
@@ -279,7 +279,7 @@ def test_below_the_tag_a_due_check_and_a_probe_are_put_off_and_recorded_as_befor
         assert len(added) == 1 and added[0][1] == "pi_extra_1"
         assert {**after, "item_deferrals": before["item_deferrals"]} == before
         counts.append((reply["backoffDays"], reply["needsTriage"]))
-    # The rows drive the backoff and the third deferral's triage, as before.
+    # The rows drive the backoff and the third deferral's triage, as the predecessor's do.
     assert counts == [(1, False), (3, False), (7, True)]
     assert task_status(older.root, task_id) in ("pending", "served")
     assert call(ctx, "practice.defer_not_now", {"practiceItemId": "pi_extra_2", "sessionId": session_id})["backoffDays"] == 1

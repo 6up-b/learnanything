@@ -1,6 +1,6 @@
-"""The probe router's continuation (G2 review R8, R9; ``learnloop.daily_plan.probe_continuation``): one router decision
-per next observation of a router-owned episode, drawn and logged with its exact served distribution, consumed by every
-door through the pin it commits, or a stop that completes the episode with ``router_stop``.
+"""The probe router's continuation (ledger G2-R8, G2-R9; ``learnloop.daily_plan.probe_continuation``): one router
+decision per next observation of a router-owned episode, drawn and logged with its exact served distribution, consumed
+by every door through the pin it commits, or a stop that completes the episode with ``router_stop``.
 
 Each case starts from a learner-lane probe the router selected (the probe coin fixed to ask) and the learner accepted
 and answered, on a learning object with a second instrument (``tests/probe_router_owned_helpers.py``).

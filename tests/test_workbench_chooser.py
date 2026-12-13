@@ -1,5 +1,4 @@
-"""Reader workbench RW2b + hints H3: the ladder's suggestion, its draw and its fallback (spec_reader_workbench_v1 §5.5;
-G12, G62, G63; adaptive hints G-H7, G-H8).
+"""The Reader workbench and adaptive hints: the ladder's suggestion, its draw and its fallback.
 
 One Decider request over the five rungs' options (in ``DECIDER_TASKS``,
 never a chat fallback), with the workbench's typed state (the check's summary
@@ -123,7 +122,7 @@ def test_argmax_logs_one(tmp_path):
     assert _hint_rows(paths, wb)[0]["propensity"] == 1.0
 
 
-# -- the fallback (G62, G-H8) ---------------------------------------------------------------------------
+# -- the fallback ---------------------------------------------------------------------------------------
 
 
 @pytest.mark.parametrize("config,chooser", [
@@ -168,7 +167,7 @@ def test_the_help_style_override_reaches_the_decider_and_changes_only_the_sugges
     assert ctx.require_vault()[0].config.hints.help_style == "balanced"
 
 
-# -- kinds, maps, waypoints and the learner's picks (G63) ---------------------------------------------
+# -- kinds, maps, waypoints and the learner's picks ---------------------------------------------------
 
 
 @pytest.mark.parametrize("level", [1, 2, 3, 4, 5])

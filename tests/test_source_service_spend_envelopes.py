@@ -1,4 +1,4 @@
-"""F2 (Codex sources-build review): the service's money caps are enforced
+"""The service's money caps are enforced
 before each physical request, shared across operations and threads; dry runs
 report numbers; subscription requests are estimated from tokens, never capped."""
 from __future__ import annotations
@@ -57,12 +57,12 @@ def _import(paths, repository, span, llm):
 
 
 def test_one_import_is_bounded_by_its_cap_across_all_its_operations(tmp_path):
-    """Before: the solution match, authoring, the ladder and the family judge
-    each got a fresh budget (authoring none at all), so one import could spend
-    several caps. At $10 per million the solution match reserves about $0.04,
-    authoring about $0.27 (its prompt grew with the criteria-by-fact rule,
-    method-explicit items, and its schema with figure roles, the Astra
-    redesign) and the span-support check $0.04: each fits a $0.32 cap
+    """A fresh budget for each of the solution match, authoring, the ladder and
+    the family judge (authoring none at all) would let one import spend several
+    caps. At $10 per million the solution match reserves about $0.04, authoring
+    about $0.27 (its prompt carries the criteria-by-fact rule and
+    method-explicit items, its schema figure roles) and the span-support check
+    $0.04: each fits a $0.32 cap
     alone, the three together do not."""
 
     paths, repository, spans = _metered_vault(tmp_path, import_max_cost_usd=0.32, max_daily_cost_usd=10.0)
@@ -212,7 +212,7 @@ def test_spend_since_counts_a_request_in_the_first_second_of_a_run(tmp_path, sin
     assert spent["usd"] == pytest.approx(0.002)
 
 
-# -- Codex re-review F2: every service operation under the daily cap; shared reservations ----------
+# -- every service operation under the daily cap; shared reservations ------------------------------
 
 
 def _spent_out(tmp_path):
@@ -290,7 +290,7 @@ def test_the_daily_cap_is_shared_by_concurrent_processes(tmp_path):
     assert str(outcome["b"]).startswith("refused"), outcome
 
 
-# -- Codex third pass F2: receipts from before the ledger PLUS reservations, never max(...) ----------
+# -- receipts from before the ledger PLUS reservations, never max(...) -------------------------------
 
 
 def _prior_receipt(repository, usd: float) -> None:
@@ -318,9 +318,9 @@ def _two_processes(paths, repository):
 
 
 def test_prior_receipts_and_reservations_in_flight_add_up_under_the_cap(tmp_path):
-    """Third pass F2: with $0.80 of service receipts from before the ledger and
-    a $1 cap, two concurrent $0.15 reservations were both admitted ($1.10
-    committed) because the total was ``max(ledger, receipts)``."""
+    """With $0.80 of service receipts from before the ledger and a $1 cap, a
+    total of ``max(ledger, receipts)`` would admit two concurrent $0.15
+    reservations ($1.10 committed)."""
 
     paths, repository, _spans = _metered_vault(tmp_path, max_daily_cost_usd=1.0)
     _prior_receipt(repository, 0.80)
@@ -374,7 +374,7 @@ def test_a_settled_request_is_counted_once_not_by_its_receipt_and_its_reservatio
             pass  # $0.99 + $0.02 does not
 
 
-# -- Owner decision 2026-10-13: per-operation caps off by default, daily guard 5.00 ------------------
+# -- per-operation caps off by default, daily guard 5.00 ---------------------------------------------
 
 
 def _priced_vault(tmp_path, **service):

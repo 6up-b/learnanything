@@ -1,6 +1,5 @@
-"""Reader workbench RW6b part 2: reader activity for the router's learner-state
-card (spec_reader_workbench_v1 §9.2; router spec §4; G25;
-docs/reviews/reader-rw6b-p2-digest-card.md).
+"""Reader activity for the router's learner-state card
+(docs/reviews/reader-rw6b-p2-digest-card.md).
 
 * ``reader_activity_for_card(lo_ids, as_of)`` is a pure read: computed twice
   it is identical, it writes nothing, and it reads strictly before ``as_of``.
@@ -9,17 +8,17 @@ docs/reviews/reader-rw6b-p2-digest-card.md).
   hypotheses, candidate actions with where each came from, the latest
   narrative labelled model-written with its cited ids; exam-anchored
   inquiries keep their entry and never their words.
-* It is the card's "Reader activity" section (Codex review F1): typed in
+* It is the card's "Reader activity" section: typed in
   ``evidence_sections.reader_activity``, rendered in the card's text, hashed
   and stored, so the router models read it. With nothing on the candidates'
   LOs, or with ``digest.enabled`` off, the card is the predecessor's byte for
   byte. Unreadable: named in the card's unknowns.
 * Absent with ``digest.enabled`` or ``reader_inquiry.enabled`` off; the
-  narrative also with ``digest.narrative_enabled`` off (F4).
-* Bounded by ``as_of`` (F5): the same historical cutoff reads the same before
+  narrative also with ``digest.narrative_enabled`` off.
+* Bounded by ``as_of``: the same historical cutoff reads the same before
   and after later writes (a resolution, an undo, a later narrative).
-* Missed figure predictions are scoped through their figure's passages (F6);
-  open hypotheses leave out reversed gaps and closed episodes, once each (F8).
+* Missed figure predictions are scoped through their figure's passages;
+  open hypotheses leave out reversed gaps and closed episodes, once each.
 
 Fakes only; no model call anywhere.
 """
@@ -100,7 +99,7 @@ def test_it_is_a_pure_read(reader_world):
     vault, repo, *_rest = reader_world
     before = _table_counts(repo)
     # The whole file, change counter included: any committed write, even one that keeps the row counts, changes it.
-    # (This used to compare total_changes across two connections, which is 0 on each new one, so it could never fail.)
+    # (total_changes across two connections would not do: it is 0 on each new one, so it could never fail.)
     file_before = Path(repo.sqlite_path).read_bytes()
     first = RR.reader_activity_for_card(vault, repo, [LO], iso(400))
     second = RR.reader_activity_for_card(vault, repo, [LO], iso(400))
@@ -151,7 +150,7 @@ def test_the_section_is_absent_with_its_switches_off(reader_world, config):
     assert RR.reader_activity_for_card(vault, repo, [LO], iso(400)) is None
 
 
-# -- the card's "Reader activity" section (Codex review F1) ------------------------------------
+# -- the card's "Reader activity" section ------------------------------------------------------
 
 
 PLANTED = "PLANTED_7781"
@@ -213,7 +212,7 @@ def test_the_card_copy_is_bounded_and_says_what_it_left_out():
     assert "(3 older reader entries left out)" in build_card(_with_section(_inputs(1), many)).text
 
 
-# -- re-review F9: the reader section is inside the card's token budget ---------------------------
+# -- the reader section is inside the card's token budget -----------------------------------------
 
 
 def _busy(inquiries: int = RR.CARD_LIST_LIMIT) -> dict:
@@ -323,7 +322,7 @@ def test_an_unreadable_section_is_named_in_the_unknowns(tmp_path, monkeypatch):
     assert "reader_activity" not in card.json["evidence_sections"]
 
 
-# -- F4: the narrative switch reaches every surface ---------------------------------------------
+# -- the narrative switch reaches every surface -------------------------------------------------
 
 
 def test_narration_switched_off_after_a_narrative_was_saved_shows_it_nowhere(reader_world):
@@ -345,7 +344,7 @@ def test_narration_switched_off_after_a_narrative_was_saved_shows_it_nowhere(rea
     assert RN.narrative_view(vault, repo, extraction_id=EXT, session_key=row["session_key"], now=_now()) is None
 
 
-# -- F5: as_of bounds every mutable read ---------------------------------------------------------
+# -- as_of bounds every mutable read -------------------------------------------------------------
 
 
 def _same(first, second):
@@ -409,7 +408,7 @@ def test_a_narrative_written_after_the_cutoff_is_not_shown_at_it(tmp_path, monke
     assert RR.reader_activity_for_card(vault, repo, [LO], iso(600))["narrative"]["text"] == NarrativeFake().text
 
 
-# -- F6: a missed figure prediction is scoped through its figure ---------------------------------
+# -- a missed figure prediction is scoped through its figure -------------------------------------
 
 
 def _missed_prediction(repo, minutes: float) -> str:
@@ -447,7 +446,7 @@ def test_a_real_missed_prediction_reaches_the_section_through_its_figure(tmp_pat
     activity = RR.reader_activity_for_card(vault, repo, [LO], iso(400))
     assert [r["source_event_ids"] for r in activity["missed_predictions"]] == [[prediction_id]]
     assert "s1" in spans_asked
-    # The session's formative records carry the same prediction, scoped the same way (re-review F6).
+    # The session's formative records carry the same prediction, scoped the same way.
     observed = [r for r in row["summary"]["observations"] if r.get("kind") == "prediction_missed"]
     assert [r["source_event_ids"] for r in observed] == [[prediction_id]]
     assert [r["source_event_ids"] for r in activity["formative_records"]
@@ -457,7 +456,7 @@ def test_a_real_missed_prediction_reaches_the_section_through_its_figure(tmp_pat
 
 
 def test_a_session_that_touched_the_lo_only_through_a_figure_is_kept_for_its_prediction(tmp_path, monkeypatch):
-    """Final verify F6, its reproduction: the session's summary names LO A (its
+    """The reproduction: the session's summary names LO A (its
     other work), its missed prediction's figure is on a distinct LO B, and the
     prediction names no facet or span. Asking for B keeps the session for the
     prediction (figure, then passage, then LO) instead of discarding it before
@@ -493,7 +492,7 @@ def test_a_session_that_touched_the_lo_only_through_a_figure_is_kept_for_its_pre
     assert other["missed_predictions"] == [] and other["formative_records"] == []
 
 
-# -- F8: open hypotheses as they stood, once each -------------------------------------------------
+# -- open hypotheses as they stood, once each -----------------------------------------------------
 
 
 def _row(digest_id, ended, *, gaps=(), questions=()):

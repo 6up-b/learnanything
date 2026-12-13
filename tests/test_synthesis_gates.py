@@ -22,7 +22,7 @@ def _assert_typed(diagnostic) -> None:
 
 
 def test_each_gate_emits_typed_diagnostic():
-    """§14: each quality gate -> a typed diagnostic (never a generic failure)."""
+    """Each quality gate -> a typed diagnostic (never a generic failure)."""
 
     fired: dict[str, str] = {}
 

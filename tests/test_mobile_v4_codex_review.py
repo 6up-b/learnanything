@@ -1,9 +1,8 @@
-"""Mobile v2 stage V4, the Codex review's server-side findings (docs/reviews/phone-v4-codex-review.md), reproduced
-first and pinned here: F3 (a page by a reading's id is decided by every reading of its file), F4 (Ask history
-checks every selected span and citation), F5 (an outbox intent that committed before its job's end is not recorded
-again after a restart), F9's server half (the phone answers a dose's extra question through the desktop's
-question action), F10 (media eligibility is the page endpoint's own predicate) and F12 (the media lift admits no
-new measurement on the phone).
+"""The phone's V4 rows: server-side defects from their review (docs/reviews/phone-v4-codex-review.md), reproduced
+first and pinned here: a page by a reading's id is decided by every reading of its file; Ask history checks every
+selected span and citation; an outbox intent that committed before its job's end is not recorded again after a
+restart; the phone answers a dose's extra question through the desktop's question action (the server half); media
+eligibility is the page endpoint's own predicate; and the media lift admits no new measurement on the phone.
 
 Synthetic vaults only (``tests.test_mobile_v4_reader``'s book), the host in-process, no model and no network.
 """
@@ -44,7 +43,7 @@ def _exam_role(root, source_id: str) -> None:
     })
 
 
-# -- F1's host half: a revalidation checks the token and the protection again ----------------------------------
+# -- the host half: a revalidation checks the token and the protection again ----------------------------------
 
 
 def test_f1_a_revalidated_page_is_checked_again_and_a_match_is_a_bodiless_304(world):
@@ -68,7 +67,7 @@ def test_f1_a_revalidated_page_is_checked_again_and_a_match_is_a_bodiless_304(wo
     assert refused.status_code == 403
 
 
-# -- F3: either name of a page is decided by every reading of its file ------------------------------------------
+# -- either name of a page is decided by every reading of its file ----------------------------------------------
 
 
 def test_f3_a_page_named_by_an_ordinary_reading_is_withheld_when_another_reading_of_its_file_is_exam_material(world):
@@ -86,7 +85,7 @@ def test_f3_a_page_named_by_an_ordinary_reading_is_withheld_when_another_reading
     assert call(desktop(world["root"]), "reader.render_view", {"extractionId": EXTRACTION})["blocks"]
 
 
-# -- F4: Ask history checks every selected span and every citation ----------------------------------------------
+# -- Ask history checks every selected span and every citation --------------------------------------------------
 
 
 def _exchange(repository, *, span: str, selection: list[str], quote: str, citations: list[dict] | None = None,
@@ -114,7 +113,7 @@ def test_f4_ask_history_withholds_an_exchange_whose_selection_or_citation_is_pro
     history = world["phone"].rpc("reader.ask_history", {"extractionId": EXTRACTION})["exchanges"]
     assert [exchange["spanId"] for exchange in history] == ["b4"]
     assert "Exam problem" not in json.dumps(history) and "Exam review" not in json.dumps(history)
-    # The desktop's history is every exchange, as before.
+    # The desktop's history is every exchange.
     assert len(call(desktop(world["root"]), "reader.ask_history", {"extractionId": EXTRACTION})["exchanges"]) == 4
 
 
@@ -136,7 +135,7 @@ def _close(world) -> None:
 
 
 def test_f4_reopened_a_protected_selection_is_withheld_with_reader_inquiry_off(world):
-    """Landing ruling R1, Codex's first reproduction: anchored on the safe ``b4``, the selection names the held-out
+    """The first reproduction: anchored on the safe ``b4``, the selection names the held-out
     ``b6`` and the answer quotes it; the citations name only ``b4``. With ``reader_inquiry`` off the projection has no
     ``selection_span_ids``, and the filter must still see them (it reads the stored provenance, not the projection)."""
 
@@ -164,7 +163,7 @@ def test_f4_reopened_a_protected_selection_is_withheld_with_reader_inquiry_off(w
 
 
 def test_f4_reopened_a_protected_excerpt_is_withheld_with_both_tutor_switches_off(world):
-    """Landing ruling R1, Codex's second reproduction: the tutor's excerpt is the held-out ``b5`` (named by its
+    """The second reproduction: the tutor's excerpt is the held-out ``b5`` (named by its
     locator); with both tutor presentation switches off the projection has no ``tutor``, and the filter must still
     see the excerpt."""
 
@@ -190,7 +189,7 @@ def test_f4_reopened_a_protected_excerpt_is_withheld_with_both_tutor_switches_of
 
 
 def test_f4_reopened_a_fresh_answer_is_judged_on_what_it_stored_before_the_phone_is_sent_it(world, monkeypatch):
-    """Landing ruling R1's sweep, the live Ask: the question is refused up front on its anchor and selection, but
+    """The live Ask: the question is refused up front on its anchor and selection, but
     the answer's citations and excerpt come from the model. One that names a passage withheld from the phone (here
     the held-out ``b6``; on real data an exam unit next to the passage, which the desktop's tutor may read) is
     judged on the event the Ask stored, as its history judges it, and is not sent. The desktop is sent it."""
@@ -221,7 +220,7 @@ def test_f4_reopened_a_fresh_answer_is_judged_on_what_it_stored_before_the_phone
         body = poll_job(world["phone"], body["accepted"]["job_id"])
     assert "Exam problem" not in json.dumps(body)
     assert (body.get("error") or {}).get("code") == "held_out_material", body
-    # The desktop (a None origin) is sent the answer, as before.
+    # The desktop (a None origin) is sent the answer.
     answered = call(desktop(world["root"]), "reader.ask", {"extractionId": EXTRACTION, "spanId": "b4",
                                                            "question": "why?"})
     assert "Exam problem: prove it." in json.dumps(answered, default=str)
@@ -242,7 +241,7 @@ def _placed(item_id: str, prompt: str) -> dict[str, Any]:
 
 
 def test_f4_reopened_the_guide_plans_placed_question_is_judged_by_its_items_stored_source(world):
-    """Landing ruling R1's sweep of the other phone reads: a placed (owner-reviewed) guide question projects no
+    """The other phone reads: a placed (owner-reviewed) guide question projects no
     span at all, so the phone judged it by its section only. Its item's own source (canonical exercise, source
     refs) is what it is stored with: a placement of an item cut from the held-out ``b6`` into the safe section
     ``u2`` is not sent; one cut from ``b1`` is; one whose item can't be read is not (fail closed)."""
@@ -269,7 +268,7 @@ def test_f4_reopened_the_guide_plans_placed_question_is_judged_by_its_items_stor
 
 
 def test_landing_smoke_a_held_out_sections_heading_is_not_its_label_on_the_phone(world):
-    """Found by the landing's smoke on the owner's arxiv_v2 copy: the guide plan sent a held-out section's heading
+    """Found on a real vault's copy: the guide plan sent a held-out section's heading
     (its first block, withheld in the text) as the section's label. The phone gets a plain label instead; the
     section, its id and its span ids stay, so the list, progress and place still line up. The desktop is unchanged."""
 
@@ -282,7 +281,7 @@ def test_landing_smoke_a_held_out_sections_heading_is_not_its_label_on_the_phone
     assert {section["id"]: section["label"] for section in desk["sections"]}["u3"] == "3 Exam review"
 
 
-# -- F5: a committed intent is not recorded again after a restart -----------------------------------------------
+# -- a committed intent is not recorded again after a restart ---------------------------------------------------
 
 
 def _crash_after_the_handler(monkeypatch, root, repository, cache, device, method: str, params: dict,
@@ -368,7 +367,7 @@ def test_f5_the_desktop_writes_as_before(world):
     assert len(rows(world["repo"], "SELECT id FROM interaction_events WHERE kind = 'reader_view_opened'")) == 2
 
 
-# -- F8's server half: the phone's visit counts on the router's clock ------------------------------------------
+# -- the server half: the phone's visit counts on the router's clock -------------------------------------------
 
 
 def test_f8_a_phone_visits_active_time_reaches_the_routers_activity_readers(world):
@@ -392,7 +391,7 @@ def test_f8_a_phone_visits_active_time_reaches_the_routers_activity_readers(worl
     assert [(visit[1] - visit[0]).total_seconds() for visit in visits] == [300.0]
 
 
-# -- F9's server half: the extra question is answered through the desktop's question action ---------------------
+# -- the server half: the extra question is answered through the desktop's question action ----------------------
 
 
 def test_f9_the_phone_answers_an_extra_question_through_the_desktops_question_action(world):
@@ -427,7 +426,7 @@ def test_f9_the_phone_answers_an_extra_question_through_the_desktops_question_ac
     assert (status, error["code"]) == (409, "held_out_material")
 
 
-# -- Codex re-review F13, F14: the question action is judged by its anchors and its source's Reader switch -------
+# -- the question action is judged by its anchors and its source's Reader switch ---------------------------------
 
 
 def test_f13_a_question_anchored_on_a_protected_passage_is_refused_even_when_it_cites_a_safe_one(world):
@@ -446,7 +445,7 @@ def test_f13_a_question_anchored_on_a_protected_passage_is_refused_even_when_it_
     assert "zero vector is unique" not in json.dumps(error)
     row = repository.get_reader_authored_question(question_id)
     assert row["status"] != "answered" and row.get("response_md") in (None, "")
-    # The desktop (a None origin) is unchanged: its own card answers it as before.
+    # The desktop (a None origin) is unchanged: its own card answers it.
     answered = call(desktop(world["root"]), "reader.authored_question_action",
                     {"question_id": question_id, "action": "answered", "response": "desktop words"})
     assert answered["question"]["status"] == "answered"
@@ -471,7 +470,7 @@ def test_f14_a_question_of_a_source_opted_out_of_the_reader_is_refused_on_the_ph
     assert row["status"] != "answered" and row.get("response_md") in (None, "")
 
 
-# -- F10, F12: eligibility is the media endpoint's own predicate, and admits no new measurement -----------------
+# -- eligibility is the media endpoint's own predicate, and admits no new measurement ---------------------------
 
 
 def _item(prompt: str, *, mode: str = "short_answer"):

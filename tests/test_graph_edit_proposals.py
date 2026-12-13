@@ -153,7 +153,7 @@ def test_propose_graph_edits_update_stamps_target_hash(tmp_path):
     repository = Repository(paths.sqlite_path)
     item = repository.proposal_items(result["batch_id"])[0]
     assert item["operation"] == "update"
-    # §8.2 accept-time staleness hash is stamped like the synthesis/append flow.
+    # The accept-time staleness hash is stamped like the synthesis/append flow.
     assert item["payload"]["expected_target_hash"].startswith("sha256:")
 
 
@@ -309,7 +309,7 @@ def test_propose_graph_edits_rejects_concept_delete_at_filing(tmp_path):
 
 
 def test_queue_restructure_request_needs_no_lock(tmp_path):
-    """Facet locks were removed (owner, 2026-10-12): a split request is queued
+    """There are no facet locks: a split request is queued
     for any facet (there is no split endpoint yet)."""
 
     paths = create_basic_vault(tmp_path / "vault")

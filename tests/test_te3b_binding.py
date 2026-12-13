@@ -1,4 +1,4 @@
-"""Teacher TE3b (spec_teacher_v1 rev 5 §15.1a): an accepted offer's forecast is bound to the target's first qualifying
+"""Lesson offers: an accepted offer's forecast is bound to the target's first qualifying
 cold outcome after the lesson; declined, ignored, an alternative chosen or a lesson not closed is censored.
 """
 

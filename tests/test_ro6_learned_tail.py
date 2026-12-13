@@ -1,4 +1,5 @@
-"""Router objective RO6 §10, the pure parts: the features, the fitted Q evaluation, ``ŵ`` and the cross-check.
+"""The router objective's learned tail, the pure parts: the features, the fitted Q evaluation, ``ŵ`` and the
+cross-check.
 
 * **A planted residual is recovered** on synthetic trajectories whose rewards satisfy the logger's Bellman equation
   with ``Q̂ = Q_tail + ρ*``: the fit's contrasts between candidates match ``ρ*``'s;

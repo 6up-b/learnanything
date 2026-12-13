@@ -1,4 +1,4 @@
-"""S4 (§10.3): the tutor's typed tool requests: leak check, receipts, eager and lazy runs."""
+"""The tutor's typed tool requests: leak check, receipts, eager and lazy runs."""
 from __future__ import annotations
 
 from learnloop.db.stores.source_service import tool_call, tool_call_runs, tool_calls

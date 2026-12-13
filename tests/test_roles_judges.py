@@ -1,14 +1,14 @@
-"""RW4e: the Reader's two judges propose roles at no extra call (spec_reader_workbench_v1 §7.9, §6.2, §7.3).
+"""The Reader's two judges propose roles at no extra call.
 
-* The cue judge (RW3b) already returns per-passage roles with a confidence:
+* The cue judge (discovered links) already returns per-passage roles with a confidence:
   with ``roles.on_demand_enabled`` every judged passage's roles become
   proposals; its request (prompt and schema) is the same either way, and a
   missing or malformed ``roles`` field never fails its links.
-* The library organizer (RW4a): off, RW4a's request exactly; on, RW4e's
-  (roles optional, each with a confidence), whose roles become proposals; its
+* The library organizer: off, its request without roles exactly; on, the one
+  with roles (optional, each with a confidence), whose roles become proposals; its
   lines, verdicts and order survive a missing or malformed roles field.
 * A second judge agreeing on a passage's role adds a version.
-* RW3b prefers contrast and counterexample passages for distinction cues
+* The cue judge prefers contrast and counterexample passages for distinction cues
   through its extra list; library answers group a proposed role, labelled the
   model's. All of it only while ``roles.positive_filter_enabled`` is on.
 Fakes only.
@@ -28,8 +28,8 @@ from tests.passage_cue_fakes import CueJudgeFake, build_cue_vault, loaded, set_c
 from tests.roles_judges_helpers import _proposals
 
 QUESTION = "why does the determinant change sign when two rows are swapped"
-#: The base tree's (a12ba5ba9) JSON schemas of the two judges' RW3b/RW4a
-#: results: RW4e's tolerant parsing changes neither, so no request identity
+#: The base tree's (a12ba5ba9) JSON schemas of the two judges'
+#: results: the roles' tolerant parsing changes neither, so no request identity
 #: (input hash, ledger ids) moves.
 BASE_SCHEMA_SHA = {
     "CueJudgeResult": "a90da02592f8025e95ed3b5996709b383e57392f22386a1dc0f9a717953f6ce2",
@@ -106,8 +106,8 @@ def test_a_missing_or_malformed_roles_field_never_fails_the_cue_judges_links(lib
     assert result["judged"] == 1
     links = [len(target.get("links") or ()) for target in result["targets"]]
     assert links == [len(target.get("links") or ()) for target in expected["targets"]] and sum(links) >= 1
-    # A field the base schema would reject reads as no roles, whole (fix
-    # round 4: tolerance replaces a malformed field, it never salvages one).
+    # A field the base schema would reject reads as no roles, whole
+    # (tolerance replaces a malformed field, it never salvages one).
     assert _proposals(repository) == []
 
 
@@ -145,7 +145,7 @@ def test_the_organizer_asks_rw4es_request_and_its_roles_become_proposals(library
     assert notes["status"] == "judged"
     keys = [hit["key"] for hit in asked["hits"]]
     by_key = {note["key"]: note for note in notes["notes"]}
-    assert by_key[keys[0]]["roles"] == ["definition", "intuition"]  # names, as RW4a's notes
+    assert by_key[keys[0]]["roles"] == ["definition", "intuition"]  # names, as the organizer's notes
     assert by_key[keys[1]]["line"] is None  # its line cites another passage: still dropped
     rows = _proposals(repository)
     assert {row["span_id"] for row in rows} == {key.split(":", 1)[1] for key in keys}
@@ -194,7 +194,7 @@ def test_two_judges_agreeing_on_a_passages_role_make_one_proposal_with_two_versi
     assert label.judges == ("passage_cue_judge", "library_organizer") and label.confidence == "high"
 
 
-# -- positive use: RW3b's contrast preference, library grouping -------------------------------------------
+# -- positive use: the cue judge's contrast preference, library grouping ----------------------------------
 
 
 def _claim(span_id: str, role: str, confidence: str = "high", extraction_id: str = "ext_text") -> dict:
@@ -228,7 +228,7 @@ def test_rw3b_prefers_contrast_and_counterexample_passages_for_distinction_cues(
 
 
 def test_rw3b_contrast_list_takes_a_low_confidence_proposal_only_when_none_better_is_on_target(library):
-    """Codex review F3: a confident counterexample outside the target's LOs
+    """A confident counterexample outside the target's LOs
     (and its confusables) never blocks a low-confidence contrast on them."""
 
     paths, repository, _spans = library
@@ -264,7 +264,7 @@ def test_library_answers_group_a_proposed_role_labelled_as_the_models(library):
     for source in asked["groups"]["sources"]:
         names = [group["group"] for group in source["groups"]]
         assert names == [name for name in LA.ROLE_GROUP_ORDER if name in names]
-    # Off: RW4a's grouping and no proposed role.
+    # Off: the organizer's grouping without roles and no proposed role.
     set_config(paths, "roles", positive_filter_enabled=False)
     off = call(context(paths.root), "reader.library_ask", {"query": QUESTION, "extractionId": "ext_text",
                                                            "spanIds": ["t3"], "learningObjectIds": ["lo_matrices"]})
@@ -273,11 +273,11 @@ def test_library_answers_group_a_proposed_role_labelled_as_the_models(library):
 
 
 def test_rw3b_contrast_list_a_confident_contrast_the_judge_may_not_be_shown_never_blocks_the_low_one(library):
-    """Fix round 3 (the one effective eligibility): a confident
+    """The one effective eligibility: a confident
     counterexample on the target's LO that the shortlist's pool would drop
     (a solution block: the model-reader filter) is no stronger candidate, so
     the low-confidence contrast on the target counts; once the confident one
-    is on a passage the judge may read, it alone is the list, as before."""
+    is on a passage the judge may read, it alone is the list."""
 
     from learnloop.ingest.locators import format_block_span
 
@@ -297,7 +297,7 @@ def test_rw3b_contrast_list_a_confident_contrast_the_judge_may_not_be_shown_neve
     shortlisted = PC.shortlist(vault, repository, target, "ext_text", deep=False)
     assert shortlisted.lists.get("contrast") == 1 and ("ext_text", "t2") in shortlisted.keys
     assert ("ext_text", solution) not in shortlisted.keys
-    # A confident contrast the judge may read wins over the low one, as before.
+    # A confident contrast the judge may read wins over the low one.
     RS.propose_roles(vault, repository, [_claim("t3", "counterexample")], judge=RS.JUDGE_LABELLER,
                      prompt_version="role_labeller.v1")
     assert PC.contrast_list(loaded(paths), repository, target, "ext_text") == [("ext_text", "t3")]

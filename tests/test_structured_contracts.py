@@ -484,7 +484,7 @@ def test_a_correction_is_refused_over_a_legacy_endpoint_that_cannot_carry_it():
     with pytest.raises(AIProviderUnavailable, match="legacy"):
         _call(client, send=send)
     assert client.calls == 1
-    # A first request over the same endpoint is served as before.
+    # A first request over the same endpoint is served; only the correction is refused.
     client = _LegacyEndpoint(GOOD)
     send = operation_send(client, purpose=AUTHORING_PURPOSE, result_model=FollowupProbeAuthored,
                           legacy_capability="legacy_followup", legacy_context=CONTEXT)
@@ -513,7 +513,7 @@ def test_the_chat_providers_repair_is_separate_from_the_contract_recovery(monkey
     with pytest.raises(Refused) as raised:
         _call(client, allowance=RecoveryAllowance())
     assert len(fake.instances[0].requests) == 1 and raised.value.info.reason == "recovery_refused"
-    # Outside a checked call the same provider still repairs once, as before.
+    # Outside a checked call the same provider still repairs once on its own.
     fake, client = _chat_client(monkeypatch, "not json", good)
     assert execute_structured_operation(client, purpose=AUTHORING_PURPOSE, prompt=FIRST,
                                         result_model=FollowupProbeAuthored) == GOOD

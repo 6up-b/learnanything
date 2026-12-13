@@ -1,4 +1,4 @@
-"""G17: the instructional service is a composition layer (spec_source_practice_and_probes_v1 SC12).
+"""The instructional service is a composition layer.
 
 import-linter enforces the contract for every regular package; ``learnloop.content``
 is an implicit namespace package grimp does not traverse, and function-local

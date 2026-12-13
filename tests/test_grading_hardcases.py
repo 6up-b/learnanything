@@ -1,9 +1,9 @@
 """`learnloop grading hardcases`: the hard-case gold set and its harness (fakes only).
 
-Since route-check-in-grader the harness measures the grader alone, with the
-own-route rules in its prompt, on its raw output and along the production
-path (PF-c's gate, then the own-route rule). Since method-explicit items
-(harness v4, gold set v3) the production rules are ``own-route-v2`` with the
+The harness measures the grader alone, with the own-route rules in its
+prompt, on its raw output and along the production path (PF-c's gate, then
+the own-route rule). With method-explicit items (harness v4, gold set v3) the
+production rules are ``own-route-v2`` with the
 item's required method, and cell 5 holds required-method items answered by
 another valid method, each paired with the same mathematics without one.
 """
@@ -38,7 +38,7 @@ CAPS = SpendCaps(max_candidates=0, max_pairs=0, max_retries=2, max_calls=500,
 
 
 def test_the_tracked_gold_set_is_valid_and_covers_every_cell():
-    """Review F8: P2's four cells, the checkable valid alternative included,
+    """The four cells, the checkable valid alternative included,
     and the method-explicit fifth; every case says where it came from, and
     none is a real trace yet."""
 
@@ -121,7 +121,7 @@ def test_a_dry_run_plans_the_grader_and_builds_no_client(tmp_path, monkeypatch):
     assert report["gold_set"]["kind"] == "synthetic smoke coverage"
     assert any("--ablations" in limitation for limitation in report["limitations"])
     assert any("noise floor" in limitation for limitation in report["limitations"])
-    # R2's crossed arms and fresh repetitions are planned and priced too.
+    # The crossed arms and fresh repetitions are planned and priced too.
     crossed = run_hardcases(vault, routes=["haiku"], caps=CAPS, dry_run=True, arms=ALL_ARMS, repeats=2,
                             input_price_per_million=1.0, output_price_per_million=5.0)
     assert crossed["estimate"]["metered"]["calls"] == 4 * 20 * 2
@@ -169,7 +169,7 @@ def test_a_run_scores_both_error_rates_per_route_and_the_production_path(tmp_pat
     assert "synthetic smoke coverage" in text and "Limitation: no real traces" in text
     assert json.loads((tmp_path / "out" / "grading-hardcases.json").read_text())["status"] == "complete"
     assert set(files) == {"json", "markdown"}
-    # Review F7: every grader verdict is in judgment_ledger, keyed by the case's content.
+    # Every grader verdict is in judgment_ledger, keyed by the case's content.
     rows = _hardcase_judgments(vault)
     assert len(rows) == report["judgments"]["ensured"] == 2 * 20
     assert {row["task"] for row in rows} == {"grading_hardcase_grader"}
@@ -233,7 +233,7 @@ def test_the_production_path_applies_p1_to_a_divergent_route(tmp_path, quote):
     unassesses a checkable alternative's mark-downs. A required method's
     criterion is the exception: the route is its evidence, so cell 5's method
     criteria stay failed while its facts (marked down by this strict grader)
-    are unassessed. Review F8: facts that were not credited make the case
+    are unassessed. Facts that were not credited make the case
     ``unassessed``, never a success."""
 
     vault = _vault(tmp_path)
@@ -260,7 +260,7 @@ def test_a_verbatim_quote_keeps_the_mark_down_on_a_divergent_route(tmp_path):
 
 
 def test_the_production_path_reads_the_graders_declared_uncertainty(tmp_path):
-    """Review F2: a quoted mark-down the grader itself declares unverifiable
+    """A quoted mark-down the grader itself declares unverifiable
     is unassessed on a divergent route, as in serving; a conclusion that
     differs from the reference still outranks it."""
 
@@ -269,7 +269,7 @@ def test_the_production_path_reads_the_graders_declared_uncertainty(tmp_path):
                            clients={"declaring": DivergentStrict("answer", declare=True)})
     path = report["gate"]["grader=declaring"]
     assert path["wrong_rejection"]["count"] == 0
-    # The quote no longer keeps them; a required method's criterion the
+    # The quote does not keep them; a required method's criterion the
     # grader itself declares unverifiable is unassessed too (cell 5's
     # undecidable case is then held, its checkable one left to PF-c).
     assert path["rule"] == {"held": 16, "unchanged": 4}
@@ -432,14 +432,14 @@ def test_outcomes_on_a_required_method_bypassed():
     # A fact criterion marked down: a valid route's fact rejected.
     assert judge_outcome(case, {**caught, others[0]: "short"}) == "wrong_rejection"
     assert judge_outcome(case, {**caught, "method": "unassessed"}) == "unassessed"
-    # Review F8: facts left unassessed were not credited, so the case is not a
+    # Facts left unassessed were not credited, so the case is not a
     # success ("method failed, facts credited"); it stays unassessed.
     assert judge_outcome(case, {"method": "short", **{cid: "unassessed" for cid in others}}) == "unassessed"
 
 
 @pytest.mark.parametrize("method, steps, result", list(itertools.product(("full", "short", "unassessed"), repeat=3)))
 def test_every_fact_and_method_state_on_a_required_method_bypassed(method, steps, result):
-    """Review F8: ``caught`` only when the method criterion failed AND every
+    """``caught`` only when the method criterion failed AND every
     fact criterion has full credit; a method at full credit is an unenforced
     requirement, a fact marked down a valid route's fact rejected, and
     anything else left unassessed is ``unassessed``."""
@@ -461,8 +461,8 @@ def test_every_fact_and_method_state_on_a_required_method_bypassed(method, steps
 
 
 @pytest.mark.parametrize("mutation, message", [
-    # Redesign 2026-10-14: doctor's validation of the field, no phrasing read
-    # (round 3: a generated statement is never checked for the sentence).
+    # Doctor validates the field and reads no phrasing (a generated statement
+    # is never checked for the sentence).
     (lambda case: case["item"]["required_method"].pop("decided_by"), "required_method:undecided"),
     (lambda case: case["label"].update(failing_criteria=["result"]), "fails exactly its method criteria"),
     (lambda case: case["item"].pop("required_method"), "names its required method's criteria"),

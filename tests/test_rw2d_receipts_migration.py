@@ -1,10 +1,10 @@
-"""Reader workbench RW2d: migration 219 (``field_signal_receipts``).
+"""Reader workbench signals: migration 219 (``field_signal_receipts``).
 
 One RECEIPT table, append-only by trigger: what the predecessor's field
-derivation and placement rule would have decided where RW2d's workbench
+derivation and placement rule would have decided where the workbench's
 signals changed a fast-track or quick-check decision; and one column,
 ``workbench_sessions.contract_subject_id``, the subject recorded with a
-session's frozen contract (re-review F3). Nothing else is added or altered.
+session's frozen contract. Nothing else is added or altered.
 """
 from __future__ import annotations
 
@@ -42,7 +42,7 @@ from tests.help_assist_figures_migration_helpers import P3_ADDED_OBJECTS, P3_ALT
 from tests.reader_session_digests_migration_helpers import RW6B_ADDED_OBJECTS
 from tests.deliverable_curriculum_migration_helpers import C0B_ADDED_OBJECTS
 from tests.learner_notes_migration_helpers import C2_ADDED_OBJECTS
-# TE1's 234 and TE1b's 236 follow on the way to head (composed in tests/test_teacher_te1b_migration.py).
+# The teacher's 234 and 236 follow on the way to head (composed in tests/test_teacher_te1b_migration.py).
 from tests.teacher_te1b_migration_helpers import TE1_AND_TE1B_ADDED_OBJECTS as TE1_ADDED_OBJECTS
 from tests.teacher_te1b_migration_helpers import TE1_AND_TE1B_ALTERED_TABLES as TE1_ALTERED_TABLES
 from tests.figure_prefetch_migration_helpers import P5_ADDED_OBJECTS
@@ -124,7 +124,7 @@ def test_219_adds_the_receipt_table_and_the_subject_column_and_nothing_else(tmp_
     before = _schema(database)
     with upgrade_allowance(UPGRADE_TEST_HELPER):
         applied = apply_migrations(database)
-    # Local retrieval P1's 220 (its three tables, altering nothing) follows on the way to head.
+    # Local retrieval's 220 (its three tables, altering nothing) follows on the way to head.
     assert [migration.version for migration in applied] == migrations_from(219)
     after = _schema(database)
     assert set(after) - set(before) - P1_ADDED_OBJECTS - C0A_ADDED_OBJECTS - RW5D_ADDED_OBJECTS - PR4_ADDED_OBJECTS - RW6B_ADDED_OBJECTS - C0B_ADDED_OBJECTS - C2_ADDED_OBJECTS - P3_ADDED_OBJECTS - TE1_ADDED_OBJECTS - P5_ADDED_OBJECTS - RW5C_ADDED_OBJECTS - M2A_ADDED_OBJECTS - DATA_CAPTURE_ADDED_OBJECTS - FOLLOWUP_ADDED_OBJECTS - MARKS_ADDED_OBJECTS - RO0_ADDED_OBJECTS - RO2_ADDED_OBJECTS - RO4_ADDED_OBJECTS - TE2LOG_ADDED_OBJECTS - IH3_ADDED_OBJECTS - B1_ADDED_OBJECTS - SEEN_SPANS_ADDED_OBJECTS - TOPIC_WORK_ADDED_OBJECTS - JOB_PROGRESS_ADDED_OBJECTS - APPLICATION_ORDER_ADDED_OBJECTS - LIFECYCLE_INPUTS_ADDED_OBJECTS - RD0_ADDED_OBJECTS - RD0_GUARDS_ADDED_OBJECTS - MASTERY_SEED_ADDED_OBJECTS - RD4_ADDED_OBJECTS - RD8A_ADDED_OBJECTS - RD10_ADDED_OBJECTS - RD7A_ADDED_OBJECTS - GRADE_CURVE_OBJECTS - WRITER_FENCE_OBJECTS - WB3_ADDED_OBJECTS - TE6_ADDED_OBJECTS - INPUT_CAPTURE_ADDED_OBJECTS - REVEAL_VERDICTS_ADDED_OBJECTS - PARTIAL_RECEIPTS_ADDED_OBJECTS - LESSON_INPUTS_ADDED_OBJECTS - DEBTS_AND_OUTCOMES_ADDED_OBJECTS - EVIDENCE_ORDER_ADDED_OBJECTS == RW2D_ADDED_OBJECTS
@@ -132,7 +132,7 @@ def test_219_adds_the_receipt_table_and_the_subject_column_and_nothing_else(tmp_
     assert role_for_table("field_signal_receipts") is TableRole.RECEIPT
     with closing(sqlite3.connect(database)) as connection:
         columns = [row[1] for row in connection.execute("PRAGMA table_info(workbench_sessions)")]
-        # Reader CA2's 221 adds earlier_opened_at after it on the way to head.
+        # 223 adds earlier_opened_at after it on the way to head.
         assert columns[-2:] == ["contract_subject_id", "earlier_opened_at"]
         # A session from before 219 has no subject on record: the field says so.
         assert connection.execute(

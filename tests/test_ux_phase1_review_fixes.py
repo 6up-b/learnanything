@@ -1,6 +1,6 @@
-"""UX Phase 1 Codex review: one test (or more) per finding, written to fail first.
+"""The Add flow: one test (or more) per defect, written to fail first.
 
-docs/reviews/ux-phase1-codex-review.md lists the findings. Every model call is a
+docs/reviews/ux-phase1-codex-review.md lists them. Every model call is a
 house fake; money is counted from synthetic ``model_call_receipts`` rows; no
 provider, network or credential is touched.
 """
@@ -69,9 +69,9 @@ def _active_lo_ids(root):
 
 
 # ---------------------------------------------------------------------------
-# F1 [High] Whole files leave only with their own OK. (F1's other half, "Keep
-# this book on this computer" at every boundary, is retired: owner, 2026-10-13;
-# tests/test_keep_local_retired.py pins what replaced it.)
+# Whole files leave only with their own OK. ("Keep this book on this computer"
+# at every boundary is retired; tests/test_keep_local_retired.py pins what
+# replaced it.)
 # ---------------------------------------------------------------------------
 
 
@@ -110,13 +110,12 @@ def test_f1_sending_a_whole_recording_out_waits_for_its_own_ok(tmp_path, monkeyp
 
 
 # ---------------------------------------------------------------------------
-# F2 [High] Money: a confirmation threshold, enforceable limits, real spending
+# Money: a confirmation threshold, enforceable limits, real spending
 #
-# At the landing on main the owner's 2026-10-13 caps direction applied: no
-# per-operation (per-build) money cap by default, a daily guard
+# No per-operation (per-build) money cap by default, a daily guard
 # (ingest.cost_pause.daily_cap_usd, 5.00), spend observed. The enforceable
-# limit these tests drive is the daily guard; the branch's per-build
-# authorization is no longer one.
+# limit these tests drive is the daily guard; a per-build authorization is
+# not one.
 # ---------------------------------------------------------------------------
 
 
@@ -183,8 +182,8 @@ def test_f2_each_paid_job_is_admitted_at_the_route_it_really_uses(tmp_path):
 
 
 def test_f2_no_per_build_cap_by_default(tmp_path):
-    """The owner's 2026-10-13 caps direction: a build has no money cap of its
-    own (only the daily guard), and a silent one is not held to the threshold."""
+    """A build has no money cap of its own (only the daily guard), and a
+    silent one is not held to the threshold."""
 
     root = fresh_library(tmp_path)
     authoring = _metered(root, 0.01)
@@ -267,7 +266,7 @@ def test_f2_the_dry_run_command(tmp_path, monkeypatch):
 
 
 # ---------------------------------------------------------------------------
-# F3 [High] A planner that dies after queuing its build
+# A planner that dies after queuing its build
 # ---------------------------------------------------------------------------
 
 
@@ -299,7 +298,7 @@ def test_f3_a_planner_that_dies_after_queuing_its_build_is_never_orphaned(tmp_pa
     assert planner["status"] == "running" and planner["result"] is None
     assert len(_build_batches(repo)) == 1
     # The book already knows its build is underway.
-    # A first build has no past build to estimate from (usability round 2).
+    # A first build has no past build to estimate from.
     assert source_status_line(repo, load_vault(root), source_id)["text"] == "Getting Ch. 1–2 ready for questions"
 
     # Restart: the dead lease is recovered, then the planner is resumed.
@@ -307,7 +306,7 @@ def test_f3_a_planner_that_dies_after_queuing_its_build_is_never_orphaned(tmp_pa
     runner.clock = FrozenClock(CLOCK.now() + timedelta(hours=1))
     runner.recover_stale_leases()
     assert repo.get_ingest_job(planner["id"])["status"] == "failed"
-    # A first build has no past build to estimate from (usability round 2).
+    # A first build has no past build to estimate from.
     assert source_status_line(repo, load_vault(root), source_id)["text"] == "Getting Ch. 1–2 ready for questions"
     jobs.resume_batch(planner["batch_id"])
     _drain(jobs)
@@ -318,7 +317,7 @@ def test_f3_a_planner_that_dies_after_queuing_its_build_is_never_orphaned(tmp_pa
 
 
 # ---------------------------------------------------------------------------
-# F4 [Medium] Kill switches govern work already queued
+# Kill switches govern work already queued
 # ---------------------------------------------------------------------------
 
 
@@ -356,7 +355,7 @@ def test_f4_turning_auto_apply_off_after_planning_keeps_the_build_unapplied(tmp_
 
 
 # ---------------------------------------------------------------------------
-# F5 [Medium] Undo while a chapter is building
+# Undo while a chapter is building
 # ---------------------------------------------------------------------------
 
 
@@ -406,7 +405,7 @@ def test_f5_undo_cancels_a_build_still_waiting_to_run(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# F6 [Medium] A failed chapter is not a built chapter
+# A failed chapter is not a built chapter
 # ---------------------------------------------------------------------------
 
 
@@ -439,7 +438,7 @@ def test_f6_failed_chapters_are_built_again_by_build_the_whole_book(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# F7 [Medium] Reading progress during a build is kept and acted on
+# Reading progress during a build is kept and acted on
 # ---------------------------------------------------------------------------
 
 
@@ -477,7 +476,7 @@ def test_f7_a_position_that_waited_across_a_restart_is_acted_on_when_the_library
 
 
 # ---------------------------------------------------------------------------
-# F9 [Medium] Text recognition is real or says it is not set up
+# Text recognition is real or says it is not set up
 # ---------------------------------------------------------------------------
 
 
@@ -512,7 +511,7 @@ def test_f9_text_recognition_names_an_extractor_that_recognises_text(tmp_path, m
 
 
 # ---------------------------------------------------------------------------
-# F10 [Medium] A book's history is not a window over the whole queue
+# A book's history is not a window over the whole queue
 # ---------------------------------------------------------------------------
 
 
@@ -549,7 +548,7 @@ def test_f10_connecting_releases_a_book_however_old_its_wait(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# F11 [Medium] Retry repairs a preserved result before paying again
+# Retry repairs a preserved result before paying again
 # ---------------------------------------------------------------------------
 
 
@@ -584,7 +583,7 @@ def test_f11_retry_tries_the_zero_model_repair_first_then_a_fresh_run(tmp_path, 
 
 
 # ---------------------------------------------------------------------------
-# F12 [Medium] Undo is an owner verdict in judgment_ledger
+# Undo is an owner verdict in judgment_ledger
 # ---------------------------------------------------------------------------
 
 
@@ -610,7 +609,7 @@ def test_f12_undo_records_the_owners_verdict_once(tmp_path):
 
 
 # ===========================================================================
-# Codex re-review (be3ad518..3784487c): F1, F2, F3 reopened; F13 new
+# Every paid request admitted, retries and repairs included; a dead link planner
 # ===========================================================================
 
 

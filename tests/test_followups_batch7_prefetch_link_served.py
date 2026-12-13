@@ -1,12 +1,12 @@
-"""Follow-ups batch 7 verify V1: a decision is linked to the request that was served.
+"""A decision is linked to the request that was served.
 
-A rich-only prebuild has no figure until its job stores one. So when an enqueue failure left an
+A rich-only prebuild has no figure until its job stores one. The defect: when an enqueue failure left an
 orphan request (no figure, no job), a successful retry's request had no figure yet either, and
 ``_link`` took the older orphan, once and for good. The figure the retry's job stored later belonged
 to a request the decision did not name: opening it closed the decision ``neither``, and the opening
 model learned the opposite of what happened.
 
-``_link`` and ``link_stored_requests`` now share one predicate: a request is served when it names a
+``_link`` and ``link_stored_requests`` share one predicate: a request is served when it names a
 figure or its rich job exists. Through the pass's own functions and the durable job queue; fakes for
 the judge and the authors.
 """

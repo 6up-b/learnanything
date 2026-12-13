@@ -1,4 +1,4 @@
-"""Checkpoint 0 migration/cutover tests (spec_probe_eig_redesign.md §14)."""
+"""Migration and cutover tests for the probe redesign's tables."""
 
 from __future__ import annotations
 

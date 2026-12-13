@@ -169,7 +169,7 @@ def test_doctor_shows_dense_coverage_per_source(tmp_path):
     assert "Dense source retrieval:" in text.stdout and "1 of 1 sources complete" in text.stdout
 
 
-# -- Codex review F3: the backfill obligation survives an interruption ------------
+# -- the backfill obligation survives an interruption -----------------------------
 
 
 class _Crash(BaseException):
@@ -252,7 +252,7 @@ def test_a_backfill_that_cannot_be_queued_fails_the_import_retryably_and_the_ret
     assert _vectors(runner.repo, job["result"]["extraction_id"]) == 2
 
 
-# -- Codex review F4: an unsuccessful backfill is not a completed job -------------
+# -- an unsuccessful backfill is not a completed job ------------------------------
 
 
 def _backfill_job(repository: Repository) -> dict:

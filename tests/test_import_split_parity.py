@@ -1,4 +1,4 @@
-"""S1 (G5): the import split composes to today's Reader import; the Reader job records its key status."""
+"""The import split composes to what the Reader import writes; the Reader job records its key status."""
 from __future__ import annotations
 
 import itertools

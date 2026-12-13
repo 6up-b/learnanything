@@ -1,11 +1,11 @@
-"""Reader follow-ups Nov 1b, item 2: RW5d P2b ruling R1 (Codex re-review F14 remainder).
+"""A failed animation correction stays listed, whatever the queue's window holds.
 
 A correction of an animation whose rich job stored a failure lists a failed
-line under its passage (the reason, and "try again"). Before this follow-up
-:func:`learnloop.figures.listing.rich_pending` found such corrections only
-among the rich jobs the queue's newest-500 window still returned, so once 500
-newer rich jobs ran, the line vanished with no reason and no retry. Now the
-failed correction is discovered from the durable figure and request rows (the
+line under its passage (the reason, and "try again"). Found only among the
+rich jobs the queue's newest-500 window still returns, such a correction's
+line would vanish, with no reason and no retry, once 500 newer rich jobs ran.
+So :func:`learnloop.figures.listing.rich_pending` discovers the failed
+correction from the durable figure and request rows (the
 stored failure names its request; its job is found by that request over the
 whole queue), whatever the window holds.
 
@@ -91,8 +91,7 @@ def test_r1_a_replaced_failed_correction_lists_nothing_outside_the_window(tmp_pa
 
 def test_codex_f4_a_newer_cancelled_correction_still_speaks_for_the_figure_after_500_newer_rich_jobs(
         tmp_path, monkeypatch):
-    """Codex review F4 (reader-followups-nov1b): correction A stores a
-    failure; a later correction B of the same figure is cancelled (no row).
+    """Correction A stores a failure; a later correction B of the same figure is cancelled (no row).
     B speaks for the figure, so A's failure lists no line, and it still
     doesn't once 500 newer rich jobs push both out of the queue's window (a
     real 500-job queue, not a filtered window)."""

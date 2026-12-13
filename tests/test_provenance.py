@@ -1,4 +1,4 @@
-"""Refactor B1 (ADR-017): the decision record, the trace id and the read-only ``why``.
+"""The decision record, the trace id and the read-only ``why`` (ADR-017).
 
 What each group pins:
 
@@ -9,9 +9,9 @@ What each group pins:
   onto every model call's receipt and every sidecar log event; a post-attempt job gets its own;
 * replay: no rebuild, replay or upgrade path reads ``decision_records`` (the import closure and the SQL), the store
   is outside that closure, and a live rebuild neither calls the record's functions nor touches its rows;
-* ``why``: a pure read (no state sync, no maintenance, the database unchanged; fail-first: it synced and ran
-  maintenance before B1), answering a trace, a record, a subject and ``latest`` from the records and the trace's
-  model calls, joined by ``trace_id``.
+* ``why``: a pure read (no state sync, no maintenance, the database unchanged; fail-first: a ``why`` that syncs and
+  runs maintenance writes to the vault), answering a trace, a record, a subject and ``latest`` from the records and
+  the trace's model calls, joined by ``trace_id``.
 """
 
 from __future__ import annotations
@@ -389,25 +389,25 @@ _REGISTRIES = frozenset({"learnloop.db.table_roles", "learnloop.adaptive_difficu
                          "learnloop.adaptive_difficulty.column_classes"})
 
 #: Record writers inside the closure, each with its proof that replay never calls it. The slate's record
-#: (refactor B6) is written only by a persisting queue build (``serve_due_queue``, statically in the closure through
+#: is written only by a persisting queue build (``serve_due_queue``, statically in the closure through
 #: the simulator and the state sync's imports); no rebuild, replay or upgrade builds a queue, and
 #: ``test_a_rebuild_never_calls_the_record_and_keeps_its_rows`` refuses it at run time. The store enters the closure
 #: through these writers alone.
 #:
-#: The refusals' records (refactor B5, ``learnloop.refusal_records``) enter it through
+#: The refusals' records (``learnloop.refusal_records``) enter it through
 #: ``db.stores.router`` (a ledger refusal; the closure reaches the store for ``router.outcomes``' reads, and no replay
 #: appends a decision row), ``decider_judgments`` (AD's replay imports the feature audit, which uses the Decider's
 #: client and argmax, never ``decide``) and ``figure_admission`` (the gate, which no replay builds); the same test
 #: counts their calls during a live rebuild: none.
 #:
-#: The attempt chain's (refactor B7): the grade's record is written by the attempt step's live branch only
+#: The attempt chain's: the grade's record is written by the attempt step's live branch only
 #: (``replace_existing`` False; replay re-applies with it True) and by a regrade; the diagnosis's, its failed steps',
 #: the follow-up value's and the failed forecasts' by the diagnosis worker and the post-attempt pipeline, which no
 #: rebuild runs; a queued job's by the four enqueues, which no rebuild calls; and the job processors read one
 #: ``job_enqueued`` record's trace, which no rebuild leases a job to do. The runtime test counts every write and
 #: every trace continuation during a live rebuild: zero.
 #:
-#: Refactor B8's: ``source_retrieval.deliverable_path`` (the closure reaches it for the curriculum path's reads)
+#: The curriculum path's: ``source_retrieval.deliverable_path`` (the closure reaches it for the curriculum path's reads)
 #: writes the daily re-judgment's record from ``refresh_for_plan``, which only the sidecar's plan handler starts and
 #: no rebuild calls; the runtime test counts its writes during a live rebuild: zero.
 _RECORD_WRITERS = frozenset({
@@ -487,7 +487,7 @@ def test_a_rebuild_never_calls_the_record_and_keeps_its_rows(tmp_path: Path, mon
     refusal_calls: list[object] = []
     for name in ("write", "write_on"):
         monkeypatch.setattr(refusal_records, name, lambda *a, _name=name, **k: refusal_calls.append((_name, a[1])))
-    # The attempt chain's (refactor B7): the grade's writer (looked up at call time by the attempt step and the
+    # The attempt chain's: the grade's writer (looked up at call time by the attempt step and the
     # regrade), the chain's writer, the queued job's writer and the job processors' trace continuation.
     import learnloop.attempts.grade_records as grade_records
     import learnloop.diagnosis.chain_records as chain_records
@@ -497,7 +497,7 @@ def test_a_rebuild_never_calls_the_record_and_keeps_its_rows(tmp_path: Path, mon
     monkeypatch.setattr(chain_records, "_write", lambda _repo, kind, _build: chain_calls.append(kind))
     monkeypatch.setattr(store, "record_job_enqueued", lambda *a, **k: chain_calls.append("job_enqueued"))
     monkeypatch.setattr(store, "continue_job_trace", lambda *a, **k: chain_calls.append("continue_job_trace"))
-    # Refactor B8's: the curriculum path's daily re-judgment record.
+    # The curriculum path's daily re-judgment record.
     import learnloop.source_retrieval.deliverable_path as deliverable_path
 
     monkeypatch.setattr(deliverable_path, "_write_refresh_record", lambda *a, **k: chain_calls.append("refresh"))
@@ -528,7 +528,7 @@ def _db_digest(path: Path) -> str:
 
 
 def test_why_is_a_pure_read(tmp_path: Path, monkeypatch):
-    """Fail-first: before B1 ``why`` ran the state sync and startup maintenance, so asking wrote to the vault."""
+    """Fail-first: a ``why`` that runs the state sync and startup maintenance writes to the vault when asked."""
 
     cli_app = importlib.import_module("learnloop.cli.app")  # the package's ``app`` attribute is the Typer app
     from learnloop.cli import app

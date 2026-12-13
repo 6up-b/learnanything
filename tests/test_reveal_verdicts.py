@@ -1,14 +1,13 @@
 """Reveal adjudication: a shown tutor reply judged by the Decider, and what the verdict decides.
 
-The owner's rules (2026-12-06): a "partly revealed" criterion is recorded and quoted and decides nothing; only a
-criterion judged revealed, or the help giving the answer away, acts. The strict readers count a display whose verdict
-gave the answer away or fully revealed a criterion; priming happens when a verdict in the window gave the answer away
-or the fully revealed criteria in the window together cover the rubric. While a verdict is pending, and when the
-Decider gives no answer, the word count decides as before. A verdict that arrives after a submit changes nothing about
-that attempt: what a decision knew is its watermark (the largest verdict sequence it saw), never a clock. A display
-whose shown text contains a key of twelve characters or more stays a reveal whatever the verdict says; a shorter key is
-the verdict's to decide. Every Decider here is the
-in-process :class:`tests.reveal_verdict_fakes.RevealDecider`.
+The rules: a "partly revealed" criterion is recorded and quoted and decides nothing; only a criterion judged revealed,
+or the help giving the answer away, acts. The strict readers count a display whose verdict gave the answer away or fully
+revealed a criterion; priming happens when a verdict in the window gave the answer away or the fully revealed criteria
+in the window together cover the rubric. While a verdict is pending, and when the Decider gives no answer, the word
+count decides, as it does without verdicts. A verdict that arrives after a submit changes nothing about that attempt:
+what a decision knew is its watermark (the largest verdict sequence it saw), never a clock. A display whose shown text
+contains a key of twelve characters or more stays a reveal whatever the verdict says; a shorter key is the verdict's to
+decide. Every Decider here is the in-process :class:`tests.reveal_verdict_fakes.RevealDecider`.
 """
 
 from __future__ import annotations
@@ -106,7 +105,7 @@ def test_shared_vocabulary_above_the_cutoff_primes_nothing_and_holds_no_cold_che
     assert debug["reveal_primed_by"] is None and len(debug["reveal_verdict_ids"]) == 1
 
 
-# -- partly revealed criteria decide nothing (owner, question 1) --------------------------------------------------------
+# -- partly revealed criteria decide nothing ----------------------------------------------------------------------------
 
 
 def test_partly_revealed_criteria_prime_nothing_and_hold_nothing(tmp_path):
@@ -178,7 +177,7 @@ def _ten_second_item(paths):
                          ids=["incidental", "stated"])
 def test_a_short_key_is_never_floored_and_its_verdict_decides(tmp_path, reply):
     """A key under twelve characters is no floor, in incidental prose or stated outright: a non-revealing verdict
-    decides that display (and while none is known, the count, as before the verdicts)."""
+    decides that display (and while none is known, the count, as without verdicts)."""
 
     paths, _vault, repository = reveal_vault(tmp_path)
     vault = _ten_second_item(paths)

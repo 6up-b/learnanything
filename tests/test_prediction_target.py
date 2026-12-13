@@ -1,5 +1,5 @@
-"""A prediction target's canonical serialization and ``target_hash`` (``learnloop.db.prediction_target``, EP spec
-§7.7.4): independent of member order, sensitive to every typed field (revisions, unit, action, horizon, anchor,
+"""A prediction target's canonical serialization and ``target_hash`` (``learnloop.db.prediction_target``):
+independent of member order, sensitive to every typed field (revisions, unit, action, horizon, anchor,
 event and resolver versions), free of display text, and round-tripping exactly. The hash itself is pinned in
 ``tests/goldens/identities.toml`` (site EP0t)."""
 

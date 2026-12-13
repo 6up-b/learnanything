@@ -1,4 +1,4 @@
-"""T6 follow-up Codex re-review (2026-10-13): F8, tutor-scoped dense baselines.
+"""Source retrieval: tutor-scoped dense baselines.
 
 The report's verification systems judge the tutor's own pools, built over each
 question's teaching scope, which can differ from the library scope (an older
@@ -7,7 +7,7 @@ Whether those pools are dense, and whether query vectors are paid for, follows
 each question's teaching scope, not the library's index: a ``dense_verify``
 pool that falls back to ``hybrid_rrf`` is no dense baseline, so it is neither
 verified nor scored, its coverage says so and its verdicts are blocked; and an
-incomplete library index no longer starves a complete teaching index of query
+incomplete library index does not starve a complete teaching index of query
 vectors.
 """
 from __future__ import annotations

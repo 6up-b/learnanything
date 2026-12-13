@@ -1,5 +1,6 @@
-"""Local contextual retrieval P1b: the Voyage fallback space (client contract,
-T1's route rules, the capped and receipted backfill). Fakes only: no request."""
+"""Local contextual retrieval: the Voyage fallback space (client contract, the
+plan-first transport's route rules, the capped and receipted backfill). Fakes
+only: no request."""
 from __future__ import annotations
 
 from contextlib import closing
@@ -138,7 +139,7 @@ def test_the_run_cap_stops_the_spend(tmp_path):
 
 
 def test_one_command_is_one_run_under_the_per_run_cap(tmp_path):
-    """Codex review F3: the cap covers the whole command, not each source."""
+    """The cap covers the whole command, not each source."""
 
     from learnloop.source_retrieval.fallback_space import backfill_fallback_run
     from tests.source_retrieval_fakes import seed_source

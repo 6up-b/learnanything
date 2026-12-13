@@ -1,7 +1,7 @@
-"""Teacher TE3b's router successor (mvp-0.53, after TE3a's mvp-0.52): one constant, its defaults, its gate, and its
+"""The lesson offers' router successor (mvp-0.53, after mvp-0.52): one constant, its defaults, its gate, and its
 upgrade.
 
-The upgrade is the chain's next journalled link: from TE3a's mvp-0.52 (or mvp-0.9 onwards through the chain), one
+The upgrade is the chain's next journalled link: from mvp-0.52 (or mvp-0.9 onwards through the chain), one
 transaction with the projection's activation under the tag and the config's publication last. Nothing already
 recorded changes (no migration). Its kill switch went once every vault was past the tag. Fakes only; no model call.
 """
@@ -26,7 +26,7 @@ OLD = LESSON_OPPORTUNITY_ALGORITHM_VERSION
 
 def test_the_successor_is_one_constant_after_te3a_and_the_latest():
     assert SUCCESSOR_CHAIN[SUCCESSOR_CHAIN.index(TAG) - 1] == OLD == "mvp-0.52"
-    # Phone V3's successor (mvp-0.54) follows it and keeps it.
+    # Thirty-four later tags follow it in the chain, up to the latest.
     assert TAG == "mvp-0.53" == SUCCESSOR_CHAIN[-35] and SUCCESSOR_CHAIN[-1] == LATEST_ALGORITHM_VERSION == "mvp-0.87"
 
 

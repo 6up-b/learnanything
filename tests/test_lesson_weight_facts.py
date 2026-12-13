@@ -1,7 +1,7 @@
 """mvp-0.75: the lesson-weight fit reads what mastery recorded instead of inferring it
 (``docs/reviews/algorithm-mvp-0.75.md``; design ``docs/reviews/refactor-l42-fit-redesign.md``).
 
-Each test failed on the code before its fix (the second L4-2 review, ledger L42-R17 to L42-R25). Mastery records each
+Each test failed on the code before its fix (ledger L42-R17 to L42-R25). Mastery records each
 application's facts in the attempt's payload (``mastery.mastery_application_facts``), live and on replay; the fit
 reads them through one reader (``lesson_weight.mastery_applications``) and every reader of a lesson outcome takes one
 order (``lesson_weight.outcome_order``).

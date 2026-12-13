@@ -1,10 +1,10 @@
-"""Teacher TE2: probes inside a lesson (spec_teacher_v1 rev 5 §11.3, §9 serve_probe, §9.1, §24 row TE2).
+"""The teacher's TE2 lessons: probes inside a lesson.
 
-Every model is a fake (``TeacherFake`` for the teacher and the blind grader; a recording FG1 author); no network. A
-lesson probe is generated once through FG1's path, served cold with the teacher silent, and never served again
-after serve, rebuild, sync, remint or any FG1 §4.2 door; it is retired at the close or on "Teach it anyway"; a
-reserved-question match gives no probe; an answer after the lesson showed text on its topic is not independent; the
-forecast is written before the serve; protected material never reaches the generator.
+Every model is a fake (``TeacherFake`` for the teacher and the blind grader; a recording follow-up author); no network.
+A lesson probe is generated once through the follow-up workflow's path, served cold with the teacher silent, and never
+served again after serve, rebuild, sync, remint or any of that workflow's doors; it is retired at the close or on "Teach
+it anyway"; a reserved-question match gives no probe; an answer after the lesson showed text on its topic is not
+independent; the forecast is written before the serve; protected material never reaches the generator.
 """
 
 from __future__ import annotations
@@ -48,7 +48,7 @@ def test_a_probe_is_generated_once_served_cold_and_never_again(tmp_path):
     # Re-shown on the same surface is the same administration; any other door is refused.
     assert lesson.look()["probe"]["probe_ref"] == probe.ref
     assert identity.claim_serve(lesson.repository, probe.item_id, surface="desktop", presentation_id=None).granted is False
-    # §9.1 cold_attempt: a reply is refused while the probe is open, and no teacher call is made.
+    # cold_attempt: a reply is refused while the probe is open, and no teacher call is made.
     with pytest.raises(S.LessonError) as refused:
         lesson.act("reply", {"text": "can I have a hint?"})
     assert refused.value.code == "probe_open"
@@ -223,7 +223,8 @@ def test_an_answer_after_teaching_on_its_topic_is_not_independent(tmp_path):
 def test_a_generation_that_fails_twice_is_refused_and_the_teacher_is_told(tmp_path):
     lesson = _Lesson(tmp_path, [probe_turn])
     lesson.author.error = RuntimeError("transport")
-    # FG1's bound: the first run and one retry after its backoff (each step a minute on this clock), then no more.
+    # The follow-up workflow's bound: the first run and one retry after its backoff (each step a minute on this clock),
+    # then no more.
     outcomes = lesson.generate()
     assert [o.state for o in outcomes] == ["retry", "failed"] and lesson.author.calls == 2
     probe = _probe(lesson)
@@ -235,8 +236,8 @@ def test_a_generation_that_fails_twice_is_refused_and_the_teacher_is_told(tmp_pa
 
 
 def test_after_a_refused_question_the_teacher_goes_on_without_a_learner_reply(tmp_path):
-    # UX audit part 4, UX-132: "I couldn't prepare that question, so the lesson goes on without it." and then
-    # nothing until the learner typed (exam-r4 #174, beginner-r4 #146-151, lesson-r4-base #5).
+    # UX-132: "I couldn't prepare that question, so the lesson goes on without it." and then nothing until the
+    # learner typed.
     lesson = _Lesson(tmp_path, [probe_turn])
     lesson.author.error = RuntimeError("transport")
     lesson.generate()
@@ -312,7 +313,8 @@ def test_a_continuation_naming_a_refusal_the_lesson_moved_past_does_nothing(tmp_
 
 
 class _MalformedAuthor(ProbeAuthor):
-    """FG1's author whose question repeats one criterion's id: FG1's output check refuses it (not admitted)."""
+    """A follow-up author whose question repeats one criterion's id: the workflow's output check refuses it (not
+    admitted)."""
 
     def run_followup_probe_authoring(self, context):
         authored = super().run_followup_probe_authoring(context)

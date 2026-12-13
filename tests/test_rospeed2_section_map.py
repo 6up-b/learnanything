@@ -1,18 +1,18 @@
-"""Router speed stage 2, item 1: AD's section → LO map held within one objective job
-(``adaptive_difficulty.reading_cache``; landing ruling R1: a snapshot as of the job's first read, nothing held across
-jobs).
+"""AD's section → LO map held within one objective job (``adaptive_difficulty.reading_cache``: a snapshot as of the
+job's first read, nothing held across jobs).
 
-The landing's ``VaultReadingMap.los_for_section`` and ``los_for_span`` (main ``e9ceaf8d44``) are copied here verbatim
-and run beside the held map, inside a real AD operation in the guard's deny mode, on a textbook and a re-read of it,
-through every change the next job must see:
+The landing code's ``VaultReadingMap.los_for_section`` and ``los_for_span`` (main ``e9ceaf8d44``) are copied here
+verbatim and run beside the held map, inside a real AD operation in the guard's deny mode, on a textbook and a re-read
+of it, through every change the next job must see:
 
 * protection: a held-out span (the reading withheld), a withheld re-read, an exam reservation, each released again;
 * the source: an edited block (the IR rewritten in place), a new reading of the book, a manual alias onto it;
 * the vault: an LO's references edited and reloaded, and the same edit made in place on the loaded vault.
 
 Each state is compared twice in one job (the second time from what the job held), and the held path is shown to
-compute nothing. The guard denies nothing and every IR load is inside ``MaterialView.document_ir``; RO2's opportunity
-resolve over the same vault gives the landing code's rows. The R1 tests at the end are Codex's verify reproductions.
+compute nothing. The guard denies nothing and every IR load is inside ``MaterialView.document_ir``; the history
+forecaster's opportunity resolve over the same vault gives the landing code's rows. The tests at the end reproduce
+ways a map held across jobs goes stale.
 Fakes only; no model call.
 """
 
@@ -184,7 +184,7 @@ def _maps(vault, repository, sections, cls) -> dict[str, Any]:
 
 
 def _compare(vault, repository, sections, monkeypatch, observed) -> tuple[dict[str, Any], int]:
-    """The landing map's values, the held map's (twice, in one objective job: landing ruling R1), and how many
+    """The landing map's values, the held map's (twice, in one objective job), and how many
     mappings the second held pass computed."""
 
     import learnloop.section_map as SM
@@ -226,7 +226,7 @@ def test_the_held_map_is_the_landing_codes_through_protection_source_and_vault_c
     states: dict[str, dict[str, Any]] = {}
 
     def state(name: str, current_vault=None) -> int:
-        # Each state in its own objective job (landing ruling R1: nothing held across jobs); within it the second
+        # Each state in its own objective job (nothing held across jobs); within it the second
         # held pass computes nothing.
         values, computed = _compare(current_vault or vault, repository, sections, monkeypatch, observed)
         states[name] = values
@@ -346,7 +346,7 @@ def test_a_failed_mapping_is_not_held(tmp_path, monkeypatch, protected, observed
 @pytest.mark.parametrize("change", ["structure", "metadata"])
 def test_a_mapping_computed_across_a_source_write_is_not_held(tmp_path, monkeypatch, protected, observed, change):
     """A source write committed while a job's map computes: the write is then undone, and the next job's map is the
-    landing code's (nothing the first job held outlives it: landing ruling R1). ``structure``: the IR rewritten before
+    landing code's (nothing the first job held outlives it). ``structure``: the IR rewritten before
     the map loads it; ``metadata``: a manual alias onto the reading recorded during its third mapping."""
 
     import learnloop.section_map as SM
@@ -463,11 +463,11 @@ def _no_manual_alias(repository) -> None:
 @pytest.mark.parametrize("change", ["canonical_uri", "alias"])
 def test_a_source_edit_committed_between_two_held_reads_of_one_map_is_read(
         tmp_path, monkeypatch, protected, observed, change):
-    """Codex review F1: every mapping is held by one job; the next job's map reads one section, a source metadata
+    """Every mapping is held by one job; the next job's map reads one section, a source metadata
     edit commits elsewhere (the source's canonical URI, or a manual alias onto the reading), and the map reads the
     rest. The landing code re-reads the reading's run, revision, source and aliases at every mapping (only the IR once
-    a map), so each later read sees the edit; so does the held map, which holds nothing across jobs (landing ruling
-    R1: the edit is undone after each walk, and the next job is the landing code's)."""
+    a map), so each later read sees the edit; so does the held map, which holds nothing across jobs (the edit
+    is undone after each walk, and the next job is the landing code's)."""
 
     from learnloop.adaptive_difficulty.operation import ad_operation
 
@@ -513,9 +513,9 @@ def test_a_source_edit_committed_between_two_held_reads_of_one_map_is_read(
 
 
 def test_an_edit_behind_an_embedded_nul_is_read_by_the_next_job(tmp_path, monkeypatch, protected, observed):
-    """Codex review F3: SQLite's ``quote()`` stops a TEXT value at its first U+0000, so ``book\\0old`` and
-    ``book\\0new`` keyed alike and the held map served the old mapping after the edit. Landing ruling R1 keys no held
-    value by a digest of stored rows: the next job reads the edit."""
+    """SQLite's ``quote()`` stops a TEXT value at its first U+0000, so ``book\\0old`` and ``book\\0new`` would key
+    alike and a held map would serve the old mapping after the edit. So no held value is keyed by a digest of stored
+    rows: the next job reads the edit."""
 
     paths, repository = _note_vault(tmp_path, note_uri="book\0new", artifact_uri="book\0old")
     vault = _load(paths)
@@ -533,7 +533,7 @@ def test_an_edit_behind_an_embedded_nul_is_read_by_the_next_job(tmp_path, monkey
 
 
 def test_switched_off_the_map_is_mains_and_reads_nothing_of_the_hold(tmp_path, monkeypatch, protected, observed):
-    """Codex review F2: ``[router_objective] held_reading_map = false`` serves main's map, which computes every
+    """``[router_objective] held_reading_map = false`` serves main's map, which computes every
     mapping (and the view's section spans) afresh and reads no digest and no held value."""
 
     import learnloop.section_map as SM
@@ -570,8 +570,8 @@ def test_switched_off_the_map_is_mains_and_reads_nothing_of_the_hold(tmp_path, m
 
 
 def test_the_opportunity_resolve_is_the_landing_codes_with_the_held_map(tmp_path, monkeypatch, protected, observed):
-    """RO2's opportunity resolve (every reading event and its LOs) over completed sections, span views and an
-    anchored question: the landing map's rows, then the held map's twice."""
+    """The history forecaster's opportunity resolve (every reading event and its LOs) over completed sections, span
+    views and an anchored question: the landing map's rows, then the held map's twice."""
 
     from learnloop.adaptive_difficulty import history_resolve as HR
     from learnloop.adaptive_difficulty.operation import ad_operation
@@ -615,7 +615,7 @@ def test_the_opportunity_resolve_is_the_landing_codes_with_the_held_map(tmp_path
     assert [denial for op in observed for denial in op.guard.denials] == []
 
 
-# -- landing ruling R1: held only within one objective job, as a snapshot of its first read -----------------------
+# -- held only within one objective job, as a snapshot of its first read ------------------------------------------
 
 
 def _job():
@@ -649,7 +649,7 @@ def _walk(vault, repository, keys, cls, *, between=None, at: int = 1) -> dict[st
 
 def test_r1_an_in_place_vault_edit_made_and_undone_within_one_map_never_reaches_a_later_job(
         tmp_path, monkeypatch, protected, observed):
-    """Codex's verify, F1 (the contamination): a map reads u0, the loaded vault is edited in place so ``lo_m1`` cites
+    """The contamination: a map reads u0, the loaded vault is edited in place so ``lo_m1`` cites
     u4 too, the same map reads u4, and the edit is undone. The next job's walk is main's: nothing the first job read
     is held past it."""
 
@@ -676,8 +676,8 @@ def test_r1_an_in_place_vault_edit_made_and_undone_within_one_map_never_reaches_
 
 
 def test_r1_an_lo_unlinked_after_one_job_is_read_by_the_next(tmp_path, monkeypatch, protected, observed):
-    """Codex's verify, F1 (the stale hit): one job warms two sections; the next job's walk reads the first, the LO's
-    citation of the second is dropped in place on the loaded vault (Codex deactivated its LO; the operation's
+    """The stale hit: one job warms two sections; the next job's walk reads the first, the LO's
+    citation of the second is dropped in place on the loaded vault (not its LO deactivated: the operation's
     projected vault shares the references, not the status), and the second is main's (nothing held across jobs)."""
 
     paths, repository = _vault(tmp_path)
@@ -704,7 +704,7 @@ def test_r1_an_lo_unlinked_after_one_job_is_read_by_the_next(tmp_path, monkeypat
 @pytest.mark.parametrize("warmed", ["same_job", "earlier_job"])
 def test_r1_an_ir_rewrite_mid_job_gives_the_snapshots_mapping_across_hits_and_misses(
         tmp_path, monkeypatch, protected, observed, warmed):
-    """Codex's verify, F1 (the IR rewrite): u0 is warmed, a walk reads u0, a block-text rewrite of u1 commits
+    """The IR rewrite: u0 is warmed, a walk reads u0, a block-text rewrite of u1 commits
     elsewhere, and the walk reads u1. Main's walk loads its IR at u0, before the rewrite, so u1 is the snapshot's;
     the held walk's u0 (a hit in the same job) must not defer its IR load past the rewrite. ``earlier_job``: the
     warm-up is another job's, so nothing of it is held and the walk loads the IR itself."""
@@ -741,7 +741,7 @@ def test_r1_an_ir_rewrite_mid_job_gives_the_snapshots_mapping_across_hits_and_mi
 
 
 def test_r1_a_reading_withheld_mid_job_returns_nothing_from_any_memo(tmp_path, monkeypatch, protected, observed):
-    """Codex's verify, the protection qualification: a reading withheld while a job runs maps to nothing from every
+    """The protection qualification: a reading withheld while a job runs maps to nothing from every
     memo (the map's sections and spans, the view's section spans), and a protection change within the job (a new
     operation with a new epoch) invalidates what the job held."""
 
@@ -760,7 +760,7 @@ def test_r1_a_reading_withheld_mid_job_returns_nothing_from_any_memo(tmp_path, m
                 for span in section_spans:
                     mapping.los_for_span(extraction, span)
             assert mapping.los_for_section("ext_m1", "u0") and view.section_spans("ext_m1", "u0")
-            # The view withholds ext_m1 from now on (Codex's fake: the same view, its predicate changed).
+            # The view withholds ext_m1 from now on (the same view, its predicate changed).
             view.reading_withheld = lambda extraction_id: str(extraction_id) == "ext_m1"
             try:
                 for extraction, section, section_spans in sections:

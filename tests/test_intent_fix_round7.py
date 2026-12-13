@@ -1,19 +1,18 @@
-"""Daily-loop DL2 fix round 7 (the verify of ``b08eea05a``, Codex job
-20261020-145125-pSv997): the fail-first tests.
+""""Check once": a scope with no items, and a gate read that fails, the fail-first tests.
 
-F21 (Medium): a due "Check once" on an LO with no practice items vanished
-from the plan's accounting (``CheckState.pending`` read an empty candidate
-list as "replaced"). Replacement is now tracked on its own: a check whose
-scope the commitment still governs stays due and is recorded as
-``no_candidates``; a genuinely replaced one (every item it covered decided by
-another commitment) is still suppressed.
+A due "Check once" on an LO with no practice items vanished from the plan's
+accounting (``CheckState.pending`` read an empty candidate list as
+"replaced"). Replacement is tracked on its own: a check whose scope the
+commitment still governs stays due and is recorded as ``no_candidates``; a
+genuinely replaced one (every item it covered decided by another commitment)
+is suppressed.
 
-F22 (Medium): an error inside the admission predicate escaped the check gate.
-Every read the gate makes is now caught and refused as
-``constraints_unavailable``, naming the failing input.
+An error inside the admission predicate escaped the check gate. Every read the
+gate makes is caught and refused as ``constraints_unavailable``, naming the
+failing input.
 
-The behaviour tests ran against ``b08eea05a`` and failed for the reasons the
-findings give; the controls passed. Fakes only; no model is ever asked.
+The behaviour tests ran against ``b08eea05a`` and failed for the reasons given
+here; the controls passed. Fakes only; no model is ever asked.
 """
 
 from __future__ import annotations
@@ -60,7 +59,7 @@ def _misses(record, commitment):
     return [row for row in record.split.get("checks_unplanned") or [] if row["commitment_id"] == commitment]
 
 
-# -- F21: a check whose scope has no items yet ------------------------------------------------------
+# -- a check whose scope has no items yet -----------------------------------------------------------
 
 
 def _empty_lo_world(tmp_path, name):
@@ -116,7 +115,7 @@ def test_f21_control_a_genuinely_replaced_check_is_still_suppressed(tmp_path, na
     assert commitment not in {row["commitment_id"] for row in record.split.get("checks") or []}
 
 
-# -- F22: every read the gate makes fails closed, naming its input -------------------------------------
+# -- every read the gate makes fails closed, naming its input ------------------------------------------
 
 
 def _due_check(tmp_path):

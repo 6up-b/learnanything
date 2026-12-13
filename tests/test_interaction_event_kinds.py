@@ -1,7 +1,7 @@
 """Every kind the code can write through ``append_interaction_event`` is one the table accepts (G2-R37).
 
 ``interaction_events.kind`` carries a CHECK; a kind outside it raises ``sqlite3.IntegrityError``, and a best-effort
-wrapper around the write used to swallow that, so the event was silently never recorded (``probe_reminted`` and
+wrapper around the write swallows that, so the event is silently never recorded (``probe_reminted`` and
 ``rung_variant_requested`` were dropped this way). This reads the source, not a run: every kind reaching
 ``append_interaction_event`` -- a literal at a direct call, a module constant (``CHAT_TOOL_CALL_KIND``), or a literal
 passed to a function that forwards its own ``kind`` parameter (``log_interaction_event``, ``item_authoring._record``,

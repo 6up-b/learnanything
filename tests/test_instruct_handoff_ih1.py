@@ -1,4 +1,4 @@
-"""Instruct hand-off IH1 (spec_instruct_handoff_v1 §4, §10): the offer page's server side.
+"""Instruct hand-off: the offer page's server side.
 
 Fakes only (the router's models are ``tests.router_model_fakes``). Pinned here:
 

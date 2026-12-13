@@ -1,8 +1,8 @@
-"""Teacher TE1: migration 234 (spec_teacher_v1 §18.1; 230 on its branch, renumbered 234 at landing).
+"""The teacher: migration 234.
 
 Nine tables (the lesson ledger, its receipts and the DERIVED weight state), each classified for rebuild
 and for AD (DENIED: AD reads none of them), and ``source_tool_calls`` rebuilt so its ``caller_kind`` CHECK
-admits ``teacher``, every row and id kept. The head fixture is at 234 in rollback mode with empty lesson
+admits ``teacher``, every row and id kept. The head fixture is past 234, in rollback mode with empty lesson
 tables. The earlier migrations' "nothing else changed" diffs on the way to head read
 ``TE1_ADDED_OBJECTS`` and ``TE1_ALTERED_TABLES``.
 """
@@ -29,14 +29,14 @@ def test_234_is_te1s_migration_and_every_table_is_classified():
     assert names[234] == "234_teacher_lessons.sql"
     for table, role in TE1_TABLES.items():
         assert role_for_table(table) == role, table
-        # Teacher TE3a (spec_teacher_v1 rev 5 §14.2) moved the lesson, its plan and its receipt to READING
-        # (PROTECTED, read by the rules only); every other lesson table stays DENIED.
+        # AD's lesson opportunity reads the lesson, its plan and its receipt, so they are READING (PROTECTED,
+        # read by the rules only); every other lesson table stays DENIED.
         expected = PT.PROTECTED if table in ("lessons", "lesson_plans", "lesson_receipts") else PT.DENIED
         assert PT.role(table) == expected, table
 
 
 def _upgrade(tmp_path: Path) -> Path:
-    """Every migration through 233 (main's head at the landing), then 234."""
+    """Every migration through 233, then 234."""
 
     database = tmp_path / "state.sqlite"
     with upgrade_allowance(UPGRADE_TEST_HELPER):
@@ -78,7 +78,7 @@ def _check(database: Path) -> None:
             connection.execute("UPDATE lessons SET close_reason = 'learner_stop' WHERE id = 'les_1'")
         with pytest.raises(sqlite3.IntegrityError, match="ledger"):
             connection.execute("DELETE FROM lessons WHERE id = 'les_1'")
-        # Ruling R1: a lesson whose protection state changed since its brief was built closes protection_changed.
+        # A lesson whose protection state changed since its brief was built closes protection_changed.
         connection.execute(
             "INSERT INTO lessons(id, driver, origin, entry, goal_text, goal_json, learning_object_ids_json, "
             "doctrine_version, brief_version, algorithm_version, opened_at) VALUES ('les_2', 'desktop', "

@@ -1,7 +1,7 @@
-"""The split menu's promoted rows (spec §9.1, §0 item 7; RD5's acceptance "promoted rows differ by passage").
+"""The split menu's promoted rows (promoted rows differ by passage).
 
 Cheap rows come at once from the union read of the object's passages; judged rows (correspondents, search) come
-through a polled, cancellable job whose finders here are fakes. The order is the orchestrator's default (option A):
+through a polled, cancellable job whose finders here are fakes. The order, by default:
 the learner's history most recent first, then the rest by their own judge's rank, checked before unchecked, one row of
 each kind before a second, ties by row id, dismissed or "not this" rows left out, at most four.
 """

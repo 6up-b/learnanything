@@ -46,7 +46,7 @@ def test_a_new_millisecond_restarts_from_fresh_randomness(wall_clock, monkeypatc
 
 
 def test_new_ulid_after_sorts_after_a_floor_persisted_by_a_process_whose_clock_ran_ahead(wall_clock, monkeypatch):
-    """Codex review F2 (followups-nov1c): process A mints an id an hour ahead and stores it;
+    """Process A mints an id an hour ahead and stores it;
     process B (fresh generator state, the corrected clock) must still mint above it, and two
     processes lifted to the same floor never mint the same id."""
 

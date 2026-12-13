@@ -1,27 +1,25 @@
-"""Curriculum C2: a note is never a source, a generation input or evidence
-(spec_deliverable_curriculum_v1 §9.3, §10.2, §12.3).
+"""A note is never a source, a generation input or evidence.
 
-* Statically: the only code that names the notes' tables or modules is the notes'
-  own (the vault notes search, the store, the linking service, the sidecar handler, the
-  report's CLI) and the two registries that classify the tables (rebuild roles, AD's guard,
-  which refuses them). So ``find_sources``, ``teaching_scope``, PF generation, the
-  blind grader (S1), the tutor and teach-back (the teacher's item minting is not
-  built; TE1 will live beside them) and adaptive difficulty never read
+* Statically: the only code that names the notes' tables or modules is the notes' own (the
+  vault notes search, the store, the linking service, the sidecar handler, the report's CLI)
+  and the two registries that classify the tables (rebuild roles, AD's guard, which refuses
+  them). So ``find_sources``, ``teaching_scope``, PF generation, the blind grader, the tutor
+  and teach-back, the teacher's item minting and adaptive difficulty never read
   ``learner_notes`` or ``learner_note_links``.
 * By the import graph: none of those modules reaches the notes' modules, directly or
   through any chain (the sidecar handler and the CLI are the only importers).
 * Dynamically: with a sentinel note linked, the coverage judge, the scope resolver and
-  the path judge (C0a/C0b's model calls) never see its text.
+  the path judge (the curriculum's model calls) never see its text.
 
-Curriculum C5 (spec §10.2, §12 C5) adds the one declared exception: with the learner's
+Notes as learner text add the one declared exception: with the learner's
 opt-in (``notes.gaps_enabled``, default off) a LINKED note is a tier-2 learner-text-gaps
 input, read through ``source_retrieval.note_gaps`` (notes code, read-only) by the gap
 pipeline's adapter ``diagnosis.text_gaps.sources`` alone. That exception is pinned
-statically here (no other module of the packages below imports ``note_gaps``) and, since
-``text_gaps`` became a regular package (followups batch 5, I; before, grimp did not graph
-it), in the import graph: that one edge exists, and with it set aside nothing below reaches
-the notes' code (tests/test_notes_as_learner_text.py covers what the reading may write: gap
-rows only, never evidence).
+statically here (no other module of the packages below imports ``note_gaps``) and, as
+``text_gaps`` is a regular package (grimp does not graph a namespace package), in the import
+graph: that one edge exists, and with it set aside nothing below reaches the notes' code
+(tests/test_notes_as_learner_text.py covers what the reading may write: gap rows only, never
+evidence).
 """
 from __future__ import annotations
 
@@ -54,22 +52,22 @@ ALLOWED = {
     "src/learnloop/substrate/passage_spans.py": ("Reader workbench v2: a linked note's gap placed on the passage the "
                                                   "learner linked it to (a derived display row, never an input)"),
 }
-#: Teacher TE1 + curriculum C4 (spec §8.2, §10.4): the teacher reads note text through read_note, and the
+#: The Teacher and its notes headers: the teacher reads note text through read_note, and the
 #: brief lists the headers, through teacher.notes only; the service injects it, the read action calls it.
 TEACHER_NOTE_READERS = ("learnloop.teacher.notes", "learnloop.teacher.actions", "learnloop.teacher.service",
-                        # Reader RW5d P5: the prefetch service reads a lesson's stored plan through
+                        # Show me figures: the prefetch service reads a lesson's stored plan through
                         # teacher.service.load_state (the plan nodes and their delivered passages; never a
                         # note); it reaches the notes modules only through that module.
                         "learnloop.figures.prefetch")
-#: The modules that must never read a note (spec §10.2's list).
+#: The modules that must never read a note.
 NEVER = (
     "learnloop.source_retrieval.find_sources",
     "learnloop.source_retrieval.corpus",       # teaching_scope
     "learnloop.ops.pf_generation",             # PF generation
     "learnloop.ops.pf_calls",
-    "learnloop.attempts",                      # the blind grader (S1), evidence
+    "learnloop.attempts",                      # the blind grader, evidence
     "learnloop.tutor",                         # the tutor and teach-back
-    "learnloop.teacher.checks",                # teacher item minting (TE1): never a generation input
+    "learnloop.teacher.checks",                # teacher item minting: never a generation input
     "learnloop.teacher.brief",                 # the brief takes the notes by injection only
     "learnloop.teacher.guards",
     "learnloop.teacher.delayed",
@@ -85,7 +83,7 @@ NEVER = (
 )
 NOTES_MODULES = ("learnloop.source_retrieval.note_links", "learnloop.source_retrieval.vault_notes",
                  "learnloop.db.stores.learner_notes", "learnloop.source_retrieval.note_gaps")
-#: Curriculum C5's one declared exception: the only source files outside the sidecar and the
+#: Notes as learner text, the one declared exception: the only source files outside the sidecar and the
 #: CLI that import ``note_gaps`` (the gap pipeline's adapter, lazily, behind the opt-in).
 NOTE_GAPS_IMPORTERS = {"src/learnloop/diagnosis/text_gaps/sources.py"}
 _IMPORTS_NOTE_GAPS = re.compile(r"(from\s+learnloop\.source_retrieval\s+import\s+[^\n]*\bnote_gaps\b"
@@ -123,14 +121,14 @@ def test_c5s_one_exception_only_the_gap_pipelines_adapter_imports_note_gaps():
             assert "note_gaps" not in text, path.name
 
 
-#: Curriculum C5's declared edge (also the import-linter contracts' one ignore for it).
+#: The notes-as-gaps declared edge (also the import-linter contracts' one ignore for it).
 C5_EDGE = {"importer": "learnloop.diagnosis.text_gaps.sources", "imported": "learnloop.source_retrieval.note_gaps"}
 
 
 def test_no_generation_grading_evidence_or_ad_module_reaches_the_notes_modules():
     graph = grimp.build_graph("learnloop", "learnloop_sidecar")
-    # C5's one exception, graphed now that text_gaps is a regular package: it exists, and it is the only
-    # way any module below reaches the notes' code (set aside, the checks are C2's as before).
+    # The one exception, graphed as text_gaps is a regular package: it exists, and it is the only way any
+    # module below reaches the notes' code (set aside, the checks are the linked notes' own).
     assert graph.direct_import_exists(**C5_EDGE)
     graph.remove_import(**C5_EDGE)
     importers = set()
@@ -158,7 +156,7 @@ def test_a_linked_sentinel_note_never_reaches_coverage_scope_or_path_judges(tmp_
     ctx.deliverable_path_client = deliverable
     linked = _lines(call(ctx, "notes.path", {"goal_id": goal_id}))
     assert any(SENTINEL in line["note"]["text"] for line in linked)  # the sentinel note is linked
-    # Every later C0a/C0b call: a new scope input (resolver), its coverage, a re-judged path.
+    # Every later curriculum call: a new scope input (resolver), its coverage, a re-judged path.
     call(ctx, "curriculum.set_scope", {"goal_id": goal_id, "kind": "text", "text": "and determinants"})
     call(ctx, "curriculum.path", {"goal_id": goal_id})
     call(ctx, "curriculum.set_depth", {"goal_id": goal_id, "depth": "fluency"})
@@ -175,9 +173,9 @@ def test_a_linked_sentinel_note_never_reaches_coverage_scope_or_path_judges(tmp_
 
 
 def test_the_tend_adapter_is_gone():
-    """C2b: the tend adapter, its config and its test scaffolding are removed; nothing in the
-    source, the tests' fixtures or the desktop app runs or names it (the word ``tend`` is
-    allowed only in history notes about C2's era)."""
+    """The tend adapter, its config and its test scaffolding are removed; nothing in the source,
+    the tests' fixtures or the desktop app runs or names it (the word ``tend`` is allowed only
+    in history notes about the tend era)."""
 
     pattern = re.compile(r"notes_tend|NOTES_TEND|notes\.tend|NotesTendConfig|install_fake_tend|FakeTend|TendSettings"
                          r"|TendUnavailable|tend_settings|tend_unavailable")

@@ -1,7 +1,7 @@
 """The writer fence (``learnloop.db.writer_fence``, migration 275; refactor bug ledger L42-R2): a tag-dependent write
 commits only under the tag the vault's database is at.
 
-The scenarios are the re-review's (``docs/reviews/refactor-writer-fence.md``): a binary that predates the fence keeps
+The scenarios (``docs/reviews/refactor-writer-fence.md``): a binary that predates the fence keeps
 grading (and regrading) after the activation of ``mvp-0.72`` it does not know; a writer of this code that loaded the
 vault before the upgrade keeps writing under the predecessor's tag; a process dies between the database's activation
 and the config's publication, or after the publication and before the commit; and, in the durability lane, a WAL
@@ -42,7 +42,7 @@ from tests.below_floor_upgrades import below_floor_upgrades  # noqa: F401  (the 
 # Every connection here opens for real: a kept connection would carry the functions of an earlier open.
 pytestmark = [pytest.mark.usefixtures("below_floor_upgrades"), pytest.mark.fresh_connections]
 
-#: The re-review's link: mvp-0.71 (the label retired) to mvp-0.72 (the grade curves).
+#: The scenarios' link: mvp-0.71 (the label retired) to mvp-0.72 (the grade curves).
 CURVES = next(link for link in UPGRADES if link.tag == LESSON_WEIGHT_CURVES_ALGORITHM_VERSION)
 PREDECESSOR, TARGET = CURVES.predecessor, CURVES.tag
 #: The link before it, so a vault can be fenced (one fence-aware activation behind it) before the curves' upgrade.
@@ -397,7 +397,7 @@ def test_a_wal_reader_from_before_the_activation_cannot_commit_after_it(tmp_path
     assert _count(paths, "practice_attempts") == attempts and _recorded(paths) == TARGET
 
 
-#: Every link from the first the fence's re-review named through the head: 0.72 (the curves) to the newest tag.
+#: Every link from the scenarios' first through the head: 0.72 (the curves) to the newest tag.
 CHAIN_FROM_CURVES = UPGRADES[UPGRADES.index(CURVES):]
 
 

@@ -1,4 +1,4 @@
-"""Adaptive hints H2a: kill switches and cold/probe parity (spec_adaptive_hints_v1 H9; G-H1, G-H14).
+"""Adaptive hints: kill switches and cold/probe parity.
 
 With ``hints.adaptive_enabled = false`` (or ``hints.telemetry_enabled =
 false``, whose rows the hints need) ``practice.request_hint`` answers
@@ -58,7 +58,7 @@ def test_the_practice_rpcs_and_tables_are_identical_with_adaptive_hints_on_or_of
     assert {table for table in on_dump if on_dump[table] != off_dump[table]} == set()
     on_rows = [_scrub(row, on.root) for row in assists(on.sqlite_path)]
     off_rows = [_scrub(row, off.root) for row in assists(off.sqlite_path)]
-    assert on_rows == off_rows  # H0's authored reveals only: the service wrote nothing in either
+    assert on_rows == off_rows  # the telemetry's authored reveals only: the service wrote nothing in either
 
 
 def test_a_disabled_request_leaves_the_vault_exactly_as_if_never_made(tmp_path, frozen, monkeypatch):
@@ -105,7 +105,7 @@ def test_the_served_item_and_its_cold_check_fields_are_unchanged_by_the_switch(t
     assert METHOD_REGISTRY["practice.request_hint"] is not None
 
 
-# -- H2b: the app snapshot's switch and the help-style write ---------------------------
+# -- the app snapshot's switch and the help-style write --------------------------------
 
 
 def _config_dto(root):
@@ -116,9 +116,9 @@ def _config_dto(root):
 
 
 def test_h2b_the_snapshot_names_the_panel_only_while_adaptive_hints_are_on(tmp_path):
-    """G-H1: the screen reads a ``hints`` key the sidecar sends only while
-    adaptive hints are on (and the telemetry their rows need); off, the app
-    snapshot's config is exactly what it was before H2b."""
+    """The screen reads a ``hints`` key the sidecar sends only while adaptive
+    hints are on (and the telemetry their rows need); off, the app snapshot's
+    config is exactly what it is without adaptive hints."""
 
     on = _config_dto(_vault(tmp_path, name="on").root)
     off = _config_dto(_vault(tmp_path, name="off", config=ADAPTIVE_OFF).root)

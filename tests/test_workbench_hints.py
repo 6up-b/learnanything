@@ -1,5 +1,4 @@
-"""Reader workbench RW2b + hints H3: the reconciliation contract in the workbench (spec_reader_workbench_v1 §5.2;
-G7, G8, G33, G60; adaptive hints G-H5, G-H6, G-H15).
+"""The Reader workbench and adaptive hints: the reconciliation contract in the workbench.
 
 A fake writer that cites no learner step, quotes across steps, continues
 from the questionable step or a step depending on it, is shown under a step
@@ -47,7 +46,7 @@ def _with(**placement):
     return answer
 
 
-# -- G7: the contract, re-asked once, then downgraded ---------------------------------------------
+# -- the contract, re-asked once, then downgraded -------------------------------------------------
 
 
 def test_a_hint_citing_no_step_is_re_asked_then_downgraded(tmp_path):
@@ -91,7 +90,7 @@ def test_a_failing_taken_rung_two_is_never_raised_to_a_level_three_hint(tmp_path
     assert all(row["shown"] == 0 for row in help_rows(paths, wb) if row["assist_kind"] == "hint")
 
 
-# -- G8: leak control --------------------------------------------------------------------------------
+# -- leak control ------------------------------------------------------------------------------------
 
 
 def test_a_level_three_hint_that_gives_the_answer_away_is_never_shown(tmp_path):
@@ -106,7 +105,7 @@ def test_a_level_three_hint_that_gives_the_answer_away_is_never_shown(tmp_path):
     assert all(row["shown"] == 0 for row in help_rows(paths, wb) if row["assist_kind"] == "hint")
 
 
-# -- G60: where a hint sits and what it builds on --------------------------------------------------
+# -- where a hint sits and what it builds on -------------------------------------------------------
 
 
 def test_a_hint_sits_under_its_about_step_builds_on_what_stands_and_says_both(tmp_path):
@@ -123,7 +122,7 @@ def test_a_hint_sits_under_its_about_step_builds_on_what_stands_and_says_both(tm
     assert [view["aboutStepId"] for view in state["hints"]] == [chains[1]]
 
 
-# -- G33: "doesn't connect" ---------------------------------------------------------------------------
+# -- "doesn't connect" --------------------------------------------------------------------------------
 
 
 def _reply(ctx, wb, hint, shortcut=None, text="", step=None):
@@ -221,7 +220,7 @@ def test_a_hint_in_the_reader_gets_a_bridge_to_the_book_after_it_is_shown(tmp_pa
     assert hint["status"] == "ready" and hint["bridgeJobId"]
     bridge = call(ctx, "workbench.help_job", {"jobId": hint["bridgeJobId"]})["result"]
     assert bridge["status"] == "ready" and bridge["shown"] is True and bridge["line"].startswith("§ compare with the book")
-    # Through T6's item-bound practice context, never counted.
+    # Through the source retrieval's item-bound practice context, never counted.
     assert fake.calls[0]["context"] == "practice"
     [row] = [row for row in help_rows(paths, wb) if row["assist_kind"] == "bridge"]
     assert (row["counted_by"], row["shown"]) == (None, 1)

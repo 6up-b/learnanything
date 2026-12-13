@@ -223,7 +223,7 @@ def test_an_overturning_verdict_says_whether_a_correction_is_owed(ctx):
     assert result["adjudication"]["supersedesId"]
     assert result["outcome"]["status"] == "withdrawn"
     assert result["effect"]["withdrawn"] == result["outcome"]["beliefIds"]
-    # The belief was never surfaced to this learner, so A6 owes no correction —
+    # The belief was never surfaced to this learner, so the lifecycle owes no correction —
     # and the overlay must not promise one.
     assert result["outcome"]["learnerCorrectionPending"] is False
     assert "never shown to the learner" in result["outcome"]["message"]

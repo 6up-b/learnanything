@@ -1,4 +1,4 @@
-"""RO0's Codex review (docs/reviews/router-ro0-codex-review.md): each finding reproduced on the real paths, then fixed."""
+"""The router objective's receipts: each defect (docs/reviews/router-ro0-codex-review.md) reproduced on real paths."""
 
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ def _state(repository, decision_id):
         return store.decision_state(connection, decision_id)
 
 
-# -- F1: refusing the disclosure state never takes the question with it ------------------------------
+# -- refusing the disclosure state never takes the question with it ----------------------------------
 
 
 def test_f1_a_refused_disclosure_write_leaves_the_question_and_warns(tmp_path, caplog):
@@ -71,7 +71,7 @@ def test_f1_the_refusal_is_the_receipts_alone_inside_a_callers_transaction(tmp_p
     assert repository.question_event(event_id)["question_md"] == "Q"
 
 
-# -- F2: a forced item keeps its belief and minutes ----------------------------------------------------
+# -- a forced item keeps its belief and minutes --------------------------------------------------------
 
 
 def test_f2_the_forced_shape_names_its_item():
@@ -103,7 +103,7 @@ def test_f2_a_forced_only_boundary_keeps_the_served_items_state_and_minutes(tmp_
     assert env.vault.practice_items[forced].learning_object_id in state["los"]
 
 
-# -- F3: an offer's, a staged decision's and a suggestion's AD numbers are kept, not left to replay ----
+# -- an offer's, a staged decision's and a suggestion's AD numbers are kept, not left to replay --------
 
 
 def _assert_ad_kept(receipt, lo):
@@ -175,7 +175,7 @@ def test_f3_a_lesson_suggestion_keeps_its_ad_numbers_read_before_its_transaction
     assert receipt["ad_state_hash"] and receipt["candidate_los"] >= 1
 
 
-# -- F4: FG1's itemless decision follows its bindings ---------------------------------------------------
+# -- the follow-up workflow's itemless decision follows its bindings ------------------------------------
 
 
 def _fg1(tmp_path):
@@ -238,7 +238,7 @@ def test_f4_a_binding_outcome_is_read_and_only_a_skip_or_abandonment_is_a_reject
     assert link["binding_outcome"] == outcome and link["items_rejected"] == rejected
 
 
-# -- F5: a return is after the session the action happened in ------------------------------------------
+# -- a return is after the session the action happened in ----------------------------------------------
 
 
 def _at(hours: float) -> FrozenClock:
@@ -292,7 +292,7 @@ def test_f5_a_session_still_open_returns_in_the_next_one_it_was_replaced_by(tmp_
     assert _link(env, first)["return_censored"] is None
 
 
-# -- F6: reading minutes belong to when they happened -------------------------------------------------
+# -- reading minutes belong to when they happened -----------------------------------------------------
 
 
 def _closed(repository, config, *, clock, closed_at, active, idle=0, visit="v1"):
@@ -383,7 +383,7 @@ def test_f6_a_visit_with_no_interval_is_said_and_never_summed(tmp_path):
     assert minutes["reader_unattributed"] == pytest.approx(10.0), "incomplete, and it says so"
 
 
-# -- F7: every writer names its initiator ---------------------------------------------------------------
+# -- every writer names its initiator -------------------------------------------------------------------
 
 
 def _exposures(repository, where=""):
@@ -497,7 +497,7 @@ def test_f7_every_writer_of_the_table_passes_the_initiators_fields():
     assert missing == []
 
 
-# -- F8: two loaders append one transition -----------------------------------------------------------
+# -- two loaders append one transition ---------------------------------------------------------------
 
 
 GOAL = {"id": "g1", "title": "A goal", "status": "active", "priority": 0.5, "due_at": "2026-12-01T00:00:00Z",

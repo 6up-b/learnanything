@@ -1,7 +1,8 @@
-"""Review round 3, FR3-22 (class 4, atomic doors; the writer-fence review's lesson-check row): a lesson check's and a
-lesson probe's answer turn commits with its grade. Before, the learner's answer turn committed before grading; a
-grading failure (a refusal, an outage) left it behind and *Submit answer* again appended a second answer turn (for a
-check under a second attempt reference). Now a failed grade leaves no turn, and the retry records exactly one.
+"""A lesson check's and a lesson probe's answer turn commits with its grade (ledger FR3-22).
+
+An answer turn committed before grading would be left behind by a grading failure (a refusal, an outage), and *Submit
+answer* again would append a second answer turn (for a check under a second attempt reference). A failed grade leaves
+no turn, and the retry records exactly one.
 """
 
 from __future__ import annotations
@@ -73,7 +74,7 @@ def test_a_lesson_probe_answer_turn_commits_with_its_grade(tmp_path, monkeypatch
     assert lesson.rows("SELECT COUNT(*) FROM practice_attempts WHERE id = ?", (probe.attempt_id,)) == [(1,)]
 
 
-# -- Review round 4, R4-S1: a budget-limited lesson keeps the submitted answer ----------------------------------------
+# -- ledger R4-S1: a budget-limited lesson keeps the submitted answer -------------------------------------------------
 
 
 def _refused_by_the_budget(monkeypatch):

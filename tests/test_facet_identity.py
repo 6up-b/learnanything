@@ -1,4 +1,4 @@
-"""Facet identity (handoff §4): grouping, the judge, the ledger, dedupe, the regression set.
+"""Facet identity: grouping, the judge, the ledger, dedupe, the regression set.
 
 Every judge here is a fake (tests/facet_identity_fakes.py); nothing reaches a
 network. The regression set is the facet-duplicate judging study's 39 facets
@@ -202,7 +202,7 @@ def test_judge_writes_one_ledger_row_per_pair_and_never_pays_twice(vault_repo):
     outcomes = judge.run(requests)
     assert outcomes[0].status == "judged" and len(judge_client.requests) == 1
     rows = _ledger(repository.sqlite_path)
-    # Owner decision 2026-10-12: the merged pairs plus the shortlisted (here
+    # The ledger keeps the merged pairs plus the shortlisted (here
     # lexical near-duplicate) different pairs, not all 741 pairs of the group.
     merged = {frozenset(pair) for cluster in clusters_from_pairs(data["must_merge"])
               for pair in itertools.combinations(cluster, 2)}
@@ -283,7 +283,7 @@ def test_the_decider_asks_one_choice_question_per_pair(vault_repo):
     assert len(decider.calls[0]["questions"]) == len(request.pairs()) == 3
 
 
-# --- review F8: the ledger says what the judge said ------------------------------------
+# --- the ledger says what the judge said -----------------------------------------------
 
 
 def test_a_rerun_of_the_decider_reuses_its_answers_and_ledger_rows(vault_repo):
@@ -433,7 +433,7 @@ def test_the_plan_is_off_with_the_kill_switch(tmp_path):
     assert judge.requests == []
 
 
-# --- review F3: an undo is the owner's verdict, and it sticks ----------------------------
+# --- an undo is the owner's verdict, and it sticks ---------------------------------------
 
 
 def test_an_undone_merge_is_an_owner_verdict_and_dedupe_never_reapplies_it(vault_repo):
@@ -514,7 +514,7 @@ def candidate_keys(candidate):
     return [str(facet.client_item_id) for facet in candidate.facets]
 
 
-# --- review F11: splitting a large neighbourhood stays fast --------------------------------
+# --- splitting a large neighbourhood stays fast --------------------------------------------
 
 
 def _reference_agglomerate(members, unit, cap):

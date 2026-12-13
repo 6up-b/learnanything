@@ -1,25 +1,26 @@
-"""Refactor B3 (ADR-017, strategy §3.6 case 2): forced items, withdrawals and boundary failures leave decision records,
-read back through ``learnloop why``.
+"""Forced items, withdrawals and boundary failures leave decision records (ADR-017), read back through
+``learnloop why``.
 
-Before B3 each of these was silent or answerable only by time-ordering:
+Without them each of these would be silent or answerable only by time-ordering:
 
-* **an offer taken back for forced items** (the Nov 8 case, IH2's switch off): the ``expired`` row said
-  ``forced_items``, but not which probe forced it, its workflow, or the decision that came next. Now an
-  ``offer_withdrawn`` record names the forced items with their workflows and source attempts, its parent is the
-  offer's ``plan_block``, and the next boundary's ``plan_block`` names it as its parent;
-* **IH2's contest** (switch on): the contest's ``plan_block`` names the offer it replaces and the forced items, with
-  both options' chances, and the replaced offer gets an ``offer_withdrawn`` record naming the decision;
-* **plan decisions name their triggering attempt** (break 1): ``facts.trigger_attempt``;
-* **the restraint gate** (``plan_interrupt``, B2's open item): what it let in, made wait or refused, by which rule;
-* **a boundary step that failed** (the day's check draw or placement, the lesson offer's builder): a log line only.
-  Now a ``failed`` child of the boundary's record, with the type and where, never the message;
-* **AD unavailable** (the incumbent served): a log line and a JSONL denial line only. Now an ``ad_slot`` record,
+* **an offer taken back for forced items** (lessons compete off): the ``expired`` row says ``forced_items``,
+  but not which probe forced it, its workflow, or the decision that came next. An ``offer_withdrawn`` record
+  names the forced items with their workflows and source attempts, its parent is the offer's ``plan_block``,
+  and the next boundary's ``plan_block`` names it as its parent;
+* **the lessons-compete contest** (switch on): the contest's ``plan_block`` names the offer it replaces and the
+  forced items, with both options' chances, and the replaced offer gets an ``offer_withdrawn`` record naming
+  the decision;
+* **plan decisions name their triggering attempt**: ``facts.trigger_attempt``;
+* **the restraint gate** (``plan_interrupt``): what it let in, made wait or refused, by which rule;
+* **a boundary step that failed** (the day's check draw or placement, the lesson offer's builder): rather than
+  a log line only, a ``failed`` child of the boundary's record, with the type and where, never the message;
+* **AD unavailable** (the incumbent served): beside a log line and a JSONL denial line, an ``ad_slot`` record,
   naming the phase, AD's code and what the guard refused (verb, table, reader), beside the JSONL log, which
   ``learnloop ad report`` and the upgrade's archival still read;
-* **a cold check the serve could not take cold**: served as practice, with a log line only. Now a
-  ``serve_eligibility`` record;
-* **a Today offer published unlogged** (the map's S12, a head mismatch): a warning only. Now a ``today_offer``
-  record, ``failed``, naming both heads, its parent the build's ``slate`` record.
+* **a cold check the serve could not take cold**: served as practice, with a ``serve_eligibility`` record
+  beside the log line;
+* **a Today offer published unlogged** (a head mismatch): beside the warning, a ``today_offer`` record,
+  ``failed``, naming both heads, its parent the build's ``slate`` record.
 
 Every model is a fake; every assertion reads the records back through ``learnloop why --json``.
 """
@@ -77,14 +78,15 @@ def _all_records(env, kind: str) -> list[dict[str, Any]]:
     return found
 
 
-# -- case 2: the offer taken back for forced items (IH2's switch off, and below its tag) ----------------------------
+# -- the offer taken back for forced items (lessons compete off, and below its tag) ---------------------------------
 
 
 @pytest.mark.usefixtures("offerable")
 @pytest.mark.parametrize("version,toml", [(IH2_TAG, OFF), (OLD, QUIET)], ids=["switch_off", "below_tag"])
 def test_a_withdrawal_names_the_forced_probe_its_workflow_and_the_next_decision_points_to_it(tmp_path, draw, version,
                                                                                             toml):
-    """Fail-first: before B3 nothing named the probe that forced the withdrawal, nor the decision that followed."""
+    """Fail-first: without the record nothing names the probe that forced the withdrawal, nor the decision
+    that followed."""
 
     env = _ih2_env(tmp_path, version=version, toml=toml)
     step = _open_offer(env, draw)
@@ -121,7 +123,7 @@ def test_a_withdrawal_names_the_forced_probe_its_workflow_and_the_next_decision_
     assert [record["rule"] for record in _all_records(env, "offer_withdrawn")] == ["forced_items"]
 
 
-# -- IH2's switch on: one contest decision replaces the withdrawal --------------------------------------------------
+# -- lessons compete on: one contest decision replaces the withdrawal -----------------------------------------------
 
 
 @pytest.mark.usefixtures("offerable")
@@ -156,7 +158,7 @@ def test_with_the_switch_on_the_contest_names_the_offer_it_replaces_and_both_cha
     assert [record["rule"] for record in _all_records(env, "offer_withdrawn")] == ["superseded_by_decision"]
 
 
-# -- the restraint gate: plan_interrupt (B2's open item) -------------------------------------------------------------
+# -- the restraint gate: plan_interrupt ------------------------------------------------------------------------------
 
 
 @pytest.mark.parametrize("p_yes,status,chosen", [(0.0, "deferred", "continue_current"), (1.0, "chosen", "insert_now")])
@@ -202,7 +204,7 @@ def test_a_refused_follow_up_is_recorded_with_the_constraint_that_refused_it(tmp
 @pytest.mark.usefixtures("offerable")
 def test_a_failed_check_draw_placement_and_lesson_builder_are_the_boundarys_children(tmp_path, monkeypatch, caplog,
                                                                                     draw):
-    """Fail-first: before B3 each was a WARNING line and nothing else."""
+    """Fail-first: without the records each would be a WARNING line and nothing else."""
 
     from learnloop.router_objective import checks
 
@@ -346,7 +348,7 @@ def test_a_cold_check_served_as_practice_or_displaced_leaves_a_record(tmp_path, 
     assert "plain sentence" not in json.dumps(entry)
 
 
-# -- S12: a Today offer published unlogged -----------------------------------------------------------------------------
+# -- a Today offer published unlogged ----------------------------------------------------------------------------------
 
 
 @pytest.mark.parametrize("tag", ["mvp-0.76", "mvp-0.77"])

@@ -1,10 +1,10 @@
-"""The facet-locks landing onto main: the chokepoint and the sources track composed.
+"""The facet-meaning chokepoint and the sources track composed.
 
-merge/facet-locks (facet locks removed, the facet-meaning chokepoint
-``content.facet_identity.authority``, the owner's one-tap reword confirm)
-landed after main's sources track (canonical-source practice and probes,
-exercise imports, practice proposals, source-first needs, the source
-service). Two things are pinned here:
+Facet locks are removed; the facet-meaning chokepoint
+``content.facet_identity.authority`` and the owner's one-tap reword confirm
+sit beside the sources track (canonical-source practice and probes, exercise
+imports, practice proposals, source-first needs, the source service). Two
+things are pinned here:
 
 * the chokepoint's structural bypass test parses the sources track's modules
   too, and none of them touches the facet registry: an exercise import, a
@@ -12,12 +12,11 @@ service). Two things are pinned here:
   rows that reference registered facets, never a facet's meaning;
 * the two exam predicates agree on held-out evaluation units. A unit the owner
   marked ``held_out_evaluation`` is exam material whatever its member's role:
-  the facet authority resolver gave it the role ``exam`` (owner, 2026-10-13),
-  and main's ``corpus.exam_withheld`` (tutor pins, find_sources, compare) and
+  the facet authority resolver gives it the role ``exam``, and
+  ``corpus.exam_withheld`` (tutor pins, find_sources, compare) and
   ``corpus.teaching_exclusions`` (the tutor's teaching scope, a model reader's
-  results) withhold it too. The predicates are not unified here; a later
-  exam-protection stage makes one (docs/reviews/facet-reword-confirm.md,
-  "Landing onto main").
+  results) withhold it too. The predicates are not unified here
+  (docs/reviews/facet-reword-confirm.md, "Landing onto main").
 """
 
 from __future__ import annotations
@@ -36,7 +35,7 @@ from tests.source_service_fakes import build_textbook_vault, loaded
 from tests.facet_authority_helpers import _GUARDED_CALLS, _REGISTRY_FILE_MODULES, _called, _python_sources
 
 #: The sources track's modules that create practice, proposals, imports or
-#: needs (main, mvp-0.18/0.19). Each must be parsed by the bypass test.
+#: needs (mvp-0.18/0.19). Each must be parsed by the bypass test.
 SOURCES_TRACK_MODULES = frozenset({
     "learnloop/ai/tool_requests.py",
     "learnloop/cli/sources.py",

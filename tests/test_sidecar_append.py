@@ -1,4 +1,4 @@
-"""ING M7 — sidecar contract wiring for the append / maintenance / exam-readiness /
+"""Sidecar contract wiring for the append / maintenance / exam-readiness /
 conflict RPCs. Heavy paths are covered by service tests; here we assert the RPCs
 are registered and their envelopes are typed. Codex is unavailable in tests."""
 

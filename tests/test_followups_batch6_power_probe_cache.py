@@ -1,8 +1,8 @@
-"""Follow-ups batch 6 (C): the power probe's process starts are bounded.
+"""The power probe's process starts are bounded.
 
-``figures/power.py`` ``power_state()`` started ``powerprofilesctl get`` on every call (30 process
-starts in the RW5d P5 landing smoke: every Reader figures read with prefetch on, and every pass).
-The probe's answer now holds for ``PROBE_CACHE_SECONDS`` (``keep``, operational), is dropped at
+Starting ``powerprofilesctl get`` on every ``power_state()`` call (``figures/power.py``) made 30
+process starts in one short smoke run (every Reader figures read with prefetch on, and every pass).
+The probe's answer holds for ``PROBE_CACHE_SECONDS`` (``keep``, operational), is dropped at
 once when the sysfs power-supply inventory reads differently, and the reading still fails closed.
 Each test counts process starts through a fake ``subprocess.run``; no process is started.
 """
@@ -140,7 +140,7 @@ def test_a_cached_power_saver_profile_keeps_background_work_off(tmp_path, probe)
 
 def test_a_failed_probe_is_cached_and_the_reading_still_fails_closed(tmp_path, probe):
     starts, _clock = probe
-    # The profile probe timing out: the sysfs reading decides, as before, and the timeout is not
+    # The profile probe timing out: the sysfs reading decides, as with no probe, and the timeout is not
     # waited for again on every call.
     starts.raises = subprocess.TimeoutExpired(["powerprofilesctl", "get"], P.PROBE_TIMEOUT_SECONDS)
     root = tmp_path / "ps"

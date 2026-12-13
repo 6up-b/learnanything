@@ -1,4 +1,4 @@
-"""Router objective RO6 §10 in serving: ``Ṽ = V_tail + ŵ·V_residual`` inside the numeric policy's value. Fakes only.
+"""The learned tail in serving: ``Ṽ = V_tail + ŵ·V_residual`` inside the numeric policy's value. Fakes only.
 
 * **Predecessor byte-identity**: below the tag (mvp-0.48) and at the tag with ``learned_tail = false``, Today's
   blocks, the router's rows, the traces' candidates and ``μ`` are identical, and no trace carries a residual;
@@ -7,7 +7,7 @@
   randomized contrast ``ŵ = 0`` and the numeric policy's choice is the tail's argmax;
 * **a residual moves the argmax only through ŵ**: with a planted fit and ``ŵ = 1`` the numeric policy chooses on
   ``Ṽ``, the tie record names it and the tail's own argmax stays beside it;
-* the features frozen at serve time equal the ones rebuilt from the trace and RO0's receipt;
+* the features frozen at serve time equal the ones rebuilt from the trace and the receipt;
 * a residual that fails to compute leaves the numeric policy as mvp-0.48's, and the trace says so.
 """
 
@@ -38,7 +38,7 @@ def _traces(env) -> list[dict]:
 
 def _pin(monkeypatch):
     # The boundary key names the version, and the mix's draw and the numeric policy's rollouts are seeded from it,
-    # so both runs drop the version (and the fresh plan and attempt ids) from the key (RO5's method).
+    # so both runs drop the version (and the fresh plan and attempt ids) from the key.
     from learnloop.daily_plan import objective_chooser as OC
 
     real_hash = OC._hash
@@ -84,7 +84,7 @@ def test_at_the_tag_the_trace_carries_the_residual_and_its_terms_recompute(tmp_p
             assert entry["v_residual"] == pytest.approx(fit.value(entry["features"]), abs=1e-6)
             assert terms["v_tail"] == terms["q"] == entry["v_tail"]
             assert terms["v_tilde"] == pytest.approx(terms["v_tail"] + terms["w_hat"] * terms["v_residual"], abs=1e-6)
-            # Lesson offers serve at this vault (TE3b): RO6's features with the lesson indicator.
+            # Lesson offers serve at this vault: the learned tail's features with the lesson indicator.
             assert len(entry["features"]) == len(LT.NAMES_LESSON)
         tie = trace["policies"]["numeric"]["tie"]
         if trace["policies"]["numeric"]["status"] == "answered":

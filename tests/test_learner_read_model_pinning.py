@@ -32,7 +32,7 @@ from learnloop.vault.paths import VaultPaths
 from learnloop.vault.repository import open_vault_repository
 from tests.owner_vaults import owner_vault, owner_vaults
 
-# A backup-API copy in the owner_vaults lane since S0 (tests/owner_vaults.py).
+# A backup-API copy in the owner_vaults lane (tests/owner_vaults.py).
 FIXTURE_VAULT = owner_vault("linear_algebra")
 FROZEN = FrozenClock(datetime.datetime(2026, 9, 1, tzinfo=datetime.timezone.utc))
 

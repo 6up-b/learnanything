@@ -1,8 +1,8 @@
-"""The table review list (``scripts/table_review.py``, refactor step J1), on a synthetic source tree and vault copy.
+"""The table review list (``scripts/table_review.py``), on a synthetic source tree and vault copy.
 
 It classes each table from the code (live, derived, retired but still read, dead), says whether readers guard against
 a missing table, compares with an older tree, and counts rows only into the private output: the tracked part names no
-count, date or value. It opens copies read-only, refuses the owner's live directories, and gives the same bytes twice.
+count, date or value. It opens copies read-only, refuses live vault directories, and gives the same bytes twice.
 """
 
 from __future__ import annotations

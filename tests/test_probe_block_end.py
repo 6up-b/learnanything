@@ -1,4 +1,4 @@
-"""Block boundary semantics (spec_probe_eig_redesign.md §5.7, §6.3, §16 test 34)."""
+"""Block boundary semantics."""
 
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ from tests.probe_block_end_helpers import (
     _submit,
 )
 
-# --- §16 test 34: deferral during an active block -----------------------------------
+# --- deferral during an active block ------------------------------------------------
 
 
 def test_followup_and_normalization_defer_to_block_end(tmp_path):
@@ -61,7 +61,7 @@ def test_followup_and_normalization_defer_to_block_end(tmp_path):
     assert result.probe_block_end is None
 
     # Per-attempt follow-up evaluation defers: no queue insertion, no
-    # intervention need, and NO misconception normalization (§5.7).
+    # intervention need, and NO misconception normalization.
     decision = evaluate_attempt_intervention_followup(
         loaded, repository, result=result, clock=CLOCK
     )
@@ -105,7 +105,7 @@ def test_ordinary_attempt_outside_block_still_normalizes(tmp_path):
     enter_episode(loaded, repository, LO_ID, clock=CLOCK)
 
     # An incidental ordinary attempt (no presentation) is not "during a block":
-    # its side effects run per attempt as before.
+    # its side effects run per attempt, as for any ordinary attempt.
     result = apply_attempt(
         loaded,
         repository,
@@ -130,14 +130,14 @@ def test_ordinary_attempt_outside_block_still_normalizes(tmp_path):
     assert repository.misconception_candidates_for_learning_object(LO_ID)
 
 
-# --- §5.7 ordered hook: feedback, completion, routing --------------------------------
+# --- ordered hook: feedback, completion, routing -------------------------------------
 
 
 def test_block_end_releases_feedback_and_routes_ordinary_practice(tmp_path):
     # The predecessor's two-observation block, whose first success leaves it open. From mvp-0.21
     # (voi_stopping) the first success already makes the posterior stable, the next observation is
     # worth nothing, and the block ends there; `voi_stopping.enabled` off serves the count exactly.
-    # Goes with that switch in D7.
+    # It goes when that switch does.
     loaded, repository = _setup(tmp_path)
     append_config_toml(loaded.root, "[voi_stopping]\nenabled = false")
     loaded = load_vault(loaded.root)
@@ -184,7 +184,7 @@ def test_block_end_routes_diagnosed_gap_to_typed_tutoring_transition(tmp_path):
         assert decision is not None
         assert decision["diagnosed_gap"] not in (None, "robust_initial_grasp")
         assert 0.0 <= decision["diagnostic_confidence"] <= 1.0
-        # §12.1: the move comes from the stable taxonomy, derived from the
+        # The move comes from the stable taxonomy, derived from the
         # diagnosed state, confidence, and the card's instructional action.
         assert decision["tutor_move"] in (
             "elicit_reasoning",
@@ -201,7 +201,7 @@ def test_block_end_routes_diagnosed_gap_to_typed_tutoring_transition(tmp_path):
         )
         assert 0.2 <= decision["scaffold_level"] <= 0.9
         assert decision["answer_reveal_budget"] in (0, 1, 2)
-        # The typed decision is persisted on the episode before tutor prose (§12.1).
+        # The typed decision is persisted on the episode before tutor prose.
         refreshed = repository.probe_episode(episode.id)
         assert refreshed.target_decision is not None
         assert refreshed.target_decision["diagnosed_gap"] == decision["diagnosed_gap"]
@@ -210,13 +210,13 @@ def test_block_end_routes_diagnosed_gap_to_typed_tutoring_transition(tmp_path):
         assert block_end["route"] == "next_block"
     else:
         # Unstable with no unconsumed instrument left: the episode parks in
-        # pending_items and the LO stays practicable (§10/§11).
+        # pending_items and the LO stays practicable.
         assert block_end["status"] == "pending_items"
         assert block_end["route"] == "ordinary_practice"
 
 
 def test_continuing_episode_opens_fresh_segment_at_block_end(tmp_path, monkeypatch):
-    # D2a: from mvp-0.21 (voi_stopping) a block also closes, and the episode ends, once the next
+    # From mvp-0.21 (voi_stopping) a block also closes, and the episode ends, once the next
     # observation does not pay for its minutes; pin the candidates' minutes low (as test_voi_stopping
     # does) so the episode keeps asking and the continuing-episode boundary under test runs.
     _minutes(monkeypatch, 0.01)
@@ -237,7 +237,7 @@ def test_continuing_episode_opens_fresh_segment_at_block_end(tmp_path, monkeypat
     if refreshed.status == "in_progress":
         assert block_end["route"] == "next_block"
         # Feedback reveal is an intervention boundary: the next block measures
-        # a fresh state segment (§5.1/§5.6).
+        # a fresh state segment.
         assert refreshed.active_state_segment_id != segment_before
         segments = repository.state_segments_for_learning_object(LO_ID)
         assert any(segment.reason == "feedback_reveal" for segment in segments)
@@ -255,7 +255,7 @@ def test_end_diagnostic_block_noop_on_terminal_episode(tmp_path):
     assert payload["route"] is None
 
 
-# --- §5.7 deferred repair consultation resumes at block end (audit G1–G3) ------------
+# --- deferred repair consultation resumes at block end -------------------------------
 
 REPAIR_REF = {
     "kind": "facet_capability",
@@ -372,7 +372,7 @@ def test_in_block_failure_gets_decision_receipt_at_block_end_not_before(tmp_path
         "skip_common_repair"
     ]
 
-    # G3: the released-feedback payload carries the same repair affordances the
+    # The released-feedback payload carries the same repair affordances the
     # FeedbackScreen bundle does.
     entry = next(
         entry
@@ -425,7 +425,7 @@ def test_block_end_repair_consultation_is_idempotent(tmp_path):
     assert after == before
 
 
-# --- §6.3 open-set trigger ------------------------------------------------------------
+# --- open-set trigger -----------------------------------------------------------------
 
 
 def _posterior_with_open_set(repository, episode, mass: float) -> EpisodePosterior:
@@ -463,7 +463,7 @@ def test_open_set_trigger_fires_at_threshold_with_dedup(tmp_path):
     assert len(open_set_needs) == 1
     assert open_set_needs[0].missing_capability == OPEN_SET_REVIEW_CAPABILITY
 
-    # Re-firing is deduplicated: same need, no duplicate row (§10).
+    # Re-firing is deduplicated: same need, no duplicate row.
     again = evaluate_open_set_trigger(
         loaded, repository, episode, _posterior_with_open_set(repository, episode, 0.40), clock=CLOCK
     )
@@ -471,12 +471,12 @@ def test_open_set_trigger_fires_at_threshold_with_dedup(tmp_path):
     needs = repository.probe_generation_needs(probe_episode_id=episode.id, status="pending")
     assert len([need for need in needs if need.target_key == H_OTHER]) == 1
 
-    # The episode's locked hypothesis set never expands (§6.3).
+    # The episode's locked hypothesis set never expands.
     assert episode_hypothesis_set(repository, episode).id == episode.hypothesis_set_id
 
 
 def test_block_end_payload_carries_open_set_evaluation(tmp_path, monkeypatch):
-    # D2a: from mvp-0.21 (voi_stopping) a block also closes, and the episode ends, once the next
+    # From mvp-0.21 (voi_stopping) a block also closes, and the episode ends, once the next
     # observation does not pay for its minutes; pin the candidates' minutes low (as test_voi_stopping
     # does) so the episode keeps asking and the two-observation block end under test runs.
     _minutes(monkeypatch, 0.01)

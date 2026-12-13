@@ -1,7 +1,7 @@
-"""P0.5 adjudication queue CLI (spec §5, §9.7 items 2/5).
+"""The adjudication queue CLI.
 
 `learnloop grading reviews` (pending, influence-ordered) / `grading adjudicate` /
-`grading receipt`. Thin adapters over the landed P0.2 services; no CLI command
+`grading receipt`. Thin adapters over the grade-resolution services; no CLI command
 edits a projection table directly.
 """
 
@@ -113,7 +113,7 @@ def test_reviews_lists_quarantined_then_adjudicate_clears_and_receipt(tmp_path):
     # quarantine + adjudication).
     assert len(rec["interpretation_history"]) >= 3
 
-    # F8: the receipt carries the decision lineage -- the administration pin, the
+    # The receipt carries the decision lineage -- the administration pin, the
     # calibration model id+hash from the active interpretation, and the resolved
     # registry rows.
     assert "decision_params_hash" in rec
@@ -298,7 +298,7 @@ def test_adjudicate_refuses_to_commit_a_head_its_replay_displaced(tmp_path, monk
 
 
 def test_retire_surface_from_cli_preserves_evidence_and_logs_reason(tmp_path):
-    """§9.7 item 6 (Journey 12 at CLI): a bad prompt is retired from the CLI with a
+    """A bad prompt is retired from the CLI with a
     taxonomy reason, its evidence visibly survives, and the reason lands in
     ``interaction_events``."""
 
@@ -326,7 +326,7 @@ def test_retire_surface_from_cli_preserves_evidence_and_logs_reason(tmp_path):
     assert out.exit_code == 0, out.output
     assert json.loads(out.output)["retirement_record_id"]
 
-    # Evidence survives untouched (retirement deletes nothing, §3.7).
+    # Evidence survives untouched (retirement deletes nothing).
     assert repo.facet_capability_evidence_all() == evidence_before
 
     # The taxonomy reason landed in interaction_events.
@@ -410,8 +410,8 @@ def test_registry_promote_advances_status_via_promotion_evidence(tmp_path):
 
 @pytest.mark.parametrize("command", ["certify", "promote"])
 def test_registry_sweep_scratch_is_removed(tmp_path, monkeypatch, command):
-    # Each run used to leave a learnloop-certify-/learnloop-promote- directory of
-    # simulated vault copies in /tmp (a RAM-backed tmpfs on the owner's machine).
+    # A run must leave no learnloop-certify-/learnloop-promote- directory of
+    # simulated vault copies in /tmp (where /tmp is a RAM-backed tmpfs they hold memory).
     paths, _vault, _repo = _p0_vault(tmp_path)
     scratch_root = tmp_path / "tmp-root"
     scratch_root.mkdir()

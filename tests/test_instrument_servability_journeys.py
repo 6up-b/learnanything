@@ -1,27 +1,21 @@
-"""End-to-end: the two retired instrument classes now reach the learner, by every route.
+"""End-to-end: the two retired instrument classes reach the learner, by every route.
 
-Spec: ``spec_measurement_efficiency_v1.md`` §3.A2/§3.A3; implementation plan item
-6.4, and the Stage 6 adversarial review that found the guard applied at two
-boundaries out of seven.
-
-WHAT THESE USED TO ASSERT, AND WHY THEY NOW ASSERT THE OPPOSITE. Error hunts
-(§3.A3) and laddered-stem parts (§3.A2) were authored, gated, stored and audited
-with no renderer at all, so ``instrument_serving.unservable_reason`` refused the
-whole class and this file pinned that refusal on every serving path — because a
+Error hunts and laddered-stem parts are served only because the learner sees
+their stimulus. Served without it, one is a *silent* failure: the learner asked
+to repair work they cannot see, the grader (which does receive the solution)
+marking every plant missed, negative facet mass banked for a repair nobody was
+shown the material to make. And a refusal is only as good as its coverage: a
 predicate being correct means nothing if the queue asks it and the retry picker
-does not. Serving one produced a *silent* failure: the learner asked to repair
-work they could not see, the grader (which does receive the solution) marking
-every plant missed, negative facet mass banked for a repair nobody was shown the
-material to make.
+does not.
 
-The renderer landed. ``handlers/serializers.item_presentation`` emits
-``laddered_stem_stimulus`` and ``error_hunt_worked_solution`` blocks, and
-``components/ItemPresentation.tsx`` frames both on the practice, exam and
-golden-path surfaces. That was the one legitimate way to remove the filter, so
-the arms are deleted and every journey below is inverted: the same seven routes
-must now DELIVER these instruments, not skip them. Inverting rather than deleting
-this file is the point — the un-gating is a decision, and a decision needs a
-record that the ungated item really is reachable through each door.
+``handlers/serializers.item_presentation`` emits ``laddered_stem_stimulus`` and
+``error_hunt_worked_solution`` blocks, and ``components/ItemPresentation.tsx``
+frames both on the practice, exam and golden-path surfaces. That is the one
+legitimate way to remove the filter, so ``instrument_serving.unservable_reason``
+has no arm for either class, and every journey below checks that the same seven
+routes DELIVER these instruments, not skip them. The un-gating is a decision, and
+a decision needs a record that the ungated item really is reachable through each
+door.
 
 What is NOT retired, and is tested here at the end: blank content is still a
 typed refusal at the serialization layer. "Renderable class" and "this item
@@ -85,9 +79,8 @@ HUNT_ITEM = "pi_hunt_error_hunt"
 LADDER_ITEM = "pi_ladder_part"
 
 #: id -> the contract each authored item carries. Parametrizing on this pair is
-#: what stops a journey from being tested for error hunts only; §3.A2 and §3.A3
-#: are separate instruments that happened to share a refusal and now share a
-#: renderer.
+#: what stops a journey from being tested for error hunts only; laddered stems
+#: and error hunts are separate instruments that share a renderer.
 INSTRUMENTS = {HUNT_ITEM: "error_hunt", LADDER_ITEM: "laddered_stem"}
 
 HUNT_SOLUTION = "step 1: A = U S V^T\nstep 2: S is orthogonal\nstep 3: done"
@@ -130,7 +123,7 @@ def _hunt_payload(
     worked_solution_md: str = HUNT_SOLUTION,
     capability: str = "procedure_execution",
 ) -> dict:
-    """§3.A3: the whole stimulus is the worked solution the learner repairs.
+    """An error hunt: the whole stimulus is the worked solution the learner repairs.
 
     ``capability`` is a parameter because the rung decides which contract cell
     the item can observe, and the cold-probe journey needs its one candidate to
@@ -159,7 +152,7 @@ def _hunt_payload(
 
 
 def _ladder_payload(item_id: str = LADDER_ITEM, *, stimulus_md: str | None = LADDER_STIMULUS) -> dict:
-    """§3.A2: the whole stimulus is the shared setup the parts climb."""
+    """A laddered stem: the whole stimulus is the shared setup the parts climb."""
 
     stem: dict = {"stem_id": "stem_svd_ladder", "part_index": 1, "part_count": 3}
     if stimulus_md is not None:
@@ -238,7 +231,7 @@ def _authored(vault) -> None:
 def test_the_due_queue_offers_both_instruments(tmp_path):
     """Through the sidecar, not just the scheduler: the DTO layer is the surface.
 
-    `serve_due_queue` is where the filter used to live, but the learner meets the
+    `serve_due_queue` is where a class filter would live, but the learner meets the
     queue through `get_today_queue`, which reloads the vault, re-syncs state and
     serializes each pick — and serialization is where the surviving blank-content
     refusal lives. Asserting on the RPC result is what makes this a journey and
@@ -266,15 +259,14 @@ def test_the_due_queue_offers_both_instruments(tmp_path):
 
 
 def test_probe_selection_offers_both_instruments(tmp_path):
-    """A diagnostic episode was the strongest case for the old rule; it is now
-    the strongest case for the un-gating.
+    """A diagnostic episode is the strongest case for the un-gating.
 
     An admitted Instrument Card makes an item a probe candidate, and admission
-    never looked at the stimulus — the card describes the LIKELIHOOD model, the
+    never looks at the stimulus — the card describes the LIKELIHOOD model, the
     contract describes what the learner sees. With the stimulus on the screen,
-    the two agree again: a probe observation moves a posterior over the learner's
-    beliefs, and it may now be collected from the instruments §3.A2/§3.A3 were
-    designed for.
+    the two agree: a probe observation moves a posterior over the learner's
+    beliefs, and it may be collected from the instruments laddered stems and
+    error hunts were designed to be.
     """
 
     paths, vault, repository = _author_vault(tmp_path)
@@ -343,12 +335,12 @@ def test_the_primed_retry_skips_nothing_for_servability(tmp_path):
 
 
 def test_a_primed_retry_whose_only_siblings_are_instruments_serves_one(tmp_path):
-    """The inversion at its sharpest.
+    """The un-gating at its sharpest.
 
-    This case used to report "unavailable" and name the missing renderer. The two
-    siblings it had to refuse are now the two it may serve, so a learner who just
-    missed an item gets a real retry on the instrument class designed to localize
-    the miss rather than an apology.
+    With no renderer this case would report "unavailable" and name it. The two
+    siblings are the two it may serve, so a learner who just missed an item gets
+    a real retry on the instrument class designed to localize the miss rather
+    than an apology.
     """
 
     paths, vault, repository = _author_vault(tmp_path, servable_sibling=False)
@@ -400,11 +392,11 @@ def test_remediation_treatment_skips_nothing_for_servability(tmp_path):
 
 
 def test_a_repair_whose_only_items_are_instruments_now_prescribes_one(tmp_path):
-    """Used to raise `RemediationError("not servable")` with the remedy inline.
+    """No `RemediationError("not servable")` with the remedy inline.
 
     The ordinary item is deactivated rather than deleted, so the ranking has
-    nothing but the two instruments left — which is now enough to run the
-    episode instead of a reason to refuse it.
+    nothing but the two instruments left — which is enough to run the episode
+    instead of a reason to refuse it.
     """
 
     paths, vault, repository = _author_vault(tmp_path, servable_sibling=False)
@@ -427,13 +419,13 @@ def test_a_repair_whose_only_items_are_instruments_now_prescribes_one(tmp_path):
 def test_opening_an_instrument_by_id_serves_its_whole_stimulus(
     tmp_path, item_id: str, contract: str
 ):
-    """A deep link is the route no selection filter ever covered, and the one
-    where the refusal was most visible: a restored session, a stale client, a
-    bookmark or an inspector jump used to hit `item_not_servable`.
+    """A deep link is the route no selection filter covers, and the one where a
+    refusal is most visible: a restored session, a stale client, a bookmark or
+    an inspector jump would hit `item_not_servable`.
 
     Asserting the BLOCK, not just the absence of the error: the whole reason the
-    class could be un-gated is that the payload now carries the stimulus, so a
-    200 with a prompt-only payload would be the original defect with a friendlier
+    class can be un-gated is that the payload carries the stimulus, so a 200
+    with a prompt-only payload would be the silent failure with a friendlier
     status.
     """
 
@@ -481,11 +473,10 @@ def test_an_unknown_item_id_still_reports_not_found(tmp_path):
 
 
 def test_exam_reservation_may_reserve_an_instrument(tmp_path):
-    """An exam item cannot be skipped mid-sitting, which is why the exam pool was
-    the last place anyone wanted an unrenderable reservation — and why it is a
-    real gain that a held-out sitting can now be built from these instruments,
-    whose §3.A2/§3.A3 cost argument is that they buy several columns per context
-    load."""
+    """An exam item cannot be skipped mid-sitting, which is why the exam pool is
+    the last place anyone wants an unrenderable reservation — and why it is a
+    real gain that a held-out sitting can be built from these instruments,
+    whose cost argument is that they buy several columns per context load."""
 
     paths, vault, repository = _author_vault(tmp_path)
     _authored(vault)
@@ -507,9 +498,10 @@ def test_a_delayed_followup_can_serve_an_instrument(tmp_path, item_id: str):
     """The second door onto the due queue, and it opens at maximum priority.
 
     `_insert_pending_followups` rebuilds a `ScheduledItem` by id and pushes it
-    ABOVE every ordinary pick, so this lane used to be the way a refused item
-    could sneak back to the top of the queue. Now it is simply the cold retry of
-    a repair working as designed on the instrument that best localizes it.
+    ABOVE every ordinary pick, so under a class refusal this lane is the way a
+    refused item could sneak back to the top of the queue. Here it is simply the
+    cold retry of a repair working as designed on the instrument that best
+    localizes it.
     """
 
     paths, vault, repository = _author_vault(tmp_path)
@@ -570,7 +562,7 @@ def test_the_intervention_followup_records_no_servability_skips(tmp_path, monkey
     the follow-up audit read. It stays written and stays empty: a candidate that
     vanished from the slate with no reason is a false negative in both, whichever
     direction the predicate happens to answer."""
-    # D2a: from mvp-0.21 (voi_stopping) a follow-up is queued only while its value pays for its
+    # From mvp-0.21 (voi_stopping) a follow-up is queued only while its value pays for its
     # minutes; pin the candidates' minutes low (as test_voi_stopping does) so it pays here.
     _minutes(monkeypatch, 0.01)
 
@@ -604,7 +596,7 @@ def test_the_intervention_followup_records_no_servability_skips(tmp_path, monkey
 
 
 # ---------------------------------------------------------------------------
-# Journey 8: the staged (P4) controller, a whole parallel administration stack
+# Journey 8: the staged controller, a whole parallel administration stack
 # ---------------------------------------------------------------------------
 
 
@@ -612,9 +604,9 @@ def test_the_staged_controller_admits_both_instruments(tmp_path):
     """The `stimulus_renderable` constraint stays in the feasible-set pass and
     stops excluding anything.
 
-    It is a constraint rather than a snapshot filter because §16.1 requires every
-    exclusion to be written down, and that is worth keeping through the
-    retirement: the constraint now records no exclusion, and the candidates reach
+    It is a constraint rather than a snapshot filter because every exclusion
+    must be written down, and that is worth keeping through the retirement: the
+    constraint records no exclusion, and the candidates reach
     the ranker where their score can be traded like anyone else's.
     """
 
@@ -643,20 +635,20 @@ def test_the_staged_controller_admits_both_instruments(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# Journey 9: the §5.7 held-out cold probe, whose verdict is `false_certification`
+# Journey 9: the held-out cold probe, whose verdict is `false_certification`
 # ---------------------------------------------------------------------------
 
 
 def test_the_certification_cold_probe_selects_an_instrument_as_its_held_out_item(tmp_path):
     """The most expensive route: this probe can REVOKE a certificate.
 
-    §5.7's delayed cold probe is the only external validity check on a
-    certificate, so an unrenderable probe guaranteed a miss and would have
-    revoked a certified skill on evidence the learner was never shown the
-    material to produce — which is why the picker grew a `no_servable_item` arm
-    distinct from `no_candidate_item`. That arm survives for the next blocked
-    class; what changed is that an error hunt on a held-out surface is now a
-    perfectly good probe, and here it is the only candidate.
+    The delayed cold probe is the only external validity check on a
+    certificate, so an unrenderable probe guarantees a miss and would revoke a
+    certified skill on evidence the learner was never shown the material to
+    produce — which is why the picker has a `no_servable_item` arm distinct from
+    `no_candidate_item`. That arm stays for the next blocked class; an error
+    hunt on a held-out surface is a perfectly good probe, and here it is the
+    only candidate.
     """
 
     from learnloop.goals.certification_cold_probe import (
@@ -796,8 +788,8 @@ def test_the_retirement_left_no_arm_behind_and_no_journey_unwritten():
 
     Empty today, and that IS the receipt: the arms were deleted rather than
     disabled. If a future instrument class ships ahead of its renderer, this
-    fails and says so — the arm needs a remedy AND a journey above, which is the
-    pairing the Stage 6 review found half-done in the first place.
+    fails and says so — the arm needs a remedy AND a journey above: a refusal
+    applied at some boundaries and not others lets the class through the rest.
     """
 
     assert set(UNSERVABLE_REMEDIES) == set()

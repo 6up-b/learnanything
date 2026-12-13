@@ -1,11 +1,11 @@
-"""The public tip stays clone-and-test clean (storage S0: G8, G9, G13).
+"""The public tip stays clone-and-test clean: it tracks no personal data.
 
-``docs/specs/spec_storage_sync_v1.md`` §7.2 and §8. One rule per class of
-file, over what git tracks (the index, read from the working tree):
+One rule per class of file, over what git tracks (the index, read from the
+working tree):
 
 - no SQLite database, by name or by header, except the two historical
   fixtures (``fixtures/migration_head/``, upgraded in place, and
-  ``mvp017_route_check_replay``) until S3 turns them into text dumps;
+  ``mvp017_route_check_replay``) until they are turned into text dumps;
 - no PDF, EPUB, DjVu, audio or video file outside ``samples/``;
 - no other binary file (one git would diff as binary) except images under
   ``docs/`` and application assets under ``apps/``;
@@ -13,17 +13,16 @@ file, over what git tracks (the index, read from the working tree):
   fixtures;
 - no sample without a ``samples/NOTICE`` entry naming its licence;
 - no file over 5 MB, but for a bounded exception for the two historical
-  databases until S3 turns them into text dumps (at migration head 220 they
-  are 6,696,960 and 5,976,064 bytes; the schema alone is about that size):
-  the head may grow to 8 MiB as migrations land, the frozen replay fixture
-  not past 6 MiB (owner decision 5 in the S0 stage record confirms or
-  tightens these);
+  databases until they are turned into text dumps (at migration head 220
+  they were 6,696,960 and 5,976,064 bytes; the schema alone is about that
+  size): the head may grow to 8 MiB as migrations are added, the frozen
+  replay fixture not past 6 MiB;
 - no git-LFS rule and no LFS pointer file;
-- none of the paths S0 removed (§3.5), and a migration-head fixture that holds
-  none of the replaced transcript and answers.
+- none of the paths of personal data that left the tip, and a migration-head
+  fixture that holds none of the replaced transcript and answers.
 
 A guard cannot see what an image shows: images under ``docs/`` are reviewed by
-D19's list, ``docs/screenshots/BOOK_PAGES.md``.
+the list in ``docs/screenshots/BOOK_PAGES.md``.
 """
 
 from __future__ import annotations
@@ -40,11 +39,11 @@ from tests.helpers import MIGRATION_HEAD_FIXTURE
 
 REPOSITORY = Path(__file__).resolve().parents[1]
 MAX_BYTES = 5 * 1024 * 1024
-#: G8's bounded exception for the historical databases (Codex review of S0,
-#: F5: never an unlimited one). Guardrails, not model parameters: the head
+#: The bounded exception for the historical databases (never an unlimited
+#: one). Guardrails, not model parameters: the head
 #: gains a few tables per migration, so it is bounded with room for them;
 #: ``mvp017_route_check_replay`` is frozen (only ``e238fa07a`` can regenerate
-#: it), so its bound sits just above its size. S3's text dumps end both.
+#: it), so its bound sits just above its size. Text dumps would end both.
 HISTORICAL_DATABASE_MAX_BYTES = (
     (re.compile(r"^fixtures/migration_head/state\.sqlite$"), 8 * 1024 * 1024),
     (re.compile(r"^fixtures/mvp017_route_check_replay/state\.sqlite$"), 6 * 1024 * 1024),
@@ -58,8 +57,7 @@ MEDIA_SUFFIXES = {
 DATABASE_SUFFIXES = {".sqlite", ".sqlite3", ".db", ".db3"}
 DOCS_IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg"}
 APP_ASSET_SUFFIXES = {".png", ".ico", ".icns", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".woff", ".woff2", ".ttf", ".otf"}
-#: RW5d P2: the sketch engine, and RW5c's book-math variant of it (spec_reader_show_me_figures_v1
-#: §9.3, "Packaging"; spec_reader_rw5c_checked_labels_v1 §5.3): the WebAssembly assets, each built
+#: The show-me figures' sketch engine, and its book-math variant: the WebAssembly assets, each built
 #: from pinned sources by the one checked-in script, with its third-party notices beside the
 #: script. Each entry names that notice.
 APP_WASM = {
@@ -71,7 +69,7 @@ APP_WASM = {
 HISTORICAL_FIXTURE = re.compile(r"^fixtures/(migration_head|mvp017_route_check_replay)/")
 ALLOWED_DATABASE = re.compile(r"^fixtures/(migration_head|mvp017_route_check_replay)/state\.sqlite$")
 
-#: Every path spec §3.5 and §6.11 mark as leaving the tip in S0.
+#: Every path of personal data that left the tip (personal vaults, books and their copies).
 REMOVED_IN_S0 = (
     "fixtures/linear_algebra/",
     "fixtures/probability/",
@@ -155,7 +153,7 @@ def test_no_other_binary_file(tracked):
 
 def test_every_tracked_wasm_is_the_listed_engine_with_its_notice(tracked):
     """A WebAssembly binary is tracked only when listed in APP_WASM, beside a
-    third-party notice that names it (RW5d P2)."""
+    third-party notice that names it."""
 
     wasm = [path for path in tracked if Path(path).suffix.lower() == ".wasm"]
     assert sorted(wasm) == sorted(path for path in APP_WASM if path in tracked), wasm
@@ -254,8 +252,8 @@ def _sanitizer():
 
 
 def test_the_migration_head_fixture_holds_no_replaced_text(tracked):
-    """G13's sweep: no eight-word window of the replaced transcript and none of
-    the owner's replaced answers in any file, text column or raw database byte."""
+    """The sweep: no eight-word window of the replaced transcript and none of
+    the replaced answers in any file, text column or raw database byte."""
 
     fixture = MIGRATION_HEAD_FIXTURE
     assert f"{fixture.relative_to(REPOSITORY)}/state.sqlite" in tracked

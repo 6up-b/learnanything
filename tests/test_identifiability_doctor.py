@@ -1,4 +1,4 @@
-"""KM5 §11.3 assessment identifiability doctor.
+"""The assessment identifiability doctor.
 
 Unit coverage of the seven warnings plus the pre-first-practice registry check:
 the doctor runs over a subject whose registry changed since the last check
@@ -27,7 +27,7 @@ from tests.identifiability_doctor_helpers import _build_registry_vault
 
 
 def test_seven_identifiability_warnings():
-    """A crafted neighborhood trips all seven §11.3 warnings, one to seven."""
+    """A crafted neighborhood trips all seven warnings, one to seven."""
 
     view = ProposalView(
         facet_repairs={"fa": ("r",), "fb": ("r",), "fx": ("rx",)},

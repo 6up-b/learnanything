@@ -1,7 +1,7 @@
-"""Learner-field outcome rows for split-vault (Slice 1 M2) attempts.
+"""Learner-field outcome rows for split-vault attempts (blind grading, separate diagnosis).
 
-The field (Slice A F1) reads the grading-epoch ledger (``grading_evidence``)
-and raw grades. M2 keeps that contract: blind grades write evidence through the
+The field reads the grading-epoch ledger (``grading_evidence``) and raw
+grades. The split keeps that contract: blind grades write evidence through the
 same apply path, a blind regrade appends a new epoch (and re-queues the
 diagnosis), and a diagnosis writes no evidence. PF-c's unverified criteria are
 the one new shape: they must write no negative evidence, in the field as in

@@ -1,9 +1,9 @@
-"""ING M8 — cross-source practice generation leakage controls (§8.5, §14).
+"""Cross-source practice generation leakage controls.
 
 Canned codex, zero network. Proves the held-out leakage inventory + the
 deterministic gate: a planted held-out phrase in a generated surface is BLOCKED
 (never auto-applied, marked invalid), while a fresh surface passes; and the
-per-item cross-source grounding context is bounded (KM §12.9).
+per-item cross-source grounding context is bounded.
 """
 
 from __future__ import annotations
@@ -125,7 +125,7 @@ def test_cross_source_context_is_bounded_and_authority_first(tmp_path):
     root, repo = _apply_map(tmp_path)
     vault = load_vault(root)
     spans = build_cross_source_spans(vault, repo, _LO_ID, max_spans_per_item=2)
-    assert 0 < len(spans) <= 2  # KM §12.9: bounded, never grows with source count
+    assert 0 < len(spans) <= 2  # bounded, never grows with source count
     assert spans[0].semantic_authority is True
     assert all(s.relation in {"primary", "support", "alternate"} for s in spans)
 

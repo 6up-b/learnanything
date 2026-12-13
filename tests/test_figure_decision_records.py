@@ -1,16 +1,16 @@
-"""Refactor B4 (ADR-017): the figures' decision records, read back through ``learnloop why``.
+"""The figures' decision records (ADR-017), read back through ``learnloop why``.
 
-The strategy's cases 3 and 4 (``docs/specs/refactor_strategy_v3.md`` §3.6), staged with fakes:
+Staged with fakes:
 
-* **Case 4, pre-builds after skips:** every candidate decided is a ``figure_prebuild`` record: before any
+* **Pre-builds after skips:** every candidate decided is a ``figure_prebuild`` record: before any
   measured build latency the rule is ``no_measured_latency`` (no EU, propensity 0), after it
   ``sampled_eu_positive`` with the measured-wait summary (``waits_n``, ``wait_min``, its basis), the
   propensity, the posterior digest and the pass's RNG seed, from which the draws redraw exactly.
-* **Filters (S7):** a pass's exclusions are one ``figure_prefetch_filter`` record, counted by rule with up to
+* **Filters:** a pass's exclusions are one ``figure_prefetch_filter`` record, counted by rule with up to
   ten request keys each, protection exclusions included (and the fail-closed cut when protection is unreadable).
-* **Build stops (S9):** the queue's in-memory notes are also ``figure_prebuild_stop`` records.
-* **Case 3, a figure stored failed:** one ``figure_author`` record per attempt with typed problem codes, so the
-  first attempt's problems survive the second; a dropped prediction is ``prediction_dropped`` (S10).
+* **Build stops:** the queue's in-memory notes are also ``figure_prebuild_stop`` records.
+* **A figure stored failed:** one ``figure_author`` record per attempt with typed problem codes, so the
+  first attempt's problems survive the second; a dropped prediction is ``prediction_dropped``.
 * **Never a decision changed:** a pass and a build whose records cannot be built or written decide, store and
   prompt exactly as with them; no record holds a goal, a passage or the author's text.
 
@@ -194,7 +194,7 @@ def test_deferred_and_capped_decisions_are_deferred_records(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# S7: the filter's exclusions
+# the filter's exclusions
 # ---------------------------------------------------------------------------
 
 def _all_candidates() -> list[PF.Candidate]:
@@ -234,7 +234,7 @@ def test_a_pass_that_excludes_nothing_writes_no_filter_record(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# S9: the build queue's stops
+# the build queue's stops
 # ---------------------------------------------------------------------------
 
 def test_a_queue_stopped_by_foreground_work_records_what_waits(tmp_path, monkeypatch):

@@ -1,4 +1,4 @@
-"""Open-in-source viewer (spec_source_ingestion_v2 §9.2, §14).
+"""Open-in-source viewer.
 
 A block_span_v1 PDF locator renders its page geometry (bbox highlighted) with an
 honest text fallback (no page raster is persisted); HTML/text uses scroll-to-

@@ -1,9 +1,9 @@
 """Item-quality gates on generated practice (selected-response ban, rung ladder).
 
-Generation used to enter every cold Learning Object at a ``response: recognize``
-waypoint, which the authoring model renders as multiple choice. For a goal like
-"get good at proofs" that produced whole batches of "which outline describes a
-coordinate proof? A/B/C — reply with the letter" items: they measure option
+Entering every cold Learning Object at a ``response: recognize`` waypoint, which
+the authoring model renders as multiple choice, would give a goal like "get good
+at proofs" whole batches of "which outline describes a coordinate proof? A/B/C —
+reply with the letter" items: they measure option
 elimination rather than the capability the LO names, and because they are
 authored easy the learner model already predicts success, so answering them
 correctly moves the posterior by almost nothing.

@@ -1,9 +1,9 @@
-"""Instruct hand-off IH2's code review, M3, M4, M5 and m5 (docs/reviews/instruct-handoff-review.md).
+"""Lessons compete: the ceiling, forced items, a need's draw, unseen offers (docs/reviews/instruct-handoff-review.md).
 
-An offer the learner never saw counts as neither a seen offer against the day's ceiling nor a decline (IH1's ``offer_shown``
-is the record). An open offer being replaced can't be what ends it with no contest, and a lesson competes with a follow-up
-whenever one is available, so an offer drawn after a follow-up's own decision is contested. What keeps draws finite without
-the old count is pinned here too. Fakes only; no model call.
+An offer the learner never saw counts as neither a seen offer against the day's ceiling nor a decline (``offer_shown``
+is the record). An open offer being replaced can't be what ends it with no contest, and a lesson competes with a
+follow-up whenever one is available, so an offer drawn after a follow-up's own decision is contested. What keeps draws
+finite without counting unseen offers is pinned here too. Fakes only; no model call.
 """
 
 from __future__ import annotations
@@ -56,11 +56,11 @@ def _show(env, step, surface: str = "offer_page") -> None:
     assert LO.record_shown(env.repository, block_id=step["block_id"], surface=surface, session_id=env.session_id)
 
 
-# -- M3: the ceiling ----------------------------------------------------------------------------------------------------
+# -- the ceiling --------------------------------------------------------------------------------------------------------
 
 
 def test_offers_nobody_saw_use_up_nothing_and_a_lesson_keeps_competing_past_the_ceiling(tmp_path, draw):
-    """Review M3's scenario: background reads each draw an offer as follow-ups arrive. Default ceiling 3."""
+    """The scenario: background reads each draw an offer as follow-ups arrive. Default ceiling 3."""
 
     env, live = _need_path_env(tmp_path)
     _open_offer(env, draw)
@@ -102,7 +102,7 @@ def test_an_offer_nobody_saw_leaves_the_days_ceiling_free_at_the_next_fresh_boun
 
 
 def test_at_the_ceiling_an_open_offer_seen_by_the_learner_still_meets_the_followup(tmp_path, draw):
-    """Review M3 (the Nov 8 shape, ceiling 1): the open offer is what the count holds, and it can't block its own redraw."""
+    """The real trace's shape, ceiling 1: the open offer is what the count holds, and it can't block its own redraw."""
 
     env, live = _need_path_env(tmp_path, toml=QUIET + "\n[router.lesson_suggestions]\nceiling_per_day = 1\n")
     step = _open_offer(env, draw)
@@ -172,8 +172,9 @@ def test_an_unseen_offer_says_nothing_about_when_the_last_card_was_seen(tmp_path
 
 
 def test_rows_from_before_the_record_keep_their_reading(tmp_path):
-    """Below the tag a row has no ``offer_shown``, whatever the vault's version is now: drawn is shown, as it was. A TE1b
-    card is no offer. Neither reads an event, so a connection that raises shows the rule is the row's own."""
+    """Below the tag a row has no ``offer_shown``, whatever the vault's version is now: drawn is shown, as it was. A
+    lesson suggestion card is no offer. Neither reads an event, so a connection that raises shows the rule is the
+    row's own."""
 
     env = _env(tmp_path)
 
@@ -218,7 +219,7 @@ def _second_workflow(env, item: str, workflow_id: str) -> None:
 
 
 def test_reads_alone_never_redraw_two_followups_against_each_other(tmp_path, draw, monkeypatch):
-    """With unseen offers no longer counted, nothing but the follow-ups themselves stops a redraw. Two written probes that
+    """With unseen offers not counted, nothing but the follow-ups themselves stops a redraw. Two written probes that
     each lost to a lesson must both wait on the newest offer, or each read's new offer passes the other's and it comes back."""
 
     env = _env(tmp_path)
@@ -258,12 +259,12 @@ def test_draws_on_reads_are_bounded_by_the_followups_that_became_ready(tmp_path,
     assert len(_objective_rows(env)) - start == arrivals
 
 
-# -- M4: none:forced_items ----------------------------------------------------------------------------------------------
+# -- none:forced_items --------------------------------------------------------------------------------------------------
 
 
 @pytest.mark.parametrize("winner", ["followup_contest:", OFFER])
 def test_an_offer_drawn_after_the_followups_decision_is_contested(tmp_path, draw, monkeypatch, winner):
-    """Review M4's scenario, with the state the real path reaches: a decision that held a lesson drew insert_now; while its
+    """The scenario, with the state the real path reaches: a decision that held a lesson drew insert_now; while its
     probe is written a boundary read draws an offer; the probe becomes ready."""
 
     env = _env(tmp_path)
@@ -314,7 +315,7 @@ def test_a_followups_draw_stands_only_while_no_offer_has_been_drawn_since(tmp_pa
 
 
 def test_a_request_or_a_check_still_keeps_a_lesson_out_while_an_open_offer_is_replaced(tmp_path, draw):
-    """§5 item 2: the learner's act and the experiment's design stay forced. The one remaining ``none:forced_items`` here."""
+    """The learner's act and the experiment's design stay forced. The one remaining ``none:forced_items`` here."""
 
     env, _live = _need_path_env(tmp_path)
     step = _open_offer(env, draw)
@@ -327,7 +328,7 @@ def test_a_request_or_a_check_still_keeps_a_lesson_out_while_an_open_offer_is_re
     assert E._followups_compete(env, [follow_up], E.ORIGIN_FOLLOWUP, superseding=block)
 
 
-# -- m5: a need follow-up's draw runs once --------------------------------------------------------------------------------
+# -- a need follow-up's draw runs once ------------------------------------------------------------------------------------
 
 
 def test_a_need_followups_draw_stands_at_the_boundary(tmp_path, draw):
@@ -363,7 +364,7 @@ def test_a_need_followups_draw_stands_at_the_boundary(tmp_path, draw):
     assert [entry["practice_item_id"] for entry in last["detail_json"]["forced"]] == [FOLLOWUP_ITEM]
 
 
-# -- M5: never rendered is no decline -------------------------------------------------------------------------------------
+# -- never rendered is no decline -----------------------------------------------------------------------------------------
 
 
 def _observations(env) -> list[bool]:
@@ -378,7 +379,7 @@ def _sweep(env) -> int:
 
 
 def test_an_offer_drawn_after_a_miss_and_never_rendered_is_no_decline(tmp_path, draw, monkeypatch):
-    """Review M5's scenario: a miss's job draws the lesson, the learner closes the app on feedback, the next day comes."""
+    """The scenario: a miss's job draws the lesson, the learner closes the app on feedback, the next day comes."""
 
     env, row = _miss_env(tmp_path)
     draw.prefer = (OFFER,)
@@ -411,7 +412,8 @@ def test_an_offer_seen_and_left_is_still_ignored(tmp_path, draw):
 
 
 def test_the_todays_card_sweep_agrees(tmp_path, draw):
-    """TE1b's sweep reaches an earlier day's offer first when Today's card is read before the plan's next boundary."""
+    """The lesson suggestions' sweep reaches an earlier day's offer first when Today's card is read before the plan's
+    next boundary."""
 
     env, _live = _need_path_env(tmp_path)
     step = _open_offer(env, draw)

@@ -1,7 +1,7 @@
-"""Value-of-information stopping (mvp-0.21) composed with main at its merge.
+"""Value-of-information stopping (mvp-0.21) composed with the code beside it.
 
 * **Rank 4** of the multi-family EVSI study (``docs/reviews/evsi-multisim.md``
-  §6.1), wired at the merge: the value rule's loss table charges the measured
+  §6.1): the value rule's loss table charges the measured
   minutes an unresolved cause costs (EVSI calibration Part C,
   ``scheduling.unresolved_cost``) only behind ``evsi.measured_loss_enabled``
   (off by default). Off, the table is the minutes-only table exactly; on, every
@@ -68,7 +68,7 @@ def _forecasts(repository, site=None):
 
 
 def test_rank_four_off_prices_the_minutes_only_table_exactly(monkeypatch):
-    """Off (the default) the value rule's table is today's minutes-only table,
+    """Off (the default) the value rule's table is the minutes-only table,
     byte for byte, and the unresolved cost is never read."""
 
     def refuse(*_args, **_kwargs):  # pragma: no cover - must not run
@@ -277,7 +277,7 @@ def test_rank_four_on_prices_the_decision_only_where_a_persistent_cause_is_at_st
     # Two rival misconceptions: whichever is missed stays and recurs, so every
     # wrong repair costs U more and telling them apart is worth more.
     assert on["rivals"].best.value_point_minutes > off["rivals"].best.value_point_minutes
-    # A gap against a lapse of a robust grasp: nothing persists, today's value.
+    # A gap against a lapse of a robust grasp: nothing persists, the value with the switch off.
     assert on["none"].best.value_point_minutes == pytest.approx(off["none"].best.value_point_minutes)
     assert on["none"].best.value_robust_minutes == pytest.approx(off["none"].best.value_robust_minutes)
     # A misconception against a gap: only missing the misconception costs U,
@@ -437,7 +437,7 @@ def test_each_follow_up_value_decision_is_one_forecast(tmp_path, monkeypatch):
     assert (second["verdict"], second["forecast"]["forecast_of"]) == ("stop", "nominal_best")
     assert {row["source_attempt_id"] for row in rows} == {result.attempt_id}
     assert [row["decision_ref"] for row in rows] == [r["id"] for r in receipts]
-    # Main's follow-up selection forecast (the queued item's target facet)
+    # The follow-up selection forecast (the queued item's target facet)
     # stays its own site, written once for the queue.
     assert len(_forecasts(repository, "followup_selection")) <= 1
 

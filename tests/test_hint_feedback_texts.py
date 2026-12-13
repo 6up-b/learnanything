@@ -1,4 +1,4 @@
-"""Adaptive hints H2b: the ``hint_feedback`` learner-text adapter (spec_adaptive_hints_v1 §9, §5).
+"""Adaptive hints: the ``hint_feedback`` learner-text adapter.
 
 Text the learner writes back to a hint on the practice screen is learner
 text: a "doesn't connect" reply's text (``help_assists.feedback_text`` on a
@@ -35,7 +35,7 @@ from tests.text_gap_fakes import GapLLMFake
 GAP_TABLES = {"learner_text_gaps", "learner_text_gap_jobs", "judgment_ledger", "model_call_receipts",
               "text_write_provenance", "interaction_events", "judgment_work_claims", "model_work_checkpoints"}
 # A receipt, never learner state: at the head the gap reader asks the tier-1 Decider (mvp-0.22 on), and its
-# exclusion while the Decider is not ready leaves a decision record (arc B, ``learnloop.provenance``).
+# exclusion while the Decider is not ready leaves a decision record (``learnloop.provenance``).
 GAP_TABLES = GAP_TABLES | {"decision_records"}
 # A derived display row, never learner state: a written gap's passages (its item's passages, or its learning object).
 GAP_TABLES = GAP_TABLES | {"learner_text_gap_spans"}

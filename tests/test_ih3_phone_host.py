@@ -1,7 +1,6 @@
-"""Instruct hand-off IH3's code review, M6, m2, m3, m4, m6, m8 and the contract half of m9
-(docs/reviews/instruct-handoff-review.md): "Something else would help" through the phone's real host, on a vault whose plan
-is on. A phone choice that serves nothing places nothing, what it says is what happened, and a retry says the same. Fakes
-only; no model call.
+""""Something else would help" through the phone's real host, on a vault whose plan is on
+(docs/reviews/instruct-handoff-review.md). A phone choice that serves nothing places nothing, what it says is what
+happened, and a retry says the same. Fakes only; no model call.
 """
 
 from __future__ import annotations
@@ -32,7 +31,7 @@ OPTIONS_READS = ("enabled", "options[].kind", "options[].ref", "options[].label"
 CHOICE_READS = ("enabled", "plan", "preference.id", "preference.outcome", "preference.kind", "preference.ref")
 SERVED_STEP_READS = ("step.kind", "step.practiceItemId", "step.presentationId", "step.blockId")
 #: What must not move when a choice places nothing. The learner_pick row and the preference are the point of it. The read of
-#: the options runs the pool build and ``reconcile``, whose own rows are any read's (spec §6 limit 5).
+#: the options runs the pool build and ``reconcile``, whose own rows are any read's.
 PLACED_TABLES = ("attention_blocks", "router_objective_traces", "plan_presentations")
 
 
@@ -59,7 +58,7 @@ def _choose(world, kind: str, ref: str | None, key: str, *, surface: str = "phon
 
 
 def test_a_lesson_kept_at_a_finished_block_draws_nothing_through_its_reply(make_world, monkeypatch):
-    """Review M6: §6 says such a choice places nothing, and the reply's own read crossed the boundary."""
+    """Such a choice places nothing (the defect: the reply's own read crossed the boundary)."""
 
     monkeypatch.setattr(LA, "_lesson_candidate", _fake_lesson)
     world = make_world()
@@ -304,7 +303,7 @@ def test_last_miss_reads_the_latest_graded_answer(tmp_path):
     assert features.last_miss == 1.0
 
 
-# -- second review, R2-m4: a retry's two edges ------------------------------------------------------------------------
+# -- a retry's two edges ----------------------------------------------------------------------------------------------
 
 
 def test_a_retry_owes_no_serve_once_the_plan_has_closed(tmp_path, monkeypatch):

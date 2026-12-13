@@ -1,4 +1,4 @@
-"""ING M6 — synthesis quality eval harness (spec §14 / §15 M6).
+"""Synthesis quality eval harness.
 
 Deterministic when given a canned proposal: scores a synthesized study map
 against the hand-authored gold registry for the symmetric-matrices chapter.

@@ -1,4 +1,4 @@
-"""FG1's Codex review (docs/reviews/followup-fg1-codex-review.md): each finding's failure, reproduced.
+"""The follow-up generation's edges, each failure reproduced (docs/reviews/followup-fg1-codex-review.md).
 
 Crashes are injected with a BaseException, which the generation job's typed-failure handler
 doesn't catch, so what is left behind is what a dead process would leave.
@@ -94,7 +94,7 @@ def _job(repository, workflow_id):
         return store.generation_job(connection, f"workflow:{workflow_id}")
 
 
-# -- F1: generation counts in the shared daily total ------------------------------------------------
+# -- generation counts in the shared daily total ----------------------------------------------------
 
 
 class _Metered:
@@ -171,7 +171,7 @@ def test_f1_generation_spend_refuses_the_routers_own_next_request(tmp_path):
     assert router_request.sent == 0
 
 
-# -- F2: details while the causes are held ----------------------------------------------------------
+# -- details while the causes are held --------------------------------------------------------------
 
 
 def _held_decision(tmp_path):
@@ -213,7 +213,7 @@ def test_f2_another_decisions_card_is_held_too_since_cards_list_open_problems(tm
     assert decision_view(env.repository, decision.decision_id)["details"]["card_summary"]
 
 
-# -- F3: a publication a crash interrupted ----------------------------------------------------------
+# -- a publication a crash interrupted --------------------------------------------------------------
 
 
 def _writes_then_dies(monkeypatch):
@@ -355,7 +355,7 @@ def test_f3_the_mint_and_the_batch_write_the_identity_before_the_file(tmp_path, 
     assert seen["item"] in fresh.practice_items and identity.is_generated_probe(repository, seen["item"])
 
 
-# -- F4: abandonment and the burn's administration --------------------------------------------------
+# -- abandonment and the burn's administration ------------------------------------------------------
 
 
 def _entry_probe(journey):
@@ -456,7 +456,7 @@ def test_f4_a_burn_before_any_presentation_ends_when_one_has_ended(journey):
                                         clock=CLOCK).granted
 
 
-# -- F5: exam text through a hypothesis; the owner's ruling of Nov 4 replaced this rule (test_followup_reserved_only.py) -------------------------------------------------------------
+# -- a check waiting on the item; exam text through a hypothesis is test_followup_reserved_only.py's -----------
 
 
 def test_f5_a_check_waiting_on_the_item_doesnt_stop_the_probe_lane(tmp_path, monkeypatch):
@@ -477,7 +477,7 @@ def test_f5_a_check_waiting_on_the_item_doesnt_stop_the_probe_lane(tmp_path, mon
     assert fake.calls == 1 and wf.get(repository, outcome.workflow_id)["state"] == wf.READY
 
 
-# -- F6: the handoffs ------------------------------------------------------------------------------
+# -- the handoffs ----------------------------------------------------------------------------------
 
 
 def test_f6_a_crash_right_after_completion_still_has_the_job(tmp_path, monkeypatch):
@@ -524,8 +524,8 @@ def test_f6_a_crash_right_after_a_probe_answer_has_settled_its_workflow(journey,
 
 
 def test_f6_a_crash_after_the_diagnosis_ended_is_recovered_by_next(tmp_path, monkeypatch):
-    # At the probe router's predecessor, where the recovered decision asks the probe (FG1's tag; from the probe router
-    # on, an unwritten probe is asked only by the probe coin).
+    # At the probe router's predecessor, where the recovered decision asks the probe (the follow-ups' own tag; from the
+    # probe router on, an unwritten probe is asked only by the probe coin).
     from tests.followup_serve_helpers import TAG as FG1_TAG
 
     _paths, vault, repository = split_vault(tmp_path, version=FG1_TAG)
@@ -537,7 +537,7 @@ def test_f6_a_crash_after_the_diagnosis_ended_is_recovered_by_next(tmp_path, mon
     assert _job(repository, outcome.workflow_id) is None  # the hook never ran
     action = serving.next_action(vault, repository, result.attempt_id, plan_serves=False, clock=CLOCK)
     assert action.action == "wait" and _job(repository, outcome.workflow_id)["state"] == "queued"
-    # R9: this diagnosis names two causes, so the recovered job prepares a question.
+    # This diagnosis names two causes, so the recovered job prepares a question.
     run_jobs(vault, repository, clients=author_clients(AuthorFake()))
     assert wf.get(repository, outcome.workflow_id)["state"] != wf.PENDING
     assert serving.next_action(load_vault(vault.root), repository, result.attempt_id, plan_serves=False,
@@ -569,7 +569,7 @@ def test_f6_a_job_that_ended_with_its_workflow_pending_says_it_failed(journey):
     assert row["state"] == wf.FAILED and row["release_reason"] == wf.RELEASE_GENERATION_FAILED
 
 
-# -- F7: the switch off, with a probe already prepared --------------------------------------------
+# --  off, with a probe already prepared ----------------------------------------------------------
 
 
 def _switched_off(journey):
@@ -641,7 +641,7 @@ def test_f7_next_through_the_sidecar_after_the_switch(tmp_path):
     assert ITEM not in identity.closed_probe_ids(env.repository) or ITEM in identity.retired_probe_ids(env.repository)
 
 
-# -- F8: one decision per workflow -----------------------------------------------------------------
+# -- one decision per workflow ---------------------------------------------------------------------
 
 
 def _counting_decide(monkeypatch, *, chosen=router.ASK_NOW, seen=None):
@@ -755,7 +755,7 @@ def test_f8_naming_the_decision_commits_with_it(tmp_path, monkeypatch):
     assert not wf.get(repository, outcome.workflow_id)["chosen_ref"]
 
 
-# -- Shared by the review's tests ----------------------------------------------------------------
+# -- Shared by the tests below ------------------------------------------------------------------
 
 
 def _last_reason(repository, workflow_id):
@@ -769,7 +769,7 @@ def _rivals(repository, row):
     factor = repository.unresolved_cause_factors_for_attempt(row["source_attempt_id"])[0]
     return [str(value["hypothesis_id"]) for value in factor["candidate_causes"] if not value.get("open_set")]
 
-# -- Re-review F7: a move and what it closes are one commit -------------------------------------------
+# -- a move and what it closes are one commit ---------------------------------------------------------
 
 
 _DOORS = {
@@ -882,7 +882,7 @@ def test_f7_rereview_skipping_a_workflows_probe_through_the_sidecar_closes_it(jo
     _refused(ctx, "open_queue_item", {"practiceItemId": row["practice_item_id"]})
 
 
-# -- Re-review F9: a recorded decision doesn't outrank a refusal that came after it ---------------
+# -- a recorded decision doesn't outrank a refusal that came after it -----------------------------
 
 
 def _not_now(repository, factor_id, session_id):
@@ -974,7 +974,7 @@ def test_f9_a_refused_retry_doesnt_leave_what_the_crash_pinned(journey, monkeypa
     assert repository.causal_probe_candidate(first.candidate_id)["status"] == "rejected"
 
 
-# -- Re-review F10: a withdrawal finishes, whatever interrupts it -----------------------------------
+# -- a withdrawal finishes, whatever interrupts it --------------------------------------------------
 
 
 def _crash_after_the_pin(journey, monkeypatch, fake=None):
@@ -1068,7 +1068,7 @@ def test_f10_a_failed_workflow_withdraws_what_its_last_run_left(journey, monkeyp
     assert repository.causal_probe_candidate(first.candidate_id)["status"] == "rejected"
 
 
-# -- Final verify (job 20261104-030053-ASNG4N), F7: ruling R1, one function for every terminal move ---
+# -- one function for every terminal move -------------------------------------------------------------
 
 
 TERMINAL_NAMES = {"REFUSED", "FAILED", "SKIPPED", "SETTLED"}
@@ -1162,7 +1162,7 @@ _EXITS = {
 
 @pytest.mark.parametrize("name", sorted(_EXITS))
 def test_f7_verify_every_exit_closes_what_an_interrupted_run_prepared(journey, monkeypatch, name):
-    """Codex's two reproductions (newer grade, the settled exit before the probe lane), and every other way out."""
+    """The two reproductions (newer grade, the settled exit before the probe lane), and every other way out."""
 
     first = _crash_after_the_pin(journey, monkeypatch)
     repository = journey.repository
@@ -1326,7 +1326,7 @@ def _terminal_state_writers(source: str, *, relative: str) -> list[str]:
 
 
 def test_f7_verify_no_other_writer_of_a_terminal_state():
-    """R1. Anything else that writes one fails here; ``move`` also refuses a terminal state when it runs."""
+    """Anything else that writes one fails here; ``move`` also refuses a terminal state when it runs."""
 
     from pathlib import Path
 
@@ -1367,7 +1367,7 @@ def test_f7_verify_the_scan_leaves_what_isnt_a_writer(source):
     assert _terminal_state_writers(source, relative="learnloop/elsewhere.py") == []
 
 
-# -- Final verify, F9: ruling R2, the blocking-check lookup gets the workflow's learning object -------
+# -- the blocking-check lookup gets the workflow's learning object ------------------------------------
 
 
 def _blocking_check_on_the_object(repository, learning_object_id):
@@ -1378,7 +1378,7 @@ def _blocking_check_on_the_object(repository, learning_object_id):
 
 
 def test_f9_verify_a_retry_is_refused_by_a_check_on_the_whole_learning_object(tmp_path):
-    """Codex's reproduction: the check names the object and no factor, and the retry reached authoring."""
+    """The defect: with the check naming the object and no factor, the retry reached authoring."""
 
     vault, repository, _paths = rival_causes_vault(tmp_path)
     _result, outcome = miss_with_rivals(vault, repository)

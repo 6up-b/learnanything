@@ -1,7 +1,7 @@
-"""Teacher TE1b: the router suggests a lesson, the learner opts in (spec_teacher_v1 §15.1, §18.4, §19).
+"""Lesson suggestions: the router suggests a lesson, the learner opts in.
 
 The card at most once a day, "Not now" muting the goal per the seeded recovery prior, Start opening a
-TE1 lesson whose origin is the decision, every response logged, the exact propensities, the
+teacher lesson whose origin is the decision, every response logged, the exact propensities, the
 intention-to-treat outcome, the kill switch's byte-identical Today and plan, the successor's gating,
 and no model call anywhere. Every model is a fake; no network.
 """
@@ -45,7 +45,7 @@ from tests.teacher_te1b_suggestions_helpers import (  # noqa: F401 - fixtures, u
     shown,
 )
 
-#: The immediate predecessor: follow-ups Nov 2's mvp-0.42 (landed first; ruling R4 at TE1b's landing).
+#: The immediate predecessor: mvp-0.42.
 PREDECESSOR_TAG = HELP_FOLD_ATTACH_ALGORITHM_VERSION
 
 
@@ -104,7 +104,7 @@ def test_a_day_with_no_card_is_logged_too(tmp_path, monkeypatch):
     (row,) = _decisions(repository)
     detail = json.loads(row["detail_json"])
     assert row["chosen_ref"] == LS.NO_SUGGESTION and not detail["shown"] and row["chosen_learning_object_id"] is None
-    # Codex review F3: the outcome is the drawn target's, so the propensity is P(target) · P(no card | target),
+    # The outcome is the drawn target's, so the propensity is P(target) · P(no card | target),
     # never the aggregate chance of no card (kept in the detail for the report).
     assert detail["propensity_basis"] == "joint_target_arm"
     assert detail["arm_propensity"] == pytest.approx(1 - detail["p_show_drawn"])
@@ -186,7 +186,7 @@ def test_responses_move_the_acceptance_model(tmp_path, shown):
     vault = load_vault(paths.root)
     card = _suggestion(paths, repository, _clock())
     started = SG.respond(vault, repository, decision_id=card["decision_id"], response="accepted", clock=_clock(hours=1))
-    # The Start's lesson opens (an unopened one would hold the next day's card: codex re-review F2).
+    # The Start's lesson opens (an unopened one would hold the next day's card).
     S.open_lesson(load_vault(paths.root), repository, entry="learning_object", clients=clients(TeacherFake([plan_turn])),
                   origin="router", origin_ref=card["decision_id"], lesson_id=started["lesson"]["lesson_id"],
                   clock=_clock(hours=1))
@@ -403,7 +403,7 @@ def test_without_the_decision_log_the_desktop_config_has_no_suggestions(tmp_path
 
 def test_todays_plan_is_byte_identical_with_a_suggestion_drawn(tmp_path, shown):
     """The card is its own RPC: drawing the day's suggestion (a router decision row) changes nothing the
-    plan shows; the plan read at the predecessor's tag and at TE1b's is the same but for the version label."""
+    plan shows; the plan read at the predecessor's tag and at the suggestions' is the same but for the version label."""
 
     from learnloop.daily_plan.engine import PlanEnv
     from learnloop_sidecar.handlers.daily_plan import _current_view
@@ -432,7 +432,7 @@ def test_the_ceiling_binds_and_is_logged(tmp_path, shown):
     (row,) = _decisions(repository)
     detail = json.loads(row["detail_json"])
     assert detail["ceiling"] == {"per_day": 0, "shown_today": 0, "bound": True}
-    # The ceiling decides the arm (probability 1), the target is still drawn (codex review F3).
+    # The ceiling decides the arm (probability 1), the target is still drawn.
     assert row["chosen_ref"] == LS.NO_SUGGESTION and detail["arm_propensity"] == 1.0
     assert row["propensity"] == pytest.approx(detail["pi_drawn"])
 
@@ -442,7 +442,7 @@ def test_the_ceiling_binds_and_is_logged(tmp_path, shown):
 
 def test_the_shell_reads_lessons_and_room_to_learn_as_the_teacher_does(tmp_path):
     """The draw's room to learn (``1 − p``) is the lesson brief's predicted success; the below-band reason
-    is adaptive difficulty's, not this (codex review F6: tested below)."""
+    is adaptive difficulty's, not this (tested below)."""
 
     from learnloop.teacher.brief import lo_prediction
     from tests.ux_phase1_support import set_config

@@ -1,15 +1,14 @@
-"""RW4e fix round 4: with the role switches off, legacy retrieval and the cue
-judge's valid answers are a12ba5ba9's exactly (spec_reader_workbench_v1 §7.9, §12).
+"""With the role switches off, legacy retrieval and the cue judge's valid
+answers are a12ba5ba9's exactly.
 
-* **Legacy source objects** (no RW4e proposal: ordinary ``claim`` objects
+* **Legacy source objects** (no role proposal: ordinary ``claim`` objects
   with an ``authorial_role`` and a ``confidence``, one strong and one weak):
   with ``roles.positive_filter_enabled`` off, ``find_sources``' intent lists,
   its ``roles=`` filter and its low-confidence handling, with and without
-  ``roles=`` and with a caller exclusion, and RW3b's contrast list, answer
-  what the base answered. Fix round 3's effective eligibility and its
+  ``roles=`` and with a caller exclusion, and the cue judge's contrast list, answer
+  what the base answered. The one effective eligibility and its
   fallback apply only while the switch is on.
-* **The cue judge's valid answer** (Codex verify ``20261020-222324-zO2vAN``
-  finding 2): a ``roles`` array the base schema accepts, with a duplicate
+* **The cue judge's valid answer**: a ``roles`` array the base schema accepts, with a duplicate
   role, is parsed, returned and stored exactly as the base did (duplicates and
   order kept) under both switch states; only the proposals (written while
   ``on_demand_enabled`` is on) are deduplicated.

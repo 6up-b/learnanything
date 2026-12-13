@@ -1,8 +1,9 @@
-"""Integration cross-checks: the daily-loop follow-ups with Slice A F1 and PF-a.
+"""Integration cross-checks: the daily-loop follow-ups with the outcome view and PF-a.
 
 The follow-ups adopt and retire reader-authored cards (reader authoring, the
-sidecar reload sweep). F1 changed the outcome view and the map's untested
-state, and PF-a added family fields to practice items and the family proposer.
+sidecar reload sweep). The outcome view and the map's untested state show
+such a card without taking it as evidence, and PF-a adds family fields to
+practice items and the family proposer.
 These check the merged behaviour, not just that the files merge.
 """
 from __future__ import annotations
@@ -48,13 +49,13 @@ def test_adopted_reader_card_is_untested_on_the_map_with_no_outcome_row(tmp_path
     })
     assert saved["practiceStatus"] == "reference_only"
     _cite_passage(paths)
-    ctx.reload(maintenance=False)  # F3: the reload sweep adopts the question
+    ctx.reload(maintenance=False)  # the reload sweep adopts the question
 
     card, = _learner_cards(paths)
     # PF-a: an unfamilied adopted card serializes without family fields.
     raw = read_yaml(next(paths.root.rglob(f"{card.id}.yaml")))
     assert "family_id" not in raw and "variant_relation" not in raw
-    # F1: the map shows the new card, and a card is not evidence: no facet
+    # The map shows the new card, and a card is not evidence: no facet
     # point claims a Ready estimate without direct graded evidence.
     knowledge_map = _call(ctx, "get_knowledge_map", {})
     assert card.id in {point["id"] for point in knowledge_map["points"]}

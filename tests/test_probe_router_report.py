@@ -1,4 +1,4 @@
-"""The G2 comparison report (``scripts/probe_router_report.py``, step 5) on the diagnosis journeys' vaults and on
+"""The probe router's comparison report (``scripts/probe_router_report.py``) on the diagnosis journeys' vaults and on
 its synthetic journeys.
 
 It reads a vault without writing anything; it classifies every recorded post-miss decision by lane, with the
@@ -142,7 +142,7 @@ def test_the_output_carries_no_id_or_text(report, tmp_path, monkeypatch):
 def test_the_synthetic_journeys_compute_both_answers_and_the_cost(report):
     """On complete snapshots both sides answer: a missing channel and an exposed answer earn nothing; a flat channel
     earns zero; a perfect channel with an illustrative learned gap slope changes the repair with the result; a hard
-    stop excludes the probe; no room to wait no longer forces it (decision 3); the lesson's declined probe is
+    stop excludes the probe; no room to wait does not force it; the lesson's declined probe is
     exposed. Every case is computed and timed."""
 
     names = {"missing/different/H3", "flat/different/H3", "perfect/different/H3/learned_gap",

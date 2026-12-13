@@ -1,10 +1,9 @@
 """The figure wait estimate (mvp-0.58, ``prefetch_decision_v2``; docs/reviews/figure-wait-estimate.md).
 
-Found in refactor B4 (docs/reviews/refactor-b4.md, step 0): the figure pre-builder meant to leave its own background
-calls out of W (the minutes a press would wait for the quick tiers) and out of the blocked minutes, with
-``owner_kind NOT LIKE 'prefetch%'`` and ``startswith("prefetch")``; no figure receipt's owner kind starts with
-``prefetch``, so neither filter removed anything. Owner decision: "W from pressed builds with a prior; cost from
-foreground minutes only".
+The figure pre-builder must leave its own background calls out of W (the minutes a press would wait for the quick
+tiers) and out of the blocked minutes. Filtering by ``owner_kind NOT LIKE 'prefetch%'`` or ``startswith("prefetch")``
+removes nothing, since no figure receipt's owner kind starts with ``prefetch`` (docs/reviews/refactor-b4.md). So: W
+from pressed builds with a prior; cost from foreground minutes only.
 
 * **Which call is whose**: a figure author receipt's owner (``figure:<content_key(input, generation)>``) names the
   stored figure of its build, whose building request carries the build mode (``call_build_modes``); the judge's
@@ -13,7 +12,7 @@ foreground minutes only".
   (``wait_estimate``): however many background calls there are, they move W only through that prior.
 * **The blocked minutes**: foreground failures inside a pause window times the foreground calls' latency.
 * **The switch** ``figures.prefetch.pressed_waits`` (and any vault below the tag): ``prefetch_decision_v1``,
-  today's numbers exactly. With no measured pause the cost is 0 and the decision, its propensity and the draw
+  the predecessor's numbers exactly. With no measured pause the cost is 0 and the decision, its propensity and the draw
   order are the same either way.
 * **The records**: a ``figure_prebuild`` record carries W's basis (pressed n, prior, posterior) and what the
   blocked minutes counted, numbers only.

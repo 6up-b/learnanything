@@ -1,4 +1,4 @@
-"""Teacher TE3b (spec_teacher_v1 rev 5 §15.1a, owner decision 5): LOs with a pending lesson delayed check join the
+"""Lesson offers: LOs with a pending lesson delayed check join the
 objective's population (an objective-definition change point), only at the tag with the switch on.
 """
 
@@ -73,7 +73,7 @@ def test_the_population_change_moves_the_objectives_definition_once(tmp_path):
     goals = {}
     before = TD.objective_hash(goals, 90.0, {"lo_x": 1 / 90})
     after = TD.objective_hash(goals, 90.0, {"lo_x": 1 / 90, "lo_lesson": 1 / 90})
-    assert before != after  # a change point for RO6, once (the population with the lesson's LO)
+    assert before != after  # a change point for the learned tail, once (the population with the lesson's LO)
 
 
 
@@ -127,8 +127,8 @@ def _lesson_activity(env) -> None:
 
 
 def test_with_lessons_off_the_same_database_is_valued_without_lessons(tmp_path, offerable, monkeypatch):
-    """§24 on the same database: with lessons off, no lesson minutes on the clock, no pending-check LO in the
-    population, RO6's features version and no offer builder; with lessons on, each one moves."""
+    """On the same database: with lessons off, no lesson minutes on the clock, no pending-check LO in the
+    population, the learned tail's features version and no offer builder; with lessons on, each one moves."""
 
     from learnloop.daily_plan import objective_inputs as OI
     from learnloop.daily_plan.policy import policy_for

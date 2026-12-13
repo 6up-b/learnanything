@@ -1,4 +1,4 @@
-"""Reader RW5c, Sol verify V1: a label's plain text comes from KaTeX's tree, never from its source with the marks dropped."""
+"""Checked labels: a label's plain text comes from KaTeX's tree, never from its source with the marks dropped."""
 
 from __future__ import annotations
 
@@ -53,8 +53,8 @@ def test_the_tree_s_structure_is_in_the_words(lhs, plain, trees):
 
 
 def test_cdots_has_plain_words_as_ldots_does(trees):
-    """The router objective's follow-up batch, item 8 (reader-rw5c-p1.md's open item: all three fallbacks on the
-    owner's books came from it): KaTeX's ``\\@cdots`` reads as ``...``, never the fallback."""
+    """KaTeX's ``\\@cdots`` reads as ``...``, never the fallback (every fallback on a vault's books came from
+    it)."""
 
     assert _plain(r"a_1+\cdots+a_n", trees) == _plain(r"a_1+\ldots+a_n", trees)
     assert "..." in _plain(r"a_1+\cdots+a_n", trees) and _plain(r"a_1+\cdots+a_n", trees) != B.PLAIN_FALLBACK
@@ -145,7 +145,8 @@ def test_generated_words_read_back_to_the_value_katex_s_own_mathml_means():
 
 
 def test_the_comparison_above_has_teeth():
-    """The garbled words V1 found, and a fraction read without its brackets, fail the same comparison."""
+    """The garbled words of the source with its marks dropped, and a fraction read without its brackets, fail the same
+    comparison."""
 
     points = [{"a": 1.25, "k": 0.75}]
     with M.Renderer() as renderer:
@@ -191,5 +192,5 @@ def test_v1_a_bar_series_grouped_label_through_the_real_check(tmp_path):
 
 def test_stored_labels_regenerate():
     # A stored version-5 "checked" holds the old words: it is not delivered, and a recheck writes the new ones.
-    # (7: \cdots gained its words, the follow-up batch's item 8; a version-6 label is read again the same way.)
+    # (7: \cdots gained its words; a version-6 label is read again the same way.)
     assert SC.CERTIFICATION_VERSION == 7

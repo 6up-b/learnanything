@@ -1,4 +1,4 @@
-"""RW5d P2: both validators (spec_reader_show_me_figures_v1 §9.1).
+"""Show-me figures: both validators.
 
 The shared corpus is what the sidecar's validator finds, case by case;
 ``sketchScene.test.ts`` holds the desktop's validator to the same problems.

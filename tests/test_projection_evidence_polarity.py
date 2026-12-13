@@ -1,4 +1,4 @@
-"""Projection v6 — absent evidence is not an observation (stabilization A3).
+"""Projection v6 — absent evidence is not an observation.
 
 Two changes under one version bump, both directions of the same honesty rule:
 
@@ -238,7 +238,7 @@ def test_p0_timeline_matches_banked_ledger_including_a6_supporting_credit(tmp_pa
     Uses a conjunctive criterion (primary + supporting target) plus a recorded
     trace observation, so the comparison covers the embedded-credit path and
     the response-level reliability discount together — the exact combination
-    the mvp-0.7-pinned guard never saw.
+    a guard pinned to mvp-0.7 would not see.
     """
 
     paths = create_basic_vault(tmp_path / "vault")

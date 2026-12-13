@@ -1,4 +1,4 @@
-"""Mobile v2 stage V1: ``GET /api/v1/meta`` and the round-trip measurements (spec §4.5, §5.2).
+"""The phone host's ``GET /api/v1/meta`` and the round-trip measurements.
 
 The meta endpoint is what a stale cached app compares its build against; ``Server-Timing`` is on
 every ``/rpc`` reply, and the phone's own round trip comes back on its next request into the
@@ -48,11 +48,11 @@ def test_meta_names_the_allowlist_the_host_enforces(world):
     assert response.json() == {
         "host_version": HOST_VERSION, "api_version": API_VERSION, "allowlist_digest": allowlist_digest(),
         "schema_version": max(migration.version for migration in discover_migrations()),
-        # Mobile v2 V2: whether Today is the shared plan (the host's kill switch, mobile.toml).
+        # V2: whether Today is the shared plan (the host's kill switch, mobile.toml).
         "phone_plan": True,
-        # Mobile v2 V3: whether the phone answers probes (the host's kill switch, mobile.toml).
+        # V3: whether the phone answers probes (the host's kill switch, mobile.toml).
         "phone_probes": True,
-        # Mobile v2 V4: whether the phone's Reader is on (the host's kill switch, mobile.toml).
+        # V4: whether the phone's Reader is on (the host's kill switch, mobile.toml).
         "phone_reader": True,
     }
     assert host.schema_version == response.json()["schema_version"]

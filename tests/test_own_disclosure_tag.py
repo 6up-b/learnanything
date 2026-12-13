@@ -1,6 +1,6 @@
 """mvp-0.85: a cold answer's own key display is no exposure of it, in the coldness receipt and the intervention outcomes.
 
-The review's scenario: a repair's cold retry falls due; the learner writes the answer, a plain self-grade freezes it
+The scenario: a repair's cold retry falls due; the learner writes the answer, a plain self-grade freezes it
 and shows the key; the session reopens the due check (its administration receipt) and submits the frozen answer
 unchanged. Submit takes it cold (its own disclosure exempt, as always). At the tag the coldness receipt (both stages,
 receipt v5) and the intervention outcome read it the same way: the receipt is clean and the outcome is a cold result.

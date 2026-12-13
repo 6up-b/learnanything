@@ -63,7 +63,7 @@ def _owner_copy_snapshot_query() -> str:
 
 
 def _measured_difficulty_rows(repository, item_id: str) -> int:
-    """Rows of the retired empirical-Bayes difficulty for an item (the table stays until arc J drops it)."""
+    """Rows of the retired empirical-Bayes difficulty for an item (the table is still in the schema)."""
 
     with repository.connection() as connection:
         return connection.execute("SELECT COUNT(*) FROM item_parameter_state WHERE practice_item_id = ?",
@@ -73,7 +73,7 @@ def _measured_difficulty_rows(repository, item_id: str) -> int:
 def test_measured_difficulty_stays_off_at_the_curves_tag_and_an_edit_moves_no_curve(tmp_path):
     """L42-R13, superseded by the label's retirement (mvp-0.71) and since the second floor by the code's removal:
     measured difficulty never runs (its key, still set here, is retired), so nothing reseeds it; an authored edit and a
-    rebuild leave the next grade's captured curve as before."""
+    rebuild leave the next grade's captured curve unchanged."""
 
     paths, repository = build_teacher_vault(tmp_path / "vault")
     set_config(paths.root, {("mastery", "irt", "eb_difficulty_enabled"): True})

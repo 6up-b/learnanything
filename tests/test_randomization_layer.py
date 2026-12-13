@@ -1,4 +1,4 @@
-"""P4 step 4 -- the single randomization layer (spec_p4 §9.3, U-024, §16.4).
+"""The single randomization layer.
 
 Covers: randomization is inert unless genuinely near-equivalent (the ε margin); every
 draw logs seed + true propensity BEFORE selection; MRT only on reversible candidates;
@@ -48,7 +48,7 @@ def test_epsilon_tiebreak_randomizes_near_equivalents_with_logged_propensity(tmp
     assert 0.0 < a.propensity <= 1.0
     rows = store.assignments_for_experiment(repo, "e2")
     assert len(rows) == 1
-    # Propensity + seed + design are persisted (before-selection join validity, §9.3).
+    # Propensity + seed + design are persisted (before-selection join validity).
     assert rows[0]["propensity"] == a.propensity
     assert rows[0]["seed"] == "s"
     assert rows[0]["design"] == "epsilon_tiebreak"

@@ -1,11 +1,11 @@
-"""Slice 2 T6 Codex re-review: what the tutor's teaching scope may never read.
+"""Source retrieval: what the tutor's teaching scope may never read.
 
-F1 (reopened): in practice and feedback, every span linked to the bound item is
-excluded whatever its relation (with the same text in the source's other runs,
-and the body after a linked example, exercise or solution lead), and a link
-that names no block excludes its extraction. F17: a source in no source set and
-cited by no teaching link never grounds the tutor. F19: heading substrings do
-not drop teaching sections from practice grounding.
+In practice and feedback, every span linked to the bound item is excluded
+whatever its relation (with the same text in the source's other runs, and the
+body after a linked example, exercise or solution lead), and a link that names
+no block excludes its extraction. A source in no source set and cited by no
+teaching link never grounds the tutor. Heading substrings do not drop teaching
+sections from practice grounding.
 """
 from __future__ import annotations
 
@@ -109,7 +109,7 @@ def _ask(paths, repository, tutor, provider, *, context="practice", question=QUE
 
 
 def _with_workbook(tmp_path, *, relation="primary", locator="span:ext_wb/s2", link=True):
-    """The re-review's reproduction: a primary textbook whose worked example is the item."""
+    """The reproduction: a primary textbook whose worked example is the item."""
 
     paths, repository = build_retrieval_vault(tmp_path / "vault")
     seed_source(repository, source_id="src_wb", revision_id="rev_wb", extraction_id="ext_wb", title="Workbook",
@@ -130,7 +130,7 @@ def _reveals(repository, event_id):
             "SELECT source_kind FROM reveal_events WHERE question_event_id = ?", (event_id,)).fetchall()
 
 
-# --- F1 (reopened) --------------------------------------------------------------------------
+# --- spans linked to the bound item ---------------------------------------------------------
 
 
 @pytest.mark.parametrize("relation", ["primary", "support", "alternate"])
@@ -253,7 +253,7 @@ def test_the_body_after_an_item_linked_example_lead_is_excluded(tmp_path):
         ("ext_text", "s2"), ("ext_text", "s3"), ("ext_text", "s4")}
 
 
-# --- F17 ------------------------------------------------------------------------------------
+# --- a source in no set and no teaching link ------------------------------------------------
 
 
 def test_a_source_in_no_set_never_grounds_the_tutor(tmp_path):
@@ -273,7 +273,7 @@ def test_a_source_in_no_set_never_grounds_the_tutor(tmp_path):
     assert "ext_loose" in teaching_scope(loaded(paths), repository, []).extractions
 
 
-# --- F19 ------------------------------------------------------------------------------------
+# --- heading substrings ---------------------------------------------------------------------
 
 
 def test_heading_cues_do_not_drop_teaching_sections_from_practice(tmp_path):

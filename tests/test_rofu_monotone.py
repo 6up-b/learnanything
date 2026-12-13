@@ -1,10 +1,10 @@
-"""The follow-up batch's landing ruling R6: the memory model's combiner is monotone in ability by construction.
+"""The memory model's combiner is monotone in ability by construction.
 
 ``logit P = a0 + aA·η + aR·(logit R − η)·[practiced]`` (``memory.perform``): ``η``'s slope is ``aA`` for an
-unpractised topic and ``aA − aR`` for a practised one. RO4's linear prior (independent ``N(·, 0.25)`` on
+unpractised topic and ``aA − aR`` for a practised one. The linear prior (independent ``N(·, 0.25)`` on
 ``(a0, aA, aR)``) put ``aA − aR`` at ``N(0.5, 0.5)``, negative in about 24% of draws, where higher ability predicts
 lower performance. At mvp-0.50 (``memory.FORM_MONOTONE``) both slopes are log-normal, moment-matched to the linear
-prior's marginals, in the prior and in the fit (``fit_combiner``, the RO5 checks' fit and item 2's trace-fed one);
+prior's marginals, in the prior and in the fit (``fit_combiner``, the checks-only fit and the trace-fed one);
 ``aR = aA − b`` is derived. Below the tag the linear combiner is mvp-0.49's exactly. Fakes only.
 """
 
@@ -117,11 +117,11 @@ def test_the_rollouts_on_the_monotone_prior_never_predict_lower_performance_for_
         assert (np.diff(p, axis=1) >= 0).all(), practiced
 
 
-# -- R1's probe: before (the linear combiner) and after (monotone), both with R1's draw ------------------------
+# -- the probe: before (the linear combiner) and after (monotone), both with the review draw -------------------
 
 PROBE_CASES = ((-0.5, 40.0), (0.5, 40.0), (1.5, 40.0), (0.5, 2.0), (1.5, 2.0))
 
-#: G(0), G(30), G(40) per case, R1's review draw: (draws, form) -> case -> values. "linear" is the state before R6.
+#: G(0), G(30), G(40) per case, with the review draw: (draws, form) -> case -> values. "linear" is the linear combiner.
 PROBE = {
     (64, "linear"): {
         (-0.5, 40.0): (12.970901411031356, 12.959352448756242, 12.955470959431057),

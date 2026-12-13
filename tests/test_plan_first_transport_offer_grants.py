@@ -1,9 +1,9 @@
-"""Plan-first transport T1, landing redesign D (owner Q1-Q3, 2026-10-23): the offer is the grant.
+"""Plan-first transport: the offer is the grant.
 
 "Use OpenRouter instead" answers one offer, and the offer names the action
 that asked: the RPC method whose request raised it (for an offer relayed from
 a job, the job's starting method, never the poll's). The answer grants that
-action for the session (Q1: including the times LearnLoop runs it by itself),
+action for the session (including the times LearnLoop runs it by itself),
 and gives a token to the units of work the offer lists. OpenRouter then serves
 only in a request of a granted method, or in a unit created by one (or named
 by the answered offer), and only while the vault's epoch is the one the grant
@@ -12,9 +12,9 @@ No sender table, no task table, no resume classification.
 
 Every scenario is driven through the sidecar's real dispatch
 (``server._handle``) with stub handlers registered under real method names,
-so it runs on the round-2 tree too (``_answer`` uses the offer id when the
-hint has one, else the round-2 task list): Codex's five round-3 scenarios
-(S1-S5) fail there and pass here. Nothing is sent; no test leaves 127.0.0.1.
+so it runs on an older tree too (``_answer`` uses the offer id when the hint
+has one, else that tree's task list): five scenarios fail there (at
+b5d8e0f01) and pass here. Nothing is sent; no test leaves 127.0.0.1.
 """
 from __future__ import annotations
 
@@ -56,11 +56,11 @@ def harness(tmp_path, monkeypatch, fake_openai):
     return Harness(tmp_path, monkeypatch)
 
 
-# -- Codex's five round-3 scenarios (fail on b5d8e0f01) -----------------------------------------
+# -- five scenarios that fail on b5d8e0f01 ------------------------------------------------------
 
 
 def test_s1_a_build_yes_never_reaches_the_automatic_quick_check(harness):
-    """Round 3 M1: reader.author_section_question is sent by the 60% effect; a yes to a build is not a yes to it."""
+    """reader.author_section_question is sent by the 60% effect; a yes to a build is not a yes to it."""
 
     harness.stub("build_study_map", resolve="canonical_ingest", enqueue=True)
     harness.stub("reader.author_section_question", enqueue=True)
@@ -73,7 +73,7 @@ def test_s1_a_build_yes_never_reaches_the_automatic_quick_check(harness):
 
 
 def test_s2_a_retry_by_retry_synthesis_keeps_the_batch_grant(harness):
-    """Round 3 M2: a resume reached from retry_synthesis (no press in the round-2 table) nulled the token."""
+    """A resume reached from retry_synthesis (no press in the older tree's table) nulled the token."""
 
     harness.stub("build_study_map", resolve="canonical_ingest", enqueue=True)
     harness.answer(harness.call("build_study_map"))
@@ -85,7 +85,7 @@ def test_s2_a_retry_by_retry_synthesis_keeps_the_batch_grant(harness):
 
 
 def test_s3_resume_ingest_batch_keeps_a_rung_variant_batch_on_its_own_grant(harness):
-    """Round 3 M3: resume_ingest_batch narrowed every resumed batch to the build's tasks."""
+    """resume_ingest_batch narrowed every resumed batch to the build's tasks."""
 
     harness.stub("request_rung_variant", resolve="rung_variant", enqueue=True)
     harness.answer(harness.call("request_rung_variant"))
@@ -97,7 +97,7 @@ def test_s3_resume_ingest_batch_keeps_a_rung_variant_batch_on_its_own_grant(harn
 
 
 def test_s4_the_workbench_opens_import_carries_its_grant_after_its_own_yes(harness):
-    """Round 3 M4: workbench.open is sent automatically and by "Work through this"; its import lost the grant."""
+    """workbench.open is sent automatically and by "Work through this"; its import lost the grant."""
 
     harness.stub("workbench.open", resolve="canonical_ingest", enqueue=True)
     harness.answer(harness.call("workbench.open"))
@@ -330,7 +330,7 @@ def test_p5_scrolling_after_a_build_yes_queues_nothing_that_carries_a_grant(tmp_
 
 
 def test_p6_the_quick_check_uses_openrouter_only_after_its_own_yes(harness):
-    """Q1: once the quick check's own offer is answered, its automatic sends use OpenRouter too."""
+    """Once the quick check's own offer is answered, its automatic sends use OpenRouter too."""
 
     harness.stub("reader.author_section_question", resolve="canonical_ingest", enqueue=True)
     harness.stub("add_source", resolve="canonical_ingest")
@@ -377,7 +377,7 @@ def test_the_dispatch_alone_opens_a_request_and_one_site_inherits():
 
 
 def test_p7_rw5b_figures_ask_as_the_rpc_that_asked(harness):
-    """RW5b on the merged tree: the offer button's build (``reader.figure_request`` with
+    """The figure panel's offer button: its build (``reader.figure_request`` with
     origin/offerRef) runs its figure author in a library job; its offer, relayed by the
     poll, is minted for ``reader.figure_request``. Answering it serves that action's
     later builds, never the library ask (whose organizer judges explorable blocks) or
@@ -421,7 +421,7 @@ def test_p7_rw5b_figures_ask_as_the_rpc_that_asked(harness):
         assert harness.out(harness.call(other))["provider"] != "openrouter", other
 
 
-# -- the drain's hang guard (Oct 27 review F1) ------------------------------------------------------
+# -- the drain's hang guard -------------------------------------------------------------------------
 
 
 def _drain_worker() -> threading.Thread | None:

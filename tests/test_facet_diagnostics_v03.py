@@ -116,7 +116,7 @@ def test_subthreshold_noisy_item_creates_single_facet_generation_need_and_logs_s
 def test_single_facet_probe_passes_gate_even_with_multiple_open_facets(tmp_path, monkeypatch):
     root = tmp_path / "vault"
     # It reads per-LO facet uncertainty, which a canonical vault writes and reads from the facet-belief successor
-    # (mvp-0.59, D-5). The VOI minutes seam keeps the follow-up served (the head's stop rule), as D2b's ports do.
+    # (mvp-0.59, D-5). The VOI minutes seam keeps the follow-up served (the head's stop rule).
     _minutes(monkeypatch, 0.01)
     paths = create_basic_vault(root)
     _add_item(root, "pi_clean_recall", ["recall"])

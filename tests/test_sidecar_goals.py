@@ -306,7 +306,7 @@ def test_report_exposes_open_forecast_ids_read_only(ctx):
     assert detail["activeForecasts"]["decay"]["id"] == decay["id"]
 
     # Rendering references issued rows; it must never issue one. Repeated reads
-    # across both handlers leave the ledger row count unchanged (spec §4.1).
+    # across both handlers leave the ledger row count unchanged.
     rows_before = len(repository.list_forecasts(goal_id))
     _call(ctx, "goals_list", {})
     _call(ctx, "get_goal_report", {"goalId": goal_id})

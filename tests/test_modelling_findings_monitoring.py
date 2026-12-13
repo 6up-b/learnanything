@@ -1,12 +1,11 @@
-"""Modelling-paper observation 8, outside-assessment D1 and plan-review C7: AD's monitoring sequences (amendment A19 of
-``docs/reviews/adaptive-difficulty-ad23.md``; triage ``docs/reviews/modelling-paper-findings-triage.md``, 8, D1, C7 and
-"Landing 3 (monitoring)").
+"""AD's monitoring sequences (amendment A19 of ``docs/reviews/adaptive-difficulty-ad23.md``; triage
+``docs/reviews/modelling-paper-findings-triage.md``, 8, D1, C7 and "Landing 3 (monitoring)").
 
-Observation 8: the confidence sequence tuned the normal mixture's ρ from the realized half-ranges, so its time-uniform
-coverage failed when the ranges drifted (5.875% of 20,000 adverse null runs against α = 5%). Since A19 ρ lies on a
-fixed grid (``monitoring.RHO_GRID``), a mixture of supermartingales for the running average of the conditional means,
-read on the completed prefix of the stream. D1: the dose report's "tested by randomized offers" sequence set each row's
-range by the arm drawn (40% of null runs excluded 0); A19 retired the label, which also removes C7's code path:
+A confidence sequence that tunes the normal mixture's ρ from the realized half-ranges loses its time-uniform coverage
+when the ranges drift (5.875% of 20,000 adverse null runs against α = 5%). So ρ lies on a fixed grid
+(``monitoring.RHO_GRID``), a mixture of supermartingales for the running average of the conditional means, read on the
+completed prefix of the stream. The dose report's "tested by randomized offers" sequence set each row's range by the arm
+drawn (40% of null runs excluded 0); the label is retired, which also removes that code path:
 ``tests/test_ad3_dose_arm.py::test_no_line_is_labelled_tested_by_randomized_offers``. The tests here read the
 intervals ``confidence_sequence`` returns along whole monitored paths, against an independent high-precision
 inversion (``decimal``), and the callers' prefix cut.
@@ -97,9 +96,9 @@ def test_08_the_returned_intervals_match_the_mixture_and_the_exact_inversion_alo
 
 
 def test_08_the_sequence_covers_the_running_average_at_every_step_in_at_least_95_percent_of_adverse_null_runs():
-    """A19's validity figure on the adverse shape (near-certain forecasts, then contested ones; increments Rademacher
+    """The validity figure on the adverse shape (near-certain forecasts, then contested ones; increments Rademacher
     times their half-range, the extreme case for a bounded range; mean exactly 0), watched at every step: 1.4% of
-    2,000 runs miss. Before A19 the data-tuned mixture missed in 5.875% of 20,000 (5.5% of these 2,000). The returned
+    2,000 runs miss. A data-tuned mixture missed in 5.875% of 20,000 (5.5% of these 2,000). The returned
     intervals of the first 20 runs are read at every step too."""
 
     rng = np.random.default_rng(2026)
@@ -119,9 +118,9 @@ def test_08_the_sequence_covers_the_running_average_at_every_step_in_at_least_95
 
 
 def test_08_the_reviews_counterexamples_are_covered():
-    """The review of the withdrawn A18 (its items 1 to 3): constant increments of 0.1 (conditional mean 0.1), and
-    +1 then −1 runs whose running average of conditional means is 0, each in a range [−1, 1], read at every step. The
-    betting sequence returned the singleton 0.0998 for the first, [0, 0] (a fabricated fallback) for the second and
+    """Cases a betting sequence (a withdrawn alternative) got wrong: constant increments of 0.1 (conditional mean 0.1),
+    and +1 then −1 runs whose running average of conditional means is 0, each in a range [−1, 1], read at every step.
+    The betting sequence returned the singleton 0.0998 for the first, [0, 0] (a fabricated fallback) for the second and
     [0.061, 0.847] for the third; the mixture covers each running average at every step."""
 
     cases = [[0.1] * 400, [1.0] * 100 + [-1.0] * 100, [1.0] * 10 + [-1.0] * 10, [1.0, -1.0] * 6 + [1.0]]
@@ -134,7 +133,7 @@ def test_08_the_reviews_counterexamples_are_covered():
 
 
 def test_08_invalid_rows_are_refused_not_clipped():
-    """The review's item 6: an observation outside its declared range gave the betting sequence NaNs and a confident
+    """An observation outside its declared range gave the betting sequence NaNs and a confident
     singleton. Such rows, and non-finite values or bounds, are refused."""
 
     for values, ranges in (([10.0], [(0.0, 1.0)]), ([0.5, float("nan")], [(0.0, 1.0)] * 2),
@@ -145,7 +144,7 @@ def test_08_invalid_rows_are_refused_not_clipped():
 
 
 def test_08_cancellation_and_overflow_fail_closed():
-    """The review's numerical cases: exact deterministic rows whose float mean cancels ([1e16, 1, −1e16] with
+    """Numerical edge cases: exact deterministic rows whose float mean cancels ([1e16, 1, −1e16] with
     degenerate ranges, running average 1/3), and a range of ±1e154 where squares overflow (the exact half-width is
     about 2.67e155, clipped by the hull ±1e154). The interval holds the truth; nothing reads NaN as a rejection; a
     scale beyond the grid's reach returns the hull, marked uncertified, never a narrow interval."""
@@ -168,7 +167,7 @@ def test_08_continuous_monitoring_covers_each_flags_running_average_under_twin_f
     p ~ U(0.3, 0.9)), each of the five comparison flags on its own independent draws, read at every one of 300 steps.
     The target is each run's running average of the conditional log-loss differences, known here from the true p:
     the mixture must cover it at every step at once in at least 95% of 2,000 runs per flag (measured 0.05% to 0.3%; any
-    of the five 0.75%: the flags are not adjusted for multiplicity, A19). The returned intervals of 10 runs per flag
+    of the five 0.75%: the flags are not adjusted for multiplicity). The returned intervals of 10 runs per flag
     are read at every step and agree with the mixture."""
 
     runs, steps = 2_000, 300
@@ -213,7 +212,7 @@ def _record(n: int, y: float):
 
 
 def test_08_held_failures_cannot_make_resolved_successes_look_like_harm():
-    """The review's blocker: forecasts 0.25 (the live model) against 0.75, outcomes fair coins, so every conditional
+    """The hard case: forecasts 0.25 (the live model) against 0.75, outcomes fair coins, so every conditional
     loss difference has mean 0; the failures' grades are held while the successes resolve. Reading the resolved rows
     alone gave [0.72, 1.48] at 100 successes, a false "worse"; the stream is cut before the first held row, so no
     flag fires and the field-rule sequences read only the prefix."""
@@ -277,7 +276,7 @@ def test_08_a_held_grade_in_a_seeded_vault_cuts_the_prefix(tmp_path, monkeypatch
     kept, cut = MON.completed_prefix(held["records"], held["unresolved"])
     assert cut["cut_before"] == second and [r.attempt_id for r in kept] == [free["records"][0].attempt_id]
     assert cut["withheld"] == len(held["records"]) - 1
-    assert (len(free["records"]), len(held["records"]), cut["withheld"]) == (5, 4, 3)  # the cut's cost, A19
+    assert (len(free["records"]), len(held["records"]), cut["withheld"]) == (5, 4, 3)  # the cut's cost
 
 
 def test_08_completed_prefix_cuts_before_any_split_filters():

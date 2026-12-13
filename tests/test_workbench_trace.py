@@ -1,11 +1,11 @@
-"""Reader workbench RW2b: the diagnoser's step trace and the blind grader (spec_reader_workbench_v1 §5.4; W8, G6, G37, G38).
+"""The Reader workbench: the diagnoser's step trace and the blind grader.
 
 At Submit the split diagnoser's context gains, for a workbench attempt only,
 the assists in order (each check with its verdicts, step graph and error-kind
 guess labelled as a guess; each hint with its kind and level; each
 discriminating question with the learner's answer) and the work before each,
 under ``+workbench-v1``; never an approach map. Every other attempt's
-context renders exactly as before. The blind grader sees the composed steps
+context renders exactly as without the workbench. The blind grader sees the composed steps
 only: no step history, hint, kind, check or map. Fakes only.
 """
 

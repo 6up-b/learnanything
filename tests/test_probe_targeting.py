@@ -1,4 +1,4 @@
-"""KM5 §11.1 unresolved-cause-set probe targeting.
+"""Unresolved-cause-set probe targeting.
 
 The diagnostic instrument-choice path: entering a diagnostic for a cause set
 selects an instrument that discriminates the candidate causes; already-demonstrated
@@ -59,7 +59,7 @@ def _fake_instrument(
 
 
 def test_cause_set_diagnostic_selects_discriminating_instrument(tmp_path):
-    # (a) A LEGACY (pre-P1, no hypothesis refs) cause set still uses the
+    # (a) A LEGACY (no hypothesis refs) cause set still uses the
     # distinct-facet rule: prefer the instrument covering BOTH candidate causes
     # over a single-facet one, even when the latter has higher raw EIG.
     causes = [{"facet": SHARED, "capability": "retrieval"}, {"facet": SELECT, "capability": "method_selection"}]
@@ -75,9 +75,9 @@ def test_cause_set_diagnostic_selects_discriminating_instrument(tmp_path):
     assert ranking.as_dict()["facet_coverage_status"] == "legacy_fallback"
 
     # (b) The real cause set is read from the observation ledger: an ambiguous
-    # whole-item failure over two facets carries P1 hypothesis refs with NO
+    # whole-item failure over two facets carries hypothesis refs with NO
     # repair-class mapping. That is a machine-side backfill obligation, not a
-    # probe target — the old facet fallback would have probed here.
+    # probe target — a facet fallback would probe here.
     #
     # The mapping is unfilled here for a SPECIFIC, now-typed reason: a
     # self-graded attempt authors no repair suggestion, so there is nothing to

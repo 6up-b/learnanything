@@ -1,4 +1,4 @@
-"""KM3 projections + goal certification (knowledge-model §9.2/§9.5/§16).
+"""Blueprint projections + goal certification.
 
 Builds an mvp-0.7 vault whose composite LO carries an authored AND-recipe
 blueprint (two capability-matched components plus an integration factor) and
@@ -22,7 +22,7 @@ from tests.helpers import (
 from tests.km3_projections_helpers import COMP_A, COMP_B, INTEG, LO_ID, _attempt, build_blueprint_vault
 from tests.km3_projections_helpers import blueprint_vault, blueprint_vault_old_tag  # noqa: F401 - fixtures, used by parameter name
 
-# -- Blueprint readiness (§9.2) ------------------------------------------------
+# -- Blueprint readiness -------------------------------------------------------
 
 
 def test_blueprint_readiness_wired_into_goal_report(blueprint_vault_old_tag):
@@ -57,7 +57,7 @@ def _load_lo():
     return vault.learning_objects[LO_ID]
 
 
-# -- Goal certification / Demonstrated axis (§9.5, §16) ------------------------
+# -- Goal certification / Demonstrated axis ------------------------------------
 
 
 def test_retrieval_style_component_demonstrates_only_its_capability(blueprint_vault_old_tag):
@@ -74,7 +74,7 @@ def test_retrieval_style_component_demonstrates_only_its_capability(blueprint_va
 
 
 def test_planted_integration_gap_not_shown_demonstrated(blueprint_vault_old_tag):
-    """§16 projection row: strong components + missing integration -> not demonstrated."""
+    """Strong components + missing integration -> not demonstrated."""
 
     vault, repository = blueprint_vault_old_tag
     # Demonstrate BOTH components unassisted, repeatedly, but never the integrated
@@ -117,5 +117,5 @@ def test_hinted_component_not_demonstrated(blueprint_vault):
     vault, repository = blueprint_vault
     _attempt(vault, repository, "pi_comp_a", 4, hints_used=1)
     lo = vault.learning_objects[LO_ID]
-    # Assisted evidence earns no certification credit -> not demonstrated (§5.4).
+    # Assisted evidence earns no certification credit -> not demonstrated.
     assert facet_demonstration(vault, repository, lo, COMP_A).demonstrated is False

@@ -1,8 +1,8 @@
-"""Instruct hand-off IH3, migration 251 (docs/specs/spec_instruct_handoff_v1.md §6): ``router_learner_preferences``.
+"""Migration 251: ``router_learner_preferences``.
 
 One new RAW_LEDGER table, append-only by two triggers; no existing object changes. A vault at 250 gains exactly the table, its
 three indexes and its two triggers, and every row it already held is as it was. The number is the migration's file name alone:
-this file reads it from the migration (``MIGRATION``) so a renumbering at landing moves one line.
+this file reads it from the migration (``MIGRATION``) so a renumbering moves one line.
 """
 
 from __future__ import annotations

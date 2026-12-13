@@ -1,4 +1,4 @@
-"""Reader RW5c: the exact check (spec §5.1-§5.2, §6; G23a-G23c, G23f, the planted-wrong corpus of §14).
+"""Checked labels: the exact check, and a planted-wrong corpus.
 
 The check runs in the real sandbox here (skipped without bubblewrap); a fake-sandbox twin at the end
 tests the fail-closed paths. Every model is a fake, and the check itself never calls one.
@@ -66,7 +66,7 @@ def roles(result: SC.Check) -> dict[str, str]:
     return {element["id"]: element["role"] for element in result.elements}
 
 
-# -- G45, the flagship ----------------------------------------------------------------------------
+# -- the flagship case ----------------------------------------------------------------------------
 
 @sandboxed
 def test_the_flagship_density_is_checked_with_display_agreement_over_its_grid(book):
@@ -184,7 +184,7 @@ def test_a_block_that_is_not_ok_is_refused_with_its_reason(tmp_path):
 
 
 def test_an_unbraced_radical_never_certifies_the_meaning_the_page_does_not_show(tmp_path):
-    """Codex review F1: KaTeX shows \\sqrt16 x as sqrt(1)*6x. Read whole, it would prove 4*x "checked"."""
+    """KaTeX shows \\sqrt16 x as sqrt(1)*6x. Read whole, it would prove 4*x "checked"."""
 
     paths, repository = build_check_vault(tmp_path / "vault", [("a", "Text", r"$f(x)=\sqrt16 x$")])
     result = check((load_vault(paths.root), repository), plot("4*x", stated="f(x)", span="a"), "a")
@@ -307,7 +307,7 @@ def test_two_definitions_get_per_element_roles(book):
     assert labels["panels.0.series.2"]["tag"] == "ai_defined"
 
 
-# -- the planted-wrong corpus: domains (F1, F8) ----------------------------------------------------------
+# -- the planted-wrong corpus: domains -------------------------------------------------------------------
 
 @sandboxed
 def test_a_cancelled_factor_is_never_checked_and_a_stated_one_differs_at_the_hole(book):
@@ -373,7 +373,7 @@ def test_sigma_in_a_denominator_with_a_positive_slider_passes(book):
     assert result.outcome == SC.CHECKED and result.book_elements
 
 
-# -- mixed candidates (F4) --------------------------------------------------------------------------------
+# -- mixed candidates -------------------------------------------------------------------------------------
 
 @sandboxed
 def test_a_stated_claim_proved_different_wins_over_an_unstated_match(book):
@@ -401,7 +401,7 @@ def test_one_definition_differing_withholds_every_book_role_on_the_figure(book):
     assert result.outcome == SC.DIFFERS and result.elements == []
 
 
-# -- what the author can and cannot do (G23b) ---------------------------------------------------------------
+# -- what the author can and cannot do ----------------------------------------------------------------------
 
 @sandboxed
 def test_kind_illustrative_with_an_exact_match_is_book(book):
@@ -426,7 +426,7 @@ def test_a_model_quote_of_a_wrong_equation_widens_nothing(book):
     assert result.outcome == SC.UNDECIDED and not result.book_elements
 
 
-# -- at build: inside the attempt loop, under the gate (F5) -------------------------------------------------
+# -- at build: inside the attempt loop, under the gate ------------------------------------------------------
 
 def _context(tmp_path, answers: list[Any], blocks: list[tuple[str, str, str]] | None = None):
     paths, repository = build_check_vault(tmp_path / "vault", blocks or BLOCKS)
@@ -594,10 +594,10 @@ def test_a_held_out_block_later_withholds_the_figure_and_its_check(tmp_path, mon
     assert call(ctx, "reader.figures", {"extractionId": EXTRACTION})["figures"] == []
 
 
-# -- Astra's two: what the page shows, read from KaTeX's own tree (structural fix) ----------------------
+# -- what the page shows, read from KaTeX's own tree (structural fix) -----------------------------------
 
 def test_a_macro_definition_in_the_segment_is_never_checked(tmp_path):
-    """Astra: the page shows \\cos here; a TeX reader that skips the definition reads \\sin."""
+    """The page shows \\cos here; a TeX reader that skips the definition reads \\sin."""
 
     paths, repository = build_check_vault(tmp_path / "vault", [("a", "Text", r"$\def\sin{\cos}f(x)=\sin(x)$")])
     result = check((load_vault(paths.root), repository), plot("sin(x)", low=0.0, high=1.0), "a")
@@ -606,7 +606,7 @@ def test_a_macro_definition_in_the_segment_is_never_checked(tmp_path):
 
 
 def test_a_double_superscript_the_page_shows_as_an_error_is_never_checked(tmp_path):
-    """Astra: KaTeX refuses e^x^2 (the page shows red raw TeX); it was read as exp(x)^2."""
+    """KaTeX refuses e^x^2 (the page shows red raw TeX); it was read as exp(x)^2."""
 
     paths, repository = build_check_vault(tmp_path / "vault", [("a", "Text", r"$f(x)=e^x^2$")])
     result = check((load_vault(paths.root), repository), plot("exp(x)^2", low=0.0, high=1.0), "a")
@@ -630,7 +630,7 @@ HIDDEN_FROM_THE_PAGE = {
 
 @pytest.mark.parametrize("block", HIDDEN_FROM_THE_PAGE.values(), ids=HIDDEN_FROM_THE_PAGE.keys())
 def test_an_equation_the_page_does_not_show_never_certifies_the_curve(tmp_path, block):
-    """F1: the hidden equation matched the figure, every later check compared against it, and the page shows another one."""
+    """The hidden equation matched the figure, every later check compared against it, and the page shows another one."""
 
     paths, repository = build_check_vault(tmp_path / "vault", [("a", "Text", block)])
     vault = load_vault(paths.root)

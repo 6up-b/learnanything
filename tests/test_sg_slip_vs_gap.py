@@ -1,10 +1,8 @@
-"""Slip or gap (docs/specs/spec_slip_vs_gap_v1.md §8): the miss-cause sensor (SG1) and the numeric policy weighing the
-cause (SG2).
+"""Slip or gap: the miss-cause sensor and the numeric policy weighing the cause.
 
-"cold_failing can be from 1 severe bayesian surprise cold retrieval failure or 2 mild surprise cold retrieval failures, or
-none since the failures in the cold retrieval were insignificant/trivial arithmetic. This is something for the action
-router/diagnosis/teacher ensemble to decide through the learnloop algorithm." (owner, Nov 9). And on §6's default: "While
-the numeric prior might not value a lesson after a slip, the LLM can still decide". Fakes only; no model call.
+A cold failure can come from one severe surprise, from two mild ones, or from none, when the misses were trivial
+arithmetic: the router, diagnosis and teacher decide which through the algorithm, not a fixed rule. And while the
+numeric prior might not value a lesson after a slip, the LLM can still decide. Fakes only; no model call.
 """
 
 from __future__ import annotations
@@ -48,7 +46,7 @@ TAG = LATEST_ALGORITHM_VERSION
 OLD = FAILURE_SHARE_ALGORITHM_VERSION
 #: The served journeys pair two runs decision by decision at pinned draws, so they run at the last tag before the
 #: committed-check credit (mvp-0.62): its offer values part the journeys at a different boundary, which is not what
-#: these tests are about. The split is the same at every tag from SG's.
+#: these tests are about. The split is the same at every tag from slip or gap's.
 TWIN_TAG = EVIDENCE_READING_FIX_ALGORITHM_VERSION
 QUIET = "[router_objective]\nstop_coin = 0.0\n"
 SENSOR_ONLY = QUIET + "miss_cause_in_value = false\n"
@@ -326,7 +324,7 @@ def _card_bytes(vault, repository, candidates):
 
 
 def test_the_whole_card_off_and_below_the_tag_is_byte_identical_and_on_differs_by_the_section_alone(tmp_path, ledger):
-    """Codex F10: the complete card, not only the helpers: off and below the tag the same bytes; on, the predecessor's card
+    """The complete card, not only the helpers: off and below the tag the same bytes; on, the predecessor's card
     plus the section, its note, the version label and the count."""
 
     vault, repository = ledger
@@ -396,7 +394,7 @@ def test_an_observations_posterior_is_read_while_the_episode_is_open(ledger):
     assert _sensor(vault, repository, ["lo_a"], now=_at(1))["lo_a"]["basis"] == MC.BASIS_PRIOR, "not yet observed"
 
 
-# -- SG2: the value ------------------------------------------------------------------------------------------------------
+# -- the value -----------------------------------------------------------------------------------------------------------
 
 
 def _inputs(weights=None, *, gap=None, slip=None, gamma=(0.2, 0.01)) -> OT.Inputs:
@@ -425,9 +423,10 @@ def _q(inputs) -> dict[str, float]:
 
 
 def test_the_nov_7_shape_a_slip_is_worth_less_than_a_gap_by_the_priors_difference_only():
-    """A 0.75 miss on ``lo_a``: diagnosed slip vs diagnosed gap, at the seeded priors (γ_gap's is γ's; γ_slip's is centred
-    at 0 with γ's variance). The lesson and the repair are worth less after the slip; the topic with no diagnosis
-    (``lo_b``) is valued as before; and a pure gap at the seeded prior is the predecessor's value draw for draw."""
+    """A 0.75 miss on ``lo_a``: diagnosed slip vs diagnosed gap, at the seeded priors (γ_gap's is γ's; γ_slip's is
+    centred at 0 with γ's variance). The lesson and the repair are worth less after the slip; the topic with no
+    diagnosis (``lo_b``) is valued as without the sensor; and a pure gap at the seeded prior is the predecessor's value
+    draw for draw."""
 
     before = _q(_inputs())
     gap = _q(_inputs({"lo_a": (1.0, 0.0, 0.0)}))
@@ -439,7 +438,7 @@ def test_the_nov_7_shape_a_slip_is_worth_less_than_a_gap_by_the_priors_differenc
     gain_gap, believed_gap = model_gap._cause_gain(0, 0.5)
     gain_slip, believed_slip = model_slip._cause_gain(0, 0.5)
     # By the prior's difference only: the believed gains differ by (mean_gap - mean_slip) * mass, and the drawn ones by
-    # that plus two independent draws at the same variance (the seeded priors are independent: Codex F7).
+    # that plus two independent draws at the same variance (the seeded priors are independent).
     assert believed_gap - believed_slip == pytest.approx(0.2 * 0.5)
     assert np.array_equal(gain_gap, model_gap.theta.gamma * 0.5), "a pure gap draws gamma's own draws"
     assert np.allclose(gain_slip, model_slip._slip_z * math.sqrt(0.01) * 0.5)
@@ -476,7 +475,7 @@ def test_a_probes_repair_branch_and_a_sequences_repair_step_split_too():
 
 
 def test_betas_newton_converges_where_an_undamped_step_cycles():
-    """Codex F5's case: one row with p_gap = 0.9999, s = 10, the next check right. An undamped Newton step alternates
+    """The case: one row with p_gap = 0.9999, s = 10, the next check right. An undamped Newton step alternates
     between about -9.9 and 0; the damped one converges to the posterior's mode, with the curvature there."""
 
     fit = MC.fit_beta([{"p_gap": 0.9999, "s": 10.0, "missed_again": 0.0}])
@@ -602,7 +601,7 @@ def test_the_cause_slopes_learn_from_a_lesson_that_ran_from_a_diagnosed_offer(le
 
 
 def test_nothing_adds_a_threshold():
-    """Static (spec §8): no comparison in the new modules against a fixed number other than a probability's own bounds
+    """Static: no comparison in the new modules against a fixed number other than a probability's own bounds
     (0 and 1, where a logit is finite) and an empty guard; and the value's split compares nothing at all."""
 
     root = pathlib.Path(MC.__file__).resolve().parent
@@ -661,7 +660,7 @@ def test_sg1_freezes_the_sensor_and_every_number_is_the_predecessors(twins):
     assert [_numbers(t) for t in on_traces] == [_numbers(t) for t in off_traces]
 
     def unversioned(trace):
-        # RO6's generator key names the algorithm version (a change point at every tag), never a value.
+        # The learned tail's generator key names the algorithm version (a change point at every tag), never a value.
         numbers = _numbers(trace)
         fit = dict(numbers["residual"].get("fit") or {})
         fit.pop("generator", None)

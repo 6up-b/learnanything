@@ -1,10 +1,10 @@
-"""Teacher exam-question guard (spec_teacher_v1 §9.3 As built; docs/reviews/teacher-exam-question-guard.md).
+"""Teacher exam-question guard (docs/reviews/teacher-exam-question-guard.md).
 
-Found at TE2's landing smoke: a teacher turn quoting an exam-reserved QUESTION (its stem) was accepted and shown,
-because the output guards covered answer keys only. Every guarded field (the displayed ones, the logged ids, a posed
-check's solution and rubric, a figure's words) is now also compared with the questions kept for an exam or held out,
-by the matcher FG1's probes and TE2's typed goals use (``practice_leakage.reserved_findings``, its span kinds); the
-inline grader's feedback likewise. Every model is a fake (``TeacherFake``); no network.
+Output guards that covered answer keys only would accept and show a teacher turn quoting an exam-reserved QUESTION
+(its stem). So every guarded field (the displayed ones, the logged ids, a posed check's solution and rubric, a
+figure's words) is also compared with the questions kept for an exam or held out, by the matcher the follow-up
+probes and the lesson probes' typed goals use (``practice_leakage.reserved_findings``, its span kinds); the inline
+grader's feedback likewise. Every model is a fake (``TeacherFake``); no network.
 """
 
 from __future__ import annotations
@@ -44,23 +44,22 @@ ORDINARY = ("A quarter turn of the plane leaves no real vector on its own line, 
             "A matrix's trace is the sum of its eigenvalues, and its determinant is their product. "
             "Later we define a basis carefully.")
 DISTINCTIVE = ("lighthouse keeper", "review sheet")
-#: Codex review F1: an exam-reserved question shorter than the matcher's span but carrying a distinctive number (the
+#: An exam-reserved question shorter than the matcher's span but carrying a distinctive number (the
 #: matcher's own numeric rule), with an unrelated key. Shown whole, it is the question.
 NUMBER_ITEM = "pi_exam_short_number"
 NUMBER_STEM = "Factor 9871 into primes."
 NUMBER_KEY = "badger wren: two factors"
-#: Codex review F2: an exam-reserved question a turn can split between its message and its check, each half shorter
+#: An exam-reserved question a turn can split between its message and its check, each half shorter
 #: than the matcher's span.
 SPLIT_ITEM = "pi_exam_split"
 SPLIT_STEM = "For polynomial x³−7x+2, identify every real root."
 SPLIT_SETUP, SPLIT_QUESTION = "For polynomial x³−7x+2,", "identify every real root."
-#: Codex re-review F1: an exam-reserved question shorter than the matcher's span, words only (no distinctive number).
-#: Landing ruling R1: it carries words no other item or readable passage of the vault shows ("qebnrfzh"), so wherever
-#: a text holds its whole word sequence, it is the question.
+#: An exam-reserved question shorter than the matcher's span, words only (no distinctive number). The distinctive-word
+#: rule: it carries words no other item or readable passage of the vault shows ("qebnrfzh"), so wherever a text holds
+#: its whole word sequence, it is the question.
 CIPHER_ITEM = "pi_exam_cipher"
 CIPHER_STEM = "Decrypt QEBNRFZH using Caesar cipher."
-#: The final verify's reproductions (F1 reopened a second time): the stem inside a longer sentence, no punctuation
-#: around it.
+#: Two reproductions: the stem inside a longer sentence, no punctuation around it.
 CIPHER_IN_SENTENCES = ("Please decrypt QEBNRFZH using Caesar cipher.",
                        "Decrypt QEBNRFZH using Caesar cipher and explain your steps.")
 
@@ -184,7 +183,7 @@ def test_the_matcher_reads_both_items_as_withheld_questions(tmp_path):
     assert reserved_findings("Here the trace is 16.0.", reserved.questions)  # the matcher's numeric finding
     assert not G.quotes_reserved("Here the trace is 16.0.", reserved)
     # The short stem: the matcher finds it whole, but a phrase shorter than its span made only of words this vault's
-    # other items and passages use is not a question shown (landing ruling R1).
+    # other items and passages use is not a question shown (the distinctive-word rule).
     assert reserved_findings("Later we define a basis carefully.", reserved.questions)
     assert not G.quotes_reserved("Later we define a basis carefully.", reserved)
     verdict = G.reserved_guard(EXAM_STEM, reserved)
@@ -234,7 +233,7 @@ def test_a_turn_quoting_an_exam_reserved_stem_is_withheld_and_shown_nowhere(tmp_
     location = withheld["detail"].split(":", 1)[0]
     assert location.split("[")[0].startswith(field.split(".")[0])
     assert "lighthouse" not in withheld["detail"]
-    # The refused turn's raw payload is recorded as TE1 records any withheld turn (nothing reads it).
+    # The refused turn's raw payload is recorded as the teacher records any withheld turn (nothing reads it).
     assert EXAM_STEM in json.dumps(withheld["turn"])
     # The teacher was told, by location, and re-prompted.
     refusals = [e for e in lesson.fake.contexts[1]["transcript"] if e.get("refused")]
@@ -386,7 +385,7 @@ def test_a_figure_quoting_a_reserved_stem_is_not_shown(tmp_path, monkeypatch):
 
 
 def test_a_whole_short_reserved_question_with_a_distinctive_number_counts(tmp_path):
-    """Codex review F1: a whole stem shorter than the matcher's span counts when it carries a distinctive number the
+    """A whole stem shorter than the matcher's span counts when it carries a distinctive number the
     matcher reports for it; a short common phrase, a lone number and a near miss still don't."""
 
     paths, repository = build_guard_vault(tmp_path / "vault")
@@ -426,10 +425,10 @@ def test_the_graders_feedback_quoting_a_short_reserved_question_is_not_shown(tmp
 
 
 def test_a_short_reserved_question_with_a_word_distinctive_in_the_vault_counts_wherever_it_stands(tmp_path):
-    """Landing ruling R1 (F1 reopened a second time): a whole stem shorter than the matcher's span counts when the text
+    """A whole stem shorter than the matcher's span counts when the text
     holds its whole word sequence and the stem carries a word distinctive in this vault (no other item's prompt, answer
-    or readable passage shows it; "qebnrfzh"). Punctuation and position don't matter, so the final verify's two
-    reproductions (the stem inside a longer sentence) count. A short stem made only of common words ("Define a
+    or readable passage shows it; "qebnrfzh"). Punctuation and position don't matter, so the two reproductions
+    (the stem inside a longer sentence) count. A short stem made only of common words ("Define a
     basis.": "define" is in another item, "basis" in a readable passage) is a phrase wherever it stands: every
     common-phrase negative stays accepted."""
 
@@ -454,8 +453,8 @@ def test_a_short_reserved_question_with_a_word_distinctive_in_the_vault_counts_w
 @pytest.mark.parametrize("text", CIPHER_IN_SENTENCES)
 def test_a_teacher_turn_holding_a_short_distinctive_reserved_question_inside_a_sentence_is_withheld(tmp_path, field,
                                                                                                     text):
-    """The final verify's reproductions as teacher turns (the message, and ``check.question`` as the reviewer's harness
-    posed them): withheld ``reserved_question``, shown nowhere."""
+    """The two reproductions as teacher turns (the message, and ``check.question``): withheld
+    ``reserved_question``, shown nowhere."""
 
     first = (lambda context: {**plan_turn(context), "message": text}) if field == "message" else _quoting(field, text)
     lesson = _Lesson(tmp_path, [first, plan_turn])
@@ -468,9 +467,9 @@ def test_a_teacher_turn_holding_a_short_distinctive_reserved_question_inside_a_s
 
 
 def test_distinctive_is_read_from_the_vaults_own_items_and_readable_passages(tmp_path):
-    """Ruling R1's document frequency: a word counts as distinctive when no other item and no passage the learner can
-    read shows it. A held-out passage is protected text, so it doesn't make a word common; another item does, and so
-    does a readable passage."""
+    """The distinctive-word rule's document frequency: a word counts as distinctive when no other item and no passage
+    the learner can read shows it. A held-out passage is protected text, so it doesn't make a word common; another item
+    does, and so does a readable passage."""
 
     from learnloop.content.authoring.practice_leakage import distinctive_words
 
@@ -500,7 +499,7 @@ def test_distinctive_is_read_from_the_vaults_own_items_and_readable_passages(tmp
 
 
 def test_a_short_reserved_question_counts_when_an_ordinary_item_shows_its_number(tmp_path):
-    """Codex re-review F1: an ordinary item showing 9871 removes the matcher's numeric finding (what an ordinary item
+    """An ordinary item showing 9871 removes the matcher's numeric finding (what an ordinary item
     shows can't leak alone), but the whole reserved stem still carries that number: it counts, posed or inside a
     sentence."""
 
@@ -529,7 +528,7 @@ def _split(message, question):
 
 
 def test_a_reserved_question_split_between_message_and_check_is_withheld(tmp_path):
-    """Codex review F2: each half is shorter than the matcher's span and passes alone; the turn as the learner reads it
+    """Each half is shorter than the matcher's span and passes alone; the turn as the learner reads it
     shows the whole question, so the assembled turn is screened too."""
 
     paths, repository = build_guard_vault(tmp_path / "vault")

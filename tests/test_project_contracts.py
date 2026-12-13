@@ -92,7 +92,7 @@ def test_correction_needs_the_existing_call_and_retry_slots(tmp_path, subscripti
     captured = captured_project(tmp_path)
     fake = ProjectSequence(ProbeCandidates(), candidates())
     report, paid = generate(captured, fake, subscription=subscription, **caps)
-    # The refused correction leaves the empty batch, which settles as before.
+    # The refused correction leaves the empty batch, which settles as an uncorrected one does.
     assert_under_probed(report, captured)
     assert len(fake.requests) == 1 and paid.summary()["retries"] == 0
     assert len(roots(captured[2])) == 1 and roots(captured[2])[0]["status"] == "failed"
@@ -226,7 +226,7 @@ def test_coverage_checks_duplicates_and_unknown_ids(tmp_path, stage, shape):
     report, _paid = generate(captured, fake)
     assert report.status == "complete"
     if stage == 2 and shape == "extra":
-        # The grade stage reads only the supplied ids, as before: an extra unique grade is no reason to ask again.
+        # The grade stage reads only the supplied ids: an extra unique grade is no reason to ask again.
         assert len(fake.requests) == 3 and all(row["status"] == "completed" for row in roots(captured[2]))
     else:
         assert len(fake.requests) == 4
@@ -267,7 +267,7 @@ def test_schema_repair_remains_independent_and_receipted(tmp_path, monkeypatch, 
     route = replace(routes["grading"], output_tokens=1000)
     items = [{"key": "q0", "question": "Question", "reference_answer": "Key", "citations": [], "answer": "No idea"}]
     if not subscription and limit == 2:
-        # The refused correction leaves the empty grades to the stage's own check, as before.
+        # The refused correction leaves the empty grades to the stage's own check.
         with pytest.raises(GenerationError, match="no grade for q0"):
             grade_items(paid, route, items, diff_id="diff", stage="closed_book_grading")
         assert len(sdk.instances[0].requests) == 2

@@ -1,19 +1,19 @@
-"""Mobile v2 stage V4: the phone Reader (spec_mobile_frontend_v2 §3, §2.3, §5.1-§5.4, §8's V4 row).
+"""The phone Reader.
 
 Through the real host (TestClient, the fake identity header, a paired ``app`` token), on a synthetic vault
 holding one small book: a real three-page PDF in the originals store and a reading of it in three sections,
 the third held out for an exam. The desktop is a ``SidecarContext`` on the same database. No model and no
 network: the Ask's provider is refused in the test, and the section generation is a recorder.
 
-* ``reader.render_view``: today's reply byte for byte without a range; a section or span range in the same
-  block shape;
+* ``reader.render_view``: the range-free reply byte for byte without a range; a section or span range in the
+  same block shape;
 * protection: the phone never gets a withheld passage's text, a page image showing one, or anything of a
   reading withheld whole; its library lists no such book; its Ask and Save refuse it;
 * the page endpoint: ``Token(app)``, per vault, immutable, cached outside the vault, snapped widths;
 * the asset endpoint: stored images only, never a PDF, protected as the pages are;
 * progress, activity and dose events: the desktop's rows exactly, monotonic across devices, and an outbox
   replay (the same request id) recorded once;
-* D6: a section finished on the phone builds its questions on the desktop, once.
+* a section finished on the phone builds its questions on the desktop, once.
 
 The plan's reading blocks on the phone are in ``tests/test_mobile_v4_plan.py``.
 """
@@ -52,11 +52,11 @@ from tests.reread_safety_helpers import _made_on
 
 HELD = ("b5", "b6")
 
-# -- reader.render_view's range (§3.2) -------------------------------------------------------
+# -- reader.render_view's range --------------------------------------------------------------
 
 
 def test_render_view_without_a_range_is_todays_reply_byte_for_byte(world):
-    """Absent, the reply is the pre-V4 handler's: rebuilt here from the same primitives in the same order,
+    """Absent, the reply is the range-free handler's: rebuilt here from the same primitives in the same order,
     then compared as bytes. Explicit nulls are absence too."""
 
     from learnloop.content.sources.span_aliases import other_readings
@@ -77,7 +77,7 @@ def test_render_view_without_a_range_is_todays_reply_byte_for_byte(world):
     expected = json.dumps(versioned(payload))
     assert json.dumps(reply) == expected and json.dumps(nulls) == expected
     assert "range" not in reply
-    # The desktop is sent the book's held-out text, as before (it withholds model actions on it).
+    # The desktop is sent the book's held-out text (it withholds model actions on it).
     assert [b["markdown"] for b in reply["blocks"] if b["spanId"] in HELD][1].startswith("Exam problem")
     assert reply["protection"]["heldOutSpanIds"] == list(HELD)
 
@@ -100,14 +100,14 @@ def test_a_section_range_is_its_blocks_in_the_same_shape(world):
     assert unknown.value.code == "validation_error"
     with pytest.raises(Exception):
         call(ctx, "reader.render_view", {"extractionId": EXTRACTION, "sectionId": "u1", "fromSpanId": "b0"})
-    # The phone loads by section through the host, in the same shape, each block naming its page (D4: the
+    # The phone loads by section through the host, in the same shape, each block naming its page (the
     # phone's original page is the host's image of it).
     phone_part = world["phone"].rpc("reader.render_view", {"extractionId": EXTRACTION, "sectionId": "u2"})
     assert [block.pop("page") for block in phone_part["blocks"]] == [1, 1]
     assert phone_part["blocks"] == part["blocks"] and phone_part["range"] == part["range"]
 
 
-# -- protection on text (§3; the stage's rule) ---------------------------------------------
+# -- protection on text --------------------------------------------------------------------
 
 
 def test_the_phone_is_never_sent_held_out_text(world):
@@ -190,7 +190,7 @@ def test_the_phones_ask_and_save_refuse_protected_passages_before_any_model(worl
 
 
 def test_the_phones_ask_is_refused_while_its_check_on_your_own_is_open(world, monkeypatch):
-    """J8: the server knows a check is open (never the phone's word)."""
+    """The server knows a check is open (never the phone's word)."""
 
     import learnloop_sidecar.handlers.as_printed as as_printed
     import learnloop_sidecar.handlers.reader as reader_handlers
@@ -206,7 +206,7 @@ def test_the_phones_ask_is_refused_while_its_check_on_your_own_is_open(world, mo
     assert refused.status_code == 409 and refused.json()["error"]["code"] == "cold_check_open"
 
 
-# -- the page endpoint (§3.3) --------------------------------------------------------------
+# -- the page endpoint ---------------------------------------------------------------------
 
 
 def test_a_page_is_a_png_under_the_app_token_immutable_and_cached_outside_the_vault(world, monkeypatch):
@@ -309,7 +309,7 @@ def test_the_reader_switch_off_is_v3s_phone(tmp_path):
         assert phone.get("/api/v1/meta").json()["phone_reader"] is False
 
 
-# -- the asset endpoint (§2.3) -------------------------------------------------------------
+# -- the asset endpoint --------------------------------------------------------------------
 
 
 def test_a_stored_image_is_served_by_its_content_address_and_never_a_pdf(world):
@@ -344,7 +344,7 @@ def test_an_image_that_is_a_protected_books_original_is_withheld(world):
     assert response.status_code == 403 and response.json()["error"]["code"] == "held_out_material"
 
 
-# -- progress, activity, doses: the desktop's rows, once (§3.4, §5.4) ------------------------
+# -- progress, activity, doses: the desktop's rows, once -------------------------------------
 
 
 def test_progress_is_monotonic_across_the_phone_and_the_desktop(world):
@@ -397,7 +397,7 @@ def test_activity_is_the_desktops_row_with_the_phones_surface(world):
 
 
 def test_a_section_finished_on_the_phone_builds_its_questions_on_the_desktop_once(world, monkeypatch):
-    """D6: the host enqueues nothing; the desktop's Reader (or its start) builds them as its own completion
+    """The host enqueues nothing; the desktop's Reader (or its start) builds them as its own completion
     would, once."""
 
     import learnloop.reader.reader_progression as progression
@@ -425,7 +425,7 @@ def test_a_section_finished_on_the_phone_builds_its_questions_on_the_desktop_onc
     assert world["repo"].reader_section_progress_row(EXTRACTION, "u1")["generation_batch_id"] == "topic_managed"
     assert [(row["learning_object_id"], row["batch_id"], row["section_id"])
             for row in world["repo"].topic_question_work_rows(owner="topic")] == [("lo_svd_definition_u1", "batch_1", "u1")]
-    # A completion on the desktop is as before.
+    # A completion on the desktop enqueues its section's work, as it always does.
     call(ctx, "reader.mark_section_progress", {"extractionId": EXTRACTION, "sectionId": "u2", "completed": True})
     assert len(enqueued) == 2
 

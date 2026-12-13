@@ -95,7 +95,7 @@ def test_family_redundancy_penalty_after_observation_below_mvp_077(tmp_path):
 
 
 def test_sequential_selection_conditions_on_observed_posterior(tmp_path):
-    """§16 test 29: outside a precommitted block, selection is sequential and
+    """Outside a precommitted block, selection is sequential and
     conditions on the observed posterior — the live ranking reflects the first
     observation instead of the entry prior."""
 

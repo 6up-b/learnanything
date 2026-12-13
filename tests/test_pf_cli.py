@@ -1,4 +1,4 @@
-"""`learnloop pf` commands, PF routes and configuration (Slice A §5 rule 6, Slice 2 §5.8)."""
+"""`learnloop pf` commands, PF routes and configuration."""
 from __future__ import annotations
 
 import json

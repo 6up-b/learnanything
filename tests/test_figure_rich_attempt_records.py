@@ -1,4 +1,4 @@
-"""Every attempt of a rich (video) job recorded, and why it stopped (ADR-017's open item for the rich jobs).
+"""Every attempt of a rich (video) job recorded, and why it stopped (ADR-017 records for the rich jobs).
 
 A rich job notes each attempt in a ``figure_rich_author`` record (the ``figure_author`` record's shape, from the same
 ``AuthorAttempts``) with its code, and a job that ends with no row writes a ``figure_rich_stop`` record with its stop

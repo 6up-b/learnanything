@@ -1,4 +1,4 @@
-"""The facet-belief successor's corrections (mvp-0.59; docs/reviews/refactor-phase-1-fixes-successor.md, rows S1-S6).
+"""The facet-belief successor's corrections (mvp-0.59; docs/reviews/refactor-phase-1-fixes-successor.md).
 
 Each test is a fail-first test of one correction at the tag, beside a switch-off twin where the correction is
 gated: with ``[facet_diagnostic] canonical_belief_fixes = false`` the predecessor (mvp-0.58) is served exactly.
@@ -110,7 +110,7 @@ def _answer_failing_the_definition(vault, repository, *, minutes=0):
     )
 
 
-# -- S1: the uncertainty layer reads the criterion -> facet map the contract froze. ---------------------------------
+# -- the uncertainty layer reads the criterion -> facet map the contract froze. -------------------------------------
 
 
 def test_s1_a_rebuild_after_the_items_mapping_changed_keeps_the_uncertainty_where_the_contract_put_it(tmp_path):
@@ -171,7 +171,7 @@ def test_s1_with_the_switch_off_the_two_criterion_answer_is_the_predecessors(tmp
     assert _canonical_belief(off_repository) == _canonical_belief(old_repository)
 
 
-# -- S2: with the switch off, nothing reads a row the successor stored. ----------------------------------------------
+# -- with the switch off, nothing reads a row the successor stored. --------------------------------------------------
 
 BASIC_ITEM = "pi_svd_define_001"
 
@@ -295,7 +295,7 @@ def test_s2_only_the_facet_state_reader_reads_the_uncertainty_rows():
     assert [path for path in readers if path not in allowed] == []
 
 
-# -- S3: a row read or written under another facet id names that id in its hypotheses. -------------------------------
+# -- a row read or written under another facet id names that id in its hypotheses. -----------------------------------
 
 
 def _solid_recall_row(tmp_path):
@@ -376,7 +376,7 @@ def test_s3_after_an_alias_the_next_answer_updates_the_row_it_had_and_a_rebuild_
     assert read() == live
 
 
-# -- S4: a success ends the failure streak even when its repeat surface carries no mass. -----------------------------
+# -- a success ends the failure streak even when its repeat surface carries no mass. ---------------------------------
 
 
 def _without_repeat_credit(root):
@@ -441,7 +441,7 @@ def test_s4_with_the_switch_off_the_streak_is_the_predecessors(tmp_path):
     assert current_same_facet_failure_streak(off_vault, off_repository, LO_ID, ["recall"]) == 2
 
 
-# -- S5: doctor warns while any attempt was derived under the other setting of the switch. ---------------------------
+# -- doctor warns while any attempt was derived under the other setting of the switch. -------------------------------
 
 
 def _stale_switch_warnings(paths):
@@ -471,7 +471,7 @@ def test_s5_doctor_still_warns_after_the_switch_went_off_and_back_on_with_answer
     assert _stale_switch_warnings(paths) == []
 
 
-# -- S6: the Demonstrated curve leaves out the failures the belief leaves out. ---------------------------------------
+# -- the Demonstrated curve leaves out the failures the belief leaves out. -------------------------------------------
 
 #: A zero-point row of each kind the projection books no failure for, though it names no unassessed criterion: the
 #: older PF-c unverified representation (no interpretation mark), and an attribution naming none of its targets.

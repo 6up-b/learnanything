@@ -1,5 +1,5 @@
-"""KM4 — mechanism taxonomy remap, compositional misconceptions, promotion
-discipline, and contrast-probe parameterization (knowledge-model §10, §16).
+"""Mechanism taxonomy remap, compositional misconceptions, promotion
+discipline, and contrast-probe parameterization.
 
 No LLM: all grader payloads are canned; deterministic.
 """
@@ -33,7 +33,7 @@ CONCEPT_ID = "singular_value_decomposition"
 
 
 def _mvp06(tmp_path):
-    # The legacy vault these tests compare against, by name: the pre-D2a basic vault.
+    # The legacy vault these tests compare against, by name: the basic vault on its old tag.
     paths = pin_old_basic_vault(create_basic_vault(tmp_path / "vault"))
     return load_vault(tmp_path / "vault"), Repository(paths.sqlite_path)
 
@@ -90,11 +90,11 @@ def _insert_mc_event(repository, *, attempt_id, event_id, statement, error_type=
     )
 
 
-# -- §16 Taxonomy row: legacy mapping ------------------------------------------
+# -- Taxonomy: legacy mapping --------------------------------------------------
 
 
 def test_legacy_error_types_map_per_spec():
-    # §10.1 verbatim mapping.
+    # The mapping, verbatim.
     assert map_legacy_error_type("recall_failure") == "retrieval_failure"
     assert map_legacy_error_type("conceptual_error") == "conceptual_schema_error"
     assert map_legacy_error_type("procedure_error") == "procedure_execution_error"
@@ -142,7 +142,7 @@ def test_grader_prompt_version_bumped():
     # and repair suggestions gained the eliciting operator beside the spliced
     # one — on top of mvp-1.4's localized mechanism / derived score, mvp-1.3's
     # server-side anchors (the quote is the authority; char offsets are
-    # recomputed, never model-counted), and mvp-1.2's Stage 7 additions
+    # recomputed, never model-counted), and mvp-1.2's additions
     # (repair-before-structure ordering, verifier observations, independent
     # diagnosis sampling, bounded history). What this test is really asserting
     # is that the version is not one of the pre-augmentation strings whose
@@ -174,7 +174,7 @@ def test_config_error_impacts_resolve_through_map(tmp_path):
     assert _resolve_error_impact_config(config, "local_slip") is not None  # arithmetic_slip
 
 
-# -- §16 regrade-check ---------------------------------------------------------
+# -- regrade-check -------------------------------------------------------------
 
 
 class _CannedGrader(JointGraderAlsoBlind, StructuredClientFake):
@@ -238,7 +238,7 @@ def test_taxonomy_regrade_check_no_attribution_regressions(tmp_path):
     assert regression_report["regressions"][0]["dropped_mechanisms"] == ["conceptual_schema_error"]
 
 
-# -- §10.2 compositional record parameterizes contrast probe -------------------
+# -- compositional record parameterizes contrast probe -------------------------
 
 
 def test_compositional_record_parameterizes_contrast_probe(tmp_path):
@@ -263,11 +263,11 @@ def test_compositional_record_parameterizes_contrast_probe(tmp_path):
     card, _template = result
     assert card.bindings["target_facet"] == target
     assert card.bindings["confused_with_facet"] == confused
-    # The instrument targets exactly the two bound facets of the §10.2 record.
+    # The instrument targets exactly the two bound facets of the compositional record.
     assert set(card.target_facets) == {target, confused}
 
 
-# -- §10.3 promotion discipline ------------------------------------------------
+# -- promotion discipline ------------------------------------------------------
 
 
 def test_unresolved_cause_set_does_not_mint_misconception(tmp_path):
@@ -315,7 +315,7 @@ def test_promotion_requires_independent_surface_or_probe_reproduction(tmp_path):
     candidates = repository.misconception_candidates_for_learning_object(LO_ID)
     assert len(candidates) == 1 and candidates[0]["status"] == "candidate"
 
-    # A targeted diagnostic probe reproducing the belief promotes it (§10.3).
+    # A targeted diagnostic probe reproducing the belief promotes it.
     _insert_attempt(
         repository,
         attempt_id="att2",

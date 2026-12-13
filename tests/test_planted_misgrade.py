@@ -1,6 +1,6 @@
-"""P0.5 planted-misgrade harness (spec §9.7.1, §4.2 abstention budget).
+"""Planted-misgrade harness, and the abstention budget.
 
-§9.7 product acceptance item 1: a planted grader confusion that would flip the
+A planted grader confusion that would flip the
 current point-estimate diagnosis instead causes a robust invariant action or an
 explicit abstention -- never a silent flip (``silent_flip_count == 0``).
 """
@@ -22,7 +22,7 @@ from learnloop.sim.grader_confusion import (
 
 
 # ---------------------------------------------------------------------------
-# §9.7.1 acceptance: silent-flip invariance under the robust wide-authority path.
+# Silent-flip invariance under the robust wide-authority path.
 # ---------------------------------------------------------------------------
 
 
@@ -54,7 +54,7 @@ def test_overconfident_point_channel_does_silently_flip():
 
 
 # ---------------------------------------------------------------------------
-# §4.2 abstention-budget calibration loop.
+# Abstention-budget calibration loop.
 # ---------------------------------------------------------------------------
 
 
@@ -65,7 +65,7 @@ def test_abstention_budget_loop_chooses_or_alarms():
     assert generous["chosen_prior_concentration"] is not None
     assert generous["over_budget_alarm"] is False
     # A tight budget cannot be met by any safe concentration -> the alarm path
-    # (never ambient UI timidity, §4.2).
+    # (never ambient UI timidity).
     tight = choose_prior_concentration_for_budget(confusion=conf, budget_fraction=0.05, trials=200)
     assert tight["chosen_prior_concentration"] is None
     assert tight["over_budget_alarm"] is True
@@ -104,7 +104,7 @@ def test_apply_confusion_is_a_noop_for_success_truth():
 
 
 # ---------------------------------------------------------------------------
-# F5 §9.7.1 end-to-end: the confusion injected at the REAL runner seam flows through
+# End to end: the confusion injected at the REAL runner seam flows through
 # the real grade-resolution / robust (mvp-0.8) projection without a silent diagnosis
 # flip, and is byte-identical to a clean run when disabled.
 # ---------------------------------------------------------------------------
@@ -128,8 +128,8 @@ def _lo_displays(root):
 
 
 def test_runner_confusion_is_byte_identical_when_none_vs_omitted(tmp_path):
-    # F5: grader_confusion=None must be byte-identical to omitting it (a true no-op),
-    # replacing the old signature-only check with a real digest comparison. Run on a
+    # grader_confusion=None must be byte-identical to omitting it (a true no-op): a
+    # real digest comparison, not a signature-only check. Run on a
     # legacy (mvp-0.6) vault, whose projection is seed-reproducible (the mvp-0.8
     # calibration path draws per-run random model ids, so it is not byte-reproducible
     # across processes -- an orthogonal property).
@@ -153,7 +153,7 @@ def test_runner_confusion_is_byte_identical_when_none_vs_omitted(tmp_path):
 
 
 def test_runner_planted_confusion_no_silent_diagnosis_flip_through_robust_path(tmp_path):
-    # F5: drive the REAL runner with MISGRADED_PARTIAL_OVERCALL injected at the real
+    # Drive the REAL runner with MISGRADED_PARTIAL_OVERCALL injected at the real
     # grade seam on an mvp-0.8 vault (so grades flow through the real grade-resolution
     # / robust reliability-discounted projection), and assert no silent diagnosis flip.
     from learnloop.sim.profiles import load_profile
@@ -172,7 +172,7 @@ def test_runner_planted_confusion_no_silent_diagnosis_flip_through_robust_path(t
         grader_confusion=MISGRADED_PARTIAL_OVERCALL,
     )
 
-    # The flip-detection invariant (§9.7.1): for the preset the runner injects, the
+    # The flip-detection invariant: for the preset the runner injects, the
     # robust wide-authority path resolves every point-flip to abstention/invariance --
     # silent_flip_count == 0 -- the guarantee the runner's grades ride on.
     acceptance = run_planted_misgrade_acceptance(

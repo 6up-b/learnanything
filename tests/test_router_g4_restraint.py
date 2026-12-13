@@ -1,6 +1,6 @@
-"""Router R2c, G4: the restraint on mid-block follow-ups (``plan_interrupt``).
+"""Router R2c: the restraint on mid-block follow-ups (``plan_interrupt``).
 
-Fail-first (plan §9 R2c): today a follow-up always joins the current block;
+Fail-first: without the restraint a follow-up always joins the current block;
 with a fake Decider whose P(intervene now) is near 0, it waits for the
 boundary, with an exact propensity on its ``plan_interrupt`` row, and opens
 the next block.
@@ -172,7 +172,7 @@ def test_a_follow_up_after_a_blocks_last_answer_is_forced_into_the_next_block(tm
 
 
 def test_a_refused_follow_up_is_never_forced_into_the_next_block(tmp_path):
-    # R2a open question 2, the end-of-block path: with the restraint on, the
+    # The end-of-block path: with the restraint on, the
     # constraint engine runs on a follow-up before it is forced into the next
     # block; a refused one is declined by name, once, on the block whose answer
     # produced it, and never placed or rechecked in this plan.
@@ -191,7 +191,7 @@ def test_a_refused_follow_up_is_never_forced_into_the_next_block(tmp_path):
     assert len(rows(env, "plan_interrupt")) == 1
 
 
-# -- Codex review F1, F6, F8 -------------------------------------------------------------------
+# -- an inserted follow-up's answer, displacement, kept room -----------------------------------
 
 
 def _bound_answer(env, step, *, correctness: float = 1.0) -> str:
@@ -213,7 +213,7 @@ def _bound_answer(env, step, *, correctness: float = 1.0) -> str:
 
 
 def test_an_inserted_follow_up_is_bound_to_its_own_decision_by_its_presentation(tmp_path):
-    # Codex review F1: the follow-up a plan_interrupt decision inserted is
+    # The follow-up a plan_interrupt decision inserted is
     # answered through Today with the presentation id serving returned; the
     # outcome replayer binds that answer to the interrupt decision exactly.
     from learnloop.db.connection import connect
@@ -290,7 +290,7 @@ def _play_out(env, step, record):
 
 
 def test_competing_follow_ups_log_only_the_insertions_that_happen(tmp_path):
-    # Codex review F6: two follow-ups each fit only by displacing the same
+    # Two follow-ups each fit only by displacing the same
     # remaining tail item. They are decided one at a time against the plan
     # the earlier one left: the second no longer fits, so no insertion is
     # logged for it, and every logged insert_now is placed.
@@ -310,7 +310,7 @@ def test_competing_follow_ups_log_only_the_insertions_that_happen(tmp_path):
 
 
 def test_a_follow_up_that_waiting_would_drop_joins_now(tmp_path):
-    # Codex review F8: the follow-up fits now only by displacing the block's
+    # The follow-up fits now only by displacing the block's
     # unserved tail, so after the block there is no room for it today.
     # Waiting would drop it, so waiting is not offered: it joins now, with no
     # model asked, and the row names waiting infeasible.
@@ -341,7 +341,7 @@ class _WaitsOnF1(FakeDecider):
 
 
 def test_a_waiting_follow_up_keeps_its_room_until_the_boundary(tmp_path):
-    # Codex review F8: a follow-up that waits keeps its room. A later
+    # A follow-up that waits keeps its room. A later
     # follow-up cannot take it (it must displace the tail instead), and at
     # the boundary the waiting one opens the next block in its kept room,
     # although its estimate has grown since with the session's answers.

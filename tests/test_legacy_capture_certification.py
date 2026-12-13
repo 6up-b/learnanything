@@ -6,7 +6,7 @@ learner's answer quoting an old title or a question) proves nothing, and another
 call whose record is gone.
 
 Everything else is frozen as a labelled, incomplete reconstruction with the original row kept verbatim. Nothing is
-read from today's content in place of what was shown, and no model is called. The prompts are rendered by the
+read from the current content in place of what was shown, and no model is called. The prompts are rendered by the
 producers' own renderers, so the structure read is the one each producer sent.
 """
 
@@ -214,7 +214,7 @@ def test_an_unrelated_retained_output_never_supplies_a_missing_call_s_evidence(c
 @pytest.mark.parametrize("shown, answer, drafter_kept, drafter_read_answer, certified", [
     (TITLE, "the trace", True, False, True),
     (RENAMED, "the trace", True, False, False),
-    # The review's case: the renamed topic's original title is only in the learner's answer, quoted.
+    # The renamed topic's original title is only in the learner's answer, quoted.
     (RENAMED, f"I thought '{TITLE}' meant the trace", True, False, False),
     # The title shown is the drafter's, but nothing proves the drafter's own call wrote it.
     (TITLE, "the trace", False, False, False),
@@ -263,7 +263,7 @@ def _belief(connection, *, shown, learner_text, read_answer=False):
 
 @pytest.mark.parametrize("shown, learner_text, read_answer, certified", [
     (TITLE, "stuck", False, True),
-    # F2's shape: the reader was shown the renamed title; the learner's own words quote the original one.
+    # The same shape: the reader was shown the renamed title; the learner's own words quote the original one.
     (RENAMED, f"I mixed up '{TITLE}' with the trace", False, False),
     # The reader read the answer, whose revision its prompt shows by the question alone (no key, no rubric).
     (TITLE, "stuck", True, False),
@@ -289,7 +289,7 @@ def test_a_contract_claim_is_certified_only_when_its_attempt_s_question_field_sh
         connection, claimed, answer, certified):
     """The answer was regraded under acv_2 after the diagnosis read it under acv_1. A record claiming acv_1, the
     revision its prompt shows, is certified (release still checks the pin as it is now); one claiming acv_2, a
-    revision resolved later (F3's shape), is not."""
+    revision resolved later, is not."""
 
     _grading(connection, contract=claimed)
     row = _diagnosis(connection, contract=claimed)

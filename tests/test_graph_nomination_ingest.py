@@ -1,9 +1,9 @@
-"""Slice 2 T5 at ingest: the structuring pass, the append lane and revalidation.
+"""Graph nominations at ingest: the structuring pass, the append lane and revalidation.
 
 The graph-structuring model receives registry concept titles and definitions
 for the nominated candidates (not ids alone) and decides; the append
 neighbourhood unions embedding nominations with the lexical reasons; the kill
-switch restores the pre-T5 requests; revalidation never pays.
+switch restores the requests without nominations; revalidation never pays.
 """
 
 from __future__ import annotations
@@ -132,7 +132,7 @@ def test_structuring_sees_registry_definitions_and_decides_a_registry_merge(tmp_
     result = _synthesize(root, repo, client, apply=True, embedding_client_factory=lambda: embedder)
 
     context = client.structuring_contexts[0]
-    assert context.registry_concepts == [REGISTRY_ID]  # ids, as before
+    assert context.registry_concepts == [REGISTRY_ID]  # ids, as without nominations
     assert context.registry_concept_details == [{
         "id": REGISTRY_ID, "title": "Symmetric matrix", "type": "concept", "aliases": [],
         "description": "A square matrix equal to its own transpose.",
@@ -157,7 +157,7 @@ def test_structuring_sees_registry_definitions_and_decides_a_registry_merge(tmp_
 
 
 def test_nominations_alone_never_merge(tmp_path):
-    """R1: a nominated registry concept stays separate unless the model decides."""
+    """A nominated registry concept stays separate unless the model decides."""
 
     root, repo = _setup_two_chapters(tmp_path)
     _registry_concept(root)
@@ -208,9 +208,9 @@ def test_kill_switch_restores_the_pre_t5_request(tmp_path):
     run = repo.synthesis_run(result.synthesis_run_id)
     assert "graph_nomination" not in run["coverage_decisions"]
     assert "registry_merges" not in run["actual_usage"]
-    # The manifest scope is the brief's (here none), exactly as before T5.
+    # The manifest scope is the brief's (here none), exactly as without nominations.
     assert repo.synthesis_manifest_by_hash(result.manifest_hash)["scope"] is None
-    # Byte-identical prompt to the pre-T5 contract when there are no nominations.
+    # Byte-identical prompt to the contract without nominations when there are none.
     legacy = {key: value for key, value in asdict(context).items()
               if key not in {"registry_concept_details", "registry_nominations"}}
     assert concept_graph_structuring_prompt(context) == render_structured_prompt(
@@ -297,7 +297,7 @@ def test_append_neighbourhood_records_embedding_nominations(tmp_path):
         ).fetchone()[0] >= 1
 
 
-# --- Codex review regressions (cache identity, ledger durability) -----------
+# --- cache identity, ledger durability --------------------------------------
 
 
 def _set_nominations(root: Path, enabled: bool) -> None:
@@ -317,7 +317,7 @@ def _merge_into_registry(context, ids):
 
 
 def test_kill_switch_never_reuses_a_nominated_bootstrap(tmp_path):
-    """F1: an unapplied run that merged into the registry is not reused (or
+    """An unapplied run that merged into the registry is not reused (or
     applied) once ``graph_nomination.enabled`` is turned off."""
 
     root, repo = _setup_two_chapters(tmp_path)
@@ -343,8 +343,8 @@ def test_kill_switch_never_reuses_a_nominated_bootstrap(tmp_path):
 
 
 def test_kill_switch_never_reuses_a_nominated_bootstrap_cached_before_the_fix(tmp_path, monkeypatch):
-    """F1 (re-review), upgrade: a nominated, unapplied run cached by the T5
-    code before nomination identity entered the manifest has the kill-switch
+    """On upgrade: a nominated, unapplied run cached before nomination
+    identity entered the manifest has the kill-switch
     manifest hash. Its recorded provenance, not its hash, keeps it from being
     reused or applied once ``graph_nomination.enabled`` is off; the
     lexical-only rerun is then the cache."""
@@ -385,7 +385,7 @@ def test_kill_switch_never_reuses_a_nominated_bootstrap_cached_before_the_fix(tm
     factory = ExplodingFactory()
     client = RegistryStructuringClient(_merge_into_registry)
     upgraded = _synthesize(root, repo, client, embedding_client_factory=factory)
-    # The kill switch keeps the pre-T5 hash, which the legacy run shares ...
+    # The kill switch keeps the hash without nominations, which the legacy run shares ...
     assert upgraded.manifest_hash == legacy.manifest_hash
     # ... but a nominated run is never reused with the switch off: the
     # structuring pass ran again, lexical-only.
@@ -404,7 +404,7 @@ def test_kill_switch_never_reuses_a_nominated_bootstrap_cached_before_the_fix(tm
 
 
 def test_enabling_nominations_or_completing_the_index_is_recorded_and_paid_when_it_acts(tmp_path):
-    """F1, other direction: the switch turned on is recorded, and once the index is
+    """The other direction: the switch turned on is recorded, and once the index is
     complete the nominations reach a paid structuring request."""
 
     root, repo = _setup_two_chapters(tmp_path)
@@ -432,7 +432,7 @@ def test_enabling_nominations_or_completing_the_index_is_recorded_and_paid_when_
 
 
 def test_registry_definition_change_is_paid_again_and_repeats_reuse(tmp_path):
-    """F1: the nominated registry's definitions reach the structuring request, so a
+    """The nominated registry's definitions reach the structuring request, so a
     changed definition is paid again; an identical repeat makes zero model and
     embedding calls."""
 
@@ -465,7 +465,7 @@ def test_registry_definition_change_is_paid_again_and_repeats_reuse(tmp_path):
 
 @pytest.mark.parametrize("nominations", [False, True])
 def test_identical_append_reuses_its_completed_run(tmp_path, nominations):
-    """F2: embedding usage counters are not manifest identity, so a repeat of
+    """Embedding usage counters are not manifest identity, so a repeat of
     an append that changed nothing reuses it with zero model or embedding calls."""
 
     root, repo = _bootstrap_and_add(tmp_path)
@@ -490,7 +490,7 @@ def test_identical_append_reuses_its_completed_run(tmp_path, nominations):
 
 @pytest.mark.parametrize("fail_on", [1, 2])
 def test_registry_merge_is_declined_when_its_verdict_cannot_be_ledgered(tmp_path, monkeypatch, fail_on):
-    """F3: a registry merge whose judgment did not reach judgment_ledger never
+    """A registry merge whose judgment did not reach judgment_ledger never
     reaches the proposal; the verdicts are one transaction (a failure on the
     second rolls back the first) and the declined decisions stay on the run."""
 
@@ -534,7 +534,7 @@ def test_registry_merge_is_declined_when_its_verdict_cannot_be_ledgered(tmp_path
 
 
 def test_backfill_after_apply_reuses_the_vectors_paid_at_ingest(tmp_path):
-    """F5 end to end: synthesis embeds each candidate concept under its client
+    """End to end: synthesis embeds each candidate concept under its client
     id; apply gives it a canonical id; the backfill then buys nothing for a
     definition apply left unchanged."""
 
@@ -594,7 +594,7 @@ def _cap_bound(root: Path) -> float:
 
 
 def test_bootstrap_dry_run_plans_ingest_embedding_without_a_client(tmp_path, monkeypatch):
-    """F6: a nonmutating plan of a synthesis run's embedding spend: candidate
+    """A nonmutating plan of a synthesis run's embedding spend: candidate
     text is generated by the run, so its bound is the per-run cap."""
 
     from learnloop.content.synthesis.source_set_synthesis import plan_study_map_embedding
@@ -625,7 +625,7 @@ def test_bootstrap_dry_run_plans_ingest_embedding_without_a_client(tmp_path, mon
 
 
 def test_append_dry_run_estimates_known_queries_without_a_client(tmp_path, monkeypatch):
-    """F6: the append plan prices the new inventory's queries exactly (what is
+    """The append plan prices the new inventory's queries exactly (what is
     not stored yet) and bounds the generated candidates by the per-run cap."""
 
     from learnloop.content.synthesis.source_append import plan_append_embedding

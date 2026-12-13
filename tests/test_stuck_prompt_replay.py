@@ -98,7 +98,7 @@ def test_a_stuck_vault_rebuilds_to_a_fixed_point_with_no_model_call(tmp_path, mo
     monkeypatch.setattr("learnloop.diagnosis.split.contract.execute_structured_operation", refuse)
     monkeypatch.setattr("learnloop.ai.routing.ready_client_for_task", refuse)
     rebuild_all_derived_state(vault, repository, clock=CLOCK)
-    # Live state against the FIRST rebuild (review note): every stuck
+    # Live state against the FIRST rebuild: every stuck
     # attempt's field row, the stuck read-back and its confusion signal are
     # what the live doors wrote.
     rebuilt_rows, rebuilt_signals, rebuilt_stuck = _field(vault, repository)
@@ -232,7 +232,7 @@ def test_an_attempt_an_older_tag_wrote_replays_with_no_stuck_declaration_at_the_
 
 
 def test_a_joint_stuck_reading_survives_rebuild_with_no_model_call(tmp_path, monkeypatch):
-    """Review F3/F6: a joint grade's reading (stored history: no door grades
+    """A joint grade's reading (stored history: no door grades
     jointly now) lives only in its judgment_ledger verdict (a raw ledger), so
     rebuild reads it back as is."""
 

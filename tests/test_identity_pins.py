@@ -1,4 +1,4 @@
-"""Identity pins (refactor step K0): no refactor moves a compared identity at a fixed input without saying so.
+"""Identity pins: no refactor moves a compared identity at a fixed input without saying so.
 
 Three checks, one design (``tests/identity_pins_helpers.py``; record ``docs/reviews/refactor-k0.md``):
 
@@ -77,7 +77,7 @@ def _site_message(pin: str) -> str:
             f"  if it moves: {site.consequence}\n{KEEP_OR_BUMP}")
 
 
-# Some pins are production's seed functions themselves (C3's numeric seed, C6's lesson seed).
+# Some pins are production's seed functions themselves (the numeric policy's seed, the lessons' seed).
 @pytest.mark.real_draws
 @pytest.mark.parametrize("pin", pin_names())
 def test_identity_pin(pin: str) -> None:

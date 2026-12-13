@@ -1,8 +1,8 @@
-"""A grade that names another question than the one asked about (UX audit part 4, UX-141).
+"""A grade that names another question than the one asked about.
 
 The blind grader echoes the attempt's and the question's ids. A grade whose echo differs is refused, because it may
-describe something else; in returner-r4 the cause was a one-character copying slip, and the learner saw "Grading
-practice_item_id … does not match …". Now the grader is asked once more, as a new request (the learner's own second
+describe something else; in one walk the cause was a one-character copying slip, and the learner saw "Grading
+practice_item_id … does not match …". So the grader is asked once more, as a new request (the learner's own second
 Submit would have been the same request); a second slip is refused in plain words, retryable, and no third request is
 paid for. "Once" is per Submit the learner makes; with several grading samples per answer nothing is asked again
 (that would re-run every sample). A miscopied id is never covered by a self-grade either. The model's request is the

@@ -1,4 +1,4 @@
-"""S4 (§10.1): practice_availability and find_facets make no model call."""
+"""practice_availability and find_facets make no model call."""
 from __future__ import annotations
 
 from dataclasses import dataclass

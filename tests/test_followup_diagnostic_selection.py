@@ -1,6 +1,6 @@
 """Follow-up task selection must not pick administered diagnostic surfaces.
 
-Owner refinement of the single-use rule: prevention happens at task
+A refinement of the single-use rule: prevention happens at task
 SELECTION/CREATION time — a generic follow-up must never point at a
 ``diagnostic_probe`` item that already carried its one administration (the
 scheduler's serving door would refuse the task, leaving it

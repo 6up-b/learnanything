@@ -123,7 +123,7 @@ def _paired_app(deployment, tmp_path):
 
 
 def test_rpc_and_the_app_shell_answer_at_the_configured_origin(deployment, tmp_path):
-    """M2a's own routes go through the same exact check as the owner's patch pinned for /pair."""
+    """The host's own routes go through the same exact check as the patch pinned for /pair."""
 
     app, headers = _paired_app(deployment, tmp_path)
     with TestClient(app, base_url=deployment.base_url) as client:

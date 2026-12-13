@@ -1,4 +1,4 @@
-"""FG1's successor mvp-0.45: one constant, its upgrade, its defaults, and its kill switch."""
+"""The follow-up generation's successor mvp-0.45: one constant, its upgrade, its defaults, and its kill switch."""
 
 from __future__ import annotations
 

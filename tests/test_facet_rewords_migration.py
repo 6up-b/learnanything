@@ -1,13 +1,10 @@
-"""Migration 196 (facet rewords) composed after main's 195 (source service spend accounting).
+"""Migration 196 (facet rewords) after 195 (source service spend accounting).
 
-facets/locks-and-depends-on wrote this migration as 188 on a 183 base; it was
-renumbered 185 when it merged after EVSI calibration's 184, and 196 when it
-landed on main after RW1a (185), the route check (186) and the sources track
-(187-195). The tracked head fixture holds no facet-identity action, so this
-upgrades a database at 195 that carries a 183-era action and a forecast
-receipt: the rebuild keeps every action row and id as written, admits the new
-reword/proposal/registry values, and leaves the append-only forecast log and
-its triggers alone.
+The tracked head fixture holds no facet-identity action, so this upgrades a
+database at 195 that carries an action in the 183 schema's shape and a
+forecast receipt: the rebuild keeps every action row and id as written, admits
+the new reword/proposal/registry values, and leaves the append-only forecast
+log and its triggers alone.
 """
 
 from __future__ import annotations

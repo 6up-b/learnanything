@@ -1,14 +1,14 @@
-"""The instruct hand-off's paths on router speed stage 2's seed rule (landing ruling R2): the numeric policy's seed is
-``objective_chooser.numeric_seed`` of the boundary's identity, the dict its prefetch key hashes.
+"""The instruct hand-off's paths on the numeric policy's seed rule: the seed is ``objective_chooser.numeric_seed`` of
+the boundary's identity, the dict its prefetch key hashes.
 
-For every decision path IH added (IH0's start-only prefetch, IH2's boundary contest and its ``plan_interrupt`` lesson arm
-on both the workflow's and the need's path, with or without room to wait):
+For every decision path the hand-off adds (the start-only prefetch, the boundary contest where a lesson competes and its
+``plan_interrupt`` lesson arm on both the workflow's and the need's path, with or without room to wait):
 
 * each ``run_numeric`` call of the path carries ``numeric_seed(identity)`` of that path's own identity;
 * its evaluation is determined by that seed: at a fixed draw count (no deadline, no refinement) the same seed gives the
   same values bit for bit, and another seed gives others;
-* IH0's prefetch and the serve that follows compute one identity, so one key and one seed, and the job runs once;
-* IH3's options and override draw nothing, so they have no seed to derive.
+* the prefetch and the serve that follows compute one identity, so one key and one seed, and the job runs once;
+* the learner's options and override draw nothing, so they have no seed to derive.
 
 Fakes only; no model call.
 """
@@ -70,7 +70,7 @@ def _assert_determined(spy, *, kind: str, offer: bool = False) -> dict[str, Any]
 @pytest.mark.usefixtures("offerable")
 @pytest.mark.parametrize("models", [False, True], ids=["no_models", "both_models"])
 def test_the_boundary_contest_seeds_from_its_identity(tmp_path, draw, spy, models):
-    """IH2 §5 items 1-2: a probe arriving during an open offer; the new decision's support holds both."""
+    """A probe arriving during an open offer; the new decision's support holds both."""
 
     env = mixture_env(tmp_path, fake_runtime(**(_models() if models else {})), toml=QUIET, session_id="s1",
                       version=_tag())
@@ -89,7 +89,7 @@ def test_the_boundary_contest_seeds_from_its_identity(tmp_path, draw, spy, model
 @pytest.mark.usefixtures("offerable")
 @pytest.mark.parametrize("models", [False, True], ids=["no_models", "both_models"])
 def test_the_need_paths_lesson_arm_seeds_from_its_identity(tmp_path, draw, spy, models):
-    """IH2 §5 item 3, the need's mid-block ``plan_interrupt`` with the offer among its arms."""
+    """The need's mid-block ``plan_interrupt`` with the offer among its arms."""
 
     live = list(_wide_items())
     env = mixture_env(tmp_path, fake_runtime(**(_models() if models else {})), toml=NO_CHECKS, session_id="s1",
@@ -104,7 +104,7 @@ def test_the_need_paths_lesson_arm_seeds_from_its_identity(tmp_path, draw, spy, 
 
 @pytest.mark.usefixtures("offerable")
 def test_the_need_paths_decision_with_no_lesson_seeds_from_its_identity(tmp_path, draw, spy):
-    """The need's call site IH2 wrapped (``_with_offer_record``), with no lesson in the support."""
+    """The need's call site the lesson contest wraps (``_with_offer_record``), with no lesson in the support."""
 
     live = list(_wide_items())
     env = mixture_env(tmp_path, fake_runtime(), toml=NO_CHECKS + "lessons_compete_with_followups = false\n",
@@ -119,7 +119,7 @@ def test_the_need_paths_decision_with_no_lesson_seeds_from_its_identity(tmp_path
 @pytest.mark.usefixtures("offerable")
 @pytest.mark.parametrize("models", [False, True], ids=["no_models", "both_models"])
 def test_the_workflows_lesson_arm_seeds_from_its_identity(tmp_path, draw, spy, monkeypatch, models):
-    """IH2 §5 item 3, the workflow's ``plan_interrupt`` before anything is generated: the identity holds the offer."""
+    """The workflow's ``plan_interrupt`` before anything is generated: the identity holds the offer."""
 
     env, row = _miss_env(tmp_path)
     if models:
@@ -182,7 +182,7 @@ def test_an_offer_changes_the_identity_and_so_the_seed(tmp_path, draw, spy):
 
 
 def test_the_start_only_prefetch_and_its_serve_compute_one_key_and_one_seed(make_world, spy):
-    """IH0 §3a item 2: the prefetch's job carries the identity's seed, and the serve computes the same identity, so it
+    """The prefetch's job carries the identity's seed, and the serve computes the same identity, so it
     finds that job: no second job, no second numeric run, and the decision made with what the prefetch started."""
 
     world = make_world()
@@ -224,7 +224,8 @@ def test_the_serve_without_a_prefetch_starts_the_same_job_the_prefetch_would(mak
 
 @pytest.mark.usefixtures("offerable")
 def test_the_learners_options_and_override_draw_nothing(tmp_path, draw, spy):
-    """IH3 reads the boundary's candidates and serves the learner's own pick: no numeric run, no mix, no seed."""
+    """The learner's options read the boundary's candidates and serve the learner's own pick: no numeric run, no mix,
+    no seed."""
 
     env = mixture_env(tmp_path, fake_runtime(), toml=QUIET, session_id="s1", version=_tag())
     _open_offer(env, draw)
@@ -239,7 +240,8 @@ def test_the_learners_options_and_override_draw_nothing(tmp_path, draw, spy):
 
 @pytest.mark.usefixtures("offerable")
 def test_with_the_switch_off_the_block_still_seeds_from_its_identity(tmp_path, draw, spy):
-    """Switched off at the tag the block's seed still comes from the identity (below the tag, ``test_rospeed2``'s R2)."""
+    """Switched off at the tag the block's seed still comes from the identity (below the tag,
+    ``test_rospeed2_connections.py`` pins it)."""
 
     env = mixture_env(tmp_path, fake_runtime(), toml=OFF, session_id="s1", version=_tag())
     _open_offer(env, draw)

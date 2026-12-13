@@ -1,5 +1,4 @@
-"""P4 step 6 (descoped, U-025) -- shadow predictive components + the deferred scored
-selector (spec_p4 §7, §16.2/§16.10; design §B step 6, §F).
+"""Shadow predictive components + the deferred scored selector.
 
 Covers: predictions carry ZERO authority (schema firewall); the
 monolithic action chooser has NO promotion path (structural guard, always refuses); and
@@ -73,9 +72,9 @@ def test_monolithic_action_chooser_has_no_promotion_path(repo):
 
 
 def test_monolithic_action_chooser_refuses_even_a_wide_margin_report(repo):
-    # Audit L9: adversarial promotion attempt. Hand the monolithic chooser a report that
+    # An adversarial promotion attempt. Hand the monolithic chooser a report that
     # WOULD promote a component -- crushingly beats the incumbent on log-loss with a large
-    # effective sample -- and assert the STRUCTURAL guard still refuses (U-025 §7.4). No
+    # effective sample -- and assert the STRUCTURAL guard still refuses. No
     # amount of evidence can promote the composed action chooser; the previous test only
     # exercised the empty-args path.
     wide_margin = _report(log_loss=0.01, effective_sample=100_000, report_hash="rh_wide")
@@ -105,7 +104,7 @@ def test_composed_selector_telemetry_is_time_boxed(repo):
 
 
 def test_single_open_telemetry_horizon_enforced_at_db(repo):
-    # Audit L6/D10: at most ONE composed-selector horizon may be open. The register path
+    # At most ONE composed-selector horizon may be open. The register path
     # guards this in code; the partial unique index (migration 101) enforces it at the DB
     # level against a race. A raw second open-row insert is rejected.
     import sqlite3
@@ -122,9 +121,9 @@ def test_single_open_telemetry_horizon_enforced_at_db(repo):
 
 
 def test_state_sync_retires_expired_telemetry_horizon(tmp_path):
-    # Audit L4/D8: the time-box only fires if a runtime path checks it. State sync is the
-    # per-decision maintenance hook, so an expired horizon retires when sync runs. Pre-fix
-    # nothing at runtime called retire_expired_telemetry, so retirement never fired.
+    # The time-box only fires if a runtime path checks it. State sync is the per-decision
+    # maintenance hook, so an expired horizon retires when sync runs; with nothing at runtime
+    # calling retire_expired_telemetry, retirement would never fire.
     from learnloop.substrate.state_sync import sync_vault_state
 
     paths = create_basic_vault(tmp_path / "vault")

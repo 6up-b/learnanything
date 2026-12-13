@@ -1,7 +1,7 @@
-"""A stored draft resumes its creation as before the contract: reuse never pays and never changes the outcome.
+"""A stored draft resumes its creation as without the contract: reuse never pays and never changes the outcome.
 
-A blank saved draft still creates a blank-titled concept, as it did before; that is the pre-existing defect the
-ledger's SC-25 leaves to the owner, not something a resumed draft decides on its own."""
+A blank saved draft still creates a blank-titled concept; that is a known defect the ledger's SC-25 leaves to the
+owner, not something a resumed draft decides on its own."""
 
 from learnloop.diagnosis.text_gaps.pipeline import PipelineClients, process_learner_text
 from learnloop.diagnosis.text_gaps.sources import tutor_question_text

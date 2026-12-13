@@ -1,4 +1,4 @@
-"""CLI-level gates: sealing (G5), secrets never reach a model (G2), dry runs and spend."""
+"""CLI-level guarantees: sealing, secrets never reach a model, dry runs and spend."""
 
 from __future__ import annotations
 
@@ -303,7 +303,7 @@ def test_metered_calls_carry_their_admitted_output_limit(tmp_path):
     metered = PaidCalls(store, caps=caps, run_id="m", price_per_million=1.0)
     metered.call(_grading_route(recorder, subscription=False), purpose="project_probe_grading", prompt="x",
                  result_model=ProbeGrades, output_tokens=32)
-    # The subscription keeps no output restraint (Slice A plan §5 rule 6).
+    # The subscription keeps no output restraint.
     PaidCalls(store, caps=caps, run_id="s").call(_grading_route(recorder, subscription=True), purpose="project_probe_grading",
                                                   prompt="x", result_model=ProbeGrades, output_tokens=32)
     assert recorder.budgets == [32, None]
@@ -486,7 +486,7 @@ def test_sweep_dry_run_includes_queued_hook_entries(isolated_git, project_fake, 
     assert store.diffs() == [] and store.pending_commits() == []
 
 
-# --- dry runs never write, not even a store migration (F17) -------------------------------
+# --- dry runs never write, not even a store migration -------------------------------------
 
 
 def _as_first_build(store_file: Path) -> None:

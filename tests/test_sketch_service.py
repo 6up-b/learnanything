@@ -1,11 +1,10 @@
-"""RW5d P2: the sketch tier through the figure service and its RPCs
-(spec_reader_show_me_figures_v1 §6.6, §8.4, §8.5, §9.5; G-SM10, G-SM12, G-SM13, G-SM19).
+"""Show-me figures: the sketch tier through the figure service and its RPCs.
 
 * Wherever the sealed engine runs, the author's contract is
   ``FigureAuthorOutputV2`` under ``+sketch-v1``; a sketch answer is verified
   in the sealed engine and stored as a sketch (tier, spec version, engine
   digest, check lines); every build appends a ``figure_tier`` receipt.
-* Without the engine: the contract, the prompt and the reuse key are RW5b's byte for byte,
+* Without the engine: the contract, the prompt and the reuse key are the sketch-free panel's byte for byte,
   no ``figure_tier`` row is written, and a stored sketch lists as
   "can't draw this yet" (and can't be revised or predicted on).
 * Engine upgrades re-verify a stored sketch with no model call.
@@ -79,7 +78,7 @@ def test_a_sketch_answer_is_verified_stored_and_shown_with_its_check_lines(tmp_p
     assert sketch["engineSha256"] and sketch["seed"] == 1 and sketch["settings"] == 27
     assert [check["kind"] for check in sketch["checks"]] == ["equals", "distribution"]
     assert sketch["checks"][0]["elements"] == ["envelope"] and sketch["notCovered"] == ["walkers"]
-    # Fix round 4: the read schedule and every checked read's digest, per grid point, for the desktop to compare.
+    # The read schedule and every checked read's digest, per grid point, for the desktop to compare.
     assert sketch["readSteps"] == K.read_steps(K.parse_sketch(F.walk()))
     assert [entry["values"] for entry in sketch["tested"]] == [[100.0], [200.0], [400.0]]
     assert all(len(entry["digests"]) == len(entry["steps"]) == 9 for entry in sketch["tested"])
@@ -95,7 +94,7 @@ def test_a_sketch_answer_is_verified_stored_and_shown_with_its_check_lines(tmp_p
 
 
 def test_the_tier_judgment_has_a_receipt_with_its_reason(tmp_path):
-    """G-SM12 (on): one figure_tier row per build, the author's verdict and why."""
+    """On: one figure_tier row per build, the author's verdict and why."""
 
     paths, repository, ctx, author = _setup(tmp_path, [("sketch", F.walk(), WHY)])
     figure = build(ctx)["figure"]
@@ -128,8 +127,8 @@ def test_an_unsupported_answer_records_its_verdict(tmp_path):
 
 
 def test_without_the_engine_the_contract_prompt_and_key_are_rw5bs_byte_for_byte(tmp_path):
-    """G-SM12 (the tier unavailable): the V1 output model, P1's prompt, no
-    figure_tier row, and the same reuse key as before P2."""
+    """The tier unavailable: the V1 output model, the sketch-free prompt, no
+    figure_tier row, and the reuse key a vault without sketches has."""
 
     paths, repository, ctx, author = _setup(tmp_path, [flagship(kind="illustrative")], sketch=False)
     figure = build(ctx)["figure"]
@@ -212,7 +211,7 @@ def test_switching_the_tier_on_reuses_a_grammar_figure_already_built(tmp_path):
 
 
 def test_an_engine_upgrade_reverifies_with_no_model_call(tmp_path, monkeypatch):
-    """G-SM13: a sketch verified under another engine is verified again by
+    """A sketch verified under another engine is verified again by
     code before it is shown; one that now fails is never shown as checked."""
 
     paths, repository, ctx, author = _setup(tmp_path, [("sketch", F.walk(), WHY), ("sketch", F.spiral(), WHY)])
@@ -341,7 +340,7 @@ def _as_older_engine(repository, figure_id, **report_changes):
 
 
 def test_an_engine_reverification_is_a_verifier_judgment_recorded_once(tmp_path):
-    """Codex review F8: the re-verification's verdict reaches judgment_ledger
+    """The re-verification's verdict reaches judgment_ledger
     before delivery (superseding the build's verdict), keyed by the program
     and the engine, once however often it is listed or the process restarts."""
 
@@ -388,7 +387,7 @@ def test_a_failed_reverification_is_recorded_as_failed(tmp_path, monkeypatch):
 
 
 def test_a_prediction_an_upgrade_made_decidable_can_be_answered(tmp_path):
-    """Codex review F9: listing offers what the fresh report keeps, and
+    """Listing offers what the fresh report keeps, and
     record_prediction admits by the same (rechecked) report, not the stored one."""
 
     paths, repository, ctx, author = _setup(tmp_path, [("sketch", F.walk(), WHY)])
@@ -423,7 +422,7 @@ def test_a_prediction_an_upgrade_dropped_is_refused(tmp_path, monkeypatch):
 
 
 def test_a_sketch_prediction_carries_the_step_it_is_graded_at(tmp_path):
-    """Codex review F5: the desktop stops playback exactly where the verifier reads."""
+    """The desktop stops playback exactly where the verifier reads."""
 
     paths, repository, ctx, author = _setup(tmp_path, [("sketch", F.walk(), WHY)])
     (prediction,) = build(ctx)["figure"]["predictions"]
@@ -431,10 +430,9 @@ def test_a_sketch_prediction_carries_the_step_it_is_graded_at(tmp_path):
 
 
 def test_a_report_from_an_older_verifier_is_reverified_before_it_is_shown(tmp_path, monkeypatch):
-    """Codex review F11 (round 3): a report made by the verifier before a
-    verification fix, under the same engine, used to be delivered unchanged
-    (only an engine change re-verified). A synthetic stored row as the
-    round-2 verifier wrote it (no verifier version, and a false attribute
+    """A report an older verifier made under the same engine is not
+    delivered unchanged (an engine change is not the only reason to verify
+    again). A synthetic stored row as an older verifier wrote it (no verifier version, and a false attribute
     label on the walkers it never checked) is verified again by code before
     it is listed: the false label is gone, no model is called, and the
     verdict is recorded once."""
@@ -507,7 +505,7 @@ def test_a_verifier_version_bump_reverifies_a_current_engines_report(tmp_path, m
 
 
 def test_the_tier_is_offered_wherever_the_engine_runs(tmp_path):
-    """G-SM14 passed from inside the sketch compartment (2026-11-01): with the
+    """With the
     engine ready (it is here) a vault offers the sketch tier and builds a
     verified sketch."""
 

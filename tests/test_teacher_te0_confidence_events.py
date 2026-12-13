@@ -1,4 +1,4 @@
-"""Teacher TE0 (spec_teacher_v1 §15.2): confidence as events in model contexts and on the router card.
+"""The teacher's confidence events: confidence as events in model contexts and on the router card.
 
 * the tap (``practice_attempts.answer_confidence``) and the grader's hedge read
   (``grading_evidence.learner_confidence``) are rendered as events in words
@@ -9,7 +9,7 @@
 * never the blind grader;
 * an attempt the shared protection withholds contributes no event to the hint
   writer or the tutor, and nothing shows when the protection is unreadable;
-* parity: with no confidence data every context renders exactly as before,
+* parity: with no confidence data every context renders as its predecessor,
   and the card's text and typed fields are a v1 card's (only the version
   label moves). Fakes only; no model is called.
 """
@@ -71,8 +71,8 @@ def test_the_limit_is_stated_only_when_the_taps_do_not_span_the_scale():
 
 
 #: A ``learner_state_card_v1`` card built from :func:`_card_inputs` by the
-#: pre-TE0 builder (base e9d4de1aa): its text, and its typed fields without the
-#: version label. TE0's builder must reproduce both with no confidence data.
+#: builder before confidence events (at e9d4de1aa): its text, and its typed fields
+#: without the version label. The builder must reproduce both with no confidence data.
 V1_TEXT_SHA256 = "e9b295544045371e70c1854ceda964f7a62efc0aab1ea2551325b78b30838dd2"
 V1_BODY_SHA256 = "b242b95cded267e5b984ec497d190a5ba4b3065f88a044ce23c2c335381dc201"
 

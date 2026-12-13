@@ -1,4 +1,4 @@
-"""Reader workbench RW2b + hints H3: "Check my work" reads the approach map (spec_reader_workbench_v1 §5.2; G38).
+"""The Reader workbench and adaptive hints: "Check my work" reads the approach map.
 
 For each step the check marks valid, it names the map node and route the step
 reaches, validated against the map by the hint service (an unknown node is

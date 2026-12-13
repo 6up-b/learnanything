@@ -1,17 +1,17 @@
-"""Router objective RO5, landing rulings (docs/reviews/router-ro5.md, "Landing onto main"): each reproduced by a test
-that fails on the pre-fix source (``5f02be6eb2``). Fakes, in-memory SQLite and synthetic vaults only; no model is
-asked.
+"""Router objective, the rules recorded in docs/reviews/router-ro5.md, "Landing onto main": each reproduced by a test
+that fails on the source before its fix (``5f02be6eb2``). Fakes, in-memory SQLite and synthetic vaults only; no model
+is asked.
 
-* R2 (Codex final verify F11): the return slope's integration adapts to the posterior: its grid covers the prior's
+* The return slope's integration adapts to the posterior: its grid covers the prior's
   and the likelihood's peaks and the region between, its bounds widen until the tail mass beyond them is negligible,
   and it converges only when both the spacing and the tail mass pass; a planted slope is recovered at a narrow prior
   and at a wide one.
-* R4: the stop coin skips the session's opening boundary (no active minute yet).
-* R1 (Codex final verify F10, reopened): every read forming a check's completion, a completion rate or a comparison
+* The stop coin skips the session's opening boundary (no active minute yet).
+* Every read forming a check's completion, a completion rate or a comparison
   score reads as of one closure through one function (``checks.Closure``), applied to every event it counts
   (answers on occurrence and received time, skips, displacements, administrations, the days drawn and the sessions):
-  Codex's two reproductions (a later skip moving a past rate; a later answer moving a closed score).
-* R6: the calibration's lag join end to end (one trace with a known ``m⁰`` vector, one graded check two days later;
+  the two reproductions (a later skip moving a past rate; a later answer moving a closed score).
+* The calibration's lag join end to end (one trace with a known ``m⁰`` vector, one graded check two days later;
   a coverage test, passing on the pre-fix source too).
 """
 
@@ -33,7 +33,7 @@ TAG = ROUTER_CALIBRATION_ALGORITHM_VERSION
 SUPPORT = ("a", "b", SC.STOP)
 
 
-# -- R2 (F11) ------------------------------------------------------------------------------------------------
+# -- the return slope's integration adapts to the posterior --------------------------------------------------
 
 
 def _planted(slope: float, *, n: int, p: float, seed: int, noise: float = 0.002) -> list[SC.ReturnRow]:
@@ -51,9 +51,9 @@ def _planted(slope: float, *, n: int, p: float, seed: int, noise: float = 0.002)
 
 
 def test_r2_f11_the_dominant_posterior_peak_outside_the_priors_reach_is_integrated():
-    # Codex's reproduction (verify 20261105-104749-57ysh9): prior sd 0.01, coin probability 0.45, the likelihood's
-    # peak at 0.4197, 42 prior sds out. Pre-fix: mean 0.000275, variance 1.0e-4, labelled posterior_randomized_coin
-    # (the integration stopped at 40 prior sds and declared convergence on the prior's side alone).
+    # The reproduction: prior sd 0.01, coin probability 0.45, the likelihood's peak at 0.4197, 42 prior sds out. Before
+    # the fix: mean 0.000275, variance 1.0e-4, labelled posterior_randomized_coin (the integration stopped at 40 prior
+    # sds and declared convergence on the prior's side alone).
     fitted = SC.fit_return_slope(_planted(0.42, n=3000, p=0.45, seed=8), 0.01)
     assert fitted.source == "posterior_randomized_coin"
     assert fitted.mean == pytest.approx(0.4196, abs=2e-3) and 0 < fitted.variance < 1e-6
@@ -89,7 +89,7 @@ def test_r2_an_integration_that_cannot_converge_leaves_the_labelled_prior(monkey
     assert fitted.variance == pytest.approx(0.01 ** 2)
 
 
-# -- R4: the stop coin skips the session's opening boundary ---------------------------------------------------
+# -- the stop coin skips the session's opening boundary -------------------------------------------------------
 
 
 def _offer_seed(rate: float):
@@ -121,11 +121,11 @@ def test_r4_the_coin_is_not_drawn_before_any_active_minute_of_the_session(tmp_pa
     assert not SC.eligible([*SUPPORT], session_minutes=None)
 
 
-# -- R1 (F10): one closure for every event a check, a rate or a score counts ----------------------------------
+# -- one closure for every event a check, a rate or a score counts --------------------------------------------
 
 
 def _ledger_db():
-    """The tables a check's resolution and a score read, in memory (Codex's reproductions' shape)."""
+    """The tables a check's resolution and a score read, in memory (the reproductions' shape)."""
 
     import sqlite3
 
@@ -190,7 +190,7 @@ def test_r1_f10_a_later_skip_never_moves_a_past_completion_rate():
     _check_day(connection, "2026-01-02", item="i2")  # administered, not answered
     before = C.completion(connection, through="2026-01-02")
     assert before["rate"] == pytest.approx(1.0) and before["assigned"] == 1  # January 2's check is still open
-    # Codex's reproduction: an item_skipped dated January 3 for January 2's block. Pre-fix: rate 0.5, assigned 2
+    # The reproduction: an item_skipped dated January 3 for January 2's block. Before the fix: rate 0.5, assigned 2
     # (the skip had no cutoff and turned the open check into a skipped one).
     _skip(connection, "2026-01-02", "i2", "2026-01-03T09:00:00Z")
     assert C.completion(connection, through="2026-01-02") == before
@@ -228,7 +228,7 @@ def test_r1_f10_a_closed_score_never_moves_with_an_answer_after_its_closure():
     _check_day(connection, "2026-01-02", item="i2")  # unanswered when the window closes
     at_closure = S.scores(connection, _Config, at="2026-01-03T11:00:00Z")
     assert len(at_closure) == 1 and at_closure[0].observed == 0
-    # Codex's reproduction: the January 2 check answered correctly on January 5. Pre-fix, reading the scores on
+    # The reproduction: the January 2 check answered correctly on January 5. Before the fix, reading the scores on
     # January 6 moved the same closed decision to an observed check (value 4, observed 1).
     _answer(connection, "i2", "2026-01-05T09:00:00Z")
     after = S.scores(connection, _Config, at="2026-01-06T00:00:00Z")
@@ -239,7 +239,7 @@ def test_r1_f10_a_closed_score_never_moves_with_an_answer_after_its_closure():
 
 
 def test_r1_an_answer_received_after_the_closure_is_not_seen_at_it():
-    # RO1's availability predicate: an answer counts at a cutoff only once it happened AND was known.
+    # The availability predicate: an answer counts at a cutoff only once it happened AND was known.
     from learnloop.router_objective import checks as C
 
     connection = _ledger_db()
@@ -251,9 +251,9 @@ def test_r1_an_answer_received_after_the_closure_is_not_seen_at_it():
 
 
 def test_r11_a_price_trace_appended_after_the_closure_never_moves_a_closed_score_or_the_weight():
-    """Codex's reproduction (scoped verify 20261105-120414-0Bm9lB): the daily price a score charges came from every
-    trace, so a day's first trace created after the window closed changed the closed score's realized cost and the
-    weight that serves. Pre-fix the cost moved (the January 3 activity priced at the later trace's κ0)."""
+    """The reproduction: the daily price a score charges came from every trace, so a day's first trace created after the
+    window closed changed the closed score's realized cost and the weight that serves. Before the fix the cost moved
+    (the January 3 activity priced at the later trace's κ0)."""
 
     import json
 
@@ -303,7 +303,7 @@ def test_r1_one_function_reads_every_counted_event_as_of_its_closure():
     assert "Closure" in source
 
 
-# -- R6: the calibration's lag join, end to end ----------------------------------------------------------------
+# -- the calibration's lag join, end to end --------------------------------------------------------------------
 
 
 def test_r6_the_lag_join_reads_the_newest_trace_before_the_check_at_its_lag():
@@ -337,8 +337,9 @@ _STAGE_OR_SYMBOL = __import__("re").compile(r"\b(RO|TE|FG|AD|RW|LP|UX|PF|S)\d\w*
 
 @pytest.mark.parametrize("version", ["ro4", "ro5"])
 def test_r5_3_how_was_this_chosen_is_plain_words_with_no_stage_names_or_symbols(tmp_path, version):
-    """RO4's open item 3: the why surface printed the trace's weight note verbatim ("no randomized checks exist
-    before RO5, so no score forms and w stays at its prior"). Pre-fix this fails on both versions' traces."""
+    """The defect: the why surface printed the trace's weight note verbatim ("no randomized checks exist before
+    RO5, so no score forms and w stays at its prior"), stage names a learner cannot read. Without the fix this fails
+    on both versions' traces."""
 
     from learnloop.algorithm_versions import ROUTER_OBJECTIVE_ALGORITHM_VERSION
     from learnloop.db.stores import router_objective as store
@@ -366,7 +367,7 @@ def test_r5_3_how_was_this_chosen_is_plain_words_with_no_stage_names_or_symbols(
 
 @pytest.mark.parametrize("version", ["ro4", "ro5"])
 def test_r5_2_the_objective_report_prints_w_and_its_posterior(tmp_path, version):
-    """RO4's open item 2: the CLI never passed the weight, so the report printed ``w None`` and an empty posterior
+    """The defect: the CLI never passed the weight, so the report printed ``w None`` and an empty posterior
     while every trace recorded 0.8."""
 
     import json
@@ -388,7 +389,7 @@ def test_r5_2_the_objective_report_prints_w_and_its_posterior(tmp_path, version)
     assert words.exit_code == 0 and "w 0.8" in words.output and "w None" not in words.output
 
 
-# -- R5 (1): FG1's follow-up gate on the two-policy mix at the tag ---------------------------------------------
+# -- the follow-up workflow's follow-up gate on the two-policy mix at the tag ----------------------------------
 
 
 ARMS_OFF = "[router_objective]\nstop_coin = 0.0\ncheck_rate = \"off\"\npick_open_share = 0.0\n"
@@ -396,7 +397,7 @@ ARMS_OFF = "[router_objective]\nstop_coin = 0.0\ncheck_rate = \"off\"\npick_open
 
 def _fg1_env(tmp_path, *, version: str = TAG, toml: str | None = ARMS_OFF, llm=None, seed=None):
     """A standing plan with its first block open and one answer in it (``tests/test_followup_router.py``'s shape),
-    at ``version``; the fakes answer every model. ``seed``: a pinned decision seed (RO6's landing ruling R14)."""
+    at ``version``; the fakes answer every model. ``seed``: a pinned decision seed."""
 
     from dataclasses import replace
 
@@ -439,7 +440,8 @@ def _fg1_env(tmp_path, *, version: str = TAG, toml: str | None = ARMS_OFF, llm=N
 
 
 def _fg1_decide(env, monkeypatch):
-    """FG1's own decision path (``followup_run.router.decide``) for one workflow, the hard refusals passed."""
+    """The follow-up workflow's own decision path (``followup_run.router.decide``) for one workflow, the hard refusals
+    passed."""
 
     from types import SimpleNamespace
 
@@ -465,15 +467,16 @@ def test_r5_1_at_the_tag_fg1s_gate_is_the_two_policy_mix_with_its_trace(tmp_path
     from tests.router_model_fakes import FakeLLM, block_drawing_seed, options_in
     from tests.ro4_objective_serving_helpers import policy_answer
 
-    # RO6's landing ruling R14: a seed pinned to serve a block first (unpinned, a first draw of stop left no block
+    # A seed pinned to serve a block first (unpinned, a first draw of stop left no block
     # open: the first advance returned "done", seen once under --durable-sqlite).
     env, llm = _fg1_env(tmp_path, llm=FakeLLM(answer=policy_answer), seed=block_drawing_seed())
     before = len(llm.requests)
     row, gate, decision = _fg1_decide(env, monkeypatch)
-    # Pre-fix: FG1's FollowupGate (R2b's mixture over three arms, the RouterLLMAnswerV1 request, no trace).
+    # Before the fix: the follow-up workflow's FollowupGate (R2b's mixture over three arms, the RouterLLMAnswerV1
+    # request, no trace).
     assert type(gate) is not FollowupGate and gate.__class__.__name__ == "ObjectiveFollowupGate"
     mixture = decision.record["mixture"]
-    # Ruling R8: no_intervention stays in the support at the tag, beside asking now and waiting (pre-R8: two arms).
+    # no_intervention stays in the support at the tag, beside asking now and waiting (it once held those two only).
     assert mixture["support"] == [INSERT_NOW, CONTINUE_CURRENT, router.NO_INTERVENTION]
     assert decision.chosen_ref in mixture["support"]
     assert mix.recompute(mixture) == pytest.approx(mixture["pi"])
@@ -490,7 +493,7 @@ def test_r5_1_at_the_tag_fg1s_gate_is_the_two_policy_mix_with_its_trace(tmp_path
     assert mix.recompute(ledger["detail_json"]["mixture"]) == pytest.approx(mixture["pi"])
     assert ledger["propensity"] == pytest.approx(decision.propensity)
     refs = {entry["ref"]: entry for entry in ledger["candidates_json"]}
-    assert refs[router.NO_INTERVENTION]["feasible"]  # offered at the tag (R8)
+    assert refs[router.NO_INTERVENTION]["feasible"]  # offered at the tag
     with env.repository.connection() as connection:
         trace = store.trace(connection, logged.decision_id)
     assert trace is not None and trace["decision_kind"] == "plan_interrupt"
@@ -512,7 +515,7 @@ def test_r8_each_arm_can_be_drawn_with_its_logged_probability_and_no_interventio
     from tests.followup_router_helpers import _row, _workflow
     from tests.ro4_objective_serving_helpers import policy_answer
 
-    # Router speed, item 4 (RO6's landing ruling R14, as the R5 (1) test above): a seed pinned to serve a block first.
+    # A seed pinned to serve a block first, as in the follow-up gate's test above.
     # Unpinned, the plan's first draw was a stop about one run in six, so no block was open (``'done' == 'item'`` at
     # the fixture's first advance; 4 in 22 runs alone, below the follow-up batch's tag).
     env, _llm = _fg1_env(tmp_path, llm=FakeLLM(answer=policy_answer), seed=block_drawing_seed())

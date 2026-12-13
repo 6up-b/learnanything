@@ -1,15 +1,15 @@
-"""Teacher TE0, Codex review fixes (docs/reviews/teacher-te0-codex-review.md).
+"""The teacher's confidence events: five rules (docs/reviews/teacher-te0-codex-review.md).
 
-* F1: the diagnosed attempt's confidence event reads THE held predicate: a
+* the diagnosed attempt's confidence event reads THE held predicate: a
   held grade is "held for review", never "wrong";
-* F2: an attempt's outcome, hedge read, held status and the taps are read in
+* an attempt's outcome, hedge read, held status and the taps are read in
   one read snapshot, so a regrade committed between the reads never yields
   an event from neither revision (hint writer, tutor, router card, diagnoser);
-* F3: the card's confidence section is bounded and trimmed under the token
+* the card's confidence section is bounded and trimmed under the token
   budget (both renderings), and the omission is stated;
-* F4: offline diagnosis gives each arm the same confidence block live
+* offline diagnosis gives each arm the same confidence block live
   diagnosis gives, from the arm's own blind record;
-* F5: ``teacher.confidence_events_enabled`` (default on) is the shared kill
+* ``teacher.confidence_events_enabled`` (default on) is the shared kill
   switch: off, every reader's context is its predecessor's.
 
 Fakes only; no model is called.
@@ -49,7 +49,7 @@ def _switch_off(vault):
         return vault
 
 
-# -- F1: the held predicate on the diagnosed attempt ---------------------------------------
+# -- the held predicate on the diagnosed attempt -------------------------------------------
 
 
 def test_a_held_current_attempt_reads_held_for_review_never_wrong(tmp_path):
@@ -77,7 +77,7 @@ def test_a_held_current_attempt_reads_held_for_review_never_wrong(tmp_path):
     assert current_attempt_for(vault, attempt, record, repository).render()["confidence"]["event"] == block["event"]
 
 
-# -- F2: one read snapshot -----------------------------------------------------------------
+# -- one read snapshot ---------------------------------------------------------------------
 
 
 def _regrade(sqlite_path, attempt_id: str) -> None:
@@ -138,7 +138,7 @@ def test_a_regrade_between_the_reads_never_mixes_revisions_on_the_card(tmp_path,
     assert body["confidence_7d"]["lo_m1"][0]["event"] == work["att_rg"]["confidence"]
 
 
-# -- F3: the card's budget ------------------------------------------------------------------
+# -- the card's budget ----------------------------------------------------------------------
 
 
 def _heavy_inputs(events: int = 300, **extra):
@@ -178,7 +178,7 @@ def test_a_card_within_budget_states_no_omission():
     assert "left out" not in card.text
 
 
-# -- F4: offline diagnosis ------------------------------------------------------------------
+# -- offline diagnosis ----------------------------------------------------------------------
 
 
 def test_offline_and_live_diagnosis_share_the_confidence_block(tmp_path):
@@ -245,7 +245,7 @@ def test_the_offline_runner_renders_the_confidence_block_into_each_arms_prompt(t
     assert ReviewOptions  # imported for the options' shape
 
 
-# -- F5: the kill switch ----------------------------------------------------------------------
+# -- the kill switch --------------------------------------------------------------------------
 
 
 def test_the_switch_is_on_by_default_and_registered():

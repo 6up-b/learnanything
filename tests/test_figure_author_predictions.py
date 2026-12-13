@@ -1,7 +1,7 @@
 """An author's bad prediction costs that prediction, never the figure.
 
-From a real failure (arxiv_v2, Nov 8 2026): the author read the prompt's ``change: {param: value}`` literally on both
-attempts, ``{"param": "lam", "value": 1}``, and a figure with nothing else wrong was stored ``failed``.
+From a real failure: the author read the prompt's ``change: {param: value}`` literally on both attempts,
+``{"param": "lam", "value": 1}``, and a figure with nothing else wrong was stored ``failed``.
 """
 
 from __future__ import annotations

@@ -1,4 +1,4 @@
-"""§4 misconception discrimination routing (spec_misconception_diagnostics.md)."""
+"""Misconception discrimination routing."""
 
 from __future__ import annotations
 
@@ -94,7 +94,7 @@ def test_active_mc_without_discriminator_routes_to_need(tmp_path):
 
 
 def test_active_mc_with_discriminator_queues_it(tmp_path, monkeypatch):
-    # D2a: from mvp-0.21 (voi_stopping) a follow-up is queued only while its value pays for its
+    # From mvp-0.21 (voi_stopping) a follow-up is queued only while its value pays for its
     # minutes; pin the candidates' minutes low (as test_voi_stopping does) so it pays here.
     _minutes(monkeypatch, 0.01)
     vault_root = tmp_path / "vault"
@@ -131,7 +131,7 @@ def test_active_mc_with_discriminator_queues_it(tmp_path, monkeypatch):
 
 
 def test_no_active_misconception_is_unchanged(tmp_path, monkeypatch):
-    # D2a: from mvp-0.21 (voi_stopping) a follow-up is queued only while its value pays for its
+    # From mvp-0.21 (voi_stopping) a follow-up is queued only while its value pays for its
     # minutes; pin the candidates' minutes low (as test_voi_stopping does) so it pays here.
     _minutes(monkeypatch, 0.01)
     vault_root = tmp_path / "vault"
@@ -148,7 +148,7 @@ def test_no_active_misconception_is_unchanged(tmp_path, monkeypatch):
 
 
 def test_config_flag_off_keeps_paraphrase(tmp_path, monkeypatch):
-    # D2a: from mvp-0.21 (voi_stopping) a follow-up is queued only while its value pays for its
+    # From mvp-0.21 (voi_stopping) a follow-up is queued only while its value pays for its
     # minutes; pin the candidates' minutes low (as test_voi_stopping does) so it pays here.
     _minutes(monkeypatch, 0.01)
     vault_root = tmp_path / "vault"

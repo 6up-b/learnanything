@@ -1,6 +1,6 @@
-"""FG1c's Codex review: F1 (a mark's cause is a derived text its diagnosis read), F3 (probe agreement reads
-independence and the shared discriminating contract), F4 and F5 (delayed agreement scores the opinion held
-before the outcome, and one optional rejection doesn't reject the list)."""
+"""The follow-up marks: a mark's cause is a derived text its diagnosis read; probe agreement reads independence
+and the shared discriminating contract; delayed agreement scores the opinion held before the outcome, and one
+optional rejection doesn't reject the list."""
 
 from __future__ import annotations
 
@@ -44,7 +44,7 @@ def _at(days: float = 0.0):
     return type(CLOCK)(CLOCK.now() + timedelta(days=days))
 
 
-# -- F1: what a diagnosis read ------------------------------------------------------------------------
+# -- what a diagnosis read ----------------------------------------------------------------------------
 
 
 @pytest.fixture
@@ -111,7 +111,7 @@ def test_f1_the_snapshot_entry_of_a_marked_attempt_carries_the_cause(marked_miss
     assert EXAM_ITEM in manifest.entries.records[relative].inputs.solution_items
 
 
-# -- F3: agreement with probe outcomes ----------------------------------------------------------------
+# -- agreement with probe outcomes --------------------------------------------------------------------
 
 
 def _observations(*rows):
@@ -186,7 +186,7 @@ def test_f3_a_fully_measured_no_match_supports_none_of_these(independent, bucket
     assert agreement["none_of_these_on_a_probe_that_did_not_measure_every_cause"] == 0
 
 
-# -- F4 and F5: agreement with delayed performance ------------------------------------------------------
+# -- agreement with delayed performance -----------------------------------------------------------------
 
 
 def _answer_again(ctx, repository, result, *, days, success=False):

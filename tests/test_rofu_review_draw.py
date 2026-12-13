@@ -1,14 +1,14 @@
-"""The follow-up batch's landing ruling R1: the rollouts' review outcome from the memory model's own ``P(perform)``.
+"""The rollouts' review outcome from the memory model's own ``P(perform)``.
 
-Item 7 of ``docs/reviews/router-followups-nov5.md`` found the rollouts drew a practised topic's practice outcome from
-AD's predictive ``σ(η)`` but applied it through FSRS, whose lapse branch resets a strong item's stability, while the
-uses were scored on the combiner over ``η`` and FSRS's ``R`` (§8.4): a review FSRS calls a lapse was not one the
-model expected. With ``[router_objective] consistent_review_draw`` at the batch's tag, a practised topic's outcome is
-drawn from the combiner at that moment and the belief observes it under the same likelihood. Fakes only.
+Drawn from AD's predictive ``σ(η)`` but applied through FSRS, whose lapse branch resets a strong item's stability, while
+the uses are scored on the combiner over ``η`` and FSRS's ``R``, a practised topic's practice outcome is inconsistent: a
+review FSRS calls a lapse is not one the model expected (item 7 of ``docs/reviews/router-followups-nov5.md``). With
+``[router_objective] consistent_review_draw`` at the batch's tag, a practised topic's outcome is drawn from the combiner
+at that moment and the belief observes it under the same likelihood. Fakes only.
 
 * Switch off (the rollouts' default, below the tag): mvp-0.49's draw for draw. The pinned digests and the probe's
-  values were computed on the pre-fix source (``5919b5a08c`` merged with main, before this commit).
-* R1's synthetic probe (8 practised topics, ``m̄`` 30, blocks of 10 minutes and 3 items, 64 draws, ``η`` from −0.5 to
+  values were computed on the source before the fix (``5919b5a08c`` merged with main).
+* The synthetic probe (8 practised topics, ``m̄`` 30, blocks of 10 minutes and 3 items, 64 draws, ``η`` from −0.5 to
   1.5, ``S`` 2 or 40): its numbers before and after, pinned. No sign is asserted as a law.
 * The draw itself: a practised topic's result is ``u < P(perform)`` with :func:`memory.perform`'s formula; an
   unpractised topic's first attempt reads AD's predictive either way.
@@ -29,12 +29,12 @@ from learnloop.router_objective import rollouts as ROL
 from learnloop.router_objective import types as OT
 from learnloop.scheduling.fsrs import FSRS6_DEFAULT_WEIGHTS, retrievability_array
 
-# -- R1's probe ------------------------------------------------------------------------------------------
+# -- the probe -------------------------------------------------------------------------------------------
 
 PROBE_CASES = ((-0.5, 40.0), (0.5, 40.0), (1.5, 40.0), (0.5, 2.0), (1.5, 2.0))
 
-#: G(0), G(30), G(40) per case on the pre-fix source (mvp-0.49's draw): the marginal gain at m̄ is negative in
-#: every case at these 64 draws (item 7's finding, reproduced here).
+#: G(0), G(30), G(40) per case with mvp-0.49's draw: the marginal gain at m̄ is negative in every case at these 64
+#: draws (the inconsistency, reproduced).
 PROBE_BEFORE = {
     (-0.5, 40.0): (13.687576781601404, 13.694478817505939, 13.692286865132617),
     (0.5, 40.0): (13.791721864277037, 13.789375616770158, 13.784707737296825),
@@ -43,7 +43,7 @@ PROBE_BEFORE = {
     (1.5, 2.0): (13.861678480037368, 13.870806988119881, 13.849218281547419),
 }
 
-#: The same with the memory model's own review draw (this commit).
+#: The same with the memory model's own review draw.
 PROBE_AFTER = {
     (-0.5, 40.0): (12.970901411031356, 12.959352448756242, 12.955470959431057),
     (0.5, 40.0): (12.91474611654659, 12.913265745241336, 12.904191046385579),
@@ -54,7 +54,7 @@ PROBE_AFTER = {
 
 #: κ0's seed from each curve after the fix (``price.seed_from_gain`` with no earlier positive value): how it was
 #: set, and whether it is positive. The day's seed (the marginal gain at m̄) is positive in the two η 1.5 cases, a
-#: value §8.6's floor would keep; the others fall to the tail's average, positive only at η 0.5, S 2.
+#: value the price's floor would keep; the others fall to the tail's average, positive only at η 0.5, S 2.
 SEED_AFTER = {
     (-0.5, 40.0): (P.TAIL_AVERAGE, False), (0.5, 40.0): (P.TAIL_AVERAGE, False), (1.5, 40.0): (P.DAY_SEED, True),
     (0.5, 2.0): (P.TAIL_AVERAGE, True), (1.5, 2.0): (P.DAY_SEED, True),
@@ -79,7 +79,7 @@ def test_the_probe_with_the_switch_off_is_the_pre_fix_source_exactly(case):
     before = PROBE_BEFORE[case]
     assert _probe(case) == before
     assert _probe(case, consistent_review_draw=False) == before
-    assert (before[2] - before[1]) / 10.0 < 0  # item 7's finding at these draws
+    assert (before[2] - before[1]) / 10.0 < 0  # negative at these draws
 
 
 @pytest.mark.parametrize("case", PROBE_CASES)

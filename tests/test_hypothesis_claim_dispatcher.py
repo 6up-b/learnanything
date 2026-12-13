@@ -1,4 +1,4 @@
-"""B1 dispatcher policy matrix (spec §2.4): budget, hot-slot reservation,
+"""The claim dispatcher's policy matrix: budget, hot-slot reservation,
 cooldown, debounce, changed-version re-presentation, cold re-ask limits."""
 
 from __future__ import annotations
@@ -148,7 +148,7 @@ def test_debounce_same_version_and_re_presentation_of_changed_version(tmp_path):
     assert len(presented_events) == 1
 
     # A materially changed claim_version is a NEW presentation within the same
-    # session, not a suppressed duplicate (spec §2.2).
+    # session, not a suppressed duplicate.
     changed = present_claims(
         repository, [_candidate("c1", version="v2")], session_id="s1", clock=FrozenClock(NOW)
     )[0]
@@ -187,7 +187,7 @@ def test_at_most_one_cold_reask_per_log_visit(tmp_path):
         visit_id="visit1",
         clock=visit_clock,
     )[0]
-    # The §2.3 cold re-ask bypasses the response cooldown.
+    # The cold re-ask bypasses the response cooldown.
     assert first["affordances_enabled"] is True
 
     second = present_claims(

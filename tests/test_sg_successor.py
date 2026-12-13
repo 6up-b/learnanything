@@ -1,10 +1,9 @@
 """Slip or gap's successor (mvp-0.57, after the placement hole's mvp-0.56): one constant, its defaults, its gates, its
-prefetch key, its generator payload and its upgrade (docs/specs/spec_slip_vs_gap_v1.md §7).
+prefetch key, its generator payload and its upgrade.
 
 The upgrade is the chain's next journalled link (a projection activation; nothing recorded changes, no migration).
 ``[router_objective] miss_cause_sensor = false`` serves mvp-0.56 exactly; ``miss_cause_in_value = false`` keeps the
-sensor and mvp-0.56's values. Built on instruct/handoff as mvp-0.57: the placement fix's mvp-0.56 landed before it and
-became its predecessor at the landing. Fakes only; no model call.
+sensor and mvp-0.56's values. Fakes only; no model call.
 """
 
 from __future__ import annotations
@@ -36,7 +35,7 @@ SG_KEYS = {"miss_cause_sensor": True, "miss_cause_in_value": True}
 
 def test_the_successor_is_one_constant_after_the_placement_hole_and_the_latest():
     assert SUCCESSOR_CHAIN[SUCCESSOR_CHAIN.index(TAG) - 1] == OLD == "mvp-0.56"
-    # The figure wait estimate's successor (mvp-0.58) follows it and keeps it.
+    # Thirty later tags follow it in the chain, up to the latest.
     assert TAG == "mvp-0.57" == SUCCESSOR_CHAIN[-31] and SUCCESSOR_CHAIN[-1] == LATEST_ALGORITHM_VERSION == "mvp-0.87"
 
 

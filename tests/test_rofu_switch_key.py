@@ -1,11 +1,11 @@
-"""The follow-up batch's landing ruling R12: the switches are part of the prefetch boundary key, and an answer's trace
+"""The follow-up batch's switches are part of the prefetch boundary key, and an answer's trace
 names the switches it was computed under.
 
-Codex's N3: with a warm prefetch at mvp-0.50, reloading the config with a switch flipped and serving the same
+The defect: with a warm prefetch at mvp-0.50, reloading the config with a switch flipped and serving the same
 boundary reused the cached answer (``objective_settings`` named none of the batch's switches), while the trace
-recorded the serving config's switches, so old ``Q`` values were logged under the new generator. Now the key names
+recorded the serving config's switches, so old ``Q`` values were logged under the new generator. So the key names
 the tag-gated switch snapshot (a flip starts a new job), and every numeric answer freezes the generator switches it
-was computed under, which its trace records. Codex's reproduction: the real ``ObjectiveChooser.choose`` at one
+was computed under, which its trace records. The reproduction: the real ``ObjectiveChooser.choose`` at one
 boundary (the model branch, a shared runtime cache), served again at once with the config reloaded. Fakes only.
 """
 
@@ -106,7 +106,7 @@ def test_the_key_names_the_switches_at_every_tag_a_vault_can_hold():
 
 @pytest.mark.parametrize("switch", ["consistent_review_draw", "monotone_combiner"])
 def test_a_served_cached_answer_names_the_generator_that_produced_it(tmp_path, monkeypatch, switch):
-    """With the key forced to ignore the switches (Codex's warm entry: the predecessor's key), the cached answer is
+    """With the key forced to ignore the switches (the warm entry: the predecessor's key), the cached answer is
     served under a flipped config: its trace still records the switches it was computed under, and the generator the
     trace recomputes is the one its residual was logged under."""
 

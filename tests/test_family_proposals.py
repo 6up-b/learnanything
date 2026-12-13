@@ -323,7 +323,7 @@ def test_codex_route_dry_run_shows_an_estimate_without_a_price(vault, monkeypatc
     _, _, paths = vault
     before = paths.sqlite_path.read_bytes()
     # The default pf_family_judge route falls back to the active profile: the
-    # ChatGPT plan since plan-first transport T1, a subscription route too.
+    # ChatGPT plan under the plan-first transport, a subscription route too.
     report = propose_families(vault[0], dry_run=True, caps=SpendCaps(
         max_total_tokens=1, max_estimated_usd=0))
     assert report["status"] == "dry_run" and report["provider"] == "chatgpt"
@@ -475,7 +475,7 @@ def _same_target_rows(repository):
 
 
 def test_unusable_returned_verdict_is_ledgered_and_never_groups(vault):
-    """Review F9: every returned paid verdict reaches judgment_ledger."""
+    """Every returned paid verdict reaches judgment_ledger."""
     judge = TargetlessJudge("same")
     report = run(vault, judge)
     assert report["status"] == "complete" and len(judge.calls) == 7

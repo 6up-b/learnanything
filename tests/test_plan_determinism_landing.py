@@ -1,8 +1,7 @@
-"""Plan determinism landing onto main (docs/reviews/plan-determinism.md, "Landing onto main").
+"""Plan determinism composed with the router's mixture (docs/reviews/plan-determinism.md, "Landing onto main").
 
-Main gained router R2b + R2c (``mvp-0.24``: Today's next block drawn from the
-logged model mixture) and GLM-OCR after this branch's base. The compositions
-checked here, at ``mvp-0.24``:
+From ``mvp-0.24`` router R2b + R2c draw Today's next block from the logged model
+mixture. The compositions checked here, at ``mvp-0.24``:
 
 * **Staged mode** (``router.mode = "staged"``): the same vault state plans the same
   blocks in every session, Start's sessionless build included, and Begin keeps
@@ -12,7 +11,7 @@ checked here, at ``mvp-0.24``:
   top-k support in its order, each candidate's items and planner value) are a
   fixed function of the vault state. Its own draw is untouched: each decision
   is seeded on its boundary key and its id, every logged propensity is
-  recomputed exactly from the logged components (G3), the seed reproduces the
+  recomputed exactly from the logged components, the seed reproduces the
   two-stage draw, the epsilon floor holds (and binds where the models put no
   mass), and different seeds still draw different blocks.
 * **The kill switch off** (``plan.deterministic_staged_plans = false``): the
@@ -122,7 +121,7 @@ def _models(row: dict) -> dict:
 
 
 def _exact(row: dict) -> None:
-    """G3 on one logged decision: the propensity is recomputed exactly from the
+    """One logged decision: the propensity is recomputed exactly from the
     logged components, the seed reproduces the draw, and every option keeps
     the floor."""
 
@@ -231,7 +230,7 @@ def test_the_mixture_draws_over_the_same_candidates_in_every_session(tmp_path, f
     distributions) and its own seeds (``seed_for(boundary key, decision id)``):
     every session and Start's build offer it the same staged pick and the same
     top-k support in the same order. Each decision's propensity is exact and
-    reproducible from its log (G3), its seed is its own boundary key and id,
+    reproducible from its log, its seed is its own boundary key and id,
     and the floor holds."""
 
     _runtime(monkeypatch, **_uniform_models())
@@ -341,7 +340,7 @@ def test_with_the_switch_off_at_mvp024_the_schedulers_draw_reaches_the_plan_agai
                                                                                   mode):
     """Off at ``mvp-0.24``: a forced draw of R1's moves the staged plan's first
     block (staged mode), or the staged pick and the support the mixture draws
-    over (mixture mode), as on main before this landing."""
+    over (mixture mode), as the predecessor's session does."""
 
     _runtime(monkeypatch, seed=seed_with_first_uniform(at_least=0.2),
              **(_uniform_models() if mode == "mixture" else {}))

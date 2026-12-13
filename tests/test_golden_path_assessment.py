@@ -1,5 +1,4 @@
-"""P2 ASSESSMENT + RESTORATION + MILESTONE track
-(spec_p2_narrow_golden_path §8, §7.5; §12.5, §12.3.1; design B.8-B.10).
+"""The golden path's ASSESSMENT + RESTORATION + MILESTONE track.
 
 Headline acceptance under test: NO UNPROMPTED DEPTH ACTIVATION.
 """
@@ -44,7 +43,7 @@ def _build_run(tmp_path, *, with_assessment=True):
             ]}
         ],
         "source_neighborhoods": {"method": ["span_intro"], "execution": ["span_worked"]},
-        # The blueprint declares the reviewed depth edge the contract pins (C5): the
+        # The blueprint declares the reviewed depth edge the contract pins: the
         # contract's reviewed_edges must be edges the blueprint version actually reviews.
         "depth_milestones": [{
             "edge_id": "edge_transfer_1", "reviewed": True, "direction": "transfer",
@@ -89,7 +88,7 @@ def _to_ready_to_assess(repo, run_id):
 
 
 # ---------------------------------------------------------------------------
-# §12.5 -- cold assessment happy path certifies the pinned target version
+# cold assessment happy path certifies the pinned target version
 # ---------------------------------------------------------------------------
 
 def test_cold_assessment_success_certifies_the_pinned_version(tmp_path):
@@ -108,7 +107,7 @@ def test_cold_assessment_success_certifies_the_pinned_version(tmp_path):
     # Cites the EXACT pinned target version (goal-contract v1), never the head rewrite.
     assert result.target_contract_version_id == receipt.goal_contract_version_id
     assert result.cited_version == 1
-    # Reliability-aware P0 read-DTO fields present.
+    # Reliability-aware read-DTO fields present.
     assert result.claim_language in ("provisional", "calibrated")
     assert "low" in result.interval and "high" in result.interval
     assert result.projection_algorithm_version
@@ -119,7 +118,7 @@ def test_practice_only_run_mints_no_certification(tmp_path):
     vault, repo, receipt = _build_run(tmp_path, with_assessment=False)
     assert receipt.mode == "practice_only"
     GPR.advance(repo, receipt.run_id, to_state="ready_to_assess", reason="rta", idempotency_key="k", clock=CLOCK)
-    # A practice_only run never opens a terminal assessment (§1.1).
+    # A practice_only run never opens a terminal assessment.
     with pytest.raises(GA.PracticeOnlyNoAssessment):
         GA.open_assessment(repo, run_id=receipt.run_id, idempotency_key="open1", clock=CLOCK)
     assert GA.assessment_result(repo, run_id=receipt.run_id) is None
@@ -180,7 +179,7 @@ def test_failed_assessment_seeds_only_a_practice_successor(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# §8.4 -- restoration + boundary diff (after measurement, cannot change it)
+# restoration + boundary diff (after measurement, cannot change it)
 # ---------------------------------------------------------------------------
 
 def _assess_and_pass(vault, repo, run_id):
@@ -209,7 +208,7 @@ def test_boundary_diff_is_deterministic_and_reliability_aware(tmp_path):
     for cell in covered:
         assert cell["before"] == "untested"
         assert cell["after"] in ("demonstrated", "developing")
-        # Reliability-aware per-cell fields (P0 read-DTO rule).
+        # Reliability-aware per-cell fields (the read-DTO rule).
         assert cell["claim_language"] in ("provisional", "calibrated")
         assert "calibration_status" in cell
 
@@ -226,7 +225,7 @@ def test_restoration_after_measurement_cannot_change_the_observation(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# §7.5 / §12.3.1 -- milestone event only + ONE suggest_next, NEVER activation
+# milestone event only + ONE suggest_next, NEVER activation
 # ---------------------------------------------------------------------------
 
 def test_milestone_event_only_and_one_suggest_next_never_activates(tmp_path):
@@ -286,7 +285,7 @@ def test_decline_logs_decision_and_holds_milestone(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# §12.3.1 -- harness activation: ONE explicit confirmation activates exactly one edge
+# harness activation: ONE explicit confirmation activates exactly one edge
 # ---------------------------------------------------------------------------
 
 def test_harness_activation_activates_exactly_one_edge(tmp_path, monkeypatch):
@@ -314,7 +313,7 @@ def test_harness_activation_activates_exactly_one_edge(tmp_path, monkeypatch):
 
 
 # ---------------------------------------------------------------------------
-# §12.6 -- kill/resume across the assessment boundary
+# kill/resume across the assessment boundary
 # ---------------------------------------------------------------------------
 
 def test_kill_resume_across_assessment_boundary(tmp_path):

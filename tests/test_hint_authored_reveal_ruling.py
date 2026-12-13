@@ -1,14 +1,14 @@
-"""Adaptive hints H2b: the authored-reveal ruling (orchestrator ruling on the H2a landing finding).
+"""Adaptive hints: an authored hint leaves the evidence the client's reveal of it leaves.
 
 An ``authored`` hint served by the hint service must leave the same evidence
-as the same hint revealed by the client today. The client's reveal
-(``practice.record_hint_reveal``) writes no ``reveal_events`` row (spec §3.2;
-§10.1 successor 3 keeps authored reveals out of the reveal ledger in v1), so
-the service's delivery of an authored hint writes none either. It still
-counts one at level 3 as a server row, which matches the client count it
-replaces. Every other kind keeps §5's ``tutor_answer`` reveal on a key
-overlap. The first two tests fail on ``5b2efaf24`` (H2a's delivery wrote a
-``hint:authored:L3`` reveal). Fakes only.
+as the same hint revealed by the client. The client's reveal
+(``practice.record_hint_reveal``) writes no ``reveal_events`` row (authored
+reveals stay out of the reveal ledger), so the service's delivery of an
+authored hint writes none either. It still counts one at level 3 as a server
+row, which matches the client count it replaces. Every other kind keeps the
+``tutor_answer`` reveal on a key overlap. The first two tests fail on
+``5b2efaf24`` (where the delivery wrote a ``hint:authored:L3`` reveal). Fakes
+only.
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ from tests.hint_fakes import ITEM, WORK, ChooserFake, WriterFake, assists, hint_
 
 SELF_GRADE = {"criterionPoints": {"cdf": 2, "value": 0}, "confidence": 3}
 #: An authored hint that states part of the key, so a lexical overlap exists
-#: (H2a's landing measured 0.143 for the same shape on a real item).
+#: (0.143 was measured for the same shape on a real item).
 OVERLAPPING = ["Integrate the density: F(x) = x^2 on [0, 1].", "Evaluate the CDF at the point."]
 
 
@@ -62,7 +62,7 @@ def _submit(ctx, session, key, *, hints: int = 0):
 
 
 def test_a_service_served_authored_hint_writes_no_reveal_and_counts_one(tmp_path):
-    # The chooser's fallback serves the item's first authored hint (§4.5).
+    # The chooser's fallback serves the item's first authored hint.
     paths, ctx, session = _sidecar(tmp_path, "chooser_enabled = false\n")
     ctx.hint_writer_client = WriterFake()
     job = _call(ctx, "practice.request_hint", {"sessionId": session, "practiceItemId": ITEM, "submissionId": "k1",
@@ -71,7 +71,7 @@ def test_a_service_served_authored_hint_writes_no_reveal_and_counts_one(tmp_path
     assert (result["status"], result["kind"], result["authoredIndex"], result["shown"]) == ("ready", "authored", 0,
                                                                                            True)
     assert result["hintMd"] == OVERLAPPING[0]
-    # The ruling: no reveal row, exactly as the client's reveal of the same hint.
+    # No reveal row, exactly as the client's reveal of the same hint.
     assert reveals(paths.sqlite_path) == []
     attempt = _attempt(paths, _submit(ctx, session, "k1")["attemptId"])
     # Still counted once at level 3 as a server row (the client sent 0).

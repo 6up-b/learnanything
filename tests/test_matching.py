@@ -1,4 +1,4 @@
-"""The generic shortlist + judge + ledger step (Slice 2 R4, parameterized by kind)."""
+"""The generic shortlist + judge + ledger step (parameterized by kind)."""
 
 from __future__ import annotations
 
@@ -142,7 +142,7 @@ def _ledger(repository):
 
 
 def test_reuse_is_per_producer_and_a_rerun_supersedes_the_same_producer(repository):
-    """Review F4: a route change asks the new model; --rerun asks the same model again."""
+    """A route change asks the new model; --rerun asks the same model again."""
 
     pairs = _pairs("a")
     first = judge_pairs(repository, KIND, pairs, execute=_Judge(["same"], producer="model-a"))
@@ -174,7 +174,7 @@ def test_a_judge_without_a_producer_is_refused(repository):
 
 
 def test_a_concurrent_worker_skips_a_claimed_pair_and_never_pays_twice(repository):
-    """Review F5: the second worker checks the pair while the first is calling."""
+    """The second worker checks the pair while the first is calling."""
 
     second = _Judge(["same"], producer="fake-judge")
     seen = {}
@@ -195,7 +195,7 @@ def test_a_concurrent_worker_skips_a_claimed_pair_and_never_pays_twice(repositor
 
 
 def test_an_expired_lease_is_reclaimed_and_the_late_verdict_is_fenced_out(repository):
-    """Review F5: a worker whose lease expired cannot land a second, conflicting verdict."""
+    """A worker whose lease expired cannot land a second, conflicting verdict."""
 
     clock = {"now": "2026-10-01T00:00:00+00:00"}
 
@@ -223,7 +223,7 @@ def test_a_failed_call_releases_its_claim(repository):
 
 
 def test_a_stop_that_is_not_an_exception_releases_its_claim_and_propagates(repository):
-    """C5 Codex re-review F6: a ``BaseException`` stop (a note's consent withdrawn before the
+    """A ``BaseException`` stop (a note's consent withdrawn before the
     pair's request) unwinds the run, but never leaves the pair's lease behind."""
 
     class Stopped(BaseException):
@@ -244,7 +244,7 @@ def test_a_stop_that_is_not_an_exception_releases_its_claim_and_propagates(repos
 
 
 def test_a_partially_backfilled_replacement_model_never_ranks(repository):
-    """Review F8 (Slice 1 §9.6): until the new model covers what the old one
+    """Until the new model covers what the old one
     covers, the old index ranks and the replacement's partial index is unused."""
 
     from learnloop.matching.shortlist import active_model
@@ -273,7 +273,7 @@ def test_a_partially_backfilled_replacement_model_never_ranks(repository):
 
 
 def test_a_cutoff_applies_only_to_the_vectors_it_was_measured_on():
-    """Review F7: a cutoff names model, width, recipe and prefix; others are refused."""
+    """A cutoff names model, width, recipe and prefix; others are refused."""
 
     from types import SimpleNamespace
 
@@ -289,7 +289,7 @@ def test_a_cutoff_applies_only_to_the_vectors_it_was_measured_on():
     assert compatible_cutoff(None, kind, model_id=MODEL, dims=4096) == (None, "top_k_only", None)
 
 
-# -- second review F6: what a later kind (learner-text gaps) needs from the step ----------
+# -- what another kind (learner-text gaps) needs from the step ----------------------------
 
 #: An ASYMMETRIC kind: a learner's stated prerequisite (an ephemeral query,
 #: embedded once with the query prompt) against stored learning objectives.
@@ -330,8 +330,8 @@ class _Verifier(_Judge):
 
 
 def test_the_judge_label_is_the_executors_and_reuse_is_per_label(repository):
-    """The ledger's ``judge`` is a parameter of the executor (a later stage
-    logs a second judge, e.g. the Decider, beside the LLM), and a verdict
+    """The ledger's ``judge`` is a parameter of the executor (a second judge,
+    e.g. the Decider, can log beside the LLM), and a verdict
     from one judge label is not "already judged" for another."""
 
     judge_pairs(repository, KIND, _pairs("a"), execute=_Judge(["same"]))

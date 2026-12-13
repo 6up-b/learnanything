@@ -1,4 +1,4 @@
-"""Curriculum C5's migration 231 (spec_deliverable_curriculum_v1 §10.2, §12 C5).
+"""Migration 231: a linked note as a source of learner text gaps.
 
 ``learner_text_gaps.source_kind`` and ``learner_text_gap_jobs.source_kind``
 gain ``learner_note`` (a linked note's snapshot, read for gaps by opt-in) in a
@@ -114,10 +114,9 @@ def _upgrade(tmp_path: Path) -> Path:
     objects = {table: _objects(database, table) for table in TABLES[:2]}
     with upgrade_allowance(UPGRADE_TEST_HELPER):
         applied = apply_migrations(database)
-    # Learner data-relax 2's 230 (help_assists.work_md, not a table read here) lands first;
-    # RW5d P3's 232 (help_assists and figure_predictions), curriculum C2b's 233 (learner_notes) and
-    # teacher TE1's 234 (its own tables and source_tool_calls) follow; none is read here.
-    # Follow-ups Nov 2's 235 (learner_text_gap_reversals) and teacher TE1b's 236 (router tables), not read here, follow too.
+    # 230 (help_assists.work_md, not a table read here) comes first; 232 (help_assists and
+    # figure_predictions), 233 (learner_notes), 234 (the teacher's tables and source_tool_calls),
+    # 235 (learner_text_gap_reversals), 236 (router tables) and the later migrations follow; none is read here.
     assert [migration.version for migration in applied] == migrations_from(230)
     assert {table: _rows(database, table) for table in TABLES} == before  # every row, id and value survives
     for table, shape in columns.items():
@@ -149,7 +148,7 @@ def _check_widened(database: Path) -> None:
                 connection.execute(
                     "INSERT INTO learner_text_gap_jobs (id, source_kind, source_id, created_at, updated_at) "
                     "VALUES (?, ?, 'q_2', ?, ?)", (f"job_bad_{bad}", bad, NOW, NOW))
-        # One job and one gap per source, as before.
+        # One job and one gap per source: the rebuild keeps it.
         with pytest.raises(sqlite3.IntegrityError):
             connection.execute(
                 "INSERT INTO learner_text_gap_jobs (id, source_kind, source_id, created_at, updated_at) "
@@ -189,8 +188,8 @@ def test_231_classifies_nothing_new():
     sql = next(m for m in discover_migrations() if m.version == 231).path.read_text()
     created = {line.split()[2] for line in sql.splitlines() if line.startswith("CREATE TABLE")}
     assert created == {"learner_text_gaps__231", "learner_text_gap_jobs__231"}  # renamed onto the old names
-    # AD's guard (spec §9.4): no AD operation reaches the gap jobs (unclassified there, so an AD read
-    # of one is refused as unclassified); router objective RO2 registered the gaps themselves for its
+    # AD's guard: no AD operation reaches the gap jobs (unclassified there, so an AD read of one is
+    # refused as unclassified); the router objective registers the gaps themselves for its history
     # card's rung H3 (PROTECTED: read only by the rules), and the notes' own tables stay PROTECTED.
     from learnloop.adaptive_difficulty import protected_tables as PT
 

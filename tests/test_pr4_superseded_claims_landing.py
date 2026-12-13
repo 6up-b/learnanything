@@ -1,9 +1,9 @@
-"""Landing of mobile PR-3/PR-4 onto main (``docs/reviews/mobile-pr3-pr4.md``, "Landing onto main").
+"""The kept replaced claims beside the phone's attempt write (``docs/reviews/mobile-pr3-pr4.md``, "Landing onto main").
 
 Interaction (i): the kept replaced claims' replace seam (successor mvp-0.36,
 ``Repository.replace_learner_claim``, atomic with the LO's re-anchor) against
-PR-4's attempt write (successor mvp-0.37)
-and PR-4's session ownership, in one session on the desktop sidecar:
+the attempt-content successor's attempt write (mvp-0.37) and the phone's session
+ownership, in one session on the desktop sidecar:
 
 * the desktop starts a session and answers an item, retires it ``too_easy``
   (the first learner report on its LO), then answers a second item of the
@@ -12,9 +12,9 @@ and PR-4's session ownership, in one session on the desktop sidecar:
   vault). The second report replaces the first (kept, ``superseded_by``) and
   re-anchors the LO; the attempt's write keeps the retired row closed and its
   content hash as the retirement left it;
-* a retirement is not session-scoped (spec_mobile_tailnet_v1 §9.5 lists the
-  session-scoped writes that check ownership: the submit's acceptance is one,
-  ``retire_practice_item`` is not), so after a phone adopts the session the
+* a retirement is not session-scoped (of the session-scoped writes that check
+  ownership, the submit's acceptance is one, ``retire_practice_item`` is not),
+  so after a phone adopts the session the
   desktop's submit is ``session_moved`` and writes nothing, while its
   retirement of another item still lands, with its own claim and re-anchor;
 * a shadow rebuild agrees with live: 0/0/0.
@@ -98,7 +98,7 @@ def _attempts(repository: Repository) -> int:
 
 def _retire_before_the_attempt_commits(monkeypatch, paths, item_id: str) -> dict:
     """Another writer retires ``item_id`` too_easy after the answer was graded
-    and before the attempt's transaction opens (PR-2's reverse race, here
+    and before the attempt's transaction opens (the reverse race, here
     with mvp-0.36's replace seam inside the retirement)."""
 
     original = attempts_module.apply_attempt

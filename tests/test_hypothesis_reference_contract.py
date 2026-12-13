@@ -1,4 +1,4 @@
-"""Codex sources-build review F13: one hypothesis-reference contract for the
+"""One hypothesis-reference contract for the
 published tool schemas and the adapters, and the named-gap target mapping."""
 from __future__ import annotations
 

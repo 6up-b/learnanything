@@ -1,4 +1,4 @@
-"""R12: Next never leaves a ready probe unserved with the answer held. Every surface, plan state and
+"""Next never leaves a ready probe unserved with the answer held. Every surface, plan state and
 workflow state, through the real handlers, with the fetch of the next step the screen makes while
 feedback shows (``dailyPlan.ts``). Each cell asserts one thing: the next thing served is the probe,
 or the feedback is released and Next goes on.
@@ -246,7 +246,7 @@ def test_the_matrix(tmp_path, monkeypatch, surface, plan, closes, state):
         desk.jobs(AuthorFake(error=RuntimeError("provider down")))
         row = wf.attempt_workflow(repository, attempt_id)
         assert row["state"] == wf.PENDING and row["chosen_ref"] == router.WAIT
-        assert row["feedback_released_at"] and row["exposed_at"]  # §6.0: released now, the later probe labelled
+        assert row["feedback_released_at"] and row["exposed_at"]  # released now, the later probe labelled
         assert desk.call("followup_next", {"attemptId": attempt_id})["action"] == "continue"
     else:
         desk.jobs(fake)
@@ -314,18 +314,18 @@ def test_a_wait_outlasting_its_plan_is_served_by_a_later_plan_with_its_answer_la
         "sessionId": desk.session, "practiceItemId": row["practice_item_id"], "answerMd": "An answer.",
         "attemptType": "diagnostic_probe", "latencySeconds": 40, "probePresentationId": contract["presentationId"],
     })
-    # §6.0: the label held, so its answer couldn't close the factor.
+    # The label held, so its answer couldn't close the factor.
     assert wf.attempt_workflow(desk.repository, attempt_id)["state"] == wf.SETTLED
     observation = desk.repository.causal_discriminating_observations(factor_id=row["factor_id"])[0]
     assert not observation["admitted"]
     assert desk.repository.unresolved_cause_factor(row["factor_id"])["status"] == "open"
 
 
-# -- F21 and R13: Next reads placement itself ------------------------------------------------------
+# -- Next reads placement itself -------------------------------------------------------------------
 
 
 def _displaced_probe(tmp_path, monkeypatch):
-    """Codex's reproduction: the fetch places a ready probe, then the minutes are cut until it's displaced.
+    """The reproduction: the fetch places a ready probe, then the minutes are cut until it's displaced.
 
     The process's router runtime draws on a pinned block-drawing seed (refactor bug ledger D-14): on fresh decision ids
     the objective's mix drew stop at the floor about one run in twenty-five, which closed the plan these tests need

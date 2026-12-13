@@ -1,7 +1,7 @@
-"""ING M6 — Create study map (bootstrap synthesis) end-to-end.
+"""Create study map (bootstrap synthesis) end-to-end.
 
 Small fixture library (explanatory textbook + exam) -> set -> role-specific
-inventories -> create_study_map -> §8.7 gates pass -> dependency-closed proposal
+inventories -> create_study_map -> synthesis gates pass -> dependency-closed proposal
 -> accept under lock -> facets/blueprints/criteria in the vault +
 entity_source_links + replay-identical rebuild + no lock refusal + exam
 alignment + held-out wording absence. Canned codex payloads, zero network.
@@ -126,7 +126,7 @@ def test_bootstrap_end_to_end_applies_learnable_map(tmp_path):
     assert pi.grading_rubric is not None
     assert pi.grading_rubric.criteria[0].targets[0].facet == "facet_symmetry_definition"
 
-    # entity_source_links written for the facet (§9.1).
+    # entity_source_links written for the facet.
     links = repo.entity_source_links(entity_type="facet", entity_id="facet_symmetry_definition")
     assert links and links[0]["revision_id"] == "rev_text"
 
@@ -262,9 +262,9 @@ def test_exam_shifts_blueprint_distribution(tmp_path):
 
 
 def test_a_vault_whose_facets_used_to_be_locked_still_bootstraps(tmp_path):
-    """Bootstrap refused (``subject_identity_locked``) in any vault with a locked
-    facet, even for a new subject. Facet locks were removed (owner,
-    2026-10-12): a goal-scoped facet no longer stops a new study map, and a
+    """A vault with a goal-scoped facet, where a facet lock once refused
+    bootstrap (``subject_identity_locked``) even for a new subject. There are
+    no facet locks: a goal-scoped facet does not stop a new study map, and a
     rebuild that rewords an existing facet writes a facet version when its
     proposal applies."""
 
@@ -552,10 +552,9 @@ def test_cross_shard_same_title_concepts_consolidate_deterministically(tmp_path)
     # Both shards emitted "Symmetric matrix"; only one concept survives while
     # both shards' LOs/practice items are kept and still resolve.
     assert result.item_counts["concept"] == 1
-    # Plan item 5.4 / Meas D2: the two shards emit byte-identical facets, so the
-    # mint gate aliases shard 2's copies into shard 1's rather than minting 4 rows
-    # for 2 atoms: the near-duplicate firehose D2 exists to stop, at its
-    # smallest scale.
+    # The two shards emit byte-identical facets, so the mint gate aliases shard
+    # 2's copies into shard 1's rather than minting 4 rows for 2 atoms: the
+    # near-duplicate firehose the gate exists to stop, at its smallest scale.
     assert result.item_counts["facet"] == 2
     aliased = [
         d for d in result.gate_diagnostics
@@ -826,10 +825,11 @@ def test_auto_repair_drops_criterion_id_dependencies(tmp_path):
 
 
 def test_a_fresh_synthesis_after_a_gate_failure_pays_for_a_fresh_answer(tmp_path):
-    """D-9's bootstrap half: the shard result and the pass checkpoint replayed
-    the rejected answer, so the card's fresh Retry (after its zero-model repair
-    failed) met the same gates at zero cost, forever. A gate failure drops
-    them; the preserved candidate stays for the repair."""
+    """Ledger row D-9's bootstrap half. The defect: the shard result and the
+    pass checkpoint replayed the rejected answer, so the card's fresh Retry
+    (after its zero-model repair failed) met the same gates at zero cost,
+    forever. A gate failure drops them; the preserved candidate stays for the
+    repair."""
 
     def builder(context, n):
         payload = _default_payload(context)
@@ -937,8 +937,8 @@ def test_synthesis_progress_reports_shard_and_stage_messages(tmp_path):
 def _payload_with_integration(capability):
     """Default payload, with an `integration` component on the sole recipe.
 
-    ``capability=None`` exercises the undeclared arm (the case that used to be
-    silently defaulted to ``coordination``).
+    ``capability=None`` exercises the undeclared arm (the case a parse-time
+    default would silently make ``coordination``).
     """
 
     def builder(context, _call_index):

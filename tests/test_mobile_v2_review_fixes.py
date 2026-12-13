@@ -1,17 +1,17 @@
-"""Mobile v2 stage V2, the Codex review's findings (docs/reviews/phone-v2-codex-review.md), reproduced.
+"""The phone's V2 rows: defects reproduced from their review (docs/reviews/phone-v2-codex-review.md).
 
-* F1: a phone's plan write that names no open session (none, an unknown one, an ended one) is refused
+* A phone's plan write that names no open session (none, an unknown one, an ended one) is refused
   while the desktop owns the open session; with no open session, its pre-session minutes chip works.
-* F2: ``plan_learner_pick`` is a serving door: the phone's pick of an item its step filter holds is
+* ``plan_learner_pick`` is a serving door: the phone's pick of an item its step filter holds is
   refused before anything is served or written.
-* F4: a stop the chooser draws at a phone boundary while work it left for the desktop is open is that
+* A stop the chooser draws at a phone boundary while work it left for the desktop is open is that
   stop, logged once; the held work stays the desktop's next Next, and the plan closes on that stop
   afterwards with no second draw.
-* F5: the serve of the day's randomized check says ``noHelp`` to the phone, so a question restored from
+* The serve of the day's randomized check says ``noHelp`` to the phone, so a question restored from
   a checkpoint is as cold as the step that opened it; the desktop's serve is unchanged.
-* F6: a desktop step whose session the phone adopted during its slow work commits nothing.
+* A desktop step whose session the phone adopted during its slow work commits nothing.
 
-F3 (the follow-up panel through the real phone handlers) is in ``tests/test_mobile_v2_followup.py``.
+The follow-up panel through the real phone handlers is in ``tests/test_mobile_v2_followup.py``.
 No model and no network.
 """
 
@@ -35,7 +35,7 @@ def _desktop_session(paths):
     return ctx, _call(ctx, "start_session", {"availableMinutes": 25})["sessionId"]
 
 
-# -- F1 ---------------------------------------------------------------------------------------------
+# -- a plan write that names no open session --------------------------------------------------------
 
 
 def test_f1_a_phone_write_naming_no_open_session_is_refused_while_the_desktop_owns_one(plan_world):
@@ -71,7 +71,7 @@ def test_f1_the_desktops_sessionless_write_answers_as_before(plan_world):
     assert _call(_desktop(paths.root), "set_plan_minutes", {"minutes": 30})["enabled"] is True
 
 
-# -- F2 ---------------------------------------------------------------------------------------------
+# -- plan_learner_pick is a serving door ------------------------------------------------------------
 
 
 def test_f2_the_phones_pick_of_a_held_item_is_refused_before_anything_is_served(plan_world):
@@ -96,7 +96,7 @@ def test_f2_the_desktops_pick_of_the_same_item_is_served(plan_world):
     assert step["kind"] == "item" and step["practiceItemId"] == HELD
 
 
-# -- F4 ---------------------------------------------------------------------------------------------
+# -- a stop drawn at a phone boundary --------------------------------------------------------------
 
 
 def test_f4_a_stop_drawn_past_held_work_keeps_that_work_for_the_desktop_and_closes_after_it(plan_world, monkeypatch):
@@ -165,7 +165,7 @@ def test_f4_the_pending_stop_lapses_when_a_minutes_tap_re_plans(plan_world, monk
     assert engine._stop_pending(record) is None
 
 
-# -- F5 ---------------------------------------------------------------------------------------------
+# -- the randomized check says noHelp to the phone ------------------------------------------------
 
 
 def test_f5_the_open_randomized_check_is_named_cold_until_it_is_answered(tmp_path):
@@ -212,7 +212,7 @@ def test_f5_the_phones_serve_of_the_check_says_no_help_and_the_desktops_is_uncha
     assert "noHelp" not in _call(ctx, "get_practice_item", {"practiceItemId": "pi_b1", "sessionId": session_id})
 
 
-# -- F6 ---------------------------------------------------------------------------------------------
+# -- a desktop step whose session the phone adopted -----------------------------------------------
 
 
 def test_f6_a_desktop_step_whose_session_moved_during_its_work_commits_nothing(plan_world, monkeypatch):

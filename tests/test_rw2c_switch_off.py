@@ -1,11 +1,11 @@
-"""Reader workbench RW2c: switched off, byte-identical to the base (spec_reader_workbench_v1 §5.10; stage note 4).
+"""The Reader workbench's help outcomes, examples, compared methods and drawn passages: off, byte-identical to the base.
 
 With ``workbench.help_outcomes_enabled``, ``.examples_enabled``,
 ``.compare_methods_enabled`` and ``.passage_draw_enabled`` all off, one help
 sequence (``tests/rw2c_base_sequence.py``) gives the hint writer exactly the
 prompts, the chooser exactly the states, and the workbench exactly the
 payloads, rows and config DTO that the base code (``7e7bdff1b``) gives. With
-them on, the same sequence differs where RW2c acts (so the pin is not
+them on, the same sequence differs where the switches act (so the pin is not
 vacuous). Every new key is classified in the parameter registry. Fakes only.
 """
 
@@ -53,7 +53,7 @@ def test_with_all_four_switches_off_the_sequence_equals_the_base_codes(tmp_path)
     import learnloop
 
     at_tip = _run_sequence(Path(learnloop.__file__).resolve().parents[2], tmp_path / "vault-tip")
-    # The pin covers what RW2c could change: the writer's prompts, the
+    # The pin covers what the switches could change: the writer's prompts, the
     # chooser's states, the payloads (hints, bridges, the restored state).
     assert len(at_base["writer_contexts"]) == 2 and len(at_base["chooser_states"]) >= 2
     assert at_base["payloads"]["bridge_1"]["result"]["status"] == "ready"
@@ -64,8 +64,8 @@ def test_with_all_four_switches_off_the_sequence_equals_the_base_codes(tmp_path)
 
 def _unsnapshotted(value):
     """``value`` with the session's assessment contract id cleared. The pinned vault is ``mvp-0.6``, below the floor:
-    the base code took no snapshot there (its tag gate), and since refactor D6 every vault that opens takes one, which
-    RW2c's switches do not touch."""
+    the base code took no snapshot there (its tag gate), and every vault that opens now takes one, which
+    the four switches do not touch."""
 
     if isinstance(value, dict):
         return {key: (None if key == "assessmentContractVersionId" else _unsnapshotted(item))

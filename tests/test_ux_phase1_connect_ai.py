@@ -1,4 +1,4 @@
-"""The one sheet: connect an AI, and say OK once before LearnLoop uses AI at all (ux_learnloop_v1 §6.6, Q4).
+"""The one sheet: connect an AI, and say OK once before LearnLoop uses AI at all.
 
 The OK covers every use of AI and every provider (``learnloop.ai.model_use``): it is recorded once in the
 library's config (with the date and the version of the words it was given under), travels to libraries created
@@ -63,7 +63,7 @@ def test_one_ok_records_consent_for_the_connected_provider(tmp_path, monkeypatch
     assert before["consented"] is False
     assert before["needs"] == "consent"
     # The AI this library is set up with, named as the learner knows it
-    # (usability round 2: a Codex user's OK said only "ChatGPT").
+    # (a Codex user's OK must not say only "ChatGPT").
     assert before["providerLabel"] == "Codex (your ChatGPT account)"
     # The one sheet's words: every use, and what goes where behind "What's sent".
     assert before["title"] == "Before LearnLoop uses AI"
@@ -73,7 +73,7 @@ def test_one_ok_records_consent_for_the_connected_provider(tmp_path, monkeypatch
     )
     sent = before["whatsSent"]
     assert sent[0].startswith("To Codex (your ChatGPT account): passages of your books")
-    # Tier 1 (mvp-0.22, the Decider landing): the one OK also names what the
+    # Tier 1 (mvp-0.22): the one OK also names what the
     # Decider's small judgments send to Perplexity, as Settings discloses it
     # (tests/test_decider_landing.py).
     assert before["deciderNote"] in sent and "Perplexity, through OpenRouter" in before["deciderNote"]
@@ -114,7 +114,7 @@ def test_without_a_ready_route_the_sheet_asks_to_connect(tmp_path, monkeypatch):
     payload = call(ctx, "get_ai_connection", {})
     assert payload["canAuthor"] is False
     assert payload["needs"] == "connect" and payload["consented"] is False
-    # The OK comes first and needs nothing connected (owner, 2026-11-20); connecting is still asked for.
+    # The OK comes first and needs nothing connected; connecting is still asked for.
     out = call(ctx, "connect_ai", {"provider": "current"})
     assert out["consented"] is True and out["needs"] == "connect"
     assert set(_consent(root)) == {"model_use"}
@@ -134,7 +134,7 @@ def test_continue_with_chatgpt_routes_every_use_case_to_the_plan(tmp_path, monke
     profile = config.ai.providers["chatgpt"]
     assert (profile.type, profile.model) == ("chatgpt_plan", "gpt-test-fast")
     routing = config.ai.routing
-    # Plan-first transport T1: each use case at the effort tier of its default
+    # Plan-first transport: each use case at the effort tier of its default
     # route; the tiers copy [ai.providers.chatgpt], so they serve the chosen slug.
     from learnloop.config.schema import DEFAULT_SERVING_TASK_ROUTES
 
@@ -189,9 +189,9 @@ def test_openrouter_needs_its_key(tmp_path, monkeypatch):
 
 
 def test_quick_add_reads_the_recorded_ok_instead_of_asking_per_build(tmp_path):
-    """The deliberate Quick add path (kept reachable) no longer asks for a
+    """The deliberate Quick add path (kept reachable) does not ask again for a
     checkbox the learner already answered once: the synthesis consent entry
-    carries the recorded OK (spec §10 item 1.7)."""
+    carries the recorded OK."""
 
     from learnloop.content.pipeline.quick_add import plan_quick_add
     from learnloop.content.pipeline.jobs import DurableIngestJobs
@@ -213,7 +213,7 @@ def test_quick_add_reads_the_recorded_ok_instead_of_asking_per_build(tmp_path):
 
     before = synthesis_consent()
     assert before["granted"] is False
-    # Plan-first transport T1: a new library's builds route to the plan's tiers (one "chatgpt" OK).
+    # Plan-first transport: a new library's builds route to the plan's tiers (one "chatgpt" OK).
     grant_consent(root, "chatgpt")
     after = synthesis_consent()
     assert after["granted"] is True
@@ -244,7 +244,7 @@ def test_a_sign_in_an_upload_ok_or_a_fallback_choice_is_not_the_ok(tmp_path, mon
                       ("ai", "consent", "whole_files_zai", "granted_at"): "2026-10-13T09:00:00Z",
                       ("ai", "consent", "whole_files_zai", "data_flow"): "whole_files"})
     ctx.reload(maintenance=False)
-    # "Use OpenRouter instead" for one action (T1 redesign D) picks the provider; it was the build's consent before.
+    # "Use OpenRouter instead" for one action picks the provider; it is not the build's consent.
     granted = route(provider="openrouter", subscription=False, consent_key="openrouter")
     monkeypatch.setattr(first_run, "authoring_route_for",
                         lambda vault: type(granted)(**{**granted.__dict__, "granted": True}))

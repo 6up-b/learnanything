@@ -267,7 +267,7 @@ def _surprising_attempt(loaded, repository):
 
 
 def test_score_mode_fires_on_surprising_failure_and_logs_scores(tmp_path, monkeypatch):
-    # D2a: from mvp-0.21 (voi_stopping) a follow-up is queued only while its value pays for its
+    # From mvp-0.21 (voi_stopping) a follow-up is queued only while its value pays for its
     # minutes; pin the candidates' minutes low (as test_voi_stopping does) so it pays here.
     _minutes(monkeypatch, 0.01)
     loaded, repository = _score_mode_vault(tmp_path)

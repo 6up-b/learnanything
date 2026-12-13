@@ -468,8 +468,8 @@ def test_learning_outcome_labels_compute_all_intervening_counts_in_one_read(
             """
         ).fetchall()
 
-    # One current-row lookup + one grouped source/range query.  Previously this
-    # was 2 + one COUNT query for every source (up to 22 reads per attempt).
+    # One current-row lookup + one grouped source/range query, not 2 + one COUNT
+    # query for every source (up to 22 reads per attempt).
     assert len(_read_statements(statements)) == 2
     assert {
         row["source_attempt_id"]: row["intervening_attempt_count"] for row in rows

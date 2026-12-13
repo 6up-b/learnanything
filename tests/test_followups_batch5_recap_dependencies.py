@@ -1,11 +1,11 @@
-"""Follow-ups batch 5, Codex review (job 20261102-102846-iWwlFV): an earlier lesson's recap carries the
-protection dependencies of everything it could have been written from.
+"""An earlier lesson's recap carries the protection dependencies of everything it could have been written
+from.
 
-* F1: a recap inherited from an earlier lesson (through the brief's ``last_lessons`` or a ``read_history``
+* a recap inherited from an earlier lesson (through the brief's ``last_lessons`` or a ``read_history``
   result) is part of what a lesson relied on: lesson 2 quotes lesson 1's recap of passage P without reading
   P itself; once P is held out, a fresh lesson leaves out lesson 2's recap as well as lesson 1's. Checked
   transitively, memoized, and fail closed when an inherited recap's lesson cannot be found.
-* F2: a Reader note the lesson was given (its header in ``your_notes``, its text through ``read_note``) is
+* a Reader note the lesson was given (its header in ``your_notes``, its text through ``read_note``) is
   part of it too: once only the note's own source becomes protected, the recap is left out. The note is
   resolved from its link row (append-only), so later link changes cannot drop the dependency.
 
@@ -75,7 +75,7 @@ def _rewrite_open(repository, lesson_id, change):
                                         (json.dumps(payload), turn_id))
 
 
-# --- F1: inherited recaps ----------------------------------------------------------------------------
+# --- inherited recaps --------------------------------------------------------------------------------
 
 
 def test_f1_a_recap_inherited_through_last_lessons_is_left_out_with_its_source(tmp_path):
@@ -130,13 +130,13 @@ def test_f1_an_inherited_recap_whose_lesson_cannot_be_found_fails_closed(tmp_pat
     assert not B.recap_admissible(load_vault(paths.root), repository, second)
 
 
-# --- F2: notes the lesson was given ------------------------------------------------------------------
+# --- notes the lesson was given ----------------------------------------------------------------------
 
 LAY_SENTINEL = "LAYRECAPSENTINEL-5e07"
 
 
 def _noted(tmp_path):
-    """C4's deliverable vault with a Reader note beside Lay's eigenvector section (ext_lay s2) linked to
+    """The deliverable vault with a Reader note beside the eigenvector section (ext_lay s2) linked to
     lo_eigen by the path's judgment; the lesson's own book comes from ext_book."""
 
     paths, repository, ctx, goal_id, _corpus, _notes = _deliverable(tmp_path)
@@ -225,7 +225,7 @@ def test_f2_without_the_notes_check_a_lesson_that_was_given_notes_fails_closed(t
     assert B.recap_admissible(vault, repository, first, notes_check=TN.notes_still_deliverable)
 
 
-# --- Codex re-review F3: a long chain of inherited recaps ---------------------------------------------
+# --- a long chain of inherited recaps -----------------------------------------------------------------
 
 
 def _synthetic_chain(monkeypatch, length, *, last=None, back_edge=None):

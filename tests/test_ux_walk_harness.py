@@ -395,7 +395,7 @@ def test_the_phone_scrolls_by_a_swipe_and_the_desktop_by_the_wheel(driver_module
 
 
 class _RegionWebDriver(_ScrollingWebDriver):
-    """The desktop as round 4's walks met it: the middle of the window falls on a book window's frame,
+    """The desktop as a walk met it: the middle of the window falls on a book window's frame,
     beside its text column, where nothing scrolls; the page answers with the regions that can, and,
     after the wheel, with what actually moved (``moved``: what its scroll positions say)."""
 
@@ -454,7 +454,7 @@ def test_the_desktop_wheel_turns_over_the_region_that_scrolls_not_the_frame_besi
     assert desktop.webdriver.asked[-1][3] == "5.1 Eigenvalues"
     assert said == f'scroll down in "{TEXT}"'
 
-    # No region can move that way: the page's own scroll, at the middle, as before.
+    # No region can move that way: the page's own scroll, at the middle.
     desktop.webdriver = _RegionWebDriver(driver_module, {"regions": []}, {"moved": 300, "page": True, "name": ""})
     assert desktop.run(client.parse(["scroll", "down"])) == ("scroll down", {"aimed_at": None, "moved": "the page"})
     assert _wheel_at(desktop) == (690, 440)

@@ -1,4 +1,4 @@
-"""Modelling-paper observation 1: the lesson weight's drift is held at ``p_max`` on two paths and not on a third.
+"""The lesson weight's drift is held at ``p_max`` on two paths and not on a third.
 
 ``learner.lesson_weight.trajectory_success`` and ``forecast_p_a`` grow a state's logit variance by
 ``sigma2_drift`` per day and hold it at ``mastery.p_max``, as mastery's own ``predicted_logit_variance`` does.

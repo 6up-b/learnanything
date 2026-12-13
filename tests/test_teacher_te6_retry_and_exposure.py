@@ -1,4 +1,4 @@
-"""Teacher TE6: a lesson's generated delayed check across a job retry, its exposure rule and its readings.
+"""Generated delayed checks: a lesson's generated delayed check across a job retry, its exposure rule and its readings.
 
 A retry that read an admitted check before the close never screens it again after the close did. The self-grade
 disclosure of the exact frozen, unchanged submission is not an exposure of the check it answers. Exposure while the

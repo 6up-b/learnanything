@@ -1,7 +1,7 @@
-"""Mobile M2a: the ``/rpc`` adapter and the secondary workers (spec §3.1, §4.5, §6.2).
+"""The phone host: the ``/rpc`` adapter and the secondary workers.
 
-G2's new endpoints, G3 (the allowlist by enumerating the registry, each constraint),
-G11 (provenance through the real host) and the part of G12 the host owns.
+The new endpoints, the allowlist (by enumerating the registry, each constraint),
+provenance through the real host, and the part of the queue revision the host owns.
 """
 
 from __future__ import annotations
@@ -46,7 +46,7 @@ def world(tmp_path, monkeypatch):
         yield Phone(client, device), app.state.host, repository, paths, grader
 
 
-# -- G3: the allowlist ---------------------------------------------------------
+# -- the allowlist -------------------------------------------------------------
 
 
 def test_the_allowlist_is_the_m2_row_and_every_name_is_a_registered_method():
@@ -58,7 +58,7 @@ def test_the_allowlist_is_the_m2_row_and_every_name_is_a_registered_method():
     assert {entry.name for entry in ALLOWLIST.values() if entry.kind == "long" and entry.milestone == "M2"} == {
         "submit_attempt", "submit_dont_know", "answer_grading_clarification",
     }
-    # LF: Lessons you can find (the owner's Q5), the phone's read of the open lessons.
+    # LF: Lessons you can find, the phone's read of the open lessons.
     assert {entry.milestone for entry in ALLOWLIST.values()} == {"M2", "V2", "V3", "V4", "IH0", "IH3", "LF", "WB3"}
     with pytest.raises(TypeError):
         ALLOWLIST["run_cli_command"] = object()  # type: ignore[index]
@@ -92,7 +92,7 @@ def test_a_malformed_envelope_is_400(world, body):
     assert response.status_code == 400
 
 
-# -- G3: each constraint, through the adapter ---------------------------------
+# -- each constraint, through the adapter -------------------------------------
 
 
 @pytest.mark.parametrize("method,params,field", [
@@ -155,7 +155,7 @@ def test_validation_errors_never_echo_the_learners_text(world):
     assert "my private answer" not in json.dumps(error)
 
 
-# -- §6.2: translation ---------------------------------------------------------
+# -- translation ---------------------------------------------------------------
 
 
 @pytest.mark.parametrize("code,status,retryable", [
@@ -232,7 +232,7 @@ def test_a_full_rpc_queue_answers_host_busy_and_recovers(world, monkeypatch):
     assert phone.error("get_session", {"sessionId": "s"})[0] == 404
 
 
-# -- §6.1: authentication on the new endpoints ----------------------------------
+# -- authentication on the new endpoints ---------------------------------------
 
 
 @pytest.mark.parametrize("path", ["/api/v1/queue-revision", "/api/v1/jobs/j1", "/api/v1/submissions/s1"])
@@ -302,7 +302,7 @@ def test_a_status_poll_is_not_logged_and_a_request_log_names_the_allowlisted_met
     assert logged == ["rpc:start_session", "/rpc", "rpc:get_session"]
 
 
-# -- serving through the host: §6.4, §6.8, G9, G11 --------------------------------
+# -- serving through the host ----------------------------------------------------
 
 
 def test_the_phone_is_served_from_the_real_handlers_as_a_secondary(world):
@@ -365,7 +365,7 @@ def test_a_desktop_only_item_is_refused_at_each_door_and_counted(world):
 
 
 def test_a_yaml_change_reaches_the_next_request_after_the_window(world):
-    """G12: at most 2 s; the window is opened by hand so the test does not sleep."""
+    """The queue revision's window: at most 2 s; the window is opened by hand so the test does not sleep."""
 
     phone, host, repository, paths, _grader = world
     session = phone.start()
@@ -410,7 +410,7 @@ def test_under_a_serving_plan_the_phones_head_is_served_and_its_surface_is_phone
 
 
 def test_the_kill_switch_takes_the_filter_off_and_the_log_still_says_what_the_phone_showed(world, plan_serves):
-    """Codex review F8, rejected. ``head_served`` orders nothing: it is the decision log's account of
+    """``head_served`` orders nothing: it is the decision log's account of
     a list the phone shows head first, and that stays true with the filter off. Logging the phone's
     head as a list it never showed would be the wrong row in the data this log exists for."""
 
@@ -448,7 +448,7 @@ def test_a_row_below_the_head_is_a_learner_pick_on_the_phones_surface(world, pla
 
 
 def test_the_desktops_offer_under_a_plan_is_still_full_list(tmp_path, plan_serves):
-    """G9: the same change takes no branch for a None origin."""
+    """The same change takes no branch for a None origin."""
 
     from learnloop_sidecar.context import SidecarContext
 
@@ -465,7 +465,7 @@ def test_the_desktops_offer_under_a_plan_is_still_full_list(tmp_path, plan_serve
     ctx.close()
 
 
-# -- the app shell: §4.6, G2 -----------------------------------------------------
+# -- the app shell -------------------------------------------------------------
 
 
 def test_the_shell_is_identity_gated_needs_no_bearer_and_holds_no_vault_data(world, tmp_path):

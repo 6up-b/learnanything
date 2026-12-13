@@ -1,10 +1,10 @@
-"""Closing a sidecar context cancels the jobs it started (test-thread-leak
-Codex review, docs/reviews/test-thread-leak-codex-review.md).
+"""Closing a sidecar context cancels the jobs it started
+(docs/reviews/test-thread-leak-codex-review.md).
 
-F1: a Reader job started from a request (cue discovery here, and every job
+A Reader job started from a request (cue discovery here, and every job
 spawned through ``ctx.background_jobs``) is cancelled by ``ctx.close()`` and
 by the sidecar's EOF: the request in flight finishes, no further request is
-sent, and close joins the job's thread. F2: the post-attempt worker's gaps
+sent, and close joins the job's thread. The post-attempt worker's gaps
 slot, shut down inside a learner-text gap job's first model request, sends no
 second request and releases the job (attempt refunded, checkpoint kept).
 
@@ -64,7 +64,7 @@ class _ReleasingJobs(BackgroundJobs):
         return threads
 
 
-# -- F1 -----------------------------------------------------------------------------------------
+# -- a Reader job is cancelled by close ---------------------------------------------------------
 
 
 def test_closing_the_context_stops_a_running_discovery_before_its_next_request(tmp_path):
@@ -181,7 +181,7 @@ def test_close_is_bounded_when_a_job_does_not_return():
     hold.set()
 
 
-# -- F2 -----------------------------------------------------------------------------------------
+# -- the gaps slot stops inside its request -----------------------------------------------------
 
 
 def _queued_gap_job(tmp_path):

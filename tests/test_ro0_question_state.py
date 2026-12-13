@@ -1,4 +1,4 @@
-"""RO0 rows 1, 2 and 3 at an ask (spec_router_objective_v1 §4): the state a question was asked in."""
+"""The router objective's receipt rows 1, 2 and 3 at an ask: the state a question was asked in."""
 
 from __future__ import annotations
 
@@ -144,7 +144,7 @@ def test_with_the_switch_off_nothing_is_written_whoever_sent_it(tmp_path):
     assert event["reveal_state_json"] is None
     for field_name in QS.PROCESS_FIELDS:
         assert event[field_name] is None, field_name
-    # What is not RO0's is kept.
+    # What the receipts do not own is kept.
     assert event["attempt_progress"] == "no_draft"
 
 
@@ -160,7 +160,7 @@ def test_a_state_that_cannot_be_read_never_fails_the_question(tmp_path, monkeypa
 
 
 def test_the_probability_card_version_records_hints_used_before():
-    # The arms' card reads hints_used_before, which RO0 now populates: an input change (§4 "Readers").
+    # The arms' card reads hints_used_before, which the receipts populate: an input change for that reader.
     assert STATE_VERSION == "llm-probability-state-v4"
 
 

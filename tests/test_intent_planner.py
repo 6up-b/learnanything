@@ -1,8 +1,8 @@
-"""KM5 §11.2 intent-first session composition — SHADOW ONLY.
+"""Intent-first session composition — SHADOW ONLY.
 
 The shadow intent planner selects an intent and ranks within it, logged alongside
-live behavior, but the live queue composition is UNCHANGED. Promotion requires
-held-out gains (not this milestone).
+live behavior, but the live queue composition is UNCHANGED. Promotion would
+require held-out gains.
 """
 
 from __future__ import annotations

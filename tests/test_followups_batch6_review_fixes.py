@@ -1,12 +1,11 @@
-"""Follow-ups batch 6, Codex review fixes F1-F4.
+"""Prebuild plan waits under a live administration, the retry bound, the report's label, the card version.
 
-F1: a prebuild's rich job left waiting for the plan is never asked again, and never sends or
-stores, while its saved context touches the own passage of an item under a live administration
-(spec §10b.2, G-SM29), even when that administration started after the job first met the limit.
-F2: the pass's retry bound counts requeues, not candidates: a paced job never holds the slot of a
-due one. F3: the suggestion report's R_cold comparison is labelled an observed-outcome
-comparison, never an ITT estimate. F4: a card carrying the new released line says so in its
-version.
+A prebuild's rich job left waiting for the plan is never asked again, and never sends or stores,
+while its saved context touches the own passage of an item under a live administration, even when
+that administration started after the job first met the limit. The pass's retry bound counts
+requeues, not candidates: a paced job never holds the slot of a due one. The suggestion report's
+R_cold comparison is labelled an observed-outcome comparison, never an ITT estimate. A card
+carrying the new released line says so in its version.
 
 Fakes only: the judge, the authors, the renderer and the power reader are injected; no network.
 """
@@ -48,7 +47,7 @@ def mains(monkeypatch):
     P.set_power_reader(None)
 
 
-# --- F1: a cold check that starts after the plan wait --------------------------------------------
+# --- a cold check that starts after the plan wait ------------------------------------------------
 
 
 def _cold_on(monkeypatch, vault, span: str) -> str:
@@ -192,7 +191,7 @@ def test_f1_an_unrelated_cold_check_still_lets_the_retry_through(tmp_path, monke
     assert retried == [job["id"]]
 
 
-# --- F2: paced jobs never take a due job's slot ----------------------------------------------------
+# --- paced jobs never take a due job's slot --------------------------------------------------------
 
 
 def test_f2_a_paced_job_first_in_line_never_starves_a_due_one(tmp_path, monkeypatch):
@@ -243,7 +242,7 @@ def test_f2_a_job_that_keeps_meeting_the_limit_yields_the_slot_to_the_least_rece
     assert second.plan_wait_retries == ["job_older"]  # never asked: ahead of the job asked before
 
 
-# --- F3: an observed-outcome comparison, labelled as one ---------------------------------------------
+# --- an observed-outcome comparison, labelled as one -------------------------------------------------
 
 
 def _decision(decision_id: str, *, shown: bool, arm_propensity: float = 0.5) -> dict:
@@ -311,7 +310,7 @@ def test_f3_the_cli_labels_the_r_cold_comparison_with_observed_cold_outcomes(tmp
     assert "ITT difference" not in text.output
 
 
-# --- F4: a card carrying the released line says so in its version ------------------------------------
+# --- a card carrying the released line says so in its version ----------------------------------------
 
 
 def test_f4_a_card_with_a_released_line_moves_its_version_and_te1bs_card_keeps_its_own(tmp_path, shown,
@@ -323,7 +322,7 @@ def test_f4_a_card_with_a_released_line_moves_its_version_and_te1bs_card_keeps_i
     paths, repository = _vault(tmp_path, version=LESSON_SUGGESTIONS_ALGORITHM_VERSION)
     card, _lesson = _start(paths, repository)
     before = _card(paths, repository, "2026-11-03T09:00:00Z")
-    assert before.card_version == CARD_VERSION + SUGGESTION_CARD_SUFFIX  # TE1b's card, unchanged
+    assert before.card_version == CARD_VERSION + SUGGESTION_CARD_SUFFIX  # the suggestion card, unchanged
     SG.respond(load_vault(paths.root), repository, decision_id=card["decision_id"], response="released",
                clock=_clock(hours=3))
     after = _card(paths, repository, "2026-11-03T09:00:00Z")

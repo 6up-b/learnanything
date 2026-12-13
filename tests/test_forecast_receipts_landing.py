@@ -1,7 +1,7 @@
-"""Saved diagnosis forecasts composed with diagnosis input provenance on main.
+"""Saved diagnosis forecasts composed with diagnosis input provenance.
 
-The forecasts stage (built as migration 230, landed as 206) and the
-provenance landing (migration 205) both write inside the diagnosis
+The forecast receipts (migration 206) and the provenance record (migration
+205) both write inside the diagnosis
 transaction (``jobs._persist``), and both read a regrade's re-minted error
 events. These tests pin how they compose:
 
@@ -11,7 +11,7 @@ events. These tests pin how they compose:
   diagnosis and its provenance record still commit;
 * the forecast resolver reads the outcome attempt's error events as they
   stand now. A regrade re-mints them and records which ids replaced which in
-  ``error_event_lineage`` (provenance's Q9, the authority on what a retired
+  ``error_event_lineage`` (the authority on what a retired
   id stands for); the resolver never counts a retired event as a recurrence,
   and a re-minted event of the same pattern still is one.
 """
@@ -61,7 +61,7 @@ def test_the_renumbered_migration_and_its_table_role():
     migrations = {migration.version: migration.name for migration in discover_migrations()}
     assert migrations[205] == "write_provenance"
     assert migrations[206] == "forecast_receipts"
-    # Reader workbench RW2a's 207 landed after it.
+    # Later migrations follow it.
     assert max(migrations) >= 206
     assert role_for_table("forecast_receipts") is TableRole.RECEIPT
     assert role_for_table("text_write_provenance") is TableRole.RAW_LEDGER
@@ -139,7 +139,7 @@ def _lineage(repository, attempt_id: str) -> list[tuple[str | None, str]]:
 def test_the_resolver_reads_the_regraded_events_the_lineage_names_never_a_retired_one(tmp_path):
     # A method-explicit item, so each regrade cites the contract it read and
     # the forecast resolves on it (any other regrade censors the forecast:
-    # test_forecast_receipts' F2 tests).
+    # test_forecast_receipts' censoring tests).
     _paths, vault, repository, diagnosed = _diagnosed(tmp_path, version=LATEST_ALGORITHM_VERSION, method=True)
     presentation = _present(repository, ITEM, block="blk_lineage", when=at(29))
     nxt = _answer(vault, repository, ReviewFakeClient(), answer=WRONG + " again", when=at(30),

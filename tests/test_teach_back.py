@@ -844,7 +844,7 @@ def test_transfer_tier_evidence_mass_is_discounted_symmetrically(tmp_path):
 
 
 def test_with_the_belief_fixes_off_transfer_tier_mass_is_a_core_criterions(tmp_path):
-    # The predecessor (mvp-0.58) exactly, D2a finding 3: full mass on a success, no coverage on a total failure.
+    # The predecessor (mvp-0.58) exactly: full mass on a success, no coverage on a total failure.
     core_mass, transfer_mass, _multiplier = _core_and_transfer_masses(tmp_path, award_transfer=2.0, belief_fixes=False)
     assert core_mass > 0 and transfer_mass == pytest.approx(core_mass)
     core_mass, transfer_mass, _multiplier = _core_and_transfer_masses(tmp_path, award_transfer=0.0, belief_fixes=False)
@@ -912,7 +912,7 @@ def test_finish_records_the_model_grading_source_and_its_grading_run(tmp_path):
     assert grading_run["purpose"] == "grading"
     assert grading_run["status"] == "completed"
     assert grading_run["provider"] == "fake_teach_back"
-    # A split vault (the head) grades a teach-back blind (review F11).
+    # A split vault (the head) grades a teach-back blind.
     assert grading_run["output_schema"] == "BlindGradingProposal"
 
 
@@ -952,7 +952,7 @@ def _init_version_teach_back_mastery(tmp_path, grading_source: str):
     vault = load_vault(vault_root)
     repository = Repository(paths.sqlite_path)
     # A new vault starts at the latest version, where the split grades a
-    # teach-back blind (review F11), so the double serves both contracts.
+    # teach-back blind, so the double serves both contracts.
     client = BlindTeachBackClient(points_by_criterion={"core_definition": 0.5})
     item = vault.practice_items[TEACH_ITEM_ID]
     state = _run_conversation(vault, repository, item, client, answers=["ans 1", "ans 2"], clock=clock)
@@ -1100,7 +1100,7 @@ def test_regrade_teach_back_attempt_without_evidence_falls_back_to_core(tmp_path
     assert regrade_rubric_ids == ["core_definition", "core_geometry", "core_uniqueness"]
 
 
-# ── split vaults: the blind grade's calibration identity (review F11) ─────────
+# ── split vaults: the blind grade's calibration identity ─────────
 
 BLIND_CALIBRATION = ("grading_prompt_v2_blind", "blind_grading_proposal_v1")
 JOINT_CALIBRATION = ("grading_prompt_v1", "grading_proposal_v1")
@@ -1184,7 +1184,7 @@ def _stamped_identities(repository, attempt_id: str) -> list[tuple[str, str]]:
 def test_a_teach_back_grade_is_calibrated_and_replayed_under_its_graders_identity(
     tmp_path, monkeypatch, version, identity
 ):
-    """Review F11: a split vault grades teach-back blind, so its raw grade and
+    """A split vault grades teach-back blind, so its raw grade and
     its calibration lookups use the blind identity, live and on replay
     (teach-back writes no blind record). One graded jointly (stored history:
     no door grades jointly now) keeps the joint one."""
@@ -1215,7 +1215,7 @@ def test_a_teach_back_grade_is_calibrated_and_replayed_under_its_graders_identit
 
 
 def test_a_teach_back_regraded_blind_keeps_the_blind_identity_through_rebuilds(tmp_path, monkeypatch):
-    """Review F11: a teach-back graded jointly (stored history: no door grades
+    """A teach-back graded jointly (stored history: no door grades
     jointly now) and regraded is blind-graded from then on; the regrade's
     replay and every later rebuild select the blind calibration identity."""
 
@@ -1335,8 +1335,8 @@ def test_rubric_tier_defaults_to_core_for_existing_items(tmp_path):
 def test_scheduler_caps_teach_back_items_per_queue(tmp_path):
     # The predecessor's count cap: from mvp-0.21 the teach-back value admission
     # (scheduler._teach_back_value_admission) replaces it, and `voi_stopping.enabled`
-    # off serves the cap exactly. Runs on the head with that switch off; goes with
-    # the switch in D7.
+    # off serves the cap exactly. Runs on the head with that switch off; goes when
+    # the switch does.
     second_item = _teach_item_payload("pi_svd_teach_002")
     _root, vault, repository = _setup(tmp_path, extra_items=[second_item])
     vault.config.voi_stopping.enabled = False

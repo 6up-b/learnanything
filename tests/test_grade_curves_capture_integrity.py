@@ -1,9 +1,9 @@
-"""L4-2's review fix round (``docs/reviews/algorithm-mvp-0.72.md``, "Review fix round"): each test failed before its fix.
+"""Grade curves are captured whatever the writer loaded (``docs/reviews/algorithm-mvp-0.72.md``); each failed first.
 
 A grade records its curve whatever tag the writing process loaded. A process holding the predecessor's config (the
 desktop sidecar, the phone host, a CLI grade, a background job) can commit after another process completed the
-upgrade's freeze; deciding by its cached tag left that epoch uncaptured for good. No replacing insert can delete a
-capture behind the ledger's guards, under its key or under its rowid.
+upgrade's freeze; deciding by its cached tag would leave that epoch uncaptured for good. No replacing insert can delete
+a capture behind the ledger's guards, under its key or under its rowid.
 """
 
 from __future__ import annotations

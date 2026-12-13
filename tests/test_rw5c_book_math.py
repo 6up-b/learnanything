@@ -1,4 +1,4 @@
-"""Reader RW5c: code reads the book's equation through a closed table (spec §5.3)."""
+"""Checked labels: code reads the book's equation through a closed table."""
 
 from __future__ import annotations
 

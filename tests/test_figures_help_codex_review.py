@@ -1,24 +1,24 @@
-"""Reader RW5d P3, Codex review (docs/reviews/reader-rw5d-p3-figures-help-codex-review.md).
+"""Figures as help: the edges, each reproduced (docs/reviews/reader-rw5d-p3-figures-help-codex-review.md).
 
-* **F1.** The answer box's practice session is resolved on the server (it
+* **The session.** The answer box's practice session is resolved on the server (it
   exists, is open, this device owns it, and the submission key is not
   another session's), and a cold take step's token is bound to that identity.
-* **F2.** The reveal reads what the grammar and sketch tiers show: a
+* **The reveal.** The reveal reads what the grammar and sketch tiers show: a
   grammar figure's shaded areas and readouts, formatted as the desktop's
   panels format them.
-* **Step 0 (orchestrator ruling R1).** Attempt hosts are grammar and sketch
+* **Attempt hosts.** Attempt hosts are grammar and sketch
   only: no rich tier on the menu, no rich job, no fuller version, a Manim
   figure refused at ``figure.open`` and ``reader.figure_revise``, and a
   queued attempt-hosted rich job (legacy payloads included) stopped before
-  any model request. The Manim scene is not scanned (F13).
-* **F3.** One row per figure across the hosts of one attempt (the answer
-  box's key handed into Work in Steps: CA2's aliases).
-* **F4.** "Not right?" on a figure open on an attempt host is asked, recorded
+  any model request. The Manim scene is not scanned.
+* **One row.** One row per figure across the hosts of one attempt (the
+  answer box's key handed into Work in Steps: ``attempt_aliases``).
+* **The host.** "Not right?" on a figure open on an attempt host is asked, recorded
   and reveal-checked on that host, whatever host it was first built on.
-* **F5.** Switching figure help off between the build and the delivery stops
+* **The switch.** Switching figure help off between the build and the delivery stops
   the delivery (a build's, ``figure.open``'s and the chooser's line), and the
   build's admission key carries the switch.
-* **F6.** A figure between a hint and the next check is further help, and a
+* **Further help.** A figure between a hint and the next check is further help, and a
   workbench figure row keeps the work it was opened against.
 
 Fakes only: the figure author, the retrieval and the Decider are injected.
@@ -52,7 +52,7 @@ from tests.figures_help_helpers import (
 
 
 # ---------------------------------------------------------------------------
-# F1: the session is the server's, and the token names it
+# the session is the server's, and the token names it
 # ---------------------------------------------------------------------------
 
 def test_f1_an_unknown_or_ended_session_is_refused_before_any_job(tmp_path):
@@ -112,9 +112,9 @@ def test_f1_a_take_step_token_from_another_session_is_not_this_attempts(tmp_path
 
 
 # ---------------------------------------------------------------------------
-# F2: the reveal reads what the grammar and sketch tiers show, as formatted
-# (orchestrator ruling: rich figures never appear on attempt hosts, so the
-# Manim scan is the base one: F2/F10/F11/F12/F13 closed structurally)
+# the reveal reads what the grammar and sketch tiers show, as formatted
+# (rich figures never appear on attempt hosts, so the Manim scan stays the
+# basic one)
 # ---------------------------------------------------------------------------
 
 SCENE = '''from manim import *
@@ -141,7 +141,7 @@ def _manim_row(**changes: Any) -> dict[str, Any]:
 
 
 def test_s0_f13_an_undisplayed_string_in_a_scene_is_not_reveal_text():
-    """Codex re-re-review F13: a program's strings are not its shown words.
+    """A program's strings are not its shown words.
     The scene is never scanned (a rich figure is never on an attempt host)."""
 
     from learnloop.figures.help import reveal_text
@@ -178,7 +178,7 @@ def test_f2_a_grammar_figures_shaded_area_is_read_as_shown():
 
 
 # ---------------------------------------------------------------------------
-# F3: one row per figure across the hosts of one attempt
+# one row per figure across the hosts of one attempt
 # ---------------------------------------------------------------------------
 
 def test_f3_the_same_figure_opened_on_the_answer_box_and_in_work_in_steps_counts_once(tmp_path):
@@ -202,7 +202,7 @@ def test_f3_the_same_figure_opened_on_the_answer_box_and_in_work_in_steps_counts
 
 
 # ---------------------------------------------------------------------------
-# F4: "not right?" on the host the figure is open on now
+# "not right?" on the host the figure is open on now
 # ---------------------------------------------------------------------------
 
 def test_f4_revising_a_reader_figure_opened_in_practice_is_recorded_and_reveal_checked_there(tmp_path):
@@ -244,7 +244,7 @@ def test_f4_a_revision_names_an_attempt_host_or_none(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# F5: the switch is rechecked at admission and at every delivery
+# the switch is rechecked at admission and at every delivery
 # ---------------------------------------------------------------------------
 
 def _off(paths: Any, ctx: Any) -> None:
@@ -316,7 +316,7 @@ def test_f5_a_chooser_figure_line_switched_off_before_delivery_is_not_shown(tmp_
 
 
 # ---------------------------------------------------------------------------
-# F6: a figure between a hint and the next check is further help
+# a figure between a hint and the next check is further help
 # ---------------------------------------------------------------------------
 
 def _verdicts(entries: list[tuple[str, str, str]]) -> str:
@@ -373,7 +373,7 @@ def test_f6_a_workbench_figure_row_keeps_the_work_it_was_opened_against(tmp_path
 
 
 # ---------------------------------------------------------------------------
-# F7, F9: predictions inside an attempt are linked to its figure row and frozen at Submit
+# predictions inside an attempt are linked to its figure row and frozen at Submit
 # ---------------------------------------------------------------------------
 
 def _predictions(paths: Any) -> list[dict[str, Any]]:
@@ -456,8 +456,8 @@ def test_f7_predictions_made_before_the_attempt_are_not_its_trace(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# Step 0 (structural, the orchestrator's ruling R1): attempt hosts are grammar
-# and sketch only; rich (Manim) figures stay Reader-side
+# Attempt hosts are grammar and sketch only (structurally); rich (Manim)
+# figures stay Reader-side
 # ---------------------------------------------------------------------------
 
 def _rich_attempt(tmp_path, monkeypatch, answers, *, foreground: bool = True):
@@ -607,12 +607,12 @@ def test_s0_an_attempt_hosted_payload_is_refused_by_its_flag_too(tmp_path):
 
 
 # ===========================================================================
-# Codex re-review (job 20261101-220851-WBO5kk): F1 (F2 and F12 closed by step 0)
+# The answer box's session and submission key, resolved strictly
 # ===========================================================================
 
 def test_rr_f1_a_fresh_key_under_another_open_session_is_refused(tmp_path):
-    """Re-review F1: the answer box's session must be the one open session
-    (mobile PR-4 keeps exactly one: ``start_session_exclusive``), so a fresh
+    """The answer box's session must be the one open session (there is
+    exactly one: ``start_session_exclusive``), so a fresh
     key cannot put a figure row under a session its Submit does not fold."""
 
     author = AuthorFake([neutral_spec() for _ in range(4)])
@@ -648,7 +648,7 @@ def _copy_attempt(paths: Any, source_key: str, **changes: Any) -> None:
 
 
 def test_rr_f1_a_committed_key_of_another_item_or_session_is_not_free_feedback(tmp_path):
-    """Re-review F1: a committed submission key is feedback only for the
+    """A committed submission key is feedback only for the
     attempt it committed (this item, and the session named), resolved to that
     attempt; another item's key, or the key under another session, is refused."""
 

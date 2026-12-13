@@ -1,4 +1,4 @@
-"""Reader workbench RW2c: the worked example that takes your route (spec_reader_workbench_v1 §5.10, G40).
+"""The Reader workbench: the worked example that takes your route.
 
 Over a faked ``find_sources(intent="worked_example")``: the search runs under
 the workbench session's server-derived caller (``assisted_practice`` for the
@@ -7,7 +7,7 @@ kept only when verified, never when it reproduces the item's answer, is an
 exercise or solution, or is exam material, and ``follows_learner_route``
 stays first. It runs after a shown level-3+ hint in the Reader and on "Show
 me a similar example", is one of the problem's calls, counts nothing, and
-is absent (nothing searched, not offered) without the sources spec's S3.
+is absent (nothing searched, not offered) without the source service's search.
 Fakes only.
 """
 
@@ -163,9 +163,9 @@ def test_the_default_search_is_the_sources_specs_worked_example_intent(tmp_path,
 
 
 def test_under_the_problems_cap_the_example_never_displaces_the_bridge(tmp_path, monkeypatch):
-    """Regression: with threaded jobs the example after a hint could take the
-    problem's last call before RW2b's bridge took its place (the bridge then
-    read ``session_capped``). The example now waits for its sibling bridge."""
+    """With threaded jobs the example after a hint could take the problem's
+    last call before the hint's bridge took its place (the bridge then read
+    ``session_capped``), so the example waits for its sibling bridge."""
 
     import time
 
@@ -199,7 +199,7 @@ def test_under_the_problems_cap_the_example_never_displaces_the_bridge(tmp_path,
 
 
 def test_review_f1_an_example_in_another_book_carries_that_books_identity(tmp_path):
-    """Codex review F1: an example retrieved from Book B (while the problem is
+    """An example retrieved from Book B (while the problem is
     in Book A) carries Book B's source and extraction ids to the Reader, on
     the result, the restored view, its draw's options and a learner pick, so
     the Reader opens Book B there."""

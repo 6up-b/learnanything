@@ -1,4 +1,4 @@
-"""Spec_instruct_handoff_v1 §3a item 2 (IH0): the phone starts a boundary's objective job while feedback shows.
+"""Instruct hand-off: the phone starts a boundary's objective job while feedback shows.
 
 Through the real host (TestClient, the fake grader) on a plan vault at the objective's tag, with the router's models
 faked and the process's runtime replaced:
@@ -87,7 +87,8 @@ def test_the_serve_finds_the_job_and_makes_no_second_llm_call(make_world):
 
 
 def test_the_key_survives_the_learner_reading_feedback(make_world):
-    """Nov 7: about 100 s between the feedback showing and Next. Time passing doesn't change the boundary's key."""
+    """In a real trace, about 100 s passed between feedback and Next. Time passing doesn't change the boundary's
+    key."""
 
     world = make_world()
     assert world.to_boundary()["started"] is True
