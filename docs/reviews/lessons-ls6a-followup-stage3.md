@@ -135,8 +135,8 @@ Runs:
   verified in jsdom with synthetic `focus` and `visibilitychange` events.
 - **The installed PWA reports stale until rebuilt**: the allowlist digest changed by design (identity site B10's stated
   consequence). The PWA build was not run here.
-- One read per return holds for events of one task; a real browser fires `visibilitychange` and `focus` as separate
-  tasks, so a return can make a read and one trailing read (the desktop's hook behaves the same).
+- ~~One read per return holds for events of one task.~~ Fixed on the phone in the review round (below); the desktop's
+  hook still reads on each event and is listed there.
 - Within one question screen a new serve happens only after a failed load (the screen is keyed per item and remounts
   for a new one), so the `generation` scoping is a guard; the stale-answer test exercises the remount.
 - The phone's `newReply` is false for a lesson whose screen records no intervals (Stage 1's shape), so the phone cannot
@@ -160,3 +160,62 @@ Runs:
   back.
 - §9 names `phoneMethods.ts` only; the regeneration also writes `retryPolicy.json`, and the request contract
   (`contract/<method>.json`) is a second generated file, written by the phone's own `contract.test.ts`.
+
+## What the adversarial review changed (one fix round)
+
+The review of `a09170eda7..b5f3d592d5` ("land after fixes") gave two blockers and three follow-ups. Each was checked in
+the code first; all five were right. Backend changes were made for findings 1 and 3 only; neither changes a decision,
+an admission, the serve's `noHelp` or what is served.
+
+1. **The randomized-check exclusion trusted the caller's session.** Confirmed: `_randomized_check` returned false
+   with no session (and for any desktop call), so a direct call naming only the item could get `lessonReplyLine: true`
+   and the reworded withdrawal for today's randomized check. Now `lesson_reply_line.randomized_check` reads today's
+   plan (`open_randomized_check`) whoever asks; a named session only adds the presentation its checkpoint answers
+   (`handlers.practice._randomized_check`). On the re-read a randomized check is an exclusion, so there is no answer and
+   no sentence (item 3). The desktop's serve, which never carries `noHelp`, now also leaves the line off a randomized
+   check; it is read last, only for an item the replies cover, so most serves never read it. Tests:
+   `test_the_randomized_check_gets_no_line_on_the_desktop_serve_or_any_re_read_whatever_session_is_named` (handler: the
+   desktop serve, then the re-read with the session, without one, null, empty and unrelated) and the host test, for
+   the same five session shapes through the real phone host; both fail with the old session guard put back (checked).
+   The host test's open inline check is now a real open `check_administrations` row, not a patched flag.
+2. **Phone Today could show the cached claim on its first render.** Confirmed: `refreshing` needs a fetch in flight,
+   and the fetch starts in a passive effect. The row is now neutral whenever its answer is invalidated and not yet read
+   again (`isStale(peek(key), Infinity)`), judged from the invalidation. Test: *Today shown again says nothing it
+   cannot stand behind from its first render, before any effect runs* (reads the DOM from a layout effect, before the
+   read starts; fails with the old gate, checked).
+3. **Internal read failures became a confident "no".** Confirmed: `covered_by_new_replies` and `sufficient_alone`
+   swallowed failures into false, and an open inline check also answered false, so the re-read put back "you've seen
+   this answer". Now the re-read answers only where it established an answer: `covered_now` returns True, False, or
+   None for an open inline check, and raises on a failed read (`sufficient_alone(strict=True)`); the handler returns
+   `readFailed: true` with no sentence for a failure, an open check or an excluded screen. The serve still fails closed
+   to no line with its sentences unchanged (`covered_by_new_replies` wraps `covered_now`). Tests inject the failures
+   through the handler (`_inputs`, `a_check_is_open`, the first look, `LR.opening` inside `sufficient_alone`) and
+   assert the exact no-answer reply, and the serve's line false;
+   `test_an_open_inline_check_leaves_the_re_read_without_an_answer_and_the_serve_without_a_line` uses a real open
+   administration. One existing test that forced `covered_by_new_replies` now forces `covered_now` too.
+4. **One return could make two reads, eight requests offline.** Confirmed: the hook coalesced only within a microtask,
+   and `call` retries a retry-safe method three times. A return is now the move from away (hidden or blurred) to shown
+   (`shell/foregroundReturn.ts`, used by the question screen's hook and Today's line): a return's visibility change and
+   focus, in separate tasks, make one read; a later return while a read is on its way still gets one trailing read; a
+   stray focus with no departure is no return. Each re-read is one request (`phone.lessonReplyLine` uses `rpcOnce`, no
+   automatic retries), so nothing more is sent after the screen goes. The http layer has no cancellation, and adding
+   one would change its contract, so this was not done that way. Tests dispatch each event in its own task; they fail
+   without the away guard and with `call` put back (checked). **Not changed: the desktop's `useReadAgainOnReturn`**,
+   which still reads on each event (its Tauri client does not retry, so only the double read applies). Same shape,
+   but about 27 dispatch sites in four desktop test files treat a bare `focus` as a return; listed for a later change.
+5. **The consequence-only banner promised a later check.** Confirmed. `PRACTICE_CONSEQUENCE_ONLY` is now
+   *Practice: this one isn't your check on your own.* (no "Your check comes back later"), true while unknown and after
+   a check ended elsewhere. A successful re-read with no banner (the item is no longer a Check once made practice) now
+   shows that consequence instead of keeping the served banner's promise (`lessonReplyView`); such a banner names no
+   reply, so the quiet line still says one when the re-read finds it. `WITHDRAWN_CONSEQUENCE_ONLY` stays: *Practice:
+   this question no longer counts as a check.* Tests: desktop and phone *a Check once answered or ended elsewhere keeps
+   only that this one is practice, promising no later check*; the deny-list checks cover both sentences.
+
+Runs after the round: phone, all 52 files, 573 passed; desktop, the six related files, 627 passed; typecheck clean on
+both apps. Python, `-n 2`, memory-capped: the lesson-reply files, the LS6a and LS6b suites
+and censuses, the mobile checks, RO5 checks, phone contract, desktop RPC contract, check-door census and both
+serve-eligibility files: 676 passed, 1 xfailed; `scripts/affected_tests.py --files` over the allowlist, the line module
+and the host test selects 182 files, the 180 besides the identity pins and the architecture test ran in nine chunks
+with `-m "not arc_close"`: 4,760 passed, 12 skipped, no failure. Alone: `test_architecture.py` 18,
+`test_identity_pins.py` 376 (nothing moved), `test_structure_ratchets.py` 3; `lint-imports` 56 kept; `ruff` clean. No pin, golden or snapshot was written; the allowlist did not
+change again.
