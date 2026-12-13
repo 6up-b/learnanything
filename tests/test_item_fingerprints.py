@@ -1,4 +1,4 @@
-"""Item fingerprints (DERIVED), replay invariants and job isolation for PF-b (Slice 2 §5.4, §13)."""
+"""Item fingerprints (DERIVED), replay invariants and job isolation for PF-b."""
 from __future__ import annotations
 
 import pytest
@@ -124,7 +124,7 @@ def connection_card_version(repository):
 
 
 def test_skeletons_from_one_model_at_two_prompt_versions_rebuild_without_a_key_collision(tmp_path):
-    """Codex review F4: a prompt upgrade (or a published item later used as a parent,
+    """A prompt upgrade (or a published item later used as a parent,
     re-skeletonised by the same model) leaves two skeletons per item and model."""
     from learnloop.db.stores.pf import insert_skeleton
     from learnloop.vault.hashes import skeleton_content_hash
@@ -153,7 +153,7 @@ def test_skeletons_from_one_model_at_two_prompt_versions_rebuild_without_a_key_c
 
 @needs_bwrap
 def test_a_published_item_later_used_as_the_parent_rebuilds(tmp_path):
-    """F4 end to end: the proposer and the skeleton writer are the same model."""
+    """End to end: the proposer and the skeleton writer are the same model."""
     from learnloop.vault.writer import upsert_practice_item
     from tests.pf_fakes import PFFake
 

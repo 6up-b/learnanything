@@ -1,4 +1,4 @@
-"""Follow-ups Nov 2 (c): migration 235, the ``unlinked`` reversal (C5 ruling R2).
+"""Migration 235: the ``unlinked`` reversal.
 
 ``learner_text_gap_reversals.reversal`` gains ``unlinked`` in a temp-then-rename
 rebuild under ``PRAGMA foreign_keys = OFF`` (the FK-safe precedent of 208, 212
@@ -120,7 +120,7 @@ def _check_widened(database: Path) -> None:
             connection.execute(
                 "INSERT INTO learner_text_gap_reversals (id, gap_id, reversal, actor, created_at) "
                 "VALUES ('rev_system', 'ltg_2', 'unlinked', 'system', ?)", (NOW,))
-        # One per gap and kind, as before.
+        # One per gap and kind: the rebuild keeps it.
         with pytest.raises(sqlite3.IntegrityError):
             connection.execute(
                 "INSERT INTO learner_text_gap_reversals (id, gap_id, reversal, actor, created_at) "

@@ -1,9 +1,9 @@
-"""Curriculum C2: migration 229 (spec_deliverable_curriculum_v1 §10, §12 C2, §12.2).
+"""Migration 229: the learner's notes.
 
 Two new tables, append-only by trigger and both RAW_LEDGER: ``learner_notes``
 (snapshots of the learner's notes, only once linked) and ``learner_note_links`` (the
 model's proposals, the learner's links and hides). No DERIVED table, so no replayer;
-both classified for AD (§9.4; the links are a READING table). 229 alters nothing.
+both classified for AD (the links are a READING table). 229 alters nothing.
 """
 
 from __future__ import annotations

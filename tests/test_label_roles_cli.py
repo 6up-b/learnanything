@@ -1,4 +1,4 @@
-"""RW4e: the owner-run batch role labeller (spec_reader_workbench_v1 §7.9; G44).
+"""The owner-run batch role labeller.
 
 ``learnloop reader label-roles --source <id> [--dry-run]``:
 
@@ -261,7 +261,7 @@ def test_held_out_and_exam_material_never_reach_the_labeller(library):
     assert exam["status"] == "withheld" and exam["calls"] == 0
 
 
-# -- Codex review F2: an interrupted run's paid answers are applied on resume, without a call --------
+# -- an interrupted run's paid answers are applied on resume, without a call -------------------------
 
 
 def _labeller_versions(repository) -> list[tuple[str, str]]:
@@ -383,7 +383,7 @@ def test_a_judged_passage_whose_answer_is_gone_is_reported_incomplete_never_done
     assert dry["passages"]["pending_apply"] == len(first.contexts[-1]["candidates"])
 
 
-# -- Codex review F4: a subscription run reports its token-based estimate ---------------------------
+# -- a subscription run reports its token-based estimate --------------------------------------------
 
 
 def _reported_tokens(fake) -> int:
@@ -420,7 +420,7 @@ def test_a_subscription_run_with_no_price_keeps_its_estimate_unknown(tmp_path):
     assert out["usage"]["estimated_usd"] is None and out["usage"]["estimated_tokens"] == _reported_tokens(fake)
 
 
-# -- Codex re-review F6: reported tokens, else each request's estimate, summed per request ----------
+# -- reported tokens, else each request's estimate, summed per request ------------------------------
 
 
 def _estimates(monkeypatch) -> list[int]:
@@ -472,7 +472,7 @@ def test_a_retried_request_that_reported_nothing_counts_its_estimate(library, mo
     assert out["usage"]["estimated_tokens"] == sum(fake.reported) + estimates[0]
 
 
-# -- Fix round 4 (Codex verify 20261020-222324-zO2vAN, finding 3): a ref judged twice --------------
+# -- a ref judged twice ----------------------------------------------------------------------------
 
 
 class _TwiceJudgedFake(RoleLabellerFake):
@@ -565,7 +565,7 @@ def _spans_of(repository) -> list[str]:
             "SELECT span_id FROM source_document_blocks WHERE extraction_id = 'ext_text' ORDER BY ordinal")]
 
 
-# -- Fix round 5 (Codex verify 20261020-224735-XWC66K): a "none" verdict with roles ------------------
+# -- a "none" verdict with roles ---------------------------------------------------------------------
 
 
 class _NoneWithRolesFake(RoleLabellerFake):

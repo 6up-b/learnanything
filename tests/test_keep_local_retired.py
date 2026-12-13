@@ -1,11 +1,10 @@
 """The per-book AI opt-out is retired (docs/reviews/reading-hardening.md, part 3).
 
-Owner, 2026-10-13: it is fine to send books to an AI; the per-book "Never send
-this book to an AI" (formerly "Keep this book on this computer", spec
-ux_learnloop_v1 §6.6) was not asked for. It is gone end to end: Add's option,
+Sending books to an AI is fine, so the per-book "Never send this book to an
+AI" (once "Keep this book on this computer") is gone end to end: Add's option,
 book details' two actions, the library card's flag, and every refusal built on
 it (question builds, the Reader's Ask, background requests and section checks,
-RW1a's passage check, whole-file extraction). The one-time consent sentence and
+the Reader's passage check, whole-file extraction). The one-time consent sentence and
 OK when an AI is connected stay, and so does the separate OK for sending a
 whole file.
 
@@ -150,7 +149,7 @@ def test_the_reader_asks_about_a_book_carrying_the_retired_choice(tmp_path, monk
 
 
 def test_whole_file_extraction_is_no_longer_narrowed_for_the_retired_choice(tmp_path):
-    """A kept-local book used to be read by a local extractor only (never the
+    """A kept-local book is not narrowed to a local extractor (never the
     whole-PDF model): the engine the library configured applies to every book."""
 
     from types import SimpleNamespace

@@ -1,8 +1,8 @@
-"""Keep-ahead appends send only the chapter just planned (refactor K3.2).
+"""Keep-ahead appends send only the chapter just planned.
 
-The planner chose the new chapter's units, but the append it queued carried no
-unit filter, so every chapter's append re-sent the inventory of every chapter
-built so far: input grew with each chapter read.
+The planner chooses the new chapter's units; an append queued with no unit
+filter would re-send the inventory of every chapter built so far, so input
+would grow with each chapter read.
 """
 
 from __future__ import annotations
@@ -49,7 +49,7 @@ def test_the_second_build_appends_only_its_own_chapter(tmp_path):
 
 
 def test_an_append_over_its_input_ceiling_fails_once_and_the_card_says_so(tmp_path):
-    """Refactor K3.4: the refusal is typed and not retryable, and the book card
+    """The refusal is typed and not retryable, and the book card
     names it without offering a Retry that would refuse the same way."""
 
     root = fresh_library(tmp_path)
@@ -82,7 +82,7 @@ def test_the_unit_filter_applies_per_revision():
         _entry("rev_b", "u1"), _entry("rev_c", "u1"),
     ]
 
-    # No filter: every unit of the chosen revisions, as before.
+    # No filter: every unit of the chosen revisions.
     assert select_new_inventories(entries, {"rev_a", "rev_b"}, None) == entries[:4]
     # A revision named in the filter sends only its listed units (a merged unit
     # joins when any member is new); a revision not named sends all of its own.

@@ -1,4 +1,4 @@
-"""KM2 write-path + replay: canonical belief under mvp-0.7.
+"""Write path + replay: canonical belief under mvp-0.7.
 
 Builds a small hand-authored mvp-0.7 vault (two LOs sharing one canonical facet,
 criterion targets, evidence fingerprints) and drives real attempts through
@@ -33,7 +33,7 @@ from tests.certain_grade_helpers import make_grade_certain
 from tests.km2_write_path_helpers import KM2_OLD_TAG, SELECT, SHARED, _attempt, _rubric, build_shared_facet_vault
 
 def _is_open_set_arm(cause: dict) -> bool:
-    """The open-set arm, before or after P1 hypothesis materialization."""
+    """The open-set arm, before or after hypothesis materialization."""
 
     return bool(cause.get("open_set")) or cause.get("hypothesis_id") == "H_OTHER"
 
@@ -136,8 +136,8 @@ def test_wrong_answer_no_work_creates_unresolved_cause_set(facet_vault):
     factor = repository.open_unresolved_cause_factors()[0]
     causes = factor["candidate_causes"]
     assert sum(not _is_open_set_arm(cause) for cause in causes) >= 2
-    # The open-set arm survives (spec §5.1: candidate causes are NEVER a closed
-    # set). P1 materialization replaces the P0 prose with hypothesis refs, so the
+    # The open-set arm survives (candidate causes are NEVER a closed set).
+    # Materialization replaces the placeholder prose with hypothesis refs, so the
     # arm is identified by its `open_set` flag and its materialized `open_set`
     # hypothesis — the literal "H_OTHER" placeholder only survives on a factor
     # that was never materialized.
@@ -151,11 +151,11 @@ def test_wrong_answer_no_work_creates_unresolved_cause_set(facet_vault):
 
 
 def test_open_set_arm_survives_apply_attempt_into_the_probe_path(facet_vault):
-    """The P2 probe path must not fail closed on a real materialized factor.
+    """The probe path must not fail closed on a real materialized factor.
 
     `build_causal_hypothesis_set` raises when a factor lost its open-set arm, so
     this drives the real write path (apply_attempt -> canonical projection ->
-    P1 materialization) rather than a hand-built factor dict."""
+    hypothesis materialization) rather than a hand-built factor dict."""
 
     vault, repository = facet_vault
     clock = FrozenClock(NOW)

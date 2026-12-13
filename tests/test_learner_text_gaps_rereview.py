@@ -1,7 +1,7 @@
-"""Learner-text gaps: regression tests for the Codex re-review findings (F1-F7).
+"""Learner-text gaps: regression tests from the pipeline's second review.
 
-Each test reproduces a failure the first round's fixes left open or
-introduced. Every model is a fake; no call leaves the process."""
+Each test reproduces a failure the first fixes left open or introduced. Every
+model is a fake; no call leaves the process."""
 
 from __future__ import annotations
 
@@ -74,7 +74,7 @@ def _stuck_creation_written(tmp_path, monkeypatch):
     return root, repository, stuck, llm, written
 
 
-# -- F1: a retry acts on the first reading and finishes what it wrote ---------------------------
+# -- a retry acts on the first reading and finishes what it wrote -------------------------------
 
 
 @pytest.mark.parametrize("legacy_progress", [False, True])
@@ -159,7 +159,7 @@ def test_rr_f1_a_job_switched_off_before_any_write_is_still_skipped(tmp_path):
     assert (skipped.state, skipped.gap_id) == ("skipped", None) and _gaps(repository) == []
 
 
-# -- F2: a gap read later never sets question-time "help before work" -------------------------------
+# -- a gap read later never sets question-time "help before work" -----------------------------------
 
 
 def _signals(question_type, gaps):
@@ -188,7 +188,7 @@ def test_rr_f2_a_gap_read_later_adds_no_question_time_assistance():
     assert logged == [("question_event:q1:assistance", "2026-05-19T12:00:00Z", True)]
 
 
-# -- F3: one text backing off does not stop the drain --------------------------------------------
+# -- one text backing off does not stop the drain ------------------------------------------------
 
 
 def _two_texts(root, repository):
@@ -223,7 +223,7 @@ def test_rr_f3_the_sidecar_drain_goes_on_past_a_text_backing_off(tmp_path):
     assert [(o.source_id, o.state) for o in outcomes] == [(first, "retry_later"), (second, "done")]
 
 
-# -- F4: queueing a stuck answer reads that one attempt -------------------------------------------
+# -- queueing a stuck answer reads that one attempt -----------------------------------------------
 
 
 def _no_scan(monkeypatch):
@@ -295,7 +295,7 @@ def test_rr_f4_the_stuck_modules_own_per_attempt_reader_is_preferred(tmp_path, m
     assert asked == [attempt.attempt_id] and scans == []
 
 
-# -- F5: a command's calls do not use up the live daily cap --------------------------------------
+# -- a command's calls do not use up the live daily cap ------------------------------------------
 
 
 def test_rr_f5_a_commands_calls_do_not_count_toward_the_live_daily_cap(tmp_path):
@@ -338,7 +338,7 @@ def test_rr_f5_gaps_run_reads_on_a_command_budget(tmp_path, monkeypatch):
     assert [budget.owner_kind for budget in budgets] == [store.COMMAND_RECEIPT_OWNER]
 
 
-# -- F6: a tap counts only on the tapped answer --------------------------------------------------
+# -- a tap counts only on the tapped answer ------------------------------------------------------
 
 
 def test_rr_f6_only_a_tap_on_a_belief_answer_is_counted(tmp_path):
@@ -360,7 +360,7 @@ def test_rr_f6_only_a_tap_on_a_belief_answer_is_counted(tmp_path):
         assert _card_taps(connection, {"att_belief"}, since=None) == 1
 
 
-# -- F7: an edge written before its origin was recorded follows the right switch -------------------
+# -- an edge written before its origin was recorded follows the right switch -----------------------
 
 
 def _strip_edge_origins(root) -> None:

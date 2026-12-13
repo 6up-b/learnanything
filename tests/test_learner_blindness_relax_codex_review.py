@@ -1,16 +1,15 @@
 """Learner-blindness relax, Codex review fixes (docs/reviews/learner-blindness-relax-codex-review.md).
 
-F1: closed structurally (orchestrator ruling R1): the Reader tutor's learner
-state never re-shows stored tutor answer text, so no provenance chain can
-carry exam-derived text into it; the learner's own questions and outcomes
-still show.
+Closed structurally: the Reader tutor's learner state never re-shows stored
+tutor answer text, so no provenance chain can carry exam-derived text into it;
+the learner's own questions and outcomes still show.
 
-F2: with both RW1c switches off, a question naming a workbench session bound
-to an item carries no learner state (nothing guards the call or attaches its
-help to the item), whatever the client's cold flag.
+With both Reader tutor switches off, a question naming a workbench session
+bound to an item carries no learner state (nothing guards the call or attaches
+its help to the item), whatever the client's cold flag.
 
-F3: an earlier workbench trace shown in the prior-analysis arm counts its
-item as a solution read and leaves the diagnosis's input record incomplete.
+An earlier workbench trace shown in the prior-analysis arm counts its item as
+a solution read and leaves the diagnosis's input record incomplete.
 
 Fakes only; no model call anywhere.
 """
@@ -60,14 +59,14 @@ def _exchange(state: RLS.ReaderLearnerState) -> dict[str, Any]:
     return exchange
 
 
-# -- F1 ----------------------------------------------------------------------------------------------
+# -- no stored answer text in the Reader learner state ------------------------------------------------
 #
-# Closed structurally (orchestrator ruling R1): the Reader learner state never
-# re-shows stored tutor answer text, so no provenance chain (a held-out
-# passage, a retrieval, an earlier turn of the thread, a cross-item feedback
-# chain) can carry exam-derived text into it. The earlier reproductions are
-# kept: each now passes because the answer text is absent, before and after
-# the protection changes, while the learner's own question still shows.
+# Closed structurally: the Reader learner state never re-shows stored tutor
+# answer text, so no provenance chain (a held-out passage, a retrieval, an
+# earlier turn of the thread, a cross-item feedback chain) can carry
+# exam-derived text into it. Each reproduction below passes because the answer
+# text is absent, before and after the protection changes, while the learner's
+# own question still shows.
 
 
 def _texts(state: RLS.ReaderLearnerState) -> str:
@@ -126,8 +125,8 @@ def _retrieved_turn(repository: Any, item_id: str, *, context: str, attempt_id: 
 
 
 def test_a_later_turn_given_an_earlier_turn_from_a_passage_held_out_since_shows_no_answer(tmp_path, monkeypatch):
-    """Codex re-review F1 (Q1 from S, Q2 from clean T with Q1 in its thread):
-    neither answer is in the state, before or after S is held out."""
+    """Q1 from S, Q2 from clean T with Q1 in its thread: neither answer is in
+    the state, before or after S is held out."""
 
     paths, repository, seeded = _closed_window_vault(tmp_path)
     plain = seeded["plain"]
@@ -165,7 +164,7 @@ def test_an_earlier_feedback_turn_of_the_attempt_carries_no_answer(tmp_path, mon
 
 
 def test_a_cross_item_feedback_chain_carries_no_answer(tmp_path, monkeypatch):
-    """Codex job 20261101-160205-68yc5y: attempt A, an explicit item B, a later
+    """Attempt A, an explicit item B, a later
     turn restating B's solution, then B exam-protected. No answer text from any
     turn is in the state; B's own exchanges leave with B's protection."""
 
@@ -200,7 +199,7 @@ def test_a_cross_item_feedback_chain_carries_no_answer(tmp_path, monkeypatch):
 
 
 def test_the_module_never_reads_stored_answer_text():
-    """Structural pin for ruling R1: the Reader learner state selects no answer
+    """Structural pin: the Reader learner state selects no answer
     column and imports none of the tutor's answer readers."""
 
     import inspect
@@ -210,7 +209,7 @@ def test_the_module_never_reads_stored_answer_text():
         assert name not in source, name
 
 
-# -- F2 ----------------------------------------------------------------------------------------------
+# -- a workbench session bound to an item, with the switches off ------------------------------------
 
 
 def _bound_session(repository: Any, item_id: str | None) -> str:
@@ -228,7 +227,7 @@ def _bound_session(repository: Any, item_id: str | None) -> str:
 
 
 def test_with_both_rw1c_switches_off_a_bound_session_carries_no_learner_state(tmp_path, monkeypatch):
-    paths, repository, tutor, ctx_factory = _reader(tmp_path, monkeypatch)  # both RW1c switches off
+    paths, repository, tutor, ctx_factory = _reader(tmp_path, monkeypatch)  # both Reader tutor switches off
     seeded = _seed_learner(paths, repository)
     _attempt(paths.sqlite_path, "att_now_right", item_id=seeded["plain"], lo_id="lo_matrices",
              at="2026-09-04T09:00:00Z", correctness=1.0)
@@ -264,7 +263,7 @@ def test_an_unbound_workbench_session_still_carries_the_learner_state(tmp_path, 
     assert answer["manifest"]["learnerState"]["given"] is True
 
 
-# -- F3 ----------------------------------------------------------------------------------------------
+# -- an earlier workbench trace in the prior-analysis arm -------------------------------------------
 
 
 def test_an_earlier_workbench_trace_counts_its_item_and_leaves_the_record_incomplete(tmp_path):

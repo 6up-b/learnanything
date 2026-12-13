@@ -1,16 +1,16 @@
-"""Meas §3.A2 laddered stems (implementation plan item 6.4).
+"""Laddered stems.
 
-The §10 line these tests exist for:
+The rule these tests exist for:
 
     Two parts of one laddered stem at the same capability count as ~one
     independent group; two parts at different capabilities count as two.
 
 The rule is deliberately NOT implemented here — it lives as two edge cases
 inside ``familiarity.tight_kinship_clusters``, the single-linkage pass that
-already decides kinship, per augmentation §8's "one code path". So these tests
+already decides kinship, so one code path decides it. So these tests
 drive it through ``familiarity.evidence_cap_grouping``, the evidence cap's
 grouping, and one of them pins the inertness that makes the change additive: with
-no stem identity supplied, the clustering is exactly what it was.
+no stem identity supplied, the clustering is exactly the warmth rule's.
 """
 
 from __future__ import annotations
@@ -86,7 +86,7 @@ def _surface(repo, *, suffix, features):
     return sid
 
 
-#: Warmth high enough that the pre-A2 rule co-clusters the two surfaces. Parts of
+#: Warmth high enough that the warmth rule alone co-clusters the two surfaces. Parts of
 #: one stem share a stimulus, a source and usually a facet, so this is what a real
 #: stem's parts look like to the feature vector — which is exactly why the
 #: capability rule has to be an explicit edge case rather than an emergent one.
@@ -97,7 +97,7 @@ _DISTANT = {"target_facet_overlap": 0.0}
 
 
 # ---------------------------------------------------------------------------
-# §10: same column ~ one group; different columns ~ two
+# Same column ~ one group; different columns ~ two
 # ---------------------------------------------------------------------------
 
 
@@ -116,12 +116,12 @@ def test_two_parts_at_one_capability_are_one_independent_group(repo):
 
 
 def test_two_parts_at_different_capabilities_are_two_independent_groups(repo):
-    """The edge the pre-A2 rule would have got wrong.
+    """The edge the warmth rule alone gets wrong.
 
     Both surfaces carry the SAME high-warmth feature vector, so without the stem
     rule they co-cluster and a whole capability row collapses into one
-    observation. §3.A2: "retrieval and coordination on one stimulus are genuinely
-    different measurements."
+    observation, while retrieval and coordination on one stimulus are genuinely
+    different measurements.
     """
 
     a = _surface(repo, suffix="p3", features=_KIN)
@@ -159,7 +159,7 @@ def test_same_column_co_clusters_even_when_the_features_are_cold(repo):
 
 
 def test_different_stems_are_untouched_by_the_rule(repo):
-    """A2 is a statement about parts of ONE stimulus and nothing else.
+    """The stem rule is a statement about parts of ONE stimulus and nothing else.
 
     Two kin surfaces from different stems keep the warmth verdict; the stem rule
     abstains rather than splitting them by capability.
@@ -178,10 +178,11 @@ def test_different_stems_are_untouched_by_the_rule(repo):
 
 
 def test_the_rule_is_inert_without_stem_identity(repo):
-    """Every pre-A2 caller gets byte-identical clustering.
+    """A caller with no stem columns gets byte-identical clustering.
 
-    The change is additive only if omitting ``stem_columns`` reproduces the old
-    behaviour exactly — otherwise it silently reinterprets existing evidence.
+    The stem rule is additive only if omitting ``stem_columns`` reproduces the
+    warmth-only clustering exactly — otherwise it silently reinterprets existing
+    evidence.
     """
 
     ids = [_surface(repo, suffix=f"p9{i}", features=_KIN) for i in range(3)]
@@ -216,10 +217,10 @@ def _item(item_id: str, *, capability: str, stem: str | None, fingerprint: str |
 
 
 def test_stem_identity_falls_back_to_the_pre_existing_fingerprint():
-    """A stem authored before A2 still participates in the rule.
+    """A stem declared only by a shared stimulus participates in the rule.
 
-    ``EvidenceFingerprint.shared_stimulus_id`` predates the instrument, and an
-    item declaring only that is a stem part in every way that matters.
+    ``EvidenceFingerprint.shared_stimulus_id`` does not need the instrument, and
+    an item declaring only that is a stem part in every way that matters.
     """
 
     authored = _item("a", capability="retrieval", stem=STEM, fingerprint=None)
@@ -310,7 +311,7 @@ def test_stem_shape_names_a_one_column_stem_as_not_a_ladder(tmp_path):
 
 
 def test_stem_independence_signal_abstains_before_it_has_both_arms(tmp_path):
-    """§3.A2: "Measure this before trusting it." Abstention is the honest default."""
+    """Measure this before trusting it: abstention is the honest default."""
 
     _paths, vault, repository = _stem_vault(
         tmp_path,

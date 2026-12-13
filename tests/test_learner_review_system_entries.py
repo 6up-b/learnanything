@@ -1,5 +1,5 @@
-"""System-authored Review changelog entries (§4.9) and the persisted regrade
-marker on the feedback bundle (§2.1).
+"""System-authored Review changelog entries and the persisted regrade
+marker on the feedback bundle.
 
 Covers:
   - out-of-session (deferred) regrades surface as their own `regrade` entries;

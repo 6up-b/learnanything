@@ -1,4 +1,4 @@
-"""RW1b's migration 208 (spec_reader_workbench_v1 §3.4 item 13, G36).
+"""Migration 208: the Reader workbench's learner-text sources.
 
 ``learner_text_gaps.source_kind`` and ``learner_text_gap_jobs.source_kind``
 are widened with BOTH reader workbench kinds (``workbench_text``,
@@ -113,7 +113,7 @@ def _upgrade(tmp_path: Path) -> tuple[Path, dict[str, list[tuple]], dict[str, li
     objects = {table: _objects(database, table) for table in ("learner_text_gaps", "learner_text_gap_jobs")}
     with upgrade_allowance(UPGRADE_TEST_HELPER):
         applied = apply_migrations(database)
-    # 208 first (later migrations, such as RW4a's 209, may follow it on the way to head).
+    # 208 first (later migrations, such as 209, may follow it on the way to head).
     assert [migration.version for migration in applied][0] == 208
     after = {table: _rows(database, table) for table in tables}
     assert after == before  # every row, id and column value survives
@@ -198,12 +198,10 @@ def test_the_migration_names_both_kinds_in_one_rebuild():
     sql = next(m for m in discover_migrations() if m.version == 208).path.read_text()
     assert sql.count("'workbench_text', 'reader_formative'") == 2
     assert "PRAGMA foreign_keys = OFF" in sql
-    # No other migration widens these CHECKs again, except adaptive hints
-    # H2b's 212 (hint_feedback only): the G-H17 deviation recorded in the
-    # hints spec's §15 since H0 (tests/test_hint_feedback_widening.py), and
-    # curriculum C5's 231 (learner_note only,
-    # tests/test_learner_note_source_kind_migration.py), and teacher TE2's 248 (lesson and C1b's external_chat,
-    # tests/test_teacher_te2_migration.py), and the Reader workbench's 266 (pad_text,
-    # tests/test_reader_rd4_migration.py).
+    # No other migration widens these CHECKs again, except the adaptive hints'
+    # 212 (hint_feedback only, tests/test_hint_feedback_widening.py), 231
+    # (learner_note only, tests/test_learner_note_source_kind_migration.py), the
+    # teacher's 248 (lesson and external_chat, tests/test_teacher_te2_migration.py),
+    # and the Reader workbench's 266 (pad_text, tests/test_reader_rd4_migration.py).
     later = [m for m in discover_migrations() if m.version > 208 and m.version not in (212, 231, 248, 266)]
     assert not any("learner_text_gaps__" in m.path.read_text() for m in later)

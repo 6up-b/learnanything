@@ -1,4 +1,4 @@
-"""Learner-text gaps (implementation_handoffs §4): one pipeline from learner text to
+"""Learner-text gaps: one pipeline from learner text to
 named prerequisites and misconceptions. Every model is a fake."""
 
 from __future__ import annotations
@@ -163,7 +163,7 @@ def test_a_missing_prerequisite_is_drafted_created_live_seeded_and_committed(tmp
     edge = next(edge for edge in vault.edges if edge.id == row["edge_id"])
     assert (edge.source, edge.target) == (created.concept, "diagonalization")
     assert (edge.model_extra or {})["provenance"]["origin"] == "creation"
-    # Codex review F7: the asking LO's source notes cover the material that
+    # The asking LO's source notes cover the material that
     # builds on the prerequisite, not the prerequisite, so they are not its
     # grounding: the promotion path's own rule sends the seed to review.
     assert row["seed_status"] == "review_required" and row["seed_practice_item_id"]
@@ -374,7 +374,7 @@ def test_a_matched_target_is_the_questions_weak_signal_with_its_subject(tmp_path
 
 
 def test_asking_never_lowers_the_record(tmp_path):
-    """G13: the pipeline writes no evidence, mastery or certification."""
+    """The pipeline writes no evidence, mastery or certification."""
 
     root, repository = _vault(tmp_path)
     tables = ("facet_capability_evidence", "learning_object_mastery", "practice_attempts", "grading_evidence")

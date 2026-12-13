@@ -1,5 +1,5 @@
-"""Learner data-relax 2 (owner principle 2026-11-01: the learner's questions,
-answers and history are not private; include them where they help).
+"""The learner's questions, answers and history are not private: include them
+where they help.
 
 * **The figure author gets the learner's state** on the passage's topics
   (``figures.learner_state``): status in words, the open misconception and
@@ -10,8 +10,8 @@ answers and history are not private; include them where they help).
   the state is non-empty.
 * **Switched off** (``figures.author_learner_state``), the payload, the
   prompt and the reuse key are the predecessor's byte for byte; **with no
-  state** they are too, so a learner with nothing to say keeps today's keys
-  and reuses today's figures.
+  state** they are too, so a learner with nothing to say keeps the keys and
+  reuses the figures stored without the state.
 * **The MCP ledger** keeps each tool call's arguments (bounded) beside their hash.
 * **The blind grader's inputs are unchanged.**
 
@@ -133,8 +133,8 @@ def test_protection_unreadable_sends_no_answer_and_no_statement(tmp_path, monkey
 
 
 # ---------------------------------------------------------------------------
-# Codex review F1: gaps with no answer and no item (reading-derived) are
-# checked against what their write-time record says they were written beside
+# Gaps with no answer and no item (reading-derived) are checked against what
+# their write-time record says they were written beside
 # ---------------------------------------------------------------------------
 
 READ_EXAM_GAP = "READ_EXAM_GAP_6120 thinks the exam passage says rows commute"
@@ -172,8 +172,8 @@ def _statements(state) -> set[str]:
 
 
 def test_a_reading_derived_gap_is_checked_against_the_passage_it_was_written_beside(tmp_path, monkeypatch):
-    """F1: before the fix a gap with no answer and no item was sent whatever
-    its passage was: the exam passage's gap and the unrecorded one too."""
+    """The defect: a gap with no answer and no item was sent whatever its
+    passage was: the exam passage's gap and the unrecorded one too."""
 
     no_model_calls(monkeypatch)
     world = _history_world(tmp_path)
@@ -195,7 +195,7 @@ def test_a_reading_derived_gap_is_checked_against_the_passage_it_was_written_bes
 
 
 def test_protection_unreadable_withholds_reading_derived_gaps_too(tmp_path, monkeypatch):
-    """F1: with ``Withheld(available=False)`` an itemless gap's words used to be sent."""
+    """With ``Withheld(available=False)`` an itemless gap's words are withheld too (the defect: they were sent)."""
 
     from learnloop import learner_protection
 
@@ -356,11 +356,11 @@ def test_the_mcp_ledger_row_carries_its_arguments(tmp_path, monkeypatch):
 
 
 # ---------------------------------------------------------------------------
-# Codex review F2: a queued rich job checks the saved learner state again
+# A queued rich job checks the saved learner state again
 # ---------------------------------------------------------------------------
 
 def test_a_queued_rich_job_never_sends_an_answer_whose_item_became_exam_material(tmp_path, monkeypatch):
-    """F2: before the fix the rich author still received the saved answers and question."""
+    """The defect: the rich author still received the saved answers and question."""
 
     rig = _rich_history_rig(tmp_path, monkeypatch)
     rig.build()
@@ -377,7 +377,7 @@ def test_a_queued_rich_job_never_sends_an_answer_whose_item_became_exam_material
 
 
 def test_a_rich_job_stops_when_an_input_becomes_protected_while_it_runs(tmp_path, monkeypatch):
-    """F2: protection is checked again before every rich request and before the store (the gate's hold)."""
+    """Protection is checked again before every rich request and before the store (the gate's hold)."""
 
     from tests import rich_fixtures as RF
 
@@ -398,7 +398,7 @@ def test_a_rich_job_stops_when_an_input_becomes_protected_while_it_runs(tmp_path
 
 
 def test_a_queued_rich_job_with_learner_state_stops_when_the_switch_goes_off(tmp_path, monkeypatch):
-    """F2: the saved state survived ``figures.author_learner_state = false`` and was sent."""
+    """The defect: the saved state survived ``figures.author_learner_state = false`` and was sent."""
 
     rig = _rich_history_rig(tmp_path, monkeypatch)
     rig.build()
@@ -431,8 +431,8 @@ def test_the_switch_is_in_the_build_and_rich_keys(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# Codex re-review F2: the stored rich figure keeps what its learner state was
-# read from; recovery, delivery and reuse check it again
+# The stored rich figure keeps what its learner state was read from; recovery,
+# delivery and reuse check it again
 # ---------------------------------------------------------------------------
 
 def test_a_rich_figure_keeps_the_inputs_of_the_learner_state_it_was_written_from(tmp_path, monkeypatch):
@@ -445,9 +445,9 @@ def test_a_rich_figure_keeps_the_inputs_of_the_learner_state_it_was_written_from
 
 
 def test_a_recovered_rich_job_rechecks_its_stored_figures_learner_state(tmp_path, monkeypatch):
-    """Re-review F2: the figure committed, the job was not acknowledged, an
-    answer's item became exam material, the job resumed: before the fix the
-    stored figure was returned with no protection check."""
+    """The figure committed, the job was not acknowledged, an answer's item
+    became exam material, the job resumed. The defect: the stored figure was
+    returned with no protection check."""
 
     from learnloop.figures import rich as RICH
 
@@ -478,9 +478,9 @@ def test_a_rich_figure_whose_learner_inputs_became_protected_is_not_delivered(tm
     _make_exam_material(rig)
     assert FP.figure_withheld(rig.vault, rig.repository, rich["id"])
     assert FP.row_withheld(rig.vault, rig.repository, rich) is not None
-    # Follow-ups Nov 2 (a): the quick figure was written from the same learner
-    # state (its own record), so it is not listed either (before: it stayed,
-    # without its fuller version).
+    # The quick figure was written from the same learner state (its own
+    # record), so it is not listed either, rather than staying without its
+    # fuller version.
     assert rig.listed() == []
 
 

@@ -1,10 +1,10 @@
-"""Judgment routes (router spec §6.2): profiles, routing, readiness, receipts.
+"""Judgment routes: profiles, routing, readiness, receipts.
 
 * Decider routes take only a decider profile, resolve an unset route to the
   code-default ``openrouter_decider``, never fall back to a chat provider and
   ignore ``LEARNLOOP_AI_PROVIDER``.
 * LLM routes are ordinary chat routes: unset follows the active provider.
-* Profiles come from code defaults for configs that predate them (B6), while
+* Profiles come from code defaults for configs that predate them, while
   an explicit vault profile stays authoritative.
 * Receipts carry judge labels; judgment_ledger accepts the Decider.
 """
@@ -35,7 +35,7 @@ from tests.settings_sidecar_helpers import _settings_rpc
 
 @pytest.fixture
 def codex_ready(monkeypatch):
-    # Plan-first transport T1: the default routes name the plan; a ready learner is signed in.
+    # The default routes name the plan; a ready learner is signed in.
     patch_plan_ready(monkeypatch)
     monkeypatch.delenv("LEARNLOOP_AI_PROVIDER", raising=False)
     monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
@@ -50,7 +50,7 @@ def vault(tmp_path, monkeypatch, codex_ready):
 
 def test_profiles_come_from_code_defaults_for_configs_that_predate_them(tmp_path):
     path = tmp_path / "learnloop.toml"
-    # An owner vault from before Phase 1: no embedding or decider profile.
+    # A vault config from before these profiles: no embedding or decider profile.
     path.write_text('schema_version = 2\n[ai]\nactive_provider = "codex"\n', encoding="utf-8")
     config = load_config(path, load_environment=False)
     assert config.ai.providers["openrouter_decider"].type == "decider"
@@ -141,7 +141,7 @@ def test_decider_readiness_is_key_presence_without_network(vault, monkeypatch):
 def test_grading_providers_and_settings_health_ignore_judgment_routes(vault, monkeypatch):
     assert "openrouter_decider" not in available_grading_providers(vault)
     assert "openrouter_embedding" not in available_grading_providers(vault)
-    # A fresh plan vault (T1) without an OpenRouter key is healthy: the router
+    # A fresh plan vault without an OpenRouter key is healthy: the router
     # routes have no consumer and the llm_probability harness is off.
     vault.config.ai.routing.router_decider = "openrouter_decider"
     vault.config.ai.routing.llm_probability_decider = "openrouter_decider"
@@ -167,49 +167,49 @@ def test_settings_payload_discloses_each_judgment_route(tmp_path, monkeypatch, c
                            "figure_rich_author", "note_link_judge", "teacher", "figure_prefetch_judge",
                            "followup_probe_author"}
     # Handwriting is read by GLM-OCR (no judgment route): its disclosure is the z.ai upload OK, as for a page image.
-    # Reader RW5d P5: the prefetch judge reads section text (and in gap mode one sentence of what
+    # The figure prefetch judge reads section text (and in gap mode one sentence of what
     # LearnLoop thinks you're unsure of), only with the switch on, only on the plan, never exam material.
     assert "figures.prefetch_enabled is on" in judges["figure_prefetch_judge"]["disclosure"]
     assert "what LearnLoop thinks you're unsure of" in judges["figure_prefetch_judge"]["disclosure"]
     assert "never a metered route" in judges["figure_prefetch_judge"]["disclosure"]
     assert "never evidence" in judges["figure_prefetch_judge"]["disclosure"]
-    # Teacher TE1: the lesson's teacher reads the learner's history and the lesson; never exam material,
+    # The lesson's teacher reads the learner's history and the lesson; never exam material,
     # and it never grades.
     assert "never exam or held-out material" in judges["teacher"]["disclosure"]
     assert "The teacher never grades you" in judges["teacher"]["disclosure"]
-    # Reader RW5d P2b: the rich author receives what the figure author did plus the brief, never learner data.
+    # The rich figure author receives what the figure author did plus the brief, never learner data.
     assert "never material held out for an exam" in judges["figure_rich_author"]["disclosure"]
     assert "allow it once" in judges["figure_rich_author"]["disclosure"]
-    # Curriculum C2 (C2b: the vault's own notes, ordinary quiet-route rules, never exam material).
+    # The note link judge: the vault's own notes, ordinary quiet-route rules, never exam material.
     assert "never asks" in judges["note_link_judge"]["disclosure"]
     assert "beside protected exam material is never sent" in judges["note_link_judge"]["disclosure"]
     assert "Only on the ChatGPT plan" not in judges["note_link_judge"]["disclosure"]
     assert "never evidence" in judges["note_link_judge"]["disclosure"]
-    # Reader RW6b part 2: the narrative sends the typed summary; the learner-blindness relax adds the
+    # The Reader digest's narrative sends the typed summary; the learner-blindness relax adds the
     # learner's own inquiry words while digest.narrative_quotes_inquiry is on, and says so.
     assert "narrative_quotes_inquiry is on" in judges["reader_digest"]["disclosure"]
     assert "off, nothing you wrote" in judges["reader_digest"]["disclosure"]
     assert "never material held out for an exam" in judges["reader_digest"]["disclosure"]
-    # Curriculum C0b: the resolver reads the learner's scope words; the path judge their reading context.
+    # The deliverable scope resolver reads the learner's scope words; its path judge their reading context.
     assert "your words in order" in judges["deliverable_scope_resolver"]["disclosure"]
     assert "never material held out for an exam" in judges["deliverable_scope_resolver"]["disclosure"]
     assert "No passage text" in judges["deliverable_path_judge"]["disclosure"]
-    # Reader RW7a: the path judge sends statuses and titles, never passage text or the learner's words.
+    # The reading path judge sends statuses and titles, never passage text or the learner's words.
     assert "No passage text, nothing you wrote" in judges["reading_path_judge"]["disclosure"]
-    # Reader RW5a: the figure author receives a learner's "not right?" note.
+    # The figure author receives a learner's "not right?" note.
     assert "not right?" in judges["figure_author"]["disclosure"]
     assert "never material held out for an exam" in judges["figure_author"]["disclosure"]
-    # Review F5: the Tier-1 routes send learner text in the ordinary course.
+    # The Tier-1 routes send learner text in the ordinary course.
     assert "misconception" in judges["tier1_decider"]["disclosure"]
     assert "stuck answers" in judges["learner_gap_decider"]["disclosure"]
     decider = judges["llm_probability_decider"]
     assert decider["provider"] == "openrouter_decider" and decider["providerType"] == "decider"
     assert decider["ready"] is False
     assert "Perplexity" in decider["disclosure"] and "OpenRouter" in decider["disclosure"]
-    # Router R2b: the router routes send the learner state card from mvp-0.24.
+    # The router routes send the learner state card from mvp-0.24.
     assert "From mvp-0.24" in judges["router_llm"]["disclosure"]
     assert "Never a reference answer" in judges["router_llm"]["disclosure"]
-    # Plan-first transport T1: the default chat route is the tool-free ChatGPT plan.
+    # The default chat route is the tool-free ChatGPT plan.
     assert "through your ChatGPT plan" in judges["router_llm"]["disclosure"]
     names = {provider["name"]: provider["type"] for provider in response["result"]["ai"]["providers"]}
     assert names["openrouter_decider"] == "decider"
@@ -308,8 +308,8 @@ def test_migration_175_preserves_every_judgment_and_its_references(tmp_path, mig
 
     before = tmp_path / "before"
     before.mkdir()
-    # Migration 175 alone is under test: later migrations (176, Slice 2 T1)
-    # are left out of the second application.
+    # Migration 175 alone is under test: later migrations (176 on) are left
+    # out of the second application.
     through_175 = tmp_path / "through_175"
     through_175.mkdir()
     for migration in discover_migrations():
@@ -327,10 +327,11 @@ def test_migration_175_preserves_every_judgment_and_its_references(tmp_path, mig
         append_judgment(connection, task="same_target", left_kind="item", left_id="a",
                         right_kind="item", right_id="b", judge="owner", input_hash="h2",
                         verdict="different", supersedes_id=first)
-        # Every judge (and a task from each writer) main had written through
-        # 174: M2's split, T4's leak/reveal flags, T5's same_concept, 5a's PF
-        # roles, the Phase 3 families, T8's zero-data arm, the practice index
-        # and placement. The rebuilt CHECK must keep them all.
+        # Every judge (and a task from each writer) written through migration
+        # 174: same_cause's diagnoser and learner card, the leak and reveal
+        # flags, same_concept, the PF roles, the families, the zero-data
+        # probability arm, the practice index and placement. The rebuilt CHECK
+        # must keep them all.
         for index, (task, judge) in enumerate((
             ("same_cause", "diagnoser"), ("same_cause", "learner_card"), ("same_cause", "owner"),
             ("leak", "llm"), ("reveal", "verifier"), ("same_concept", "llm"),
@@ -405,7 +406,7 @@ def test_the_llm_judge_runs_on_the_subscription_route_by_default(monkeypatch, tm
     from learnloop.ai.client import make_ai_provider_client
 
     config = LearnLoopConfig()
-    # Plan-first transport T1: the subscription route is the ChatGPT plan, not Codex.
+    # The subscription route is the ChatGPT plan, not Codex.
     assert provider_for_task(config, "llm_probability_llm").provider_name == "chatgpt"
     monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
     with pytest.raises(AIProviderUnavailable, match="OPENROUTER_API_KEY"):

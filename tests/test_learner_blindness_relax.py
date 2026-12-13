@@ -1,10 +1,10 @@
-"""Learner-blindness relax (owner direction 2026-11-01: blindness only where it matters, the grader).
+"""Learner-blindness relax: blindness only where it matters, the grader.
 
 docs/reviews/learner-blindness-relax.md. Four model contexts may now read the
 learner, each behind its own switch, none of them the grader:
 
 1. the Reader tutor (``reader_tutor.learner_state_enabled``): readiness in
-   words, TE0's confidence events, outcomes and the learner's own questions
+   words, confidence events, outcomes and the learner's own questions
    (never a stored tutor answer) on the passage's topics, through
    ``learner_protection``; none during a cold
    administration; the reserved-surface and cold in-flight exclusions stay;
@@ -50,13 +50,13 @@ def test_the_reader_tutor_reads_the_learner_state_through_the_protection(tmp_pat
     # Outcomes in words, newest first, the probe left out.
     assert topic["recent_attempts"] == ["2026-09-02: wrong, unassisted", "2026-09-01: right, with 2 hints"]
     # The learner's own question shows; the tutor's stored answer never does
-    # (ruling R1: no stored answer text in the Reader learner state).
+    # (no stored answer text in the Reader learner state).
     [exchange] = topic["recent_tutor_questions"]
     assert "MY_OWN_FEEDBACK_QUESTION" in exchange["learner_question"]
     assert set(exchange) == {"date", "when", "learner_question"}
     for hidden in ("SECRET_WORKED_SOLUTION", "PROBE_QUESTION_TEXT", "PROBE_ANSWER_TEXT"):
         assert hidden not in prompt
-    # TE0's confidence events now reach the Reader too (the probe's tap left out).
+    # Confidence events reach the Reader too (the probe's tap left out).
     events = payload["context"]["learner_confidence"]["topics"][0]["events"]
     assert events == ["2026-09-02: marked 5/5 sure; wrong", "2026-09-01: marked 4/5 sure; right"]
     # The task reads the state instead of the blind wording.
@@ -73,7 +73,7 @@ def test_the_reader_tutor_reads_the_learner_state_through_the_protection(tmp_pat
 
 
 def test_a_stored_tutor_answer_never_shows_even_once_its_item_can_no_longer_be_answered_cold(tmp_path, monkeypatch):
-    """Ruling R1: the learner state re-shows no stored answer text, whatever
+    """The learner state re-shows no stored answer text, whatever
     the item's window; the learner's question and the outcomes still show."""
 
     paths, repository, tutor, ctx_factory = _reader(tmp_path, monkeypatch)

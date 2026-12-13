@@ -1,10 +1,10 @@
-"""Curriculum C2b's migration 233 (spec_deliverable_curriculum_v1 §10 as built).
+"""Migration 233: the vault's own notes as learner notes.
 
 ``learner_notes`` is rebuilt temp-then-rename under ``PRAGMA foreign_keys = OFF`` (the precedent
 of 208, 212 and 231): ``origin`` gains ``vault``; ``path`` and ``line`` become nullable; the new
 ``vault_ref_kind`` (``annotation`` | ``capture``) and ``vault_ref_id`` carry a vault note's
 reference, with CHECKs that a ``vault`` row has its reference and any other row its path and line.
-Every C2-era row (``tend`` / ``pocket_notes``) survives with its id and values and stays readable;
+Every earlier row (``tend`` / ``pocket_notes``) survives with its id and values and stays readable;
 ``learner_note_links`` still resolves to the rebuilt table; the append-only triggers and the index
 are back. No table is new; the head fixture holds 233. The durability lane runs it with
 production pragmas (WAL, ``synchronous=FULL``).
@@ -34,7 +34,7 @@ HEAD = MIGRATION_HEAD_FIXTURE / "state.sqlite"
 
 
 def _database_at_232(tmp_path: Path) -> Path:
-    # RW5d P3's 232 landed first (233 kept its number at C2b's landing).
+    # 232 (help_assists and figure_predictions) comes first.
     through = tmp_path / "through_232"
     through.mkdir()
     for migration in discover_migrations():
@@ -83,10 +83,10 @@ def _upgrade(tmp_path: Path) -> Path:
     objects = _objects(database, "learner_notes")
     with upgrade_allowance(UPGRADE_TEST_HELPER):
         applied = apply_migrations(database)
-    # Teacher TE1's 234 (its own tables and source_tool_calls, none read here), follow-ups Nov 2's 235
-    # (learner_text_gap_reversals) and teacher TE1b's 236 (router tables), none read here, follow on the way to head.
+    # 234 (the teacher's tables and source_tool_calls), 235 (learner_text_gap_reversals), 236 (router tables)
+    # and the later migrations, none read here, follow on the way to head.
     assert [migration.version for migration in applied] == migrations_from(233)
-    # Every row survives (two new columns, NULL for the C2-era rows).
+    # Every row survives (two new columns, NULL for the earlier rows).
     assert [row[:13] for row in _rows(database, "learner_notes")] == notes
     assert all(row[13:] == (None, None) for row in _rows(database, "learner_notes"))
     assert _rows(database, "learner_note_links") == links
@@ -113,7 +113,7 @@ def _check(database: Path) -> None:
         bad_rows = [
             # a vault row without its reference
             ("ln_b1", "capture:c1", None, None, "vault", None, None),
-            # a C2-era row without its path and line
+            # an earlier row without its path and line
             ("ln_b2", "/n/x.org#X", None, None, "tend", None, None),
             # an unknown origin, an unknown reference kind
             ("ln_b3", "capture:c3", None, None, "phone_photo", "capture", "c3"),
@@ -160,7 +160,7 @@ def test_233_classifies_nothing_new():
 
 
 def test_the_head_fixture_holds_233_in_rollback_mode():
-    # The head is teacher TE1's 234 (rebuilt from this 233 head with only 234 applied); it holds 233.
+    # The head fixture is past 233 and holds it.
     assert 233 in applied_versions(HEAD)
     with open(HEAD, "rb") as handle:
         header = handle.read(20)

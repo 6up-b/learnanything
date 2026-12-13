@@ -1,10 +1,10 @@
-"""KM2 sim gates (§16), deterministic form.
+"""The canonical facet state's sim gates, deterministic form.
 
-Per the milestone trim guidance these keep the two load-bearing gates — shared-
+These keep the two load-bearing gates — shared-
 facet belief MAE and attempts-to-certify improve vs the per-LO baseline, with no
 capability inflation — without driving the full sim sweep. They use the canonical
-belief re-key (`sim.metrics.canonical_facet_belief_mae`) and the KM2 write path
-directly. Since KM2b retired the legacy per-LO bridge, the per-LO baseline is
+belief re-key (`sim.metrics.canonical_facet_belief_mae`) and the canonical write
+path directly. With no legacy per-LO bridge, the per-LO baseline is
 reconstructed from the canonical per-item marginals (each carrying a single LO's
 one observation), so the pooled parent and the split keyings are still compared
 on identical evidence.
@@ -56,8 +56,8 @@ def test_shared_facet_belief_mae_beats_per_lo(facet_vault):
     canonical = canonical_facet_belief_mae(repository, student, final_day=1.0)
     canonical_mae = canonical["mae"]
 
-    # Per-LO baseline: the same shared facet, split per LO. KM2b retired the
-    # legacy bridge, so the split belief is the canonical PER-ITEM marginal — each
+    # Per-LO baseline: the same shared facet, split per LO. With no legacy
+    # bridge, the split belief is the canonical PER-ITEM marginal — each
     # carries only that one LO's single observation (more prior-pulled) — instead
     # of the pooled aggregate parent.
     per_lo_errors = []
