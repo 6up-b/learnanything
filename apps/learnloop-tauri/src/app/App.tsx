@@ -2262,6 +2262,7 @@ export function App() {
             onInspect={setInspectorId}
             onAsk={setAskTarget}
             onTeachFromCheck={teachFromCheck}
+            lessonOpen={lessonEntry !== null}
             onAskState={onPracticeAskState}
             onAskOpener={onPracticeAskOpener}
             onError={onError}

@@ -56,6 +56,8 @@ import { ASK_COPY } from "../components/askPanel";
 import { DockedAsk } from "../components/DockedAsk";
 import { PANEL_FIGURE_COPY, type PanelFigureEvent } from "../components/askFigures";
 import { parseDeferralResult, type PracticeDeferralResult } from "./today/useAdherenceSurface";
+import { useReadAgainOnReturn } from "../app/useReadAgainOnReturn";
+import { LESSON_REPLY_PRACTICE_LINE } from "../copy/lessonReplies";
 
 /** "Work in steps", remembered once chosen, on this device. */
 const WORK_IN_STEPS_KEY = "ll.workbench.workInSteps";
@@ -177,6 +179,7 @@ export function PracticeScreen({
   onInspect,
   onAsk,
   onTeachFromCheck,
+  lessonOpen = false,
   onAskState,
   onAskOpener,
   onError,
@@ -262,6 +265,8 @@ export function PracticeScreen({
   /** "Stop diagnosing and teach me": App opens a lesson on the check's topic, or runs the fallback (this screen's
    *  proactive tutor opening). Absent: the tutor opens, as before lessons existed. */
   onTeachFromCheck?: (handoff: CheckHandoff) => void;
+  /** A lesson is open over this screen: the "new lesson reply" line is read again when it closes. */
+  lessonOpen?: boolean;
   /** Registers a reader of this screen's ask state (when the item opened, and
    *  whether an answer was started) so App's command-palette ask carries the
    *  same state the in-screen ask does; null when the screen unmounts. */
@@ -1186,6 +1191,30 @@ export function PracticeScreen({
   const coldTakeStep = onYourOwnCheck && Boolean(intentCheck?.helpHeader) && assessmentHold === null;
   const coldCheck = Boolean(intentCheck?.cold) || onYourOwnCheck;
 
+  // "A new lesson reply covers this": a lesson answered after the learner last had it on screen, and that reply alone
+  // makes this answer count as practice (the server's `lessonReplyLine`, true only when nothing before Submit can
+  // reverse it). Ordinary practice only: never in an exam or a later check (held), a short check, teach-back, a check
+  // on your own, or an answer the learner already chose to take with help; the server says the same, and this screen
+  // does not wait for it to (a short check is known only once its contract has loaded). One quiet line, naming no
+  // lesson and with no button: the question is already on screen, and opening the lesson from here would run the
+  // lesson's own flow on its behalf; Today's "Read it" is the way there. Where the server's banner is on screen it
+  // already says this (a Check once made practice names the reply as its cause), so the line is not said twice. It
+  // is read again, without serving anything, when a lesson over this screen closes and when the window comes back.
+  const lessonReplyLineMayShow = item !== null && probeLoadState === "ready" && !probeActive && !assessmentHold
+    && !isTeachBack && !onYourOwnCheck && !intentCheck?.cold && !primed;
+  const [lessonReplyReadAgain, setLessonReplyReadAgain] = useState<boolean | null>(null);
+  // A new serve's answer replaces an earlier re-read.
+  useEffect(() => setLessonReplyReadAgain(null), [item]);
+  const readLessonReplyLine = useCallback(
+    () => api.practiceLessonReplyLine({ practiceItemId, sessionId: session.sessionId })
+      .then((result) => result.lessonReplyLine === true),
+    [practiceItemId, session.sessionId]
+  );
+  useReadAgainOnReturn(lessonReplyLineMayShow ? readLessonReplyLine : null, setLessonReplyReadAgain,
+                       { lessonOpen, onMount: false });
+  const showLessonReplyLine = lessonReplyLineMayShow && !intentCheck?.banner
+    && (lessonReplyReadAgain ?? item?.lessonReplyLine) === true;
+
   /** The practice Ask's target, the attempt's key and the live
    *  draft read at send, never the draft as it was when it opened. */
   function practiceAskTarget(extra?: Partial<AskTarget>): AskTarget {
@@ -1907,6 +1936,9 @@ export function PracticeScreen({
               {...(intentCheck.beingAnsweredIn ? { "data-being-answered": intentCheck.beingAnsweredIn } : {})}>
               {askConverted ? ASK_COPY.convertedBanner : figureConverted ? PANEL_FIGURE_COPY.banner : intentCheck.banner}
             </div>
+          ) : null}
+          {showLessonReplyLine ? (
+            <div data-testid="lesson-reply-line" style={{ ...quietLine, marginTop: 8 }}>{LESSON_REPLY_PRACTICE_LINE}</div>
           ) : null}
           {coldTakeStep || assessmentHold ? null : simple && onYourOwnCheck ? (
             // The quiet line, provenance-free: naming
