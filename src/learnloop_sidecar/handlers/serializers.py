@@ -1032,7 +1032,7 @@ def feedback_bundle(
             "auto_primed_reveal_total": auto_primed_total,
             # Lesson replies the learner had not opened decided the priming (the fact recorded when the answer was
             # decided, never re-derived, so a reload says the same): the feedback says so instead of "shown".
-            "lesson_reply_primed": recorded_lesson_reply_primed(debug_payload),
+            "lesson_reply_primed": _lesson_reply_primed_shown(repository, debug_payload),
             # Non-null only when this attempt WAS the unassisted check for an
             # earlier assisted repair. Announced after the grade, never before.
             "cold_check_result": _cold_check_result(vault, repository, attempt),
@@ -1117,10 +1117,25 @@ HELD_ATTEMPT_FIELDS = frozenset({
     "learner_answer_md", "learner_explanation_md", "rubric_score", "max_points", "correctness", "grader_confidence",
     "grading_source", "fallback_reason", "manual_review_reason", "fsrs_rating", "next_due_at", "surprise",
     "mastery_before", "mastery_after", "mastery_step", "feedback_shown_count", "feedback_first_shown_at",
-    "feedback_last_shown_at", "primed", "auto_primed", "auto_primed_reveal_total", "lesson_reply_primed",
-    "followup_source",
+    "feedback_last_shown_at", "primed", "auto_primed", "auto_primed_reveal_total", "followup_source",
     "followup_rating", "followup_queued", "question_hint_equivalents", "diagnosis_status",
 })
+
+
+def _lesson_reply_primed_shown(repository: Repository, debug_payload: Mapping[str, Any]) -> bool:
+    """The recorded fact, as the learner may see it now. It says a lesson reply covered this answer, so it is not said
+    while an inline check is being taken: the goal lens may hold that lesson's topic, and working out which lessons it
+    holds is too costly for this line (a held exam answer's feedback blanks it too: it is not a retained field). The
+    stored fact never changes."""
+
+    if not recorded_lesson_reply_primed(debug_payload):
+        return False
+    from learnloop_sidecar.lesson_reply_line import a_check_is_open
+
+    try:
+        return not a_check_is_open(repository)
+    except Exception:  # noqa: BLE001 - when it cannot be told, the feedback keeps today's words
+        return False
 
 
 def held_attempt_projection(bundle: Mapping[str, Any], kind: str) -> dict[str, Any]:

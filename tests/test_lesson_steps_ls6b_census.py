@@ -90,6 +90,9 @@ READERS: dict[str, tuple[str, str]] = {
     "learnloop.attempts.delayed_check_exposure:answer_lesson_priming": (
         SUB, "whether unopened lesson replies decided a delayed check's answer exposure (its record only)"),
     "learnloop.attempts.delayed_check_exposure:exposure_reading": (SHARED, "the delayed-check exposure rule, read per branch"),
+    "learnloop.attempts.delayed_check_exposure:_checks": (STORE, "the lesson checks a delayed-check reading counted"),
+    "learnloop.attempts.delayed_check_exposure:_verdicts_applied": (
+        SHARED, "the verdicts a delayed-check reading's after-close branch applied"),
     "learnloop.attempts.delayed_check_exposure:answer_provenance": (REC, "the cold-submission record's delayed-check provenance"),
     "learnloop.attempts.delayed_check_exposure:for_live_answer": (SUB, "a delayed check's answer exposure"),
     "learnloop.attempts.delayed_check_exposure:record_answer_exposure": (LIFECYCLE, "a delayed check exposed with the answer"),
@@ -428,6 +431,8 @@ READERS: dict[str, tuple[str, str]] = {
     "learnloop.workbench.route_example:example_for": (LIVE, "the workbench's own idempotence and draws"),
     "learnloop_sidecar.check_door:_granted_row": (LIVE, "a check door's grant"),
     "learnloop_sidecar.deferral_view:deadline_check": (LIVE, "a deadline check's deferral"),
+    "learnloop_sidecar.lesson_reply_line:_lesson_rows_since_last_attempt": (
+        LIVE, "the practice screen's new-lesson-reply line (a first look)"),
     "learnloop_sidecar.handlers.figures:<module>": (WRITER, "an attempt figure's help and reveal rows"),
     "learnloop_sidecar.handlers.figures:_reveal_written": (LIVE, "a figure's reveal idempotence"),
     "learnloop_sidecar.handlers.figures:figure_take_step": (WRITER, "an attempt figure's help and reveal rows"),

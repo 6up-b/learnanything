@@ -257,6 +257,8 @@ class AttemptDraft:
     lesson_reply_priming: PrimingFact | None = None
     lesson_reply_read_at: str | None = None
     delayed_priming: PrimingFact | None = None
+    # A replayed attempt's recorded priming keys, as JSON text, written back exactly (``lesson_priming.replayed_facts``).
+    recorded_priming_json: tuple[tuple[str, str], ...] = ()
     # The answer-key gate (mvp-0.18): the served item's answer-key status
     # when the attempt was made (``practice_attempts.reference_status``). None
     # derives it at attempt time from the item's effective key status; replay
@@ -2619,11 +2621,10 @@ def auto_primed_draft(
                    lesson_reply_read_at=at), total
 
 
-def _delayed_priming(repository: Repository, draft: AttemptDraft, *, clock: Clock | None) -> PrimingFact:
-    """``delayed_check_exposure.answer_lesson_priming`` for this answer, at the instant its exposure was read, with
-    the verdicts its draft decides by; ``unknown`` when it cannot be evaluated (it never fails the answer)."""
+def _delayed_priming(repository: Repository, draft: AttemptDraft, *, at: str) -> PrimingFact:
+    """``delayed_check_exposure.answer_lesson_priming`` for this answer, at ``at`` (the instant its exposure was read),
+    with the verdicts its draft decides by; ``unknown`` when it cannot be evaluated (it never fails the answer)."""
 
-    at = utc_now_iso(clock)
     return lesson_priming.evaluate_quietly(
         lambda: delayed_check_exposure.answer_lesson_priming(
             repository, draft.practice_item_id, at=at, submission=(draft.submission_id, draft.learner_answer_md),
@@ -3223,12 +3224,14 @@ def _apply_attempt_in_transaction(
             attempt = replace(attempt, draft=normalized_draft)
     # Asked in the answer's own transaction: a delayed check whose topic was shown since its commitment is primed.
     chosen = attempt.draft.primed and attempt.draft.auto_primed_reveal_total is None
-    attempt, delayed_exposure = delayed_check_exposure.primed_if_exposed(vault, repository, attempt, clock=clock)
-    if delayed_exposure is not None and not chosen:
-        # Whether lesson replies the learner had not opened decided that exposure, recorded now (a priming the learner
-        # chose is never a lesson's).
+    observed: dict[str, Any] = {}
+    attempt, delayed_exposure = delayed_check_exposure.primed_if_exposed(vault, repository, attempt, clock=clock,
+                                                                         observed=observed)
+    if delayed_exposure is not None and not chosen and observed.get("at"):
+        # Whether lesson replies the learner had not opened decided that exposure, at the instant it was read and in
+        # the same transaction (a priming the learner chose is never a lesson's).
         attempt = replace(attempt, draft=replace(attempt.draft, delayed_priming=_delayed_priming(
-            repository, attempt.draft, clock=clock)))
+            repository, attempt.draft, at=str(observed["at"]))))
 
     # Rebuild equivalence: replay recomputes this attempt with the
     # whole ledger on disk, so the canonical belief cache is first brought to

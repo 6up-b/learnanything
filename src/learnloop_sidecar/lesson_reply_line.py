@@ -9,7 +9,8 @@ judged, so the line stays true until the item's next attempt.
 
 Nothing appears:
 
-* for a lesson the goal lens holds (the line would point at a topic a begun check covers);
+* while an inline check is being taken (the goal lens may hold the reply's lesson, and working out which lessons it
+  holds is too costly for an optional label);
 * on a screen that is not ordinary practice or a Check once made practice: an item an assessment holds (an exam item, a
   lesson's delayed check), teach-back, the day's randomized check (answered with no help), or a check on your own
   still taken on your own (a cold Check once, a cold follow-up still open);
@@ -21,62 +22,74 @@ The read writes nothing: no claim, no administration, no served record.
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Mapping
 from typing import Any
 
 from learnloop.attempts import lesson_priming
 from learnloop.attempts.reveal_ledger import serving_draft
 from learnloop.clock import utc_now_iso
-from learnloop.db.stores import lessons as lesson_store
+
+LOG = logging.getLogger(__name__)
 
 
-def _held(vault: Any, repository: Any, lesson_ids: tuple[str, ...]) -> bool:
-    """Whether the goal lens holds any of the lessons now (as Today's list would name them)."""
+def a_check_is_open(repository: Any) -> bool:
+    """Whether an inline check is being taken now. The goal lens holds a lesson only for the topic of a check whose
+    administration is open; with none open nothing is held. With one open, working out which lessons it holds means
+    rebuilding the whole serving view, too much for an optional label, so the label is simply not said meanwhile."""
 
-    from learnloop.curriculum import goal_lens as GL
-    from learnloop_sidecar.handlers.goal_lens import protection_now
+    from learnloop.db.stores import check_administrations as store
 
     with repository.connection() as connection:
-        lessons = [lesson_store.lesson(connection, lesson_id) for lesson_id in lesson_ids]
-    summaries = []
-    for lesson in lessons:
-        if lesson is None:
-            continue
-        los = list(lesson.get("learning_object_ids") or [])
-        titles = [vault.learning_objects[lo].title for lo in los if lo in vault.learning_objects]
-        summaries.append({"learning_object_ids": los, "title": ", ".join(titles) or str(lesson.get("goal_text") or ""),
-                          "goal": lesson.get("goal_text")})
-    if not summaries:
-        return False
-    protection, _next_due = protection_now(vault, repository)
-    return any(row.get("held") for row in GL.protect_lessons(summaries, protection))
+        return bool(store.open_commitments(connection))
+
+
+def _lesson_rows_since_last_attempt(repository: Any, practice_item_id: str) -> bool:
+    """A cheap first look: does the item have any lesson display since its last attempt? Most serves have none, and
+    then nothing more is read."""
+
+    with repository.connection() as connection:
+        return connection.execute(
+            "SELECT 1 FROM reveal_events WHERE practice_item_id = ? AND basis LIKE 'lesson:%' AND created_at > "
+            "COALESCE((SELECT MAX(created_at) FROM practice_attempts WHERE practice_item_id = ?), '') LIMIT 1",
+            (practice_item_id, practice_item_id)).fetchone() is not None
+
+
+def _inputs(vault: Any, repository: Any, practice_item_id: str, *, session_id: str | None, at: str) -> Any:
+    from learnloop import serve_eligibility
+
+    item = vault.practice_items[practice_item_id]
+    learning_object = vault.learning_object_for_item(item)
+    return serve_eligibility.gather(
+        repository, practice_item_id=practice_item_id,
+        learning_object_id=learning_object.id if learning_object is not None else None, at=at,
+        draft=serving_draft(repository, session_id))
 
 
 def covered_by_new_replies(vault: Any, repository: Any, practice_item_id: str, *, session_id: str | None,
                            at: str | None = None) -> bool:
-    """Whether unopened lesson replies alone make an answer on the item practice now, and no lesson among them is held.
-    The screen-kind exclusions are the caller's (:func:`excluded`)."""
+    """Whether unopened lesson replies alone make an answer on the item practice now, with no check open that could
+    hold their lesson. The screen-kind exclusions are the caller's (:func:`excluded`). Any failure says no: the line is
+    optional and must never cost the serve that carries it."""
 
-    from learnloop import serve_eligibility
-
-    item = vault.practice_items.get(practice_item_id)
-    if item is None:
+    try:
+        if practice_item_id not in vault.practice_items or not _lesson_rows_since_last_attempt(
+                repository, practice_item_id) or a_check_is_open(repository):
+            return False
+        inputs = _inputs(vault, repository, practice_item_id, session_id=session_id, at=at or utc_now_iso())
+        return bool(lesson_priming.sufficient_alone(repository, inputs))
+    except Exception:  # noqa: BLE001 - see above
+        LOG.warning("lesson reply line not read for %s", practice_item_id, exc_info=True)
         return False
-    learning_object = vault.learning_object_for_item(item)
-    inputs = serve_eligibility.gather(
-        repository, practice_item_id=practice_item_id,
-        learning_object_id=learning_object.id if learning_object is not None else None, at=at or utc_now_iso(),
-        draft=serving_draft(repository, session_id))
-    lessons = lesson_priming.sufficient_alone(repository, inputs)
-    return bool(lessons) and not _held(vault, repository, lessons)
 
 
 def excluded(item: Any, *, assessment_hold: Any, intent_check: Mapping[str, Any] | None, cold_followup: bool,
              no_help: bool) -> bool:
-    """Whether this screen is not one the line belongs on (module docstring)."""
+    """Whether this screen is not one the line belongs on (module docstring). The serve passes what its own DTO says;
+    the re-read passes the same facts read from the same sources."""
 
     return bool(assessment_hold is not None or getattr(item, "practice_mode", None) == "teach_back" or no_help
                 or cold_followup or (intent_check is not None and intent_check.get("cold")))
 
 
-__all__ = ["covered_by_new_replies", "excluded"]
+__all__ = ["a_check_is_open", "covered_by_new_replies", "excluded"]

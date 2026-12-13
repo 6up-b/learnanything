@@ -27,6 +27,7 @@ the openings have moved on by then).
 
 from __future__ import annotations
 
+import json
 import logging
 import math
 from collections.abc import Callable, Iterable, Mapping
@@ -208,10 +209,17 @@ def sufficient_alone(repository: Any, inputs: serve_eligibility.EligibilityInput
 # -- the record on the draft and the payload --------------------------------------------------------------------------
 
 
+#: Every key this record writes, in the order it writes them.
+PAYLOAD_KEYS = (COUNTED_IDS_KEY, DOOR_KEY, READ_AT_KEY, DELAYED_KEY)
+
+
 def payload_facts(draft: Any) -> dict[str, Any]:
     """The attempt's debug payload keys for what primed it (none where nothing was recorded, so every other payload is
-    unchanged)."""
+    unchanged). A replayed draft carries the recorded keys themselves, written back exactly as they were."""
 
+    recorded = getattr(draft, "recorded_priming_json", ())
+    if recorded:
+        return {key: json.loads(value) for key, value in recorded}
     out: dict[str, Any] = {}
     door = getattr(draft, "lesson_reply_priming", None)
     if door is not None:
@@ -225,14 +233,12 @@ def payload_facts(draft: Any) -> dict[str, Any]:
 
 
 def replayed_facts(payload: Mapping[str, Any]) -> dict[str, Any]:
-    """The replay draft's priming facts, read back from the recorded payload verbatim (never re-derived)."""
+    """The replay draft's priming record: the recorded keys, present ones only, their values kept as JSON text so that a
+    field a later writer adds survives and nothing is synthesized (never re-derived: the window and the openings have
+    moved on by then)."""
 
-    door = PrimingFact.from_payload(payload.get(DOOR_KEY))
-    out: dict[str, Any] = {"delayed_priming": PrimingFact.from_payload(payload.get(DELAYED_KEY))}
-    if door is not None:
-        out.update(lesson_reply_priming=door, lesson_reply_read_at=payload.get(READ_AT_KEY),
-                   auto_primed_reveal_ids=tuple(str(value) for value in payload.get(COUNTED_IDS_KEY) or ()))
-    return out
+    return {"recorded_priming_json": tuple((key, json.dumps(payload[key]))
+                                           for key in PAYLOAD_KEYS if key in payload)}
 
 
 def recorded_lesson_reply_primed(payload: Mapping[str, Any]) -> bool:
@@ -255,7 +261,8 @@ def evaluate_quietly(read: Callable[[], PrimingFact], *, what: str) -> PrimingFa
 
 
 __all__ = [
-    "COUNTED_IDS_KEY", "DECIDED", "DELAYED_KEY", "DOOR_KEY", "NOT_DECIDED", "OUTCOMES", "PrimingFact", "READ_AT_KEY",
+    "COUNTED_IDS_KEY", "DECIDED", "DELAYED_KEY", "DOOR_KEY", "NOT_DECIDED", "OUTCOMES", "PAYLOAD_KEYS", "PrimingFact",
+    "READ_AT_KEY",
     "UNKNOWN", "UNKNOWN_FACT", "Unopened", "at_door", "decided_by", "door_fact", "evaluate_quietly", "lessons_in",
     "payload_facts", "primed", "read_openings", "recorded_lesson_reply_primed", "refusal_decided", "replayed_facts",
     "sufficient", "sufficient_alone", "unopened_rows", "without",
