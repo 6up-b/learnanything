@@ -9,6 +9,7 @@ import type { FeedbackBundle, HelpRevealDto } from "../api/dto";
 import { clear } from "../api/queryCache";
 import { COUNTED_BY_CHECK_LINE, COUNTED_BY_WORDS_LINE, FOUND_AFTER_LINE, LESSON_REPLY_FEEDBACK_LINE, shownAt } from "../app/helpReveals";
 import { findJargon } from "../copy/denyList";
+import { setAlgoConfig } from "../app/algoConfig";
 
 const { invoke } = vi.hoisted(() => ({ invoke: vi.fn() }));
 vi.mock("@tauri-apps/api/core", () => ({ invoke }));
@@ -258,5 +259,25 @@ describe("feedback says what tutor help showed", () => {
     expect(details.textContent).not.toMatch(/already shown|Counted as assisted|unassisted check will confirm/);
     plain(surface.textContent ?? "");
     plain(details.textContent ?? "");
+  });
+
+  it.each([true, false])("on the classic screen too, the lesson note replaces the tutor note whole (autoPrimed=%s)", async (autoPrimed) => {
+    setAlgoConfig({ ui: { practiceFeedback: "classic" } });
+    try {
+      bundle = { ...FEEDBACK, autoPrimed, primed: true, autoPrimedRevealTotal: autoPrimed ? 0.5 : null,
+                 revealPrimedBy: "count", helpReveals: [], lessonReplyPrimed: true } as FeedbackBundle;
+      render(
+        <FeedbackScreen attemptId="att_1" sessionId="s1" onNext={vi.fn()} onBack={vi.fn()} onOpenNotes={vi.fn()}
+                        onPrimedRetry={vi.fn()} onInspect={vi.fn()} onAsk={vi.fn()} onError={vi.fn()} />
+      );
+      const note = await screen.findByTestId("lesson-reply-note");
+      expect(note.textContent).toBe(LESSON_REPLY_FEEDBACK_LINE);
+      const page = document.body.textContent ?? "";
+      expect(page).not.toMatch(/already shown|Counted as assisted|unassisted check will confirm/);
+      // The classic screen's own words are its business; the note's are checked.
+      plain(note.textContent ?? "");
+    } finally {
+      setAlgoConfig(undefined);
+    }
   });
 });

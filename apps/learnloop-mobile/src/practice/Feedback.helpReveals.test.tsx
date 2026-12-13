@@ -4,7 +4,7 @@
 // count read that reply; a late read is marked; practice with help is said; while
 // a follow-up holds the feedback nothing of it shows; an older answer (no list) says nothing new.
 import { findJargon } from "@desktop/copy/denyList";
-import { COUNTED_BY_CHECK_LINE, COUNTED_BY_WORDS_LINE, FOUND_AFTER_LINE, shownAt } from "@desktop/app/helpReveals";
+import { COUNTED_BY_CHECK_LINE, COUNTED_BY_WORDS_LINE, FOUND_AFTER_LINE, LESSON_REPLY_FEEDBACK_LINE, shownAt } from "@desktop/app/helpReveals";
 import { answers, beginSession, called, describe, expect, feedback, fireEvent, installFakeHost, it, screen, waitFor } from "../test/fakeHost";
 
 installFakeHost();
@@ -153,6 +153,18 @@ describe("what tutor help showed, on the phone", () => {
     expect(screen.getByTestId("help-count").textContent).toBe(COUNTED_BY_WORDS_LINE);
     expect(screen.queryByTestId("help-line")).toBeNull();
     expect(screen.queryByTestId("help-reply-lines")).toBeNull();
+  });
+
+  it.each([true, false])("a new lesson reply that made the answer practice is said in place of the tutor line (autoPrimed=%s)", async (autoPrimed) => {
+    // The phone renders the desktop's shared lines: the lesson line, never "the tutor had already shown".
+    answers.get_feedback = { ...feedback(), autoPrimed, primed: true, autoPrimedRevealTotal: autoPrimed ? 0.5 : null,
+      revealPrimedBy: "count", helpReveals: [], lessonReplyPrimed: true };
+    await submitAnAnswer();
+    const line = await screen.findByTestId("help-count");
+    expect(line.textContent).toBe(LESSON_REPLY_FEEDBACK_LINE);
+    expect(screen.getAllByTestId("help-count")).toHaveLength(1);
+    expect(document.body.textContent).not.toMatch(/already shown|Practice with help\./);
+    plain(line.textContent ?? "");
   });
 
   it("an answer with no help says nothing about help", async () => {
