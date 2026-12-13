@@ -1,9 +1,9 @@
-"""Router objective RO4 (spec §8.2-§8.3, §8.8, §8.10): the objective serving Today, with fakes only.
+"""Router objective: the objective serving Today, with fakes only.
 
 * **Predecessor**: with ``[router_objective] enabled = false`` at the tag, and below it, Today is mvp-0.46's mixture
   and frame exactly (the same blocks, the same logged decisions), and no trace is written.
 * **The frame**: stop is in every reversible support; a block can run past the plan's minutes.
-* **Propensities (G3)**: ``μ`` recomputed from the logged values on every path (both policies, the LLM's failure,
+* **Propensities**: ``μ`` recomputed from the logged values on every path (both policies, the LLM's failure,
   the numeric policy's timeout, no models at all); the logged probability is the one actually used.
 * **The trace**: one immutable row per decision, with each candidate's sensors and terms, both policies, the mix.
 """

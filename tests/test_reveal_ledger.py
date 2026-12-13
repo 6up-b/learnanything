@@ -449,7 +449,7 @@ def _seed_graded_attempt_with_repairs(repository, budgets):
 
 
 def test_repair_display_budget_debits_the_ledger_once_per_attempt(tmp_path):
-    """A declared `answer_reveal_budget` used to debit nothing anywhere."""
+    """A declared `answer_reveal_budget` debits the reveal ledger, once per attempt."""
 
     from learnloop_sidecar.handlers.feedback import _debit_repair_display_reveals
 

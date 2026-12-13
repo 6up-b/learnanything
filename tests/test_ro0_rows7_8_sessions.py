@@ -1,4 +1,4 @@
-"""RO0 rows 7 and 8 (spec_router_objective_v1 §4): availability before a session, and how it ended."""
+"""Receipt rows 7 and 8: availability before a session, and how it ended."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Router objective RO1 §5.3: availability time, migration 244.
+"""Router objective: availability time, migration 244.
 
 * ``practice_attempts.received_at`` (nullable) and ``received_at_source`` are additive; the head fixture
   holds them, empty; the migration backfills imported exam rows from the id's ULID time, marked
@@ -270,7 +270,7 @@ def _card_inputs(loaded, repository, now_iso: str):
     return CardGatherer(loaded, repository, session_id="s1").inputs(state, feasible, now_iso=now_iso)
 
 
-#: Inside the exam's week, before its import (codex review F1): the card's week of activity is by when
+#: Inside the exam's week, before its import: the card's week of activity is by when
 #: the work happened, and at the tag it counts only what was known at the decision.
 WEEK_OF_THE_EXAM = "2026-05-05T09:00:00Z"
 

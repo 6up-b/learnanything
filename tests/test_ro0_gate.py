@@ -1,4 +1,4 @@
-"""RO0's gate (spec_router_objective_v1 §4): serving byte-identical with the switch on and off, apart from the new rows and
+"""The router objective's receipts: serving byte-identical with the switch on and off, apart from the new rows and
 columns (``tests/test_data_capture_successor.py``'s method), no display order changes, and rebuild leaves the receipts alone."""
 
 from __future__ import annotations
@@ -95,7 +95,7 @@ def test_the_plan_blocks_rows_and_serves_are_the_same_on_and_off(tmp_path, versi
     def runtime():
         return fake_runtime(seed=seed_with_first_uniform(at_least=PAST_THE_FLOOR))
 
-    # Router objective RO4 (mvp-0.47) reads RO0's receipts by its spec (§8.1: p_accept from §4 row 7; the price's
+    # The router objective (mvp-0.47) reads the receipts (p_accept from row 7; the price's
     # day seed and the weight from its own traces), so "nothing serving reads them" holds there with the objective
     # off; with it on, receipts off still serves (tests/test_ro4_successor.py's gates).
     on = mixture_env(tmp_path / "on", runtime(), version=version, toml="[router_objective]\nenabled = false\n")

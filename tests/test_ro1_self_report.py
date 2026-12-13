@@ -1,4 +1,4 @@
-"""Router objective RO1 §5.4: a learner's misconception pick is not validated evidence at mvp-0.46.
+"""Router objective: a learner's misconception pick is not validated evidence at mvp-0.46.
 
 ``record_unresolved_cause_self_report`` resolves the factor with ``resolution_observation_ids =
 [learner_report:<id>]``. Below the tag (or with ``[router_objective] self_report_not_validated`` off) the

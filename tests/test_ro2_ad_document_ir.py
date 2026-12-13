@@ -1,15 +1,15 @@
-"""RO2 landing, second pass (ruling R6): AD reads a reading's structure only through its chokepoint.
+"""AD reads a reading's structure only through its chokepoint.
 
-The landing smoke found every serve on the owner's copies rolled back: H2's span mapping
+The defect: every serve on a working vault rolled back: H2's span mapping
 (``VaultReadingMap.los_for_span`` -> ``section_map.section_id_for_span`` -> ``repository.load_document_ir``)
 read ``source_document_units`` raw inside AD's operation, AD's guard refused it, and the serve's
-savepoint dropped every AD write of the serve (AD1's receipts, the frozen inputs, the reading sweep's
-rows, RO2's draw). A Reader question anchored to a block span was enough.
+savepoint dropped every AD write of the serve (AD's receipts, the frozen inputs, the reading sweep's
+rows, the history forecaster's draw). A Reader question anchored to a block span was enough.
 
-The reproduction: a span-anchored Reader question on the textbook fake, at FG1's tag and RO1's
-successor. The card builds with the inquiry on it, the reading map answers inside the operation what
+The reproduction: a span-anchored Reader question on the textbook fake, at the follow-up workflow's tag and
+mvp-0.46. The card builds with the inquiry on it, the reading map answers inside the operation what
 the incumbent's mapping answers outside it, and the serve records its AD rows. The structural guard
-(R7) is ``tests/test_ro2_ad_raw_document_reads.py``. Fakes only; no model call.
+is ``tests/test_ro2_ad_raw_document_reads.py``. Fakes only; no model call.
 """
 
 from __future__ import annotations
@@ -66,8 +66,8 @@ def test_the_reading_map_answers_inside_the_operation_what_the_incumbent_answers
 
 @VERSIONS
 def test_the_serve_records_its_ad_rows_with_a_span_anchored_question(tmp_path, version):
-    """The serve's AD record (AD1's receipts, the frozen inputs, RO2's draw) is written, not rolled back,
-    and H3's frozen card carries the inquiry."""
+    """The serve's AD record (AD's receipts, the frozen inputs, the history forecaster's draw) is written, not rolled
+    back, and H3's frozen card carries the inquiry."""
 
     from learnloop.adaptive_difficulty.serve import record_plan_serve
 

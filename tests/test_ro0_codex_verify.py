@@ -1,13 +1,13 @@
-"""RO0's Codex verify (job ``20261104-165216-3b1KmL``) reopened F1 and F7; the landing's rulings R1 and R2 fix them.
+"""Two rules for the router objective's receipts, each with the reproduction it answers.
 
 R1: a receipt field added to an existing row is never written in that row's own insert. The row is inserted with its
 predecessor's fields, and the receipt fields follow in their own savepoint; refused, the row stands with them null and a
-warning. Codex's reproduction (a trigger refusing any insert that carries an RO0 column) is the test that fails on any RO0
-column written in an existing table's insert; a trigger refusing the fill is the test that the pick, the answer and the
+warning. A trigger refusing any insert that carries a receipt column is the test that fails on any receipt column
+written in an existing table's insert; a trigger refusing the fill is the test that the pick, the answer and the
 source opening succeed when the receipt is refused. Both at mvp-0.43, 0.44 and 0.45.
 
 R2: a Reader visit's block and session are resolved as of its ``occurred_at``, or captured at the opening where the client
-knows them; when more than one fits, or none, the link is recorded as unknown, never guessed (Codex's reproduction first).
+knows them; when more than one fits, or none, the link is recorded as unknown, never guessed (the reproduction first).
 
 See ``docs/reviews/router-ro0-codex-review.md``, "Codex verify".
 """
@@ -40,8 +40,8 @@ from tests.question_context_helpers import FakeTutorClient
 
 SRC = Path(__file__).resolve().parents[1] / "src"
 VERSIONS = [LESSON_SUGGESTIONS_ALGORITHM_VERSION, DATA_CAPTURE_ALGORITHM_VERSION, LATEST_ALGORITHM_VERSION]
-#: Every column RO0 writes on a table that existed before it: migration 243's eight, and the generating-process fields
-#: (row 2 and row 3's ``question_opportunity``) RO0 now fills on the pending question.
+#: Every receipt column on a table that existed before the receipts: migration 243's eight, and the generating-process
+#: fields (row 2 and row 3's ``question_opportunity``) the receipts fill on the pending question.
 RO0_COLUMNS: dict[str, tuple[str, ...]] = {
     "question_events": ("reveal_state_json", "hints_used_before", "scaffold_level", "preceding_tutor_move", "learner_mode",
                         "question_opportunity"),
@@ -55,7 +55,7 @@ KEY = "workbench_admission:wbs_r1"
 
 
 def _install(repository: Repository, mode: str) -> None:
-    """``insert``: Codex's reproduction, an insert carrying any RO0 column is refused. ``fill``: the receipt is."""
+    """``insert``: the reproduction, an insert carrying any receipt column is refused. ``fill``: the receipt is."""
 
     with repository.connection() as connection:
         for table, columns in RO0_COLUMNS.items():
@@ -214,7 +214,7 @@ def _parents(connection) -> None:
 
 
 def _store_rows(repository: Repository) -> None:
-    """Each writer of a table RO0 extends, called once with its RO0 fields."""
+    """Each writer of a table the receipts extend, called once with its receipt fields."""
 
     repository.insert_question_event({"id": "q1", "context": "practice", "practice_item_id": "pi_svd_define_001",
                                       "question_md": "Q", "reveal_state_json": "{}", "hints_used_before": 2,
@@ -356,7 +356,7 @@ def _store_rows_without_receipts(repository: Repository) -> None:
 
 # -- R2: a visit's block and session as of its own time, or unknown --------------------------------------
 #
-# Codex's reproduction: a visit stamped 09:01 and received at 10:01 was stored against a block created at 10:00 and
+# The reproduction: a visit stamped 09:01 and received at 10:01 was stored against a block created at 10:00 and
 # the session open at receipt. A visit's links are now resolved as of its ``occurred_at`` (or captured at the opening,
 # where the client knows them); when none fits or more than one does, the link is recorded as unknown, never guessed.
 

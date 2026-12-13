@@ -1,4 +1,4 @@
-"""``learnloop data-capture report`` gains RO0's coverage per row and measured bytes per day (read-only)."""
+"""``learnloop data-capture report`` gains the receipts' coverage per row and measured bytes per day (read-only)."""
 
 from __future__ import annotations
 

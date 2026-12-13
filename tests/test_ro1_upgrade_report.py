@@ -1,4 +1,4 @@
-"""Router objective RO1 §5.5: the upgrade's report, from the playbook's shadow rebuild on a copy.
+"""Router objective: the upgrade's report, from the playbook's shadow rebuild on a copy.
 
 A synthetic mvp-0.45 vault with a few weeks of mixed reviews; ``shadow_rebuild`` with the candidate at
 mvp-0.46 reports the item due-date shifts (the old factor's range: each new interval is the old one
@@ -139,7 +139,7 @@ def test_with_the_factor_kept_the_shadow_reports_no_schedule_change(tmp_path):
     assert effects["practice_item_state"]["queue_due"]["newly_due"] == 0
 
 
-# --- codex review F2: the interval runs from the review that set the due date -----------------------
+# --- the interval runs from the review that set the due date -----------------------
 
 MAY = datetime(2026, 5, 1, 9, 0, tzinfo=UTC)
 
@@ -150,8 +150,8 @@ def _row(due: datetime, last: datetime) -> dict:
 
 
 def test_a_primed_retry_after_the_review_is_not_the_intervals_anchor():
-    """F2's case: a review on May 1 set May 11; a primed retry on May 10 moved ``last_attempt_at`` only;
-    RO1 moves the due date to May 16. The interval went from 10 to 15 days: 1.5, not 6/1."""
+    """A review on May 1 set May 11; a primed retry on May 10 moved ``last_attempt_at`` only;
+    the tag moves the due date to May 16. The interval went from 10 to 15 days: 1.5, not 6/1."""
 
     key = ("practice_item_state", "pi_x")
     before = {key: _row(MAY + timedelta(days=10), MAY + timedelta(days=9))}
@@ -194,7 +194,7 @@ def test_serving_reads_the_anchor_past_a_primed_retry_and_a_held_grade(tmp_path,
     assert view.population["pi_c2"].last_review_at == iso(reviewed)
 
 
-# --- codex review F3: the queue and the load are serving's own --------------------------------------
+# --- the queue and the load are serving's own --------------------------------------
 
 def _plans_own(iv, at):
     env = PlanEnv(vault=iv.vault, repository=iv.repository, clock=MovableClock(at))

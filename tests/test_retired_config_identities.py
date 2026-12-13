@@ -1,13 +1,12 @@
-"""Arc C deleted config fields nothing read; identities that hashed them must not move.
+"""Config fields nothing read were deleted; identities that hashed them must not move.
 
-Arc C's contract (``docs/specs/refactor_strategy_v3.md`` §2.1, §2.5): a deletion changes nothing at a fixed input.
-Some places hash a config section into an identity that is compared later: the synthesis manifest (the cache key
-that lets a completed bootstrap or append run be reused) and a predictor's version hash (a forecast's version label,
-a VOI receipt's dedupe key through the valuation's state hash, the eval harness's arm hashes). The digests below
-were recorded by running the code at ``88607cb3fe`` (arc C's base) from a ``git archive`` extract on the same fixed
-inputs (``docs/reviews/arcC-review-fixes.md`` §3): the default config, and ``LEGACY_TOML`` (an old config setting
-every removed key). The Codex review's scenario is here too: a run completed before arc C is reused for the same
-request after it.
+A deletion changes nothing at a fixed input. Some places hash a config section into an identity that is compared later:
+the synthesis manifest (the cache key that lets a completed bootstrap or append run be reused) and a predictor's version
+hash (a forecast's version label, a VOI receipt's dedupe key through the valuation's state hash, the eval harness's arm
+hashes). The digests below were recorded by running the code at ``88607cb3fe`` (before the deletions) from a ``git
+archive`` extract on the same fixed inputs (``docs/reviews/arcC-review-fixes.md`` §3): the default config, and
+``LEGACY_TOML`` (an old config setting every removed key). A run completed before the deletions is reused for the same
+request after them, too.
 """
 
 from __future__ import annotations
@@ -35,7 +34,7 @@ from tests.pf_fakes import PFFake, seed_pf_vault
 from tests.source_append_helpers import FakeAppendClient, _bootstrap_and_add
 from tests.source_set_synthesis_helpers import _CLOCK, FakeSynthesisClient, _setup
 
-#: An old ``learnloop.toml`` setting every key arc C removed, with non-default values where it can.
+#: An old ``learnloop.toml`` setting every key the deletions removed, with non-default values where it can.
 LEGACY_TOML = """\
 [facet_identity]
 merge_locked_facets = false
@@ -77,7 +76,7 @@ BASE_FACET_IDENTITY_SHA256 = {
     "default": "a86a21e99129979f16c1c9a14ba3b040fb78ea18ec3c8ca81356f92ac4eccc91",
     "legacy": "736cb6a2089fe21d1b71528b75dca8950c2e038e0db0d75cca45b86c2d25fd93",
 }
-#: The default dump itself at 88607cb3fe (its digest is the one above): what a run cached before arc C carries.
+#: The default dump itself at 88607cb3fe (its digest is the one above): what a run cached before the deletions carries.
 BASE_FACET_IDENTITY_DUMP = {
     "attach_top_k": 4, "enabled": True, "max_calls": 24, "max_cost_usd": 0.5, "max_facets": 400,
     "max_group_size": 40, "max_pairs": 20000, "max_retries": 2, "max_total_tokens": 600000,
@@ -109,14 +108,14 @@ BASE_CONFIG_CONTENT_KEY = {
     "default": "beffb8c8dff11caaa683cf1ce557f3c5d3a575d841c83fbff64f6b3bd83109f7",
     "legacy": "5cbd4ee74e3f40c5f6bbe70b7317679f1cd5a146ce7e7a7cb0ab550933085549",
 }
-#: Config defaults added after 88607cb3fe, each on purpose (the step that added it is named). The whole-config
-#: digests above hold arc C's deletions to their base; a new default is not a deletion, so it is taken out before
+#: Config defaults added after 88607cb3fe, each on purpose (what it is, beside it). The whole-config
+#: digests above hold the deletions to their base; a new default is not a deletion, so it is taken out before
 #: comparing. A report's whole-config ``config_hash`` (an embedding-compare report's file name) moves with each one,
 #: as with any schema change; nothing that pays or scores compares it.
 ADDED_SINCE_BASE: tuple[tuple[str, ...], ...] = (
-    ("ingest", "budgets", "append_input_ceiling"),  # refactor K3.4: the append call's input ceiling
-    ("facet_diagnostic", "canonical_belief_fixes"),  # arc D fixes part 1: the facet-belief successor's kill switch
-    ("probe", "episode", "robust_gate_fixes"),  # K9.0b: the robust completion gate fixes' kill switch (mvp-0.59)
+    ("ingest", "budgets", "append_input_ceiling"),  # the append call's input ceiling
+    ("facet_diagnostic", "canonical_belief_fixes"),  # the facet-belief successor's kill switch
+    ("probe", "episode", "robust_gate_fixes"),  # the robust completion gate fixes' kill switch (mvp-0.59)
 )
 
 
@@ -124,7 +123,7 @@ ADDED_SINCE_BASE: tuple[tuple[str, ...], ...] = (
 #: whole-config dump is compared with a recorded digest, where the dump still holds the new default (a config that
 #: sets the field itself keeps what it set). A changed default is not a deletion either.
 CHANGED_SINCE_BASES: tuple[tuple[tuple[str, ...], str, str], ...] = tuple(
-    # Owner, 2026-11-15: the Codex and ChatGPT-plan default model moved to gpt-6.1-sol (future calls only).
+    # The Codex and ChatGPT-plan default model moved to gpt-6.1-sol (future calls only).
     (("ai", "providers", name, "model"), "gpt-5.6-sol", "gpt-6.1-sol")
     for name in ("chatgpt", "chatgpt_low", "chatgpt_medium", "codex", "codex_low", "codex_medium")
 )
@@ -227,7 +226,7 @@ def test_append_manifest_hashes_the_facet_identity_config_as_before_arc_c(tmp_pa
 
 
 def test_a_bootstrap_run_completed_before_arc_c_is_reused_for_the_same_request(tmp_path, monkeypatch):
-    """The Codex review's finding 1: the same request after arc C must not start a new (paid) agent run."""
+    """The same request after the deletions must not start a new (paid) agent run."""
 
     root, repo = _setup(tmp_path, with_exam=False)
     client = FakeSynthesisClient()
@@ -309,18 +308,18 @@ def _pre_arc_c_shape(dump: dict) -> dict:
     shaped["teacher"]["probes"] = True
     shaped["router"]["lesson_suggestions"].update(enabled=True, in_objective=True)
     shaped["data_capture"]["serving"] = True
-    # The figure content switches retired since (K10.16), at their defaults.
+    # The figure content switches retired since, at their defaults.
     shaped["figures"].update({name: True for name in (
         "predictions_enabled", "region_enabled", "revisions_enabled", "advanced_panels_enabled", "offers_enabled",
         "show_me_enabled", "sketch_enabled", "checked_labels_enabled")})
     # The probe ranking's family multiplier, retired at mvp-0.77 (G2-R33), at its default.
     shaped["probe"]["block"]["family_redundancy_penalty"] = 0.6
-    # The difficulty label's config, read by nothing since mvp-0.83/0.84 and retired at H6, at its defaults (the
+    # The difficulty label's config, read by nothing since mvp-0.83/0.84 and retired since, at its defaults (the
     # practice generation section lost its last field and goes whole).
     shaped["adaptive_difficulty"]["priors"] = "ad_priors_v1"
     shaped["practice_generation"] = {"practice_success_band": [0.7, 0.85], "probe_success_band": [0.45, 0.55],
                                      "difficulty_floor": 0.15, "min_band_width": 0.1}
-    # The difficulty label's mastery config and the empirical-Bayes difficulty, retired at the second floor (F2), at
+    # The difficulty label's mastery config and the empirical-Bayes difficulty, retired at the second floor, at
     # their defaults.
     shaped["mastery"]["irt"].update(difficulty_default=0.0, difficulty_from_prior=True, difficulty_prior_scale=2.5,
                                     b_abs_max=4.0, eb_difficulty_enabled=False, b_prior_variance=0.25,
@@ -374,7 +373,7 @@ def test_an_embedding_compare_report_is_named_as_before_arc_c(tmp_path):
 # --- the kill switches the version floor passed (ADR-019) -------------------------------------------------------
 
 #: A ``learnloop.toml`` setting every kill switch the first removal batch takes, each away from its default (the
-#: predecessor's value). The owner's vaults set none of them; a vault that still does must load, and every identity
+#: predecessor's value). Working vaults set none of them; a vault that still does must load, and every identity
 #: that dumped the section must keep the bytes it had while the switch existed.
 SWITCHES_TOML = """\
 [diagnosis]
@@ -415,9 +414,9 @@ source = "parametric"
 """
 
 #: Recorded at ``b4c8fbad98`` (the switches all present) from a ``git archive`` extract on the same inputs:
-#: ``content_key(identity_dump(config))``, the sha256 of ``identity_dump(config.mastery)`` (C1's section), and the
+#: ``content_key(identity_dump(config))``, the sha256 of ``identity_dump(config.mastery)``, and the
 #: two predictor version hashes that dump the mastery section. ``live_mastery`` is the label-free predictor's, as in
-#: :data:`BASE_VERSION_HASHES` (main's code at the head tag gives these bytes; ``cf2f953e…`` and ``30ece97b…`` were
+#: :data:`BASE_VERSION_HASHES` (the code at the head tag gives these bytes; ``cf2f953e…`` and ``30ece97b…`` were
 #: the label-reading predictor's, which these tagless configs took before the second floor).
 SWITCHES_BASE_IDENTITIES = {
     "default": {
@@ -436,9 +435,9 @@ SWITCHES_BASE_IDENTITIES = {
 
 
 #: Config defaults added after ``b4c8fbad98``, each on purpose: taken out of the whole-config dump before it is
-#: compared with the digests above, as ``ADDED_SINCE_BASE`` does for arc C's base. A new default is not a removal.
+#: compared with the digests above, as ``ADDED_SINCE_BASE`` does for the first base. A new default is not a removal.
 ADDED_SINCE_SWITCHES_BASE: tuple[tuple[str, ...], ...] = (
-    ("probe", "episode", "robust_gate_fixes"),  # K9.0b: the robust completion gate fixes' kill switch (mvp-0.59)
+    ("probe", "episode", "robust_gate_fixes"),  # the robust completion gate fixes' kill switch (mvp-0.59)
 )
 
 
@@ -557,7 +556,7 @@ def test_a_config_setting_todays_removed_switches_keeps_every_identity(tmp_path,
             assert _sha256(dump[section]) == digest, section
 
 
-#: The figure content switches the owner retired (K10.16), each away from its default.
+#: The retired figure content switches, each away from its default.
 FIGURE_SWITCHES_TOML = """\
 [figures]
 predictions_enabled = false

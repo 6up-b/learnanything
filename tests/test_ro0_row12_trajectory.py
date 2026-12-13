@@ -1,4 +1,4 @@
-"""RO0 row 12 (spec_router_objective_v1 §4): decision-to-next-state links, a plain read where the ids exist."""
+"""Receipt row 12: decision-to-next-state links, a plain read where the ids exist."""
 
 from __future__ import annotations
 

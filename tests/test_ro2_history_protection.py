@@ -1,4 +1,4 @@
-"""Router objective RO2 §6.5: protection on every rung of ``ad-forecast-state-v3`` and the leak test.
+"""Router objective: protection on every rung of ``ad-forecast-state-v3`` and the leak test.
 
 * Held-out material (an item made from a held-out unit, and every row naming it: its attempts, help,
   questions, reveals, the gaps named from its answers; a help row citing a held-out span) never reaches
@@ -7,7 +7,7 @@
 * Content marked held out after the serve: the frozen rungs expire (the protection epoch moved) and
   the job sends nothing and records nothing.
 * The leak test: no event with ``available_at > served_at`` reaches a card; a backdated import (an
-  exam imported after the serve, dated before it) is the case, at the RO1 tag and below it.
+  exam imported after the serve, dated before it) is the case, at the availability tag (mvp-0.46) and below it.
 
 Fakes only; no model call.
 """
@@ -47,7 +47,7 @@ def _cards(paths, item_id: str, served_at: str) -> dict[str, dict]:
 def test_held_out_material_reaches_no_rung(tmp_path):
     """Every rung (H0-H3) carries the public history and none of the held-out item's: no stem, answer,
     hint, question, reveal or gap of it, no hint citing a held-out span, no exam answer, no reference
-    solution and no tutor answer (fails before RO2: there is no card)."""
+    solution and no tutor answer."""
 
     paths, _repository, _spans, vault = _textbook(tmp_path)
     cards = _cards(paths, "pi_eigen_2", SERVED)
@@ -75,7 +75,7 @@ def test_held_out_material_reaches_no_rung(tmp_path):
 
 def test_content_held_out_after_the_serve_is_never_sent(tmp_path):
     """A rung frozen before its content was marked held out is refused at the send: nothing is sent and
-    nothing recorded (fails before RO2: there is no such job)."""
+    nothing recorded."""
 
     from learnloop.adaptive_difficulty.history_forecast import forecast_history_presentation
     from learnloop.adaptive_difficulty.outside import Clients
@@ -117,11 +117,11 @@ def _gap_texts(cards) -> list[str]:
 
 
 def test_a_gap_is_withheld_with_the_source_it_was_named_from(tmp_path):
-    """Codex review F1: a gap stands or falls by the learner text it was named from, through that
+    """A gap stands or falls by the learner text it was named from, through that
     source's own rule: a Reader formative answer on a reading the held-out material touches, a hint reply
     to a help row citing a held-out span, and any source kind the registry cannot judge are withheld,
-    while a gap from a visible attempt's stuck answer stays (fails before the fix: only a tutor question
-    source was resolved, so the first two and the unknown kind reached H3)."""
+    while a gap from a visible attempt's stuck answer stays (the defect: only a tutor question source was
+    resolved, so the first two and the unknown kind reached H3)."""
 
     paths, _repository, spans, vault = _textbook(tmp_path)
     lo = vault.practice_items["pi_eigen_1"].learning_object_id
@@ -144,7 +144,7 @@ def test_a_gap_is_withheld_with_the_source_it_was_named_from(tmp_path):
 
 
 def test_a_gap_whose_source_is_marked_held_out_after_it_was_named_is_withheld(tmp_path):
-    """Codex review F1's regression: a formative answer's gap shows while its passage is public, and is
+    """A formative answer's gap shows while its passage is public, and is
     withheld once the passage's unit is marked held out after the gap was recorded."""
 
     from learnloop.content.synthesis.source_unit_selection import save_unit_selection
@@ -196,13 +196,13 @@ def test_the_registry_restates_the_figure_source_grammar():
 
 
 def test_h2_carries_open_inquiries_by_their_status_at_the_serve(tmp_path):
-    """Codex review F6: H2's inquiries are the learner's Reader questions on the LO, read directly (not
+    """H2's inquiries are the learner's Reader questions on the LO, read directly (not
     only through the receipts of completed exchanges), each with its inquiry's status at the serve: the
     root question's learner-owned ``resolution`` as the logged status changes place it, never whether the
     tutor answered. A tutor-answered inquiry the learner left open is open; an unanswered one is there,
     open; one resolved before the serve and reopened after it was resolved at the serve; a branch carries
-    its root's status; a question asked after the serve is absent (fails before the fix: H2 found
-    inquiries only through reading receipts and read "open" from the tutor's answer)."""
+    its root's status; a question asked after the serve is absent (the defect: H2 found inquiries only
+    through reading receipts and read "open" from the tutor's answer)."""
 
     from tests.ad_fakes import ad_plan_vault
 
@@ -275,9 +275,9 @@ def _built(paths, item_id: str, served_at: str, statements: list[str] | None = N
 
 
 def test_unrelated_inquiries_never_displace_the_scopes_inquiries(tmp_path):
-    """Codex re-review F7: the inquiry read selects the scope's inquiries before its row limit, so a
+    """The inquiry read selects the scope's inquiries before its row limit, so a
     hundred newer Reader questions on another LO leave the target LO's one in H2, with the reading it
-    was asked on (fails before the fix: the newest 100 across every LO were read and filtered after)."""
+    was asked on (the defect: the newest 100 across every LO were read and filtered after)."""
 
     from learnloop.adaptive_difficulty import history_card as HC
     from tests.ad_fakes import ad_plan_vault
@@ -295,10 +295,10 @@ def test_unrelated_inquiries_never_displace_the_scopes_inquiries(tmp_path):
 
 
 def test_inquiry_ancestry_reads_within_a_shared_budget_and_says_unknown_past_it(tmp_path):
-    """Codex re-review F8: a branch chain longer than the ancestry budget costs a bounded number of
+    """A branch chain longer than the ancestry budget costs a bounded number of
     reads, records the truncation, and gives the scoped inquiry an unknown root and status (never the
-    furthest ancestor read as if it were the root); a short chain still resolves to its root (fails
-    before the fix: one read per ancestor, 300 ancestors 300 reads)."""
+    furthest ancestor read as if it were the root); a short chain still resolves to its root (the
+    defect: one read per ancestor, 300 ancestors 300 reads)."""
 
     from learnloop.adaptive_difficulty import history_card as HC
     from tests.ad_fakes import ad_plan_vault
@@ -327,13 +327,13 @@ def test_inquiry_ancestry_reads_within_a_shared_budget_and_says_unknown_past_it(
 
 
 def test_a_capped_ancestry_read_leaves_its_unread_parents_unknown(tmp_path):
-    """Codex final verify F9 (landing ruling R1), Codex's reproduction: 60 independent four-question
+    """The reproduction: 60 independent four-question
     threads on the target LO, each parent earlier than its child. The newest 100 inquiries are kept and
     the exchange reads return 100, 60 and 40 rows, the last capped by the shared 200-row budget. A parent
     the capped read left unread is unresolved ancestry: every inquiry whose walk reaches one has an
     unknown root and status and ``open`` false, and ``inquiry_ancestry`` is among the reads that hit
-    their limit; an inquiry whose whole chain was read keeps its true root (fails before the fix: the
-    whole requested batch counted as visited, and 40 inquiries got a false intermediate root, open)."""
+    their limit; an inquiry whose whole chain was read keeps its true root (the defect: the whole
+    requested batch counted as visited, and 40 inquiries got a false intermediate root, open)."""
 
     from learnloop.adaptive_difficulty import history_card as HC
     from tests.ad_fakes import ad_plan_vault
@@ -370,7 +370,7 @@ def test_a_capped_ancestry_read_leaves_its_unread_parents_unknown(tmp_path):
 
 
 def test_an_anchor_mapped_inquiry_behind_the_recent_limit_is_missing_and_the_card_says_so(tmp_path, monkeypatch):
-    """Codex final verify F7 (landing ruling R2, accepted as Low), Codex's reproduction: an older
+    """Accepted as a low-harm limit, the reproduction: an older
     inquiry whose recorded candidates exclude the target LO, placed on the scope only by its anchor's
     current mapping, behind 100 newer unrelated inquiries, is missing from the card, and the card lists
     ``recent_inquiries`` among the reads that hit their limit. Without the newer inquiries it is there
@@ -402,8 +402,7 @@ def test_an_anchor_mapped_inquiry_behind_the_recent_limit_is_missing_and_the_car
 @pytest.mark.parametrize("version", ["mvp-0.22", "mvp-0.46"], ids=["below_tag", "tag"])
 def test_no_event_known_after_the_serve_reaches_a_card(tmp_path, version):
     """The leak test: an exam imported after the serve and dated before it, and help, questions and
-    reveals recorded after it, reach no rung; once the import arrived it shows, dated when it happened
-    (fails before RO2: there is no card)."""
+    reveals recorded after it, reach no rung; once the import arrived it shows, dated when it happened."""
 
     from tests.ad_fakes import ad_plan_vault
 
@@ -440,7 +439,7 @@ def test_no_event_known_after_the_serve_reaches_a_card(tmp_path, version):
 
 def test_the_budget_trims_oldest_first_within_each_rung_and_says_so(tmp_path):
     """Over the token budget, each rung loses its oldest entries first and the card states what it left
-    out; the reads are bounded by row limits before that (fails before RO2)."""
+    out; the reads are bounded by row limits before that."""
 
     from learnloop.adaptive_difficulty import history_card as HC
     from learnloop.adaptive_difficulty.operation import ad_operation

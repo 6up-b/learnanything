@@ -1,11 +1,11 @@
-"""RO4 Codex review (job 20261105-044310-mIr8Nh): the serving-side findings, each failing on the pre-fix source.
+"""The router objective's serving side: each case fails without the rule it states.
 
-* F1: a slow LLM never suppresses the numeric policy's answer (it is published before any wait on the LLM);
-* F5: a mid-block alternative is an ordered sequence of its two blocks, each step its own interface;
-* F8: a reading candidate starts from AD's reading-dose position, not zero;
-* F9: the LLM policy's forecast for the drawn option reaches RO2's resolver and the report;
-* F10: the LLM policy's card names each goal's topics and their effective weights;
-* F11: the frozen evaluation population does not depend on candidate support.
+* a slow LLM never suppresses the numeric policy's answer (it is published before any wait on the LLM);
+* a mid-block alternative is an ordered sequence of its two blocks, each step its own interface;
+* a reading candidate starts from AD's reading-dose position, not zero;
+* the LLM policy's forecast for the drawn option reaches the history forecaster's resolver and the report;
+* the LLM policy's card names each goal's topics and their effective weights;
+* the frozen evaluation population does not depend on candidate support.
 
 Fakes only; no model call.
 """
@@ -61,7 +61,7 @@ def _traces(env) -> list[dict[str, Any]]:
         return [store.trace(connection, row["decision_id"]) for row in store.traces(connection)]
 
 
-# -- F1 ----------------------------------------------------------------------------------------------------------
+# -- a slow LLM never suppresses the numeric answer --------------------------------------------------------------
 
 
 def test_f1_the_numeric_answer_is_published_before_any_wait_on_the_llm(tmp_path, monkeypatch):
@@ -106,7 +106,7 @@ def test_f1_a_slow_llm_leaves_the_numeric_share_in_place(tmp_path):
         gate.set()
 
 
-# -- F5 ----------------------------------------------------------------------------------------------------------
+# -- a mid-block alternative is an ordered sequence --------------------------------------------------------------
 
 
 def test_f5_mid_block_alternatives_are_ordered_sequences_of_their_own_blocks(tmp_path, monkeypatch):
@@ -141,7 +141,7 @@ def test_f5_mid_block_alternatives_are_ordered_sequences_of_their_own_blocks(tmp
     assert seen["candidates"] == {"insert_now": insert, "continue_current": cont}
 
 
-# -- F8 ----------------------------------------------------------------------------------------------------------
+# -- a reading candidate starts from AD's reading dose -----------------------------------------------------------
 
 
 def test_f8_ad_reports_the_reading_dose_position_only_when_asked(tmp_path):
@@ -161,7 +161,7 @@ def test_f8_ad_reports_the_reading_dose_position_only_when_asked(tmp_path):
     asked = RD.decision_state_fields(vault, repository, [LO], reading_doses=True)
     assert asked["status"] == "live"
     assert asked["los"][LO]["reading_dose"] == pytest.approx(2.0)
-    assert "reading_dose" not in RD.decision_state_fields(vault, repository, [LO])["los"][LO]  # RO0's rows unchanged
+    assert "reading_dose" not in RD.decision_state_fields(vault, repository, [LO])["los"][LO]  # receipts unchanged
 
 
 def test_f8_a_reading_candidate_starts_from_ads_dose_position(tmp_path, monkeypatch):
@@ -195,7 +195,7 @@ def test_f8_a_reading_candidate_starts_from_ads_dose_position(tmp_path, monkeypa
     assert expected < learning.gbar[0][0] * first[0] + learning.gbar[1][0] * first[1]
 
 
-# -- F9 ----------------------------------------------------------------------------------------------------------
+# -- the drawn option's forecast reaches the resolver ------------------------------------------------------------
 
 
 def test_f9_the_drawn_options_forecast_is_resolved_and_reported(tmp_path):
@@ -255,7 +255,7 @@ def test_f9_the_drawn_options_forecast_is_resolved_and_reported(tmp_path):
     assert any("forecast (" in line for line in objective_report.lines(report))
 
 
-# -- F10 ---------------------------------------------------------------------------------------------------------
+# -- the card names each goal's topics and weights ---------------------------------------------------------------
 
 
 def test_f10_the_policy_card_names_each_goals_topics_and_their_weights(tmp_path):
@@ -277,7 +277,7 @@ def test_f10_the_policy_card_names_each_goals_topics_and_their_weights(tmp_path)
     assert one["topic_weights"] == {titles[a]: 100.0, titles[b]: 0.0}
 
 
-# -- F11 ---------------------------------------------------------------------------------------------------------
+# -- the evaluation population ignores candidate support ---------------------------------------------------------
 
 
 def test_f11_the_evaluation_population_does_not_depend_on_candidate_support(tmp_path, monkeypatch):

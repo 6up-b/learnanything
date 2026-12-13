@@ -1,11 +1,11 @@
-"""Stage 1b's review findings, at the serializer: what feedback may carry about what tutor help showed.
+"""What feedback may carry about what tutor help showed, at the serializer.
 
 * A follow-up's feedback hold blanks ``helpReveals`` and ``revealPrimedBy`` as it blanks the worked answer.
 * A quote is attached to a criterion only when the judgment's recorded criterion is the graded one (same id and
   wording): ``matchingCriteria`` per reply, the ids that match (help judged against an earlier wording is left out), None
   when the grade's version is unrecorded.
 * The pending read is driven by indexed item rows and looks judgment inputs and verdicts up by their full identity.
-* An attempt whose window holds no judgment input serializes exactly as stage 1a did (no new key); below the tag the
+* An attempt whose window holds no judgment input serializes without the help fields (no new key); below the tag the
   help fields are never computed.
 Every Decider here is the in-process :class:`tests.reveal_verdict_fakes.RevealDecider`.
 """

@@ -1,4 +1,4 @@
-"""RO0 rows 9 and 13 (spec_router_objective_v1 §4): what the router believed at each decision."""
+"""Receipt rows 9 and 13: what the router believed at each decision."""
 
 from __future__ import annotations
 

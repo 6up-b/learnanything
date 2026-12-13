@@ -1,4 +1,4 @@
-"""RO0 row 10 (spec_router_objective_v1 §4): how a check's delay was chosen, and why one was not served."""
+"""Receipt row 10: how a check's delay was chosen, and why one was not served."""
 
 from __future__ import annotations
 

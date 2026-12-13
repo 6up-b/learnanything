@@ -1,4 +1,4 @@
-"""RO0 row 4 (spec_router_objective_v1 §4): who initiated an exposure. A new field, not a new row."""
+"""Receipt row 4: who initiated an exposure. A new field, not a new row."""
 
 from __future__ import annotations
 

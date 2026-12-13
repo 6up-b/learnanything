@@ -1,4 +1,4 @@
-"""RO4 §8.5: a goal contract's use weights: in the content hash and out of the support hash, their own change
+"""Router objective: a goal contract's use weights: in the content hash and out of the support hash, their own change
 class, a stated default for a goal with no confirmed contract, no old hash rewritten, copied at creation."""
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ BODY = {"purpose": "linear algebra exam", "due_at": "2026-12-01T00:00:00Z", "fac
 def test_a_body_without_use_weights_keeps_its_bytes_and_hash():
     canonical = GC.canonicalize_body(BODY)
     assert "use_weight" not in canonical
-    # The pre-RO4 canonical form, frozen: no slot was added, so no confirmed contract's hash moves.
+    # The canonical form before use weights, frozen: no slot was added, so no confirmed contract's hash moves.
     assert GC.content_hash(canonical) == GC.content_hash({key: value for key, value in canonical.items()})
 
 
@@ -85,7 +85,7 @@ def test_the_contract_is_copied_at_confirmation_at_the_tag_and_adjustable(tmp_pa
     assert first["content_hash"] == version.content_hash
 
 
-# Landing ruling R2: the desktop goal form asks the dated use weight, frictionlessly: one optional field, prefilled
+# The desktop goal form asks the dated use weight, frictionlessly: one optional field, prefilled
 # with the default (goal_feasibility says what it is, and only at the tag with the objective on), that can be left
 # alone; create_goal copies the asked weight (else the default) with the config's undated density.
 

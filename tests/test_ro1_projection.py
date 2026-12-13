@@ -1,4 +1,4 @@
-"""Router objective RO1 §5.5-5.6: the projection change, its snapshot, doctor, and predecessor equivalence.
+"""Router objective: the projection change, its snapshot, doctor, and predecessor equivalence.
 
 * every whole-vault rebuild's receipt records the factor's switch (the projection's defaults snapshot);
   doctor warns when the vault's config and that record disagree, and the next rebuild clears it;

@@ -1,4 +1,4 @@
-"""ING M7 — revision refresh (§10.4).
+"""Revision refresh.
 
 A new revision is detected but pinned membership does not advance automatically;
 adopting it advances the pin and triggers append. Changed/removed spans mark links

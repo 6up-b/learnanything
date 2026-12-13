@@ -1,4 +1,4 @@
-"""RO4 §8.6: the attention price on session minutes, its daily seed, the floor, the guard and the grid posterior."""
+"""The attention price on session minutes, its daily seed, the floor, the guard and the grid posterior."""
 
 from __future__ import annotations
 

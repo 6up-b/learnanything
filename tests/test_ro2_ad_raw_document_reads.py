@@ -1,10 +1,10 @@
-"""RO2 landing, second pass (ruling R7): the structural guard on AD's reads of a reading's structure.
+"""The structural guard on AD's reads of a reading's structure.
 
 * No code reached from AD's operation (the history card's reads, the reading sweep and its listed
   sources, dose) calls a raw document loader: the IR comes from ``MaterialView.document_ir`` only, after
   the sweep's withheld rule. The raw-loading versions stay as thin wrappers for callers outside AD.
 * A guard denial on any AD read inside the serve leaves the learner's serve unchanged: the same step and
-  presentation, and no AD row of that serve (as before the fix).
+  presentation, and no AD row of that serve.
 
 The reproduction itself (a span-anchored Reader question on the textbook fake) is
 ``tests/test_ro2_ad_document_ir.py``. Fakes only; no model call.
@@ -29,25 +29,25 @@ ROOTS = frozenset({
     "learnloop/adaptive_difficulty/reading.py",
     "learnloop/reading_sources.py",
     "learnloop/adaptive_difficulty/dose.py",
-    # Router objective RO4 (its landing, after R6): the rollouts' inputs (a reading action's LOs, AD's
+    # The router objective: the rollouts' inputs (a reading action's LOs, AD's
     # predictive and reading doses), the objective chooser that builds them and the decision-level card,
     # and AD's decision-state reader.
     "learnloop/daily_plan/objective_inputs.py",
     "learnloop/daily_plan/objective_chooser.py",
     "learnloop/adaptive_difficulty/readiness.py",
-    # Router objective RO5 (its landing, step 1): the randomized checks, their scores, the stop coin and its
+    # The randomized checks, their scores, the stop coin and its
     # return model, and the goal-date read, which the rollouts and the weight read beside AD's fitted curves.
     "learnloop/router_objective/checks.py",
     "learnloop/router_objective/scores.py",
     "learnloop/router_objective/stop_coin.py",
     "learnloop/router_objective/goal_read.py",
-    # Router objective RO6 (its landing, step 0): the learned tail's features and fit, its data (the traces, the
+    # The learned tail's features and fit, its data (the traces, the
     # transitions, the contrasts), the serving step and the report.
     "learnloop/router_objective/learned_tail.py",
     "learnloop/router_objective/tail_data.py",
     "learnloop/router_objective/tail_serve.py",
     "learnloop/router_objective/tail_report.py",
-    # Teacher TE3a: the lesson opportunity's listing (the sweep reaches it), the objective's lesson interface
+    # The teacher: the lesson opportunity's listing (the sweep reaches it), the objective's lesson interface
     # (its read of the curve through readiness.decision_state_fields, above) and the report's lesson row.
     "learnloop/adaptive_difficulty/lessons.py",
     "learnloop/router_objective/rollouts.py",
@@ -162,20 +162,20 @@ def test_no_code_reached_from_ads_operation_calls_a_raw_document_loader():
     assert ("learnloop/adaptive_difficulty/reading.py", "VaultReadingMap.los_for_span") in seen
     assert ("learnloop/adaptive_difficulty/reading.py", "VaultReadingMap.los_for_section") in seen
     assert ("learnloop/section_map.py", "learning_objects_for_section_in_ir") in seen
-    # RO4's rollout inputs are walked too (fails before RO4's landing fix: objective_inputs._reading_los
-    # reached section_map.learning_objects_for_section, which calls repository.load_document_ir).
+    # The rollout inputs are walked too (objective_inputs._reading_los once reached
+    # section_map.learning_objects_for_section, which calls repository.load_document_ir).
     assert ("learnloop/daily_plan/objective_inputs.py", "_reading_los") in seen
     assert ("learnloop/adaptive_difficulty/reading.py", "section_learning_objects") in seen
     assert ("learnloop/adaptive_difficulty/history_card.py", "decision_sections") in seen
     assert ("learnloop/adaptive_difficulty/readiness.py", "decision_state_fields") in seen
-    # RO5's modules are walked too (its landing): the checks' resolution, the scores, the coin and the goal read.
+    # The randomized checks' modules are walked too: the checks' resolution, the scores, the coin and the goal read.
     for key in (("learnloop/router_objective/checks.py", "Ledger.resolve"),
                 ("learnloop/router_objective/scores.py", "scores"),
                 ("learnloop/router_objective/stop_coin.py", "fit_return_slope"),
                 ("learnloop/router_objective/goal_read.py", "calibration_rows"),
                 ("learnloop/daily_plan/objective_inputs.py", "_combiner")):
         assert key in seen, key
-    # RO6's modules are walked too (its landing): the residual's serving step, its data and fit, and the report.
+    # The learned tail's modules are walked too: the residual's serving step, its data and fit, and the report.
     for key in (("learnloop/router_objective/tail_serve.py", "residual"),
                 ("learnloop/router_objective/tail_data.py", "transitions"),
                 ("learnloop/router_objective/tail_data.py", "contrasts"),
@@ -301,9 +301,9 @@ def test_a_guard_denial_in_ads_serve_leaves_the_learners_serve_unchanged(tmp_pat
 
 
 def test_ro4s_reading_action_maps_its_section_through_the_chokepoint(tmp_path, monkeypatch):
-    """RO4's landing (after R6): at mvp-0.47 with AD on, a reading candidate's LOs for the rollouts are AD's
+    """At mvp-0.47 with AD on, a reading candidate's LOs for the rollouts are AD's
     (``VaultReadingMap.los_for_section``) and every document IR load inside ``MaterialView.document_ir``; with
-    AD off, the plan's own mapping, the same LOs. Fails before the fix (the raw wrapper loaded the IR)."""
+    AD off, the plan's own mapping, the same LOs. The defect: the raw wrapper loaded the IR."""
 
     from learnloop.adaptive_difficulty.material_view import MaterialView
     from learnloop.daily_plan import objective_inputs as OI

@@ -1,6 +1,6 @@
-"""Router objective RO2: ``llm_history_v1`` (spec_router_objective_v1 §6.1-6.3, §6.5).
+"""Router objective: ``llm_history_v1``.
 
-Each test failed before RO2 for the reason its docstring names (no such forecaster, kind, draw,
+Each test fails without the forecaster for the reason its docstring names (no such forecaster, kind, draw,
 card or resolver). Fakes only: no network, no paid call.
 """
 
@@ -69,7 +69,7 @@ def _history_receipts(paths):
 
 def test_the_serve_freezes_the_draw_and_two_rungs(tmp_path):
     """The serve transaction writes the seeded draw (H3 plus one lower rung, its propensity 1/3) and the
-    two frozen cards (fails before RO2: no draw table, no card)."""
+    two frozen cards (without the forecaster: no draw table, no card)."""
 
     from learnloop.adaptive_difficulty.history_forecast import draw
 
@@ -96,7 +96,7 @@ def test_the_serve_freezes_the_draw_and_two_rungs(tmp_path):
 
 
 def test_forecaster_off_gives_no_row_and_no_call(tmp_path):
-    """With llm_history_v1 off: no draw, no frozen card, no receipt and no model call (§6.5)."""
+    """With llm_history_v1 off: no draw, no frozen card, no receipt and no model call."""
 
     paths, _env, clock, step = _served(tmp_path, config=HISTORY_OFF)
     assert rows(paths.sqlite_path, "SELECT * FROM ad_history_forecast_draws") == []
@@ -109,7 +109,7 @@ def test_forecaster_off_gives_no_row_and_no_call(tmp_path):
 def test_the_background_job_sends_each_rung_as_frozen_and_writes_receipts(tmp_path):
     """Each frozen rung is sent exactly as frozen; p_now is an item_unassisted_success receipt bound to the
     presentation, p_cold_L three lo_cold_success receipts with the whole curve; accepted verdicts are
-    judgments; the rationale is cut to three sentences and kept for the trace (fails before RO2)."""
+    judgments; the rationale is cut to three sentences and kept for the trace."""
 
     from learnloop.adaptive_difficulty.history_forecast import prompt_for
 
@@ -144,7 +144,7 @@ def test_the_background_job_sends_each_rung_as_frozen_and_writes_receipts(tmp_pa
 
 def test_a_skipped_forecast_is_censored_with_its_reason(tmp_path):
     """Under the spend cap, a plan usage pause or an invalid answer, each rung writes censored receipts
-    (no p, no binding, censor_reason skipped:<reason>), never an imputed number (§6.1)."""
+    (no p, no binding, censor_reason skipped:<reason>), never an imputed number."""
 
     from learnloop.ai.chatgpt_plan.session import ChatGPTPlanUsageExhausted
     from learnloop.ai.spend import SpendLimitExceeded
