@@ -1,7 +1,6 @@
-"""Adaptive hints H2a: the Codex review's findings F1-F9 (docs/reviews/hints-h2a-codex-review.md).
+"""Adaptive hints: nine edges, each reproduced (docs/reviews/hints-h2a-codex-review.md).
 
-Each test reproduces one finding on the tree the review read and pins its
-fix. Fakes only (no model is reached): the writer and chooser are
+Each test reproduces one edge and pins its fix. Fakes only (no model is reached): the writer and chooser are
 ``tests.hint_fakes``'s, the map model ``tests.approach_map_fakes``'s.
 """
 
@@ -80,7 +79,7 @@ def _three_routes() -> dict:
 
 
 # ---------------------------------------------------------------------------
-# F1: polling a completed submission never exposes an unrecorded hint
+# polling a completed submission never exposes an unrecorded hint
 # ---------------------------------------------------------------------------
 
 def _submit(ctx, session):
@@ -115,7 +114,7 @@ def test_f1_a_hint_finished_before_the_submit_and_polled_after_it_is_never_shown
     assert ctx.hint_jobs.get(job["jobId"]).done.wait(30)
     attempt = _attempt(paths, _submit(ctx, session)["attemptId"])
     [row] = assists(paths.sqlite_path)
-    assert row["attempt_id"] == attempt["id"] and row["shown"] == 0  # H0 attached the prepared row
+    assert row["attempt_id"] == attempt["id"] and row["shown"] == 0  # the telemetry attached the prepared row
     polled = _call(ctx, "practice.hint_job", {"jobId": job["jobId"]})
     _assert_refused(polled)
     # Polling again keeps it refused; the row stays unshown and no reveal is written.
@@ -153,7 +152,7 @@ def test_f1_an_open_submission_still_delivers_and_counts(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# F2: a smaller step toward a waypoint two or more edges away
+# a smaller step toward a waypoint two or more edges away
 # ---------------------------------------------------------------------------
 
 def _waypoint_at_b(context):
@@ -203,7 +202,7 @@ def test_f2_the_service_serves_the_smaller_step_on_an_unchanged_draft(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# F3: what stands ends before the first questionable point
+# what stands ends before the first questionable point
 # ---------------------------------------------------------------------------
 
 def _placed(state, item, *, stands: str, questionable: str, work: str):
@@ -243,7 +242,7 @@ def test_f3_repeated_text_is_placed_at_its_first_occurrence(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# F4: a valid learner route is kept, whichever route it is
+# a valid learner route is kept, whichever route it is
 # ---------------------------------------------------------------------------
 
 _NEXT = {"r_ref": "cdf", "r_comp": "comp", "r_area": "sym"}
@@ -277,7 +276,7 @@ def test_f4_an_alternative_learner_route_is_not_swapped_for_another_alternative(
 
 
 # ---------------------------------------------------------------------------
-# F5: the writer's fallback never raises a reply's level
+# the writer's fallback never raises a reply's level
 # ---------------------------------------------------------------------------
 
 def test_f5_a_reply_to_a_level_2_hint_with_the_writer_down_is_not_served_at_level_3(tmp_path):
@@ -310,7 +309,7 @@ def test_f5_a_level_3_reply_falls_back_only_where_the_shortcut_allows_an_authore
 
 
 # ---------------------------------------------------------------------------
-# F6: every candidate is ranked against the same rivals
+# every candidate is ranked against the same rivals
 # ---------------------------------------------------------------------------
 
 def _rivals(count: int = 3) -> list[D.Rival]:
@@ -347,7 +346,7 @@ def test_f6_a_duplicate_or_unknown_prediction_is_refused():
 
 
 # ---------------------------------------------------------------------------
-# F7: work that matches no route and is not clearly valid gets an approach question
+# work that matches no route and is not clearly valid gets an approach question
 # ---------------------------------------------------------------------------
 
 def _unplaced(context):
@@ -383,7 +382,7 @@ def test_f7_placeable_or_valid_work_keeps_the_drawn_kind(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# F8: "from the book" needs verified grounding, which H2a's passages lack
+# "from the book" needs verified grounding, which the hint's passages lack
 # ---------------------------------------------------------------------------
 
 PASSAGE = "Example 3.2. Let Y have density 3y^2 on [0, 1]. Then F(y) = y^3 and P(Y <= c) = c^3."
@@ -417,7 +416,7 @@ def test_f8_the_writer_is_told_its_passages_are_unverified(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# F9: a learner's new correct route reaches the map after a hint is shown
+# a learner's new correct route reaches the map after a hint is shown
 # ---------------------------------------------------------------------------
 
 def _merge_sidecar(tmp_path, maps: str):

@@ -1,5 +1,5 @@
-"""FG1c, spec §7: the learner's marks on possible causes, and the hypothesis-list exposure receipt
-(spec_router_objective_v1 §4 row 6), through the sidecar's doors, models faked."""
+"""The learner's marks on possible causes, and the hypothesis-list exposure receipt, through the
+sidecar's doors, models faked."""
 
 from __future__ import annotations
 
@@ -52,7 +52,7 @@ def _dump(paths, *, without=LEDGERS):
                 for table in tables if table not in without}
 
 
-# -- timing: §6.0, as FG1 built it ------------------------------------------------------------------
+# -- timing, as the follow-up generation built it ---------------------------------------------------
 
 
 def test_while_held_there_is_no_list_and_nothing_can_be_marked_but_a_display_event_is_recorded(journey):
@@ -64,7 +64,7 @@ def test_while_held_there_is_no_list_and_nothing_can_be_marked_but_a_display_eve
     version = repository.causal_hypotheses_for_attempt(result.attempt_id)[0]["id"]
     reply = _call(ctx, "record_hypothesis_exposure", {"attemptId": result.attempt_id, "surface": "why",
                                                       "hypothesisVersionIds": [version]})
-    # R1: what the screen says it showed is recorded, and it's what labels the probe's answer.
+    # What the screen says it showed is recorded, and it's what labels the probe's answer.
     assert reply["recorded"] is True
     assert len(_rows(repository, "hypothesis_list_exposures")) == 1 and _rows(repository, "hypothesis_marks") == []
 

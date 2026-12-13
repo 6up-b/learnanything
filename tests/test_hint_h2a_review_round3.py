@@ -1,7 +1,7 @@
-"""Adaptive hints H2a: the round-3 verify's reopened items W1-W5 (docs/reviews/hints-h2a-codex-review.md, fix round 3).
+"""Adaptive hints: five more edges, each reproduced (docs/reviews/hints-h2a-codex-review.md).
 
-Each test reproduces one item on the tree the verify read (``1f23ee970``)
-and pins its fix. Fakes only (no model is reached).
+Each test reproduces one edge (as it stood at ``1f23ee970``) and pins its
+fix. Fakes only (no model is reached).
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ from tests.hint_fakes import ITEM, WORK, ChooserFake, WriterFake, add_hypothesis
 from tests.hint_h2a_review_round2_helpers import ARGMAX, SELF_GRADE, _ask, _attempt, _call, _context, _setup
 
 # ---------------------------------------------------------------------------
-# W1: a keyless submit closes its session's window for a waiting delivery
+# a keyless submit closes its session's window for a waiting delivery
 # ---------------------------------------------------------------------------
 
 
@@ -153,7 +153,7 @@ def test_w1_the_fence_and_the_keyless_fold_share_one_window(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# W2: an option fallback never raises a fixed level
+# an option fallback never raises a fixed level
 # ---------------------------------------------------------------------------
 
 def test_w2_the_books_way_after_a_level_2_hint_with_the_draft_cleared_is_not_level_3(tmp_path):
@@ -169,7 +169,7 @@ def test_w2_the_books_way_after_a_level_2_hint_with_the_draft_cleared_is_not_lev
 
 
 # ---------------------------------------------------------------------------
-# W3: "already at the givens" passes the whole from-givens contract
+# "already at the givens" passes the whole from-givens contract
 # ---------------------------------------------------------------------------
 
 def test_w3_a_walkthrough_at_the_givens_that_claims_work_stands_is_re_asked(tmp_path):
@@ -192,7 +192,7 @@ def test_w3_a_walkthrough_at_the_givens_that_claims_work_stands_is_re_asked(tmp_
 
 
 # ---------------------------------------------------------------------------
-# W4: a kind change keeps the target's placement constraints
+# a kind change keeps the target's placement constraints
 # ---------------------------------------------------------------------------
 
 def test_w4_a_second_zero_eig_answer_from_the_givens_keeps_the_from_givens_contract(tmp_path):
@@ -230,7 +230,7 @@ def test_w4_a_second_zero_eig_answer_from_the_givens_keeps_the_from_givens_contr
 
 
 # ---------------------------------------------------------------------------
-# W5: delivery fails closed when the item is gone or changed
+# delivery fails closed when the item is gone or changed
 # ---------------------------------------------------------------------------
 
 @pytest.mark.parametrize("change", ["removed", "edited"])

@@ -1,4 +1,4 @@
-"""Adaptive hints H2a: the round-4 verify's item (docs/reviews/hints-h2a-codex-review.md, fix round 4).
+"""Adaptive hints: a hint on the reference route names it (docs/reviews/hints-h2a-codex-review.md).
 
 A hint on the reference route (``book_way``, from the givens) names the
 reference route and a target on it explicitly, whatever its kind: an empty
@@ -82,7 +82,7 @@ def test_r4_the_reference_route_rule_for_every_kind_and_no_map_unchanged(tmp_pat
     assert "walkthrough_target_not_the_goal" in check_output(output("r_ref", "cdf"), target=target, state=state,
                                                              item=item).failures
     assert check_output(output("r_ref", "goal"), target=target, state=state, item=item).failures == []
-    # Without a map the route rule does not apply (as before).
+    # Without a map the route rule does not apply.
     from learnloop.db.repositories import Repository
     from learnloop.vault.loader import load_vault
     from tests.hint_fakes import hint_vault

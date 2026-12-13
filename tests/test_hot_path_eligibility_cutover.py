@@ -1,14 +1,14 @@
-"""P1 step 9 (A1) -- the hot-path scheduling cutover is REAL, not dead code.
+"""The hot-path scheduling cutover is REAL, not dead code.
 
-Before this fix ``attempts.apply_attempt`` called
+The defect: ``attempts.apply_attempt`` called
 ``hot_path_applies_practice_review`` WITHOUT threading ``eligible`` (it defaulted
-to ``True``), so on a live mvp-0.8 vault the §3.8 ineligible divergence was dead:
+to ``True``), so on a live mvp-0.8 vault the ineligible divergence was dead:
 forcing the observation ineligible had zero effect on the scheduling write. These
 tests thread REAL evidence eligibility through the seam and prove:
 
 - an INELIGIBLE observation leaves card scheduling state EXACTLY as it was (the
   divergence exists, and the two latent else-branch bugs are fixed). The legacy
-  vault's unconditional write went with the tag gate (refactor D5).
+  vault's unconditional write went with the tag gate.
 """
 
 from __future__ import annotations
@@ -67,7 +67,7 @@ def test_ineligible_observation_leaves_mvp08_scheduling_untouched(tmp_path, monk
     live_after = live_repo.practice_item_state(ITEM)
 
     # LIVE mvp-0.8: the ineligible second observation left scheduling EXACTLY as it was
-    # (no memory rewrite, no due-date recompute) -- the §3.8 divergence.
+    # (no memory rewrite, no due-date recompute) -- the ineligible divergence.
     assert (live_after.difficulty, live_after.stability, live_after.retrievability, live_after.due_at) == (
         live_before.difficulty,
         live_before.stability,

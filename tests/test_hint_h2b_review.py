@@ -1,16 +1,15 @@
-"""Adaptive hints H2b, the Codex review's backend findings (docs/reviews/hints-h2b-codex-review.md).
+"""Adaptive hints: answer-box hints in steps, replies, placement, the report (docs/reviews/hints-h2b-codex-review.md).
 
-F1: a hint the service showed on the answer box goes with the work into
-"Work in steps": the problem's submit folds the answer box's shown server
-hints by the keyless window (fix round 3, ruling R1: its practice session
-and item, since the item's last attempt there, whatever their key; levels
+A hint the service showed on the answer box goes with the work into "Work in
+steps": the problem's submit folds the answer box's shown server hints by the
+keyless window (its practice session and item, since the item's last attempt there, whatever their key; levels
 1-3 count, 4-5 prime) and attaches them, so going back and submitting on the
-answer box never counts them twice. F4: a reply to a hint whose learner-text job never committed is
-queued by the backlog sweep and when the sidecar opens the vault. F5: a
+answer box never counts them twice. A reply to a hint whose learner-text job never committed is
+queued by the backlog sweep and when the sidecar opens the vault. A
 hinted attempt whose outcome placement never ran is placed when the vault
 opens, through the same claim, checkpoint and fence (a checkpointed answer is
-not paid again). F6: a waypoint whose goal the next hint's placement shows
-reached counts as reached without more help. F7: ``--surface`` filters the
+not paid again). A waypoint whose goal the next hint's placement shows
+reached counts as reached without more help. ``--surface`` filters the
 chooser's statistics and avoidance too. Fakes only.
 """
 
@@ -43,7 +42,7 @@ from tests.hint_h2b_review_helpers import (
 )
 from tests.hint_h2b_review_helpers import grader  # noqa: F401 - fixtures, used by parameter name
 
-# -- F1: the answer box's service hints go with the work into steps -------------------------------
+# -- the answer box's service hints go with the work into steps -----------------------------------
 
 
 def test_f1_a_service_hint_shown_on_the_answer_box_counts_on_the_workbench_submit(tmp_path, grader):
@@ -58,12 +57,12 @@ def test_f1_a_service_hint_shown_on_the_answer_box_counts_on_the_workbench_submi
     assert (attempt["hints_used"], attempt["primed"]) == (1, 0)
     assert attempt["entry_surface"] == "desktop_practice_workbench"
     [row] = assists(paths.sqlite_path)
-    # The row keeps the answer box's key and no problem link (ruling R1).
+    # The row keeps the answer box's key and no problem link.
     assert (row["attempt_id"], row["workbench_session_id"], row["submission_id"]) == (attempt["id"], None, "k1")
 
 
 def test_f1_the_open_request_names_no_submission(tmp_path, grader):
-    # Ruling R1 removed the hand-off: the server's window needs no client key.
+    # No hand-off: the server's window needs no client key.
     from learnloop_sidecar.handlers.workbench import WorkbenchOpenInput
 
     assert "carried_submission_id" not in WorkbenchOpenInput.model_fields
@@ -116,7 +115,7 @@ def test_f1_back_on_the_answer_box_the_hint_counts_once_there(tmp_path, grader):
 def test_f1_only_the_windows_rows_fold(tmp_path, grader):
     paths, ctx, session = _sidecar(tmp_path)
     _hint(ctx, session, "k1")
-    # Another key in the same session and item is in the window (ruling R1).
+    # Another key in the same session and item is in the window.
     view = _into_steps(ctx, session, "k_other")
     assert view["record"]["hints"] == 1
     _call(ctx, "workbench.leave", {"sessionId": view["sessionId"]})
@@ -133,7 +132,7 @@ def test_f1_only_the_windows_rows_fold(tmp_path, grader):
     assert attempt["hints_used"] == 0
 
 
-# -- F4: replies whose learner-text job never committed ----------------------------------------------
+# -- replies whose learner-text job never committed --------------------------------------------------
 
 
 def _gap_jobs(paths):
@@ -177,7 +176,7 @@ def test_f4_nothing_is_reconciled_with_either_switch_off(tmp_path, monkeypatch):
     assert _gap_jobs(paths) == []
 
 
-# -- F5: interrupted outcome placement --------------------------------------------------------------
+# -- interrupted outcome placement ------------------------------------------------------------------
 
 
 def test_f5_a_placement_never_scheduled_is_resumed_when_the_vault_opens(tmp_path):
@@ -255,7 +254,7 @@ def test_f5_reconciliation_keeps_the_switches(tmp_path):
     assert outcome.reconcile_outcome_placements(vault, paths.sqlite_path) is None
 
 
-# -- F6, F7: the report ----------------------------------------------------------------------------
+# -- the report ------------------------------------------------------------------------------------
 
 
 def test_f6_a_goal_reached_before_the_next_hint_counts_as_reached_without_more_help(tmp_path, monkeypatch):

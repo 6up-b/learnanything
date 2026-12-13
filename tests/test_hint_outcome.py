@@ -1,12 +1,12 @@
-"""Adaptive hints H2b: outcome placement (spec_adaptive_hints_v1 §6.1, §7.2-7.3, D11).
+"""Adaptive hints: outcome placement.
 
 After a hinted answer graded not fully correct on an item with a map, one
 background call (route ``hint_outcome``) places the final answer on the map;
 each shown hint gets a ``judgment_ledger`` verdict (``reached`` /
 ``not_reached`` / ``unknown``). Measurement only (no grade, diagnosis or
 evidence change); gated so tests and vault copies make no call; joins the
-maps' envelope; runs in H1's background registry with its claim, lease and
-fence. Fakes only.
+maps' envelope; runs in the approach maps' background registry with its
+claim, lease and fence. Fakes only.
 """
 
 from __future__ import annotations
@@ -89,7 +89,7 @@ PLACEMENT_TABLES = {"judgment_ledger", "model_call_receipts", "model_work_checkp
 
 def test_a_hinted_wrong_answer_is_placed_and_each_hint_judged_measurement_only(tmp_path):
     paths, ctx, session = _sidecar(tmp_path)
-    # At the head a partial answer queues FG1's follow-up generation for the post-attempt worker; held queued, its
+    # At the head a partial answer queues the follow-up generation for the post-attempt worker; held queued, its
     # thread cannot write between the two reads below and be taken for the placement's writes.
     ctx.post_attempt_worker.autostart = False
     attempt_id = _hinted_attempt(ctx, session)

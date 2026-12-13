@@ -1,10 +1,10 @@
-"""Mobile PR-7: the host bumps ``queue_revision`` (spec_mobile_tailnet_v1 §3.3, G12).
+"""The host bumps ``queue_revision``.
 
 Attempts and session rows carry no revision of their own, so a committed mutation
-from the phone tells the desktop through this counter. The M2 host does not exist
-yet, so the host here is a sidecar context acting as a paired device: the bump lives
-on the shared handlers (``request_origin.host_mutation``), which the host will call.
-Desktop-originated writes keep today's behaviour: no origin, no bump.
+from the phone tells the desktop through this counter. The host here is a sidecar
+context acting as a paired device: the bump lives on the shared handlers
+(``request_origin.host_mutation``), which the phone's host runs. Desktop-originated
+writes carry no origin and bump nothing.
 
 Durability lane: production pragmas and WAL, a real second process, and the desktop's
 own read of the revision and of its session after a phone adopted it.
@@ -83,7 +83,7 @@ def _submit(ctx, session_id, item=ITEM, **extra):
 
 
 def test_a_failed_bump_is_owed_and_the_hosts_next_request_pays_it_once(tmp_path, monkeypatch):
-    """Codex review F4: the attempt is in and nothing else would say so."""
+    """The attempt is in and nothing else would say so."""
 
     _paths, repository, ctx = _world(tmp_path)
     with ctx.acting_as(PHONE):
@@ -121,7 +121,7 @@ def test_a_failed_bump_is_owed_and_the_hosts_next_request_pays_it_once(tmp_path,
 
 
 def test_an_owed_bump_belongs_to_its_vault(tmp_path, monkeypatch):
-    """Sol verify V3: A's bump fails, a request on B bumps nothing on A's behalf, and
+    """A's bump fails, a request on B bumps nothing on A's behalf, and
     a later request on A pays A once. The debt names the vault it was owed on."""
 
     _paths_a, repository_a, ctx = _world(tmp_path / "a")
@@ -196,7 +196,7 @@ def test_two_vaults_owe_separately_and_a_failed_retry_stays_owed(tmp_path, monke
 
 
 def test_each_committed_phone_mutation_bumps_once_and_is_visible_with_it(tmp_path):
-    """Job completion, skip, session start, adopt and end (§3.3)."""
+    """Job completion, skip, session start, adopt and end."""
 
     _paths, repository, ctx = _world(tmp_path)
     reader = Repository(repository.sqlite_path)
@@ -233,7 +233,7 @@ def test_adopting_and_ending_a_desktop_session_bump(tmp_path):
 
 
 def test_a_clarification_job_completing_on_the_phone_bumps(tmp_path, monkeypatch):
-    """The other long job on the M2 allowlist. A window that has closed is a typed
+    """The other long job on the phone host's allowlist. A window that has closed is a typed
     refusal and changes nothing; an answer that lands bumps."""
 
     import learnloop.attempts.clarification as clarification
@@ -270,7 +270,7 @@ def test_the_desktops_own_writes_keep_todays_behaviour(tmp_path):
 
 
 def test_a_read_a_draft_or_a_checkpoint_on_the_phone_does_not_bump(tmp_path):
-    """Only what changes what the desktop shows (§3.3): a phone's reads and its draft
+    """Only what changes what the desktop shows: a phone's reads and its draft
     autosaves would otherwise refetch Today on the desktop for nothing."""
 
     _paths, repository, ctx = _world(tmp_path)
@@ -402,7 +402,7 @@ def test_the_revision_poll_says_when_it_reloaded_and_only_then(tmp_path, monkeyp
 
 
 def test_a_held_read_leaves_a_completed_job_for_the_read_that_may_reload(tmp_path, monkeypatch):
-    """Ruling R2: while the desktop holds, the token is read and nothing reloads. The
+    """While the desktop holds, the token is read and nothing reloads. The
     first plain read after the hold reloads once and says so, and the token is the
     same either way."""
 
@@ -451,7 +451,7 @@ def _phone_process(root: str, session_id: str, rounds: int, queue) -> None:
 
 
 def test_a_second_process_loses_no_bump_and_the_desktop_sees_the_session_move(tmp_path):
-    """G12 on the desktop's side: its own context reads the revision change a real
+    """On the desktop's side: its own context reads the revision change a real
     second process committed, and then the session has moved, with no restart. Its
     writes are refused while it polls: the revision is the only thing that moved."""
 

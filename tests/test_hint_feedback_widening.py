@@ -1,4 +1,4 @@
-"""Adaptive hints H2b's migration 212 (spec_adaptive_hints_v1 §9, G-H17).
+"""Adaptive hints' migration 212.
 
 ``learner_text_gaps.source_kind`` and ``learner_text_gap_jobs.source_kind``
 gain ``hint_feedback`` (the practice screen's "doesn't connect" text and
@@ -7,8 +7,8 @@ foreign_keys = OFF``, following 208 exactly. Every existing row survives with
 its id and every column, the three tables that reference
 ``learner_text_gaps`` still resolve (``foreign_key_check`` is clean before and
 after), the append-only triggers and indexes are back, and nothing else
-about the tables changes. G-H17's deviation: this is the second widening
-(208 carried the Reader's two kinds), recorded in the spec's §15. The
+about the tables changes. This is the second widening (208 carried the
+Reader's two kinds). The
 durability lane runs it with production pragmas (WAL, ``synchronous=FULL``).
 """
 

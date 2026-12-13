@@ -1,4 +1,4 @@
-"""Adaptive hints H2a: replies and picks (spec_adaptive_hints_v1 §4.2, §4.5, §5; G-H15).
+"""Adaptive hints: replies and picks.
 
 A "doesn't connect" reply reaches the next request at once, appends a
 ``learner_card`` verdict ``different`` on ``hint_fit`` (its subject the
@@ -190,8 +190,8 @@ def test_after_a_waypoint_more_aims_every_level_3_option_at_its_target(tmp_path)
     first, _w, _c = _ask(vault, repository, "waypoint@L3", answers=[_waypoint])
     target = assists(paths.sqlite_path)[0]["target_node_id"]
     assert target == "cdf"  # "two steps ahead" on a two-edge route: the last node short of the goal
-    # From the givens, aiming past the waypoint is not aiming at it (review
-    # F2: a node on the way to it would be).
+    # From the givens, aiming past the waypoint is not aiming at it (a node
+    # on the way to it would be).
     _second, writer, _c = _ask(vault, repository, "next_step@L3", answers=[
         lambda c: {**good_answer(c), "target_node_id": "goal", "placement": {
             **good_answer(c)["placement"], "reached_node_id": "g"}},

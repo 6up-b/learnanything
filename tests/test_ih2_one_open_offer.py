@@ -1,7 +1,6 @@
-"""Instruct hand-off IH2 (docs/specs/spec_instruct_handoff_v1.md §5, review R2-M1): at most one open offer, whatever the
-timing. A decision can wait up to 40 s on its models with nothing held, and any other decision can commit meanwhile. These
-tests run the second decision at exactly that point: inside the first one's wait, where the first has already read the plan.
-Fakes only; no model call.
+"""Lessons compete: at most one open offer, whatever the timing. A decision can wait up to 40 s on its models with
+nothing held, and any other decision can commit meanwhile. These tests run the second decision at exactly that point:
+inside the first one's wait, where the first has already read the plan. Fakes only; no model call.
 """
 
 from __future__ import annotations
@@ -125,11 +124,11 @@ def store_events(connection, block_id: str):
         yield json.loads(row[0])
 
 
-# -- the finding: a plan read during a follow-up's decision --------------------------------------------------------------
+# -- a plan read during a follow-up's decision ---------------------------------------------------------------------------
 
 
 def _read_during_the_jobs_decision(env, draw, monkeypatch) -> list[str]:
-    """Spec §5's window: the job's decision holds the arm, a read draws an offer while its models answer, and then the job
+    """The window: the job's decision holds the arm, a read draws an offer while its models answer, and then the job
     draws the lesson too. Returns the block the read placed."""
 
     placed: list[str] = []
@@ -178,7 +177,7 @@ def test_a_read_drawing_an_offer_during_a_jobs_decision_leaves_one_offer(tmp_pat
     if answer == "accepted":
         assert after["kind"] != "lesson_offer"
         assert wf.get(env.repository, "fw_miss")["state"] == wf.SETTLED
-    # A tap on the page the old offer left is refused, and nothing is recorded: M2's page closes on this.
+    # A tap on the page the old offer left is refused, and nothing is recorded: the page closes on this.
     with pytest.raises(SG.SuggestionError) as refused:
         SG.respond(env.vault, env.repository, decision_id=first["id"], response="declined", clock=env.clock)
     assert refused.value.code == "not_found"
@@ -186,7 +185,7 @@ def test_a_read_drawing_an_offer_during_a_jobs_decision_leaves_one_offer(tmp_pat
 
 
 def test_a_superseded_offer_passing_a_later_day_is_not_read_as_a_decline(tmp_path, draw, monkeypatch):
-    """The review's last line: what the plan ended never comes back as ``ignored``, whichever offer was on screen."""
+    """What the plan ended never comes back as ``ignored``, whichever offer was on screen."""
 
     env, row = _miss_env(tmp_path)
     _to_boundary(env, draw)
@@ -425,7 +424,7 @@ def test_off_a_draw_racing_a_draw_is_the_predecessors(tmp_path, draw, monkeypatc
     assert len(open_offers(env)) == 1
 
 
-# -- R2-m2: a workflow with nothing written moves with the offer -------------------------------------------------------
+# -- a workflow with nothing written moves with the offer --------------------------------------------------------------
 
 
 def test_an_unwritten_workflow_waits_on_the_offer_that_replaced_the_one_it_lost_to(tmp_path, draw, monkeypatch):

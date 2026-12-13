@@ -1,8 +1,7 @@
-"""Instruct hand-off IH2 (docs/specs/spec_instruct_handoff_v1.md §5, §10): a lesson offer and a follow-up compete in one
-logged decision wherever a lesson is available. The owner's decision of Nov 8: "lessons should compete with follow ups
-whenever a lesson is available"; and no rule maps a score, a miss count or a stuck flag to an action.
+"""Lessons compete: a lesson offer and a follow-up compete in one logged decision wherever a lesson is available, and
+no rule maps a score, a miss count or a stuck flag to an action.
 
-Replays the Nov 7-8 trace's shape: a probe arriving during an open offer gets a new decision holding both, with exact
+Replays a real trace's shape: a probe arriving during an open offer gets a new decision holding both, with exact
 propensities, never a ``withdrawn`` block with reason ``forced_items``. Fakes only; no model call.
 """
 
@@ -79,7 +78,7 @@ def _trace_of(connection: Any, decision_id: str) -> dict[str, Any]:
 
 @pytest.mark.parametrize("path", ["workflow", "need"])
 def test_a_probe_arriving_during_an_open_offer_gets_a_new_decision_holding_both(tmp_path, draw, path):
-    """The Nov 8 trace's shape. Never a ``withdrawn`` block with reason ``forced_items``."""
+    """The real trace's shape. Never a ``withdrawn`` block with reason ``forced_items``."""
 
     if path == "workflow":
         env = _env(tmp_path)
@@ -186,8 +185,8 @@ def test_a_requested_item_is_placed_at_the_build_with_no_offer_beside_it(tmp_pat
 
 
 def test_the_days_check_is_placed_before_the_contest_is_asked(tmp_path, draw, monkeypatch):
-    """RO5's block is the rules': a check due at this boundary is administered before any decision, with the follow-ups
-    first in it (``tests/test_ro5_*``). Here, the order at a boundary that has follow-ups."""
+    """The randomized check block is the rules': a check due at this boundary is administered before any decision,
+    with the follow-ups first in it (``tests/test_ro5_*``). Here, the order at a boundary that has follow-ups."""
 
     env = _env(tmp_path)
     _open_offer(env, draw)
@@ -281,7 +280,8 @@ def test_not_now_leaves_a_ready_probe_available_to_the_next_decision(tmp_path, d
 
 
 def test_not_now_with_the_ceiling_reached_the_followup_serves(tmp_path, draw, monkeypatch):
-    """No lesson available at the next decision: the Nov 3 behaviour stands (the ceiling still binds, and is logged)."""
+    """No lesson available at the next decision: the follow-up's own behaviour stands (the ceiling still binds, and is
+    logged)."""
 
     monkeypatch.setattr(wf, "waiting_still_valid", lambda *_a: True)
     env = _env(tmp_path, toml=QUIET + "\n[router.lesson_suggestions]\nceiling_per_day = 2\n")
@@ -419,7 +419,8 @@ def test_the_followup_decision_values_the_unwritten_probe_with_the_probe_interfa
         trace = _trace_of(connection, decision["id"])
     assert trace["candidates"][OFFER]["kind"] == "lesson"
     assert trace["candidates"][OFFER]["offer"]["sensors"]["p_accept"]["mean"] is not None
-    # The stand-in is valued by RO §8.1's probe interface: as the bundle, or a step of a sequence when questions are left.
+    # The stand-in is valued by the router objective's probe interface: as the bundle, or a step of a sequence when
+    # questions are left.
     assert trace["candidates"][INSERT_NOW]["kind"] in {"sequence", PROBE}
 
 
@@ -645,7 +646,7 @@ def test_off_or_below_the_tag_a_probe_withdraws_the_offer_as_the_predecessor(tmp
 
 
 # The switch-off arm at the probe router's predecessor: from the probe router's tag the follow-up's support is that
-# tag's, with IH2's switch on or off (tests/test_probe_router.py).
+# tag's, with the lessons-compete switch on or off (tests/test_probe_router.py).
 @pytest.mark.parametrize("version,toml", [(BEFORE_PROBE_ROUTER, OFF_NO_CHECKS), (OLD, NO_CHECKS)])
 def test_off_or_below_the_tag_the_followup_decision_is_the_predecessors(tmp_path, draw, monkeypatch, version, toml):
     env, row = _miss_env(tmp_path, version=version, toml=toml, questions_left=True)
@@ -679,7 +680,7 @@ def test_the_switch_defaults_on_is_classified_and_names_itself_in_the_prefetch_k
 
 
 def test_replay_gives_every_logged_decision_its_logged_mu(tmp_path, draw, monkeypatch):
-    """Every decision this stage logs, on a plain ledger read: the contest's and the follow-up's, won and lost."""
+    """Every decision lessons-compete logs, on a plain ledger read: the contest's and the follow-up's, won and lost."""
 
     env = _env(tmp_path)
     _open_offer(env, draw)
@@ -718,7 +719,7 @@ DECISION_MODULES = (
 
 def test_no_decision_module_reads_a_score_or_a_stuck_flag():
     """Static: the modules that form a decision's support and its draw name none of these in any condition or call.
-    A guard against a rule being added, with its limits in the module's report (spec §5 "As built"). It sees names, so a
+    A guard against a rule being added, within its limits: it sees names, so a
     rule on another count or flag is out of its reach: the ceiling's and the forced rule's cancellations of an open offer
     are pinned by behaviour (``tests/test_ih2_offer_ceiling_and_unseen.py``)."""
 
@@ -758,8 +759,8 @@ def test_a_stuck_miss_changes_no_support_and_the_draw_is_the_mix(tmp_path, draw,
 
 
 def test_a_probe_mode_item_in_a_contest_is_valued_by_the_probe_bundle(tmp_path, draw, monkeypatch):
-    """RO §8.1's interface on the real path: the kind is ``probe``, its bundle's branches are in the trace, and the
-    numeric policy answered (its failure would be swallowed into a fallback)."""
+    """The router objective's probe interface on the real path: the kind is ``probe``, its bundle's branches are in the
+    trace, and the numeric policy answered (its failure would be swallowed into a fallback)."""
 
     from learnloop.daily_plan import objective_inputs as OI
     from learnloop.router_objective import types as OT
@@ -791,7 +792,7 @@ def test_a_probe_mode_item_in_a_contest_is_valued_by_the_probe_bundle(tmp_path, 
 
 
 def test_the_offers_declined_branch_is_the_followup_not_the_tail(tmp_path):
-    """Value: against a follow-up a "Not now" leads to that follow-up; with none named, the tail's block, as RO4's."""
+    """Value: against a follow-up a "Not now" leads to that follow-up; with none named, the tail's block."""
 
     from learnloop.router_objective import rollouts as ROL
     from learnloop.router_objective import types as OT
@@ -835,8 +836,9 @@ def test_the_journey_on_a_real_miss_lesson_then_not_now_then_the_question(tmp_pa
     """A real miss in a blind vault with a plan: the lesson wins with nothing written and what was held released; the
     page opens from the plan; "Not now" sends the workflow back to the worker, whose new decision generates exactly one
     question, labelled exposed; and the plan serves it. ``contested``: a new offer is drawn at the next boundary first,
-    so the new decision holds no lesson, and the real generated probe arrives during an open offer (the Nov 8 shape): it
-    meets the offer in a new decision, valued by RO §8.1's probe interface through its own item's mode."""
+    so the new decision holds no lesson, and the real generated probe arrives during an open offer (the real trace's
+    shape): it meets the offer in a new decision, valued by the router objective's probe interface through its own
+    item's mode."""
 
     from learnloop.daily_plan.policy import policy_for
     from learnloop.vault.loader import load_vault
