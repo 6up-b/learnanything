@@ -1,4 +1,4 @@
-"""Chat frontend C1a: the MCP server as a second process beside the desktop (spec_mcp_frontend_c1 §3).
+"""The chat frontend: the MCP server as a second process beside the desktop.
 
 * Secondary attach refuses a vault whose schema is not this code's (the CLI
   exits 78) and never migrates.

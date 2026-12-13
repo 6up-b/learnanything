@@ -1,4 +1,4 @@
-"""ING M7 — maintenance feed (§11).
+"""The maintenance feed.
 
 Deterministic generation from existing tables; per-type aging policies
 (auto-resolution / auto-expiry / escalation); dismiss/snooze without changing

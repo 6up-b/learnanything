@@ -1,4 +1,4 @@
-"""B2: misconception transition events make relapse durable."""
+"""Misconception transition events make relapse durable."""
 
 from __future__ import annotations
 

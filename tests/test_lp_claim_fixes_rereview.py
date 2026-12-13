@@ -1,13 +1,12 @@
-"""LP-min (a) Codex re-review (docs/reviews/lp-claim-fixes-codex-review.md, "Re-review").
+"""The claim fixes, from their re-review (docs/reviews/lp-claim-fixes-codex-review.md, "Re-review").
 
-F2 an interrupted activation is completed by every opener that may write the
+An interrupted activation is completed by every opener that may write the
 vault, and every other attach refuses it, so nothing serves the successor's
-label over the predecessor's state; F7 a claim keeps its place among the
-attempts it was applied between, also when an attempt's id was reserved before
-the claim and its grade committed after it; F8 a zero-evidence LO keeps the
-variance its earlier claims left, in a rebuild as live; F9 the review a
-diagnosis timeout resolves carries its claim line when reopened after the
-deadline.
+label over the predecessor's state; a claim keeps its place among the attempts
+it was applied between, also when an attempt's id was reserved before the
+claim and its grade committed after it; a zero-evidence LO keeps the variance
+its earlier claims left, in a rebuild as live; the review a diagnosis timeout
+resolves carries its claim line when reopened after the deadline.
 """
 
 from __future__ import annotations
@@ -33,10 +32,10 @@ from tests.lp_claim_fixes_review_helpers import (
     _vault,
 )
 
-# ── F2: completed at every opener that may write; refused by every other ────
+# ── completed at every opener that may write; refused by every other ────
 
 
-# ── F7: the claim's place is where it was applied, not its id ───────────────
+# ── the claim's place is where it was applied, not its id ───────────────
 
 
 def _answer_with_reserved_id(vault, repository, monkeypatch, reserved, points, *, minutes):
@@ -71,7 +70,7 @@ def test_f7_an_attempt_reserved_before_a_gap_and_graded_after_it_replays_after_i
 
     (claim,) = _gap_claims(repository)
     (attempt,) = repository.list_attempts_by_learning_object(LO)
-    # The order the review describes: one stamp, the attempt's id first.
+    # The reproduction's order: one stamp, the attempt's id first.
     assert claim["created_at"] == attempt["created_at"] and attempt["id"] < claim["id"]
     live = _mastery(repository)
 
@@ -135,7 +134,7 @@ def test_f7_off_the_claim_records_nothing(tmp_path):
     assert claim["applied_after_attempts"] is None
 
 
-# ── F8: a zero-evidence LO keeps the variance its earlier claims left ───────
+# ── a zero-evidence LO keeps the variance its earlier claims left ───────
 
 
 def _claim(vault, repository, *, source, pseudo_count, minutes, level=0.3):
@@ -170,7 +169,7 @@ def test_f8_the_first_replayed_attempt_starts_from_the_retained_variance(tmp_pat
     assert _mastery(_rebuild(paths)) == pytest.approx(live, rel=1e-12, abs=1e-12)
 
 
-# ── F9: a timeout-resolved review carries its line when reopened ────────────
+# ── a timeout-resolved review carries its line when reopened ────────────
 
 
 def test_f9_a_miss_the_diagnosis_timeout_decides_carries_its_line_reopened_after_the_deadline(tmp_path, monkeypatch):

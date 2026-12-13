@@ -1,6 +1,6 @@
 """`learnloop grading method-phrasing`: method-phrased criteria and their repairs.
 
-Owner rule 2026-10-13: existing items' criteria phrased by method are flagged
+Existing items' criteria phrased by method are flagged
 (the Decider via its route when ready, else the LLM judge route, else the
 conservative heuristic; the report says which) and repaired only through the
 normal proposal/confirm path: rephrase the criterion by fact, or add the
@@ -193,7 +193,7 @@ def test_the_decider_flags_and_the_llm_route_writes_the_fact_phrasings(vault_pat
     det = {action["criterion_id"]: action for action in
            next(plan for plan in report["repairs"] if plan["item_id"] == "pi_det")["actions"]}
     assert det["minors"]["rewrite"] == "llm"
-    # Both judges' verdicts reach the ledger (review F6): the writer's too.
+    # Both judges' verdicts reach the ledger: the writer's too.
     assert {row["judge"] for row in _ledger(vault_paths)} == {"decider", "llm"}
     # The writer agreed on every flag here; a writer that reads a flagged
     # criterion as a fact is recorded as a disagreement on its draft.
@@ -288,8 +288,8 @@ def test_the_cli_with_the_heuristic_proposes(vault_paths):
 
 def test_a_repair_never_rewrites_a_source_statement_or_gives_a_teach_back_a_method(vault_paths):
     """A textbook exercise keeps its verbatim stem and never gains a required
-    method from a repair, whatever its wording (redesign 2026-10-14: its
-    requirement is the import's one-time judgment, or the owner's); a
+    method from a repair, whatever its wording (its requirement is the
+    import's one-time judgment, or the owner's); a
     teach-back item never gains one; and a method that merely resembles the
     target (a shared word) is no match."""
 
@@ -351,7 +351,7 @@ def test_the_llm_contract_round_trips():
     assert reading.criteria[0].phrased_by == "method"
 
 
-# -- review fixes ---------------------------------------------------------------------------
+# -- edited rubrics, the writer, incomplete readings, the ledger and the dry run -----------
 
 
 def _ledger_rows(paths):
@@ -404,7 +404,7 @@ def test_f3_an_accepted_repair_writes_no_proposal_only_key(vault_paths):
 
 @pytest.fixture()
 def routed(monkeypatch):
-    """Real route resolution: the ChatGPT plan (T1 default) reads as ready, an offline OpenRouter key."""
+    """Real route resolution: the ChatGPT plan (the default) reads as ready, an offline OpenRouter key."""
 
     patch_plan_ready(monkeypatch)
     monkeypatch.delenv("LEARNLOOP_AI_PROVIDER", raising=False)
@@ -549,7 +549,7 @@ def test_f7_the_dry_run_plans_rewrites_and_their_cost(vault_paths, monkeypatch):
     classify, rewrite = decider["steps"]
     assert (classify["step"], classify["provider"], classify["billing"]) == ("classify", "openrouter_decider", "metered")
     assert classify["requests"] == 3 and classify["estimated_usd"] > 0
-    # The writer (ai.active_provider: the ChatGPT plan on the subscription, T1) may rewrite every item.
+    # The writer (ai.active_provider: the ChatGPT plan on the subscription) may rewrite every item.
     assert (rewrite["step"], rewrite["provider"], rewrite["billing"]) == ("rewrite", "chatgpt", "subscription")
     assert rewrite["requests_at_most"] == 3 and rewrite["cost_basis"] == "estimated_only"
     assert rewrite["marginal_usd"] == 0.0 and "subscription" in rewrite["note"]
@@ -575,12 +575,12 @@ def test_f7_the_dry_run_plans_rewrites_and_their_cost(vault_paths, monkeypatch):
     assert cli.exit_code == 0, cli.output
 
 
-# -- re-review F11: the dry run prices every writer the run may select ------------------------
+# -- the dry run prices every writer the run may select ---------------------------------------
 
 
 @pytest.mark.parametrize("route", ["unset", "decider"])
 def test_t1_a_plan_writer_never_falls_back_silently_to_a_metered_writer(vault_paths, monkeypatch, route):
-    """Plan-first transport T1, review F1: with the ChatGPT plan as the primary writer, a metered
+    """With the ChatGPT plan as the primary writer, a metered
     ``ai.fallback_provider`` (Haiku on OpenRouter) is neither planned nor used: an unavailable plan asks
     (the plan's offer), it never writes on OpenRouter unasked."""
 

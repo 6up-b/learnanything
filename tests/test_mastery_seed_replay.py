@@ -1,4 +1,4 @@
-"""mvp-0.67: the mastery seed a topic started from is recorded and replayed (refactor step D8, gap 3).
+"""mvp-0.67: the mastery seed a topic started from is recorded and replayed.
 
 A learning object's mastery row is created once, from the claims then in force (vault sync, an attempt on a learning
 object without a row, a re-anchoring claim on one), and a claim that does not re-anchor (a changed starting level, a

@@ -1,40 +1,39 @@
-"""Chat frontend C1a, the Codex review's findings (docs/reviews/mcp-c1a-codex-review.md).
+"""The chat frontend, regressions from its review (docs/reviews/mcp-c1a-codex-review.md).
 
-* F1: malformed, truncated or mid-write protection metadata (the source sets,
+* Malformed, truncated or mid-write protection metadata (the source sets,
   a practice item's file) fails closed instead of reading as "no protection";
-* F2: a recurrence group rooted in a protected hypothesis keeps no statement;
-* F3: exam items are found by every provenance form (canonical exercise, block
+* A recurrence group rooted in a protected hypothesis keeps no statement;
+* Exam items are found by every provenance form (canonical exercise, block
   locator, namespaced span id), through the shared item predicate;
-* F4: answers and diagnosis text are filtered against the key the attempt was
+* Answers and diagnosis text are filtered against the key the attempt was
   graded against (its pinned contract), and withheld when that revision cannot
   be established;
-* F5: a check reserved while passages are retrieved withholds them (protection
+* A check reserved while passages are retrieved withholds them (protection
   is read again, with the exposure written, under one write transaction);
-* F6: an unmatched topic or unknown ids return no learner history;
-* F7: unresolved causes show without a named hypothesis;
-* F8: passages keep their formatting (verbatim);
-* F9: ``find_sources`` has a dry run: the paid steps and their estimate, no
+* An unmatched topic or unknown ids return no learner history;
+* Unresolved causes show without a named hypothesis;
+* Passages keep their formatting (verbatim);
+* ``find_sources`` has a dry run: the paid steps and their estimate, no
   provider, no passage, no exposure;
-* F10: a call the SDK rejects (invalid arguments, unknown tool) is recorded
+* A call the SDK rejects (invalid arguments, unknown tool) is recorded
   once, and a successful call still once.
 
-The re-review (``26dc3da33..e0fdfef36``):
+From the re-review (``26dc3da33..e0fdfef36``):
 
-* F4 (reopened): an answer with no pinned contract shows no answer or
+* An answer with no pinned contract shows no answer or
   diagnosis text, even when no key change is recorded (absence of a recorded
   change does not establish the revision it was graded against);
-* F11: the dry run's verification plan bounds the live request it plans: the
+* The dry run's verification plan bounds the live request it plans: the
   same prompt construction and request context, every character at its widest
   encoding, and the retry;
-* F12: diagnosed and unresolved causes share the one hypotheses limit, and an
+* Diagnosed and unresolved causes share the one hypotheses limit, and an
   LO with only unresolved causes keeps its entry.
 
-F4 rounds 3-5 (the verifies of ``4493140a2``, ``f6c6c73b8`` and ``223d27ef2``)
-planted an unpinned historical answer's key in every text a model writes
-downstream of it. Their reproductions are kept here; since the narrow stage
-(owner decision 2026-10-14, ``tests/test_mcp_c1a_narrow.py``) every such text
-is held back until a write-time record says what it was written from, so each
-asserts no leak and the entry kept.
+Later reproductions (at ``4493140a2``, ``f6c6c73b8`` and ``223d27ef2``) planted
+an unpinned historical answer's key in every text a model writes downstream of
+it. They are kept here; under the narrow rule (``tests/test_mcp_c1a_narrow.py``)
+every such text is held back until a write-time record says what it was
+written from, so each asserts no leak and the entry kept.
 """
 
 from __future__ import annotations
@@ -154,7 +153,7 @@ def _reload(runtime) -> None:
     runtime._checked_at = float("-inf")
 
 
-# -- F1 ------------------------------------------------------------------------------
+# -- malformed protection metadata fails closed --------------------------------------
 
 
 def _closed(context: dict) -> None:
@@ -241,7 +240,7 @@ def test_an_unreadable_practice_item_withholds_its_own_answers_only(world, runti
     _no_protected([result])
 
 
-# -- F2 ------------------------------------------------------------------------------
+# -- a group rooted in a protected hypothesis keeps no statement ---------------------
 
 
 #: An alias key for direct reads, so a test can name a group by its shown key.
@@ -277,7 +276,7 @@ def test_a_recurrence_group_rooted_in_a_protected_hypothesis_keeps_no_statement(
     assert all(group["statement"] is None for group in closed["recurrence_groups"])
 
 
-# -- F3 ------------------------------------------------------------------------------
+# -- exam items by every provenance form ---------------------------------------------
 
 
 def test_exam_items_are_found_by_every_provenance_form(world, server):
@@ -290,7 +289,7 @@ def test_exam_items_are_found_by_every_provenance_form(world, server):
     _no_protected([result])
 
 
-# -- F4 ------------------------------------------------------------------------------
+# -- the key the attempt was graded against ------------------------------------------
 
 
 def test_answers_and_diagnoses_are_filtered_against_the_key_they_were_graded_by(world, server):
@@ -313,7 +312,7 @@ def test_answers_and_diagnoses_are_filtered_against_the_key_they_were_graded_by(
     _no_protected([result])
     # A write-time record does not lift the key filter. The answer it names
     # restates the key the edited item had when it was graded, so (b) withholds
-    # it and nothing written from it is released (review F2), whatever the
+    # it and nothing written from it is released, whatever the
     # text says (the summary and the hypothesis restate that key too).
     edited_record = WriteProvenance(complete=True, answers=("att_edited",))
     recorded = learning_context(load_vault(world.root), world.repository, limits=ContextLimits(traces=30),
@@ -336,7 +335,7 @@ def test_answers_and_diagnoses_are_filtered_against_the_key_they_were_graded_by(
     assert HISTORICAL_KEY not in payload_text(by_item)
 
 
-# -- F5 ------------------------------------------------------------------------------
+# -- a check reserved during retrieval -----------------------------------------------
 
 
 def test_a_check_reserved_while_passages_are_retrieved_withholds_them(world, monkeypatch):
@@ -372,7 +371,7 @@ def test_a_check_reserved_while_passages_are_retrieved_withholds_them(world, mon
     assert ("ext_book", "s7") not in exposed and exposed == shown
 
 
-# -- F6 ------------------------------------------------------------------------------
+# -- no history for an unmatched topic -----------------------------------------------
 
 
 @pytest.mark.parametrize(("arguments", "note"), [
@@ -387,7 +386,7 @@ def test_an_unmatched_scope_returns_no_learner_history(world, server, arguments,
     assert any(note in unknown for unknown in context["unknowns"])
 
 
-# -- F7 ------------------------------------------------------------------------------
+# -- unresolved causes ---------------------------------------------------------------
 
 
 def test_unresolved_causes_show_without_a_named_hypothesis(world, server):
@@ -407,7 +406,7 @@ def test_unresolved_causes_show_without_a_named_hypothesis(world, server):
     assert entry["statement"] == "1 answer(s) whose cause is not settled"
 
 
-# -- F8 ------------------------------------------------------------------------------
+# -- passages verbatim ---------------------------------------------------------------
 
 
 CODE_BLOCK = ("Sign rule in Python for row swaps:\n"
@@ -430,7 +429,7 @@ def test_passages_are_verbatim_with_their_formatting(world, server):
     assert CODE_BLOCK in texts and TABLE_BLOCK in texts and MATH_BLOCK in texts
 
 
-# -- F9 ------------------------------------------------------------------------------
+# -- the find_sources dry run --------------------------------------------------------
 
 
 def test_find_sources_dry_run_plans_without_a_provider_or_exposure(world, server, paid_routes):
@@ -468,7 +467,7 @@ def test_a_subscription_route_is_estimated_from_tokens(world, server, paid_route
     assert plan["cost_basis"] == ["estimated_only"] and paid_routes == []
 
 
-# -- F10 -----------------------------------------------------------------------------
+# -- a rejected call is recorded once ------------------------------------------------
 
 
 def test_calls_the_sdk_rejects_are_recorded_once(world, server):
@@ -480,7 +479,7 @@ def test_calls_the_sdk_rejects_are_recorded_once(world, server):
                     ("status", "ok", None)]
 
 
-# -- re-review F4 (reopened) ---------------------------------------------------------------
+# -- no pinned contract, no answer text ----------------------------------------------------
 
 
 def test_an_unpinned_answer_shows_no_text_even_when_no_key_change_is_recorded(world):
@@ -543,7 +542,7 @@ def test_an_unpinned_answer_shows_no_text_even_when_no_key_change_is_recorded(wo
     assert LEGACY_KEY not in payload_text(recorded)
 
 
-# -- re-review F11 -------------------------------------------------------------------------
+# -- the dry run bounds the live request ---------------------------------------------------
 
 PRICE = 10.0
 #: Mostly three-byte characters, with the query's words so the lexical search finds it.
@@ -598,7 +597,7 @@ def test_no_character_encodes_wider_than_the_dry_runs_filler():
     assert max(width(char) for char in sample) == width(WIDEST_CHAR) == 6
 
 
-# -- re-review F12 -------------------------------------------------------------------------
+# -- one hypotheses limit ------------------------------------------------------------------
 
 
 def test_open_hypotheses_share_one_limit_and_keep_unresolved_only_causes(world):
@@ -629,7 +628,7 @@ def test_open_hypotheses_share_one_limit_and_keep_unresolved_only_causes(world):
 
 
 
-# -- F4 rounds 3-5: their reproductions, held back -------------------------------------------
+# -- later reproductions, held back ---------------------------------------------------------
 #
 # Each world below made the output-side provenance chase release an unpinned
 # answer's key (or a drafted topic name). Under the narrow rule none of that
@@ -639,7 +638,7 @@ def test_open_hypotheses_share_one_limit_and_keep_unresolved_only_causes(world):
 
 
 def _legacy_world(world) -> None:
-    """F4 round 3: ``att_legacy``'s key propagated into a recorded misconception
+    """``att_legacy``'s key propagated into a recorded misconception
     (statement and correction, through an error event), a candidate (the same
     event and its item), the gaps drawn from that answer (its diagnosis and its
     stuck text) and the beliefs they were matched to; a candidate a gap on it
@@ -729,7 +728,7 @@ def test_text_whose_provenance_cannot_be_followed_is_withheld(world):
 
 
 def test_a_diagnosis_s_cause_and_every_belief_drawn_from_it_are_held_back(world):
-    """F4 round 4, F1: a pinned answer's diagnosis was shown ``att_legacy`` and
+    """A pinned answer's diagnosis was shown ``att_legacy`` and
     copied its key into a cause the overlay lays on the pinned answer's event;
     a hypothesis, its group, a misconception, a candidate and a candidate a gap
     on the diagnosis created carry it on."""
@@ -775,7 +774,7 @@ def test_a_diagnosis_s_cause_and_every_belief_drawn_from_it_are_held_back(world)
 
 
 def test_a_joint_grader_s_cause_is_held_back_with_or_without_its_receipt(world):
-    """F4 round 4, F1 (the joint grader) and Q14 (its receipt not written)."""
+    """The joint grader, its receipt not written."""
 
     legacy_answer(world)
     cause = f"Thinks {LEGACY_KEY} as graded jointly"
@@ -798,7 +797,7 @@ def test_a_joint_grader_s_cause_is_held_back_with_or_without_its_receipt(world):
 
 
 def test_a_provenance_cycle_releases_nothing(world):
-    """F4 round 4, F1 (cycles): two pinned answers' diagnoses were each shown
+    """Cycles: two pinned answers' diagnoses were each shown
     the other's hypothesis, one of them also the unpinned answer."""
 
     legacy_answer(world)
@@ -821,7 +820,7 @@ def test_a_provenance_cycle_releases_nothing(world):
 @pytest.mark.parametrize("member", [None, "", False, 0, [], "  "], ids=["null", "empty", "false", "zero", "list",
                                                                      "blank"])
 def test_a_provenance_list_with_an_unreadable_member_releases_nothing(world, member):
-    """F4 round 4, F3: malformed id lists no longer matter to what shows (the
+    """Malformed id lists do not matter to what shows (the
     statements are held back whatever their lists say); the entries stay."""
 
     import json as _json
@@ -848,8 +847,8 @@ def test_a_provenance_list_with_an_unreadable_member_releases_nothing(world, mem
                                    "registry_candidate_ids", "history", "validated_citations"])
 @pytest.mark.parametrize("member", [None, "", False], ids=["null", "empty", "false"])
 def test_a_diagnosis_receipt_with_an_unreadable_member_releases_nothing(world, field, member):
-    """F4 round 4, F3, the diagnosis's context receipt: its contents no longer
-    decide anything (a receipt says what was assembled, not everything read)."""
+    """The diagnosis's context receipt: its contents decide nothing (a receipt says what was assembled, not everything
+    read)."""
 
     receipt: dict[str, Any] = {"failure_attempt_ids": ["att_own"]}
     if field == "history":
@@ -872,9 +871,9 @@ def _slug(lo_id: str) -> str:
 
 
 def test_a_prerequisite_drafted_from_an_unpinned_answer_shows_neither_its_title_nor_its_id(world):
-    """F4 round 4, F2: a drafted prerequisite's title and id are withheld
+    """A drafted prerequisite's title and id are withheld
     wherever the LO appears, its id an opaque alias accepted back, and a topic
-    search cannot find it by its words. Since the narrow stage every generated
+    search cannot find it by its words. Under the narrow rule every generated
     name is withheld (the control drafted from the pinned answer too)."""
 
     los = generated_world(world)
@@ -916,7 +915,7 @@ def test_a_prerequisite_drafted_from_an_unpinned_answer_shows_neither_its_title_
 
 
 def test_text_a_model_wrote_on_a_generated_topic_is_held_back(world):
-    """F4 round 4, F2 with F1: a grader's cause for a pinned answer on a
+    """A grader's cause for a pinned answer on a
     generated topic's item, and a reader's belief from words anchored on that
     topic; the pinned answer's own words still show."""
 
@@ -956,8 +955,8 @@ def test_text_a_model_wrote_on_a_generated_topic_is_held_back(world):
 
 @pytest.mark.parametrize("shown", ["failure", "success", "history", "citation", "named", "own"])
 def test_a_diagnosis_shown_an_answer_whose_grading_saw_the_unpinned_one_is_held_back(world, shown):
-    """F4 round 5, F1: a pinned answer whose joint grader was shown
-    ``att_legacy`` (its C4 history), shown to a diagnosis in each list of its
+    """A pinned answer whose joint grader was shown
+    ``att_legacy`` (a nested history), shown to a diagnosis in each list of its
     receipt, named in its text, or the diagnosed answer itself."""
 
     legacy_answer(world)
@@ -994,7 +993,7 @@ def test_a_diagnosis_shown_an_answer_whose_grading_saw_the_unpinned_one_is_held_
 
 
 def test_a_record_naming_what_a_diagnosis_read_releases_it_only_when_every_answer_is_pinned(world):
-    """The hook in place of F4 round 5's control: a diagnosis whose write-time
+    """The write-time record hook as the control: a diagnosis whose write-time
     record names only pinned answers shows its summary; one whose record
     names the unpinned answer (or whose record is incomplete) does not."""
 
@@ -1023,8 +1022,8 @@ def test_a_record_naming_what_a_diagnosis_read_releases_it_only_when_every_answe
 
 @pytest.mark.parametrize("shown", ["registry_misconception", "registry_candidate", "hypothesis", "named", "safe"])
 def test_a_diagnosis_shown_a_belief_on_a_generated_topic_is_held_back(world, shown):
-    """F4 round 5, F2: a diagnosis shown a belief (with its generated topic's
-    id) or naming the id outright; the ``safe`` control is held back too now
+    """A diagnosis shown a belief (with its generated topic's
+    id) or naming the id outright; the ``safe`` control is held back too
     (no write-time record), and no drafted name or id shows."""
 
     los = generated_world(world)

@@ -1,12 +1,10 @@
-"""Meas §D1 ``measurement_rank`` — plan item 3.4.
+"""``measurement_rank``.
 
-"The number of independent dimensions the item pool can actually resolve, against
-the number of facets declared." Independence is behavioural (standing constraint
-11): a facet's measurement signature is the set of observation units that can see
-it — criterion signatures (correlation group, else criterion id) plus observing
-practice items. Identical signatures are ONE dimension; an empty signature is
-none at all. Coverage here is the counting rule, the explicit deficit split, and
-that publishing the rank merges nothing.
+"The number of independent dimensions the item pool can actually resolve, against the number of facets declared."
+Independence is behavioural: a facet's measurement signature is the set of observation units that can see it — criterion
+signatures (correlation group, else criterion id) plus observing practice items. Identical signatures are ONE dimension;
+an empty signature is none at all. Coverage here is the counting rule, the explicit deficit split, and that publishing
+the rank merges nothing.
 """
 
 from __future__ import annotations
@@ -56,7 +54,7 @@ def test_rank_equals_dimensions_when_signatures_are_distinct():
 
 
 def test_two_facets_sharing_an_observing_signature_are_one_dimension():
-    """The §D1 criterion: nothing in the pool moves one without moving the other."""
+    """The criterion: nothing in the pool moves one without moving the other."""
 
     view = _view(
         facet_repairs={"fa": ("r",), "fb": ("r",), "fc": ("rx",)},
@@ -95,7 +93,7 @@ def test_partial_overlap_is_still_two_dimensions():
 
 
 def test_unobserved_facet_contributes_no_dimension_and_the_deficit_is_split():
-    """A declared facet nothing observes is uninstrumented (§D2), not synonymous."""
+    """A declared facet nothing observes is uninstrumented, not synonymous."""
 
     view = _view(
         facet_repairs={"fa": (), "fb": (), "fdark": (), "fdarker": ()},
@@ -118,7 +116,7 @@ def test_unobserved_facet_contributes_no_dimension_and_the_deficit_is_split():
 
 
 def test_item_pool_observations_are_measurement_dimensions():
-    """§D1 is about what the *item pool* can resolve, not only rubric criteria.
+    """The rank is about what the *item pool* can resolve, not only rubric criteria.
 
     An item observing {a, b} and nothing else means a and b always move together:
     one dimension. A second item that observes b alone separates them.
@@ -234,7 +232,7 @@ def test_graph_identifiability_report_publishes_the_rank(tmp_path):
 
 
 def test_computing_the_rank_triggers_no_merge(tmp_path):
-    """§D1 review, never auto-merge: the analysis proposes, a human decides.
+    """Review, never auto-merge: the analysis proposes, a human decides.
 
     Running the report without ``schedule_probes`` publishes the rank and leaves
     the generation-need and proposal tables untouched, even though the view has
@@ -286,9 +284,9 @@ def test_rank_does_not_disturb_the_seven_checks(tmp_path):
 
 @owner_vaults
 def test_rank_on_the_real_linear_algebra_fixture(tmp_path):
-    """§5.8.2's measured result keeps both deficit causes explicit.
+    """A measured result keeps both deficit causes explicit.
 
-    The spec recorded 14/39 facets; the fixture has gained practice items since,
+    An earlier measurement recorded 14/39 facets; the fixture has gained practice items since,
     including one composite coordinate-operations exercise that observes three
     facets together. The pool therefore has a large non-instrumentation deficit
     plus one truthful three-facet collapse candidate; rank analysis merges none.

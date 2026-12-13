@@ -1,4 +1,4 @@
-"""Chat frontend C1a, narrowed (owner decision 2026-10-14, "land narrow, then fix source").
+"""The chat frontend's narrow rule: hold back what a model wrote until its sources are known.
 
 ``learning_context`` (and the topic names ``today`` and ``progress`` show) keep
 one structural rule: a text leaves LearnLoop only when it is
@@ -7,15 +7,15 @@ one structural rule: a text leaves LearnLoop only when it is
     file wrote, the question as graded);
 (b) the learner's own answer on a pinned attempt, through the answer guard;
 (c) a derived text with a recorded, complete write-time provenance whose
-    inputs are all safe (the hook for the "diagnosis input provenance" stage;
-    nothing records one yet).
+    inputs are all safe (the hook through which recorded provenance releases a
+    text).
 
 Everything a diagnosis, the normalizer, the gap reader or the drafter wrote,
 and every generated topic's name and id, is held back with one plain reason.
 
-The first group of tests is the last verify's reproductions (Codex job
-``20261014-205718-WNjtvF247``): each leaked text on ``34527fa13`` and must not
-leak now. They import nothing the old code lacks, so they fail on the leak.
+The first group of tests are reproductions: each leaked text on ``34527fa13``
+and must not leak. They import nothing that commit lacks, so there they fail on
+the leak, not on an import.
 """
 
 from __future__ import annotations
@@ -115,7 +115,7 @@ def world(tmp_path, monkeypatch, paid_routes):
 
 
 def test_a_snapshot_diagnosis_and_the_beliefs_drawn_from_it_are_held_back(world):
-    """Verify F1: ``att_own`` and ``PEER`` are pinned, ``att_legacy`` is not, and
+    """``att_own`` and ``PEER`` are pinned, ``att_legacy`` is not, and
     ``PEER``'s joint grader was shown ``att_legacy``. A snapshot diagnosis of
     ``att_own`` read ``PEER``'s grading from the whole-vault export without
     naming it (nothing records what it opened) and copied the key into its
@@ -160,7 +160,7 @@ def test_a_snapshot_diagnosis_and_the_beliefs_drawn_from_it_are_held_back(world)
 
 
 def test_a_missing_c4_receipt_releases_nothing_the_joint_grader_wrote(world):
-    """Verify F1, Q14: ``PEER``'s joint grader was shown ``att_legacy``, but its
+    """``PEER``'s joint grader was shown ``att_legacy``, but its
     Phase-C receipt was never written (the write is outside the grading
     transaction and failures are swallowed), so it reads as shown nothing. The
     cause it wrote, a misconception normalized from it and a diagnosis shown
@@ -186,7 +186,7 @@ def test_a_missing_c4_receipt_releases_nothing_the_joint_grader_wrote(world):
 
 
 def test_a_generated_title_read_from_the_snapshot_is_held_back(world):
-    """Verify F2, scenario 1: a prerequisite drafted from ``att_legacy`` lies
+    """A prerequisite drafted from ``att_legacy`` lies
     outside the diagnosis's neighbourhood; a snapshot diagnosis read its title
     from the exported graph and wrote its words as prose."""
 
@@ -202,7 +202,7 @@ def test_a_generated_title_read_from_the_snapshot_is_held_back(world):
 
 
 def test_a_generated_id_in_a_misconception_statement_is_held_back(world):
-    """Verify F2, scenario 2: the diagnosis's summary is generic, and the
+    """The diagnosis's summary is generic, and the
     generated topic's literal id is in a misconception statement drawn from
     the pinned answer's event."""
 
@@ -234,7 +234,7 @@ def test_the_old_alias_of_a_generated_topic_cannot_be_recomputed(world):
 
 
 def test_a_recurrence_group_key_cannot_confirm_a_guessed_statement(world):
-    """Q13: the stored group key is ``rg:`` + SHA-256 of the root's normalized
+    """The stored group key is ``rg:`` + SHA-256 of the root's normalized
     statement, so a client that guessed a withheld statement could confirm it
     by recomputing the key. The output key is an opaque keyed digest."""
 
@@ -256,7 +256,7 @@ def test_a_recurrence_group_key_cannot_confirm_a_guessed_statement(world):
     assert sorted(group["group_key"] for group in again["recurrence_groups"]) == sorted(keys)
 
 
-# -- today and progress (Q12) -----------------------------------------------------------------
+# -- today and progress ----------------------------------------------------------------------
 
 
 GENERATED_LO = "lo_ltg_legacy_key_8841_a_row_swap_negates_the_volume_abcdef12"
@@ -268,8 +268,8 @@ def _plan_vault(tmp_path, monkeypatch):
     from tests.helpers import RANDOMIZED_CHECKS_OFF, create_daily_plan_vault
 
     no_model_calls(monkeypatch)
-    # RO5's check arm at zero: its block (one never-answered item, one topic) would be today's stored block instead
-    # of the maintain block over both topics.
+    # The randomized check arm at zero: its block (one never-answered item, one topic) would be today's stored block
+    # instead of the maintain block over both topics.
     paths = create_daily_plan_vault(tmp_path / "plan", learning_objects={
         "lo_m1": [("pi_m1a", 2.0)], GENERATED_LO: [("pi_g1", 2.0), ("pi_g2", 2.0)]}, plan_toml=RANDOMIZED_CHECKS_OFF)
     clock = MovableClock()
@@ -285,7 +285,7 @@ def _plan_vault(tmp_path, monkeypatch):
 
 
 def test_today_and_progress_never_show_a_generated_topic_s_name(tmp_path, monkeypatch):
-    """Q12: ``today`` (block topics and the computed why, which embeds the
+    """``today`` (block topics and the computed why, which embeds the
     titles it was built with) and ``progress`` (goal topics, the assumed list,
     retention risks) route every topic name and id through the guard: a
     generated topic shows a fixed label and an opaque alias; an authored one
@@ -427,7 +427,7 @@ def _as_guessed(result, guess: str) -> dict:
 
 
 def test_a_raw_generated_id_cannot_confirm_a_guessed_title(world):
-    """Review F1 (Codex job ``20261015-013013-6suEC4``): a host that sees
+    """A host that sees
     ``att_legacy`` and guesses the drafted title can derive the raw id (``lo_ltg_``,
     the title's slug, the source's hash: ``text_gaps.actions.creation_ids``).
     Naming that id, to ``learning_context`` or to ``find_sources``, must answer
@@ -537,10 +537,10 @@ def test_a_recorded_provenance_releases_nothing_unless_complete_and_safe(world, 
 
 
 def test_a_recorded_input_answer_that_states_its_key_releases_nothing(world):
-    """Review F2 (Codex job ``20261015-013013-6suEC4``): ``att_keyed`` is pinned
+    """``att_keyed`` is pinned
     and unprotected, and its stored text reproduces its item's key, so (b)
     withholds it. A complete record naming it must not release the text
-    derived from it (§4.7(c): every answer it names passes (b)'s checks), even
+    derived from it ((c) needs every answer it names to pass (b)'s checks), even
     when the derived text itself states no key."""
 
     from learnloop.learner_context import KEY_WITHHELD, WriteProvenance, learning_context
@@ -621,7 +621,7 @@ def test_the_server_keeps_its_alias_key_beside_the_endpoint_token(world):
 
 
 def test_a_second_first_start_keeps_the_alias_key_already_installed(tmp_path, monkeypatch):
-    """Review F3 (Codex job ``20261015-013013-6suEC4``): two ``serve`` processes
+    """Two ``serve`` processes
     start on a vault with no alias key and both read "missing". A installs its
     key and serves (its runtime caches it); B must then find A's key, not
     replace it. B's read before A's install is replayed: its first read says
@@ -643,7 +643,7 @@ def test_a_second_first_start_keeps_the_alias_key_already_installed(tmp_path, mo
 
 
 def test_simultaneous_first_starts_agree_on_one_alias_key(tmp_path, monkeypatch):
-    """Review F3: first starts racing on one vault all end with the same key,
+    """First starts racing on one vault all end with the same key,
     the one on disk (the check and the install are one critical section)."""
 
     import secrets

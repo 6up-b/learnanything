@@ -1,19 +1,19 @@
-"""The chat frontend's C1a landed onto main: one protection, two text rules (Q16).
+"""The chat frontend's read model and the router's card: one protection, two text rules.
 
-C1a's read model (``learner_context``) and router R2a's ``LearnerStateCardV1``
+The chat's read model (``learner_context``) and the router's ``LearnerStateCardV1``
 (``daily_plan.router_card``) both put the learner's past work in front of a
-model. At the landing they read every predicate and protection from one
+model. They read every predicate and protection from one
 module, ``learnloop.learner_protection``: the withheld items (exam and
 held-out material, reservations, cold checks and repair cold retries,
 probes, items the vault cannot read; fail closed), each attempt's own
 protection, held grades, the pinned revision with the required method its
 contract froze, and the leakage rule for a statement written from protected
-work. Each keeps its own text rule, a parameter: the card's G5
+work. Each keeps its own text rule, a parameter: the card's
 (``router_card.CardText``; its reader is the router model) and the chat's
 ``TextGuard``.
 
-The method-explicit merge note is applied: the chat renders the pinned
-question with the frozen method's instruction whole, exactly as the card does.
+The chat renders the pinned question with the frozen method's instruction
+whole, exactly as the card does.
 """
 
 from __future__ import annotations
@@ -110,7 +110,7 @@ def test_the_card_and_the_chat_withhold_the_same_past_work_for_the_same_reasons(
 
 
 def test_both_readers_render_the_pinned_question_with_its_frozen_method(tmp_path, monkeypatch):
-    """The method-explicit merge note: the chat's pinned question reads the
+    """The chat's pinned question reads the
     contract's frozen ``required_method`` beside ``$.prompt`` and keeps its
     instruction whole within the stem limit, exactly as the card does. A
     contract that froze no method shows none."""
@@ -157,7 +157,7 @@ def test_a_statement_written_from_protected_work_is_withheld_by_both(tmp_path, m
 
 def test_the_text_rule_is_each_readers_own(tmp_path, monkeypatch):
     """Same protection, different readers. The router model reads a cause a
-    diagnoser wrote and an unpinned answer (G5); the chat holds the cause back
+    diagnoser wrote and an unpinned answer; the chat holds the cause back
     until a write-time record says what it was written from, and an answer
     whose revision is not recorded."""
 
@@ -179,7 +179,7 @@ def test_the_text_rule_is_each_readers_own(tmp_path, monkeypatch):
 
 
 def test_a_teach_back_on_an_item_a_cold_check_holds_is_never_summarized(tmp_path):
-    """R2c's summaries read the same protection: a teach-back whose item an
+    """The teach-back summaries read the same protection: a teach-back whose item an
     open cold retry holds is not summarized (nothing is sent)."""
 
     from learnloop.daily_plan import router_teach_back as tb
@@ -227,7 +227,7 @@ def _code(module) -> tuple[set[str], list[str]]:
 
 def test_no_reader_keeps_a_protection_of_its_own():
     """One authority. The chat's read model re-exports the shared predicates
-    (the same objects); neither reader nor R2c's summaries define or query a
+    (the same objects); neither reader nor the teach-back summaries define or query a
     protection of their own (no exam predicate, reservation, cold-check,
     probe, held-grade or pinned-contract read outside ``learner_protection``)."""
 
@@ -241,7 +241,7 @@ def test_no_reader_keeps_a_protection_of_its_own():
     owned_names = {"item_exam_status", "exam_material", "held_out_items", "reserved_exam_pool_item_ids",
                    "reserved_assessment_surfaces", "open_followup_tasks_of_kind"}
     # The protection's reads (the chat still reads remediation episodes for
-    # the repairs tried, not for a cold item; R2c reads live grading evidence
+    # the repairs tried, not for a cold item; the teach-back summaries read live grading evidence
     # for a grade's revision, not for its pinned contract).
     owned_sql = ("probe_presentations", "assessment_contract_version_id", "followup_tasks", "cold_item_id")
     for module in (card_module, chat_module, teach_back_module):
@@ -249,7 +249,7 @@ def test_no_reader_keeps_a_protection_of_its_own():
         assert not names & owned_names, (module.__name__, names & owned_names)
         assert not [needle for needle in owned_sql if any(needle in value for value in strings)], module.__name__
     # Held grades: both readers ask the shared reader (``PastWork.held``), which
-    # asks THE predicate (``held_grades``, itself the one authority R2c reads).
+    # asks THE predicate (``held_grades``, itself the one authority the teach-back summaries read).
     for module in (card_module, chat_module):
         assert "held_for_review_attempts" not in _code(module)[0], module.__name__
     assert "_withheld_items" not in _code(teach_back_module)[0]

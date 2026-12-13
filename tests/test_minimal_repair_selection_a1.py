@@ -1,14 +1,12 @@
-"""A1: minimal-repair selection becomes structural.
+"""Minimal-repair selection is structural: deterministic quantities outrank
+model-reported ones wherever both exist.
 
-``spec_diagnostic_augmentation_v1.md`` §2 A1 plus standing constraint 4 --
-deterministic quantities outrank model-reported ones wherever both exist.
-
-Before v2 the rank was ``(contradiction, invalid_rule, protected_violation,
+The v1 rank was ``(contradiction, invalid_rule, protected_violation,
 latent_cost, checkpoint_cost, burden, repair_class_id)``: after the three
 firewall booleans every key was a ``len()`` of a model-supplied list or the
-model's own ``expected_minutes``. Backtracking depth and trace edit cost were
-both computed and both written only into the receipt. These tests pin the new
-order and the two failure modes it makes visible.
+model's own ``expected_minutes``, while backtracking depth and trace edit cost
+were computed and written only into the receipt. These tests pin the v2 order
+and the two failure modes it makes visible.
 """
 
 from __future__ import annotations
@@ -76,9 +74,9 @@ def _operator_of(selection):
 
 
 def test_checkpoint_outside_every_recipe_is_a_typed_rejection(tmp_path):
-    """A checkpoint id that names no authored step used to make every recipe
-    fail the subset test, so the depth quietly became ``None`` and the ONE
-    deterministic ordering term degraded invisibly."""
+    """A checkpoint id that names no authored step must not make every recipe
+    fail the subset test: the depth would quietly become ``None`` and the ONE
+    deterministic ordering term degrade invisibly."""
 
     hallucinated = _candidate(
         "invent_a_step", checkpoints=["c9_does_not_exist"], latent=0, minutes=1
@@ -138,7 +136,7 @@ def test_no_trace_contract_cannot_verify_and_does_not_pretend_to():
 
 
 def test_depth_outranks_a_one_claim_latent_difference():
-    """Spec §10: two candidates whose latent-claim counts differ by 1 and whose
+    """Two candidates whose latent-claim counts differ by 1 and whose
     backtracking depths differ are ordered by depth.
 
     Under v1 the shallow-but-chattier repair lost on ``latent_cost`` -- a model
@@ -223,7 +221,7 @@ def test_trace_edit_cost_breaks_a_depth_and_checkpoint_tie():
 
 
 def test_no_reliable_decomposition_still_selects_and_declares_the_regime():
-    """Spec §10: an item with ``no_reliable_decomposition`` selects successfully
+    """An item with ``no_reliable_decomposition`` selects successfully
     and records ``selection_basis: model_reported``."""
 
     quick = _candidate("quick", checkpoints=[], latent=1, minutes=2)
@@ -267,7 +265,7 @@ def _vault_with_trace_contract(tmp_path):
 
 
 def test_the_persisted_repair_class_is_the_structurally_selected_one(tmp_path):
-    """The whole point of A1 for P2: ``repair_class_id`` is what the divergence
+    """Why selection must be structural: ``repair_class_id`` is what the divergence
     gate, the common-repair cover, and the orchestrator's decision to spend
     learner effort all key on. If the class each hypothesis maps to were chosen
     by a noisy self-report ranking, the deterministic gate above it would be

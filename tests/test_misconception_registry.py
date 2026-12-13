@@ -1,7 +1,7 @@
-"""Phase 2 registry normalization, hypothesis rekeying, EIG, and resolution.
+"""Registry normalization, hypothesis rekeying, EIG, and resolution.
 
-Covers spec_misconception_diagnostics.md §2.2 (normalization), §3 (hypothesis
-set / discrimination-aware EIG), and §7 (posterior update & resolution rekeying).
+Covers normalization, the hypothesis set / discrimination-aware EIG, and the
+posterior update & resolution rekeying.
 """
 
 from __future__ import annotations
@@ -136,7 +136,7 @@ def _discrimination(mc_id: str, *, item_id: str = ITEM_ID) -> ItemMisconceptionD
     )
 
 
-# -- §2.2 normalization -----------------------------------------------------
+# -- normalization ----------------------------------------------------------
 
 
 def test_normalization_reactivates_resolved_row(tmp_path):
@@ -212,7 +212,7 @@ def test_llm_match_same_merges(tmp_path):
     assert repository.misconception(mc_id).severity == pytest.approx(0.8)
 
 
-# -- §3 hypothesis set ------------------------------------------------------
+# -- hypothesis set ---------------------------------------------------------
 
 
 def _registry_row(repository, statement: str, *, severity: float = 0.7) -> str:
@@ -276,7 +276,7 @@ def test_build_hypothesis_set_skips_linked_legacy_event(tmp_path):
     assert f"misconception:{mc_a}" in {h.label for h in hset.hypotheses}
 
 
-# -- §3 discrimination-aware EIG -------------------------------------------
+# -- discrimination-aware EIG ----------------------------------------------
 
 
 def _registry_hypothesis_set(mc_id: str) -> HypothesisSet:
@@ -319,7 +319,7 @@ def test_item_registry_discrimination_reads_rows(tmp_path):
     assert rows[mc_id].sensitivity_mean == pytest.approx(0.9)
 
 
-# -- §7 posterior & resolution ---------------------------------------------
+# -- posterior & resolution ------------------------------------------------
 
 
 def test_clean_discriminating_attempts_resolve(tmp_path):
@@ -359,7 +359,7 @@ def test_primed_attempts_do_not_resolve_a_misconception(tmp_path):
 
     The learner was shown the repair and then retried. Not firing is what the
     priming was FOR; reading it as evidence the belief is gone lets a single
-    primed redo close a durable misconception. Two of them used to be enough.
+    primed redo close a durable misconception. Even two of them close nothing.
     """
 
     vault, repository = _setup(tmp_path)

@@ -1,4 +1,4 @@
-"""Chat frontend C1a: ``learnloop mcp`` (serve, token show/rotate, activity).
+"""The chat frontend: ``learnloop mcp`` (serve, token show/rotate, activity).
 
 * The endpoint token lives in the vault's machine-local state (directory 0700,
   file 0600, a ``.gitignore`` of ``*`` beside it), is stable until rotated and

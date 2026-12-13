@@ -1,6 +1,6 @@
-"""The one machinery behind promoted rows and pad proposals (spec §9.1, §10.6): passage links, correspondents and search
-(with ``verify_spans``), each finding labelled checked or "found by search, not checked"; and the pad proposals RD4
-deferred, now found by correspondents and search too. Every judge and search here is a fake: no model call."""
+"""The one machinery behind promoted rows and pad proposals: passage links, correspondents and search (with
+``verify_spans``), each finding labelled checked or "found by search, not checked"; and the pad proposals beyond
+passage links, found by correspondents and search too. Every judge and search here is a fake: no model call."""
 
 from __future__ import annotations
 
@@ -57,7 +57,7 @@ def test_correspondents_judged_first_and_the_keyword_fallback_only_without_them(
 
 
 def test_a_pad_block_with_no_passage_link_gets_a_correspondent_then_a_search_proposal(tmp_path, monkeypatch):
-    """RD4 deferred these two: a block linked to a passage whose section another book treats (a judged
+    """The two beyond passage links: a block linked to a passage whose section another book treats (a judged
     correspondent), and a block linked to nothing (its words found by keyword, unchecked)."""
 
     paths, repository, batches = pad_vault(tmp_path)
@@ -81,6 +81,6 @@ def test_a_pad_block_with_no_passage_link_gets_a_correspondent_then_a_search_pro
     shown = {row["block_id"]: row for row in pad_proposals(repository, PAD, vault=vault(paths))["proposals"]}
     assert shown["t1"]["target"] == {"content": {"kind": "source", "source_id": "src_c", "extraction_id": "ext_c",
                                                  "view": "render"}, "target": {"span_id": "c1"}}
-    # Without the vault (the call RD4 made) only passage links are looked at, as before.
+    # Without the vault only passage links are looked at.
     batches.pad(PAD, insert("t3", "another unlinked thought", version_id="v3", position="a3"))
     assert propose_for_blocks(repository, ["t3"]) == []

@@ -14,7 +14,7 @@ from tests.helpers import MIGRATION_HEAD_FIXTURE, migration_head
 from tests.migrations_helpers import _insert_attempt
 
 #: These tests build older databases and upgrade them directly: the test
-#: suite's named allowance (F8 of the coordinated-migration verify).
+#: suite's named allowance.
 pytestmark = pytest.mark.usefixtures("migration_upgrade_allowed")
 
 
@@ -820,8 +820,8 @@ def test_open_text_migration_preserves_existing_attempts_and_foreign_keys(tmp_pa
 
 
 def test_opening_the_vault_applies_pending_migrations_a_bare_repository_refuses(tmp_path):
-    """Only the vault's coordinator upgrades an existing database (exam
-    protection identity, F3 final): ``Repository(path)`` refuses one with
+    """Only the vault's coordinator upgrades an existing database:
+    ``Repository(path)`` refuses one with
     migrations pending and leaves it as it was; opening the vault applies
     them."""
 
@@ -850,9 +850,9 @@ def test_opening_the_vault_applies_pending_migrations_a_bare_repository_refuses(
 
 
 def test_source_exposure_indexes_present_on_fresh_vault(tmp_path):
-    # F6 regression: migration 092 rebuilt source_exposure_events via
-    # temp-then-rename but had omitted the two indexes 049/052/058 restore;
-    # 092 now recreates them and 097 backfills already-migrated vaults.
+    # Migration 092 rebuilds source_exposure_events via temp-then-rename and
+    # recreates the two indexes 049/052/058 create; 097 backfills vaults
+    # migrated through 092 before it recreated them.
     sqlite_path = tmp_path / "state.sqlite"
     apply_migrations(sqlite_path)
 
@@ -898,7 +898,7 @@ def test_source_exposure_index_backfill_is_idempotent_on_092_only_vault(tmp_path
 
 
 def test_controller_snapshot_schema_is_available(tmp_path):
-    # P4 steps 1-2 (migration 096): the staged-controller substrate.
+    # Migration 096: the staged-controller substrate.
     sqlite_path = tmp_path / "state.sqlite"
     apply_migrations(sqlite_path)
 

@@ -1,4 +1,4 @@
-"""LP-min (a): the four claim-defect fixes (spec_learned_parameters_v1 §3.0b item 1).
+"""The four claim-defect fixes.
 
 One successor (``CLAIM_FIXES_ALGORITHM_VERSION``) with one kill switch for all
 four (``mastery.claim_fixes_enabled``):
@@ -8,12 +8,12 @@ four (``mastery.claim_fixes_enabled``):
    was inert on every LO sync had already materialized);
 2. replay applies each claim at its own time, never the claims in force now;
 3. a claim merged into a state with evidence (``apply_claim_evidence``) moves
-   the mean only: it never lowers the variance (AD §5.5);
+   the mean only: it never lowers the variance;
 4. among equally specific claims the most recent wins, then the larger
    pseudo-count; the claimed level never breaks a tie.
 
 Each defect has a pair: the ``_on`` test fails on the predecessor's code (the
-stage record runs them with the fixes forced off), and the ``_off`` test pins
+record, docs/reviews/lp-min-claim-fixes.md, runs them with the fixes forced off), and the ``_off`` test pins
 that the switch, or a version below the tag, keeps the predecessor exactly.
 """
 
@@ -54,7 +54,7 @@ from tests.assumed_known_helpers import _answer
 from tests.tutor_promotion_service_helpers import _AnalysisClient, _insert_event
 
 TAG = CLAIM_FIXES_ALGORITHM_VERSION
-#: The predecessor as the upgrade names it (one constant; the landing renumbers).
+#: The predecessor as the upgrade names it: one constant, read from the chain.
 PREDECESSOR = SUCCESSOR_CHAIN[SUCCESSOR_CHAIN.index(TAG) - 1]
 OFF = "[mastery]\nclaim_fixes_enabled = false\n"
 LO = "lo_svd_definition"
@@ -120,11 +120,11 @@ def _state(mean, variance, evidence=3):
 
 def test_the_successor_is_one_constant_after_its_predecessor():
 
-    # Rebuild equivalence's mvp-0.34, Reader CA2's mvp-0.35, the kept replaced claims' mvp-0.36 and mobile PR-4's mvp-0.37 (the latest) landed after it and keep it.
+    # Every later tag, up to the latest, keeps it.
     assert TAG == SUCCESSOR_CHAIN[SUCCESSOR_CHAIN.index(PREDECESSOR) + 1]
     assert LATEST_ALGORITHM_VERSION == SUCCESSOR_CHAIN[-1] == "mvp-0.87"
     assert PREDECESSOR == READING_PATH_PLAN_ALGORITHM_VERSION == "mvp-0.32"
-    # Built as mvp-0.32 beside RW7b's successor; RW7b landed first, so the landing renumbered it.
+    # The reading path's mvp-0.32 is its predecessor, so it is mvp-0.33.
     assert TAG == "mvp-0.33"
 
 
@@ -158,7 +158,7 @@ def test_defect1_on_a_gap_declaration_reanchors_a_materialized_lo(tmp_path):
     config = vault.config
     mean, variance, evidence = _mastery(repository)
     assert mean == pytest.approx(logit(config.tutor_promotion.gap_claim_level))
-    # Review F4: the claim moves the mean only; it never makes the cold row
+    # The claim moves the mean only; it never makes the cold row
     # more certain (the predecessor's seed would set max(1/pc, 2.0) < 3.0).
     assert variance == cold[1] == config.mastery.cold_start_prior_logit_variance
     assert evidence == 0
@@ -412,7 +412,7 @@ def test_off_is_the_predecessor_on_a_tracked_fixture_copy(tmp_path):
 
 
 def _switch_off_in_place(root):
-    """The kill switch on a real vault's config, whose [mastery] table already exists (the landing's owner lane)."""
+    """The kill switch on a real vault's config, whose [mastery] table already exists (as an owner vault's does)."""
 
     path = root / "learnloop.toml"
     text = path.read_text(encoding="utf-8")
