@@ -220,6 +220,26 @@ words), not from `lesson_priming.py` or `lesson_reply_line.py`. The golden was n
   `diagnosis/probe_presentations.committed_presentation_for_open` with its `OTHER_SESSION` sentinel (a pure move; the
   probe contract imports it from there), and `LESSON_REPLY_WITHDRAWN_MESSAGE` moved from `handlers/queue.py` to
   `lesson_reply_line.py` beside `worded`, its only user. `lesson_reply_line` no longer imports any handler.
-- After: root modules 37 and cycle modules 221 (back at the golden). **Still failing: `attempts.py` +40**, which this
-  item did not cover and I did not change (shrinking it means moving Stage 1's recording out of `attempts.py`, or
-  raising the golden with a reason; both are the orchestrator's call).
+- After: root modules 37 and cycle modules 221 (back at the golden).
+- `attempts.py` (+40, Stage 1's): the orchestrator chose to move the recording out rather than raise the golden. It is
+  now 5985, at the golden, by moving logic, not by joining lines or dropping comments that explain why:
+  - the five draft fields became one, `lesson_reply_record: lesson_priming.LessonReplyRecord | None`, built by
+    `lesson_priming.door_record` (the "recorded now: the rows and openings move on" reason moved into its docstring)
+    and `lesson_priming.with_delayed`;
+  - the delayed route's record (`_delayed_priming` and the block in `_apply_attempt_in_transaction`) became
+    `delayed_check_exposure.primed_and_recorded`, beside `primed_if_exposed`. Not in `lesson_priming` as asked:
+    `delayed_check_exposure` already imports `lesson_priming` (function-local), so `lesson_priming` importing it back
+    would put both in an import cycle and raise that ratchet;
+  - the refusal's lesson-reply words are chosen inside `cold_outcomes.decide` (`lesson_reply_words`), which already
+    returns the refusal's words when they differ from the decision's own; same condition, same door-only stage;
+  - the payload and replay keys ride with the reveal facts (`reveal_decisions.payload_reveal_facts` /
+    `replayed_reveal_facts` call `lesson_priming`), in the same position in the payload, so key order is unchanged;
+  - `lesson_priming` joined the file's existing `from learnloop.attempts import ...` line.
+  Two structure censuses were updated for the moved site: `test_lesson_steps_ls6b_census.py` classifies
+  `delayed_check_exposure:primed_and_recorded`; `test_lesson_steps_ls6a_census.py`'s order check now finds the wrapper
+  in `_apply_attempt_in_transaction` and checks the wrapper itself reads `primed_if_exposed`. `lesson_priming.py` is 300
+  lines; no file-size or cycle ratchet moved. After: `test_structure_ratchets.py` 3 passed; `test_architecture.py`
+  alone 18; `lint-imports` 56 kept; ruff clean; `test_identity_pins.py` alone 376; the grade-application and
+  diagnosis-journey goldens, rebuild-equivalence, replay, shadow-rebuild, reveal-verdict and both lesson-reply files
+  182 passed; the LS6a and LS6b suites, both lesson-step censuses and the causal cold outcomes 212 passed with one failure, the
+  LS6a order census, which was then updated as above (the two censuses: 25 passed; one xfail as before). No golden, pin or snapshot was written.
