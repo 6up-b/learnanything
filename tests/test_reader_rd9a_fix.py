@@ -71,7 +71,7 @@ def test_a_quick_question_is_never_served_or_answered_in_a_desk_window(tmp_path)
         window = S.view_lesson(lesson.vault(), lesson.repository, lesson.lesson_id)
     assert window["probe"]["status"] == "waiting" and "question" not in window["probe"]
     assert lesson.rows(served, (lesson.lesson_id,)) == [(0,)]
-    # The lesson screen asks it (served there, as before the desks).
+    # The lesson screen asks it (served there, as it is without the desks).
     screen = lesson.look()
     assert screen["probe"]["status"] == "open" and screen["probe"]["question"]
     assert lesson.rows(served, (lesson.lesson_id,)) == [(1,)]

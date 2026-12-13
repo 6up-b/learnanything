@@ -1,4 +1,4 @@
-"""RW1a reconnect and its passage-scoped quick check (spec §4.1, §4.3; G2, G4).
+"""Reader reconnect and its passage-scoped quick check.
 
 Reconnect asks "does this make sense now?" about the inquiry's root, in the
 learner's own words. *Yes* resolves the root (an explicit self-report); *still
@@ -154,7 +154,7 @@ def test_answering_and_self_checking_an_inquiry_check_is_formative(tmp_path):
     assert checked["self_check"] == "partly"
     after = table_counts(repo)
     # The row is updated in place and the learner's verdict is appended to the
-    # judgment ledger (W10); no attempt, observation, mastery or state row.
+    # judgment ledger; no attempt, observation, mastery or state row.
     assert after.pop("judgment_ledger") == before.pop("judgment_ledger") + 1
     assert after == before
     with pytest.raises(RQC.ReaderQuickCheckError):
@@ -344,7 +344,7 @@ def test_inquiry_question_action_rpc_records_the_self_check(tmp_path, monkeypatc
 
 
 def test_the_quick_check_read_reports_its_durable_jobs_state(tmp_path, monkeypatch):
-    """Codex review F4: the Reader polls the job it queued, so a failed,
+    """The Reader polls the job it queued, so a failed,
     capped or unreachable check says so instead of waiting forever."""
     from learnloop.content.pipeline.jobs import DurableIngestJobs
     from learnloop.db.repositories import Repository
@@ -377,7 +377,7 @@ def test_the_quick_check_read_reports_its_durable_jobs_state(tmp_path, monkeypat
                                         error={"code": "capped", "message": "Today's quick checks (100) are used."})
     failed = read(batch)["job"]
     assert failed["status"] == "failed" and failed["errorCode"] == "capped" and failed["refusal"] is None
-    # A spend refusal names which one it was (re-review F15).
+    # A spend refusal names which one it was.
     repo.transition_unleased_ingest_job(job["id"], status="failed", phase="failed", message="Over the cap.",
                                         error={"code": "spend_refused", "message": "Over the cap.",
                                                "details": {"refusal": "over_cap", "max_usd_per_check": 0.25}})
@@ -385,14 +385,14 @@ def test_the_quick_check_read_reports_its_durable_jobs_state(tmp_path, monkeypat
     assert refused["errorCode"] == "spend_refused" and refused["refusal"] == "over_cap"
     # Another inquiry's job is never reported here.
     assert read(other)["job"] is None
-    # Without a batch the read is as before.
+    # Without a batch the read carries no job.
     plain = _rpc([_init(root_dir), {"jsonrpc": "2.0", "id": 2, "method": "reader.inquiry_question",
                                     "params": {"extractionId": "ext1", "exchangeId": exchange}}])[1]["result"]
     assert plain["question"] is None and "job" not in plain
 
 
 def test_a_landed_inquiry_check_names_its_model_and_prompt_version(tmp_path, monkeypatch):
-    """Codex review F8: the funnel reads the quick check per route."""
+    """The funnel reads the quick check per route."""
     from learnloop.db.repositories import Repository
     from learnloop.vault.paths import VaultPaths
     from learnloop_sidecar.handlers import reader

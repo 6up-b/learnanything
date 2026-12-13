@@ -1,4 +1,4 @@
-"""Submitting a pad block (spec §10.9): an explicit act, the only way a pad's words become evidence, handed to the
+"""Submitting a pad block: an explicit act, the only way a pad's words become evidence, handed to the
 existing attempt and teach-back entry points (no new grading path) and recorded in ``pad_block_submissions``.
 
 The attempt path runs end to end through ``submit_attempt_on`` with a grader fake. The teach-back path's entry point

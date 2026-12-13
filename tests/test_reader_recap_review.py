@@ -1,16 +1,17 @@
-"""RW6a Codex review fixes (docs/reviews/reader-rw6a-codex-review.md).
+"""The Reader recap: dating, revoked successes, Wrap up, abandoned problems and the
+inquiry switch (record: docs/reviews/reader-rw6a-codex-review.md).
 
-* F1 -- "Since last time" dates the LO's real certification transition: the
+* "Since last time" dates the LO's real certification transition: the
   recipe predicate (``recipe_gaps``: capabilities, ``any_of`` alternatives,
   corrections) evaluated before and after the previous session ended, over
   the real ledger, not a facet's summed credit crossing 1.
-* F3 -- a success later regraded to nothing no longer answers a claim
+* A success later regraded to nothing does not answer a claim
   needing an independent check: only the attempt's effective (latest) grading
   counts.
-* F4 -- resolving an inquiry from Wrap up at the destination moves it from
+* Resolving an inquiry from Wrap up at the destination moves it from
   Still open to Resolved (with its undo) instead of dropping it.
-* F8 -- an abandoned problem stays in the recap with an honest reopen.
-* F10 -- with ``reader_inquiry.enabled`` off the recap RPCs refuse
+* An abandoned problem stays in the recap with an honest reopen.
+* With ``reader_inquiry.enabled`` off the recap RPCs refuse
   (``inquiry_disabled``) and the config DTO names no recap switch, so no
   card, no Wrap up and no offer.
 
@@ -85,7 +86,7 @@ def _stamp(minutes: float) -> str:
     return (NOW + timedelta(minutes=minutes)).isoformat().replace("+00:00", "Z")
 
 
-# -- F1: the real certification transition ---------------------------------------------------------
+# -- the real certification transition -------------------------------------------------------------
 
 
 def test_f1_a_gain_at_the_recipes_capability_counts_although_the_facet_had_credit(tmp_path):
@@ -135,12 +136,12 @@ def test_f1_nothing_is_claimed_while_the_lo_is_not_demonstrated_now(tmp_path):
     assert _gains(vault, repository, after_minutes=60) == []
 
 
-# -- F3: a revoked success does not answer a claim -------------------------------------------------
+# -- a revoked success does not answer a claim -----------------------------------------------------
 
 
 # The regression for a success regraded to nothing runs through the real
-# ledger in tests/test_reader_recap_review_r2.py (round 2 rewrote it: it used
-# to fold synthetic, uncapped events into a mocked timeline).
+# ledger in tests/test_reader_recap_review_r2.py (no synthetic, uncapped
+# events folded into a mocked timeline).
 
 
 def test_f3_the_timeline_carries_each_attempts_effective_credit_and_capability_credit():
@@ -165,7 +166,7 @@ def test_f3_the_timeline_carries_each_attempts_effective_credit_and_capability_c
     assert "attempt_credit" not in series[0].as_dict() and "capability_credit" not in series[0].as_dict()
 
 
-# -- F4: a resolution at the destination keeps its inquiry in Wrap up ------------------------------
+# -- a resolution at the destination keeps its inquiry in Wrap up ----------------------------------
 
 
 def test_f4_resolving_at_the_destination_moves_the_inquiry_to_resolved_with_undo(tmp_path):
@@ -203,7 +204,7 @@ def test_f4_an_old_inquiry_resolved_and_undone_in_the_reader_stays_listed(tmp_pa
     assert [line["root_exchange_id"] for line in undone["still_open"]] == [root]
 
 
-# -- F8: abandoned problems stay in the recap ------------------------------------------------------
+# -- abandoned problems stay in the recap ----------------------------------------------------------
 
 
 def test_f8_an_abandoned_problem_is_in_the_recap_with_a_reopen(tmp_path):
@@ -219,7 +220,7 @@ def test_f8_an_abandoned_problem_is_in_the_recap_with_a_reopen(tmp_path):
     assert line["help_line"] == "help so far: the book"
 
 
-# -- F10: the inquiry switch gates the recap -------------------------------------------------------
+# -- the inquiry switch gates the recap ------------------------------------------------------------
 
 
 def test_f10_inquiry_off_refuses_every_recap_rpc_and_names_no_switch(tmp_path):

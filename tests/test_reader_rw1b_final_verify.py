@@ -1,13 +1,13 @@
-"""RW1b's fixes after Codex's final verify (docs/reviews/reader-rw1b-codex-review.md,
-fix round 3).
+"""Reader captures: reverts read the standing tombstone, and instructions are part
+of a request's identity (record: docs/reviews/reader-rw1b-codex-review.md).
 
-* F14 a revert asks whether a revert tombstone *stands* (the predicate the
-      outbox conversion reads, which honours an undo), so a revert after an
-      undone one writes a new tombstone and the capture converts to no work;
-* F16 a capture's instructions are part of its synthesis request's identity:
-      captures asking different things never share or revive one request, a
-      revival rebinds the request to the reviving capture, and a stopped
-      commitment never receives a mapping.
+* A revert asks whether a revert tombstone *stands* (the predicate the
+  outbox conversion reads, which honours an undo), so a revert after an
+  undone one writes a new tombstone and the capture converts to no work;
+* A capture's instructions are part of its synthesis request's identity:
+  captures asking different things never share or revive one request, a
+  revival rebinds the request to the reviving capture, and a stopped
+  commitment never receives a mapping.
 
 Every model is a fake.
 """
@@ -56,11 +56,11 @@ def _commitment_mappings(repo) -> list[str]:
     return [str(p["target_ref"]) for p in repo.mapping_proposals() if p["target_kind"] == "commitment"]
 
 
-# -- F14: revert reads the standing tombstone --------------------------------------------------------
+# -- revert reads the standing tombstone -------------------------------------------------------------
 
 
 def test_f14_a_revert_after_an_undone_revert_converts_to_no_work(tmp_path):
-    """Codex's repro: capture, revert, restore naming that delete, revert again, drain."""
+    """Capture, revert, restore naming that delete, revert again, drain."""
 
     _vault, repo = _setup(tmp_path)
     receipt = _capture(repo, "cap-1")
@@ -88,7 +88,7 @@ def test_f14_revert_restore_revert_restore_converts(tmp_path):
     (request,) = _live(repo)
     assert request["status"] == "queued" and request["cancel_requested"] == 0
     # The first revert retired the capture's commitment, and a restore does
-    # not bring it back: the stopped commitment gets no mapping (F16).
+    # not bring it back: the stopped commitment gets no mapping.
     RR.drain_requests(repo)
     assert receipt["commitment_id"] not in _commitment_mappings(repo)
 
@@ -114,11 +114,11 @@ def test_f14_revert_restore_revert_then_a_retried_conversion_enqueues_nothing(tm
     assert _live(repo) == []
 
 
-# -- F16: instructions are part of a request's identity ------------------------------------------------
+# -- instructions are part of a request's identity -----------------------------------------------------
 
 
 def test_f16_captures_with_different_instructions_never_share_or_revive(tmp_path):
-    """Codex's repro: A asks for the matrix algebra, is drained and reverted;
+    """A asks for the matrix algebra, is drained and reverted;
     B selects the same passage and preset asking for the geometry."""
 
     _vault, repo = _setup(tmp_path)

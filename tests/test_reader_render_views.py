@@ -1,4 +1,4 @@
-"""Render views + crosswalk + block health + crop (spec §3, §15.1)."""
+"""Render views + crosswalk + block health + crop."""
 
 from __future__ import annotations
 

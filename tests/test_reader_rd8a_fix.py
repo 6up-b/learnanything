@@ -1,4 +1,4 @@
-"""RD8a's fix round, the backend half: a stale reading never replaces a newer one, erased handwriting takes its
+"""Ink readings, the backend half: a stale reading never replaces a newer one, erased handwriting takes its
 automatic transcription with it, lifting an ink line out keeps its handwriting, and a cached reading keeps its
 reason. Every model is a fake."""
 

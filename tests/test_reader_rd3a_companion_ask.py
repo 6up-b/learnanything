@@ -1,4 +1,4 @@
-"""``companion.ask`` as a polled job (spec_reader_workbench_v2 §3.4, §8.6; review F8): the model call runs
+"""``companion.ask`` as a polled job: the model call runs
 outside the sidecar's serial loop, the request id makes it idempotent, polling and cancellation are honest,
 the exchange's context is recorded and its passages are written through as a rebuild writes them, and
 ``reader.ask`` answers from the same core."""

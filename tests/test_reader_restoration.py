@@ -1,4 +1,4 @@
-"""P3 slice 3 -- post-cold reader restoration (spec §11, §15.6)."""
+"""Post-cold reader restoration."""
 
 from __future__ import annotations
 
@@ -54,7 +54,7 @@ def test_restore_returns_cited_blocks_and_annotation_heads_alongside_learner_wor
     assert result["observation_mutated"] is False
     assert result["annotations"], "cited annotation head restored"
     entry = result["annotations"][0]
-    # Learner wording shown ALONGSIDE (distinct from) the source text (§11.3).
+    # Learner wording shown ALONGSIDE (distinct from) the source text.
     assert entry["learner_text"] == "my note on spectral"
     assert entry["source_text"] == "The spectral theorem is central here."
     assert entry["learner_text"] != entry["source_text"]

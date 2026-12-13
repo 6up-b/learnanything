@@ -1,4 +1,4 @@
-"""Reader workbench RD9a (spec §11.1, §12.5): the sidecar side of lesson windows.
+"""Reader workbench v2: the sidecar side of lesson windows.
 
 ``lesson.list`` names the lessons a window's tab and the path view's Teacher lesson row show (desktop only, no model
 call, nothing written), with each lesson's additions pad. Review replay is ``lesson.view`` on a finished lesson: it

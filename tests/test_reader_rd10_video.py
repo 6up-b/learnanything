@@ -1,4 +1,4 @@
-"""Reader workbench v2 RD10 (spec §7.5, §7.9): follow-along through judged correspondents (no hand maps) and suggested
+"""Reader workbench v2: follow-along through judged correspondents (no hand maps) and suggested
 video chapters as a polled, cancellable, vault-scoped judged job whose acceptance is stored. Every model is a fake; no
 network."""
 

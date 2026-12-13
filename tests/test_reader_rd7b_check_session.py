@@ -1,4 +1,4 @@
-""""check now" before the app has a practice session (spec §12.6.2; RD7's frontend half): the desks can be open
+""""check now" before the app has a practice session: the desks can be open
 with no Today session yet, so `check.begin_inline` takes the session as a workbench submit does (the app's open one,
 else the most recent open one, else a new one) and returns it for the app to adopt; a check that cannot open starts no
 session. The grader is a fake; no model is called."""

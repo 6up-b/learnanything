@@ -1,4 +1,4 @@
-"""Strokes to an image on the server (spec §10.10): deterministic, the spec's pen on the paper the ink was drawn on, at
+"""Strokes to an image on the server: deterministic, the desktop's pen on the paper the ink was drawn on, at
 the strokes' own device pixel ratio, cropped to the strokes with one pen width of margin; bounded by Pillow's own
 canvas limit and the transport's image limit. Synthetic strokes only."""
 
@@ -59,7 +59,7 @@ def test_the_pen_is_the_specs_on_the_paper_it_was_drawn_on():
     assert image.getpixel((80 - 10 + 2, 40 - 8 + 2)) == ink_render.PEN
     margin_note = _image(ink_render.render_png(strokes, device_pixel_ratio=1.0, paper=ink_render.SOURCE_PAPER))
     assert margin_note.getpixel((0, 0)) == ink_render.SOURCE_PAPER
-    assert ink_render.PEN == (0x2B, 0x4F, 0xA8) and ink_render.PEN_WIDTH_CSS_PX == 2.2  # spec §4.2
+    assert ink_render.PEN == (0x2B, 0x4F, 0xA8) and ink_render.PEN_WIDTH_CSS_PX == 2.2  # the desktop pen
 
 
 def test_nothing_is_drawn_past_the_canvas_limit_or_sent_past_the_image_limit(monkeypatch):

@@ -1,4 +1,4 @@
-"""A due check's protection over follow-along and the video chapters (spec §12.6.1, decision D15): while a cold check
+"""A due check's protection over follow-along and the video chapters: while a cold check
 is due on an LO, nothing ``reader.follow_along`` or the ``chapters.*`` RPCs return names or describes it: not the
 accepted chapter's title (the chip shows it, the book linked or not), not the transcript section's label, not an LO
 tag or a correspondent passage's title. The masking is the goal lens's own (``curriculum.goal_lens``, the same due-LO

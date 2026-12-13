@@ -1,10 +1,11 @@
-"""RW6a Codex review, round 3 (docs/reviews/reader-rw6a-codex-review.md).
+"""The Reader recap: the replay hold at the cutoff, and claims answered on the current
+state (record: docs/reviews/reader-rw6a-codex-review.md).
 
-* F1 (round 3) -- "as of the previous session's end" decides the regrade-
+* "As of the previous session's end" decides the regrade-
   contract replay hold (mvp-0.26, ``grade_contract_unrecorded``) from the
   grading epoch effective at the cutoff: a contract-bearing regrade that
   releases the hold later does not lift it at the cutoff.
-* F2 (round 3) -- whether an attempt answers a claim needing an independent
+* Whether an attempt answers a claim needing an independent
   check is read on the current state: embedded credit that banked only
   beside direct credit a later regrade took away answers nothing.
 
@@ -80,7 +81,7 @@ def _regrade(vault, repository, attempt_id: str, minutes: float, points: float) 
     )
 
 
-# -- F1 (round 3): the replay hold as of the cutoff -------------------------------------------------
+# -- the replay hold as of the cutoff ---------------------------------------------------------------
 
 #: A second instrument for ``COMP_A`` on its own surface, so its credit is not
 #: repeat-discounted against the held attempt's.
@@ -103,8 +104,8 @@ def _held_then_released(tmp_path):
     * minute 5: attempt H, self-graded 0 of 4 on ``COMP_A``;
     * minute 10: attempt O, self-graded 2 of 4 on a second surface;
     * minute 20: H regraded to 4 of 4 by the predecessor's regrade door,
-      which records no contract (built from today's regrade: no vault that
-      opens writes one now);
+      which records no contract (built from the current regrade, since no
+      vault that opens writes such a regrade);
     * minute 30: the vault moves to the head and a whole-vault rebuild holds H
       (``grade_contract_unrecorded``), as the mvp-0.26 activation did;
     * minute 40: the previous session ends (the cutoff);
@@ -189,7 +190,7 @@ def test_f1_r3_the_as_of_hold_is_the_replay_predicate_on_the_ledger(tmp_path):
     assert predicted == set(snapshot.contract_unrecorded) == {held}
 
 
-# -- F2 (round 3): a claim is answered on the current state -----------------------------------------
+# -- a claim is answered on the current state -------------------------------------------------------
 
 
 def _versioned_embedded_world(tmp_path, version):

@@ -1,5 +1,5 @@
-"""mvp-0.68: a scratchpad's committed words are learner text (spec §10.11, the contract per review F4; §16's RD4
-row: quote-only pads emit nothing, corrections supersede, tombstones retract).
+"""mvp-0.68: a scratchpad's committed words are learner text (quote-only pads emit nothing, corrections supersede,
+tombstones retract).
 
 Through ``learnloop.pads.emission`` alone: a committed block version of the learner's own words is queued once as a
 ``pad_text`` learner text with its frozen snapshot, read by the gap pipeline like any learner text (tier 2), and
@@ -50,7 +50,7 @@ def test_the_tag_and_the_kind():
         config = type("C", (), {"algorithms": type("A", (), {"algorithm_version": version})()})()
         assert pad_text_on(config) is on
     assert "pad_text" in SOURCE_KINDS and "pad_text" in READABLE_SOURCE_KINDS
-    # Never a check brought forward, never a placement observation (spec §10.11 "Effects").
+    # Never a check brought forward, never a placement observation: pad text only names gaps.
     assert "pad_text" in NON_SERVING_SOURCE_KINDS
     assert emission.SNAPSHOT_KEY == gap_store.PAD_TEXT_SNAPSHOT
 
@@ -297,7 +297,7 @@ def _linked_block_lifted(paths, repository, batches):
 
 def test_a_lift_out_takes_the_blocks_links_and_its_quotes_with_its_words(tmp_path):
     """The lifted block's later wording is emitted with the passage its words were linked to, and a quote of the pad
-    its words came from is still a quote (review finding 6)."""
+    its words came from is still a quote."""
 
     paths, repository, batches = pad_vault(tmp_path)
     lifted = _linked_block_lifted(paths, repository, batches)

@@ -1,4 +1,4 @@
-"""The Reader's retirement (phase 2 step 2): a desk window for a book still being prepared. ``desk_windows.kind``
+"""The Reader's retirement: a desk window for a book still being prepared. ``desk_windows.kind``
 gains ``preparing`` (migration ``reader_workbench_preparing_windows``); the table is rebuilt with every row kept and
 nothing else changes. The content reference names the source alone (``desks/content_ref.py``)."""
 
@@ -83,7 +83,7 @@ def test_it_rebuilds_desk_windows_alone_and_keeps_every_row(tmp_path):
     assert {name for name in before if before[name] != after[name]} == {"desk_windows"}
     with closing(sqlite3.connect(f"file:{HEAD}?mode=ro", uri=True)) as head:
         head_sql = _sql(head)
-        # Migration 277 (WB3) subsequently widened desk_windows.kind with 'reading_path'.
+        # Migration 277 widens desk_windows.kind further with 'reading_path'; the head is compared without it.
         head_sql["desk_windows"] = head_sql["desk_windows"].replace(",\n    'reading_path'", "").replace(", 'reading_path'", "")
         assert after == head_sql
 

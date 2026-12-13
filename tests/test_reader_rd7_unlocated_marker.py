@@ -1,4 +1,4 @@
-"""The unlocated due-check marker (the owner's decision on RD7-56, spec §12.6.1): before "check now" no read the desks
+"""The unlocated due-check marker: before "check now" no read the desks
 make names or places what a due check is about. ``checks.due_for`` answers one opaque handle per due check and nothing
 else; ``check.begin_inline`` resolves the handle (stable across reads, spent by a begin, a guessed or stale one refused
 plainly); no passage carries a due check; and the replies mask a check's LO only once it is begun (masking from the due
