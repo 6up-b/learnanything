@@ -1,4 +1,4 @@
-"""spec_tutor_promotion.md §3 W3 — promote_tutor_question end-to-end."""
+"""promote_tutor_question end-to-end."""
 
 from __future__ import annotations
 
@@ -40,7 +40,7 @@ class _FullClient(_AnalysisClient):
 
 
 def _new_lo_proposal():
-    """A batch that mints a new LO + first practice item (always review per §3 Step 3)."""
+    """A batch that mints a new LO + first practice item (always review)."""
 
     return AuthoringProposal.model_validate(
         {
@@ -248,7 +248,7 @@ def test_dedup_short_circuit_gap_writes_claim_no_need(tmp_path):
 
     assert result["route"] == "existing_item"
     assert result["existing_practice_item_id"] == "pi_svd_define_001"
-    # G2 claim written; NO intervention need filed.
+    # The claim written; NO intervention need filed.
     assert result["learner_claim_id"] is not None
     assert result["intervention_need_id"] is None
     claims = repository.learner_claims()
@@ -260,7 +260,7 @@ def test_dedup_short_circuit_gap_writes_claim_no_need(tmp_path):
 
 def test_grounding_fallback_forces_review(tmp_path):
     # Origin LO has NO source notes of its own -> note-only grounding is
-    # semantically empty, so the item is forced to review (§3 Step 1).
+    # semantically empty, so the item is forced to review.
     root = create_basic_vault(tmp_path / "vault").root
     repository = Repository(root / "state.sqlite")
     _insert_event(repository, "ev_ground")
@@ -482,9 +482,9 @@ def test_gap_inline_diagnostic_generation_when_available(tmp_path):
 # --- CLI/sidecar parity ----------------------------------------------------
 #
 # The sidecar's accept/reject handlers reconcile the promotion request that owns
-# the patch (learnloop_sidecar/handlers/proposals.py). The CLI did not, so the
-# same review decision left a tutor-question promotion stranded mid-flight
-# depending on which front end the learner happened to use.
+# the patch (learnloop_sidecar/handlers/proposals.py), and so does the CLI: else
+# the same review decision would leave a tutor-question promotion stranded
+# mid-flight depending on which front end the learner happened to use.
 
 
 def _reviewable_promotion(root, repository, event_id: str) -> tuple[str, str]:

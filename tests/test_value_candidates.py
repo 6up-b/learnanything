@@ -1,4 +1,4 @@
-"""S2a (G8): valuation verdicts, groups, regimes, greedy conditional checks and no count cap."""
+"""Valuation verdicts, groups, regimes, greedy conditional checks and no count cap."""
 from __future__ import annotations
 
 import pytest
@@ -148,7 +148,7 @@ def test_identical_inputs_give_identical_receipts():
     assert value_problem(_problem(), inputs) == value_problem(_problem(), inputs)
 
 
-# -- Codex sources-build review F10: compiled instruments keep their licensing regime ------------
+# -- compiled instruments keep their licensing regime --------------------------------------------
 
 
 @pytest.mark.parametrize("items", [("pi_svd_define_001",), ("pi_svd_define_001", "pi_svd_define_002")])

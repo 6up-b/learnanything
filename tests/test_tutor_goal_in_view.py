@@ -1,6 +1,6 @@
-"""Owner decision 2026-11-23, "send the goal to the tutor": ``companion.ask`` carries the goal in view on the desk (the
-goal lens's) into the tutor's context as the goal's own sentence and the depth the learner chose; a goal whose words
-name a topic with a cold check due is withheld whole; with no goal in view the prompt is what it was."""
+"""``companion.ask`` sends the goal to the tutor: it carries the goal in view on the desk (the goal lens's) into the
+tutor's context as the goal's own sentence and the depth the learner chose; a goal whose words name a topic with a cold
+check due is withheld whole; with no goal in view the prompt is the goal-free one."""
 
 from __future__ import annotations
 
@@ -74,7 +74,7 @@ def test_with_no_goal_in_view_the_tutors_prompt_is_the_reader_asks_byte_for_byte
     span = _first_span(repository, "ext_book")
     call(ctx, "reader.ask", {"extractionId": "ext_book", "spanId": span, "question": "why does this matter?"})
     reader_prompt = tutor.prompts[-1]
-    # The old Reader's Ask builds today's prompt; the companion's without a goal is the same bytes but the thread
+    # The old Reader's Ask builds the goal-free prompt; the companion's without a goal is the same bytes but the thread
     # the first exchange left on the same passage (the Reader sends its earlier exchanges there), so compare the
     # companion's with a fresh Reader ask's parts: no goal key, no goal task, no goal suffix.
     for prompt in (companion_prompt, reader_prompt):

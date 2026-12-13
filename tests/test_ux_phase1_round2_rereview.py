@@ -1,18 +1,17 @@
-"""Fail-first tests for the Codex re-review of UX Phase 1 usability round 2
+"""Fail-first tests for the keep-ahead path and the reading step's switch
 (docs/reviews/ux-phase1-round2-codex-review.md, "Re-review"), the backend half:
 
-* F8 — the round-2 F1 fix coalesced "keep one chapter ahead" on saved reading
-  progress: the first report of a section saved ``spans_seen`` before asking,
-  so when that ask failed (a busy database, a config mid-edit) every later
-  report in the section skipped it as already reached, and nothing retried it.
-* F2 (reopened) — the reading step's selection (from the furthest section
-  read, never front matter) had a kill switch but changed what Today serves
-  under the plan's own tag, ``mvp-0.14``. The branch made it its own successor
-  (a placeholder tag); at its landing on main the owner's standing decision
-  (live changes behind kill switches, not successors, for serving changes
-  replay never reads) dropped the tag again: the selection acts wherever the
-  plan acts, behind ``plan.reading_from_furthest``, and off it is DL1's
-  exactly (docs/reviews/ux-phase1.md, "Landing onto main";
+* Coalescing "keep one chapter ahead" on saved reading progress would lose a
+  failed ask: the first report of a section saved ``spans_seen`` before
+  asking, so when that ask failed (a busy database, a config mid-edit) every
+  later report in the section skipped it as already reached, and nothing
+  retried it.
+* The reading step's selection (from the furthest section read, never front
+  matter) changes what Today serves under the plan's own tag, ``mvp-0.14``.
+  Serving changes replay never reads go live behind a kill switch, not as a
+  successor: the selection acts wherever the plan acts, behind
+  ``plan.reading_from_furthest``, and off it is DL1's exactly
+  (docs/reviews/ux-phase1.md, "Landing onto main";
   ``tests/test_reading_step_switch.py``).
 """
 
@@ -32,7 +31,7 @@ from tests.ux_phase1_support import CLOCK, fake_services
 
 
 # ---------------------------------------------------------------------------
-# F8 — a failed keep-ahead is kept and retried, not coalesced away
+# A failed keep-ahead is kept and retried, not coalesced away
 # ---------------------------------------------------------------------------
 
 
@@ -63,7 +62,7 @@ def _failing(monkeypatch, failures=1) -> list[str]:
     return calls
 
 
-# The worker's retries are durable now (finishing pass, F8): due at a wall-clock
+# The worker's retries are durable: due at a wall-clock
 # time, so "every retry is due" is a moment far ahead.
 _LATER = datetime(2100, 1, 1, tzinfo=UTC)
 
@@ -125,10 +124,10 @@ def test_f8_a_keep_ahead_that_failed_is_retried_off_the_rpc_path(tmp_path, monke
 
 
 def test_f8_a_failing_keep_ahead_is_never_given_up_and_the_next_report_asks_again(tmp_path, monkeypatch):
-    """The worker's retries used to run out after three; reading-hardening
-    (part 1) replaced them with the reading sweep's backoff, which never gives
-    a request up (``tests/test_reading_request_sweep.py``). Meanwhile, while
-    it is unsettled, the Reader's next report still asks again at once."""
+    """The reading sweep's backoff never gives a request up
+    (``tests/test_reading_request_sweep.py``), unlike a fixed count of worker
+    retries. Meanwhile, while it is unsettled, the Reader's next report still
+    asks again at once."""
 
     from datetime import timedelta
 
@@ -166,8 +165,8 @@ def test_f8_the_newest_position_wins_a_pending_retry(tmp_path, monkeypatch):
 
 
 # ---------------------------------------------------------------------------
-# F2 (reopened) — the reading step's selection behind its kill switch (the
-# successor tag was dropped at the landing on main, owner ruling)
+# The reading step's selection behind its kill switch (a live change, not a
+# successor tag)
 # ---------------------------------------------------------------------------
 
 _DL1 = "[plan]\nreading_from_furthest = false\n"
@@ -195,8 +194,8 @@ def _todays_reading_step(tmp_path, monkeypatch, *, version, toml=""):
     ctx.load(paths.root)
     ctx.grading_provider_override = "manual"
     plan = call(ctx, "set_plan_minutes", {"minutes": 60})["plan"]
-    # Router objective RO4 (mvp-0.47): the objective may choose the reading as the first block itself, so the
-    # reading step is the first chosen or projected reading (below the tag, the projection's, as before).
+    # The router objective (mvp-0.47) may choose the reading as the first block itself, so the reading step is the
+    # first chosen or projected reading (below the tag, the projection's).
     chosen = [(block.get("reading") or {}).get("sectionTitle") for block in plan["blocks"] if block.get("reading")]
     return ([title for title in chosen if title] + [row["readingTitle"] for row in plan["projected"]
                                                     if row["readingTitle"]])[:1]
@@ -205,7 +204,7 @@ def _todays_reading_step(tmp_path, monkeypatch, *, version, toml=""):
 @pytest.mark.parametrize("version", ["mvp-0.14", "LATEST"])
 @pytest.mark.parametrize(("toml", "expected"), [("", "2-matrices"), (_DL1, "contents")])
 def test_f2_every_plan_version_serves_the_reading_step_behind_its_kill_switch(tmp_path, monkeypatch, version, toml, expected):
-    # A live change, not a successor (owner ruling at the landing): the plan's
+    # A live change, not a successor: the plan's
     # own tag and the latest serve it alike, and the switch off is DL1's.
     from learnloop.algorithm_versions import LATEST_ALGORITHM_VERSION
 

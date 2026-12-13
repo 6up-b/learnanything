@@ -1,4 +1,4 @@
-"""UX Phase 1 sidecar contract: one Add, the book opens at once (spec §6.2-§6.3, §10 1.2/1.4/1.6).
+"""The Add flow's sidecar contract: one Add, the book opens at once.
 
 ``add_source`` registers a local file and stores its original synchronously, so
 the Reader can show the original PDF before any extraction; the rest happens in
@@ -134,11 +134,11 @@ def test_add_source_with_more_options(tmp_path, monkeypatch):
     import_job = next(job for job in jobs if job["job_type"] == "import")
     assert import_job["payload"]["page_selection"] == [0, 1]
     assert import_job["payload"]["reader_enabled"] is False
-    # An extractor that recognises text, named explicitly (review F9).
+    # An extractor that recognises text, named explicitly.
     assert import_job["payload"]["pdf_config"] == {"engine": "marker", "force_ocr": True}
     auto_job = next(job for job in jobs if job["job_type"] == AUTO_STUDY_MAP_JOB)
     assert auto_job["payload"]["problem_set"] is True
-    # The per-book "keep on this computer" option is retired (owner, 2026-10-13).
+    # The per-book "keep on this computer" option is retired.
     assert "keep_local" not in import_job["payload"] and "keep_local" not in auto_job["payload"]
 
 

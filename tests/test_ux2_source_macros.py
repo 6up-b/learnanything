@@ -1,4 +1,4 @@
-"""UX-2 (UX journey audit, walks student-1, beginner-1, retainer-1, phone-2): a source's own TeX macros.
+"""UX-2: a source's own TeX macros.
 
 The sample chapter defines 61 macros with ``\\newcommand`` in a hidden element; the extraction keeps the
 formulas and drops the definitions, so the Reader showed ``\\vvec`` as a red raw command and ``\\real`` as
@@ -137,7 +137,7 @@ def test_ux2_a_source_added_before_reads_its_macros_from_the_stored_original_wit
         ).fetchone()[0]
     assert runs == 1
 
-    # Without its stored original (a pre-store revision), the reading opens as before, with no macros.
+    # Without its stored original (a pre-store revision), the reading opens with no macros.
     for stored in (root / "canonical-sources" / "raw").iterdir():
         stored.unlink()
     from learnloop.reader import source_macros

@@ -1,10 +1,9 @@
-"""UX Phase 1: Add builds questions by itself (docs/specs/ux_learnloop_v1.md §6.4-§6.7).
+"""Add builds questions by itself.
 
 A source added through Add is extracted, filed under an automatic subject, and
 gets a study map for the chapter being read plus the next one, applied when
-every gate passes (Q3), with consent asked once per provider (Q4), a cost pause
-only when the build is unusually expensive (Q5) and one chapter ahead as the
-learner reads (Q6). Every model call is a house fake.
+every gate passes, with consent asked once per provider, a cost pause only when
+the build is unusually expensive and one chapter ahead as the learner reads. Every model call is a house fake.
 """
 
 from __future__ import annotations
@@ -105,16 +104,16 @@ def test_adding_a_book_builds_questions_for_the_first_chapter_and_the_next(tmp_p
     outcome = latest_auto_outcome(repo, source_id)
     assert outcome["outcome"] == "building"
     assert outcome["chapters"] == ["1 Probability and counting", "2 Conditional probability"]
-    # The build ran through the same gates and applied itself (Q3).
+    # The build ran through the same gates and applied itself.
     builds = _build_batches(repo)
     assert len(builds) == 1 and builds[0]["status"] == "completed"
     synthesis = next(job for job in repo.ingest_jobs_for_batch(builds[0]["id"]) if job["job_type"] == "bootstrap_synthesis")
     assert synthesis["result"]["applied"] is True
-    # Questions are built as the learner reads (Q6), not up front.
+    # Questions are built as the learner reads, not up front.
     assert synthesis["payload"]["brief"]["practice_items"] == "as_you_read"
     line = source_status_line(repo, load_vault(root), source_id)
     assert line["text"] == "Questions for Ch. 1–2 are written from the parts you read"
-    assert line["action"] is None  # Undo lives in details (usability round 1, U8)
+    assert line["action"] is None  # Undo lives in details
     _assert_plain(line)
 
 
@@ -190,7 +189,7 @@ def test_a_past_exam_builds_nothing(tmp_path):
 
 
 # --------------------------------------------------------------------------
-# AI connection and consent (Q4)
+# AI connection and consent
 # --------------------------------------------------------------------------
 
 
@@ -227,7 +226,7 @@ def test_missing_consent_waits_for_one_ok(tmp_path):
 
 
 # --------------------------------------------------------------------------
-# Money only when unusual (Q5)
+# Money only when unusual
 # --------------------------------------------------------------------------
 
 
@@ -240,8 +239,8 @@ def _metered(root, price):
 def test_an_expensive_build_pauses_once_with_one_line(tmp_path):
     root = fresh_library(tmp_path)
     authoring = _metered(root, 400_000.0)
-    # The threshold's pause alone: the daily guard (5.00 by default since the
-    # owner's 2026-10-13 caps direction) is raised out of the way.
+    # The threshold's pause alone: the daily guard (5.00 by default) is raised
+    # out of the way.
     set_config(root, {("ingest", "cost_pause", "daily_cap_usd"): 1_000_000_000.0})
     repo, jobs = _jobs(root, fake_services(authoring))
     item = _add(root, jobs, write_book(tmp_path))
@@ -291,7 +290,7 @@ def test_the_subscription_never_pauses_for_cost(tmp_path):
     outcome = latest_auto_outcome(repo, item["source_id"])
     assert outcome["outcome"] == "building"
     # Billed to the subscription: never paused, never capped, but its cost is
-    # kept as a token estimate (Slice A §5 rule 6), not recorded as $0.
+    # kept as a token estimate, not recorded as $0.
     assert outcome["cost_basis"] == "estimated_only"
     assert outcome["estimate_tokens"] > 0
     assert outcome["estimate_usd"] is None
@@ -299,7 +298,7 @@ def test_the_subscription_never_pauses_for_cost(tmp_path):
 
 
 # --------------------------------------------------------------------------
-# One chapter ahead as the learner reads (Q6)
+# One chapter ahead as the learner reads
 # --------------------------------------------------------------------------
 
 
@@ -326,13 +325,13 @@ def test_reading_into_the_next_chapter_builds_one_chapter_ahead(tmp_path):
     newest = _build_batches(repo)[0]
     inventory = next(job for job in repo.ingest_jobs_for_batch(newest["id"]) if job["job_type"] == "inventory")
     assert [unit["unit_id"] for unit in inventory["payload"]["units"]] == [by_label["3 Random variables"]]
-    # The chapter really reconciled into the book's map and applied (review:
-    # this used to pass while the append lane failed on the bootstrap fake).
+    # The chapter really reconciled into the book's map and applied (a weaker
+    # check would pass while the append lane failed on the bootstrap fake).
     _assert_build_applied(repo, newest["id"])
     line = source_status_line(repo, load_vault(root), source_id)
     # The line names every chapter built so far, not only the newest build
-    # (usability round 1: "Questions for Conditional probability" read oddly
-    # while the learner was in Ch. 1).
+    # ("Questions for Conditional probability" alone reads oddly while the
+    # learner is in Ch. 1).
     assert line["text"] == "Questions for Ch. 1–3 are written from the parts you read"
 
 
@@ -360,7 +359,7 @@ def test_reading_does_nothing_while_auto_build_is_off(tmp_path):
 
 
 # --------------------------------------------------------------------------
-# One-tap undo (Q3)
+# One-tap undo
 # --------------------------------------------------------------------------
 
 
@@ -394,7 +393,7 @@ def test_while_the_next_build_is_planned_the_card_says_chapters_found(tmp_path):
 
 
 # --------------------------------------------------------------------------
-# Plain failure lines (§6.7) and the reading-order scope itself
+# Plain failure lines and the reading-order scope itself
 # --------------------------------------------------------------------------
 
 

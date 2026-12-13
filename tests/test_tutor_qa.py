@@ -494,7 +494,7 @@ def test_practice_prompt_context_carries_guardrail_grounding(tmp_path):
 
 
 def test_diagnostic_decision_attaches_after_probe_transition(tmp_path):
-    """§12.1: the persisted typed decision steers post-diagnosis tutoring —
+    """The persisted typed decision steers post-diagnosis tutoring —
     attached once the LO's episode has closed, suppressed mid-measurement."""
 
     _root, vault, repository = _setup(tmp_path)

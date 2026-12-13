@@ -1,10 +1,10 @@
-"""UX Phase 4: practice and feedback (``docs/specs/ux_learnloop_v1.md`` §7.4, §7.5, §10).
+"""Practice and feedback.
 
-The sidecar half of the phase. Everything here is display or learner-initiated
+The sidecar half. Everything here is display or learner-initiated
 bookkeeping that replay never reads, so it is a live change behind the
 ``[ui] practice_feedback`` kill switch, with no algorithm successor. The one
 write that later answers read is the reveal ledger's record of the full answer
-the plain surface shows (Codex review F1): an existing ledger, counted within
+the plain surface shows: an existing ledger, counted within
 the cold retrieval delay, read only at write time (replay keeps the recorded
 ``primed`` and admissibility):
 
@@ -12,8 +12,8 @@ the cold retrieval delay, read only at write time (replay keeps the recorded
 * the feedback bundle says when a grade is held for review (the surface shows
   "held for review", never a score) and carries the learner's own answer, so
   feedback can show it beside a full answer;
-* a regrade shows one rubric row per criterion (usability round 1, M-b: ``r``
-  duplicated the row);
+* a regrade shows one rubric row per criterion (``r`` must not duplicate the
+  row);
 * "I think I was right" records the learner's reason through the presentation-
   only claim store and regrades in place through the existing regrade; the
   reason never reaches the grader;
@@ -131,9 +131,9 @@ def test_the_bundle_carries_the_learners_own_answer_apart_from_the_volunteered_l
 
 
 def test_the_bundle_carries_the_question_as_it_was_given(tmp_path):
-    """Feedback shows the question beside the answers (§7.5). A method-explicit
+    """Feedback shows the question beside the answers. A method-explicit
     answer is shown against the question it was given, its rendered
-    instruction included (method-explicit-3 F3), even after the item's
+    instruction included, even after the item's
     required method changed; an ordinary answer carries none (the screen then
     shows the item's own presentation)."""
 
@@ -168,8 +168,8 @@ def test_an_ordinary_answer_carries_no_answered_presentation(ctx):
 
 
 def test_a_regrade_shows_one_rubric_row_per_criterion(tmp_path):
-    """Usability round 1, M-b: ``r`` regraded and the rubric showed every
-    criterion twice (the original model rows beside the regrade's)."""
+    """``r`` regraded must not show every rubric criterion twice (the original
+    model rows beside the regrade's)."""
 
     _paths, vault, repository = split_vault(tmp_path)
     _graded_apply(vault, repository, SPLIT_ITEM, {"setup": 1.0, "result": 1.0}, attempt_id="att_g", when=T)
@@ -199,7 +199,7 @@ def test_i_think_i_was_right_keeps_the_reason_even_when_the_grader_is_unavailabl
     _vault, repository = ctx.require_vault()
     attempt_id = _self_graded(ctx, points=0)
 
-    # Codex review F7: a grader that cannot run is not an error once the
+    # A grader that cannot run is not an error once the
     # reason is kept; the bundle says what happened.
     bundle = _call(ctx, "trigger_regrade", {"attemptId": attempt_id, "learnerReason": "I did use the SVD"})
     assert bundle["contest"]["recorded"] is True
@@ -413,9 +413,9 @@ def test_display_only_switch_needs_no_successor():
 
 
 def test_the_optional_line_asks_about_any_question_not_a_case():
-    """Usability round 1, m13: "what made this case fit?" sat under questions
-    that are not about a case. The one-line prompt now reads for any question
-    (display copy only: the grader reads the learner's line, never the prompt)."""
+    """The one-line prompt reads for any question ("what made this case fit?"
+    would sit under questions that are not about a case; display copy only:
+    the grader reads the learner's line, never the prompt)."""
 
     from learnloop.attempts.trace_evidence import UNDERDETERMINED_CAPABILITIES, decide_elicitation
 
@@ -428,7 +428,7 @@ def test_the_optional_line_asks_about_any_question_not_a_case():
     assert decision.prompt.startswith("Optional, one line:")
 
 
-# == Codex review (docs/reviews/ux-phase4-feedback-codex-review.md) ============================
+# == Exposure, contests and the graded contract (docs/reviews/ux-phase4-feedback-codex-review.md) ==
 
 
 def _reveals(repository, **filters):
@@ -446,7 +446,7 @@ def _next_attempt_primed(repository, *, submission_id=None, answer="a later answ
     return draft.primed
 
 
-# -- F1: the full answer on feedback is an exposure ------------------------------------------
+# -- the full answer on feedback is an exposure ----------------------------------------------
 
 
 def test_f1_the_full_answer_shown_on_feedback_is_charged_once_to_the_reveal_ledger(ctx):
@@ -477,7 +477,7 @@ def test_f1_the_full_answer_shown_on_feedback_is_charged_once_to_the_reveal_ledg
 
 @pytest.mark.parametrize("shown", [False, True])
 def test_f1_an_unaided_answer_after_the_full_answer_is_not_independent(ctx, shown):
-    """The finding's scenario end to end through the RPCs: feedback shows the
+    """The scenario end to end through the RPCs: feedback shows the
     full answer, then the learner answers "One question, unaided" (the
     eliciting repair). The response is kept, stamped as produced after the
     answer was seen, never as independent evidence."""
@@ -512,7 +512,7 @@ def test_f1_an_unknown_attempt_records_no_display(ctx):
     assert raised.value.code == "not_found"
 
 
-# -- F1: the plain self-grade freezes the trace before it shows a full answer ----------------
+# -- the plain self-grade freezes the trace before it shows a full answer --------------------
 
 
 def _draft(ctx, session_id, *, submission_id, answer="U Sigma V^T", item=ITEM):
@@ -564,7 +564,7 @@ def test_f1_the_frozen_trace_commits_clean_and_charges_the_next_attempt(ctx):
 
     _vault, repository = ctx.require_vault()
     attempt = repository.fetch_practice_attempt(result["attemptId"])
-    # The trace was frozen before the answer was shown: independent, as before.
+    # The trace was frozen before the answer was shown: independent.
     assert not attempt["primed"]
     _call(ctx, "acknowledge_practice_submission", {
         "sessionId": session_id, "practiceItemId": ITEM, "submissionId": "sub_a",
@@ -631,7 +631,7 @@ def test_f1_an_unattempted_disclosed_item_counts_as_shown_for_exam_protection(ct
     assert "revealed" in shown.get(ITEM, [])
 
 
-# -- F3: an unresolved contest enters the grade-review queue ---------------------------------
+# -- an unresolved contest enters the grade-review queue -------------------------------------
 
 
 def _pending_review_attempts(repository) -> list[str]:
@@ -719,7 +719,7 @@ def test_f3_a_contest_the_regrade_does_not_uphold_is_queued(ctx, monkeypatch):
     assert _pending_review_attempts(repository) == [attempt_id]
 
 
-# -- F7: a contest that was never recorded says so -------------------------------------------
+# -- a contest that was never recorded says so -----------------------------------------------
 
 
 def test_f7_a_contest_that_fails_before_any_write_reports_not_recorded(ctx, monkeypatch):
@@ -743,7 +743,7 @@ def test_f7_a_contest_that_fails_before_any_write_reports_not_recorded(ctx, monk
     assert raised.value.code == "not_found"
 
 
-# -- F4: the session finish credits the attempts that earned the credit ----------------------
+# -- the session finish credits the attempts that earned the credit --------------------------
 
 
 def _second_topic(ctx) -> str:
@@ -899,7 +899,7 @@ def test_on_your_own_stays_plain_unless_help_finished_a_partly_right_answer(ctx,
     assert [(t["evidence"], "finishedWithHelp" in t) for t in topics] == [("on_your_own", False)]
 
 
-# -- F5: the question, its answer key and rubric all come from the graded contract -----------
+# -- the question, its answer key and rubric all come from the graded contract ---------------
 
 
 def test_f5_historical_feedback_shows_the_frozen_question_answer_key_and_rubric(ctx):
@@ -938,11 +938,10 @@ def test_f5_historical_feedback_shows_the_frozen_question_answer_key_and_rubric(
 
 
 def test_f5_an_answer_with_no_contract_is_unrecorded(ctx):
-    """An answer graded before contracts cites none, and nothing recorded says
-    what it was graded against (round 3 F9: no inference from the item as it
-    is now): no key, criteria or maximum presented as graded."""
+    """An answer graded before contracts cites none, and nothing recorded says what it was graded against (no inference
+    from the item as it is now): no key, criteria or maximum presented as graded."""
 
-    # Old path only (D2a): "graded before contracts" exists only below mvp-0.7; from then on every
+    # Old path only: "graded before contracts" exists only below mvp-0.7; from then on every
     # graded answer records the contract it was graded against (the head reports "contract").
     from tests.helpers import OLD_BASIC_VAULT_TAG, pin_old_basic_vault
 
@@ -959,7 +958,7 @@ def test_f5_an_answer_with_no_contract_is_unrecorded(ctx):
     assert bundle["answeredMaxPoints"] is None
 
 
-# -- F6: a released hold never shows its provisional score in the history --------------------
+# -- a released hold never shows its provisional score in the history ------------------------
 
 
 def test_f6_the_regrade_history_says_the_grade_it_replaced_was_held(tmp_path):
@@ -991,9 +990,9 @@ def test_f6_an_ordinary_regrade_history_was_not_held(tmp_path):
 
 
 def test_f5_a_method_explicit_answer_keeps_its_question_key_and_rubric_together(tmp_path):
-    """The finding's scenario: a method-explicit answer, then the item's
+    """The scenario: a method-explicit answer, then the item's
     statement, answer key and rubric are all edited. Feedback shows the frozen
-    statement (method-explicit-3 F3) and, from the same contract, the frozen
+    statement and, from the same contract, the frozen
     key and criteria, never today's key beside yesterday's question."""
 
     from learnloop.db.repositories import Repository
@@ -1029,9 +1028,9 @@ def test_f5_a_method_explicit_answer_keeps_its_question_key_and_rubric_together(
     ]
 
 
-# -- F1: a routine full-answer display counts within the cold retrieval delay ----------------
+# -- a routine full-answer display counts within the cold retrieval delay --------------------
 #
-# The plain surface shows the full answer on EVERY feedback (spec §7.5), so the
+# The plain surface shows the full answer on EVERY feedback, so the
 # ledger's two readers that had no time bound would otherwise mark every later
 # attempt on the item "with help" (auto-prime) and every later production on
 # its learning object as not independent (probes, placement, eliciting), a week
@@ -1094,7 +1093,7 @@ def _review_now(ctx) -> bool:
 def test_f1_a_review_after_the_cold_delay_is_recorded_unprimed_a_retry_before_it_primed(ctx, ago, primed):
     """End to end: the earlier attempt and its feedback's full answer are
     stamped ``ago``. A review the scheduler serves days later is a retrieval,
-    as every feedback before Phase 4 left it; the same answer minutes later is
+    as a feedback without the full answer leaves it; the same answer minutes later is
     a retry with the answer in view."""
 
     from datetime import UTC, datetime
@@ -1146,8 +1145,7 @@ def test_f1_a_production_after_the_cold_delay_is_independent_again(ctx, display,
 @pytest.mark.parametrize("kind", ["worked_answer", "tutor_answer"])
 def test_f1_other_reveals_keep_their_window(ctx, kind):
     """Only the plain surface's routine displays lapse: the stuck answer's
-    worked answer (stuck-prompt F8) and every other reveal kind count exactly
-    as before, however long ago."""
+    worked answer and every other reveal kind count however long ago."""
 
     from learnloop.attempts.reveal_ledger import (
         production_admissibility,
@@ -1178,14 +1176,14 @@ def test_f1_other_reveals_keep_their_window(ctx, kind):
     ).admissible is False
 
 
-# == Codex re-review (docs/reviews/ux-phase4-feedback-codex-review.md §7) =====================
+# == Every visit is an exposure (docs/reviews/ux-phase4-feedback-codex-review.md §7) ===========
 
 
-# -- F1 (reopened): each feedback visit that shows the full answer is an exposure ------------
+# -- each feedback visit that shows the full answer is an exposure ---------------------------
 
 
 def test_f1r_feedback_reopened_after_the_cold_delay_is_a_fresh_exposure(ctx):
-    """The re-review's scenario: the answer's feedback first showed the full
+    """The scenario: the answer's feedback first showed the full
     answer two days ago (that display has lapsed), then the learner reopens
     it and reads the full answer again. The reopened visit is a fresh
     exposure: a retry right after it is primed and an unaided production is
@@ -1240,7 +1238,7 @@ def test_f1r_a_display_needs_its_visit(ctx):
 def test_f1r_a_display_that_lapses_never_stands_in_for_one_that_does_not(ctx):
     """Once-per-attempt writers dedupe by their own basis: a feedback visit's
     routine (lapsing) row on the attempt does not suppress the TUI's worked
-    answer, which keeps its window however long ago (stuck-prompt F8)."""
+    answer, which keeps its window however long ago."""
 
     from learnloop.attempts.reveal_ledger import record_answer_display_reveal
 
@@ -1258,18 +1256,18 @@ def test_f1r_a_display_that_lapses_never_stands_in_for_one_that_does_not(ctx):
     assert _next_attempt_primed(repository, clock=_later(days=5))
 
 
-# -- F8: frozen criteria keep their ids --------------------------------------------------------
+# -- frozen criteria keep their ids ------------------------------------------------------------
 
 
 def _contract_answer(ctx, *, criteria=None, points=None, submission_id="sub_rr") -> str:
     """A self-graded answer submitted under its assessment contract (the
-    canonical-state path F5 uses), the item's rubric replaced first when
+    canonical-state path the graded-contract tests use), the item's rubric replaced first when
     ``criteria`` is given."""
 
     from learnloop.vault.writer import upsert_practice_item
 
     paths = ctx.paths
-    # These answers were written for a vault below FG1 (mvp-0.45), whose follow-up workflow holds a missed answer's
+    # These answers were written for a vault below the follow-up workflow (mvp-0.45), which holds a missed answer's
     # worked key until its probe is answered (and races the regrade in the background): its switch serves them.
     set_config_switch(paths.root, "followup.generate_and_serve", False)
     if criteria is not None:
@@ -1306,7 +1304,7 @@ def test_f8_frozen_criteria_keep_their_original_ids_through_serialization(ctx):
     assert [row["criterionId"] for row in bundle["criterionEvidence"]] == ["criterion_correct_selection"]
 
 
-# -- F9: a regrade's feedback shows what the regrade graded against ----------------------------
+# -- a regrade's feedback shows what the regrade graded against --------------------------------
 
 
 class _SixPointGrader(ReviewFakeClient):
@@ -1346,7 +1344,7 @@ def test_f9_a_regrade_outside_the_screen_is_the_current_grade_and_unrecorded(ctx
     the deferred self-grade regrades). The regrade is the current grade, also
     when stamped in the original's own second (its rows carry no grading
     revision to order them by), and it cites no contract, so nothing recorded
-    says what it read (round 3 F9): no key or criteria presented as graded,
+    says what it read: no key or criteria presented as graded,
     never the superseded 4-point ones, and the maximum only as the blind
     regrade recorded it. The question stays the one the learner was given."""
 
@@ -1378,7 +1376,7 @@ def test_f9_a_regrade_outside_the_screen_is_the_current_grade_and_unrecorded(ctx
 def test_f9_an_answer_not_regraded_keeps_the_key_and_maximum_it_was_graded_under(ctx):
     """The control: the same correction without a regrade leaves the answer's
     grade under its contract, so feedback shows the frozen key, criteria and
-    maximum together (F5)."""
+    maximum together."""
 
     attempt_id = _contract_answer(ctx, points={"correctness": 4})
     _correct_the_item(ctx)
@@ -1394,7 +1392,7 @@ def test_f9_an_answer_not_regraded_keeps_the_key_and_maximum_it_was_graded_under
     assert bundle["answeredMaxPoints"] == 4
 
 
-# -- F10: a contest key is bound to its reason --------------------------------------------------
+# -- a contest key is bound to its reason -------------------------------------------------------
 
 
 def _contest_reasons(repository) -> list[str]:
@@ -1435,10 +1433,10 @@ def test_f10_a_contest_key_resent_with_an_edited_reason_is_refused_never_dropped
     assert _contest_reasons(repository) == ["I did use the SVD", "Sigma is diagonal, as I wrote"]
 
 
-# == Final verification reopen (docs/reviews/ux-phase4-feedback-codex-review.md §8) ============
+# == Exposure while the feedback stays mounted (docs/reviews/ux-phase4-feedback-codex-review.md §8) ==
 
 
-# -- F1: an exposure is renewed while the feedback stays mounted -------------------------------
+# -- an exposure is renewed while the feedback stays mounted -----------------------------------
 #
 # The desktop renews the exposure whenever the full answer comes back on screen
 # (the document visible again, the window refocused, an overlay over it closed),
@@ -1487,8 +1485,8 @@ def test_f1f_a_full_answer_left_on_screen_past_the_cold_delay_stays_an_exposure(
     """Feedback mounted 50 hours ago and on screen since. With the hourly
     renewals the open screen writes, the next attempt is primed and an unaided
     production is not independent, until the coverage (the cold delay plus the
-    renewal grace, round 3) has passed since the last renewal. With only the
-    mount's row (the reopened finding), the exposure had silently expired."""
+    renewal grace) has passed since the last renewal. With only the mount's
+    row, the exposure would silently expire."""
 
     _vault, repository = ctx.require_vault()
     mounted = _later(hours=-50)
@@ -1516,7 +1514,7 @@ def test_f1f_a_retry_within_one_exposure_writes_once(ctx):
     assert len(_reveals(repository, source_kind="answer_display")) == 1
 
 
-# -- F9: the key, criteria and maximum a grade stands on ----------------------------------------
+# -- the key, criteria and maximum a grade stands on --------------------------------------------
 
 
 LATER_KEY = "A = U Sigma V^T, with the singular values in Sigma in decreasing order."
@@ -1570,7 +1568,7 @@ def _regraded_under_the_corrected_item(ctx, monkeypatch, how: str) -> tuple[str,
 
 @pytest.mark.parametrize("how", ["regrade", "contest"])
 def test_f9f_a_regrade_in_place_returns_the_key_criteria_and_maximum_it_graded_against(ctx, monkeypatch, how):
-    """The live reproduction: the regrade's response itself carries what that
+    """The reproduction: the regrade's response itself carries what that
     regrade read (the corrected item), so the screen never keeps the item it
     loaded with. The regrade cites the contract it read (regrade contracts,
     mvp-0.26), so the source is ``contract``; a regrade before that tag cited
@@ -1631,7 +1629,7 @@ def test_f9f_a_question_changed_after_its_regrade_is_labelled_never_scored_out_o
 def test_f9f_an_ordinary_regrade_reopened_later_is_unrecorded_even_unchanged(ctx, monkeypatch):
     """Regraded under the item as it was answered, reopened a day later with
     nothing changed. Nothing recorded proves the item now is what the regrade
-    read (round 3 F9: content-addressed first-seen stamps do not establish
+    read (content-addressed first-seen stamps do not establish
     which version was in force), so the bundle claims neither "unchanged" nor
     "changed": ``unrecorded``, with the maximum the blind regrade recorded."""
 
@@ -1684,10 +1682,10 @@ def test_f9f_a_blind_regrade_keeps_the_maximum_recorded_with_it_after_the_questi
     assert (bundle["rubricScore"], bundle["answeredMaxPoints"], bundle["maxPoints"]) == (4, 4, 8)
 
 
-# == Round 3 (docs/reviews/ux-phase4-feedback-codex-review.md §9) ==============================
+# == One invariant (docs/reviews/ux-phase4-feedback-codex-review.md §9) ========================
 
 
-# -- F1: one invariant -------------------------------------------------------------------------
+# -- one invariant -----------------------------------------------------------------------------
 #
 # For any attempt or admissibility read at T, if the full answer was on screen in
 # any window at some moment in [T - D, T] (D = the routine display horizon), the
@@ -1902,7 +1900,7 @@ def test_f1g_every_committed_display_row_counts_until_its_coverage_ends(ctx, see
     assert checked > 0
 
 
-# -- F9: no inference about which version a grade read ----------------------------------------
+# -- no inference about which version a grade read --------------------------------------------
 
 
 def _set_item_key(ctx, key: str) -> None:
@@ -1960,10 +1958,10 @@ def test_f9g_a_contract_cited_epoch_stays_exact_whatever_was_served_since(ctx):
     assert bundle["answeredMaxPoints"] == 4
 
 
-# == Round 4 (docs/reviews/ux-phase4-feedback-codex-review.md §10) ==============================
+# == Exact identities and early stamps (docs/reviews/ux-phase4-feedback-codex-review.md §10) ===
 
 
-# -- F1-2: the frozen trace's exemption matches exact identity ----------------------------------
+# -- the frozen trace's exemption matches exact identity ----------------------------------------
 
 
 def test_f1i_a_changed_trace_under_the_frozen_key_is_primed_once_the_checkpoint_moved_on(ctx):
@@ -2033,7 +2031,7 @@ def test_f1i_only_the_commit_itself_is_exempt_never_another_response_in_its_seco
     assert itself.admissible is True
 
 
-# -- F1-3: a row stamped ahead of the clock is never invisible ----------------------------------
+# -- a row stamped ahead of the clock is never invisible ----------------------------------------
 
 
 def test_f1i_a_display_stamped_ahead_of_the_clock_still_covers(ctx):
@@ -2134,10 +2132,10 @@ def test_f1i_an_independent_check_is_not_offered_inside_a_display_s_coverage(ctx
     assert "revealed" in verdict["reasons"]
 
 
-# == Round 5 (docs/reviews/ux-phase4-feedback-codex-review.md §11) ==============================
+# == A structured disclosure identity (docs/reviews/ux-phase4-feedback-codex-review.md §11) ====
 
 
-# -- F1-2: the disclosure's identity is structured, compared field by field ---------------------
+# -- the disclosure's identity is structured, compared field by field ---------------------------
 
 
 def _shown_disclosure_of(ctx, session_id: str, *, submission_id: str, answer: str, display_id: str = "display_sg") -> None:
@@ -2389,7 +2387,7 @@ def test_f1j_a_planned_cold_check_revealed_before_it_is_served_is_not_served(tmp
 
     from learnloop.daily_plan.engine import advance, get_or_create_today
 
-    # RO5's check arm at zero in both plans: its block (pi_b, never answered) would be the plan's first, so the
+    # The randomized check arm at zero in both plans: its block (pi_b, never answered) would be the plan's first, so the
     # control would serve pi_b, not the cold retry this test compares.
     control, control_clock = _plan_with_a_cold_check(tmp_path, "control", plan_toml=RANDOMIZED_CHECKS_OFF)
     get_or_create_today(control)
@@ -2471,7 +2469,7 @@ def test_f1j_opening_a_revealed_cold_check_defers_it_instead_of_administering_it
     assert repository.followup_task(task["id"])["not_before"] > _iso(_later())
 
 
-# == Round 6 (docs/reviews/ux-phase4-feedback-codex-review.md §12) ==============================
+# == Serving a cold retry after other reveals (docs/reviews/ux-phase4-feedback-codex-review.md §12) ==
 
 
 # -- B: a duplicated or mistyped identity field exempts nothing ----------------------------------
@@ -2608,11 +2606,10 @@ def test_f1k_a_future_task_never_masks_a_due_one(ctx, displayed):
 
 
 def test_f1k_a_non_routine_reveal_never_starves_the_plan(tmp_path):
-    """The verifier's case: one eligible item with a due cold retry and a
-    tutor answer revealed 26 hours ago (a non-routine reveal). The plan's
-    round-5 filter held it until the task expired and the plan finished with
-    its minutes unused; main's serving behaviour is restored: the plan serves
-    it (what submit then does with it is main's, unchanged, §12)."""
+    """One eligible item with a due cold retry and a tutor answer revealed 26
+    hours ago (a non-routine reveal). A filter that held it until the task
+    expired would finish the plan with its minutes unused; the plan serves it
+    (what submit then does with it is the ordinary path's, unchanged)."""
 
     from datetime import UTC, datetime
 
@@ -2649,8 +2646,8 @@ def test_f1k_a_routine_display_hold_clears_by_itself(tmp_path):
     from learnloop.daily_plan.engine import advance, get_or_create_today
     from learnloop.reveal_coverage import ROUTINE_DISPLAY_COVERAGE
 
-    # RO5's check arm at zero: its block (pi_b, never answered) would come first, and with pi_a after it the four
-    # steps end before the lifted hold's cold retry is served.
+    # The randomized check arm at zero: its block (pi_b, never answered) would come first, and with pi_a after it the
+    # four steps end before the lifted hold's cold retry is served.
     env, clock = _plan_with_a_cold_check(tmp_path, "clears", plan_toml=RANDOMIZED_CHECKS_OFF)
     get_or_create_today(env)
     _display_on(env, "pi_cold", clock, "display_clears")
@@ -2713,7 +2710,7 @@ def test_f1k_the_tui_open_defers_a_cold_check_a_routine_display_covers(tmp_path)
     asyncio.run(scenario())
 
 
-# == Round 7 (docs/reviews/ux-phase4-feedback-codex-review.md §13) ==============================
+# == The plan that waits for a hold (docs/reviews/ux-phase4-feedback-codex-review.md §13) ======
 
 
 def _routine_disclosure(repository, item_id: str, *, clock, learning_object_id: str = "lo_svd_definition") -> None:
@@ -2749,7 +2746,7 @@ def test_f1l_the_scheduler_never_commits_or_serves_a_covered_probe(tmp_path, mon
     from tests.helpers import admit_probe_instrument_card, append_config_toml
 
     paths = create_basic_vault(tmp_path / "vault")
-    # D2a: the head opens no opening episode per new LO (mvp-0.11 placement) and ignores a pristine
+    # The head opens no opening episode per new LO (mvp-0.11 placement) and ignores a pristine
     # one; this reproduction needs the in-progress episode, so it keeps it with placement.initial_probes.
     append_config_toml(paths.root, "[placement]\ninitial_probes = true\n")
     repository = Repository(paths.sqlite_path)
@@ -2985,7 +2982,7 @@ def test_f1l_a_hold_that_lifts_today_waits_instead_of_finishing_the_plan(tmp_pat
 
 def test_f1l_a_hold_that_lifts_after_today_finishes_the_plan_as_before(tmp_path):
     """Control: a display shown just now holds the item past the plan's day,
-    so there is nothing to wait for today and the plan finishes as before."""
+    so there is nothing to wait for today and the plan finishes."""
 
     from learnloop.daily_plan.engine import advance, get_or_create_today
 
@@ -2996,7 +2993,7 @@ def test_f1l_a_hold_that_lifts_after_today_finishes_the_plan_as_before(tmp_path)
     assert step["kind"] == "done"
 
 
-# == Round 8 (docs/reviews/ux-phase4-feedback-codex-review.md §14) ==============================
+# == Waiting, stopping and feasibility (docs/reviews/ux-phase4-feedback-codex-review.md §14) ===
 
 
 def _held_plan_env(tmp_path, others, *, lift_in=timedelta(minutes=60), policy=None, plan_toml=None, reentry=False,
@@ -3064,7 +3061,7 @@ def _answer_through(env, clock, item_ids):
 
 def test_f1m_a_plan_with_no_minutes_left_finishes_instead_of_waiting(tmp_path):
     """(a) A normal plan whose minutes are spent: the held item could not fit
-    when its hold lifts, so the plan finishes as before (not "waiting")."""
+    when its hold lifts, so the plan finishes (not "waiting")."""
 
     from learnloop.daily_plan.engine import build_plan
 
@@ -3092,9 +3089,9 @@ def test_f1m_a_reentry_plan_with_no_item_slots_left_finishes_instead_of_waiting(
 
 
 def test_f1m_back_in_n_min_is_never_promised_for_an_item_that_will_not_fit(tmp_path):
-    """The landing agent's case: one minute left, and the held item (1.5
+    """The edge case: one minute left, and the held item (1.5
     minutes) lifts within the minute. It could not be placed then, so the
-    plan never says "Back in 1 min": it finishes as before."""
+    plan never says "Back in 1 min": it finishes."""
 
     from learnloop.daily_plan.engine import build_plan
 
@@ -3114,10 +3111,10 @@ def test_f1m_back_in_n_min_is_never_promised_for_an_item_that_will_not_fit(tmp_p
 )
 def test_f1m_a_valid_stop_with_work_feasible_is_kept(tmp_path, other_minutes, lift_in):
     """(c) Four minutes, one feasible ordinary item (3.5 min; or 1.5 min with
-    the hold lifting in 30 s, the landing agent's case), and a valid sampled
+    the hold lifting in 30 s, the edge case above), and a valid sampled
     stop_for_today (propensity 0.5, as the R2b mixture may sample): the stop
-    is the decision, closed and logged with its receipt and propensity as
-    before, not replaced by waiting."""
+    is the decision, closed and logged with its receipt and propensity, not
+    replaced by waiting."""
 
     from dataclasses import dataclass
 
@@ -3131,7 +3128,8 @@ def test_f1m_a_valid_stop_with_work_feasible_is_kept(tmp_path, other_minutes, li
         def choose(self, state, feasible):
             return BlockChoice(STOP_FOR_TODAY, "mixture", 0.5, "stop here", "model_written", "rd_stop")
 
-    # RO5's check arm at zero: its block, placed by the rules before the stop is drawn, would leave the plan open.
+    # The randomized check arm at zero: its block, placed by the rules before the stop is drawn, would leave the plan
+    # open.
     env, _clock = _held_plan_env(
         tmp_path, [("pi_s", other_minutes)], lift_in=lift_in,
         policy=PlanPolicy("fake_source", StoppingChooser(), legacy_source), plan_toml=RANDOMIZED_CHECKS_OFF,

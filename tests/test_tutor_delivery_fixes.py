@@ -1,4 +1,4 @@
-"""Tutor delivery fixes (owner-approved 2026-10-13; docs/reviews/tutor-delivery-fixes.md).
+"""Tutor delivery (docs/reviews/tutor-delivery-fixes.md).
 
 What the tutor and the retrieval benchmark actually see of the sources:
 
@@ -28,8 +28,8 @@ from tests.helpers import append_config_toml
 from tests.source_retrieval_fakes import seed_source
 from tests.tutor_delivery_fixes_helpers import CHAPTER, THEOREM, _span_of, _vault
 
-# The legacy Codex HTTP adapter is refused by the tool lockdown (hardening round 2,
-# H3); these tests drive an in-process HTTP server through it as a provider double.
+# The legacy Codex HTTP adapter is refused by the tool lockdown; these tests
+# drive an in-process HTTP server through it as a provider double.
 pytestmark = pytest.mark.usefixtures("legacy_codex_http_double")
 
 CLOCK = FrozenClock(datetime(2026, 10, 13, 12, 0, 0, tzinfo=UTC))
@@ -309,7 +309,7 @@ def test_judge_passages_are_complete_blocks_trimmed_only_past_the_budget():
     from learnloop.source_retrieval.verify import judge_passage
 
     short = "A short block.\n  With spacing."
-    assert judge_passage(short, 900) == ("A short block. With spacing.", False)  # as before: no cut, collapsed
+    assert judge_passage(short, 900) == ("A short block. With spacing.", False)  # no cut, collapsed
     long = "word " * 1000
     passage, trimmed = judge_passage(long, 16_000)  # the default budget: 4,000 tokens
     assert passage == " ".join(long.split()) and not trimmed  # 4,999 characters: past 900, under the budget
@@ -318,7 +318,7 @@ def test_judge_passages_are_complete_blocks_trimmed_only_past_the_budget():
 
 
 def _labelled_passages(paths) -> tuple[list[str], dict]:
-    """Run the T6 report on fakes; the passages the labeller read, and the results."""
+    """Run the source retrieval report on fakes; the passages the labeller read, and the results."""
 
     from learnloop.ai.spend import SpendCaps
     from learnloop.ops.embedding_compare import SUITES, CompareRequest, run_compare
@@ -362,7 +362,7 @@ def test_the_t6_labeller_reads_complete_blocks(tmp_path):
     assert report["manifest"]["benchmark"]["version"] == "t6-eval-v3"
 
 
-#: Codex review F2: a passage past the embedding recipe's 6,000-character cap
+#: A passage past the embedding recipe's 6,000-character cap
 #: whose decisive assumption comes last.
 ASSUMPTION = "All of this assumes the matrix is real and symmetric; a complex matrix needs the Hermitian version."
 PAST_RECIPE_CAP = (
@@ -424,7 +424,7 @@ def test_a_pinned_passage_arrives_whole_with_the_theorem_it_cites(tmp_path):
     assert manifest["span_keys"] == [f"ext_spec:{long_span}"]
 
 
-# -- Codex review F1: a linked span's references keep the item's exclusions -------
+# -- a linked span's references keep the item's exclusions ------------------------
 #
 # When retrieval keeps the learning object's linked spans (no provider, or the
 # provider declined), the numbered blocks those spans cite pass the same rules a
@@ -442,8 +442,8 @@ SOLUTION_LEAD = "Solution."
 SOLUTION_EQUATION = "$$ t^2 - 4t + 3 = 0 \\tag{3.4} $$"
 EQUATION_TEACHING = "The roots of the characteristic equation (3.4) are the eigenvalues of the matrix."
 # A section break before the linked teaching passage: a lead's region runs to
-# the next header, and since K6-3 the linked passage itself passes the item's
-# rules, so a passage inside the region of the item's own example or of a
+# the next header, and the linked passage itself passes the item's rules (ledger
+# K6-3), so a passage inside the region of the item's own example or of a
 # solution is withheld before its references are ever read.
 BREAK = ("Further remarks", "SectionHeader")
 
@@ -683,7 +683,7 @@ def test_a_citations_tail_the_chip_never_shows_is_not_debited(tmp_path):
     assert sum(row["amount"] for row in reviews) == 0.0
 
 
-# -- Codex review F6: a numbered statement ending in a number is not a TOC line ----
+# -- a numbered statement ending in a number is not a TOC line ---------------------
 
 
 @pytest.mark.parametrize("text,block_type,expected", [
@@ -722,7 +722,7 @@ def test_by_theorem_resolves_to_a_statement_ending_in_a_number(tmp_path):
     assert [entry["reference"] for entry in references["resolved"]] == ["Theorem 3.2"]
 
 
-# -- Codex review F5: the kill switches restore the predecessor's delivery ---------
+# -- the kill switches restore the predecessor's delivery --------------------------
 
 _ROLLBACK = "[tutor_qa]\nexpanded_delivery = false\nresolve_references = false"
 
@@ -853,7 +853,7 @@ def test_the_complete_passages_kill_switch_restores_the_judges_900_characters(tm
     assert report["manifest"]["benchmark"]["version"] == "t6-eval-v2"
 
 
-# -- Codex re-review F7: the exercise and solution lead guard survives F1 ------------
+# -- the exercise and solution lead guard survives the linked-span rules -------------
 #
 # The teaching scope drops exercise and solution blocks by their role hints. A
 # lecture transcript's captions all carry ``ordinary_prose`` (the caption
@@ -1006,7 +1006,7 @@ def test_a_retrieved_spans_reference_to_an_exercise_caption_is_refused_while_pra
     assert [(entry["span_id"], entry["reason"]) for entry in found.unresolved] == [("s2", LEAD_REFUSED)]
 
 
-# -- K6-4: an ancestor's answer is rechecked against today's protection -------------------------------
+# -- K6-4: an ancestor's answer is rechecked against the current protection ---------------------------
 
 PRELUDE = "Prelude sentinel: an orthogonal matrix has determinant plus or minus one."
 

@@ -1,4 +1,4 @@
-"""S4 (§10.5): `learnloop sources tools` and `learnloop sources tool` for external agents."""
+"""`learnloop sources tools` and `learnloop sources tool` for external agents."""
 from __future__ import annotations
 
 import json

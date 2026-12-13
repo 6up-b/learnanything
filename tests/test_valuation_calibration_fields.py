@@ -1,4 +1,4 @@
-"""S5 (§11.4): a valued check's intervention keeps what calibration needs."""
+"""A valued check's intervention keeps what calibration needs."""
 from __future__ import annotations
 
 from learnloop.db.stores.source_service import interventions
@@ -37,7 +37,7 @@ def test_a_valued_pick_keeps_predicted_outcomes_regime_and_minutes(tmp_path):
     assert valuation["robust_eig_nats"] is not None and "not yet calibrated" in valuation["scale"]
 
 
-# -- Codex re-review F11: the calibration fields §11.4 says this stage supplies ---------------
+# -- the calibration fields a valued check supplies -------------------------------------------
 
 
 def test_a_valued_pick_followed_by_an_attempt_records_hypothesis_movement(tmp_path):
@@ -145,10 +145,10 @@ def test_a_studied_worked_example_records_the_seconds_since_exposure(tmp_path):
 
 
 def test_exposure_age_is_measured_at_delivery_not_at_valuation(tmp_path):
-    """Codex third pass F13: an example studied at 10:00, valued at 10:05 and
-    delivered at 11:05 left two eligibility records (300 s and 3,900 s), and
-    their minimum (300 s) was persisted at delivery, an hour short. The age is
-    now measured from the persisted exposure time at the delivery instant."""
+    """An example studied at 10:00, valued at 10:05 and delivered at 11:05
+    leaves two eligibility records (300 s and 3,900 s); persisting their
+    minimum (300 s) at delivery would be an hour short. So the age is measured
+    from the persisted exposure time at the delivery instant."""
 
     from datetime import datetime, timezone
 

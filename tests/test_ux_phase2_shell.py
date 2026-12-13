@@ -1,10 +1,10 @@
-"""UX Phase 2: the shell (``docs/specs/ux_learnloop_v1.md`` §5, §10 2.1–2.5, Q17).
+"""The shell.
 
 The sidecar half of the phase is one display-only config key, ``[ui] shell``:
 ``"simple"`` (the default) is the four-place shell, ``"classic"`` keeps the
 ten-tab shell as it was. The desktop reads it from the app snapshot; no
 grading, scheduling, evidence, projection or replay path reads it, so it needs
-no algorithm successor (the owner's live-behind-kill-switches ruling).
+no algorithm successor (a live change behind a kill switch).
 
 Fakes only; no network, no paid call.
 """
@@ -46,7 +46,7 @@ def test_the_shell_switch_accepts_only_its_two_shells():
 def test_the_shell_switch_is_display_only():
     """Only the app snapshot reads ``config.ui``: no Python path decides
     anything by the shell (so no successor, and replay never sees it). The
-    parameter registry names the key only to classify it (F9), and the kill
+    parameter registry names the key only to classify it, and the kill
     switch table only to list it for the vault report."""
 
     root = pathlib.Path(__file__).resolve().parents[1] / "src"
@@ -65,7 +65,7 @@ def test_the_shell_switch_is_display_only():
 
 
 def test_the_shell_switch_is_classified_as_a_structural_display_key():
-    """Codex review of ux-phase2-shell F9: every new config key has a rule in
+    """Every new config key has a rule in
     the parameter registry. ``ui.shell`` is a string enum, so the numeric-leaf
     audit never reaches it; it needs its own rule."""
 

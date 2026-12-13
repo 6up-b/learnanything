@@ -1,12 +1,10 @@
-"""UX Phase 2, Codex review of ux-phase2-shell F6: one waiting proposal per new
-error type.
+"""One waiting proposal per new error type.
 
-Phase 1's usability round 1 deferred to Phase 2 "Proposals grows on every
-practice, with duplicate error-type proposals". The cause is the writer:
-``persist_unknown_error_type_proposals`` checked the vault's accepted error
-types and the built-ins, never the proposals still waiting, so every grading
-that named the same new error type wrote another pending batch for it. It now
-appends the new attempt to the waiting proposal's batch instead (its source
+"Proposals grows on every practice, with duplicate error-type proposals": a
+writer (``persist_unknown_error_type_proposals``) that checked the vault's
+accepted error types and the built-ins, never the proposals still waiting,
+would write another pending batch for every grading that named the same new
+error type. It appends the new attempt to the waiting proposal's batch instead (its source
 refs keep every contributing attempt), and the check and the write are one
 step under SQLite's write lock, so two gradings at once cannot both write.
 
@@ -193,7 +191,7 @@ def test_a_grading_that_waits_on_another_writer_sees_its_proposal(tmp_path):
     assert _attempt_refs(pending[0]["batch"]) == ["attempt_1", "attempt_2"]
 
 
-# ── Fix round 2 (orchestrator; whole-stage verify 20261021-114726-Jrt7sA, 5) ──
+# ── An edited waiting proposal's id ───────────────────────────────────────────
 # The payload editor can change a waiting proposal's ``id`` while its
 # ``client_item_id`` stays ``error_type:<old id>``. The dedupe must match a
 # waiting create by what it would now create (the edited payload's id when
@@ -247,8 +245,8 @@ def test_a_grading_naming_the_old_id_of_a_renamed_proposal_proposes_it_afresh(tm
 
 
 def test_a_head_grading_naming_a_mechanism_type_proposes_nothing(tmp_path):
-    """At the head (mvp-0.7 on) the grader speaks KM4's nine mechanism types, so none of them is a "new error
-    type"; before D-2's fix each grading naming one filed a proposal (the known set was mvp-0.6's)."""
+    """At the head (mvp-0.7 on) the grader speaks the nine mechanism types, so none of them is a "new error
+    type"; with mvp-0.6's known set (ledger D-2) each grading naming one would file a proposal."""
 
     from learnloop.diagnosis.error_taxonomy_map import MECHANISM_TAXONOMY
 

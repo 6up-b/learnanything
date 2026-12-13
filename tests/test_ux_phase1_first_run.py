@@ -1,4 +1,4 @@
-"""UX Phase 1: a library exists before the first click (docs/specs/ux_learnloop_v1.md §6.1, Q1/Q2).
+"""A library exists before the first click.
 
 The desktop shell asks the sidecar to create its default library (``~/LearnLoop``)
 when nothing is remembered; ``initialize`` creates it silently with no subject

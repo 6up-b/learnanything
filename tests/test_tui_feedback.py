@@ -21,8 +21,8 @@ from tests.helpers import begin_session, configure_codex_http, create_basic_vaul
 from tests.http_provider_double import serve_structured
 from tests.tui_helpers import wait_for_feedback_result
 
-# The legacy Codex HTTP adapter is refused by the tool lockdown (hardening round 2,
-# H3); these tests drive an in-process HTTP server through it as a provider double.
+# The legacy Codex HTTP adapter is refused by the tool lockdown; these tests
+# drive an in-process HTTP server through it as a provider double.
 pytestmark = pytest.mark.usefixtures("legacy_codex_http_double")
 
 

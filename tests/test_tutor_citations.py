@@ -1,4 +1,4 @@
-"""ING M8 — tutor/QA source-span citations (§9.2).
+"""Tutor/QA source-span citations.
 
 The tutor context carries bounded semantic-authority spans for the LO/facets;
 returned citations are validated against those spans (never model-invented), and

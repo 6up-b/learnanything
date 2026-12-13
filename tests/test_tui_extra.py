@@ -1,4 +1,4 @@
-"""textual is the optional `tui` extra, not a core dependency (refactor C7a).
+"""textual is the optional `tui` extra, not a core dependency.
 
 Only `learnloop today` loads the old terminal app (`learnloop.app_launch.launch_tui`),
 so the base install imports and runs without textual, and `today` says how to add

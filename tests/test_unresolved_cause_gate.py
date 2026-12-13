@@ -1,4 +1,4 @@
-"""Unresolved-cause factors open on OBSERVED failures only (§5.3).
+"""Unresolved-cause factors open on OBSERVED failures only.
 
 The calibrated E[true-score] residual under a cold grader-calibration model is
 epistemic uncertainty about the measurement: it discounts certification credit

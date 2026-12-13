@@ -1,7 +1,7 @@
-"""UX Phase 4 (practice and feedback) composed with provenance and saved forecasts on main.
+"""Practice and feedback composed with provenance and saved forecasts.
 
-The stage's "I think I was right" (``trigger_regrade`` with a reason) regrades
-in place through the ordinary learner-blind regrade, which on main also writes
+"I think I was right" (``trigger_regrade`` with a reason) regrades in place
+through the ordinary learner-blind regrade, which also writes
 diagnosis input provenance's records (migration 205) and which saved diagnosis
 forecasts (migration 206) read at resolution time. These tests pin how they
 compose, through the sidecar RPC itself:
@@ -15,26 +15,26 @@ compose, through the sidecar RPC itself:
 * a held grade shows "held for review" in the feedback bundle and resolves no
   forecast, by the one held predicate; a contest whose regrade releases it
   clears both;
-* what feedback says a grade stands on (round 3 F9: ``answered_source``,
+* what feedback says a grade stands on (``answered_source``,
   contract | live | unrecorded) agrees with what the forecast resolver reads:
   a regrade that cites its contract shows that contract and resolves the
   forecast; one that cites none shows the content it read in its own
   response only (``live``), ``unrecorded`` on any later read, and censors the
   forecast (``graded_contract_unknown``);
-* round 4's one reveal coverage (``reveal_coverage``) governs the readers that
+* the one reveal coverage (``reveal_coverage``) governs the readers that
   judge or serve by reveals; provenance's question record asks whether the
   solution was ever shown before the question, so a routine display (a
-  feedback display, or round 5's versioned self-grade disclosure) counts
+  feedback display, or the versioned self-grade disclosure) counts
   there after its coverage has ended;
-* the serve-time revalidation (rounds 5 and 6) defers a cold check on the
-  direct opens (``open_queue_item``, ``get_practice_item`` with a session)
-  only while a routine display covers it; any other reveal keeps main's
-  serving behaviour (round 6 withdrew round 5's typed refusal);
-* round 7's waiting plan composes with the router's receipts: a waiting
+* the serve-time revalidation defers a cold check on the direct opens
+  (``open_queue_item``, ``get_practice_item`` with a session) only while a
+  routine display covers it; any other reveal keeps the ordinary serving
+  behaviour (no typed refusal);
+* the waiting plan composes with the router's receipts: a waiting
   boundary writes nothing (no block, no plan presentation, no router
   decision, no stop), and the item served once the hold lifts binds to its
   plan presentation as any served plan item does;
-* under router R2b's mixture (round 8), a stop the mixture draws while other
+* under router R2b's mixture, a stop the mixture draws while other
   work is feasible stays a logged stop (its ``router_decisions`` row, chosen
   ref and exact propensity on the plan's stop receipt) even when a held cold
   check lifts later today, and a plan waiting for coverage asks no model and
@@ -110,7 +110,7 @@ def _pending_reviews(repository) -> list[str]:
 
 def test_a_contest_regrade_records_provenance_and_re_resolves_the_forecast(tmp_path, monkeypatch):
     # A method-explicit item, so the regrade cites the contract it read and
-    # the forecast resolves on it (test_forecast_receipts' F2 tests).
+    # the forecast resolves on it (test_forecast_receipts' ``test_f2_*`` tests).
     paths, vault, repository, diagnosed = _diagnosed(tmp_path, method=True)
     presentation = _present(repository, ITEM, block="blk_contest", when=at(29))
     contested = _answer(vault, repository, ReviewFakeClient(), answer=WRONG + " again", when=at(30),
@@ -126,8 +126,8 @@ def test_a_contest_regrade_records_provenance_and_re_resolves_the_forecast(tmp_p
 
     assert bundle["contest"] == {"recorded": True, "regraded": True, "reviewRequested": False}
     assert grader.prompts and not any(REASON in prompt for prompt in grader.prompts)
-    # Provenance's records: the regrade's grading record (Q14) and, for the
-    # events full credit retired, lineage rows with no replacement (Q9).
+    # Provenance's records: the regrade's grading record and, for the events
+    # full credit retired, lineage rows with no replacement.
     assert len(_regrade_provenance(repository, contested.attempt_id)) == 1
     assert _events(repository, contested.attempt_id) == []
     assert sorted(old for new, old in _lineage(repository, contested.attempt_id) if new is None) == old_events
@@ -193,7 +193,7 @@ def test_a_held_grade_resolves_nothing_until_a_contest_regrade_releases_it(tmp_p
     # (test_forecast_receipts::test_a_held_grade_resolves_nothing_until_a_regrade_releases_it).
     resolution = _diagnosis_resolution(vault, diagnosed.attempt_id)
     assert (resolution["state"], resolution.get("emission")) == ("resolved", "pass")
-    # Feedback agrees (round 3 F9): the content the regrade read, in its own
+    # Feedback agrees: the content the regrade read, in its own
     # response and on any later read, from the contract it cites; never inferred.
     assert bundle["answeredSource"] == "contract"
     assert feedback_bundle(vault, repository, held.attempt_id)["answeredSource"] == "contract"
@@ -203,7 +203,7 @@ def test_a_routine_display_marks_a_later_question_solution_seen_beyond_its_cover
     """Diagnosis input provenance's one reveal reader
     (``text_gaps.provenance._revealed_before``) asks whether the learner could
     have seen an item's solution before asking about it: ever, not within a
-    window. A routine full-answer display (round 4's one coverage,
+    window. A routine full-answer display (the one coverage,
     ``reveal_coverage``) is such a reveal, and it keeps counting there after
     its coverage has ended for admissibility, auto-prime and serving."""
 
@@ -228,7 +228,7 @@ def test_a_routine_display_marks_a_later_question_solution_seen_beyond_its_cover
     with world.repository.connection() as connection:
         assert question_record(connection, "q_after_display").inputs.solution_items == frozenset({"pi_own"})
 
-    # Round 5's self-grade disclosure: a versioned JSON identity in the same
+    # The self-grade disclosure: a versioned JSON identity in the same
     # basis column. The reader filters by item and stamp only, so a v2 row
     # marks the question exactly as the feedback display did.
     from learnloop.attempts.reveal_ledger import (
@@ -255,7 +255,7 @@ def test_a_routine_display_marks_a_later_question_solution_seen_beyond_its_cover
 
 
 def test_a_waiting_plan_writes_nothing_and_the_served_item_binds_its_presentation(tmp_path):
-    """Round 7's PlanWaiting against the plan's receipts (router R2a's
+    """PlanWaiting against the plan's receipts (router R2a's
     ``plan_presentations``, the ``router_decisions`` ledger, the block events):
     the waiting step is decided again on every call and writes none of them,
     so no decision or presentation stands for a block that was never chosen.
