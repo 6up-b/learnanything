@@ -10,8 +10,8 @@ vitest):
   marker-pdf for OCR support"; an 11-page paper is not a "book" with
   "Questions … in about 13 min" for a build that takes seconds; the one-time
   OK does not name ChatGPT to a Codex user; a book added through Ingest gets
-  more than its file name as its title and a line; with no AI the cards do not
-  say questions "come up as you read".
+  the title it carries and one line; with no AI the cards do not say questions
+  "come up as you read".
 """
 
 from __future__ import annotations
