@@ -1,4 +1,4 @@
-"""RW4e Codex review F1: role proposals under concurrent writers (production WAL settings).
+"""Role proposals under concurrent writers (production WAL settings).
 
 The identity lookup (is there already a proposal for this passage and role?),
 the status check (is it still ``proposed``?), the object's creation and its

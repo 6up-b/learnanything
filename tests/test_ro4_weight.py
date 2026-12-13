@@ -1,4 +1,4 @@
-"""RO4 §8.7, §8.10 "Evaluation": the comparison score D̂ and the weight's posterior, on planted synthetic logs."""
+"""The router objective's comparison score D̂ and the weight's posterior, on planted synthetic logs."""
 
 from __future__ import annotations
 

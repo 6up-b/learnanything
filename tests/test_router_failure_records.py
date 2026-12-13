@@ -1,13 +1,13 @@
-"""Refactor B2 (ADR-017, strategy §3.6 case 1): a router failure leaves a decision record, read back through ``why``.
+"""A router failure leaves a decision record (ADR-017), read back through ``why``.
 
-Before B2 each of these was silent:
+Without it each of these was silent:
 
 * **a chooser crash** became ``<error: Type>`` with the chooser's record, its mix and both models' answers dropped
-  and no log line (the map's S1). Now: ``plan_block``, ``fallback``, ``chooser_error``, the exception's type and
+  and no log line. Now: ``plan_block``, ``fallback``, ``chooser_error``, the exception's type and
   ``module:function:line`` (never its message), and a ``model_answer`` per component, ``discarded``;
-* **a component timeout** became a synthetic timeout inside the router's ledger only (S2). Now: a ``model_answer``
+* **a component timeout** became a synthetic timeout inside the router's ledger only. Now: a ``model_answer``
   with ``timeout`` and the configured waits;
-* **a late answer** (the Nov 7 case) left a receipt nothing pointed at. Now ``why`` lists it under ``discarded``;
+* **a late answer** left a receipt nothing pointed at. Now ``why`` lists it under ``discarded``;
 * **a prefetched decision** named only one trace. Now its record names the serving trace and the prefetch's, and
   ``why`` reads the calls of both.
 
@@ -70,14 +70,14 @@ def _wait_for(predicate, seconds: float = 10.0) -> None:
     raise AssertionError("timed out waiting")
 
 
-# -- a chooser crash (S1) ---------------------------------------------------------------------------
+# -- a chooser crash --------------------------------------------------------------------------------
 
 
 @pytest.mark.parametrize(("version", "draw"), [(B, "learnloop.router.mixture.draw"),
                                                (TAG, "learnloop.router_objective.mix.draw")])
 def test_a_chooser_crash_writes_a_fallback_record_with_the_error_and_each_models_answer(tmp_path, monkeypatch,
                                                                                         version, draw):
-    """Fail-first: before B2 the crash left no record at all, and its models' answers were dropped."""
+    """Fail-first: the crash once left no record at all, and its models' answers were dropped."""
 
     decider, llm = FakeDecider(), FakeLLM(answer=policy_answer if version == TAG else None)
     env = mixture_env(tmp_path, fake_runtime(decider=decider, llm=llm), version=version)
@@ -109,7 +109,7 @@ def test_a_chooser_crash_writes_a_fallback_record_with_the_error_and_each_models
         assert answer["facts"]["discarded_by"] == "chooser_error"
     assert answers["llm"]["decided_by"] == "router_llm" and answers["llm"]["versions"]["model"] == "fake-router-llm"
     assert answers["decider"]["decided_by"] == "router_decider"
-    # The router's own ledger row says the same fallback (unchanged by B2).
+    # The router's own ledger row says the same fallback (unchanged by the record).
     assert rows(env)[0]["detail_json"]["fallback_reason"] == "chooser_error"
 
 
@@ -127,11 +127,11 @@ def test_the_crash_is_logged_with_its_trace_and_never_its_message(tmp_path, monk
     assert warnings and all("TRACE_LOG" in line and "RuntimeError" in line and SECRET not in line for line in warnings)
 
 
-# -- a component timeout (S2) and its late answer --------------------------------------------------
+# -- a component timeout and its late answer -------------------------------------------------------
 
 
 # The gated LLM always misses the wait; the decider, on its own thread, must write its receipt and answer inside it.
-# 0.3 s lost that race under a loaded ``-n 8 --fresh-connections`` run (arc C close), so the wait has a margin.
+# 0.3 s lost that race under a loaded ``-n 8 --fresh-connections`` run, so the wait has a margin.
 WAIT_S, PREFETCH_WAIT_S = 2.0, 4.0
 
 
@@ -144,7 +144,7 @@ def _timed_out_env(tmp_path, gate: threading.Event):
 
 
 def test_a_component_timeout_writes_a_model_answer_with_the_configured_wait(tmp_path):
-    """Fail-first: before B2 a timed-out component had no record; only the router's ledger said ``timeout``."""
+    """Fail-first: a timed-out component once had no record; only the router's ledger said ``timeout``."""
 
     gate = threading.Event()
     try:
@@ -173,7 +173,7 @@ def test_a_component_timeout_writes_a_model_answer_with_the_configured_wait(tmp_
 
 
 def test_a_late_answer_is_listed_as_discarded(tmp_path):
-    """Fail-first: before B2 nothing compared a receipt's finish with its decision; ``why`` had no ``discarded``."""
+    """Fail-first: nothing once compared a receipt's finish with its decision; ``why`` had no ``discarded``."""
 
     gate = threading.Event()
     try:
@@ -235,12 +235,12 @@ def test_a_prefetched_decision_names_the_prefetching_and_the_serving_trace(tmp_p
     assert {call["model"] for call in prefetched} >= {"fake-router-llm"}
 
 
-# -- calls no decision names (S4, S5) ----------------------------------------------------------------------
+# -- calls no decision names -------------------------------------------------------------------------------
 
 
 def test_a_prefetch_whose_key_changed_before_the_serve_leaves_unclaimed_calls(tmp_path):
-    """The map's S4 (a key that changes before serving) and S5 (an evicted prefetch) both leave router calls that no
-    decision names. ``why`` on the prefetch's trace lists them, derived at read time."""
+    """A key that changes before serving and an evicted prefetch both leave router calls that no decision names. ``why``
+    on the prefetch's trace lists them, derived at read time."""
 
     from tests.daily_plan_fakes import record_attempt
 
@@ -378,8 +378,9 @@ def test_a_record_that_cannot_be_built_never_blocks_the_block(tmp_path, monkeypa
     # The drawn block is moved off the staged rule's pick, so the rules' fallback would serve something else.
     rules_pick = _lane_quota_pick(tmp_path, monkeypatch)
     drawn = _drawing_away_from_staged(monkeypatch)
-    # The decision seed is pinned to one that draws a block (as RO6's chooser tests do): with the live seed (a random
-    # decision id) the mix drew stop_for_today at this boundary in about 1 run in 13, and the step was "done", not an item.
+    # The decision seed is pinned to one that draws a block (as the learned tail's chooser tests do): with the live seed
+    # (a random decision id) the mix drew stop_for_today at this boundary in about 1 run in 13, and the step was "done",
+    # not an item.
     runtime = fake_runtime(decider=FakeDecider(), llm=FakeLLM(answer=policy_answer), seed=block_drawing_seed())
     env = mixture_env(tmp_path / "drawn", runtime, version=TAG)
     calls: list[str] = []

@@ -1,11 +1,10 @@
-"""The follow-up batch, item 5 (RO6's landing open item 2, on its ruling R11): a growing retention scope is a scope
-extension, not an objective change. Fakes only.
+"""A growing retention scope is a scope extension, not an objective change. Fakes only.
 
-§3.3's undated uses run "from enrollment on": a topic the learner starts practising enters the retention scope at
+Undated uses run "from enrollment on": a topic the learner starts practising enters the retention scope at
 the density every retention topic has, which is a change of state the transition caused, not of the objective. At
 the tag with ``[router_objective] scope_extension`` the objective's definition reads the retention scope by its
 density alone, so such a transition keeps its backup (the same one as with no growth) and one generator version;
-a density that changes (Codex's 0.1 -> 0.9), a goal, a weight or the horizon is still a change point.
+a density that changes (0.1 -> 0.9 below), a goal, a weight or the horizon is still a change point.
 """
 
 from __future__ import annotations
@@ -81,7 +80,7 @@ def test_switched_off_the_growth_is_a_change_point(monkeypatch, utc):
 
 
 def test_codex_density_change_stays_censored_at_the_tag(monkeypatch, utc):
-    """RO6's ruling R11: with no goals, a retention topic's density 0.1 -> 0.9 between two decisions."""
+    """With no goals, a retention topic's density 0.1 -> 0.9 between two decisions."""
 
     _quiet(monkeypatch, {"d1": "d2"})
     on = _config()

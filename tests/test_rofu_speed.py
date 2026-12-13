@@ -1,11 +1,10 @@
-"""The follow-up batch, item 3: the objective's numeric policy, faster with the same numbers. Fakes only.
+"""The follow-up batch: the objective's numeric policy, faster with the same numbers. Fakes only.
 
-* The tail's sessions are one vectorized step over every block's cells when no topic repeats in a session and no
-  dated use can be crossed (``merged_sessions``): every candidate's ``Q`` per draw equals the per-block loop's
-  to 1e-12 (the reference path), on a copy-shaped decision (arxiv_v2's 22 topics) and on the fallback cases (topics
-  fewer than a session's slots; a dated use inside the horizon); and the memory model's FSRS update is called far
-  fewer times.
-* Codex review F2: a deadline-bound evaluation completes more draws merged, which can change ``Q̄`` and the tie
+* The tail's sessions are one vectorized step over every block's cells when no topic repeats in a session and no dated
+  use can be crossed (``merged_sessions``): every candidate's ``Q`` per draw equals the per-block loop's to 1e-12 (the
+  reference path), on a copy-shaped decision (a working vault's 22 topics) and on the fallback cases (topics fewer than
+  a session's slots; a dated use inside the horizon); and the memory model's FSRS update is called far fewer times.
+* A deadline-bound evaluation completes more draws merged, which can change ``Q̄`` and the tie
   rule, so the merged path is a serving change: the rollouts default to the per-block loop, and the numeric policy
   merges only at the batch's tag with ``[router_objective] merged_sessions`` (every rollout of the decision or none).
 * The memory model's FSRS update without ``np.clip`` equals the scheduler's scalar formulas (``scheduling.fsrs``).
@@ -84,7 +83,7 @@ def test_the_merged_path_calls_the_fsrs_update_far_fewer_times(monkeypatch):
 
 
 def _charged_clock(monkeypatch) -> dict[str, float]:
-    """A clock that charges one unit per FSRS update (each vectorized call the same, as Codex's F2 instrument)."""
+    """A clock that charges one unit per FSRS update (each vectorized call the same)."""
 
     clock = {"now": 0.0}
     real = M.Fsrs.review
@@ -98,7 +97,7 @@ def _charged_clock(monkeypatch) -> dict[str, float]:
 
 
 def test_a_deadline_admits_more_draws_merged_so_the_default_is_the_per_block_loop(monkeypatch):
-    """Codex review F2: the same budget completes more refinement batches merged (a serving change below a fixed
+    """The same budget completes more refinement batches merged (a serving change below a fixed
     draw count's equality), so the rollouts' default, the predecessor's path, is the per-block loop: the default
     evaluation completes exactly the per-block loop's draws with its values, at the same deadline."""
 
@@ -129,7 +128,7 @@ def test_a_deadline_admits_more_draws_merged_so_the_default_is_the_per_block_loo
 @pytest.mark.parametrize("version,switch,expected", [
     ("tag", True, True), ("tag", False, False)])
 def test_the_numeric_policy_merges_only_with_its_switch(tmp_path, monkeypatch, version, switch, expected):
-    """Codex review F2: every rollout a decision runs (the evaluation and its refinement, the correction, the carried
+    """Every rollout a decision runs (the evaluation and its refinement, the correction, the carried
     valuation, the baselines and the day's gain curve) is merged at the batch's tag with ``merged_sessions``, and
     none below it or with the switch off (mvp-0.49's per-block loop, so its deadline admits mvp-0.49's draws)."""
 

@@ -1,7 +1,7 @@
 """The router card checks the passage a reading-derived gap was written on
-(followups-nov1c E: exam-material protection, not privacy).
+(exam-material protection, not privacy).
 
-The card's open problems show a named gap's learner words (G5), withheld when
+The card's open problems show a named gap's learner words, withheld when
 the words were written about protected work: the shared leakage rule checked
 the gap's own answer and item only. A gap named from a reading (a question the
 learner asked in the Reader, an active-reading answer, a figure prediction) was
@@ -11,7 +11,7 @@ now also checks that passage through the one exam predicate
 (``learner_protection.PastWork.reading_reason``, the chat's
 ``source_ref_protected``): exam or held-out material, or a passage that cannot
 be established, keeps the entry and withholds the words. Every other gap is
-shown exactly as before.
+shown as it always was.
 """
 
 from __future__ import annotations
@@ -60,7 +60,7 @@ def test_a_reader_question_asked_on_an_exam_passage_keeps_its_entry_and_never_it
     entries = [entry for entry in inputs.open_hypotheses if entry["kind"] == "learner_named_misconception"]
     assert len(entries) == 3  # every gap keeps its entry
     statements = sorted(entry["statement"] for entry in entries if entry["statement"])
-    assert statements == sorted([BOOK_WORDS, PRACTICE_WORDS])  # a textbook passage and practice: as before
+    assert statements == sorted([BOOK_WORDS, PRACTICE_WORDS])  # a textbook passage and practice: shown
     [withheld] = [entry for entry in entries if entry["statement"] is None]
     assert withheld["withheld"] == protection.WITHHELD_EXAM and withheld["topic"]
     assert EXAM_WORDS not in json.dumps(list(inputs.open_hypotheses), default=str)
@@ -116,11 +116,11 @@ def _raw_question(env, question_id: str, *, context: str, source_context_json: s
 
 
 def test_a_reader_question_whose_passage_is_unreadable_or_missing_fails_closed(tmp_path, monkeypatch):
-    """Codex review F1: a Reader question is always asked on a passage; a source
+    """A Reader question is always asked on a passage; a source
     context that is missing, not JSON, not an object, or names a block without its
     extraction cannot place it, so the words are withheld (not shown as if the
     question had no reading). A practice question with no recorded context, the
-    legitimate no-reading case, is shown as before."""
+    legitimate no-reading case, is shown."""
 
     env = _world(tmp_path, monkeypatch)
     _exam_passage(monkeypatch, ("ext_exam", "s1"))
@@ -147,7 +147,7 @@ def test_a_reader_question_whose_passage_is_unreadable_or_missing_fails_closed(t
 
 
 def test_an_extraction_named_without_a_block_is_checked_whole(tmp_path, monkeypatch):
-    """Codex review F1: ``{"extraction_id": "ext_exam"}`` (or a delivered span with
+    """``{"extraction_id": "ext_exam"}`` (or a delivered span with
     no block) names the whole extraction: any exam material in it withholds the
     words; an extraction with none shows them."""
 
@@ -168,14 +168,14 @@ def test_an_extraction_named_without_a_block_is_checked_whole(tmp_path, monkeypa
 
 
 def test_a_delivered_span_without_an_extraction_is_placed_or_fails_closed(tmp_path, monkeypatch):
-    """Orchestrator scoped verify remainder (F1): a Reader question anchored on an
+    """The defect: a Reader question anchored on an
     ordinary textbook passage whose delivered spans name a book passage without an
     ``extraction_id`` -- by its source (``{"source_id", "span_id"}``) or by a
     namespaced key (``"ext_exam:s1"``) -- was skipped as if it were a note, so its
     words reached the router. Such a span is now kept and checked by the shared exam
     predicate; one with nothing that places it (a bare block id) fails closed. An
     identified note reference (a note id, no book location) still reads as no book
-    passage, so the words show as before."""
+    passage, so the words show."""
 
     env = _world(tmp_path, monkeypatch)
     material = EM.Material(spans=frozenset({("ext_exam", "s1")}))

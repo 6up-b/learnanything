@@ -1,8 +1,9 @@
-"""The follow-up batch on the copy-shaped synthetic vault: two weeks (RO6's few-weeks journey: six practised topics, the
-default arms, one day a week without a session, both policies answering through fakes, a seeded ~70% learner) at
-mvp-0.50. Its comparison with mvp-0.49 is recorded in docs/reviews/router-followups-nov5.md. Printed: the
-transitions and their censoring (items 4 and 5), the generator versions (item 5), the combiner's fit (item 2) and the
-numeric policy's time per decision (item 3). Fakes only; no model request.
+"""The follow-up batch on the copy-shaped synthetic vault: two weeks (the learned tail's few-weeks journey: six
+practised topics, the default arms, one day a week without a session, both policies answering through fakes, a seeded
+~70% learner) at mvp-0.50. Its comparison with mvp-0.49 is recorded in docs/reviews/router-followups-nov5.md. Printed:
+the transitions and their censoring (the carried valuations, the scope extension), the generator versions (the scope
+extension), the combiner's fit (its trace outcomes) and the numeric policy's time per decision (the merged sessions).
+Fakes only; no model request.
 """
 
 from __future__ import annotations

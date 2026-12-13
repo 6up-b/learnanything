@@ -1,17 +1,16 @@
-"""Router speed, item 2: the combiner's trace join (the follow-up batch's item 2) read once per decision and made
-incremental, with the fit unchanged.
+"""The combiner's trace join read once per decision and made incremental, with the fit unchanged.
 
 * **Once per decision**: inside ``objective_inputs.decision_reads`` (the prefetch job wraps itself in it), every
   build of the decision reads the combiner's fit once (the card's build for the LLM policy's reference row, then the
-  numeric policy's; about 2.4 joins a decision before) while no write has been committed since that read (Codex
-  review F2: the database's ``PRAGMA data_version``, through a watcher the scope holds), so a regrade or a hold
+  numeric policy's; about 2.4 joins a decision without it) while no write has been committed since that read (the
+  database's ``PRAGMA data_version``, through a watcher the scope holds), so a regrade or a hold
   committed between the card's build and the numeric policy's reaches the numeric policy. Nothing outlives the scope,
   so the next decision reads afresh: a regrade, a hold, a late-received outcome or late activity enters it.
 * **Incremental on the trace side**: each plan-block trace's untouched topics and sensors are parsed once per trace
   content (``combiner_data._untouched``, keyed by a digest of the drawn option and the whole JSON text), and each
   decision's first served presentation is one read, not one query per trace. The outcome side is read at every call.
-* **Linear in the LO's rows**: RO2's resolver indexes the rows by presentation and by LO once (every group scanned
-  every attempt, reveal and reading: the join grew with the square of the log).
+* **Linear in the LO's rows**: the history forecaster's resolver indexes the rows by presentation and by LO once (every
+  group scanned every attempt, reveal and reading: the join would grow with the square of the log).
 
 Every test compares with the code at the follow-up batch's landing (``516db1d862``), copied below verbatim but for
 names: the groups, the resolver's rows and the fit (its coefficients' bits, its sources and counts), on a journey's
@@ -415,7 +414,7 @@ def test_the_fit_is_the_landing_codes_through_regrades_holds_late_outcomes_and_l
 
     _hold_by_regrade(env.vault, env.repository, answered[1], start + timedelta(hours=7))
     fits["held"] = _both(env, now, monkeypatch)
-    # a late-received outcome: the third answer arrived after the moment (at RO1's tag: not known by then)
+    # a late-received outcome: the third answer arrived after the moment (at the availability tag: not known by then)
     with closing(sqlite3.connect(_paths(env).sqlite_path)) as connection:
         connection.execute("UPDATE practice_attempts SET received_at = ? WHERE id = ?", (stamp(72), answered[2]))
         connection.commit()
@@ -468,7 +467,7 @@ def test_one_decisions_builds_read_the_fit_once_and_the_next_decision_afresh(tmp
 
 def test_the_prefetch_job_reads_the_fit_again_only_after_a_commit(tmp_path, monkeypatch):
     """The journey's prefetch jobs (the card's build, then the numeric policy's): a decision's fit is read again only
-    when a write was committed to the database since its last read (Codex review F2), never twice on one version."""
+    when a write was committed to the database since its last read, never twice on one version."""
 
     from learnloop.daily_plan import objective_chooser as OC
 
@@ -497,7 +496,7 @@ def test_the_prefetch_job_reads_the_fit_again_only_after_a_commit(tmp_path, monk
     print("ROSPEED_JOB_READS", json.dumps({"builds": len(builds), "reads": len(reads)}))
 
 
-# -- Codex review F2: a write committed inside one decision's scope is read --------------------------------------
+# -- a write committed inside one decision's scope is read -------------------------------------------------------
 
 
 def _answered_journey(tmp_path):
@@ -544,9 +543,9 @@ def test_a_regrade_or_hold_inside_one_decisions_scope_is_read(tmp_path, change):
 @pytest.mark.parametrize("change", ["regrade", "hold"])
 def test_a_regrade_or_hold_between_the_jobs_card_and_numeric_builds_reaches_the_numeric_policy(
         tmp_path, monkeypatch, change):
-    """Codex review F2's window: the prefetch job builds the LLM policy's card, then the numeric policy's inputs, in
+    """The window: the prefetch job builds the LLM policy's card, then the numeric policy's inputs, in
     one :func:`OI.decision_reads` scope. A regrade or a hold committed between the two reaches the numeric policy's
-    fit (a fresh read's), as it did when every build read afresh."""
+    fit (a fresh read's), as it would if every build read afresh."""
 
     from learnloop.daily_plan import objective_card as OCARD
 

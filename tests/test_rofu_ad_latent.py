@@ -1,8 +1,8 @@
-"""The follow-up batch's landing ruling R10: the rollouts start from AD's own latent posterior.
+"""The rollouts start from AD's own latent posterior.
 
 AD's ``p̄`` already integrates the latent's epistemic variance (``adaptive_difficulty.model.expected_success``:
-``η_e ~ N(m, v + a²τ0²)``). R9 first took the point inverse ``F⁻¹(p̄)`` and then added the decision's variance when
-drawing ``η``, applying the uncertainty twice (Codex's N1). Now the rollouts read AD's latent moments where AD holds
+``η_e ~ N(m, v + a²τ0²)``). Taking the point inverse ``F⁻¹(p̄)`` and then adding the decision's variance when
+drawing ``η`` would apply the uncertainty twice. So the rollouts read AD's latent moments where AD holds
 them (``decision_state_fields(eta_moments=True)``, read-only), and otherwise invert the variance-integrated
 predictive, so the initial rollout predictive is ``p̄`` again. Fakes only.
 """
@@ -55,7 +55,7 @@ def test_codexs_reproductions_start_at_ads_p_bar(mean):
     rebuilt = _model(OT.Topic(lo="x", eta_mean=math.log(p_bar / (1 - p_bar)), eta_var=variance))
     assert rebuilt.eta_means[0] == pytest.approx(mean, abs=1e-6)
     assert _initial_predictive(rebuilt) == pytest.approx(p_bar, abs=1e-6)
-    # R9's point inverse with the variance added again (Codex: 0.6732 against 0.7448 at mean 2; 0.3068 against 0.2352)
+    # The point inverse with the variance added again (0.6732 against 0.7448 at mean 2; 0.3068 against 0.2352)
     point = float(LINK.inverse(np.array(p_bar)))
     doubled = float((ADM.W32 * LINK.p(point + 2.0 * ADM.X32)).sum())
     assert abs(doubled - p_bar) > 0.05

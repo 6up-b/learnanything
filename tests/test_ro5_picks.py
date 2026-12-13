@@ -1,9 +1,9 @@
-"""Router objective RO5 §9 item 6 (owner decision, Nov 4): a seeded share of misconception picks stays open.
+"""Router objective: a seeded share of misconception picks stays open.
 
 A pick that would resolve its factor (a concrete candidate the trace does not contradict) is assigned an arm with
 its report, in the report's transaction, from the factor's own seed, logged with its exact probability; an
 existing assignment is reused (a retry). ``open``: the report is recorded, no provisional belief opens and the factor
-stays open. ``resolve`` and below the tag: as before. Fakes only.
+stays open. ``resolve`` and below the tag: the pick resolves its factor. Fakes only.
 """
 
 from __future__ import annotations

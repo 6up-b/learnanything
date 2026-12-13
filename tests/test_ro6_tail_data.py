@@ -1,14 +1,14 @@
-"""Router objective RO6 §10, the data: logged decisions, trajectories, fits by version, availability, the report.
+"""The learned tail's data: logged decisions, trajectories, fits by version, availability, the report.
 
 * **Frozen-logger invariance**: refitting after a later generator version exists does not change version ``k``'s
   evaluation; the transition across the change point is censored ``change_point``;
-* **availability**: a trace, an RO0 receipt or an imported result received after the moment never enters a feature
+* **availability**: a trace, a receipt or an imported result received after the moment never enters a feature
   or a reward (THE availability predicate, ``learnloop.db.attempt_availability.known_at`` / ``attempt_time_sql``);
 * the transitions carry this objective's reward (the attention cost, the randomized checks at ``c/r``), never
   ``S``, each censored by a named reason;
 * the report states the narrow claim and no guarantee, and lists the versions, change points and ŵ's history;
 * **a few simulated weeks** on the copy-shaped synthetic vault: the fit's size and time, ŵ's path, the residual's
-  share of ``Ṽ`` and the serving time, printed for the stage record.
+  share of ``Ṽ`` and the serving time, printed for the record.
 
 Fakes only; no model request.
 """
@@ -58,7 +58,7 @@ def test_refitting_on_a_later_version_does_not_change_version_ks_evaluation(tmp_
 
     with env.repository.connection() as connection:
         before = TD.fits(connection, env.vault.config, at=env.now_iso())
-        # The objective the decisions valued (landing ruling R2: part of the generator key); one here.
+        # The objective the decisions valued (part of the generator key); one here.
         objective = TD.logged(connection, env.vault.config, at=env.now_iso())[-1].objective
     first = generator_now(env.vault.config, objective)
     assert first in before.by_generator and before.by_generator[first].n > 0
@@ -89,7 +89,7 @@ def test_the_transitions_carry_the_objectives_reward_with_named_censoring(tmp_pa
         steps = TD.transitions(connection, env.vault.config, rows, at=env.now_iso())
     assert rows and steps.transitions
     assert set(steps.censored) <= REASONS and steps.censored.get(TD.NO_LATER_DECISION) == 1
-    # Every next decision valued its state at the earlier decision's cutoff too (Codex review F3): none unmatched.
+    # Every next decision valued its state at the earlier decision's cutoff too: none unmatched.
     assert steps.censored.get(TD.CUTOFF_UNMATCHED, 0) == 0
     assert {step.detail["cutoff"] for step in steps.transitions} <= {"same_cutoff", "previous_cutoff"}
     assert {row.features_source for row in rows} == {"frozen"}
@@ -112,7 +112,7 @@ def test_a_row_received_after_the_moment_never_enters_a_feature(tmp_path):
         first, last = traces[0], traces[-1]
         before = TD.logged(connection, env.vault.config, at="2000-01-01T00:00:00Z")
         middle = TD.logged(connection, env.vault.config, at=first["created_at"])
-        # RO0's receipt of the first decision, asked as of a moment before it was written: not known.
+        # The receipt of the first decision, asked as of a moment before it was written: not known.
         early = TD._receipt(connection, first["decision_id"], env.vault.config, "2000-01-01T00:00:00Z")
         known = TD._receipt(connection, first["decision_id"], env.vault.config, last["created_at"])
     assert before == []
@@ -121,8 +121,8 @@ def test_a_row_received_after_the_moment_never_enters_a_feature(tmp_path):
     assert early is None and known is not None and "state" in known
 
 
-# RO6's landing (ruling R4): the transitions' reads go through RO5's closure, which admits a result on its received
-# time as well as its occurrence time whatever ``available_at_reads`` says (as RO5's scores read it), so an import
+# The transitions' reads go through the checks' closure (``checks.Closure``), which admits a result on its received
+# time as well as its occurrence time whatever ``available_at_reads`` says (as the scores read it), so an import
 # received after the moment is no reward yet with the switch off too.
 @pytest.mark.parametrize("toml, sees_exam", [(None, False), ("[router_objective]\navailable_at_reads = false\n", False)],
                          ids=["tag", "switched_off"])
@@ -179,8 +179,8 @@ def test_a_few_weeks_on_a_copy_shaped_synthetic_vault(tmp_path):
                                                          "p_rank", "source", "bound", "missing", "excluded",
                                                          "unbounded")},
         # (day, ŵ served, contrasts, missing terms, contrasts with one, the bound, ŵ with the missing terms left out,
-        # terms excluded as unsupported at the draw (R7), contrasts with one, the bound's slope, the unbounded slope,
-        # the missing terms by kind (R10))
+        # terms excluded as unsupported at the draw, contrasts with one, the bound's slope, the unbounded slope,
+        # the missing terms by kind)
         "w_hat_path": [(day["local_date"], day["w_hat_last"], day["contrasts"], day.get("missing_terms"),
                         day.get("missing_contrasts"), day.get("bound"), day.get("w_hat_unbounded"),
                         day.get("excluded_terms"), day.get("excluded_contrasts"), day.get("slope_mean"),
@@ -195,7 +195,7 @@ def test_a_few_weeks_on_a_copy_shaped_synthetic_vault(tmp_path):
     print("RO6_WEEKS_REPORT", json.dumps(summary, sort_keys=True, default=str))
     assert report["transitions"]["n"] > 0
     assert 0.0 <= report["w_hat"]["w_hat"] <= 1.0
-    # RO6's landing ruling R9: the trace keeps the calibration's summary; the last decision's recomputes from the
+    # The trace keeps the calibration's summary; the last decision's recomputes from the
     # ledger as of its own time (the per-window bounds with it), its inputs' hash and counts exactly.
     from learnloop.db.stores import router_objective as store
     from learnloop.router_objective import tail_serve as TS

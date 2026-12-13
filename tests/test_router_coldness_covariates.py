@@ -1,9 +1,9 @@
-"""Owner decision D12 (2026-10-12, router spec §15.2): coldness is learned.
+"""Coldness is learned.
 
 R1's ``R_cold`` (an attempt at least a day after the last attempt or reveal on
 the learning object, in another session, unassisted) stays as a provisional
 label. Each outcome also records the covariates coldness can later be fitted
-from (R3), for its R_next and R_cold attempts:
+from, for its R_next and R_cold attempts:
 
 * the time since the last exposure to the attempt's item, its facets and its
   learning object (an attempt, a reveal, a tutor question or a reading of the

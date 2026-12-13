@@ -1,19 +1,18 @@
-"""Router objective RO6, Codex review (job 20261105-125456-EfabRp): each finding reproduced by a test that fails on the
-pre-fix source.
+"""Router objective, the learned tail: each defect reproduced by a test that fails on the source before its fix.
 
-* **F1**: a randomized cohort whose forced-arm returns go unobserved after the coin is kept whole; the forced arm's
+* a randomized cohort whose forced-arm returns go unobserved after the coin is kept whole; the forced arm's
   observed returns are weighted by that arm's observed share, so an arm difference in observation alone is not a
   contrast (balanced arms, identical returns, half of one arm censored: ``ŵ`` stays near zero, not 0.5), and an arm
   with no observed return leaves the contrast unidentified (no contrast, said);
-* **F2**: an exam later the same day as a decision falls in that decision's interval: its result enters the reward,
+* an exam later the same day as a decision falls in that decision's interval: its result enters the reward,
   and with no import the transition is censored ``no_result``;
-* **F3**: the backup values the next state at the decision's own cutoff; without a value there the transition is
-  censored ``cutoff_unmatched``, never moved back by an average terminal rate (the re-review replaced the trim with
-  the candidates valued at the carried cutoff: tests/test_ro6_codex_rereview.py);
-* **F4**: the residual's mutable inputs (pending reports, mastery) are read at the decision's moment, before the
+* the backup values the next state at the decision's own cutoff; without a value there the transition is
+  censored ``cutoff_unmatched``, never moved back by an average terminal rate (the next value is the candidates
+  valued at the carried cutoff, not a trim: tests/test_ro6_codex_rereview.py);
+* the residual's mutable inputs (pending reports, mastery) are read at the decision's moment, before the
   prefetch job runs: a diagnosis queued after it never enters the features;
-* **F5**: the contrasts' return reader admits an imported result only once it was known at its cutoff;
-* **F6**: a window's partial-history product runs over every decision in it, its own window open or not, and a
+* the contrasts' return reader admits an imported result only once it was known at its cutoff;
+* a window's partial-history product runs over every decision in it, its own window open or not, and a
   decision with no ratio censors the window.
 
 Fakes only; no model request.
@@ -45,7 +44,7 @@ from tests.ro6_codex_review_helpers import (
 )
 from tests.ro6_codex_review_helpers import utc  # noqa: F401 - fixtures, used by parameter name
 
-# -- F2 -------------------------------------------------------------------------------------------------------
+# -- an exam later the same day is in the decision's interval -------------------------------------------------
 
 
 def _same_day_pair(*, cutoff_second: float = 90.0) -> list[TD.Logged]:
@@ -80,7 +79,7 @@ def test_f2_the_use_moment_is_the_goals_due_at_else_the_exact_delay():
     assert TD.use_moment({}, created, {"at_days": 0.5}) == datetime(2026, 10, 1, 22, 0, tzinfo=UTC)
 
 
-# -- F3 -------------------------------------------------------------------------------------------------------
+# -- the next state at the decision's own cutoff --------------------------------------------------------------
 
 
 def test_f3_a_later_cutoff_with_no_value_at_the_earlier_one_is_censored(monkeypatch, utc):
@@ -92,8 +91,8 @@ def test_f3_a_later_cutoff_with_no_value_at_the_earlier_one_is_censored(monkeypa
     assert steps.transitions == () and steps.censored.get(TD.CUTOFF_UNMATCHED) == 1
 
 
-# The next state valued at the decision's own cutoff: re-review F3 replaced the trim (``q − past_trim``) with the
-# candidates valued at the carried cutoff; its tests are in tests/test_ro6_codex_rereview.py.
+# The next state valued at the decision's own cutoff: the candidates valued at the carried cutoff, not a trim
+# (``q − past_trim``); its tests are in tests/test_ro6_codex_rereview.py.
 
 
 def test_f3_a_shared_cutoff_needs_no_trim(monkeypatch, utc):
@@ -112,7 +111,7 @@ def test_f3_no_carried_cutoff_leaves_the_rollouts_as_ro4s():
         assert "past_trim" not in row.terms
 
 
-# -- F4 -------------------------------------------------------------------------------------------------------
+# -- the residual's inputs at the decision's moment -----------------------------------------------------------
 
 
 def test_f4_a_diagnosis_queued_after_the_decisions_moment_never_enters_its_features(tmp_path, monkeypatch):
@@ -173,7 +172,7 @@ def test_f4_no_snapshot_leaves_the_residual_out():
                        frozen=stale)["status"] == "no_snapshot"
 
 
-# -- F5 -------------------------------------------------------------------------------------------------------
+# -- an imported result once known at its cutoff --------------------------------------------------------------
 
 
 def test_f5_the_contrasts_return_reader_admits_an_import_only_once_known(tmp_path):
@@ -184,7 +183,7 @@ def test_f5_the_contrasts_return_reader_admits_an_import_only_once_known(tmp_pat
     trace = {"evaluation": {"window_days": 9, "c0": 0.0, "uses": {"topics": [], "dated": [
         {"goal_id": "g", "lo": LO, "due_at": "2026-05-01T09:00:00Z", "omega": 1.0, "m0": 0.0}]}}}
     row = {**_row("d1", "2026-04-25T10:00:00Z", closes="2026-05-04T10:00:00Z"), "trace": trace}
-    # RO6's landing (ruling R4 on RO5's R1 and R10): a window reads as of its own closure, so the import (received
+    # A window reads as of its own closure, so the import (received
     # May 19) is d1's never (its window closed May 4) and d2's, whose window closes after it, once read after that.
     late = {**_row("d2", "2026-05-10T10:00:00Z", closes="2026-05-19T20:00:00Z"), "trace": trace}
     with repository.connection() as connection:
@@ -197,7 +196,7 @@ def test_f5_the_contrasts_return_reader_admits_an_import_only_once_known(tmp_pat
     assert after["d2"][0] is not None
 
 
-# -- F6 -------------------------------------------------------------------------------------------------------
+# -- the partial-history product runs over every decision -----------------------------------------------------
 
 
 def _windowed(monkeypatch, ratios: dict[str, float | None]) -> list[TD.Logged]:
@@ -226,7 +225,7 @@ def test_f6_a_window_with_a_decision_of_unknown_ratio_is_censored(monkeypatch):
     assert report["one_step"]["n"] == 1
 
 
-# -- F1 -------------------------------------------------------------------------------------------------------
+# -- an arm difference in observation is no contrast ----------------------------------------------------------
 
 
 def _cohort(n: int, *, censor: dict[str, float], seed: int = 3, rate: float = 0.05) -> tuple[list[TD.Logged], dict]:
@@ -259,8 +258,8 @@ def _contrasts(monkeypatch, rows, returns):
 def test_f1_an_arm_difference_in_observation_alone_is_no_contrast(monkeypatch):
     rows, returns = _cohort(20000, censor={SC.PRESENT_NEXT: 0.5})
     found, record = _contrasts(monkeypatch, rows, returns)
-    # About 0.5 before the first fix. Since the re-review (F1) a forced draw with no return leaves the contrast
-    # unidentified rather than corrected by an observed share (no observation probability is justified).
+    # Read as a contrast, the arm difference in observation gives about 0.5. A forced draw with no return leaves the
+    # contrast unidentified rather than corrected by an observed share (no observation probability is justified).
     assert LT.residual_weight(found, prior_sd=1.0, at="2026-11-01T00:00:00Z").w_hat == 0.0
     assert record["status"] == LT.UNIDENTIFIED and record["assigned"][SC.OFFER_STOP] == record["observed"][SC.OFFER_STOP]
     complete, record = _contrasts(monkeypatch, *_cohort(20000, censor={}))

@@ -1,4 +1,4 @@
-"""Router objective RO4, migration 246: ``router_objective_traces`` (spec_router_objective_v1 §8.8).
+"""Router objective, migration 246: ``router_objective_traces``.
 
 One append-only RECEIPT table, empty at the head; it changes nothing else.
 """
@@ -90,7 +90,7 @@ def test_246_adds_exactly_its_objects_and_the_table_is_append_only(tmp_path):
         after = {row[0]: row[1] for row in connection.execute("SELECT name, sql FROM sqlite_master")}
         assert connection.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
         assert set(after) - set(before) == RO4_ADDED_OBJECTS
-        # The contract versions' table is rebuilt (§8.5) with one more change class and nothing else.
+        # The contract versions' table is rebuilt with one more change class and nothing else.
         changed = {name for name in before if after.get(name) != before[name]}
         assert changed == {RO4_ALTERED_TABLE}
         assert after[RO4_ALTERED_TABLE] == before[RO4_ALTERED_TABLE].replace(

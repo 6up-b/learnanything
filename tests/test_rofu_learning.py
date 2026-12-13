@@ -1,12 +1,12 @@
-"""The follow-up batch, items 1 and 2: the memory model the objective's rollouts read. Fakes only.
+"""The follow-up batch: the memory model the objective's rollouts read. Fakes only.
 
-* **Item 1 (RO4's landing ruling R3)**: the rollouts draw ``γ`` and the reading curve from AD's posterior (RO5 §9 item
-  7 built the read through AD's read-only ``decision_state_fields(learning_moments=True)``; its reading map is RO4's R6
-  path), the trace at the tag holds the numbers beside their source, and the objective report says what the rollouts
-  read instead of the landing record's "priors".
-* **Item 2 (RO4's item 6)**: the Bayesian sensor combiner is also fitted on the traces' frozen sensors joined to
-  resolved cold outcomes (RO2's resolver), as of each decision through the availability predicate, with its labelled
-  prior; the trace names the combiner's version and fit size.
+* **Learning parameters**: the rollouts draw ``γ`` and the reading curve from AD's posterior (read through AD's
+  read-only ``decision_state_fields(learning_moments=True)``; its reading map is
+  ``adaptive_difficulty.reading.section_learning_objects``), the trace at the tag holds the numbers beside their
+  source, and the objective report says what the rollouts read instead of "priors".
+* **The combiner's outcomes**: the Bayesian sensor combiner is also fitted on the traces' frozen sensors joined to
+  resolved cold outcomes (the history forecaster's resolver), as of each decision through the availability predicate,
+  with its labelled prior; the trace names the combiner's version and fit size.
 """
 
 from __future__ import annotations
@@ -199,7 +199,7 @@ def test_the_combiner_is_fitted_on_trace_outcomes_at_the_tag_and_the_trace_names
     body = fitted.as_dict()
     assert body["fit_version"] == M.COMBINER_FIT_VERSION and body["n"] == fitted.n
     assert body["sources"]["join"]["version"] == CD.JOIN_VERSION
-    # Switched off at the tag: RO5's checks-only fit, the predecessor's record exactly.
+    # Switched off at the tag: the checks-only fit, the predecessor's record exactly.
     from tests.helpers import append_config_toml
     from learnloop.vault.loader import load_vault
 

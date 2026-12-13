@@ -35,9 +35,9 @@ FOLLOWUP_KEYS: dict[str, object] = {
     "ad_predictive_link": True,
     "carried_in_prefetch": True,
     "scope_extension": True,
-    # router speed, item 1 (its Codex review F1): a kill switch at the same tag
+    # router speed: a kill switch at the same tag
     "held_ad_link": True,
-    # router speed stage 2, items 1 and 4 (its Codex review F2): kill switches at the same tag
+    # router speed: two kill switches at the same tag
     "held_reading_map": True,
     "pooled_connections": True,
 }
@@ -45,7 +45,7 @@ FOLLOWUP_KEYS: dict[str, object] = {
 
 def test_the_successor_is_one_constant_after_ro6_and_the_latest():
     assert SUCCESSOR_CHAIN[SUCCESSOR_CHAIN.index(TAG) - 1] == OLD == "mvp-0.49"
-    # Teacher TE2 (mvp-0.51) landed after it and keeps it.
+    # Thirty-seven later tags follow it in the chain, up to the latest.
     assert TAG == "mvp-0.50" == SUCCESSOR_CHAIN[-38] and SUCCESSOR_CHAIN[-1] == LATEST_ALGORITHM_VERSION == "mvp-0.87"
 
 

@@ -1,8 +1,8 @@
-"""Router speed, landing ruling R2: the decision scope's commit-version watcher (``objective_inputs.decision_reads``;
-Codex review F2) is a read-only connection that never writes. Under the durability lane (WAL, ``synchronous=FULL``,
-a freshly initialised vault) it leaves no -wal frames of its own, never changes the journal header and holds no lock
-that blocks a writer: a writer commits (``BEGIN IMMEDIATE`` and ``BEGIN EXCLUSIVE``, with no busy wait) while the
-watcher is open, and a ``TRUNCATE`` checkpoint completes while it is open (it pins no snapshot).
+"""The decision scope's commit-version watcher (``objective_inputs.decision_reads``) is a read-only connection that
+never writes. Under the durability lane (WAL, ``synchronous=FULL``, a freshly initialised vault) it leaves no -wal
+frames of its own, never changes the journal header and holds no lock that blocks a writer: a writer commits (``BEGIN
+IMMEDIATE`` and ``BEGIN EXCLUSIVE``, with no busy wait) while the watcher is open, and a ``TRUNCATE`` checkpoint
+completes while it is open (it pins no snapshot).
 
 As with every other open connection, the app's own read-only watchers included (``reading_choice.fingerprint``,
 ``canonical_projection_rollout``), a writer that closes while the watcher is still open does not checkpoint on close;

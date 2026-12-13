@@ -1,11 +1,11 @@
-"""Router speed stage 2, item 4: SQLite connections reused within one objective job (``db.connection.
+"""SQLite connections reused within one objective job (``db.connection.
 reused_connections``, opened by the objective job, ``daily_plan.objective_job``).
 
 * The pool: one connection per database and mode serves every ``connect()`` of the scope's thread; other threads open
   their own; a connection in use is never handed out twice; a connection given back is reset as a fresh one (no
-  authorizer, its cursors finalized, any transaction its user left open rolled back) and the scope's end closes it;
-  one on which anything but reads ran (a PRAGMA with an argument, a write, DDL, ATTACH) is closed at release (landing
-  ruling R4). Inside an AD operation the connection carries that operation's guard and nothing after it.
+  authorizer, its cursors finalized, any transaction its user left open rolled back) and the scope's end closes it; one
+  on which anything but reads ran (a PRAGMA with an argument, a write, DDL, ATTACH) is closed at release. Inside an AD
+  operation the connection carries that operation's guard and nothing after it.
 * Under the durability lane (WAL, ``synchronous=FULL``): a writer commits with no busy wait while a pooled connection
   is idle, after a user left a write uncommitted, and a pooled reader sees every commit made since its previous user,
   even one whose cursor was left mid-read (no snapshot outlives its user).
@@ -91,7 +91,7 @@ def test_one_connection_per_database_and_mode_serves_the_scopes_thread(tmp_path)
         idle = [raw for raws_ in _pool().idle.values() for raw in raws_]
     with pytest.raises(sqlite3.ProgrammingError):
         idle[0].execute("SELECT 1")  # the scope's end closed every idle connection
-    assert type(connect(database, read_only=True)) is sqlite3.Connection  # outside the scope: as before
+    assert type(connect(database, read_only=True)) is sqlite3.Connection  # outside the scope: a plain connection
 
 
 def test_a_connection_given_back_is_reset_as_a_fresh_one(tmp_path):
@@ -255,11 +255,11 @@ def test_every_build_card_and_fit_of_the_jobs_is_the_same_with_the_pool(tmp_path
     print("ROSPEED2_COMPARED", json.dumps(compared))
 
 
-# -- Codex review F2: the pool is a serving change under the deadline, behind its own switch ------------------------
+# -- the pool is a serving change under the deadline, behind its own switch -----------------------------------------
 
 
 class _OpenCharged:
-    """A deterministic clock: one unit per sigmoid element evaluated (the rollouts' work, as router speed's F1 clock)
+    """A deterministic clock: one unit per sigmoid element evaluated (the rollouts' work)
     and ``per_open`` units per SQLite connection opened on the replay's own thread (what the pool saves)."""
 
     def __init__(self, per_open: int) -> None:
@@ -301,12 +301,12 @@ class _OpenCharged:
 @pytest.mark.slow
 @pytest.mark.real_draws  # its subject is how many draws refinement completes by a deadline
 def test_the_pool_completes_more_draws_by_one_deadline_and_switched_off_is_mains(tmp_path, monkeypatch):
-    """Codex review F2. One prefetch job's numeric policy, replayed on its own inputs with the LLM still out (so the
-    evaluation refines until the deadline): on a clock charged per sigmoid element and per connection opened, main's
-    code (no pool, ``held_reading_map`` off) completes its first 8 draws by a deadline that admits no more, and the
-    branch with both switches on completes more by the same deadline, so its choice can differ (the reason both are
-    serving changes in RO6's generator payload and the prefetch key). At a fixed number of draws the two are equal
-    bit for bit, and the job takes its pool from ``[router_objective] pooled_connections`` alone (``_pooled``)."""
+    """One prefetch job's numeric policy, replayed on its own inputs with the LLM still out (so the evaluation refines
+    until the deadline): on a clock charged per sigmoid element and per connection opened, main's code (no pool,
+    ``held_reading_map`` off) completes its first 8 draws by a deadline that admits no more, and the branch with both
+    switches on completes more by the same deadline, so its choice can differ (the reason both are serving changes in
+    the learned tail's generator payload and the prefetch key). At a fixed number of draws the two are equal bit for
+    bit, and the job takes its pool from ``[router_objective] pooled_connections`` alone (``_pooled``)."""
 
     from learnloop.adaptive_difficulty import reading_cache
     from learnloop.daily_plan import objective_chooser as OC
@@ -375,7 +375,7 @@ def test_the_pool_completes_more_draws_by_one_deadline_and_switched_off_is_mains
 def test_the_pool_and_the_held_map_follow_their_switches(tmp_path):
     """``[router_objective] pooled_connections`` and ``held_reading_map``: on at the follow-up batch's tag by default,
     off when switched off or at the predecessor's tag (served through the switches, tests/successor_switches.py);
-    both in RO6's generator payload and the prefetch boundary key."""
+    both in the learned tail's generator payload and the prefetch boundary key."""
 
     from contextlib import nullcontext
 
@@ -472,20 +472,20 @@ def test_the_job_opens_a_handful_of_connections(tmp_path, monkeypatch):
     monkeypatch.setattr(sqlite3, "connect", counting)
     monkeypatch.setattr(RouterRuntime, "start", start)
     _journey(tmp_path, version=ROUTER_FOLLOWUPS_ALGORITHM_VERSION)
-    # Landing ruling R4: a checkout that ran a PRAGMA with an argument (the repositories' ``table_info`` column
-    # checks) or a write (the job's model-call receipts) closes its connection, so a job opens about a dozen (5
-    # before R4; main: hundreds).
+    # A checkout that ran a PRAGMA with an argument (the repositories' ``table_info`` column checks) or a write (the
+    # job's model-call receipts) closes its connection, so a job opens about a dozen (5 when every checkout pooled;
+    # main: hundreds).
     assert opens and max(opens) <= 12, opens
     print("ROSPEED2_JOB_OPENS", json.dumps(opens))
 
 
-# -- landing ruling R4: a checkout that changed its connection's state never hands it out again --------------------
+# -- a checkout that changed its connection's state never hands it out again ---------------------------------------
 
 
 @pytest.mark.parametrize("read_only", [False, True], ids=["writable", "read_only"])
 def test_r4_a_pragma_set_during_a_checkout_never_reaches_the_next_user(tmp_path, read_only):
-    """Codex's verify, N1: checkout A sets ``query_only`` and ``reverse_unordered_selects`` and gives the connection
-    back; checkout B must not inherit either (main's reset restored a list of settings, not these). Landing ruling R4:
+    """Checkout A sets ``query_only`` and ``reverse_unordered_selects`` and gives the connection
+    back; checkout B must not inherit either (main's reset restored a list of settings, not these). So
     a connection on which a PRAGMA with an argument ran during a checkout (the authorizer's SQLITE_PRAGMA action) is
     closed at release, never pooled again."""
 
@@ -510,7 +510,7 @@ def test_r4_a_pragma_set_during_a_checkout_never_reaches_the_next_user(tmp_path,
 
 
 def test_r4_only_a_checkout_of_reads_is_pooled_again(tmp_path):
-    """R4's other half: a checkout whose statements were all reads (a PRAGMA without an argument is a read) gives its
+    """The other half: a checkout whose statements were all reads (a PRAGMA without an argument is a read) gives its
     connection back; a write, DDL or ATTACH (any statement other than reads and the pool's own resets) closes it."""
 
     database = _vault_db(tmp_path)
@@ -535,7 +535,7 @@ def test_r4_only_a_checkout_of_reads_is_pooled_again(tmp_path):
     assert not reused_after(["PRAGMA cache_size = 10"], read_only=True)
 
 
-# -- landing ruling R2: the numeric policy's seed excludes the two speed switches -----------------------------------
+# -- the numeric policy's seed excludes the two speed switches ------------------------------------------------------
 
 #: Main ccb6573987's FOLLOWUP_SWITCHES (the prefetch key's switch snapshot before this stage).
 _MAIN_SWITCHES = ("combiner_trace_outcomes", "merged_sessions", "consistent_review_draw", "monotone_combiner",
@@ -545,9 +545,9 @@ _MAIN_SWITCHES = ("combiner_trace_outcomes", "merged_sessions", "consistent_revi
 @pytest.mark.real_draws  # its subject is production's numeric seed
 @pytest.mark.parametrize("switches", ["off", "on"])
 def test_r2_the_numeric_seed_is_mains_whatever_the_speed_switches(tmp_path, monkeypatch, switches):
-    """Codex's verify, F2: at the tag with both switches off, the boundary identity differs from main's only by the
+    """At the tag with both switches off, the boundary identity differs from main's only by the
     two switches' entries in its snapshot, and the numeric seed was derived from it, so at eight draws (no deadline)
-    the real evaluator chose main ``a``, the branch ``b``. Landing ruling R2: both stay in the prefetch key, but the
+    the real evaluator chose main ``a``, the branch ``b``. So both stay in the prefetch key, but the
     numeric policy's seed is derived from the identity without them (they change no value at a fixed draw count), so
     its draws are main's: here every job's seed is main's, and its eight-draw evaluation is main's bit for bit."""
 

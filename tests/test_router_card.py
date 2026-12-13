@@ -1,6 +1,6 @@
 """Router R2a: ``LearnerStateCardV1``, built and stored at each boundary (never sent).
 
-* **G5, no leakage**: a planted reference solution, an unattempted stem on a
+* **No leakage**: a planted reference solution, an unattempted stem on a
   surface reserved for an assessment, exam material (by the one exam
   predicate, ``content.sources.exam_material``, and an ``exam_attempt``) and a grade held for review never reach the card's
   text or JSON; a held grade reads "held for review", never a score.
@@ -206,7 +206,7 @@ def test_payloads_older_than_the_retention_window_are_pruned(tmp_path, monkeypat
         assert connection.execute("SELECT COUNT(*) FROM router_decisions WHERE id = 'rd_old'").fetchone()[0] == 1
 
 
-# -- Codex review F6-F8: the card's past work, topic statuses and open problems ----
+# -- the card's past work, topic statuses and open problems ------------------------
 
 def _graded_under(env, attempt_id: str, item_id: str, *, prompt: str) -> str:
     """Grade ``attempt_id`` under a pinned contract whose revision showed ``prompt``."""
@@ -226,7 +226,7 @@ def _graded_under(env, attempt_id: str, item_id: str, *, prompt: str) -> str:
 
 
 def test_past_work_shows_the_revision_it_answered_never_todays_edit(tmp_path, monkeypatch):
-    """Review F6: an answered item is edited afterwards. The card shows the
+    """An answered item is edited afterwards. The card shows the
     question from the attempt's pinned contract, never the current prompt; an
     attempt whose revision cannot be established shows no question."""
 
@@ -243,7 +243,7 @@ def test_past_work_shows_the_revision_it_answered_never_todays_edit(tmp_path, mo
 
 
 def test_failed_or_assisted_work_is_never_demonstrated(tmp_path, monkeypatch):
-    """Review F7: a graded attempt is not a demonstration. An incorrect,
+    """A graded attempt is not a demonstration. An incorrect,
     hinted, primed attempt is assisted-only; unassisted work without
     capability credit is attempted, not demonstrated; only the authoritative
     classification (the Today headline's) says demonstrated."""
@@ -271,7 +271,7 @@ def test_only_the_authoritative_classification_says_demonstrated(tmp_path, monke
 
 
 def test_a_resolved_promoted_misconception_is_not_an_open_problem(tmp_path, monkeypatch):
-    """Review F8: a validated cause whose promoted misconception has been
+    """A validated cause whose promoted misconception has been
     resolved is closed, exactly as the daily plan's own predicate says; an
     open one stays, with its supporting evidence ids."""
 

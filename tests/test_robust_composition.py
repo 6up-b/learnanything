@@ -1,5 +1,4 @@
-"""P0.3 (spec_p0_measurement_correctness §4.2, §9.2/§9.3): robust composition,
-deterministic ensemble, robust ranking/stop/agreement/abstention."""
+"""Robust composition, deterministic ensemble, robust ranking/stop/agreement/abstention."""
 
 from __future__ import annotations
 
@@ -57,7 +56,7 @@ def _ensemble(rows, tag: str, diag: float = 0.85) -> rc.Ensemble:
 
 
 def test_ensemble_is_deterministic_and_byte_stable():
-    """Same pinned hashes -> identical ensemble members (§1.4, §9.1 replay)."""
+    """Same pinned hashes -> identical ensemble members (so replay reproduces them)."""
 
     a = _ensemble(_DISCRIMINATING, "disc")
     b = _ensemble(_DISCRIMINATING, "disc")
@@ -79,7 +78,7 @@ def test_composition_marginalizes_true_class():
 
 def test_discriminating_instrument_wins_and_acts():
     """A discriminating instrument clears the 90% agreement gate with a positive
-    robust advantage -> the action fires (§4.2 winner robustness + agreement)."""
+    robust advantage -> the action fires (winner robustness + agreement)."""
 
     disc = _ensemble(_DISCRIMINATING, "disc")
     flat = _ensemble(_FLAT, "flat")
@@ -95,8 +94,7 @@ def test_discriminating_instrument_wins_and_acts():
 
 def test_indistinguishable_candidates_abstain():
     """Statistically tied candidates fail the robust winner test -> the selector
-    abstains with 'couldnt_reliably_distinguish' rather than a fragile pick
-    (§4.2, §9.3 bullet 1)."""
+    abstains with 'couldnt_reliably_distinguish' rather than a fragile pick."""
 
     tied = [
         ("c1", _ensemble(_FLAT, "c1"), 45.0),
@@ -109,7 +107,7 @@ def test_indistinguishable_candidates_abstain():
 
 
 def test_uninformative_instrument_triggers_stop():
-    """When robust EVSI is below the time+burden cost, the stop rule fires (§4.2)."""
+    """When robust EVSI is below the time+burden cost, the stop rule fires."""
 
     flat = _ensemble(_FLAT, "flat")
     decision = rc.evaluate_selection(
@@ -124,8 +122,8 @@ def test_robust_quantile_is_lower_tail():
 
 
 def test_robust_quantile_uses_nearest_rank_ceil():
-    """L4: nearest-rank (ceil) indexing -- idx = ceil(q*n)-1. For n=15, q=0.10,
-    q*n=1.5 -> rank 2 -> the 2nd smallest value, not the 1st (the old floor idx)."""
+    """Nearest-rank (ceil) indexing -- idx = ceil(q*n)-1. For n=15, q=0.10,
+    q*n=1.5 -> rank 2 -> the 2nd smallest value, not the 1st (a floor index's)."""
 
     values = [v / 15 for v in range(1, 16)]  # 1/15 .. 15/15
     assert rc.robust_quantile(values, 0.10) == pytest.approx(2 / 15)

@@ -1,6 +1,6 @@
-"""Router objective RO5 §9 item 2: randomized cold checks, embedded by default, and their scores. Fakes only.
+"""Router objective: randomized cold checks, embedded by default, and their scores. Fakes only.
 
-The spec's listed tests: the same seed draws the same; the draw does not change with the action or either policy's
+The core properties: the same seed draws the same; the draw does not change with the action or either policy's
 output; ``r_L`` matches the eligible count; no protected or exam-reserved item is ever drawn; ``"off"`` and the
 predecessor serve identically (``tests/test_ro5_stop_coin.py`` with every arm off); the replaced item returns to the
 pool. Beside them: the frame places the check at the day's first practice slot outside the mix, an ordinary
@@ -94,7 +94,7 @@ def test_the_check_takes_the_first_practice_slot_outside_the_mix_with_no_label(t
     block = next(b for b in record.blocks if b.id == planned["block_id"])
     first = sorted(block.items, key=lambda item: item.position)[0]
     assert first.practice_item_id == planned["practice_item_id"] and first.origin == C.ORIGIN
-    # Codex re-review F2: the day's first block is the check's own, placed before any decision of the day.
+    # The day's first block is the check's own, placed before any decision of the day.
     ordered = sorted(record.blocks, key=lambda b: b.ordinal)
     assert ordered[0].id == block.id and [item.origin for item in block.items] == [C.ORIGIN]
     assert planned["placed"] == "before_the_boundary_decision" and planned["replaced"] is None
@@ -121,7 +121,7 @@ def test_completion_is_scored_by_the_label_and_help_makes_it_a_non_success(tmp_p
     env = _env(tmp_path)
     run(env)
     with env.repository.connection() as connection:
-        # The fake answers are ungraded: no label, never a zero (Codex review F1).
+        # The fake answers are ungraded: no label, never a zero.
         answered = [entry for entry in C.resolve(connection, through=env.today()) if entry.attempt_id]
         assert answered and all(entry.status == C.EXCLUDED_UNGRADED and entry.outcome is None for entry in answered)
     grade_checks(env, 1.0)
@@ -182,7 +182,7 @@ def test_off_draws_nothing_and_a_day_with_no_session_counts_toward_the_completio
     assert _check_rows(off) == []
     env = _env(tmp_path / "on")
     los = list(OI.population(env.vault, env.repository, env.now_iso()))
-    # Drawn on its own date (landing ruling R1: a read as of a date sees only what was assigned by then).
+    # Drawn on its own date (a read as of a date sees only what was assigned by then).
     C.draw_day(env.vault, env.repository, local_date="2026-01-01", now_iso="2026-01-01T12:00:00Z",
                topics={lo: 1 / 90 for lo in los}, eligible_items=lambda _los, _ex: {lo: ["x"] for lo in los})
     with env.repository.connection() as connection:

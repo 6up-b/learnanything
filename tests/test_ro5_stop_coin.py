@@ -1,4 +1,4 @@
-"""Router objective RO5 §9 item 1: the stop coin, κ0's hand-over and stop's return model. Fakes only.
+"""Router objective: the stop coin, κ0's hand-over and stop's return model. Fakes only.
 
 * **The coin** is drawn on its own uniform, independent of the mix's draw and of either policy's output; its
   three arms have exact probabilities ``p, p, 1 − 2p``; the served distribution is exact (Monte Carlo agrees);
@@ -67,7 +67,7 @@ def test_the_coin_never_depends_on_the_mix_or_either_policy():
         assert (a.arm, a.u) == (b.arm, b.u)
     assert not SC.eligible(["a", "b"], session_minutes=5.0) and not SC.eligible([SC.STOP], session_minutes=5.0)
     assert SC.eligible(SUPPORT, session_minutes=5.0)
-    # Landing ruling R4: the session's opening boundary (no active minute) is not a stop decision.
+    # The session's opening boundary (no active minute) is not a stop decision.
     assert not SC.eligible(SUPPORT, session_minutes=0.0)
 
 
@@ -91,7 +91,7 @@ def test_serving_records_each_coin_with_its_exact_probability_and_availability(t
     run(env)
     decided = [row for row in rows(env) if row["policy"] == mix.POLICY]
     coins = {row["unit_id"]: row for row in _assignments(env)}
-    # Every decision but the session's opening one (landing ruling R4: no active minute yet) carries its coin.
+    # Every decision but the session's opening one (no active minute yet) carries its coin.
     assert decided and decided[0]["id"] not in coins and set(coins) == {row["id"] for row in decided[1:]}
     with env.repository.connection() as connection:
         traces = {row["decision_id"]: store.trace(connection, row["decision_id"]) for row in store.traces(connection)}
@@ -188,7 +188,7 @@ def test_kappa_stays_the_seed_until_a_randomized_offer_has_a_response(tmp_path):
 
 
 def test_a_planted_return_slope_is_recovered():
-    """Through the coin alone (Codex review F3): the offer moves where sessions end, the return follows the
+    """Through the coin alone: the offer moves where sessions end, the return follows the
     minutes at a planted slope; ``tests/test_ro5_codex_review.py`` holds the confounded case."""
 
     import random

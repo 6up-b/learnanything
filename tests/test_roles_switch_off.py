@@ -1,10 +1,10 @@
-"""RW4e's kill switches restore a12ba5ba9's Reader byte for byte (spec §7.9, §12).
+"""The role switches, off, restore a12ba5ba9's Reader byte for byte.
 
 With ``roles.on_demand_enabled`` and ``roles.positive_filter_enabled`` off,
 the library answer, its organizer notes and request, cue discovery (its
 judge's requests, links and ledger) and the sources service's
 ``find_sources`` (the ``roles`` filter and the intents' lists) answer exactly
-what the base tree (``a12ba5ba9``, the RW4d landing, before any RW4e code)
+what the base tree (``a12ba5ba9``, before any role proposal code)
 answered for the same vault, **although the tip's vault holds role proposals
 on several of the passages** (written before the run, as the batch labeller
 would). Neither judge writes a proposal while ``on_demand_enabled`` is off.
@@ -35,7 +35,7 @@ WRITE = os.environ.get("RW4E_WRITE_GOLDEN") == "1"
 PROPOSAL_TABLES = ["source_objects", "source_object_versions", "source_object_citations", "source_object_relations"]
 QUESTION = "why does the determinant change sign when two rows are swapped"
 #: The proposals the tip's vault holds before the run: a contrast on the
-#: row-swap passage RW3b's misconception targets, an intuition and a
+#: row-swap passage the cue discovery's misconception targets, an intuition and a
 #: definition on prose, a worked example, a counterexample in the other book,
 #: an explanation on an exercise and on a solution (exclusions stay).
 SEEDED = (
@@ -104,8 +104,8 @@ def _record(tmp_path: Path) -> dict[str, Any]:
     from learnloop.source_retrieval import passage_cues as PC
 
     paths, repository, _spans = build_cue_vault(tmp_path / "vault")
-    # The golden's fixed input is the base tree's vault, whose basic vault was mvp-0.6 (refactor D2a moved the
-    # tip's to the head): keep the input at that tag, so the pin compares code, not vaults.
+    # The golden's fixed input is the base tree's vault, whose basic vault was mvp-0.6 (the tip's is at the
+    # head): keep the input at that tag, so the pin compares code, not vaults.
     set_algorithm_version(paths, OLD_BASIC_VAULT_TAG)
     # At that tag state sync opened an opening probe episode per LO (no placement), whose hypotheses the cue
     # discovery reads; placement's switch serves that now (its off-branch is the predecessor's sync).

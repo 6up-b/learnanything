@@ -1,14 +1,14 @@
-"""Router objective RO5, Codex re-review (job 20261105-094834-nrtIdK): each finding reproduced by a test that fails
-on the pre-fix source (``059cc15325``). Fakes, in-memory SQLite and synthetic vaults only; no model is asked.
+"""Router objective, the randomized checks and the return model: each defect reproduced by a test that fails on the
+source before its fix (``059cc15325``). Fakes, in-memory SQLite and synthetic vaults only; no model is asked.
 
-* F2 (reopened): the day's check is administered before any decision of the day, so it never depends on what a
+* The day's check is administered before any decision of the day, so it never depends on what a
   decision draws (a practice block, a reading, a stop).
-* F3 (reopened), F9: the return model's uncertainty is the sessions' own estimating contributions; opposing coins in
+* The return model's uncertainty is the sessions' own estimating contributions; opposing coins in
   one session, or a couple of busy and free sessions, never give a certain slope.
-* F8: a vanishing first stage leaves the prior; a strong instrument far from the prior keeps its resolution.
-* F4 (reopened): scoring and serving build one set of sessions (a Reader interval spanning two attempts is one
-  session on both clocks); the serving clock is RO4's walk-back exactly.
-* F10: a completion rate read at a past date never moves with later assignments or later answers.
+* A vanishing first stage leaves the prior; a strong instrument far from the prior keeps its resolution.
+* Scoring and serving build one set of sessions (a Reader interval spanning two attempts is one
+  session on both clocks); the serving clock is the objective's walk-back exactly.
+* A completion rate read at a past date never moves with later assignments or later answers.
 """
 
 from __future__ import annotations
@@ -34,7 +34,7 @@ from tests.ro4_objective_serving_helpers import policy_answer
 from tests.ro5_checks_helpers import _env, _row, _trace, grade_checks
 
 
-# -- F2 ------------------------------------------------------------------------------------------------------
+# -- the day's check comes before any decision ---------------------------------------------------------------
 
 
 def _slots(env):
@@ -84,7 +84,7 @@ def test_f2_the_same_assignment_administers_the_same_item_whatever_the_policies_
         assert planned["placed"] == "before_the_boundary_decision"
 
 
-# -- F3 (reopened) and F9 -------------------------------------------------------------------------------------
+# -- the return model's uncertainty ---------------------------------------------------------------------------
 
 
 P_ARM = 0.05
@@ -136,7 +136,7 @@ def test_f9_a_few_sessions_never_make_the_slope_certain():
         assert fitted.variance >= 0.02 * PRIOR_VARIANCE, (fitted, len({r.session_id for r in rows}))
 
 
-# -- F8 ------------------------------------------------------------------------------------------------------
+# -- a vanishing first stage leaves the prior ----------------------------------------------------------------
 
 
 def test_f8_a_vanishing_first_stage_leaves_the_prior_never_an_extreme_certain_slope():
@@ -167,7 +167,7 @@ def test_f8_a_strong_instrument_far_from_the_prior_keeps_its_resolution():
     assert fitted.mean == pytest.approx(1.6, abs=0.03) and 0 < fitted.variance < 1e-3
 
 
-# -- F4 (reopened) --------------------------------------------------------------------------------------------
+# -- one set of sessions for scoring and serving --------------------------------------------------------------
 
 
 def _clock_db(attempts=(), reader=()):
@@ -199,7 +199,7 @@ def test_f4_a_reader_interval_spanning_two_attempts_is_one_session_on_both_clock
 
 
 def _walk_back(spans, *, now, gap_minutes):
-    """RO4's serving clock as it was written (the walk back from ``now``), for the byte-identity check."""
+    """The objective's serving clock as it was written (the walk back from ``now``), for the byte-identity check."""
 
     end = datetime.fromisoformat(now.replace("Z", "+00:00"))
     spans = sorted(spans, key=lambda span: span[1], reverse=True)
@@ -232,7 +232,7 @@ def test_f4_the_shared_construction_serves_ro4s_session_minutes_exactly():
         assert (minutes, start) == expected  # bit for bit: the same set, the same summation order
 
 
-# -- F10 -----------------------------------------------------------------------------------------------------
+# -- a past completion rate never moves ----------------------------------------------------------------------
 
 
 def _shift(day: str, days: int) -> str:
