@@ -1,11 +1,11 @@
-"""AD2+AD3 composed with DL2's intent (the compose fix round; Opus composition verify of a84767d65).
+"""Adaptive difficulty composed with the learner's intent.
 
-* F1 (High): a DL2 choice (a commitment) never turns AD's slot draw off. The incumbent's frame and
+* An intent choice (a commitment) never turns AD's slot draw off. The incumbent's frame and
   snapshot path reads the commitment tables, and the depth policy and envelope versions, in the
   incumbent's scope; every table on that path is classified and every module on it is a named
   incumbent reader, so the slot draw runs with zero guard denials.
-* F2 (Medium): an AD candidate passes the plan pool's own per-item predicate
-  (``scheduler.pool_admission``: the routine gate, DL2's intent gate and the build's gates), asked
+* An AD candidate passes the plan pool's own per-item predicate
+  (``scheduler.pool_admission``: the routine gate, the intent gate and the build's gates), asked
   in the serve transaction, so AD never serves, nor clears the deferral of, an item the incumbent
   would withhold.
 * The incumbent hands AD only a facts record (``slot_facts_schema.SlotFacts``: members, refusals, cold items and
@@ -191,7 +191,7 @@ REAL_CHOICES = (
 @pytest.mark.parametrize("router", sorted(ROUTERS))
 @pytest.mark.parametrize("choices", REAL_CHOICES, ids=["+".join(c[2] for c in cs) for cs in REAL_CHOICES])
 def test_the_real_scheduler_lane_with_commitments(tmp_path, monkeypatch, observed, router, choices):
-    """The AD lane through the sidecar's plan RPCs and the real scheduler (no fake pool), with DL2
+    """The AD lane through the sidecar's plan RPCs and the real scheduler (no fake pool), with intent
     commitments: zero guard denials, AD draws (a serve selection or a commission), and no served
     step is an item intent withholds. The fake-pool lanes above missed the scheduler's own reads
     (its request set reads ``question_promotions``): this lane is the one that found them."""

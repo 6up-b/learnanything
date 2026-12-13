@@ -1,9 +1,8 @@
-"""P2 causal attribution -- the end-to-end acceptance walk (contract §9, §10d).
+"""Causal attribution -- the end-to-end acceptance walk.
 
-Contract §10d is the reason this file exists: measured against the live
-``fixtures/linear_algebra`` vault the causal lane has **never run** -- zero
-``causal_hypotheses`` rows, zero probe attempts, three retired P0-era facet-pair
-factors.  Nothing in any vault's history exercises this lane, so this test is not
+The reason this file exists: measured against a real vault the causal lane had
+**never run** -- zero ``causal_hypotheses`` rows, zero probe attempts, three
+retired facet-pair factors from an older model.  Nothing in any vault's history exercises this lane, so this test is not
 a regression guard on observed behaviour; it is the *only* end-to-end evidence
 the lane works at all.  It therefore authors everything and inherits nothing.
 
@@ -19,11 +18,11 @@ Every step goes through a real entry point -- ``apply_attempt``,
 (which is ``enter_episode`` -> ``commit_presentation``),
 ``classify_probe_response``, ``record_unresolved_cause_self_report``,
 ``record_delayed_cold_verification``.  There are no hand-built receipt or
-cause-set dicts anywhere in the walk: hand-built dicts are exactly how the
-original P2 dead code passed review, and a test that builds its own inputs
+cause-set dicts anywhere in the walk: hand-built dicts are exactly how dead code
+passes review, and a test that builds its own inputs
 cannot tell a wired lane from an inert one.
 
-Two facts constrain the authoring (both established during this review):
+Two facts constrain the authoring:
 
 * the mvp-0.7 golden path is **self-graded** and authors zero repair
   suggestions, so ``repair_classes == []`` and no cause set is ever divergent.
@@ -35,8 +34,8 @@ Two facts constrain the authoring (both established during this review):
   ``support_authority = "unavailable_single_attempt"``. One response cannot
   manufacture validator-owned support.
 
-The classification -> resolution edge was the last open link and is now closed:
-``record_probe_classification`` writes the §7 discriminating-observation receipt
+The classification -> resolution edge: ``record_probe_classification`` writes the
+discriminating-observation receipt
 and resolves the factor on an admitted ``matched_single``.  The walk goes
 through it, so a regression that makes a classification inert again fails here
 rather than passing quietly.  What the edge will NOT do is asserted alongside:
@@ -243,8 +242,8 @@ def test_causal_disambiguation_end_to_end_acceptance(tmp_path):
     # 8 -- the classification -> resolution edge.  `classify_probe_response` is
     #      a pure read; `record_probe_classification` is what ACTS on the
     #      verdict, and it is the only channel through which diagnosis support
-    #      may move (§6, §7).  Before this existed the walk had to close the
-    #      factor through the learner self-report instead, which is a different
+    #      may move.  Without it the walk would have to close the factor
+    #      through the learner self-report instead, which is a different
     #      evidence channel entirely.
     observation = record_probe_classification(
         repository,
@@ -266,7 +265,7 @@ def test_causal_disambiguation_end_to_end_acceptance(tmp_path):
 
     # 8b -- the authority the sensor did NOT earn.  A model-extracted feature
     #       vector is real discriminating evidence and may veto a route, but it
-    #       is not a deterministic verifier and must never PROMOTE one (§2.1).
+    #       is not a deterministic verifier and must never PROMOTE one.
     assert observation.support_authority is None
     receipt_row = repository.causal_discriminating_observation(
         observation.observation_id
@@ -334,7 +333,7 @@ def test_causal_disambiguation_end_to_end_acceptance(tmp_path):
     assert verification["source_surface_family"] != verification["cold_surface_family"]
 
     # 10 -- ZERO diagnosis delta.  A successful repair never retroactively proves
-    #       the diagnosis (§6.2 hard invariant).
+    #       the diagnosis (a hard invariant).
     assert verification["diagnosis_support_update"]["delta"] == 0.0
     assert "does not retroactively prove" in (
         verification["diagnosis_support_update"]["reason"]
@@ -408,9 +407,9 @@ def test_diagnosis_support_moves_only_on_independent_discriminating_evidence(tmp
 def test_an_instrument_that_did_not_discriminate_resolves_nothing(tmp_path):
     """``all_bundles_matched`` is the INSTRUMENT failing, not open-set evidence.
 
-    Agent A3 split this outcome out of the old ``ambiguous`` verdict precisely
-    because "every prediction fits" and "no prediction fits" had been
-    indistinguishable, and only the second is evidence for ``H_OTHER``.
+    It is an outcome of its own, apart from ``ambiguous``, because "every
+    prediction fits" and "no prediction fits" must be distinguishable: only the
+    second is evidence for ``H_OTHER``.
     """
 
     vault, repository, _paths = _acceptance_vault(tmp_path)
@@ -629,7 +628,7 @@ def test_a_deterministic_sensor_earns_validator_owned_and_resolves_the_factor(tm
     )
     assert len(repository.causal_discriminating_observations(factor_id=factor_id)) == 1
 
-    # ...and the §8 two-tailed watch can now see the edge is alive.
+    # ...and the two-tailed watch can now see the edge is alive.
     health = causal_lane_health(repository)
     channels = {row["channel"]: row for row in health["channels"]}
     assert channels["discriminating_observations"]["total"] == 1
@@ -643,7 +642,7 @@ def test_auto_classification_declines_a_sensor_it_cannot_read(tmp_path):
 
     The default instrument declares a semantic feature. Handing the exact-key
     matcher a criterion-outcome vector instead would report ``no_bundle_matched``
-    -- which §3.5 defines as evidence FOR ``H_OTHER`` -- from a probe no sensor
+    -- which is evidence FOR ``H_OTHER`` -- from a probe no sensor
     ever read. The hook must record nothing at all.
     """
 
@@ -802,7 +801,7 @@ def _single_cause_failure(vault, repository, *, attempt_id="att_single_cause"):
 def test_one_authored_cause_is_unioned_with_the_synthesized_arms(tmp_path):
     """Projection v3.  The model's own asserted cause must be an ARM.
 
-    Before the fix ``_open_candidate_causes`` REPLACED the single authored cause
+    The defect: ``_open_candidate_causes`` REPLACED the single authored cause
     with one synthesized facet-target cause per criterion target.  The authored
     cause was still minted as a ``causal_hypotheses`` row -- so it looked
     present -- but ``build_causal_hypothesis_set`` reads the FACTOR's arms, and
@@ -810,7 +809,7 @@ def test_one_authored_cause_is_unioned_with_the_synthesized_arms(tmp_path):
     tested a set that excluded the one cause the diagnosis actually claimed, and
     no administered probe could confirm or refute it.
 
-    Fixing this changes projected cause sets, which is why it lands with a
+    Fixing this changes projected cause sets, which is why it comes with a
     ``CANONICAL_PROJECTION_VERSION`` bump rather than as a silent correction.
     """
 
@@ -898,13 +897,12 @@ def test_projection_version_names_the_open_cause_union(tmp_path):
     """The version bump is the replay boundary; a rebuild records it.
 
     ...and the FIRST-ever rebuild is a boundary too, whenever it recomputed
-    estimates the learner had already seen.  Every real vault is in exactly that
-    position: ``fixtures/linear_algebra`` carries 22 attempts and ZERO
-    ``derived_state_rebuilds`` rows, so the projection cutover's first rebuild
-    would have recomputed months of visible estimates and told the learner
-    nothing.  A silent state change is the failure mode
-    (`spec_diagnostic_augmentation_v1.md` A6: the system must be able to say it
-    was wrong), and skipping the first row unconditionally is what made it one.
+    estimates the learner had already seen.  A real vault with attempts and ZERO
+    ``derived_state_rebuilds`` rows is in exactly that position: its first
+    rebuild would recompute months of visible estimates and tell the learner
+    nothing.  A silent state change is the failure mode (the system must be able
+    to say it was wrong), and skipping the first row unconditionally would make
+    it one.
     """
 
     from learnloop.substrate.canonical_projection import CANONICAL_PROJECTION_VERSION
@@ -914,8 +912,8 @@ def test_projection_version_names_the_open_cause_union(tmp_path):
     # Pinned deliberately so changing what the fold derives is always a conscious
     # bump. Each version supersedes without replacing: the open-cause UNION
     # semantics (v3), item-declared capability for compiled criterion targets
-    # (v4), and v5's Meas §3.A1 guards (supporting credit requires A6 trace
-    # evidence; per-cell embedded-share cap) all remain in force, v6 makes
+    # (v4), and v5's guards (supporting credit requires trace evidence;
+    # per-cell embedded-share cap) all remain in force, v6 makes
     # absent grading evidence inert, v7 carries priming provenance into replay,
     # and v8 separates certification eligibility from the assistance display so
     # pure diagnostics / recorded near clones cannot certify. Update this literal
@@ -946,8 +944,8 @@ def test_projection_version_names_the_open_cause_union(tmp_path):
     ] == [f"recalibration:{first_only[0]['id']}"]
 
     # ...and a vault rebuilt ACROSS the v2 boundary surfaces that crossing as
-    # its own entry, which is what the learner review feed renders (A4's
-    # wiring).  Recorded an hour earlier, so it sorts ahead of the v3 rebuild.
+    # its own entry, which is what the learner review feed renders.  Recorded
+    # an hour earlier, so it sorts ahead of the v3 rebuild.
     repository.record_derived_state_rebuild(
         scope="all",
         learning_object_ids=[LO_ID],
@@ -991,7 +989,7 @@ def test_a_first_rebuild_with_nothing_to_replay_narrates_nothing(tmp_path):
     assert repository.derived_state_rebuild_version_changes() == []
 
 
-# --- §8: the metric that would have caught this -----------------------------
+# --- the metric that would have caught this ---------------------------------
 
 
 def test_causal_lane_health_watches_both_tails_and_pins_the_tier_one_basis(tmp_path):
@@ -1029,7 +1027,7 @@ def test_causal_lane_health_watches_both_tails_and_pins_the_tier_one_basis(tmp_p
     assert support["missing"] == 0
     # (one receipt, two concrete hypotheses under it)
     assert health["support_authorities"] == {"unavailable_single_attempt": 1}
-    # ...while the repair mapping IS filled, which is what wave 2 fixed.  A
+    # ...while the repair mapping IS filled.  A
     # metric that could not tell these two channels apart is the metric that
     # let the inert lane through.
     repair = channels["repair_mapping"]

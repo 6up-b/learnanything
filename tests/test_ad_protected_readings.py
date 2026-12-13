@@ -1,5 +1,4 @@
-"""The AD23 redesign round 8 (Option B): a reading the withheld material touches is ABSENT for AD's
-reading signals. The closing test (it replaces round 7's ``test_ad_never_extracted.py``).
+"""A reading the withheld material touches is ABSENT for AD's reading signals.
 
 The oracle is an exact ROW DELETION (``tests.ad_ingest_fakes.delete_reading``): the same vault
 with that reading's blocks, units, assets and reading events deleted, its items kept. No model of
@@ -16,7 +15,8 @@ Asserted:
    incumbent's own (``role_keys``, ``learning_objects_for_*`` on the raw repository);
 4. items from visible spans of a mixed reading are not over-withheld;
 5. the epoch flips on marking and on release, and receipts and the dose arm follow;
-6. verify 18's four probes, each passing or moot under B.
+6. four probes (Marker's TOC units, raw section membership, Markdown's level-two fallback, reading order),
+   each passing or moot by absence.
 
 Fakes only: no network, no model call.
 """
@@ -344,8 +344,8 @@ def test_marking_and_release_flip_the_epoch_and_the_reading_with_it(tmp_path, st
 
 
 def test_probe_marker_toc_page_range_units(tmp_path):
-    """F1 (Marker TOC units): a withheld "Exercises" header opened a page-range unit labelled with
-    its own text over visible blocks. Under B the reading is absent: no unit, label or mapping of it
+    """Marker TOC units: a withheld "Exercises" header opened a page-range unit labelled with
+    its own text over visible blocks. The reading is absent: no unit, label or mapping of it
     reaches AD, as in the deleted copy (moot by absence)."""
 
     elements = [Element("header", "Chapter 2 Matrices", 1, 0), Element("text", TEXTS[3], 1, 0),
@@ -364,8 +364,8 @@ def test_probe_marker_toc_page_range_units(tmp_path):
 
 
 def test_probe_raw_section_membership_in_the_dose_arm(tmp_path):
-    """F3 (raw section membership): the dose arm read a section's spans from the raw reading. Under
-    B ``section_spans`` reads only through the chokepoint: nothing for a mixed reading, and the
+    """Raw section membership: the dose arm read a section's spans from the raw reading.
+    ``section_spans`` reads only through the chokepoint: nothing for a mixed reading, and the
     boundary is ineligible before any draw (passes)."""
 
     from learnloop.adaptive_difficulty import dose as D
@@ -405,9 +405,9 @@ def test_probe_markdown_level_two_fallback(tmp_path):
 
 
 def test_probe_candidates_are_taken_in_reading_order_not_span_id_order(tmp_path):
-    """F2 (positional span ids): with ten or more blocks "s10" sorts before "s9". The dose arm takes
+    """Positional span ids: with ten or more blocks "s10" sorts before "s9". The dose arm takes
     its extra worked example in reading order (the stored ordinal) on a clean reading (passes;
-    failed before at 8c404d2b2: the first example by span-id string was offered)."""
+    failed before: the first example by span-id string was offered)."""
 
     from learnloop.adaptive_difficulty import dose as D
     from learnloop.adaptive_difficulty.operation import ad_operation
@@ -431,12 +431,12 @@ def test_probe_candidates_are_taken_in_reading_order_not_span_id_order(tmp_path)
 
 @pytest.mark.parametrize("style", STYLES)
 def test_attempt_evidence_from_a_visible_span_of_a_mixed_reading_is_unchanged(tmp_path, style):
-    """Round 8 follow-up (F1): an item on a visible span of a reading; its attempt had practice-time
+    """An item on a visible span of a reading; its attempt had practice-time
     help (a tutor question bound to the attempt, whose delivery cites the item's own source span),
     a reveal from that help, and an assessment contract the help names. Marking ANOTHER unit of the
     reading held out (the reading becomes mixed) changes none of it: the question, its reveal, the
     replay's attempt (its help-shaped outcome category) and the contract are what they were while
-    the reading was clean (failed before at c4e119060: the practice question was withheld as a
+    the reading was clean (failed before: the practice question was withheld as a
     reading event, and its reveal, the outcome category and the contract with it)."""
 
     import json
@@ -496,9 +496,9 @@ def test_attempt_evidence_from_a_visible_span_of_a_mixed_reading_is_unchanged(tm
 
 
 def test_a_practice_interaction_event_is_not_a_reading_event(tmp_path):
-    """Round 8 follow-up: only a Reader or library interaction event is a reading event; a
-    practice-time event whose payload names the reading is not withheld with it (failed before at
-    c4e119060: every event naming the reading was)."""
+    """Only a Reader or library interaction event is a reading event; a
+    practice-time event whose payload names the reading is not withheld with it (failed before:
+    every event naming the reading was)."""
 
     import json
     import sqlite3
@@ -526,10 +526,10 @@ def test_a_practice_interaction_event_is_not_a_reading_event(tmp_path):
 
 
 def test_a_reader_question_anchored_by_note_on_a_mixed_reading_is_withheld(tmp_path):
-    """Round 8 follow-up (L1): a Reader question anchored on a VISIBLE block of a mixed reading by
+    """A Reader question anchored on a VISIBLE block of a mixed reading by
     its note id alone (``span:ext/span``, no recorded context) is a reading event of that reading:
-    withheld; the same anchor on a practice question is attempt evidence: kept (failed before at
-    c4e119060: the anchor was judged by its block, so the Reader question passed)."""
+    withheld; the same anchor on a practice question is attempt evidence: kept (failed before: the
+    anchor was judged by its block, so the Reader question passed)."""
 
     import sqlite3
 

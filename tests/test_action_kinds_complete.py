@@ -46,7 +46,7 @@ def test_action_kind_has_a_rollout_effect(kind):
 
 
 def test_a_probe_with_a_diagnostic_payload_has_its_effect_through_the_successor_evaluator():
-    """The same kind with a payload (G2): the rollouts refuse it, and the successor evaluator values it with a state
+    """The same kind with a payload: the rollouts refuse it, and the successor evaluator values it with a state
     or ledger effect (its policy's path differs from acting now with no repair)."""
 
     model = _model(undated_density=1.0)

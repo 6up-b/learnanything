@@ -1,8 +1,8 @@
-"""Adaptive difficulty AD3: monitoring, never gating (spec §10.4, D3; G-AD3-3, the integration side of G-AD3-9).
+"""Adaptive difficulty: monitoring, never gating.
 
-The report computes field §7.4's rule as a monitor, the confidence sequences, the
-honest lines and the auto-flags; nothing it computes changes a switch, the vault
-config or anything served. Fails before AD3: no report existed. Fakes only.
+The report computes field's predictor-switching rule as a monitor, the confidence
+sequences, the honest lines and the auto-flags; nothing it computes changes a switch,
+the vault config or anything served. Fakes only.
 """
 
 from __future__ import annotations
@@ -55,7 +55,7 @@ def _fingerprint(paths) -> str:
 
 
 def test_monitoring_applies_field_rule_as_monitor_never_gate(tmp_path):
-    """G-AD3-3: the report computes field §7.4's rule for ``@subject`` against ``mastery_ekf``,
+    """The report computes field's predictor-switching rule for ``@subject`` against ``mastery_ekf``,
     ``@lo`` and ``@subject_uniform`` (log loss overall and on the first-attempt split, the bootstrap
     interval at margin 0, the fast-track miss rate), the never-seen-cell split, band-region
     reliability and the confidence sequences, and states "helping", "hurting" or "can't tell yet"
@@ -79,14 +79,14 @@ def test_monitoring_applies_field_rule_as_monitor_never_gate(tmp_path):
     for arm in (A.SUBJECT, A.LO, A.UNIFORM):
         assert {"first_attempt_lo", "first_surface_cell", "all"} == set(report["scores"][arm])
         assert "band_region_error" in report["scores"][arm]["all"]
-    # The lessons line is Teacher TE3a's, reported while lesson opportunities are live (the head); the other four
+    # The lessons line is the Teacher's, reported while lesson opportunities are live (the head); the other four
     # are this test's subject.
     all_lines = report["honest_lines"]
     assert sum(line.startswith("Lessons against no lessons") for line in all_lines) == 1
     lines = [line for line in all_lines if not line.startswith("Lessons against no lessons")]
     assert len(lines) == 4 and all(any(v in line for v in (MON.HELPING, MON.HURTING, MON.CANT_TELL)) for line in lines)
     assert all("first attempts)" in line for line in lines)
-    # Teacher TE3a's lesson flag is reported while lesson opportunities are live, as at the head.
+    # The Teacher's lesson flag is reported while lesson opportunities are live, as at the head.
     assert {flag["flag"] for flag in report["auto_flags"]} == set(MON.FLAG_SWITCHES)
     assert all(flag["recommends"] == MON.FLAG_SWITCHES[flag["flag"]] for flag in report["auto_flags"])
     assert report["identifiability"]["statement"] == REP.HONEST_STATEMENT
@@ -122,7 +122,7 @@ def test_honest_verdicts_follow_the_sequence():
 
 
 def test_confidence_sequence_is_anytime_valid_under_the_null():
-    """The predictable-range normal-mixture sequence (amendment A7; its ρ on a fixed grid since A19) covers a zero
+    """The predictable-range normal-mixture sequence (its ρ on a fixed grid) covers a zero
     mean at every read at once in >= 95% of 400 null runs, and its width shrinks as data arrive."""
 
     rng = np.random.default_rng(9)

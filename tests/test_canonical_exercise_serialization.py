@@ -1,4 +1,4 @@
-"""S1 (§7.4): ``canonical_exercise`` round-trips, stays out of the hashes, and PF variants point at it."""
+"""``canonical_exercise`` round-trips, stays out of the hashes, and PF variants point at it."""
 from __future__ import annotations
 
 import json

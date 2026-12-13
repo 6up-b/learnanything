@@ -1,4 +1,4 @@
-"""The per-step selector (``scripts/affected_tests.py``, refactor step A6): its fallback and its import tracing."""
+"""The per-step selector (``scripts/affected_tests.py``): its fallback and its import tracing."""
 
 from __future__ import annotations
 

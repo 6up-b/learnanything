@@ -1,4 +1,4 @@
-"""Refactor B7: the attempt chain's decision records, read back through ``learnloop why --json``.
+"""The attempt chain's decision records, read back through ``learnloop why --json``.
 
 A graded miss leaves a ``grade`` record under the submit's trace; its diagnosis job continues that trace from the
 job's ``job_enqueued`` record, so the diagnosis, its model calls and the follow-up job it queues answer under the same

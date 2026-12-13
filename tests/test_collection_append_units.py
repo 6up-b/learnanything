@@ -1,4 +1,4 @@
-"""The collection build sends every unit not yet inventoried (refactor K3.3).
+"""The collection build sends every unit not yet inventoried.
 
 ``build_study_map`` called a member new only when its revision had no
 inventory at all, so one cached unit made the whole revision old: its newly

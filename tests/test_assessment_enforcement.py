@@ -1,4 +1,4 @@
-"""P0.4 assessment reservation / burn enforcement + drift (spec §4.5, §7.3, §9.5)."""
+"""Assessment reservation / burn enforcement + drift."""
 
 from __future__ import annotations
 
@@ -71,7 +71,7 @@ def _item(vault, item_id):
     return vault.practice_items[item_id]
 
 
-# --- §9.5 line 6 + §7.3 row 7: exposure collision at render refuses ---------
+# --- exposure collision at render refuses -----------------------------------
 
 def test_exposure_collision_at_render_refuses(env):
     vault, repo, _ = env
@@ -110,7 +110,7 @@ def test_render_with_replacement_refuses_when_exhausted(env):
     assert result.reason == "exact_surface_collision"
 
 
-# --- §9.5 line 7: concurrent renders expose at most once (regression guard) --
+# --- concurrent renders expose at most once (regression guard) ---------------
 
 def test_two_concurrent_renders_expose_once(env):
     vault, repo, paths = env
@@ -140,7 +140,7 @@ def test_two_concurrent_renders_expose_once(env):
     assert results[0].administration_id == results[1].administration_id
 
 
-# --- §9.5 line 4: failed + feedback appends practice-successor proposal ------
+# --- failed + feedback appends practice-successor proposal -------------------
 
 def test_failed_with_feedback_appends_practice_successor_proposal(env):
     vault, repo, _ = env
@@ -165,7 +165,7 @@ def test_failed_with_feedback_appends_practice_successor_proposal(env):
     assert repo.exposures_for_surface(resolved.surface_id) == before  # no new exposure
 
 
-# --- §9.5 line 5: regrade never reverses burn ------------------------------
+# --- regrade never reverses burn -------------------------------------------
 
 def test_regrade_never_reverses_burn(env):
     vault, repo, _ = env
@@ -186,7 +186,7 @@ def test_regrade_never_reverses_burn(env):
     assert len(rendered) == 1
 
 
-# --- support recheck at render marks unrepresentative (§4.5) ----------------
+# --- support recheck at render marks unrepresentative -----------------------
 
 def test_render_marks_unrepresentative_when_head_support_moved(env):
     vault, repo, _ = env
@@ -205,7 +205,7 @@ def test_render_marks_unrepresentative_when_head_support_moved(env):
     assert json.loads(row["eligibility_json"])["support_representative"] is False
 
 
-# --- drift detection (§3) ---------------------------------------------------
+# --- drift detection --------------------------------------------------------
 
 def test_detect_contract_drift_and_doctor_surface(env):
     vault, repo, paths = env

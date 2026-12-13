@@ -1,4 +1,4 @@
-"""P0.1 activity lineage substrate (spec_p0_measurement_correctness §3.5-§3.8, §9.5)."""
+"""The activity lineage substrate."""
 
 from __future__ import annotations
 
@@ -151,7 +151,7 @@ def test_cancel_after_render_does_not_restore_pristine(env):
 
 
 def test_cancel_after_render_emits_no_release_unseen_lifecycle(env):
-    """L8 (§4.5/§9.5): when a render has burned the surface, cancel must NOT emit a
+    """When a render has burned the surface, cancel must NOT emit a
     release_unseen lifecycle event -- the status guard + exposure re-check keep a
     lost-race cancel from spuriously restoring a burned surface to pristine."""
 
@@ -218,13 +218,13 @@ def test_concurrent_render_exposes_at_most_once(env):
 
 
 def test_ensure_activity_family_and_card_are_race_safe(env):
-    """M1 (§3.5): concurrent ensure_activity_family / ensure_activity_card calls with
+    """Concurrent ensure_activity_family / ensure_activity_card calls with
     the same authoring key converge on a single row -- the UNIQUE backstops
     (migration 070) turn the check-then-act race into an IntegrityError -> re-SELECT
     instead of a duplicate family/card.
 
-    Before the fix (no UNIQUE index, plain SELECT-then-INSERT) two racers each
-    passed the SELECT and inserted, minting two families and two cards."""
+    Without the UNIQUE index (a plain SELECT-then-INSERT), two racers would each
+    pass the SELECT and insert, minting two families and two cards."""
 
     _vault, _repo, paths = env
     family_ids: list[str] = []
@@ -358,7 +358,7 @@ def test_retire_with_reason_records_and_preserves_evidence(env):
             "SELECT COUNT(*) n FROM activity_observations WHERE id = ?", (observation_id,)
         ).fetchone()
     assert interaction["kind"] == "retirement_reason"
-    assert surviving["n"] == 1  # evidence untouched (§3.7)
+    assert surviving["n"] == 1  # evidence untouched
 
 
 def test_interaction_event_written_for_attempt_duration(env):

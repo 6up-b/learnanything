@@ -1,11 +1,11 @@
-"""The AD guard and the incumbent's serving receipts (owner-vault upgrade blocker, 2026-10-27).
+"""The AD guard and the incumbent's serving receipts.
 
 An attempt served from a scheduler slate candidate that is not a forced follow-up makes field's
 serving attribution (``field.outcomes._serving``) read ``scheduler_offer_receipts`` to label a
 learner pick. That read runs inside the AD material view's rules (``MaterialView.field_rows``),
-where an unclassified table is refused: before this fix every AD operation over such a vault was
-poisoned (AD silently unavailable at serving, ``ad report`` and ``rebuild-derived-state`` failed,
-and the mvp-0.35 upgrade chain stopped in its rebuild). The table is the incumbent scheduler's
+where an unclassified table is refused: were it unclassified, every AD operation over such a vault
+would be poisoned (AD silently unavailable at serving, ``ad report`` and ``rebuild-derived-state``
+failing, and the mvp-0.35 upgrade chain stopping in its rebuild). The table is the incumbent scheduler's
 serving receipt, classified DENIED beside ``scheduler_slate_candidates`` and
 ``submission_intents``: the rules read it, nothing else inside an operation does.
 
@@ -117,7 +117,7 @@ def test_the_receipt_stays_refused_outside_the_rules(tmp_path):
                 connection.execute("SELECT slate_id FROM scheduler_offer_receipts").fetchall()
 
 
-# -- Codex review F1: the serving change on the affected shape, and its per-vault rollback ---------
+# -- the serving change on the affected shape, and its per-vault rollback --------------------------
 
 
 HARD = {"complexity": 3, "transfer": "far", "scaffolding": "none", "span": "multi_step",
@@ -154,9 +154,9 @@ def _served_over_a_pick(tmp_path, name: str, *, ad: str = "") -> list:
 
 def test_the_fix_changes_serving_on_the_affected_shape_and_the_switches_restore_the_refusal_state(
         tmp_path, monkeypatch, observed):
-    """F1 reproduced: before the fix (the table unclassified) every AD operation over this vault was
-    poisoned, so the incumbent served every slot and AD drew nothing; with the fix AD draws under the
-    same tag. The vault's own AD2+AD3 switches (all false) serve exactly what the refusal served,
+    """Were the table unclassified, every AD operation over this vault would be poisoned, so the
+    incumbent would serve every slot and AD draw nothing; classified, AD draws under the same tag.
+    The vault's own AD switches (all false) serve exactly what the refusal served,
     so the predecessor's observable serving state stays reachable per vault, without a new tag."""
 
     from learnloop.adaptive_difficulty import protected_tables as T

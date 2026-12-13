@@ -1,4 +1,4 @@
-"""Slice 1 §4 / C2: the learner-blind grading contract.
+"""The learner-blind grading contract.
 
 Blindness is structural: ``BlindGradingContext`` has no field that can hold
 learner history, and the rendered prompt carries no prior attempt id, trace,
@@ -83,14 +83,14 @@ def _proposal(**overrides) -> BlindGradingProposal:
 def test_blind_context_has_no_history_capable_field():
     blind = {field.name for field in dataclasses.fields(BlindGradingContext)}
     joint = {field.name for field in dataclasses.fields(GradingContext)}
-    # Exactly today's context minus the C4 history (§4.1), plus PF-c's
-    # reference policy, which is item-side and this-answer-only (Slice 2 §5.5),
-    # and mvp-0.13's answer prompt: how THIS answer was asked for ("I'm stuck"),
+    # Exactly today's context minus the C4 history, plus PF-c's reference
+    # policy, which is item-side and this-answer-only, and mvp-0.13's answer
+    # prompt: how THIS answer was asked for ("I'm stuck"),
     # a fixed constant, never history.
     assert blind == (joint - {"diagnostic_history"}) | {"reference_policy", "answer_prompt"}
     forbidden = ("history", "prior", "hypothes", "diagnos", "retriev", "misconception")
     assert not [name for name in blind if any(token in name for token in forbidden)]
-    # The facet registry is item-side vocabulary (S1 keeps it); the
+    # The facet registry is item-side vocabulary (so it stays); the
     # misconception registry is learner-derived and has no field here.
     assert "facet_registry" in blind
 
@@ -190,7 +190,7 @@ def test_field_mapping_onto_the_joint_shape(seeded):
     first, second = joint.error_attributions
     assert first.cause_scope == "item_contract"
     assert second.cause_scope == "unknown"
-    # O2: the misconception flag is the taxonomy prior, never the model's.
+    # The misconception flag is the taxonomy prior, never the model's.
     assert first.is_misconception is True
     assert second.is_misconception is False
     assert all(not row.candidate_causes and row.misconception_statement is None for row in joint.error_attributions)

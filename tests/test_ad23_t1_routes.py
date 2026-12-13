@@ -1,4 +1,4 @@
-"""AD2+AD3 composed onto plan-first transport T1 (item C4).
+"""Adaptive difficulty composed onto the plan-first transport.
 
 * AD's model routes (``ad_forecast_llm`` for the ``ad_item_forecast`` task, ``ad_feature_audit`` and
   ``ad_relatedness``) are in the plan-first route table: under code defaults each resolves to a
@@ -10,7 +10,7 @@
   request, no route raises an offer, no grant serves one, and the paid route stays on the plan (the
   call reports unavailable; AD waits or skips). Outside an operation the same tasks would ask, which
   shows the operation is what makes them quiet.
-* Each AD LLM task has its price setting in T1's table.
+* Each AD LLM task has its price setting in the plan-first transport's table.
 
 Fakes only: nothing is sent.
 """

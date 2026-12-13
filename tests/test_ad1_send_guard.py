@@ -1,15 +1,15 @@
-"""Adaptive difficulty AD1: the reopened F11, fix round 3 (orchestrator)
-(docs/reviews/adaptive-difficulty-ad1-codex-review.md, "Fix round 3").
+"""Adaptive difficulty: every AD request passes one pre-send guard (the defect
+is recorded in docs/reviews/adaptive-difficulty-ad1-codex-review.md).
 
-The final Codex verify reopened F11: the held-out check of the frozen
+The defect: the held-out check of the frozen
 identities ran once before the whole forecaster pair, so a source marked held
 out while the first request ran still reached the next request, and a retry
 after ``AIOutputTruncated`` still sent it. Every AD request now passes one
 pre-send guard (``learnloop.adaptive_difficulty.sending``) that reads the
 predicate afresh before each attempt and each physical request.
 
-Each test but the control failed on da8c3f611 for the reason its docstring
-names. Fakes only: no network, no paid call.
+Each test but the control names in its docstring the defect it guards
+against. Fakes only: no network, no paid call.
 """
 
 from __future__ import annotations
@@ -76,7 +76,7 @@ def _judgments(paths, task):
 
 
 def test_a_source_held_out_during_the_llm_request_refuses_the_decider_request(tmp_path, monkeypatch):
-    """F11 reopened: protection was checked once before the pair, so the
+    """The defect: protection was checked once before the pair, so the
     Decider request after an LLM request during which the history source was
     marked held out still carried the sentinel, and both outcomes were
     ``ok``. Now the Decider request is refused, the LLM's answer (which
@@ -97,7 +97,7 @@ def test_a_source_held_out_during_the_llm_request_refuses_the_decider_request(tm
 
 
 def test_a_source_held_out_inside_a_truncated_attempt_refuses_the_retry(tmp_path, monkeypatch):
-    """F11 reopened: the LLM's first attempt marks the source held out and
+    """The LLM's first attempt marks the source held out and
     raises ``AIOutputTruncated``; the permitted retry used to send the
     sentinel again, and the Decider after it. Both are now refused."""
 
@@ -207,10 +207,10 @@ def test_a_unit_held_out_while_the_backfill_runs_refuses_its_later_forecasts(tmp
 
 
 def test_with_nothing_protected_the_pair_is_unchanged(tmp_path, monkeypatch):
-    """Control (passes before and after): the predicate is read again before
-    each request, and with nothing protected (protection unchanged mid-pair; an
-    unrelated span held out mid-pair now expires the pair, the AD23 redesign's
-    E2: tests/test_ad_epoch.py) both forecasts are sent exactly and recorded."""
+    """Control: the predicate is read again before each request, and with
+    nothing protected (protection unchanged mid-pair; an unrelated span held
+    out mid-pair expires the pair: tests/test_ad_epoch.py) both forecasts are
+    sent exactly and recorded."""
 
     paths, step = _served_with_history(tmp_path)
     llm = _HoldingOutLLM(monkeypatch, [], p_correct=0.4)

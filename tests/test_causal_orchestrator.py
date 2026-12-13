@@ -1,10 +1,9 @@
-"""P2 causal repair orchestration (contract §6).
+"""Causal repair orchestration.
 
 Every test here drives a REAL path — ``complete_self_graded_attempt``, the
 orchestrator, ``enter_episode``, the follow-up task queue — rather than calling
-a pure function with hand-built dicts. The original P2 code passed review while
-being unreachable precisely because its tests never went through an integration
-path.
+a pure function with hand-built dicts: code whose tests never go through an
+integration path can pass review while being unreachable.
 """
 
 from __future__ import annotations
@@ -72,12 +71,11 @@ from tests.causal_orchestrator_helpers import (
 def test_live_attempt_queues_a_repair_mapping_backfill_that_self_closes(tmp_path):
     """The machine-check producer runs off a REAL attempt, from the live hook.
 
-    On the live mvp-0.7 path P1 hypotheses are minted with ``repair_class_id``
+    On the live mvp-0.7 path hypotheses are minted with ``repair_class_id``
     null, so every cause set is ``incomplete_repair_mapping``. Missing
     machine-side data must be bought with machine effort, never with a learner
-    probe (principle 8) — and before wave 2 nothing consumed that typed
-    obligation at all, so both the backfill and the ``deferred_machine_checks``
-    arm were inert.
+    probe — and with nothing consuming that typed obligation, both the backfill
+    and the ``deferred_machine_checks`` arm would be inert.
     """
 
     from tests.km2_write_path_helpers import build_shared_facet_vault
@@ -165,7 +163,7 @@ def test_unmapped_hypothesis_defers_the_repair_behind_a_machine_check(tmp_path):
     assert blocked.value.status == "deferred_machine_checks"
 
     # Re-asking is idempotent on the queue (content-hashed obligation) but still
-    # appends a second decision record: frequency is the P4 signal.
+    # appends a second decision record: frequency is itself a signal.
     causal_repair_status(vault, repository, misconception_id=first_id, clock=CLOCK)
     assert len(repository.causal_machine_checks(status="pending")) == 1
     decisions = repository.causal_probe_decision_receipts(factor_id=factor_id)
@@ -245,7 +243,7 @@ def test_a_status_read_records_the_decision_without_minting_an_episode(tmp_path)
     assert status.status == "safe_common_repair_available"
     assert status.repair_permitted is True
     assert status.episode is None
-    # The decision is still recorded — the negatives are the P4 training data.
+    # The decision is still recorded — the negatives are training data.
     assert repository.causal_probe_decision_receipts(factor_id=factor_id)
 
 
@@ -302,7 +300,7 @@ def test_reviewed_active_candidate_produces_the_disambiguation_offer(tmp_path):
 
 
 def test_evsi_inputs_are_computed_and_carry_their_provenance(tmp_path):
-    """Standing constraint 4: deterministic quantities outrank model-reported ones.
+    """Deterministic quantities outrank model-reported ones.
 
     ``decide_probe`` takes the two information terms as caller-supplied floats,
     and the orchestrator is the caller. Both come from the recorded blind-bundle
@@ -329,7 +327,7 @@ def test_evsi_inputs_are_computed_and_carry_their_provenance(tmp_path):
     assert provenance["avoided_overteaching_minutes"] == "heuristic_default"
     # The instrument card declares its own expected seconds -- an authored
     # family-template constant. Reading it is deterministically reproducible,
-    # but the receipt records the epistemic SOURCE (decision-value spec §4.1):
+    # but the receipt records the epistemic SOURCE:
     # authored, not computed.
     assert provenance["probe_burden_minutes"] == "authored_prior"
     assert set(provenance.values()) <= set(EVSI_PROVENANCE)
@@ -338,7 +336,7 @@ def test_evsi_inputs_are_computed_and_carry_their_provenance(tmp_path):
     assert receipt["inputs"]["evsi_provenance"] == provenance
     assert receipt["inputs"]["separable_pairs"] == 1
     assert receipt["inputs"]["inseparable_pairs"] == 0
-    # §10.1 receipt contract: the decision states how the prior was formed,
+    # The receipt contract: the decision states how the prior was formed,
     # whether likelihood coverage is complete, and which loss regime priced it.
     assert receipt["inputs"]["likelihood_completeness"]["complete"] is True
     assert receipt["inputs"]["loss_table_regime"] == "p2_pairwise_proxy_no_loss_table"
@@ -397,8 +395,8 @@ def test_not_now_persists_and_the_next_call_does_not_reoffer(tmp_path):
         vault, repository, misconception_id=first_id, clock=CLOCK
     )
     # The causes still diverge, but the OFFER is withdrawn -- that is what
-    # "Not now" means. Before wave 2 `learner_preference` had no store at all,
-    # so a decline re-offered itself on the very next attempt.
+    # "Not now" means. Without a store for `learner_preference`, a decline would
+    # re-offer itself on the very next attempt.
     assert again.status == "needs_disambiguation"
     assert again.probe_offered is False
     assert again.probe_decision == "defer_learner_preference"
@@ -546,8 +544,8 @@ def test_accepting_the_offer_enters_a_factor_aware_episode_with_pinned_bundles(
 
 
 def test_a_router_decided_pin_names_its_router_decision_not_a_causal_receipt(tmp_path):
-    """Refactor B6 (break 4): FG1 passed its router decision as ``decision_receipt_id``, the learner lane's causal
-    receipt. Each meaning has its own parameter and key now; the learner lane's pin is unchanged (above)."""
+    """The follow-up workflow once passed its router decision as ``decision_receipt_id``, the learner lane's causal
+    receipt. Each meaning has its own parameter and key; the learner lane's pin is unchanged (above)."""
 
     vault, repository, _root = _vault(tmp_path, with_probe_item=True)
     factor_id, first_id, second_id = _seed_factor(repository)
@@ -564,7 +562,7 @@ def test_a_router_decided_pin_names_its_router_decision_not_a_causal_receipt(tmp
     assert "decision_receipt_id" not in pinned
 
 
-# --- §6.2 cold verification rides the follow-up task ------------------------
+# --- cold verification rides the follow-up task -----------------------------
 
 
 def test_cold_verification_is_carried_through_the_followup_task(tmp_path):
@@ -605,7 +603,7 @@ def test_cold_verification_is_carried_through_the_followup_task(tmp_path):
             )
             if value["kind"] == "cold_retry"
         )
-    # §6.2: the inputs travel WITH the task rather than being reconstructed.
+    # The inputs travel WITH the task rather than being reconstructed.
     context = task["context"]
     assert context["kind"] == "causal_cold_verification"
     assert context["source_attempt_id"] == primed.attempt_id
@@ -634,7 +632,7 @@ def test_cold_verification_is_carried_through_the_followup_task(tmp_path):
     assert verification["source_attempt_id"] == primed.attempt_id
     assert verification["repair_class_id"] == "repair:recall"
     assert verification["success"] is True
-    # Repair success never moves the diagnosis (§6.2 / §7).
+    # Repair success never moves the diagnosis.
     assert verification["diagnosis_support_update"]["delta"] == 0.0
 
 

@@ -69,7 +69,7 @@ def test_codex_graded_attempt_uses_same_update_path_with_tier_three_evidence(tmp
     assert attempt["confidence"] is None
     assert evidence[0].grader_tier == 3
     assert evidence[0].agent_run_id == "agent_run_grade_1"
-    # KM4's mechanism vocabulary (mvp-0.7, error_taxonomy_map): conceptual_slip -> conceptual_schema_error.
+    # The mechanism vocabulary (mvp-0.7, error_taxonomy_map): conceptual_slip -> conceptual_schema_error.
     assert errors[0].error_type == "conceptual_schema_error"
     assert errors[0].severity >= 0.6
     assert surprise["observed_joint_bucket"]["error_type"] == "conceptual_schema_error"
@@ -165,7 +165,7 @@ def test_codex_graded_attempt_proposes_unknown_error_type(tmp_path):
 
 
 def test_codex_recall_wording_uses_recall_failure_not_new_error_type(tmp_path):
-    """Refactor bug ledger D-2 (D2a finding 2): at the head the KM4 mechanism types are builtins, so a grade
+    """Refactor bug ledger D-2: at the head the mechanism types are builtins, so a grade
     naming ``retrieval_failure`` files no "new error type" proposal."""
 
     vault_root = tmp_path / "vault"
@@ -206,7 +206,7 @@ def test_codex_recall_wording_uses_recall_failure_not_new_error_type(tmp_path):
     )
 
     attempt = repository.fetch_practice_attempt(result.attempt_id)
-    # KM4's mechanism vocabulary (mvp-0.7, error_taxonomy_map): recall_failure -> retrieval_failure.
+    # The mechanism vocabulary (mvp-0.7, error_taxonomy_map): recall_failure -> retrieval_failure.
     assert attempt["error_type"] == "retrieval_failure"
     assert attempt["manual_review_reason"] is None
     assert repository.proposal_batches() == []

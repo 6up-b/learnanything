@@ -1,12 +1,12 @@
-"""Adaptive difficulty AD2+AD3, fix round 5: the final verify's F12-F15
-(docs/reviews/adaptive-difficulty-ad23-codex-review.md, verify 20261019-201825-NEf5k1).
+"""Adaptive difficulty: the report, Today's projection and commission receipts
+(the defects are recorded in docs/reviews/adaptive-difficulty-ad23-codex-review.md).
 
-* F12: ``ad report`` scores the predictor that serves: its prequential forecasts and its snapshot
+* ``ad report`` scores the predictor that serves: its prequential forecasts and its snapshot
   replay with the configured settings, so ``learned_coupling = false`` means no learned coupling;
-* F13: with ``selection`` off, Today's projection never re-applies an AD deferral;
-* F14: a commission the generation path drew inside a durable job expires 7 days after that job
+* with ``selection`` off, Today's projection never re-applies an AD deferral;
+* a commission the generation path drew inside a durable job expires 7 days after that job
   finished, and never while it runs;
-* F15: a commissioned item that landed gets its receipt whatever its commission's expiry.
+* a commissioned item that landed gets its receipt whatever its commission's expiry.
 
 Fakes only: no network, no model call, no paid call.
 """
@@ -45,7 +45,7 @@ def _at(value: str) -> datetime:
     return datetime.fromisoformat(str(value).replace("Z", "+00:00"))
 
 
-# -- F12: the report describes the serving predictor ------------------------------------------------
+# -- the report describes the serving predictor -----------------------------------------------------
 
 OTHER = ("pi_o1", "pi_o2", "pi_o3", "pi_o4")
 MINE = ("pi_m1", "pi_m2")
@@ -112,7 +112,7 @@ def _replayed(vault, repository, connection, settings: RP.ReplaySettings, attemp
 
 
 def test_the_report_forecasts_with_the_configured_coupling(tmp_path, monkeypatch):
-    """F12: with an adopted coupling version and ``learned_coupling = false``, the report's
+    """With an adopted coupling version and ``learned_coupling = false``, the report's
     ``ad_threshold@subject`` forecast for the related LO's first answer is the uncoupled replay's,
     which serving reads, and every replay the report runs is uncoupled; with the switch on it is
     the coupled forecast. Failed before: the report hardcoded coupling on for both its prequential
@@ -150,7 +150,7 @@ def test_the_report_forecasts_with_the_configured_coupling(tmp_path, monkeypatch
             assert runs and {settings.coupling for settings in runs} == {coupled}
 
 
-# -- F13: kill switch off means no AD deferrals in Today --------------------------------------------
+# -- kill switch off means no AD deferrals in Today -------------------------------------------------
 
 READMISSION = ("pi_a", "pi_w1", "pi_w2", "pi_w3")
 PLAN_ITEMS = READMISSION + ("pi_o1", "pi_o2")
@@ -177,7 +177,7 @@ def _deferred(tmp_path):
 
 
 def test_with_selection_off_the_projection_offers_a_once_deferred_item(tmp_path, monkeypatch):
-    """F13 (the verify's scenario): AD displaced ``pi_a`` as ineligible; its reveal then ages past
+    """AD displaced ``pi_a`` as ineligible; its reveal then ages past
     the delay and ``selection`` is turned off. The switch-aware context carries no deferral, and
     the projection's first candidate pool includes ``pi_a``: exactly the base's rule (the context's
     pool less the plan's planned and skipped items). Failed before: ``simulate_blocks`` re-applied
@@ -212,7 +212,7 @@ def _today(root, instant: datetime, *, selection_off: bool) -> tuple[list[dict[s
     item_los = {item: vault.practice_items[item].learning_object_id for item in PLAN_ITEMS}
     env = make_env(root, [scheduled(item, item_los[item], forgetting_risk=0.6) for item in PLAN_ITEMS],
                    clock=MovableClock(instant), session_id="s1")
-    env = intent_gated(env)  # the scheduler's due queue applies DL2's intent gate; so does this pool
+    env = intent_gated(env)  # the scheduler's due queue applies the intent gate; so does this pool
     if selection_off:
         env.vault.config.adaptive_difficulty.selection = False
     record, _step, context = E.advance_with_context(env, serve=False)
@@ -221,11 +221,10 @@ def _today(root, instant: datetime, *, selection_off: bool) -> tuple[list[dict[s
 
 
 def test_with_the_kill_switch_off_today_projects_the_predecessors_blocks(tmp_path):
-    """F13 parity: on copies of a vault holding AD rows (draws and an ``ad_ineligible``
-    displacement), Today's projected blocks with ``selection = false`` equal the predecessor's
-    (``mvp-0.29``, which reads no AD row), and the once-deferred item is projected again. Both copies
-    carry an active DL2 commitment (the other LO under Master, one of its items paused), so intent
-    is not inert (the compose fix round, L4)."""
+    """Parity: on copies of a vault holding AD rows (draws and an ``ad_ineligible`` displacement),
+    Today's projected blocks with ``selection = false`` equal the predecessor's (``mvp-0.29``, which
+    reads no AD row), and the once-deferred item is projected again. Both copies carry an active
+    intent commitment (the other LO under Master, one of its items paused), so intent is not inert."""
 
     paths, _env, clock = _deferred(tmp_path)
     assert selections(paths)
@@ -241,7 +240,7 @@ def test_with_the_kill_switch_off_today_projects_the_predecessors_blocks(tmp_pat
     assert any("pi_a" in items for items in off[1])
 
 
-# -- F14: a generation job's commission expires 7 days after the job finished -----------------------
+# -- a generation job's commission expires 7 days after the job finished ----------------------------
 
 
 def _generator():
@@ -277,7 +276,7 @@ def _set_job(paths, job_id: str, *, status: str, finished_at: str | None) -> Non
 
 
 def test_a_generation_jobs_commission_expires_seven_days_after_the_job_finished(tmp_path):
-    """F14: ordinary practice generation (a reader-first ``practice_expansion`` job) draws a
+    """Ordinary practice generation (a reader-first ``practice_expansion`` job) draws a
     ``generation:`` commission before its model work; the commission names the job. Drawn at
     12:00, job failed at 12:10: still open at day 7 12:05, expired at day 7 12:11. A running job's
     commission never expires. With the job row gone the clock falls back to the draw. Failed
@@ -332,7 +331,7 @@ def test_a_commission_drawn_outside_a_job_names_none(tmp_path):
     assert _open_ids(paths, drawn + timedelta(days=7)) == []
 
 
-# -- F15: a landed commission gets its receipt whatever its expiry ----------------------------------
+# -- a landed commission gets its receipt whatever its expiry ---------------------------------------
 
 
 def _land(paths, item_id: str, commission: dict[str, Any], at: datetime) -> None:
@@ -359,7 +358,7 @@ def _results(paths) -> list[dict[str, Any]]:
 
 
 def test_an_item_that_landed_before_expiry_gets_its_receipt_at_a_later_serve(tmp_path):
-    """F15 (the verify's case): the commissioned item lands on day 1 (October 2) and the next
+    """The commissioned item lands on day 1 (October 2) and the next
     fresh-item serve, which reconciles landings, comes on day 9 (October 10), after the
     commission's expiry. The item gets exactly one receipt, not marked late; reconciling again,
     and a whole rebuild, change no row. Failed before: reconciliation read only open commissions,
@@ -388,7 +387,7 @@ def test_an_item_that_landed_before_expiry_gets_its_receipt_at_a_later_serve(tmp
 
 
 def test_an_item_that_lands_after_expiry_gets_a_marked_receipt_and_a_later_draw_owns_later_items(tmp_path):
-    """F15: an item landing after its commission expired still gets its receipt, marked
+    """An item landing after its commission expired still gets its receipt, marked
     ``landed_after_expiry``; once a fresh commission is drawn for the cell, a later item belongs
     to that one only (never to the expired one), so no item is attributed twice. The report
     counts the late landing."""
@@ -416,7 +415,7 @@ def test_an_item_that_lands_after_expiry_gets_a_marked_receipt_and_a_later_draw_
     _reconcile(paths, drawn + timedelta(days=11, hours=1))
     assert [(r["selection_id"], r["practice_item_id"]) for r in _results(paths) if r["selection_id"] == old["id"]] \
         == [(old["id"], "pi_late")]
-    # Round 6 (F15): ownership is by cell and order, so the fresh commission owns it.
+    # Ownership is by cell and order, so the fresh commission owns it.
     assert [(r["selection_id"], r["practice_item_id"]) for r in _results(paths) if r["selection_id"] != old["id"]] \
         == [(fresh[2], "pi_after_fresh")]
     with closing(connect(paths.sqlite_path, read_only=True)) as connection:

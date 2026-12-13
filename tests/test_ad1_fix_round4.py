@@ -1,9 +1,11 @@
-"""Adaptive difficulty AD1: the whole-stage Codex verify's findings V1-V3 and
-V5, fix round 4 (orchestrator) (docs/reviews/adaptive-difficulty-ad1-codex-review.md,
-"Fix round 4"). V4 is the practice screen's, under vitest.
+"""Adaptive difficulty: protection is resolved from the vault loaded now, one
+bounded preparation queue per vault, model checkpoints are fenced, and a tutor
+exchange's subkind is its answer mode (the defects are recorded in
+docs/reviews/adaptive-difficulty-ad1-codex-review.md). The practice screen's
+part is under vitest.
 
-Each test failed on de34b5d01 for the reason its docstring names. Fakes only:
-no network, no paid call.
+Each test's docstring names the defect it guards against. Fakes only: no
+network, no paid call.
 """
 
 from __future__ import annotations
@@ -21,7 +23,7 @@ from tests.ad_fakes import AuditDecider, ForecastLLM, ad_plan_vault, ad_receipts
 from tests.ad1_codex_rereview_fixes_helpers import _exercise, _metered_vault, _set_fields
 from tests.ad1_fix_round4_helpers import EXAM_SET, _add_exam_scope, _builds, _bulk_vault
 
-# -- V1 [High]: protection is resolved from the vault loaded now --------------------------------
+# -- protection is resolved from the vault loaded now -------------------------------------------
 
 
 def _exam_scope_holds_out(monkeypatch, *spans: str) -> None:
@@ -64,7 +66,7 @@ def _wait_idle(ctx, timeout: float = 30.0) -> None:
 
 
 def test_a_same_vault_reload_adding_an_exam_scope_refuses_the_next_request_and_the_record(tmp_path, monkeypatch):
-    """V1: the job's guard kept the vault object it was started with, so a
+    """The defect: the job's guard kept the vault object it was started with, so a
     same-vault reload whose source-set edit added an exam scope was never
     seen: the revision's audit was recorded and its ``llm_v1:item`` request
     sent the now held-out stem. The guard now reads the vault loaded at each
@@ -95,7 +97,7 @@ def test_a_same_vault_reload_adding_an_exam_scope_refuses_the_next_request_and_t
 
 
 def test_another_vault_or_none_loaded_refuses(tmp_path):
-    """V1: a provider that shows another vault, or none, refuses (protected)."""
+    """A provider that shows another vault, or none, refuses (protected)."""
 
     from learnloop.adaptive_difficulty.sending import ProtectedContent, SendGuard
 
@@ -109,7 +111,7 @@ def test_another_vault_or_none_loaded_refuses(tmp_path):
             guard.check()
 
 
-# -- V2 [Medium]: one bounded preparation queue per vault ---------------------------------------
+# -- one bounded preparation queue per vault ----------------------------------------------------
 
 
 class _Recorder:
@@ -148,7 +150,7 @@ def _patch_preparation(monkeypatch, recorder: _Recorder) -> None:
 
 
 def test_an_import_of_1000_revisions_prepares_at_most_20_per_run(tmp_path, monkeypatch):
-    """V2: a reload's preparation passed ``limit=len(ids)``, so an import of
+    """The defect: a reload's preparation passed ``limit=len(ids)``, so an import of
     1,000 items started one job preparing all 1,000 at once. Every run now
     prepares at most PREPARE_LIMIT (20) revisions; the rest wait for later
     runs (the next reload, a plan read), each another 20."""
@@ -179,7 +181,7 @@ def test_an_import_of_1000_revisions_prepares_at_most_20_per_run(tmp_path, monke
 
 
 def test_two_watcher_batches_share_one_worker(tmp_path, monkeypatch):
-    """V2: each watcher batch started a job of its own, so two batches ran two
+    """The defect: each watcher batch started a job of its own, so two batches ran two
     workers at once. Both now feed the vault's one queue: the second batch
     starts no worker beside the running one, and waits for the next run."""
 
@@ -214,7 +216,7 @@ def test_two_watcher_batches_share_one_worker(tmp_path, monkeypatch):
         builds.close()
 
 
-# -- V3 [Medium]: model checkpoints are fenced ---------------------------------------------------
+# -- model checkpoints are fenced ----------------------------------------------------------------
 
 
 class _SwitchingMeteredLLM(ForecastLLM):
@@ -234,7 +236,7 @@ class _SwitchingMeteredLLM(ForecastLLM):
 
 
 def test_an_answer_after_a_vault_switch_writes_no_checkpoint_and_settles_its_spend(tmp_path):
-    """V3: the fenced repository delegated ``save_model_checkpoint`` to the
+    """The defect: the fenced repository delegated ``save_model_checkpoint`` to the
     base repository, whose writer allows late writes on its own connection,
     so an LLM answer arriving after a vault switch still landed in
     ``model_work_checkpoints``. It is now fenced (dropped); the sent call's
@@ -261,12 +263,12 @@ def test_an_answer_after_a_vault_switch_writes_no_checkpoint_and_settles_its_spe
     assert [row["state"] for row in spend] == ["settled"], "its reservation is settled"
 
 
-# -- V5 [Medium]: a tutor exchange's subkind is its answer mode ---------------------------------
+# -- a tutor exchange's subkind is its answer mode ----------------------------------------------
 
 
 def test_a_reader_tutor_exchange_is_recorded_under_its_answer_mode(tmp_path):
-    """V5: the opportunity's subkind was the question's context (``reader``,
-    ``library``), so the three answer modes §5.11 names collapsed into one.
+    """The defect: the opportunity's subkind was the question's context
+    (``reader``, ``library``), so the three answer modes collapsed into one.
     The ask now stores its answer mode on the question
     (``question_events.answer_mode``, migration 213), and the sweep records
     it; a question without one (outside the Reader, or before 213) is

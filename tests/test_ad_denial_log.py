@@ -1,6 +1,6 @@
 """The AD guard's denial log: cleared at upgrade, each line naming the refused operation.
 
-Owner decision 2026-10-27 (``docs/reviews/ad-denial-log.md``):
+The design is in ``docs/reviews/ad-denial-log.md``:
 
 * a successful ``learnloop upgrade --to <version>`` (chained steps included: once per command, after
   the final step) renames ``ad_guard_denials.jsonl`` to a dated archive beside it, so ``ad report``
@@ -206,7 +206,7 @@ def test_the_report_renders_a_guard_block_without_entries(tmp_path):
     assert "refused 2 read(s) or write(s) so far" in render_markdown(report)
 
 
-# -- 3. Codex review F1/F2 (2026-10-27): the cutover never hides a later denial ----------------------
+# -- 3. the cutover never hides a later denial -------------------------------------------------------
 
 NEW_LINE = {"reader": "learnloop.adaptive_difficulty.replay", "table": "practice_attempts", "verb": "read",
             "why": "derived"}
@@ -215,7 +215,7 @@ SIDECAR_ENTRY = "learnloop.adaptive_difficulty.replay.load_events"
 
 @LINKS
 def test_f1_a_denial_after_the_upgrade_returned_stays_live(tmp_path, monkeypatch, link):
-    """F1: the upgrade commits and releases its lock; a sidecar operation, under the successor, logs a
+    """The upgrade commits and releases its lock; a sidecar operation, under the successor, logs a
     denial before the CLI archives. That denial is after the upgrade: it stays in the live count."""
 
     paths = _vault_at(tmp_path, link.predecessor)
@@ -242,7 +242,7 @@ def test_f1_a_denial_after_the_upgrade_returned_stays_live(tmp_path, monkeypatch
 
 @LINKS
 def test_f1_an_append_in_flight_never_writes_into_the_archive(tmp_path, link):
-    """F1, overlapping variant: an appender is between its two lines when the upgrade archives. Its
+    """Overlapping variant: an appender is between its two lines when the upgrade archives. Its
     lines land in the live log (not through a handle into the renamed archive)."""
 
     import threading
@@ -319,7 +319,7 @@ def test_f1_the_archival_waits_for_an_append_holding_the_log_lock(tmp_path):
 
 
 def test_f2_a_report_never_counts_a_line_live_and_archived(tmp_path, monkeypatch):
-    """F2: an upgrade archiving between the live read and the archive listing. The report is read
+    """An upgrade archiving between the live read and the archive listing. The report is read
     under the log lock, so the archival waits and the snapshot counts each line once."""
 
     import threading
@@ -351,12 +351,12 @@ def test_f2_a_report_never_counts_a_line_live_and_archived(tmp_path, monkeypatch
     assert (after["denials"], after["archived_denials"]) == (0, 2)
 
 
-# -- 4. Codex verify 2 (2026-10-27): a degraded path never hides a line ------------------------------
+# -- 4. a degraded path never hides a line -----------------------------------------------------------
 
 
 @LINKS
 def test_v2_f1_an_unmarked_upgrade_leaves_the_log_live(tmp_path, monkeypatch, link):
-    """Verify 2 F1: the mark fails at the command's start. Without a mark the archival cannot tell the
+    """The mark fails at the command's start. Without a mark the archival cannot tell the
     lines from before the upgrade from a successor's, so it archives nothing and says so on stderr."""
 
     paths = _vault_at(tmp_path, link.predecessor)
@@ -470,7 +470,7 @@ def test_v2_a_failed_archival_never_touches_an_existing_archive(tmp_path, monkey
 
 
 def test_v2_f2_a_report_without_the_lock_does_not_count_archives(tmp_path, monkeypatch):
-    """Verify 2 F2: the lock cannot be taken. The report gives the live count and marks the archive
+    """The lock cannot be taken. The report gives the live count and marks the archive
     count unavailable, so a line moved by an archival between the two reads is never counted twice."""
 
     import os

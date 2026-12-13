@@ -1,4 +1,4 @@
-"""P4 step 3 -- the minutes decision-loss table L(h, a) (spec_p4 §6.2, §16.3; U-023).
+"""The minutes decision-loss table L(h, a).
 
 Covers: deterministic/inspectable derivation from triage routes + logged attempt
 durations; the effective repair wastes zero minutes; every cell carries its
@@ -53,7 +53,7 @@ def test_every_cell_carries_a_minutes_derivation():
 
 
 def test_free_constant_entry_fails_registration():
-    """U-023/§16.3: a loss entry without a minutes derivation fails registration."""
+    """A loss entry without a minutes derivation fails registration."""
 
     bad = AL.LossTable(
         hypotheses=("h",), actions=("a", "b"),

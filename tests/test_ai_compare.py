@@ -6,12 +6,11 @@ allowance. Covered: the dry run sends nothing and estimates every call, a run
 on a --copy-from copy leaves the original untouched and its receipts and
 verdicts (judgment_ledger, never serving state) in the copy, agreement is
 computed per pair, a usage limit stops that profile, and working vaults,
-metered and unknown profiles are refused. Codex review fixes (2026-10-15):
-F1 a relocated or non-``.sqlite`` database is copied and relocated, F2 the
-tutor's own draft validator, F3 failures as codes (no provider prose), F4 the
-frozen assessment contract, F5 comparison judgments, F6 subscription spend
-accounting; re-review: F7 the database a symlinked path opens, F8 each
-request's output budget; final verification: F9 a JSON repair's output
+metered and unknown profiles are refused. Also: a relocated or
+non-``.sqlite`` database is copied and relocated, the tutor's own draft
+validator, failures as codes (no provider prose), the frozen assessment
+contract, comparison judgments, subscription spend accounting, the database a
+symlinked path opens, each request's output budget and a JSON repair's output
 budget. No test leaves 127.0.0.1.
 """
 from __future__ import annotations
@@ -112,7 +111,7 @@ def _author(body: dict, variant: str = "valid") -> str:
     core = [_criterion(ids)]
     transfer: dict | None = _criterion(ids[:1])
     scenario = "Change one assumption and say which steps survive."
-    if variant == "no_transfer":  # the shape the first fake returned (Codex review F2)
+    if variant == "no_transfer":  # the shape the first fake returned
         core, transfer, scenario = [_criterion(ids[:1], status="direct", facets=facets[:1])], None, ""
     elif variant == "incomplete_coverage":  # every source criterion but the first
         core = [_criterion(ids[1:])]
@@ -146,7 +145,7 @@ def responder(*, limited_model: str | None = None, no_tools_model: str | None = 
 
     ``refusing_model`` refuses to grade, quoting the learner's answer;
     ``quoting_400_model``'s route rejects a grading request with a message
-    that quotes it (Codex review F3: neither may reach the report).
+    that quotes it (neither may reach the report).
     """
 
     def reply(body: dict) -> Reply:
@@ -191,7 +190,7 @@ def source(tmp_path, server):
     for name, model in (("chatgpt", FAST), ("chatgpt_pro", PRO)):
         table = tomlkit.table()
         # Tools mode, explicitly: these tests script the workspace rounds
-        # (inline is the default since plan-first transport T1).
+        # (inline is the default).
         for key, value in {"type": "chatgpt_plan", "model": model, "base_url": server.base_url,
                            "timeout_seconds": 30, "workspace_mode": "tools"}.items():
             table[key] = value
@@ -215,7 +214,7 @@ def _rows(database: Path, query: str, *args) -> list[tuple]:
 
 
 #: What the comparison may write: receipts and its own verdicts. Everything
-#: else is serving state (Codex review F5: isolation).
+#: else is serving state.
 _COMPARISON_TABLES = frozenset({"model_call_receipts", "judgment_ledger"})
 
 
@@ -249,7 +248,7 @@ def test_the_dry_run_names_the_plan_and_sends_nothing(source, server):
     assert targets["diagnosis"] == "att_07_svd_future"
     assert targets["generation_item"] == "pi_svd_compute_002"
     assert (payload["calls_per_profile"], payload["max_calls"]) == (5, 10)
-    # Codex review F6: every planned call is estimated, input and output.
+    # Every planned call is estimated, input and output.
     estimate = payload["estimate"]
     assert estimate["estimated_usd"] is None and estimate["estimated_total_tokens"] > 0
     for name in ("chatgpt", "chatgpt_pro"):
@@ -315,7 +314,7 @@ def test_a_run_on_a_copy_reports_agreement_validity_latency_tokens_and_allowance
         assert row["generation"]["valid"] and "rejection" not in row["generation"]
         assert row["allowance_before"]["state"] == row["allowance_after"]["state"] == "ready"
         assert row["grading"]["att_03_svd_pass"]["physical_requests"] == 1
-        # Codex review F6: each call admitted by the profile's subscription
+        # Each call admitted by the profile's subscription
         # budget and reconciled with the reported usage.
         spend = row["spend"]
         assert (spend["billing"], spend["cost_basis"], spend["physical_request_bound"]) == \
@@ -351,7 +350,7 @@ def test_a_run_on_a_copy_reports_agreement_validity_latency_tokens_and_allowance
     assert {provider for provider, _purpose, _status in rows} == {"chatgpt", "chatgpt_pro"}
     assert len(rows) == 2 * (3 + 3 + 1)
     assert _rows(database, "SELECT COUNT(*) FROM model_call_receipts") == [(0,)]
-    # F6: every operation's root receipt records the caps in force and what it was.
+    # Every operation's root receipt records the caps in force and what it was.
     roots = _rows(copied, "SELECT id, budget_json FROM model_call_receipts WHERE parent_call_id IS NULL")
     assert len(roots) == 10
     for _id, budget_json in roots:
@@ -365,7 +364,7 @@ def test_a_run_on_a_copy_reports_agreement_validity_latency_tokens_and_allowance
               for call_id in call["receipt_ids"]}
     assert linked == {call_id for call_id, _budget in roots}
 
-    # F5: every verdict is in the copy's judgment_ledger under the comparison's
+    # Every verdict is in the copy's judgment_ledger under the comparison's
     # own tasks, linked from the report; none in the original; serving state untouched.
     judgments = {row[0]: row[1:] for row in _rows(
         copied, "SELECT id, task, left_kind, left_id, right_kind, right_id, judge, judge_model, prompt_version, "
@@ -462,9 +461,9 @@ def test_without_git_only_a_fresh_copy_is_compared(source, server, tmp_path, mon
 
 
 def test_a_live_vault_moved_out_of_git_is_still_refused_and_its_copy_is_compared(source, server, tmp_path):
-    """Storage S0 (Codex review F3): the working vaults leave the checkout, so git
-    no longer tracks their databases; S0's move-out marks each one instead. The
-    marked vault is refused in place, also after a rename; a copy is not."""
+    """The working vaults live outside the checkout, so git tracks none of their
+    databases; moving one out marks it instead. The marked vault is refused in
+    place, also after a rename; a copy is not."""
 
     from learnloop.cli import ai_compare
     from learnloop.vault.working_vault import mark_working_vault
@@ -556,7 +555,7 @@ def test_the_meter_counts_only_requests_that_were_sent():
     assert (reported.summary()["physical_requests"], reported.summary()["input_tokens"]) == (1, 10)
 
 
-# -- Codex review F1: the configured database, wherever it is ----------------------------------
+# -- the configured database, wherever it is ---------------------------------------------------
 
 
 @pytest.mark.parametrize("layout", ["absolute", "parent"])
@@ -631,7 +630,7 @@ def test_a_vault_whose_database_lies_outside_it_is_refused(source, server, tmp_p
     assert _digest(elsewhere / "state.sqlite") == before and server.requests == []
 
 
-# -- Codex review F2: generation validity is the tutor's own ------------------------------------
+# -- generation validity is the tutor's own -----------------------------------------------------
 
 
 @pytest.mark.parametrize("variant", ["no_transfer", "incomplete_coverage", "duplicate_coverage", "invented_facet",
@@ -649,7 +648,7 @@ def test_a_draft_the_tutor_would_reject_is_invalid(source, server, tmp_path, var
     assert json.loads(verdicts[0][0])["valid"] is False
 
 
-# -- Codex review F3: failures as codes, never the provider's prose ---------------------------
+# -- failures as codes, never the provider's prose --------------------------------------------
 
 
 def test_refusals_and_rejections_quoting_the_learner_never_reach_the_report(source, server, tmp_path):
@@ -672,7 +671,7 @@ def test_refusals_and_rejections_quoting_the_learner_never_reach_the_report(sour
         assert "U Sigma V again" not in output and "SENTINEL" not in output
 
 
-# -- Codex review F4: the frozen assessment contract -----------------------------------------
+# -- the frozen assessment contract ----------------------------------------------------------
 
 
 def test_grading_reads_the_contract_the_answer_was_graded_under(tmp_path):
@@ -706,8 +705,8 @@ def test_grading_reads_the_contract_the_answer_was_graded_under(tmp_path):
 
 
 def test_each_run_writes_its_own_report(source, server, tmp_path):
-    """Two runs in the same second used to share ``<stamp>.json``, the second
-    overwriting the first; a report is named after its run (the
+    """Two runs in the same second would share ``<stamp>.json`` were reports named
+    by time, the second overwriting the first; a report is named after its run (the
     ``compare_run_id`` its judgments carry) and never overwrites."""
 
     server.default_reply = responder()
@@ -725,7 +724,7 @@ def test_each_run_writes_its_own_report(source, server, tmp_path):
     assert len(set(paths)) == 2 and sorted(reports.glob("*.json")) == sorted(paths)
 
 
-# -- Codex re-review F7: the database the configuration opens, through symlinks ----------------
+# -- the database the configuration opens, through symlinks ------------------------------------
 
 
 def _probe_database(database: Path, value: str) -> None:
@@ -785,7 +784,7 @@ def test_copy_from_backs_up_the_database_a_symlinked_path_opens(source, tmp_path
     assert {path: _digest(path) for path in originals} == originals
 
 
-# -- Codex re-review F8: each request carries the output budget its estimate reports ----------
+# -- each request carries the output budget its estimate reports ------------------------------
 
 
 def test_each_request_carries_the_output_budget_its_estimate_reports(source, server, tmp_path):
@@ -849,7 +848,7 @@ def test_each_request_carries_the_output_budget_its_estimate_reports(source, ser
     assert row["grading"]["att_06_svd_fail"]["valid"] and row["generation"]["valid"]
 
 
-# -- Final verification F9: a JSON repair is sent with the budget of the request it repairs ---
+# -- a JSON repair is sent with the budget of the request it repairs --------------------------
 
 
 _BUDGET_SENTENCE = re.compile(r"Keep the complete JSON response within (\d+) output tokens\.\Z")

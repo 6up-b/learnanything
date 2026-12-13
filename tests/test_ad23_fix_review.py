@@ -1,6 +1,6 @@
-"""Adaptive difficulty AD2+AD3: the Codex review's findings (docs/reviews/adaptive-difficulty-ad23-codex-review.md).
+"""Adaptive difficulty: regressions for the defects recorded in docs/reviews/adaptive-difficulty-ad23-codex-review.md.
 
-Each test failed before its fix for the reason the finding names. Fakes only: no
+Each test's docstring names the defect it guards against ("Failed before"). Fakes only: no
 network, no model call, no paid call.
 """
 
@@ -38,7 +38,7 @@ from tests.pfc_unverified_unassessed_helpers import VERIFYING_ANSWER, _PartialWi
 ROUTER_OFF = "[router]\nenabled = false\n"
 
 
-# -- F1: a wholly unassessed attempt with frozen inputs trains nothing ------------------------------
+# -- a wholly unassessed attempt with frozen inputs trains nothing ----------------------------------
 
 
 def _frozen_pfc_attempt(tmp_path, client) -> tuple[Any, Any, Any, str]:
@@ -75,7 +75,7 @@ def _event(paths, vault, repository, attempt_id: str) -> RP.AttemptEvent:
 
 
 def test_a_wholly_unassessed_frozen_attempt_trains_nothing_and_tests_no_cell(tmp_path):
-    """F1: every criterion PF-c unverified. The attempt schedules as correct (correctness 1.0)
+    """Every criterion PF-c unverified. The attempt schedules as correct (correctness 1.0)
     and keeps its grading rows, but measures nothing: AD reads it through its frozen inputs and
     must still exclude it (no update, no tested cell). Failed before: only the type's mass was
     checked on the frozen branch, so it trained a success and marked its cell tested."""
@@ -93,7 +93,7 @@ def test_a_wholly_unassessed_frozen_attempt_trains_nothing_and_tests_no_cell(tmp
 
 
 def test_a_historical_regrade_reads_its_current_epoch_not_a_surviving_obsolete_criterion(tmp_path):
-    """F1 (re-review): a historical (pre-successor) regrade. The first grade, revision 0, scored
+    """A historical (pre-successor) regrade. The first grade, revision 0, scored
     ``c_obsolete`` and it was verified; the regrade, written later without a revision and
     superseding only the self-grade tier, dropped that criterion and left every one of its own
     criteria PF-c unverified. Both epochs' rows stand; the current epoch is the regrade's
@@ -133,7 +133,7 @@ def test_a_historical_regrade_reads_its_current_epoch_not_a_surviving_obsolete_c
 
 
 def test_a_partly_unverified_frozen_attempt_reads_its_assessed_grade(tmp_path):
-    """F1's other side: one criterion unverified, one assessed. The grade over the assessed
+    """The other side: one criterion unverified, one assessed. The grade over the assessed
     criterion stands, so the attempt still trains (on that grade), as field reads it."""
 
     paths, vault, repository, attempt_id = _frozen_pfc_attempt(tmp_path, _PartialWithoutAttribution())
@@ -141,7 +141,7 @@ def test_a_partly_unverified_frozen_attempt_reads_its_assessed_grade(tmp_path):
     assert event.input_status == "frozen" and event.eligible and event.category == 2
 
 
-# -- F2: a stuck learner who wrote an answer is graded on it ---------------------------------------
+# -- a stuck learner who wrote an answer is graded on it -------------------------------------------
 
 
 @pytest.mark.parametrize(("answer_md", "correctness", "expected"), [
@@ -151,7 +151,7 @@ def test_a_partly_unverified_frozen_attempt_reads_its_assessed_grade(tmp_path):
     ("", 0.0, 0),
 ])
 def test_a_stuck_answer_is_forced_to_fail_only_when_empty(answer_md, correctness, expected):
-    """F2: §5.3's override is "an empty 'I'm stuck'". Failed before: any declared-stuck answer
+    """The stuck override is for "an empty 'I'm stuck'" only. Failed before: any declared-stuck answer
     was category 0 whatever its grade."""
 
     attempt = {"attempt_type": "independent_attempt", "declared_stuck": 1, "learner_answer_md": answer_md}
@@ -166,7 +166,7 @@ def test_an_i_dont_know_answer_still_fails_whatever_its_grade():
         assert O.category(O.AttemptFacts(correctness=1.0, stuck=True)) == 0
 
 
-# -- F3: the live cache never outlives a change to what the replay reads -----------------------------
+# -- the live cache never outlives a change to what the replay reads ---------------------------------
 
 
 def _answered_vault(tmp_path, steps: int = 3):
@@ -191,7 +191,7 @@ def _fresh_hash(vault, repository) -> str:
 
 
 def test_the_live_cache_follows_replacements_updates_and_other_connections(tmp_path):
-    """F3: the cache was keyed by each table's COUNT(*) and MAX(rowid). Replacing the
+    """The defect: the cache was keyed by each table's COUNT(*) and MAX(rowid). Replacing the
     init-wizard claim with the existing delete-and-insert API reuses the freed rowid (same
     count, same max), an in-place update changes neither, and the interpretations behind
     quarantine were not in the list at all: each left the old posterior live while a fresh
@@ -237,7 +237,7 @@ def test_the_live_cache_follows_replacements_updates_and_other_connections(tmp_p
     assert RP.snapshot(vault, repository) is quarantined
 
 
-# -- F4: a draw reads the reading recorded since the last serve -----------------------------------
+# -- a draw reads the reading recorded since the last serve ---------------------------------------
 
 
 class _ReadingMap:
@@ -272,7 +272,7 @@ class _ReadingMap:
 
 
 def test_a_draw_reads_reading_recorded_since_the_last_serve(tmp_path, monkeypatch):
-    """F4: a worked example studied between two presentations. The draw scored its support on
+    """A worked example studied between two presentations. The draw scored its support on
     the state before the reading (only the serve hook, after the draw, swept it) while its
     receipts read the state after it. Now the draw's sweep records it first: the selection's
     state hash is the state with the reading, and the serve receipt reads the same state."""
@@ -309,14 +309,14 @@ def test_a_draw_reads_reading_recorded_since_the_last_serve(tmp_path, monkeypatc
     assert receipt and json.loads(receipt[0]["inputs_json"])["state_hash"] == draw["state_hash"]
 
 
-# -- F5: a serve-time commission is generated in the background ------------------------------------
+# -- a serve-time commission is generated in the background ----------------------------------------
 
 
 def test_a_serve_commission_queues_its_generation_once_at_its_point(tmp_path):
-    """F5: no pool item reaches the band, so the serve draw commissions a point. Its generation
+    """No pool item reaches the band, so the serve draw commissions a point. Its generation
     is queued on the durable job queue (named by the commission: once, however often the
     schedule runs) and asks the ordinary generation path, here with a fake generator, for one
-    item at exactly that point and capability (its landing receipt is §7.4's, tested in
+    item at exactly that point and capability (its landing receipt is tested in
     test_ad2_serving). Failed before: nothing consumed the commission, and it suppressed every
     later one for its cell."""
 
@@ -387,7 +387,7 @@ def test_a_serve_commission_queues_its_generation_once_at_its_point(tmp_path):
 
 
 def test_a_commission_queued_before_models_go_off_waits_and_resumes(tmp_path, monkeypatch):
-    """F10 (re-review): a commission is queued while models are on; the worker then runs it with
+    """A commission is queued while models are on; the worker then runs it with
     ``LEARNLOOP_AD_MODELS=off``. The durable handler resolves no client (only an injected test
     factory may run with models off) and leaves the job resumable; once models are back on, the
     next schedule resumes the same batch and generates the item once. Failed before: the
@@ -472,7 +472,7 @@ def test_a_commission_queued_before_models_go_off_waits_and_resumes(tmp_path, mo
 
 
 def test_the_sidecar_queues_a_serve_commission_after_the_serve(tmp_path, monkeypatch):
-    """F5's wiring: the plan's serve RPC hands each open serve-time commission to the queue after
+    """The wiring: the plan's serve RPC hands each open serve-time commission to the queue after
     its response is built; with ``LEARNLOOP_AD_MODELS=off`` and nothing injected it queues nothing."""
 
     import learnloop_sidecar.handlers  # noqa: F401 - registers the RPCs
@@ -508,11 +508,11 @@ def test_the_sidecar_queues_a_serve_commission_after_the_serve(tmp_path, monkeyp
     ctx.map_builds.close()
 
 
-# -- F6: the extra question is the one the draw chose ------------------------------------------------
+# -- the extra question is the one the draw chose ----------------------------------------------------
 
 
 def test_the_offer_names_the_sections_other_question_and_its_answer_is_the_extra(tmp_path, monkeypatch):
-    """F6: with the section's ordinary check named as on show, the draw's extra is the other
+    """With the section's ordinary check named as on show, the draw's extra is the other
     question, the RPC returns that exact question (prompt and answer) for the Reader to show,
     and answering it through the Reader's own action records the reading opportunity that
     names the offer. Failed before: the RPC returned only an id the Reader ignored, and the
@@ -562,13 +562,13 @@ def test_the_offer_names_the_sections_other_question_and_its_answer_is_the_extra
     ctx.map_builds.close()
 
 
-# -- F7: the grid comparator is prequential -----------------------------------------------------------
+# -- the grid comparator is prequential ---------------------------------------------------------------
 
 
 def test_the_grid_arm_never_reads_a_later_answer(tmp_path):
-    """F7: appending or changing later outcomes leaves every earlier ``:grid`` forecast
+    """Appending or changing later outcomes leaves every earlier ``:grid`` forecast
     unchanged. Failed before: its shared means came from a replay of the whole history, so a
-    later outcome moved the first forecast (0.168 -> 0.229 in the review's reproduction)."""
+    later outcome moved the first forecast (0.168 -> 0.229 in one reproduction)."""
 
     from learnloop.adaptive_difficulty import relatedness as R
     from learnloop.adaptive_difficulty.state import ItemSpec
@@ -598,7 +598,7 @@ def test_the_grid_arm_never_reads_a_later_answer(tmp_path):
     assert changed[:3][:2] == base[:2]
 
 
-# -- F8: both report-history conditions fire through the production report ---------------------------
+# -- both report-history conditions fire through the production report -------------------------------
 
 
 def _record(k: int, p: float, y: float) -> A.Record:
@@ -607,7 +607,7 @@ def _record(k: int, p: float, y: float) -> A.Record:
 
 
 def test_readiness_errors_read_each_report_window():
-    """F8: one report per 200 AD selections; each window scores the records up to its last
+    """One report per 200 AD selections; each window scores the records up to its last
     selection, then this run. Failed before: the CLI passed no history, so the
     two-consecutive-reports flag could never fire."""
 
@@ -640,7 +640,7 @@ def _envelope(connection, kind: str, payload: dict, at: str) -> None:
 
 
 def test_density_lowerings_join_offers_to_their_visits(tmp_path):
-    """F8: a lowering of the cue density counts when it falls after a delivered extra offer
+    """A lowering of the cue density counts when it falls after a delivered extra offer
     and inside that offer's visit; three in 14 days fire the burden flag through ``build``.
     Failed before: ``build`` passed no lowerings at all."""
 
@@ -678,7 +678,7 @@ def test_density_lowerings_join_offers_to_their_visits(tmp_path):
 
 
 def test_repeated_reports_fire_the_readiness_flag_through_build(tmp_path, monkeypatch):
-    """F8: the production report reads its own earlier windows: with the windows' errors above
+    """The production report reads its own earlier windows: with the windows' errors above
     0.05 the flag fires on a plain ``build`` (no history passed in), and stays quiet when only
     this run's report is miscalibrated."""
 
@@ -698,11 +698,11 @@ def test_repeated_reports_fire_the_readiness_flag_through_build(tmp_path, monkey
     assert flag["fires"] and flag["detail"]["errors"] == [0.2, 0.2]
 
 
-# -- F9: a partly untested LO is never "likely ready" ---------------------------------------------
+# -- a partly untested LO is never "likely ready" -------------------------------------------------
 
 
 def test_a_partly_untested_lo_never_reads_likely_ready():
-    """F9: two cells, one tested at 0.9, one never answered. Failed before: the line dropped
+    """Two cells, one tested at 0.9, one never answered. Failed before: the line dropped
     the untested cell and read "likely ready"."""
 
     tested = {"untested": False, "label": RD.LIKELY}

@@ -1,15 +1,14 @@
-"""Adaptive hints H1: approach maps (spec_adaptive_hints_v1 §4.3, §4.3.1, §7.2-7.3, §9;
-G-H1's maps clause, G-H9, G-H11, G-H13).
+"""Adaptive hints: approach maps.
 
 * Seeds: the reference solution, rubric and authored hints; the trace
   contract's recipes; PF's skeletons; the learner's own textbook worked
-  examples through T6 (item-bound exclusions); the learner's own correct
+  examples through source retrieval (item-bound exclusions); the learner's own correct
   solutions to the item and its family (graded correct or PF-c valid). A
   seed an item lacks is absent.
 * The validator in code, every rule; a failing map is re-asked once, then not
   stored, each validation in the ledger by reason.
 * Triggers: build on serve (background, de-duplicated, never blocking,
-  failing or changing a serve); the inline build H2 will call; the lazy
+  failing or changing a serve); the inline build for the hint writer; the lazy
   learner-route merge; the owner's backfill and its dry run (writes nothing).
 * Revision keys and supersession; family templates; the daily money cap and
   route fallback; the kill switch (nothing built or read; practice RPCs
@@ -111,7 +110,7 @@ def _joined_background_builds():
     assert MB.wait_for_background_builds(30), "a background map build did not finish"
 
 
-# -- seeds (§4.3 items 1-3) -------------------------------------------------------------
+# -- seeds ------------------------------------------------------------------------------
 
 
 def test_seeds_carry_the_trace_contract_skeleton_rubric_and_authored_hints(paths):
@@ -224,7 +223,7 @@ def test_only_the_learners_own_correct_or_pfc_valid_solutions_in_the_family_are_
     assert stored["routes"][0]["learner_attempt_ids"] == ["a_pfc", "a_sibling", "a_correct"]
 
 
-# -- the validator (§4.3 "Validation in code"; G-H9) -------------------------------------
+# -- the validator -----------------------------------------------------------------------
 
 
 def test_a_valid_map_passes_and_code_marks_the_leaks(paths):
@@ -436,7 +435,7 @@ def test_a_siblings_builder_receives_the_familys_map_as_its_template(tmp_path):
     assert json.loads(stored["pi_cdf_2"]["map_json"])["goal_answer"] == "1/8"
 
 
-# -- the inline build (H2's entry; wired to no RPC) ---------------------------------------
+# -- the inline build (the hint writer's; wired to no RPC) --------------------------------
 
 
 def test_the_inline_build_builds_now_and_stores(paths):
@@ -477,12 +476,12 @@ def test_no_rpc_reaches_the_inline_build_or_the_merge():
             if isinstance(node_, ast.Attribute) and node_.attr in ("build_map_inline", "merge_learner_routes"):
                 raise AssertionError(f"{path} reaches {node_.attr} (H2 wires it)")
     # The serve's background build and, after a hint is shown, the background
-    # learner-route merge (H2a review F9) are the only map entries any RPC
-    # reaches; the sidecar also owns their lifecycle registry (fix round 2, M4).
+    # learner-route merge are the only map entries any RPC reaches; the
+    # sidecar also owns their lifecycle registry.
     assert imported == {"schedule_build_on_serve", "schedule_merge_after_hint", "BackgroundBuilds"}
 
 
-# -- build on serve (§4.3.1 row 1) --------------------------------------------------------
+# -- build on serve -----------------------------------------------------------------------
 
 
 def _sidecar(root: Path, client=None):
@@ -557,7 +556,7 @@ def test_without_an_injected_client_the_test_guard_starts_no_build(paths, monkey
     assert called and rows(paths.sqlite_path) == []
 
 
-# -- the lazy learner-route merge (§4.3 "approach mining", §4.3.1 row 3) --------------------
+# -- the lazy learner-route merge -----------------------------------------------------------
 
 
 def test_new_correct_answers_gain_a_matching_route_or_open_a_learner_route(paths):
@@ -610,7 +609,7 @@ def test_a_merge_needs_a_map(paths):
     assert MB.merge_learner_routes(load_vault(paths.root), _repo(paths), ITEM, client=MapFake()).status == "no_map"
 
 
-# -- the owner's backfill and its dry run (G-H11) ------------------------------------------
+# -- the owner's backfill and its dry run --------------------------------------------------
 
 
 def _digest(path: Path) -> str:
@@ -670,7 +669,7 @@ def test_the_backfill_builds_selected_items_and_skips_current_ones(paths):
         MB.select_items(vault, item_id=ITEM, family_id="fam")
 
 
-# -- spend (§7.3; G-H11) ----------------------------------------------------------------
+# -- spend ------------------------------------------------------------------------------
 
 
 def test_a_metered_route_without_a_price_is_refused_before_sending(paths):
@@ -742,7 +741,7 @@ def test_the_route_falls_back_to_the_active_provider_and_an_override_keeps_the_c
     assert outcome.status == "capped" and fake.calls == 0
 
 
-# -- the kill switch (G-H1's maps clause) ---------------------------------------------------
+# -- the kill switch ------------------------------------------------------------------------
 
 
 def test_the_kill_switch_builds_nothing_and_reads_nothing(paths):
@@ -828,7 +827,7 @@ def test_the_hints_report_shows_maps_failures_routes_and_spend(paths):
     assert maps["spend_today"]["estimated_only"]["requests"] == 4
 
 
-# -- Codex review of H1 (job 20261018-023953-U3XWgU) -----------------------------------------
+# -- answer leaks, routes, revisions and the durable claim -----------------------------------
 
 from learnloop.hints import maps as M  # noqa: E402
 from tests.approach_map_fakes import child_build, write_default_rubric  # noqa: E402
@@ -920,7 +919,7 @@ def test_f4_a_seeded_but_unrouted_attempt_is_merged_later(paths):
     first = _build(paths, fake)
     add_attempt(paths.sqlite_path, "a_one")
     row = rows(paths.sqlite_path)[0]
-    # A version whose seeds list a_one but whose routes do not (the shape F4 found accepted).
+    # A version whose seeds list a_one but whose routes do not (seeded but unrouted).
     with closing(connect(paths.sqlite_path)) as connection:
         seeds = {**json.loads(row["seeds_json"]), "attempts": [{"id": "a_one", "practice_item_id": ITEM,
                                                                 "basis": "correct"}]}
@@ -994,7 +993,7 @@ def _gated_merge(paths, gate: threading.Event, results: list) -> tuple[MapFake, 
 
 
 def test_f3_a_stale_merge_never_supersedes_a_newer_map(paths, monkeypatch):
-    """Codex's completion order with the claim taken away: A merges a1 from
+    """A completion order with the claim taken away: A merges a1 from
     v1 and is slow; B merges a1 and a2 from v1 and commits v2; A's commit is
     fenced out (its base is no longer the newest row), so v2 keeps a2."""
 
@@ -1143,7 +1142,7 @@ def test_f3_a_second_os_process_never_pays_for_an_item_in_flight(tmp_path):
     assert len(rows(paths.sqlite_path)) == 1 and len(receipts(paths.sqlite_path)) == 1 and slow.calls == 1
 
 
-# -- Fix round 2 (orchestrator, after Codex job 20261018-025919-tgE3aw) -------------------
+# -- formatted answers, leases, vault switches and merges ---------------------------------
 
 from learnloop.db.stores.judgment_claims import claim_work, holds_claim, renew_claim  # noqa: E402
 
@@ -1164,7 +1163,7 @@ def _neutral_goal(expected: str) -> dict:
     return {"goal_state": f"The answer is {expected}", "goal_answer": expected}
 
 
-# The forms Codex listed: (expected answer, a step state that states it).
+# Forms of a leaked answer: (expected answer, a step state that states it).
 M1_CASES = [
     ("$4$", "4"), ("\\(4\\)", "4"), ("+4", "4"),
     ("4", "$4$"), ("4", "\\(4\\)"), ("4", "+4"),
@@ -1202,7 +1201,7 @@ def test_m1_controls_and_the_questions_own_values_stay_as_ruled():
     for state in ("14", "x_4", "2^4", "4.5", "3/4"):
         result = _plain(_count_map(step_state=state, step_label="Count the socks"), "4")
         assert result.valid and "count" not in result.leak_marked_by_code, state
-    # "Step 4" stays a label leak for the answer 4 (F1, as already ruled).
+    # "Step 4" stays a label leak for the answer 4.
     assert "label_leak" in _plain(_count_map(step_state="two pairs", step_label="Step 4"), "4").reasons
     # An expression the question itself states is a given, never a label leak.
     stated = "Show that P(X ≤ 1/2) = 1/4."
@@ -1368,7 +1367,7 @@ def test_m4_a_vault_switch_while_the_provider_is_slow_writes_nothing_to_either_v
     gate = threading.Event()
     slow = MapFake(gate=gate)
     ctx, session_id = _sidecar(vault_a.root, slow)
-    if hasattr(ctx, "map_builds"):  # (absent before fix round 2: the test then fails on the writes)
+    if hasattr(ctx, "map_builds"):  # (absent on an older tree: the test then fails on the writes)
         ctx.map_builds.drain_seconds = 0.2
     _serve(ctx, session_id)
     assert slow.started.wait(10)
@@ -1396,7 +1395,7 @@ def test_m4_shutdown_and_eof_drain_within_their_bound(paths, monkeypatch):
     gate = threading.Event()
     slow = MapFake(gate=gate)
     ctx, session_id = _sidecar(paths.root, slow)
-    if hasattr(ctx, "map_builds"):  # (absent before fix round 2: the test then fails on the writes)
+    if hasattr(ctx, "map_builds"):  # (absent on an older tree: the test then fails on the writes)
         ctx.map_builds.drain_seconds = 0.3
     _serve(ctx, session_id)
     assert slow.started.wait(10)
@@ -1467,10 +1466,10 @@ def test_l1_a_thread_start_failure_leaves_no_in_flight_mark(paths, monkeypatch):
     assert thread is not None and MB.wait_for_background_builds(30) and fake.calls == 1
 
 
-# -- Fix round 3 (after Codex job 20261018-032508-6kTAc9) -----------------------------------
+# -- the goal's structured conclusion, answer tokens, close ---------------------------------
 #
-# R1 replaces the prose goal check (F2 and round 2's M2 tests, removed): only
-# the goal node's structured ``conclusion`` verifies or contradicts the answer.
+# No prose goal check: only the goal node's structured ``conclusion`` verifies
+# or contradicts the answer.
 
 
 def _goal_map(expected: str, *, goal_state: str, conclusion: str, unit: str = "",
@@ -1485,8 +1484,8 @@ def _goal_map(expected: str, *, goal_state: str, conclusion: str, unit: str = ""
 @pytest.mark.parametrize("goal_state", ["There are -4 socks", "There are \\frac{3}{4} socks", "x != 4",
                                         "There are 4 socks"])
 def test_r1_prose_or_a_mentioned_answer_never_verifies_the_goal(goal_state):
-    """Codex item 2: token presence was proof; now a goal without a
-    conclusion is stored unverified, whatever its prose says."""
+    """Token presence is no proof: a goal without a conclusion is stored
+    unverified, whatever its prose says."""
 
     result = _plain(_goal_map("4", goal_state=goal_state, conclusion=""), "4")
     assert result.valid and not result.verified_goal and result.goal_basis == "no_conclusion", result.details
@@ -1507,9 +1506,9 @@ def test_r1_only_the_structured_conclusion_verifies_or_contradicts():
 
 
 def test_r1_a_quantity_carries_its_unit_in_its_own_field():
-    """Codex item 3 of round 3: "Distance = 4 m" was rejected as 4m != 4.
-    Under fix round 5's rules a unit on the conclusion verifies only by
-    string identity with the reference, and never rejects."""
+    """"Distance = 4 m" is never rejected as 4m != 4: a unit on the
+    conclusion verifies only by string identity with the reference, and
+    never rejects."""
 
     with_unit = _plain(_goal_map("4 m", goal_state="Distance = 4 m", conclusion="4", unit="m"), "4 m")
     assert with_unit.valid and with_unit.verified_goal
@@ -1593,7 +1592,7 @@ def _hold_write_lock(sqlite_path: Path) -> sqlite3.Connection:
 
 
 def _closed_while_waiting(paths, registry, write) -> tuple[list, dict, dict]:
-    """Codex's gated-transaction reproduction: ``write`` starts while another
+    """A gated transaction: ``write`` starts while another
     connection holds the database's write lock; the registry closes (and
     binds another vault) while it waits; then the lock is released."""
 
@@ -1665,8 +1664,8 @@ def test_r3_a_close_while_a_write_waits_for_the_lock_lands_nothing(paths, kind):
 
 
 def test_r4_launch_and_close_are_atomic(paths, monkeypatch):
-    """Codex item 5: a close between a build's start and its registration
-    returned True with the build alive. Now the build is registered before it
+    """The defect: a close between a build's start and its registration
+    returned True with the build alive. The build is registered before it
     starts, under the lock close takes."""
 
     registry = MB.BackgroundBuilds(drain_seconds=0.2)
@@ -1736,25 +1735,25 @@ def test_r4_a_dropped_receipt_logs_its_call_id(paths, caplog):
     assert "call_r4_identity" in caplog.text
 
 
-# -- Fix round 4 (after Codex job 20261018-035041-4Y7U0m) -----------------------------------
+# -- quantities, close bounds, leases and spaced tokens -------------------------------------
 
 
-# Round 4's quantity table, re-pinned to fix round 5's string rules (the
-# round-4 reader is gone): a quantity-shaped reference or a unit on the
-# conclusion verifies only by norm() identity and is never a mismatch.
+# The quantity table under the string rules: a quantity-shaped reference or a
+# unit on the conclusion verifies only by norm() identity and is never a
+# mismatch.
 @pytest.mark.parametrize(("expected", "conclusion", "unit", "verdict", "basis"), [
-    ("4 m", "4", "m", "verified", "exact_key"),            # round 3's Codex case (was goal_mismatch)
+    ("4 m", "4", "m", "verified", "exact_key"),            # was goal_mismatch
     ("4 m", "4 m", "", "verified", "exact_key"),
     ("$4\\,\\text{m}$", "4", "m", "verified", "exact_key"),
     ("4 m^2", "4", "m^2", "verified", "exact_key"),
-    ("4 m", "5", "m", "unverified", "quantity_reference"),  # round 4: mismatch
-    ("4 m", "4", "", "unverified", "quantity_reference"),   # round 4: verified
-    ("4", "4", "m", "unverified", "unit_on_conclusion"),    # round 4: verified
+    ("4 m", "5", "m", "unverified", "quantity_reference"),  # was mismatch
+    ("4 m", "4", "", "unverified", "quantity_reference"),   # was verified
+    ("4", "4", "m", "unverified", "unit_on_conclusion"),    # was verified
     ("4 m", "4", "cm", "unverified", "quantity_reference"),
     ("4 m", "5", "cm", "unverified", "quantity_reference"),
     ("4m", "4", "m", "unverified", "unit_on_conclusion"),
     ("4m", "4m", "", "verified", "exact_key"),
-    ("4", "4m", "", "mismatch", "conclusion"),               # rule 3: 4m is algebra (round 4: unverified)
+    ("4", "4m", "", "mismatch", "conclusion"),               # rule 3: 4m is algebra (was unverified)
 ])
 def test_u1_a_reference_with_a_unit_is_read_by_the_same_quantity_helper(expected, conclusion, unit, verdict,
                                                                         basis):
@@ -1776,7 +1775,7 @@ def test_u1_a_structured_value_with_its_unit_marks_its_node():
 
 
 def test_u2_close_never_waits_past_its_bound_on_a_commit_held_by_a_reader(paths):
-    """Codex item 2: in rollback-journal mode a reader holds a writer's commit
+    """In rollback-journal mode a reader holds a writer's commit
     for up to busy_timeout. close(0.02) returns within its bound; the commit
     that registered before the bump is a pre-close write to its own vault;
     a writer that checks after the bump never commits."""
@@ -1809,7 +1808,7 @@ def test_u2_close_never_waits_past_its_bound_on_a_commit_held_by_a_reader(paths)
     first = threading.Thread(target=run, args=("before_close",))
     first.start()
     deadline = time.monotonic() + 10
-    if not hasattr(registry, "committing"):  # (before fix round 4: no counter; give the writer time)
+    if not hasattr(registry, "committing"):  # (an older tree has no counter: give the writer time)
         time.sleep(0.5)
     while hasattr(registry, "committing") and not (
             (rollback_journal and registry.committing == 1) or "before_close" in results):
@@ -1877,18 +1876,18 @@ def test_u4_a_spaced_sign_stays_attached():
     assert M.number_tokens("Use the ratio 3 / 4 and - 2") == ["3/4", "-2"]
 
 
-# -- Fix round 5 (after Codex job 20261018-040555-09Q38u) -----------------------------------
+# -- quantities compare as strings ----------------------------------------------------------
 
 
 @pytest.mark.parametrize(("expected", "conclusion", "unit", "verdict", "basis"), [
-    # Codex item 1: a spaced product is quantity-shaped; only string identity verifies.
+    # A spaced product is quantity-shaped; only string identity verifies.
     ("2 x", "2*x", "", "unverified", "quantity_reference"),   # was goal_mismatch
     ("2 x", "2", "", "unverified", "quantity_reference"),     # was verified
     ("2 x", "2 x", "", "verified", "exact_key"),
-    # Codex item 2: "m" is never stripped from "cm".
+    # "m" is never stripped from "cm".
     ("4 m", "4 cm", "m", "unverified", "quantity_reference"),  # was verified
     ("3 cm", "3", "m", "unverified", "quantity_reference"),
-    # Codex item 3: superscript units.
+    # Superscript units.
     ("4 m²", "4", "m²", "verified", "exact_key"),     # was goal_mismatch
     ("4 m³", "4", "m^3", "verified", "exact_key"),
     ("4 m²", "4", "m^2", "verified", "exact_key"),
@@ -1927,12 +1926,12 @@ def test_r5_a_denominator_after_any_whitespace_is_not_the_answer(label):
     assert not M.states_answer(label, "4") and "4" not in M.number_tokens(label)
 
 
-# -- Fix round 6 (after Codex job 20261018-041655-wgruxL) -----------------------------------
+# -- symbol case, stated values and decimals ------------------------------------------------
 
 
 @pytest.mark.parametrize(("conclusion", "verified"), [("2X", False), ("2*X", False), ("2*x", True), ("2x", True)])
 def test_c1_structured_equality_keeps_symbol_case(conclusion, verified):
-    """Codex: reference 2x verified the conclusion 2X (answer_check's text
+    """The defect: reference 2x verified the conclusion 2X (answer_check's text
     shortcut casefolds). A mismatch is fine where answers_differ holds."""
 
     result = _plain(_goal_map("2x", goal_state="The answer is found", conclusion=conclusion), "2x")

@@ -223,7 +223,7 @@ def test_mechanism_taxonomy_is_earned_from_recurring_operations(tmp_path):
 
     assert taxonomy["status"] == "active"
     cluster = taxonomy["taxonomy"]["clusters"][0]
-    # Aug A2: the id is content-addressed on (repair equivalence, cause scope,
+    # The id is content-addressed on (repair equivalence, cause scope,
     # discrimination profile); the operation string is only the label.
     assert cluster["id"].startswith("mech_")
     assert cluster["algorithm"] == "repair_equivalence_probe_profile_v1"
@@ -256,7 +256,7 @@ def test_mechanism_taxonomy_is_earned_from_recurring_operations(tmp_path):
 
 
 def test_lexical_operation_synonyms_collapse_into_one_mechanism(tmp_path):
-    """Aug A2's motivating exhibit: `dropped_sign`, `sign_dropped` and
+    """The motivating exhibit: `dropped_sign`, `sign_dropped` and
     `lost_negative_branch` are one mechanism, not three singletons that abstain
     and then mint as three."""
 
@@ -330,7 +330,7 @@ def test_distinct_repair_splits_one_operation_string_into_two_mechanisms(tmp_pat
 
 def test_distinct_measurement_need_splits_a_shared_repair(tmp_path):
     """Same repair, different falsifiable commitments: distinct measurement need,
-    so distinct mechanism (§9's criterion is repair OR probe)."""
+    so distinct mechanism (the criterion is repair OR probe)."""
 
     paths = create_basic_vault(tmp_path / "vault")
     vault = load_vault(paths.root)
@@ -435,7 +435,7 @@ def test_retired_taxonomy_is_never_adopted_by_a_new_receipt(tmp_path):
 
 
 def test_repair_class_definitions_are_durable_and_content_addressed(tmp_path):
-    """The A2 key reads the repair-class DEFINITION, so the definition must be
+    """The mechanism key reads the repair-class DEFINITION, so the definition must be
     stored apart from the receipt and survive a replay rebuild of that receipt."""
 
     paths = create_basic_vault(tmp_path / "vault")
@@ -720,7 +720,7 @@ def _test_execution_candidate() -> dict:
 
 
 def test_test_execution_verifier_is_reachable_from_dispatch():
-    """§7 decision 4: the adapter was unreachable — dispatch covered only
+    """The adapter is reachable: dispatch once covered only
     symbolic_equality / exact_match."""
 
     verified = validate_repair_candidate(
@@ -777,7 +777,7 @@ def test_feedback_overlay_and_cli_are_receipt_checked(tmp_path):
         "contamination_status_not_authorized"
     )
     assert overlay["contest_action"]["available"] is True
-    # G10: an ordinary failed attempt with a nontrivial error (conceptual_slip
+    # An ordinary failed attempt with a nontrivial error (conceptual_slip
     # -> conceptual_schema_error) and a mapped repair class opens the
     # repair-lane factor, so the contest action binds to it instead of None.
     open_factors = repository.unresolved_cause_factors_for_attempt(

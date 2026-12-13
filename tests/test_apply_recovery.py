@@ -1,6 +1,6 @@
-"""Refactor K3.5: proposal apply recovery is safe and automatic.
+"""Proposal apply recovery is safe and automatic.
 
-docs/reviews/k2-ingestion-strategy-2026-11-11.md §3.1 K3.5 (map KD2, crash windows W2-W6);
+The crash windows W2-W6 are named in docs/reviews/k2-ingestion-strategy-2026-11-11.md §3.1;
 docs/reviews/refactor-k3.5.md records which of these ran red before the change.
 
 * Recovery writes a target only over its pre-image or when it already holds its post-image; a file
@@ -144,7 +144,7 @@ def test_materialize_writes_over_the_pre_image_only(tmp_path):
     materialize_targets(root, [new_file, target])
     materialize_targets(root, [new_file, target])  # idempotent at the post-image
     assert (root / "a.yaml").read_text(encoding="utf-8") == "after\n"
-    # A target with no pre_hash key (facet registry saves, doctor content fixes) writes unguarded, as before.
+    # A target with no pre_hash key (facet registry saves, doctor content fixes) writes unguarded.
     materialize_targets(root, [{"rel_path": "a.yaml", "post_content": "plain\n",
                                 "post_hash": apply_protocol._sha256_bytes(b"plain\n")}])
     assert (root / "a.yaml").read_text(encoding="utf-8") == "plain\n"

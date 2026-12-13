@@ -1,10 +1,8 @@
-"""The cold-retry reschedule (mvp-0.38; owner decision 2026-10-25, Reader CA2 follow-up Q4;
-docs/reviews/cold-retry-after-assist.md).
+"""The cold-retry reschedule (mvp-0.38; docs/reviews/cold-retry-after-assist.md).
 
-Reader CA2 (mvp-0.35) made help taken on a cold
-follow-up convert the attempt to practice with help; the measurement was left
-to be withdrawn at the next serve, so the repair ended unmeasurable. From
-mvp-0.38:
+From the one-ask successor (mvp-0.35) help taken on a cold follow-up converts
+the attempt to practice with help; were the measurement left to be withdrawn at
+the next serve, the repair would end unmeasurable. From mvp-0.38:
 
 * help taken on a due repair ``cold_retry`` withdraws it in the attempt's own
   step (the existing typed disposition) and schedules ONE fresh cold retry for
@@ -173,7 +171,7 @@ def test_without_another_independent_surface_the_refusal_is_recorded_and_nothing
 
 
 def test_a_surface_answered_since_the_primed_attempt_is_never_the_fresh_retry(tmp_path):
-    """Codex review F1: the fresh retry keeps the primed source attempt, so its
+    """The fresh retry keeps the primed source attempt, so its
     final receipt scans from it; a surface the learner answered in between is
     already hard-contaminated (``cold_item_answer_reveal``) and is never chosen.
     With no clean surface left the refusal is recorded and nothing is scheduled."""
@@ -197,7 +195,7 @@ def test_a_surface_answered_since_the_primed_attempt_is_never_the_fresh_retry(tm
     assert repository.remediation_episode(episode["id"])["cold_item_id"] == cold_item
 
 
-# -- the replacement's repair forecast (Codex review F2) ----------------------------------------------
+# -- the replacement's repair forecast ----------------------------------------------------------------
 
 
 def _repair_receipts(repository):
@@ -335,7 +333,7 @@ def test_a_shadow_rebuild_is_zero_with_the_fresh_retries_present(tmp_path):
 
 
 def test_mvp038_is_one_constant_after_mvp037():
-    # Reader RW6b's mvp-0.39 and curriculum C1's mvp-0.40 (the latest) follow it (and keep it).
+    # The later tags follow it (and keep it).
     assert SUCCESSOR_CHAIN[-52:-49] == (SUPERSEDED_CLAIMS_ALGORITHM_VERSION, PREDECESSOR, COLD_RETRY_RESCHEDULE_ALGORITHM_VERSION) == (
         "mvp-0.36", "mvp-0.37", "mvp-0.38")
     assert SUCCESSOR_CHAIN[-1] == LATEST_ALGORITHM_VERSION == "mvp-0.87"

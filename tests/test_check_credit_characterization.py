@@ -323,7 +323,7 @@ def test_finding_a_first_graded_attempt_switches_an_unpractised_topic_onto_forge
 
 def test_finding_under_the_mvp_0_49_draw_a_phantom_lapse_collapses_a_practised_topics_memory():
     """A practised topic (stability 30, two days since its review) with AD's ``η = −2``. Under the pre-mvp-0.50 review
-    draw, which the step-5 report's paired scenario used (it passed no rollout options), the phantom check's outcome
+    draw, which the stored-row report's paired scenario used (it passed no rollout options), the phantom check's outcome
     is drawn from AD's ``σ(η)`` ≈ 0.12, whatever FSRS's ``R`` ≈ 0.99 says: mostly a lapse, and FSRS's lapse update
     cuts the stability, so the topic's long-run ``R`` and performance fall. Removing the phantom raises the accepted
     branch by 8.163. Under the draw decisions have served since mvp-0.50 (the memory model's own ``P(perform)``) the

@@ -1,13 +1,13 @@
-"""Adaptive difficulty AD1: a dispatch stopped at an audit request stops the
-audit, fix round 9 (docs/reviews/adaptive-difficulty-ad1-codex-review.md,
-"Fix round 9").
+"""Adaptive difficulty: a dispatch stopped at an audit request stops the
+audit (docs/reviews/adaptive-difficulty-ad1-codex-review.md).
 
-A ``ReceiptWriteFailed`` at the Decider's start receipt only set the local
-status: the audit then wrote five failed judgments, ran the LLM fallback and
-could return ``audited``, which the queue settled. Per round 8's contract it
-now returns at once: no further judgment, no fallback, ``failed`` (``stale``
-for a lost lease), the dimensions unanswered, the revision kept queued. Each
-test failed on 2ad80dff7. Fakes only: no network, no paid call.
+The defect: a ``ReceiptWriteFailed`` at the Decider's start receipt only set
+the local status: the audit then wrote five failed judgments, ran the LLM
+fallback and could return ``audited``, which the queue settled. As the start
+receipt fails closed (``tests/test_ad1_fix_round8.py``), the audit returns at
+once: no further judgment, no fallback, ``failed`` (``stale`` for a lost
+lease), the dimensions unanswered, the revision kept queued. Fakes only: no
+network, no paid call.
 """
 
 from __future__ import annotations
@@ -85,9 +85,9 @@ def test_the_backfill_records_a_stopped_audit_as_failed(tmp_path, monkeypatch):
 
 
 def test_the_queue_keeps_a_stopped_audit_for_a_retry(tmp_path, monkeypatch):
-    """The queue's settle decision: the stopped audit used to finish as
-    ``audited`` through the fallback and be settled; it is now ``failed``,
-    kept, and the next trigger audits it."""
+    """The queue's settle decision: the stopped audit finishes ``failed``, not
+    ``audited`` through the fallback, so it is kept and the next trigger
+    audits it."""
 
     from learnloop.adaptive_difficulty.background import schedule_item_preparation
     from learnloop.adaptive_difficulty.outside import Clients

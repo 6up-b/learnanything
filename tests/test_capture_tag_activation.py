@@ -119,7 +119,7 @@ def _world_at_old(tmp_path, monkeypatch):
 
 
 def test_f2_and_f3_history_released_by_the_old_switch_is_withheld_after_the_upgrade(tmp_path, monkeypatch):
-    """Q1: the two reopened histories were released below the tag with the switch on (the known defect). The
+    """The two reopened histories were released below the tag with the switch on (a known defect there). The
     activation cannot prove what either was shown, so both are frozen incomplete, their rows kept, and withheld."""
 
     world = _world_at_old(tmp_path, monkeypatch)
@@ -160,11 +160,11 @@ def _retained_call(connection, call_id, *, owner_id, purpose, prompt, output):
 
 
 def test_a_renamed_topic_s_original_title_quoted_in_the_learner_s_words_certifies_nothing(tmp_path, monkeypatch):
-    """F2 with every call kept: the generated topic's drafter kept its prompt and wrote the safe title; a writer
+    """With every call kept: the generated topic's drafter kept its prompt and wrote the safe title; a writer
     that recorded nothing renamed it; the gap reader was shown the new title and the learner's own words quote the
     original one. The reader's prompt never showed the topic under the title its record certifies, so the
-    activation leaves the belief incomplete and chat withholds it (the earlier certifier found the quoted title
-    among the prompt's strings and released it)."""
+    activation leaves the belief incomplete and chat withholds it (a certifier that searched the prompt's strings
+    would find the quoted title and release it)."""
 
     from learnloop.diagnosis.text_gaps.contract import LearnerText
     from learnloop.diagnosis.text_gaps.judges import draft_prompt, reader_prompt

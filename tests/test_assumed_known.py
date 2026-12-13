@@ -1,7 +1,4 @@
-"""Learner field F2 (Slice A Phase 6): starting new material without ceremony.
-
-Spec: ``spec_learner_field_v1.md`` §5.2, gates G4, G7-G9; §9 ``test_assumed_known``.
-"""
+"""The learner field's placement: starting new material without ceremony."""
 
 from __future__ import annotations
 
@@ -73,7 +70,7 @@ def test_initial_probes_switch_restores_opening_episodes_only(tmp_path):
     }
 
 
-# ── G9: the kill switch restores the predecessor exactly ─────────────────────
+# ── the kill switch restores the predecessor exactly ─────────────────────
 
 
 def _serving_fingerprint(vault, repository, minutes):
@@ -128,7 +125,7 @@ def test_self_report_marks_assumed_withholds_new_items_and_schedules_the_check(t
         vault, repository, learning_object_ids=["lo_diag"], report="know_this", clock=_at(1),
     )
     assert [r["status"] for r in result["results"]] == ["assumed"]
-    assert _snapshot(paths) == before  # G7: no evidence, mastery or certification write
+    assert _snapshot(paths) == before  # no evidence, mastery or certification write
 
     (decision,) = _decisions(paths)
     assert decision["source"] == "self_report" and decision["trigger_kind"] == "i_know_this"
@@ -192,7 +189,7 @@ def test_too_easy_retirement_marks_the_lo_assumed_without_extra_writes(tmp_path)
     )
     # The assumption adds nothing to what the retirement itself writes (its
     # pre-existing self-rating claim): the evidence tables match the switched-off
-    # vault row for row, ignoring surrogate ids (G7).
+    # vault row for row, ignoring surrogate ids.
     on_snapshot, off_snapshot = _snapshot(paths), _snapshot(off_paths)
     assert {t: len(rows) for t, rows in on_snapshot.items()} == {t: len(rows) for t, rows in off_snapshot.items()}
     for table in ("learning_object_mastery", "facet_recall_state", "facet_capability_evidence", "grading_evidence"):
@@ -206,7 +203,7 @@ def test_fast_track_needs_min_clean_answers_and_the_threshold(tmp_path):
     _answer(vault, repository, "pi_diag_mid", minutes=3)
     before = _snapshot(paths)
     (decision,) = reconcile_fast_track(vault, repository, clock=_at(4))
-    assert _snapshot(paths) == before  # G7
+    assert _snapshot(paths) == before
     assert decision["source"] == "fast_track" and decision["learning_object_id"] == "lo_diag"
     assert decision["p"] >= 0.51 and decision["q_used"] == 0.51
     assert json.loads(decision["interval_json"])[0] < json.loads(decision["interval_json"])[1]
@@ -227,7 +224,7 @@ def test_fast_track_default_threshold_is_not_met_by_two_answers(tmp_path):
         blocking_signal_ids=(), region=region, min_correct=2, q=0.8, known_threshold=theta_known(0.75),
     )
     # The incumbent's cold-start variance (3.0) keeps two answers well short of
-    # P >= 0.8; the probability, not the two-answer floor, is what binds (D6).
+    # P >= 0.8; the probability, not the two-answer floor, is what binds.
     assert verdict.reason == "below_threshold" and verdict.p < 0.8
 
 
@@ -257,7 +254,7 @@ def test_fast_track_blocked_by_any_unclean_first_answer(tmp_path, points, hints)
 def test_predictor_assumption_is_impossible_under_the_incumbent(tmp_path):
     paths, vault, repository = _setup(tmp_path, placement_toml=LOW_Q)
     # Even a confident claim-seeded prior cannot assume an untested LO: the
-    # incumbent shares nothing across LOs (field §5.2, §7.4).
+    # incumbent shares nothing across LOs.
     repository.insert_learner_claim(
         {
             "claim_type": "self_rating", "scope_type": "learning_object", "scope_id": "lo_eigen_basics",
@@ -272,7 +269,7 @@ def test_predictor_assumption_is_impossible_under_the_incumbent(tmp_path):
     assert _decisions(paths) == []
 
 
-# ── G7: reversible ────────────────────────────────────────────────────────────
+# ── reversible ────────────────────────────────────────────────────────────
 
 
 def test_failed_first_review_quietly_returns_the_lo_to_learning(tmp_path):
@@ -320,7 +317,7 @@ def test_i_dont_know_this_returns_an_assumed_lo_to_learning_immediately(tmp_path
     assert reconcile_fast_track(vault, repository, clock=_at(6)) == []
 
 
-# ── G8: every decision can be recomputed from its receipt ─────────────────────
+# ── every decision can be recomputed from its receipt ─────────────────────
 
 
 def test_fast_track_receipt_recomputes_its_decision(tmp_path):
@@ -372,7 +369,7 @@ def test_session_queue_runs_fast_track_before_serving(tmp_path):
 
 
 def test_new_vaults_start_with_placement_on(tmp_path):
-    """Owner decision 2026-10-12: new vaults start at the latest version, so
+    """New vaults start at the latest version, so
     placement serves from the first sync (no opening probe per new LO)."""
 
     from learnloop.algorithm_versions import LATEST_ALGORITHM_VERSION
@@ -424,7 +421,7 @@ def test_placement_receipts_survive_rebuild_with_zero_model_calls(tmp_path, monk
         assert connection.execute("PRAGMA journal_mode").fetchone()[0] == "wal"
 
 
-# ── Codex review fixes (slice-a-phase-6): maintenance, interval, coldness ────
+# ── maintenance, interval, coldness ────
 
 CHECK = 14 * 24 * 60 + 5
 
@@ -440,7 +437,7 @@ def _intent(vault, repository, lo="lo_diag"):
 
 
 def test_a_passed_check_keeps_the_remaining_learning_items_withheld(tmp_path):
-    """F1: maintenance after a pass withholds the untouched items until a miss
+    """Maintenance after a pass withholds the untouched items until a miss
     or "I don't know this" returns the LO to learning."""
 
     paths, vault, repository = _setup(tmp_path)
@@ -465,7 +462,7 @@ def test_a_passed_check_keeps_the_remaining_learning_items_withheld(tmp_path):
 
 
 def test_fast_track_check_waits_for_its_review_interval(tmp_path):
-    """F2: nothing routine is served before the check date, and practice before
+    """Nothing routine is served before the check date, and practice before
     it is recorded as early practice, never as the check."""
 
     paths, vault, repository = _setup(tmp_path, placement_toml=FAST_TRACK)
@@ -506,7 +503,7 @@ def _attempt_created_at(paths, attempt_id):
 
 
 def test_a_post_reveal_answer_cannot_pass_the_check(tmp_path):
-    """F3: placement reads the existing independence rule; an answer the
+    """Placement reads the existing independence rule; an answer the
     admissibility check rejects cannot pass the assumed-known check."""
 
     from learnloop.attempts.reveal_ledger import production_admissibility, record_reveal
@@ -557,7 +554,7 @@ def test_a_post_reveal_answer_never_counts_toward_fast_track(tmp_path):
 
 
 def test_i_dont_know_this_after_a_pass_returns_the_lo_to_learning(tmp_path):
-    """F8: a standalone return (no open assumption) still changes routing."""
+    """A standalone return (no open assumption) still changes routing."""
 
     paths, vault, repository = _setup(tmp_path)
     record_self_report(vault, repository, learning_object_ids=["lo_diag"], report="know_this", clock=_at(1))
@@ -600,7 +597,7 @@ def _ledger(paths):
 
 
 def test_learner_placement_verdicts_append_to_the_judgment_ledger(tmp_path):
-    """F10: every learner placement override is an owner verdict in the ledger,
+    """Every learner placement override is an owner verdict in the ledger,
     written in the same transaction as its receipt and linked to it."""
 
     paths, vault, repository = _setup(tmp_path)
@@ -640,7 +637,7 @@ def test_a_failed_ledger_append_rolls_back_the_receipt(tmp_path, monkeypatch):
     assert _decisions(paths) == [] and _ledger(paths) == []
 
 
-# ── Codex re-review: F3 (receipt qualification) and F11 (same-second order) ──
+# ── receipt qualification and same-second order ──
 
 
 def _final_coldness_receipt(repository, attempt_id, *, delay="pass", qualifies=True, receipt_id="crf-test"):
@@ -665,7 +662,7 @@ def _final_coldness_receipt(repository, attempt_id, *, delay="pass", qualifies=T
     ids=["delay-failed-unqualified", "qualification-unknown"],
 )
 def test_a_final_receipt_that_does_not_qualify_as_cold_retrieval_cannot_pass_the_check(tmp_path, delay, qualifies):
-    """F3 (re-review): the final coldness receipt's own cold-retrieval
+    """The final coldness receipt's own cold-retrieval
     qualification binds, not just its unassisted and answer-leakage dimensions."""
 
     paths, vault, repository = _setup(tmp_path)
@@ -690,7 +687,7 @@ def test_a_qualified_final_receipt_still_lets_the_check_pass(tmp_path):
 
 
 def test_i_know_this_in_the_same_second_as_a_return_supersedes_it(tmp_path):
-    """F11: created_at has second precision; within one second the durable
+    """Order within a second: created_at has second precision; within one second the durable
     (created_at, id) order decides, so the later "I know this" wins."""
 
     paths, vault, repository = _setup(tmp_path)

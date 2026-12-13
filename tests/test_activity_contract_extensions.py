@@ -1,5 +1,4 @@
-"""P1 step 3 -- family/card contract extensions
-(spec_p1_shared_substrate §3.6, §3.7, §9.1)."""
+"""Family/card contract extensions."""
 
 from __future__ import annotations
 
@@ -46,7 +45,7 @@ def _author(repo, family_id, patterns, policy_id, *, version=1, purpose="practic
     )
 
 
-# --- §5.1 staged authoring is idempotent + leaves a draft --------------------
+# --- staged authoring is idempotent + leaves a draft -------------------------
 
 def test_authoring_is_idempotent_and_starts_as_draft(seeded):
     repo, patterns, policy_id, family_id = seeded
@@ -67,13 +66,13 @@ def test_inspect_angle_coverage(seeded):
     assert coverage["coverage_targets"] == {"cue_direction": 2}
 
 
-# --- §9.1 family purpose cannot change in place ------------------------------
+# --- family purpose cannot change in place -----------------------------------
 
 def test_family_purpose_immutable_in_place(seeded):
     repo, patterns, policy_id, family_id = seeded
     _author(repo, family_id, patterns, policy_id, purpose="practice")
     # Re-authoring the SAME stable family under a different purpose is refused;
-    # cross-purpose reuse must create a separately gated family (§1.1 invariant 2).
+    # cross-purpose reuse must create a separately gated family.
     with pytest.raises(A.FamilyPurposeImmutable):
         A.author_family_version(
             repo, family_id=family_id, version=2, authoring_purpose="assessment",
@@ -81,7 +80,7 @@ def test_family_purpose_immutable_in_place(seeded):
         )
 
 
-# --- §9.1 a cross-purpose link never reuses the same activity identity --------
+# --- a cross-purpose link never reuses the same activity identity -------------
 
 def test_cross_purpose_link_rejects_self_identity(seeded):
     repo, patterns, policy_id, family_id = seeded
@@ -114,7 +113,7 @@ def test_cross_purpose_link_to_other_family(seeded):
         )
 
 
-# --- §3.7 card authoring side row keyed by immutable P0 card version ----------
+# --- card authoring side row keyed by immutable card version ------------------
 
 def test_pin_card_authoring(seeded):
     repo, patterns, policy_id, family_id = seeded
@@ -133,7 +132,7 @@ def test_pin_card_authoring(seeded):
     row = repo.activity_card_authoring(card_version_id)
     assert row["capability"] == "retrieval"
     assert row["surface_policy"] == "rotating"
-    # The immutable P0 card version row is untouched (side-table extension, A.1).
+    # The immutable card version row is untouched (a side-table extension).
     with pytest.raises(A.InvalidAuthoring):
         A.pin_card_authoring(repo, card_version_id=card_version_id, capability="bogus")
     with pytest.raises(A.InvalidAuthoring):

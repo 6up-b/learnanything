@@ -30,7 +30,8 @@ def test_valid_codex_grade_validates(tmp_path):
 
     assert validated.rubric_score == 2
     assert validated.criterion_evidence[0].points_awarded == 2
-    # The head grades in KM4's mechanism vocabulary (mvp-0.7, error_taxonomy_map): conceptual_slip -> conceptual_schema_error.
+    # The head grades in the mechanism vocabulary (mvp-0.7, error_taxonomy_map):
+    # conceptual_slip -> conceptual_schema_error.
     assert validated.error_attributions[0].error_type == "conceptual_schema_error"
     assert validated.manual_review_reason is None
 
@@ -76,7 +77,7 @@ def test_codex_error_attribution_passes_through_misconception_fields(tmp_path):
 
 def test_codex_misconception_without_statement_does_not_hard_fail(tmp_path):
     # Legacy providers omit the structured statement; validation must pass it as
-    # None rather than raising (spec §2.1).
+    # None rather than raising.
     vault_root = tmp_path / "vault"
     create_basic_vault(vault_root)
     vault = load_vault(vault_root)
@@ -137,7 +138,7 @@ def test_explicit_recall_wording_normalizes_to_recall_failure(tmp_path):
         learner_answer_md="I don't know the spectral norm.",
     )
 
-    # The head grades in KM4's mechanism vocabulary (mvp-0.7, error_taxonomy_map): recall_failure -> retrieval_failure.
+    # The head grades in the mechanism vocabulary (mvp-0.7, error_taxonomy_map): recall_failure -> retrieval_failure.
     assert validated.error_attributions[0].error_type == "retrieval_failure"
     assert validated.manual_review_reason is None
 
@@ -333,7 +334,7 @@ def test_recall_normalization_does_not_scan_unrelated_answer_text(tmp_path):
         learner_answer_md="I am not sure how to count one earlier case. The later calculation is correct.",
     )
 
-    # The head grades in KM4's mechanism vocabulary (mvp-0.7, error_taxonomy_map): incomplete_answer -> local_slip,
+    # The head grades in the mechanism vocabulary (mvp-0.7, error_taxonomy_map): incomplete_answer -> local_slip,
     # still not a retrieval failure.
     assert validated.error_attributions[0].error_type == "local_slip"
 

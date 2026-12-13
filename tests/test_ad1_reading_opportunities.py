@@ -1,6 +1,6 @@
-"""Adaptive difficulty AD1, G-AD1-11: reading opportunities frozen and ordered by source time.
+"""Adaptive difficulty: reading opportunities frozen and ordered by source time.
 
-Spec §5.11 (D20, D22), §11.2: each listed source writes one
+Each listed source writes one
 ``ad_reading_opportunities`` row per LO, inside its cap, with its kind,
 subkind, doses, source id, source write time and the authority class
 ``salience_only``: a completed section and a span view (``reading``), an
@@ -15,7 +15,6 @@ its first self-check verdict; a later changed verdict writes nothing. No
 dwell, scroll, highlight, skip, visibility, active-time or answer value is
 read. With ``forecast_receipts`` off no row is written.
 
-Fails before AD1: there is no ``ad_reading_opportunities`` table and no sweep.
 The LO mapping is the Reader's own (``learning_objects_for_section`` /
 ``_span``); these tests hand the sweep a fixed map so each cap and kind is
 exact, and one test drives the vault's own map end to end.
@@ -84,8 +83,8 @@ def _holds_nothing_read(rows) -> bool:
 
 
 def test_the_magnitude_check_reads_values_not_digits_a_hash_can_spell():
-    """FR3-24: the check failed whenever a random id or hash in a receipt contained "777" (a substring search of the
-    dump). It reads values: a hash with those digits passes, a stored magnitude or answer text still fails."""
+    """The check reads values, not the dump as one string (whose substring search failed whenever a random id or hash
+    in a receipt contained "777"): a hash with those digits passes, a stored magnitude or answer text still fails."""
 
     row = {"id": "UL7770000", "protection_epoch": "ff928ce95e7775fd6", "facet_doses_json": '{"fa1": 0.5}'}
     assert "777" in json.dumps([row]) and _holds_nothing_read([row])
@@ -132,7 +131,7 @@ def test_reading_opportunities_frozen_and_ordered_by_source_time(tmp_path):
     for kind in ("reader_dwell", "reader_scroll", "reader_highlight", "reader_span_visible"):
         log_interaction_event(repo, kind=kind, origin="learner", subject_type="visit", subject_id="visit1",
                               payload={"dwell_ms": 99999, "active_seconds": 777}, clock=at(18.5))
-    # D22: a judged quick check: its first verdict, then a changed one.
+    # A judged quick check: its first verdict, then a changed one.
     RQC.record_inquiry_action(repo, question_id=styles["recall"], action="self_checked", self_check="partly",
                               clock=at(19))
 
@@ -147,7 +146,7 @@ def test_reading_opportunities_frozen_and_ordered_by_source_time(tmp_path):
     assert [row["learning_object_id"] for row in passages] == [LO_A, LO_B]
     examples = _by(opportunities, "worked_example")
     assert [(row["subkind"], row["learning_object_id"]) for row in examples] == [("in_completed_section", LO_A)]
-    # The subkind is the exchange's answer mode (§5.11; fix round 4, V5), not its context.
+    # The subkind is the exchange's answer mode, not its context.
     tutor = _by(opportunities, "reader_tutor_exchange", "help_me_reason")
     assert len(tutor) == 3, "three exchanges per LO per day"
     assert json.loads(tutor[0]["facet_doses_json"]) == {"fa2": 1.0}, "a named facet takes dose 1"
@@ -167,7 +166,7 @@ def test_reading_opportunities_frozen_and_ordered_by_source_time(tmp_path):
     assert not columns & {"dwell_ms", "active_seconds", "payload_json", "response_md", "answer_md", "scroll",
                           "visibility"}
     # Every value of every receipt, JSON columns opened: no magnitude is a value and no answer text is in one. Values,
-    # not a substring of the dump: random ids and hashes can spell a magnitude's digits by chance (FR3-24).
+    # not a substring of the dump: random ids and hashes can spell a magnitude's digits by chance.
     assert _holds_nothing_read(opportunities)
 
     # A changed verdict writes nothing; a second sweep writes nothing new.

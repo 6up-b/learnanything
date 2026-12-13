@@ -1,4 +1,4 @@
-"""AD2+AD3 composed with the plan's pool (the compose fix round 2; Codex verify of a84767d65..7cf22da4d).
+"""Adaptive difficulty composed with the plan's pool.
 
 One class, three instances: a per-item predicate is not the whole pool. The build applies set-level
 stages after it (teach-back value admission and caps in the scheduler's queue, the Keep and
@@ -7,10 +7,10 @@ must be a MEMBER of the plan's admitted pool (``engine.admitted_new_material_ids
 the build the plan used) or nothing, under both router settings; and the incumbent scope's readers
 are derived (every LearnLoop module reached inside it but AD's own), not listed.
 
-* H: a due "Check once" (on another LO, with an empty attempt ledger) leaves AD drawing, with zero
+* a due "Check once" (on another LO, with an empty attempt ledger) leaves AD drawing, with zero
   guard denials;
-* M1: a never-attempted sibling under Keep or Light touch is never AD's choice;
-* M2: a sibling the build left out of its queue (as teach-back value admission or a cap does) is
+* a never-attempted sibling under Keep or Light touch is never AD's choice;
+* a sibling the build left out of its queue (as teach-back value admission or a cap does) is
   never AD's choice, with the router on or off;
 * the property: every intent choice (check_once before and after its date), teach-back siblings
   kept and dropped, both router settings: zero denials, and every item AD substitutes, or whose
@@ -51,7 +51,7 @@ def _denials(observed):
 
 
 def _setup(tmp_path, router: str, *, queue=ITEMS + OTHER, choices=(), past_due: bool = False, ad: str = ""):
-    """The plan vault (the slot's LO and another), DL2 ``choices`` applied, the clock moved past a
+    """The plan vault (the slot's LO and another), intent ``choices`` applied, the clock moved past a
     check's date when ``past_due``; ``queue``: the items the scheduler's queue holds after its
     stages (an item left out is one value admission or a cap removed)."""
 
@@ -85,7 +85,7 @@ def _support(paths) -> set[str]:
 @pytest.mark.parametrize("router", sorted(ROUTERS))
 @pytest.mark.parametrize("scope", [("learning_object", "lo_other"), ("practice_item", "pi_o1")])
 def test_h_a_due_check_once_leaves_ad_drawing(tmp_path, observed, router, scope):
-    """Codex's High: a "Check once" on another LO, past its date, with an empty attempt ledger:
+    """A "Check once" on another LO, past its date, with an empty attempt ledger:
     the check's reads run in the incumbent's scope and AD still draws its slot (a serve selection),
     with zero guard denials."""
 
@@ -101,7 +101,7 @@ def test_h_a_due_check_once_leaves_ad_drawing(tmp_path, observed, router, scope)
 @pytest.mark.parametrize("router", sorted(ROUTERS))
 @pytest.mark.parametrize("choice", ["keep", "light_touch"])
 def test_m1_keep_and_light_touch_siblings_get_no_new_material_from_ad(tmp_path, observed, router, choice):
-    """Codex's first Medium: the slot's never-attempted siblings under Keep or Light touch pass
+    """The slot's never-attempted siblings under Keep or Light touch pass
     intent's withhold and the per-item predicate, but the plan admits no new material of the
     system's choosing for them, so AD never draws one."""
 
@@ -116,7 +116,7 @@ def test_m1_keep_and_light_touch_siblings_get_no_new_material_from_ad(tmp_path, 
 
 @pytest.mark.parametrize("router", sorted(ROUTERS))
 def test_m2_a_sibling_the_build_left_out_never_returns(tmp_path, observed, router):
-    """Codex's second Medium: ``pi_e1`` is not in the scheduler's queue (a teach-back its value
+    """``pi_e1`` is not in the scheduler's queue (a teach-back its value
     admission rejected, or one its cap left out); with the router on or off, AD's support never
     holds it and AD never serves it."""
 

@@ -1,17 +1,17 @@
-"""Mobile PR-4: attempt recording never writes back the content columns it computed.
+"""Attempt recording never writes back the content columns it computed.
 
-The reverse of PR-2's race (``docs/reviews/mobile-pr2-content-sync.md`` open
-question 1; ``spec_mobile_tailnet_v1`` §9.3, G6b). An attempt graded from a
+The reverse of the content sync's race (``docs/reviews/mobile-pr2-content-sync.md``,
+open question 1). An attempt graded from a
 vault loaded before a content sync computed ``active`` and ``content_hash``
 from that older vault. When the sync (another process: the desktop's watcher,
 the phone host's reload, the TUI) commits while the answer is being graded,
-the attempt's commit used to write both back: a retired item reopened, and an
-edited item got its old hash again. Each test here commits the sync inside
+the attempt's commit must not write both back: a retired item would reopen, and
+an edited item get its old hash again. Each test here commits the sync inside
 that window, right before the attempt's transaction, and checks that the
 attempt's scheduling fields land while the content columns stay the sync's.
 
-The fix is the successor ``ATTEMPT_CONTENT_STATE_ALGORITHM_VERSION`` (Codex
-review F4: it also changes serving without a concurrent writer), so these
+The guarantee is the successor ``ATTEMPT_CONTENT_STATE_ALGORITHM_VERSION`` (it
+also changes serving without a concurrent writer), so these
 vaults run at that tag (``tests/test_attempt_content_state_successor.py``
 covers serving).
 
@@ -165,7 +165,7 @@ sync_vault_state(load_vault(Path(root)), Repository(Path(sqlite_path)), clock=Fr
 
 
 def test_a_retiring_sync_from_a_second_process_survives_an_attempt_graded_before_it(tmp_path, monkeypatch):
-    """G6b's reverse clause with a real second process on the WAL database."""
+    """The reverse race with a real second process on the WAL database."""
 
     paths, repository = _fresh_vault(tmp_path)
     stale = load_vault(paths.root)

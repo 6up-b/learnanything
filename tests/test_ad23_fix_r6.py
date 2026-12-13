@@ -1,9 +1,9 @@
-"""Adaptive difficulty AD2+AD3, fix round 6: the round-5 verify's reopened F15 and its F16
-(docs/reviews/adaptive-difficulty-ad23-codex-review.md, verify 20261019-205930-JA9yfv).
+"""Adaptive difficulty: who owns a landed commissioned item
+(the defects are recorded in docs/reviews/adaptive-difficulty-ad23-codex-review.md).
 
-* F15: landing ownership is by cell and order only: the cell's latest commission at the landing
+* landing ownership is by cell and order only: the cell's latest commission at the landing
   owns the item and its receipt records the realized features, even off the requested point;
-* F16: one owner per item, enforced by ``UNIQUE(practice_item_id)``; draws of one second are
+* one owner per item, enforced by ``UNIQUE(practice_item_id)``; draws of one second are
   ordered by insertion, and the first attribution is final.
 
 Fakes only: no network, no model call, no paid call.
@@ -84,7 +84,7 @@ def _other_point(point: dict[str, Any]) -> dict[str, Any]:
 
 
 def test_a_late_item_off_the_successors_point_is_the_successors_landing(tmp_path):
-    """F15 (the verify's case): A asks for one point on day 0 and expires; B asks for another
+    """A asks for one point on day 0 and expires; B asks for another
     point (complexity differs) for the same cell on day 9; an item at A's point lands on day 10.
     Exactly one receipt, owned by B, records the item's realized features (A's point) and says they
     are not B's point. Failed before: A was superseded and B's point did not match, so the landed
@@ -108,7 +108,7 @@ def test_a_late_item_off_the_successors_point_is_the_successors_landing(tmp_path
 
 
 def test_one_owner_at_equal_timestamps_and_the_first_attribution_is_final(tmp_path):
-    """F16 (the verify's same-second case): ``pi`` lands in the second of A's draw and is
+    """The same second: ``pi`` lands in the second of A's draw and is
     receipted to A; B is drawn for the same cell and point in that same second. Reconciliation,
     repeated and after a whole rebuild, leaves exactly one row, ``(A, pi)``; a second owner is
     refused by the table itself. Failed before: B also took ``pi``, ``[(A, pi), (B, pi)]``."""
@@ -133,7 +133,7 @@ def test_one_owner_at_equal_timestamps_and_the_first_attribution_is_final(tmp_pa
 
 
 def test_draws_of_one_second_are_ordered_by_insertion(tmp_path):
-    """F16: an item that lands in a second holding two draws of its cell belongs to the one
+    """An item that lands in a second holding two draws of its cell belongs to the one
     inserted last (``(created_at, rowid)``), which is also the cell's open commission."""
 
     paths, a = _first_commission(tmp_path)

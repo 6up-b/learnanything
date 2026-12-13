@@ -1,5 +1,5 @@
-"""B8 duel storage: pre-reveal answer_confidence only, and a duel read model
-that compares learner vs model exclusively on matched cold attempts (spec §4.6)."""
+"""Duel storage: pre-reveal answer_confidence only, and a duel read model
+that compares learner vs model exclusively on matched cold attempts."""
 
 from __future__ import annotations
 
@@ -179,7 +179,7 @@ def test_duel_excludes_assisted_primed_and_unmatched_attempts(tmp_path):
     # Learner tap 4 maps to 0.70 at consumption time; stored values stay 1-5.
     assert duel["learner_brier"] == pytest.approx((0.70 - 1.0) ** 2)
     assert duel["model_brier"] == pytest.approx((0.90 - 1.0) ** 2)
-    # Owner 2026-10-13: Murphy's split of each Brier, reported separately; with
+    # Murphy's split of each Brier, reported separately; with
     # one pair there is no resolution and the Brier is all miscalibration.
     assert duel["learner_reliability"] == pytest.approx((0.70 - 1.0) ** 2)
     assert duel["model_reliability"] == pytest.approx((0.90 - 1.0) ** 2)

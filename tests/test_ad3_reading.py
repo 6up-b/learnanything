@@ -1,8 +1,7 @@
-"""Adaptive difficulty AD3: reading raises the prediction, never evidence (spec §5.11; G-AD3-8, G-AD3-15 (1)-(5)).
+"""Adaptive difficulty: reading raises the prediction, never evidence.
 
-Each failed before AD3: no reading transition and no verdict term existed (AD1
-froze the receipts and nothing read them). The synthetic-learner parts of
-G-AD3-8 and G-AD3-15 are in ``tests/test_ad23_sim.py``. Fakes only.
+The synthetic-learner parts of the reading and verdict gates (G-AD3-8 and
+G-AD3-15) are in ``tests/test_ad23_sim.py``. Fakes only.
 """
 
 from __future__ import annotations
@@ -55,7 +54,7 @@ def _coefficient_means(view: View, kind: str) -> tuple[float, float]:
                  for m in (1, 2))  # type: ignore[return-value]
 
 
-# -- G-AD3-8 ------------------------------------------------------------------------------------
+# -- reading transitions ------------------------------------------------------------------------
 
 
 @pytest.mark.parametrize("kind", P.READING_KINDS)
@@ -84,7 +83,7 @@ def test_each_kind_raises_the_next_draw_by_its_next_increment(kind):
 
 def test_reading_reaches_loading_items_and_coupled_topics():
     """Items elsewhere that load onto the facet gain through their loadings, and coupled topics by
-    ``corr₀`` times the increment (§5.11)."""
+    ``corr₀`` times the increment."""
 
     structure = R.VaultStructure.fixed(facet_los={"f0": ["L0"], "f1": ["L1"]}, lo_facets={"L0": ["f0"], "L1": ["f1"]},
                                        couplings={"L0": {"L1": 1.0}, "L1": {"L0": 1.0}})
@@ -190,7 +189,7 @@ def test_reading_raises_prediction_never_evidence(tmp_path):
     assert RP.ReplaySettings.from_config(load_vault(off.root).config).reading is False
 
 
-# -- G-AD3-15 (1)-(5) -----------------------------------------------------------------------------
+# -- self-check verdicts --------------------------------------------------------------------------
 
 
 def _verdict_view(*, lam_var: float | None = None, structure: Any = None, points=(P.LO_VIEW_POINT,)) -> View:
@@ -206,10 +205,10 @@ def _verdict_view(*, lam_var: float | None = None, structure: Any = None, points
 
 
 def test_self_check_verdict_shifts_prediction_never_evidence():
-    """(1) With ``λ`` at its prior mean (and no spread) the predictions equal D20's exactly.
+    """(1) With ``λ`` at its prior mean (and no spread) the predictions equal those without verdicts exactly.
     (2) A ``missed`` verdict with a learned negative ``λ_missed`` lowers the facet's next draw, a
     coupled facet's by ``corr₀`` times it and a loading item's; a ``matched`` verdict with a
-    positive ``λ_matched`` raises it. Fails before AD3: no verdict term existed."""
+    positive ``λ_matched`` raises it."""
 
     spec = _spec()
     with_term = _verdict_view(lam_var=0.0)
@@ -243,7 +242,7 @@ def test_self_check_verdict_shifts_prediction_never_evidence():
 
 
 def test_a_question_counts_once_and_no_verdict_reaches_evidence(tmp_path):
-    """(3) A changed verdict appends a ledger row and moves nothing (AD1's sweep records only the
+    """(3) A changed verdict appends a ledger row and moves nothing (the sweep records only the
     first). (4) ``reject_salience`` still refuses the verdict's receipt record."""
 
     from tests.ad1_reading_opportunities_helpers import _question, _setup, _sweep, at
@@ -270,7 +269,7 @@ def test_a_question_counts_once_and_no_verdict_reaches_evidence(tmp_path):
 
 
 def test_reading_self_check_switch_restores_d20_and_is_moot_without_reading(tmp_path):
-    """(5) ``reading_self_check = false`` gives predictions and draws byte-identical to D20's (the
+    """(5) ``reading_self_check = false`` gives predictions and draws byte-identical to no verdicts' (the
     receipt rows still written), and the switch is moot under ``reading_opportunities = false``."""
 
     paths = _reading_vault(tmp_path / "v")

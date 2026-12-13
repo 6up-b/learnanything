@@ -1,14 +1,13 @@
-"""What an AD operation reads of protected material equals what it reads with that material absent
-(the AD23 redesign; since round 8, Option B).
+"""What an AD operation reads of protected material equals what it reads with that material absent.
 
-Since round 8 a reading that holds any withheld block is ABSENT for AD's reading signals: its
+A reading that holds any withheld block is ABSENT for AD's reading signals: its
 structure and its reading events read as none (``MaterialView.reading_withheld``). The oracle is a
 row deletion (``tests.ad_ingest_fakes.delete_reading``). The full property over production-built
 readings is ``test_ad_protected_readings.py``; this file keeps:
 
-* a mixed section (F48): no AD reading signal of that reading at all, as in the deleted copy; the
+* a mixed section: no AD reading signal of that reading at all, as in the deleted copy; the
   vault's projection still drops an LO reference into the withheld block (items and LOs keep the
-  block-level rule), and a locator-only one too (round 4);
+  block-level rule), and a locator-only one too;
 * a whole extraction held out reads as no extraction;
 * every protected table's rows as the operation's view reads them, on the contract's two copies (A:
   every class of protected material present and protected; B: the reading deleted), equal B's, but
@@ -49,10 +48,10 @@ def _swept(paths) -> list[tuple[str, str, str, str]]:
 
 
 def test_a_mixed_reading_gives_no_reading_signal_as_if_deleted(tmp_path, monkeypatch):
-    """F48 under Option B: the reading holds withheld H, so P's view records nothing and the
+    """The reading holds withheld H, so P's view records nothing and the
     reading's structure reads as none, exactly as in the copy with that reading deleted; the vault's
     projection still drops both of ``HELD_LO``'s references into H (the span id and the locator-only
-    one, round 4), while ``LO``'s reference to visible P stands (items and LOs keep the block rule)."""
+    one), while ``LO``'s reference to visible P stands (items and LOs keep the block rule)."""
 
     from learnloop.adaptive_difficulty.operation import ad_operation
     from learnloop.reader.reader_progression import learning_objects_for_span
@@ -84,7 +83,7 @@ def test_a_whole_extraction_held_out_reads_as_no_extraction(tmp_path, monkeypatc
         assert op.vault.learning_objects[LO].provenance.source_refs == []
 
 
-#: Rows scoped by the protection epoch, not withheld (E2: ``test_ad_epoch.py``): a run proposed
+#: Rows scoped by the protection epoch, not withheld (``test_ad_epoch.py``): a run proposed
 #: before the material was protected, and its judgments, stand in A, out of force at A's epoch.
 EPOCH_SCOPED = {"ad_relatedness_runs": None, "judgment_ledger": "ad_relatedness"}
 

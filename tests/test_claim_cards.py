@@ -1,4 +1,4 @@
-"""Evidence packets §4.2, step EP1: the claim card, one read and a pure build.
+"""Evidence packets: the claim card, one read and a pure build.
 
 Support is only what tested this hypothesis version; a repair's cold result with a zero diagnosis delta is context;
 an unmeasured rival gets nothing; later work on the skill is derived at read, so an attempt the rebuilt cache does

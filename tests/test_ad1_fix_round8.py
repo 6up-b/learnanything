@@ -1,5 +1,5 @@
-"""Adaptive difficulty AD1: AD's start receipt fails closed, fix round 8
-(docs/reviews/adaptive-difficulty-ad1-codex-review.md, "Fix round 8").
+"""Adaptive difficulty: AD's start receipt fails closed
+(docs/reviews/adaptive-difficulty-ad1-codex-review.md).
 
 Any exception at AD's start receipt stops the dispatch: a lease lost at the
 receipt (``stale``), a storage error writing it (``failed``), the last

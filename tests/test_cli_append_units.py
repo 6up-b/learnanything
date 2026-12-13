@@ -1,5 +1,5 @@
 """D-12: ``learnloop synthesize`` appending without ``--new-revision`` sends
-only the units no kept synthesis of the set has sent (K3.2's filter, for the CLI).
+only the units no kept synthesis of the set has sent (the keep-ahead filter, for the CLI).
 
 The CLI passed ``new_revision_ids=None``, so ``_append`` took every selected
 revision: each run re-sent the whole set's inventories (the bootstrap's book
@@ -85,7 +85,7 @@ def test_a_partly_sent_member_sends_only_its_new_units(tmp_path, monkeypatch):
     root, repo = _bootstrap_and_add(tmp_path)
     _add_two_unit_member(root, repo)
     client = FakeAppendClient()
-    # A keep-ahead build appended rev_alt and u_a (K3.2's filter); u_b came later.
+    # A keep-ahead build appended rev_alt and u_a (its filter); u_b came later.
     append_source(root, "set_la", client=client, new_revision_ids=["rev_alt", "rev_two"],
                   new_unit_ids={"rev_two": ["u_a"]}, repository=repo, clock=_CLOCK)
 
@@ -131,7 +131,7 @@ def test_a_wholly_rejected_append_leaves_its_units_new(tmp_path, monkeypatch):
 
 
 def test_a_pending_append_counts_as_sent(tmp_path, monkeypatch):
-    """As a keep-ahead build counts its chapters once it builds them (K3.2):
+    """As a keep-ahead build counts its chapters once it builds them:
     a proposal waiting for review is not re-sent."""
 
     root, _repo = _bootstrap_and_add(tmp_path, add_role="primary_textbook")

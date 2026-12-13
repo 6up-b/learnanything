@@ -1,12 +1,11 @@
-"""Characterization tests (P0.0, spec_p0_measurement_correctness.md §2): pin current behavior;
-these tests document reality, not desired behavior. When P0.x intentionally changes behavior,
-update these tests in the same commit and note the change.
+"""Characterization tests: pin current behavior; these tests document reality, not desired
+behavior. When a change intentionally changes behavior, update these tests in the same commit
+and note the change.
 
 Target: the ALREADY-CORRECT mastery reliability path exercised by
 ``learnloop.attempts.attempts._apply_attempt`` (see ``resolve_reliability`` ->
 ``resolve_error_impact`` -> ``MasteryObservation.observation_weight_override`` ->
-``update_mastery_traced``). The P0 spec requires characterizing this working path so the
-refactor preserves it.
+``update_mastery_traced``). Characterizing this working path keeps a refactor from breaking it.
 
 What this pins:
   * ``resolve_reliability`` resolves observation reliability as the product

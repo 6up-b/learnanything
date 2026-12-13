@@ -1,6 +1,7 @@
-"""Characterization tests (P0.0, spec_p0_measurement_correctness.md §2): pin current behavior; these tests document reality, not desired behavior. When P0.x intentionally changes behavior, update these tests in the same commit and note the change.
+"""Characterization tests: pin current behavior; these tests document reality, not desired behavior. When a change
+intentionally changes behavior, update these tests in the same commit and note the change.
 
-Pins the current certification / evidence-mass behavior of the KM2 canonical
+Pins the current certification / evidence-mass behavior of the canonical
 projection and its ledger query:
 
   * evidence mass is a pure function of attempt type (+ config) ONLY — grader

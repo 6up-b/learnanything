@@ -1,4 +1,5 @@
-"""Characterization tests (P0.0, spec_p0_measurement_correctness.md §2): pin current behavior; these tests document reality, not desired behavior. When P0.x intentionally changes behavior, update these tests in the same commit and note the change."""
+"""Characterization tests: pin current behavior; these tests document reality, not desired behavior. When a change
+intentionally changes behavior, update these tests in the same commit and note the change."""
 
 from __future__ import annotations
 

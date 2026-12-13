@@ -1,8 +1,7 @@
 """Automatic book preparation's spend is visible (docs/reviews/reading-hardening.md, part 4).
 
-The owner observes real spend before setting caps (2026-10-13). ``learnloop
-sources report`` showed the source service's spend only; it now also shows
-automatic builds' per-day metered spend under their own daily guard
+The owner observes real spend before setting caps. ``learnloop sources
+report`` shows the source service's spend and also automatic builds' per-day metered spend under their own daily guard
 (``ingest.cost_pause.daily_cap_usd``, $5 by default), reserved (the estimate a
 metered build was planned with) vs settled (what its receipts cost), and the
 largest builds. No new UI. Receipts are synthetic rows; no model is called.

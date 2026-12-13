@@ -1,9 +1,9 @@
-"""Adaptive difficulty AD1's migration 213 (spec_adaptive_difficulty_v1 §11.2; docs/reviews/adaptive-difficulty-ad1.md).
+"""Adaptive difficulty's migration 213 (docs/reviews/adaptive-difficulty-ad1.md).
 
 The 212 -> 213 upgrade adds the two nullable ``practice_attempts`` columns
 (``difficulty_rating``, ``first_hint_progress``, CHECKed vocabularies), the
-nullable ``question_events.answered_at`` (Codex review F4) and
-``question_events.answer_mode`` (CHECKed; fix round 4, V5),
+nullable ``question_events.answered_at`` and
+``question_events.answer_mode`` (CHECKed),
 ``item_serve_inputs`` and ``ad_reading_opportunities`` (RECEIPT, append-only
 by trigger) and ``item_forecast_payloads`` (WORKFLOW), and nothing else; no
 ``item_forecasts`` table (item forecasts are ``forecast_receipts`` rows of
@@ -50,7 +50,7 @@ from tests.help_assist_figures_migration_helpers import P3_ADDED_OBJECTS, P3_ALT
 from tests.reader_session_digests_migration_helpers import RW6B_ADDED_OBJECTS
 from tests.deliverable_curriculum_migration_helpers import C0B_ADDED_OBJECTS
 from tests.learner_notes_migration_helpers import C2_ADDED_OBJECTS
-# TE1's 234 and TE1b's 236 follow on the way to head (composed in tests/test_teacher_te1b_migration.py).
+# Migrations 234 and 236 follow on the way to head (composed in tests/test_teacher_te1b_migration.py).
 from tests.teacher_te1b_migration_helpers import TE1_AND_TE1B_ADDED_OBJECTS as TE1_ADDED_OBJECTS
 from tests.teacher_te1b_migration_helpers import TE1_AND_TE1B_ALTERED_TABLES as TE1_ALTERED_TABLES
 from tests.figure_prefetch_migration_helpers import P5_ADDED_OBJECTS
@@ -128,17 +128,17 @@ def _upgrade(tmp_path: Path) -> Path:
     before = _schema(database)
     with upgrade_allowance(UPGRADE_TEST_HELPER):
         applied = apply_migrations(database)
-    # Adaptive difficulty AD2+AD3's 214, Reader RW3b's 215, RW5a's 216 and RW7a's 217 (their own
-    # tables; 214 alters AD1's two receipts) follow on the way to head, then T1's 218
-    # (ingest_batches.origin_method), RW2d's 219 (its receipt table, workbench_sessions.contract_subject_id) and local retrieval P1's 220 (its three tables).
+    # Migrations 214 to 217 (their own tables; 214 alters 213's two receipts) follow on the way to
+    # head, then 218 (ingest_batches.origin_method), 219 (its receipt table,
+    # workbench_sessions.contract_subject_id) and 220 (local retrieval's three tables).
     assert [migration.version for migration in applied] == migrations_from(213)
     after = _schema(database)
     assert set(after) - set(before) - AD23_ADDED_OBJECTS - RW3B_ADDED_OBJECTS - RW5A_ADDED_OBJECTS - RW7A_ADDED_OBJECTS - RW2D_ADDED_OBJECTS - P1_ADDED_OBJECTS - C0A_ADDED_OBJECTS - RW5D_ADDED_OBJECTS - PR4_ADDED_OBJECTS - RW6B_ADDED_OBJECTS - C0B_ADDED_OBJECTS - C2_ADDED_OBJECTS - P3_ADDED_OBJECTS - TE1_ADDED_OBJECTS - P5_ADDED_OBJECTS - RW5C_ADDED_OBJECTS - M2A_ADDED_OBJECTS - DATA_CAPTURE_ADDED_OBJECTS - FOLLOWUP_ADDED_OBJECTS - MARKS_ADDED_OBJECTS - RO0_ADDED_OBJECTS - RO2_ADDED_OBJECTS - RO4_ADDED_OBJECTS - TE2LOG_ADDED_OBJECTS - IH3_ADDED_OBJECTS - B1_ADDED_OBJECTS - SEEN_SPANS_ADDED_OBJECTS - TOPIC_WORK_ADDED_OBJECTS - JOB_PROGRESS_ADDED_OBJECTS - APPLICATION_ORDER_ADDED_OBJECTS - LIFECYCLE_INPUTS_ADDED_OBJECTS - RD0_ADDED_OBJECTS - RD0_GUARDS_ADDED_OBJECTS - MASTERY_SEED_ADDED_OBJECTS - RD4_ADDED_OBJECTS - RD8A_ADDED_OBJECTS - RD10_ADDED_OBJECTS - RD7A_ADDED_OBJECTS - GRADE_CURVE_OBJECTS - WRITER_FENCE_OBJECTS - WB3_ADDED_OBJECTS - TE6_ADDED_OBJECTS - INPUT_CAPTURE_ADDED_OBJECTS - REVEAL_VERDICTS_ADDED_OBJECTS - PARTIAL_RECEIPTS_ADDED_OBJECTS - LESSON_INPUTS_ADDED_OBJECTS - DEBTS_AND_OUTCOMES_ADDED_OBJECTS - EVIDENCE_ORDER_ADDED_OBJECTS == {name for name in NEW_OBJECTS if not name.startswith("sqlite_autoindex")} | {
         name for name in after if name.startswith("sqlite_autoindex") and name.split("_autoindex_")[1].rsplit("_", 1)[0]
         in NEW_TABLES}
     changed = {name for name in before if before[name] != after.get(name)} - (J2_DROPPED_OBJECTS | J3_DROPPED_OBJECTS) - T1_ALTERED_TABLES - (RW2D_ALTERED_TABLES | CLAIM_POINT_ALTERED_TABLES | PR4_ALTERED_TABLES | DR2_ALTERED_TABLES | C5_ALTERED_TABLES | P3_ALTERED_TABLES | UNLINKED_ALTERED_TABLES | TE1_ALTERED_TABLES | (B1_ALTERED_TABLES | (K35_ALTERED_TABLES | SECTION_END_ALTERED_TABLES | ROUTER_STOP_ALTERED_TABLES | WB3_PRE_RD0_ALTERED_TABLES | INPUT_CAPTURE_ALTERED_TABLES | EVIDENCE_ORDER_ALTERED_TABLES)))
-    # RO0's 243 also alters question_events, and RO1's 244 practice_attempts (and derived_state_rebuilds), on the
-    # way to head, so this diff can no longer tell 213's own apart:
+    # 243 also alters question_events, and 244 practice_attempts (and derived_state_rebuilds), on the way to head,
+    # so this diff cannot tell 213's own apart:
     # its two columns are checked by name below.
     assert changed | {"question_events", "practice_attempts"} == AD1_ALTERED_TABLES, (
         "213 alters practice_attempts (two columns) and question_events (answered_at, answer_mode) and nothing else")

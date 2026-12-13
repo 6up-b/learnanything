@@ -1,11 +1,11 @@
-"""Adaptive difficulty AD2+AD3, fix round 9: focused regressions beside the A8 contract test
+"""Adaptive difficulty: focused regressions beside the protection contract test
 (``tests/test_ad23_contract.py``, which is the guarantee).
 
-* F20/F26/F27 (R1): an attempt whose ANSWERED revision is held out is filtered at the source, so
+* an attempt whose ANSWERED revision is held out is filtered at the source, so
   nothing derived from it (minutes, the moderator window, history) reads it;
-* F21 (R2): the commissioned request is revalidated before it is sent and refused when it quotes
+* the commissioned request is revalidated before it is sent and refused when it quotes
   withheld material;
-* F32 (R6): with the predicate unavailable the relatedness proposal prepares nothing, and SendGuard
+* with the predicate unavailable the relatedness proposal prepares nothing, and SendGuard
   refuses whatever the job quotes.
 
 Fakes only: no network, no model call, no paid call.
@@ -26,7 +26,7 @@ from tests.ad23_contract_helpers import T0, _hold_out, _predicate_raises, _prote
 
 
 def test_an_attempt_on_a_held_out_answered_revision_is_filtered_at_the_source(tmp_path, monkeypatch):
-    """R1 (Codex verify F20, F26, F27): ``pi_hist``'s current revision is public, but one answer was
+    """``pi_hist``'s current revision is public, but one answer was
     given to an earlier revision cut from held-out material. The view's attempts leave that answer
     out, so the practice minutes and the LO's window cutoff never read it (failed before: the
     answer's 1,000 minutes and its time were read)."""
@@ -49,7 +49,7 @@ def test_an_attempt_on_a_held_out_answered_revision_is_filtered_at_the_source(tm
 
 
 def test_a_commissioned_request_quoting_withheld_material_is_refused_before_it_is_sent(tmp_path, monkeypatch):
-    """R2: the send-time revalidation refuses a request that quotes a withheld item's stem, id, a
+    """The send-time revalidation refuses a request that quotes a withheld item's stem, id, a
     facet or a surface family only withheld material names, and passes one that quotes none."""
 
     from learnloop.adaptive_difficulty.generation import CommissionedRequestGuard, ProtectedRequest
@@ -71,7 +71,7 @@ def test_a_commissioned_request_quoting_withheld_material_is_refused_before_it_i
 
 
 def test_with_the_predicate_unavailable_relatedness_prepares_nothing(tmp_path, monkeypatch):
-    """R6 (Codex verify F32): learned coupling on and a usable route, predicate unavailable: the
+    """Learned coupling on and a usable route, predicate unavailable: the
     proposal returns ``unavailable`` before it prepares, claims or sends anything (failed before:
     it prepared the LO's units and could send)."""
 
@@ -86,7 +86,7 @@ def test_with_the_predicate_unavailable_relatedness_prepares_nothing(tmp_path, m
 
 
 def test_send_guard_refuses_an_unavailable_predicate_whatever_the_job_quotes(tmp_path, monkeypatch):
-    """R6 (Codex verify F32): a job quoting no item and no identity is refused too."""
+    """A job quoting no item and no identity is refused too."""
 
     from learnloop.adaptive_difficulty.sending import ProtectedContent, SendGuard
 

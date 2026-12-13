@@ -1,4 +1,4 @@
-"""Annotation storage + sub-block reanchoring (spec §4, §15.1)."""
+"""Annotation storage + sub-block reanchoring."""
 
 from __future__ import annotations
 
@@ -109,7 +109,7 @@ def test_duplicate_quote_with_glyph_context_anchors_the_right_occurrence(tmp_pat
     assert tr["status"] == "exact"
     segment = tr["segments"][0]
     assert (segment["codepoint_start"], segment["codepoint_end"]) == (22, 26)
-    # Murky context (fits neither occurrence clearly) still refuses (§3.2).
+    # Murky context (fits neither occurrence clearly) still refuses.
     tr = ANN.translate_selection(
         repo, extraction_id="ext1",
         raw_selection={"nodes": [{"span_id": "s1", "quote": "axis", "prefix": "zzz ", "suffix": " qqq"}]},

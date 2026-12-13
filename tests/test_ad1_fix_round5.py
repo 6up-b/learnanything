@@ -1,10 +1,11 @@
-"""Adaptive difficulty AD1: the round-4 verify's reopened V1, V2 and V4 (sidecar
-half), and the pin for the rejected V3, fix round 5 (orchestrator)
-(docs/reviews/adaptive-difficulty-ad1-codex-review.md, "Fix round 5"). V4's
-screen half is under vitest.
+"""Adaptive difficulty: a reload during the protection check, only settled
+revisions leave the queue, a recovered answer is checked again, and the draft
+keeps hintSeen (the defects are recorded in
+docs/reviews/adaptive-difficulty-ad1-codex-review.md). The draft's screen half
+is under vitest.
 
-Each test except the V3 pins failed on 7efda77fb for the reason its docstring
-names. Fakes only: no network, no paid call.
+Each test except the recovery pins names in its docstring the defect it guards
+against. Fakes only: no network, no paid call.
 """
 
 from __future__ import annotations
@@ -21,11 +22,11 @@ from tests.ad_fakes import AuditDecider, ForecastLLM, ad_plan_vault, ad_receipts
 from tests.ad1_codex_rereview_fixes_helpers import _exercise, _hold_out, _served_with_history, _set_fields
 from tests.ad1_fix_round4_helpers import EXAM_SET, _add_exam_scope, _builds, _bulk_vault
 
-# -- V1 [High]: a reload during the protection check ----------------------------------------------
+# -- a reload during the protection check ---------------------------------------------------------
 
 
 def test_a_reload_while_protection_is_built_is_never_judged_by_the_vault_it_replaced(tmp_path, monkeypatch):
-    """V1: the guard read the loaded vault once and built its protection from
+    """The defect: the guard read the loaded vault once and built its protection from
     it. A same-root reload that added an exam scope while ``protection()`` ran
     (here, on another thread, inside the predicate) replaced that vault, and
     the old vault's verdict let the request through. The reload generation is
@@ -69,7 +70,7 @@ def test_a_reload_while_protection_is_built_is_never_judged_by_the_vault_it_repl
 
 
 def test_an_admission_after_a_reload_since_its_check_is_refused(tmp_path):
-    """V1: the physical request and the record compare the generation they
+    """The physical request and the record compare the generation they
     were checked at against the current one, and refuse when it moved; every
     later request of the job is refused too."""
 
@@ -100,7 +101,7 @@ def test_an_admission_after_a_reload_since_its_check_is_refused(tmp_path):
         guard.check("the next request")
 
 
-# -- V2 [Medium]: only settled revisions leave the queue -------------------------------------------
+# -- only settled revisions leave the queue --------------------------------------------------------
 
 
 class _Scripted:
@@ -150,7 +151,7 @@ def _run(trigger):
 
 
 def test_a_refused_spend_revision_is_retried_on_the_next_reload(tmp_path, monkeypatch):
-    """V2: a run dropped every revision it returned, so a forecast refused for
+    """The defect: a run dropped every revision it returned, so a forecast refused for
     the daily cap was never retried by an unchanged reload. Only settled
     revisions leave the queue; the next reload retries it, and nothing chains."""
 
@@ -178,7 +179,7 @@ def test_a_refused_spend_revision_is_retried_on_the_next_reload(tmp_path, monkey
 
 
 def test_busy_unavailable_and_incomplete_revisions_stay_queued(tmp_path, monkeypatch):
-    """V2 (the verify's first case): ``busy``, an unavailable forecast and an
+    """The defect: ``busy``, an unavailable forecast and an
     audit with dimensions unanswered were dropped as done. They stay queued
     for the next trigger; the settled revision does not."""
 
@@ -203,10 +204,10 @@ def test_busy_unavailable_and_incomplete_revisions_stay_queued(tmp_path, monkeyp
 
 
 def test_an_exception_keeps_the_revision_that_raised_queued(tmp_path, monkeypatch):
-    """V2 (the verify's second case): an exception marked the whole batch
-    done. The revision that raised stays queued for a later run; the settled
-    ones leave. (Fix round 6, V4: the run now catches it per revision and
-    goes on, so the revisions after it are prepared in the same run.)"""
+    """The defect: an exception marked the whole batch done. The revision that
+    raised stays queued for a later run; the settled ones leave. (The run
+    catches it per revision and goes on, so the revisions after it are
+    prepared in the same run.)"""
 
     from learnloop.adaptive_difficulty.background import schedule_new_revisions
     from learnloop.adaptive_difficulty.outside import Clients
@@ -238,7 +239,7 @@ def test_an_exception_before_the_first_revision_keeps_the_whole_batch(tmp_path, 
     scripted = _Scripted()
     _patch_scripted(monkeypatch, scripted)
     original = protection_module.protection
-    # The queue reads the epoch first (the AD23 redesign); the run's own predicate then fails.
+    # The queue reads the epoch first; the run's own predicate then fails.
     failures = iter([False, True])
 
     def flaky(*args, **kwargs):
@@ -259,7 +260,7 @@ def test_an_exception_before_the_first_revision_keeps_the_whole_batch(tmp_path, 
         builds.close()
 
 
-# -- V3 (rejected as a defect): a recovered answer is checked again ------------------------------
+# -- a recovered answer is checked again (designed, not a defect) --------------------------------
 
 
 class _SwitchingLLM(ForecastLLM):
@@ -315,7 +316,7 @@ def _second_run(paths, step, monkeypatch, *, protect: bool):
 
 
 def test_a_recovered_answer_whose_content_is_protected_now_is_refused(tmp_path, monkeypatch):
-    """V3 pin (rejected as a defect, the designed pattern kept): an answer
+    """A designed pattern, pinned: an answer
     paid for before a vault switch is recovered from its receipt, not paid
     twice. It passes the record check again against the vault loaded at
     recovery time: content held out since is refused and not recorded."""
@@ -333,7 +334,7 @@ def test_a_recovered_answer_whose_content_is_protected_now_is_refused(tmp_path, 
 
 
 def test_a_recovered_answer_still_unprotected_is_recorded_without_a_second_request(tmp_path, monkeypatch):
-    """V3 pin, the control: the same recovery with nothing protected records
+    """The control: the same recovery with nothing protected records
     the answer bought before the switch, with no new request."""
 
     paths, step = _served_with_history(tmp_path)
@@ -345,12 +346,12 @@ def test_a_recovered_answer_still_unprotected_is_recorded_without_a_second_reque
     assert [row["status"] for row in receipts] == ["ok"]
 
 
-# -- V4 (the sidecar half): the draft keeps hintSeen ----------------------------------------------
+# -- the draft keeps hintSeen (the sidecar half) --------------------------------------------------
 
 
 @pytest.mark.parametrize("config", ["", "[adaptive_difficulty]\nforecast_receipts = false\n"], ids=["on", "off"])
 def test_the_draft_keeps_hint_seen_under_its_retry_key(tmp_path, config):
-    """V4: a draft could not say that a hint had been seen apart from its
+    """The defect: a draft could not say that a hint had been seen apart from its
     counted hints and its marker, so a restore lost a hint the panel
     delivered. ``hintSeen`` is kept with the retry key whatever the switches;
     ``hintsUsed`` is unchanged."""

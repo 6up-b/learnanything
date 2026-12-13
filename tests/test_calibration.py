@@ -1,4 +1,4 @@
-"""Tests for the difficulty-miscalibration monitor (spec_irt_difficulty.md §7.4)."""
+"""Tests for the difficulty-miscalibration monitor."""
 
 from __future__ import annotations
 

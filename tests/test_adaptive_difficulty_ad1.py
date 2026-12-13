@@ -1,11 +1,6 @@
-"""Adaptive difficulty AD1: measure and log (spec_adaptive_difficulty_v1 §14 AD1).
-
-The gate's server-side tests (G-AD1-3 and G-AD1-10 are in
-``test_ad1_attempt_columns.py``, G-AD1-11 in ``test_ad1_reading_opportunities.py``).
-Each failed before AD1 for the reason its docstring names: no
-``item_unassisted_success`` forecast kind, no serve-time receipts, no serve
-inputs, no feature audit, no outside forecasters, no switches. Fakes only: no
-network, no paid call.
+"""Adaptive difficulty: measure and log (the rating tap and the hint marker are
+tested in ``test_ad1_attempt_columns.py``, reading opportunities in
+``test_ad1_reading_opportunities.py``). Fakes only: no network, no paid call.
 """
 
 from __future__ import annotations
@@ -52,9 +47,6 @@ def _clock_at(env_clock, minutes: float) -> FrozenClock:
     return FrozenClock(env_clock.now() + timedelta(minutes=minutes))
 
 
-# -- G-AD1-1 ----------------------------------------------------------------------------------
-
-
 class _Abort(BaseException):
     """Raised after AD's writes, inside the serve transaction (not an Exception)."""
 
@@ -62,7 +54,7 @@ class _Abort(BaseException):
 def test_forecast_receipt_written_in_serve_transaction(tmp_path, monkeypatch):
     """Serving a plan item writes one item forecast per in-process forecaster in
     the same transaction as ``plan_presentations``, with ``inputs_as_of <=
-    served_at`` (fails before AD1: there is no such receipt)."""
+    served_at``."""
 
     from learnloop.scheduling.forecast_receipts import valid_for_serve
 
@@ -72,8 +64,8 @@ def test_forecast_receipt_written_in_serve_transaction(tmp_path, monkeypatch):
     step = _serve(env)
     presentation = _presentation(paths, step["presentation_id"])
     receipts = ad_receipts(paths.sqlite_path)
-    # AD1's two in-process forecasters write a receipt each; at the head AD2's threshold forecasters write theirs in
-    # the same transaction too, and nothing else does.
+    # The two in-process item forecasters write a receipt each; the threshold forecasters write theirs in the same
+    # transaction too, and nothing else does.
     forecasters = sorted(receipt["forecaster"] for receipt in receipts)
     assert [name for name in forecasters if not name.startswith("ad_threshold@")] == ["lo_general+composite", "mastery_ekf"]
     for receipt in receipts:
@@ -129,9 +121,6 @@ def test_a_failed_ad_write_never_breaks_the_serve(tmp_path, monkeypatch):
     assert ad_receipts(paths.sqlite_path) == [] and rows(paths.sqlite_path, "SELECT * FROM item_serve_inputs") == []
 
 
-# -- G-AD1-2 ----------------------------------------------------------------------------------
-
-
 def _forecast_presentation(paths, presentation_id, clock, *, llm=None, decider=None):
     from learnloop.adaptive_difficulty.outside import Clients, forecast_presentation
 
@@ -144,8 +133,7 @@ def _forecast_presentation(paths, presentation_id, clock, *, llm=None, decider=N
 
 def test_late_outside_forecast_is_valid_if_inputs_predate_serve(tmp_path):
     """``llm_v3:*`` run after the serve, in the background: their receipts arrive
-    late and are valid, because the inputs they read predate the serve (fails
-    before AD1: no validity rule, no outside forecaster)."""
+    late and are valid, because the inputs they read predate the serve."""
 
     from learnloop.scheduling.forecast_receipts import valid_for_serve
 
@@ -210,16 +198,13 @@ def test_forecast_with_post_serve_inputs_is_invalid(tmp_path):
     assert not valid_for_serve({"inputs_as_of": None}, served_at)
 
 
-# -- G-AD1-4 ----------------------------------------------------------------------------------
-
-
 def _audit_rows(paths):
     return rows(paths.sqlite_path, "SELECT * FROM judgment_ledger WHERE task = 'ad_feature_audit' ORDER BY rowid")
 
 
 def test_feature_audit_ledgered_with_fallback(tmp_path):
     """The Decider's argmax per dimension, a tie is no answer, the LLM fallback
-    recorded (fails before AD1: no audit task)."""
+    recorded."""
 
     from learnloop.adaptive_difficulty.feature_audit import audit_revision, canonical_audits, item_revision
 
@@ -287,9 +272,6 @@ def test_the_decider_switch_off_audits_with_the_llm_only(tmp_path):
     ledger = _audit_rows(paths)
     assert decider.calls == [] and [row["judge"] for row in ledger] == ["llm"]
     assert json.loads(ledger[0]["rationale"])["fallback"] == "decider_off"
-
-
-# -- G-AD1-5 ----------------------------------------------------------------------------------
 
 
 AD_TABLES = ("item_serve_inputs", "ad_reading_opportunities", "item_forecast_payloads")
@@ -364,7 +346,7 @@ def _graded_attempt_prompts(tmp_path, name: str, config: str) -> tuple[list[str]
 
 def test_ad1_switches_restore_predecessor(tmp_path):
     """All four switches false: no new rows, prompts byte-identical, no extra
-    calls (fails before AD1: there are no switches to set)."""
+    calls."""
 
     from learnloop.adaptive_difficulty.backfill import backfill
     from learnloop.adaptive_difficulty.background import prepare_items
@@ -386,7 +368,7 @@ def test_ad1_switches_restore_predecessor(tmp_path):
     assert _ad_row_counts(paths.sqlite_path) == {table: 0 for table in (*AD_TABLES, "item_forecasts", "audits")}
     assert decider.calls == [] and llm.prompts == [], "no extra calls"
     assert "adaptiveDifficulty" not in config_dto(vault)
-    # Prompts byte-identical: the grader sees exactly what it saw before AD1,
+    # Prompts byte-identical: the grader sees exactly what it sees without AD,
     # with the tap and the marker sent, and they are not stored.
     on_prompts, on_attempt = _graded_attempt_prompts(tmp_path, "graded_on", "")
     off_prompts, off_attempt = _graded_attempt_prompts(tmp_path, "graded_off", ALL_OFF)
@@ -405,15 +387,12 @@ def test_the_master_switch_turns_every_ad_behaviour_off(tmp_path):
     assert _ad_row_counts(paths.sqlite_path)["item_serve_inputs"] == 0
 
 
-# -- G-AD1-6 ----------------------------------------------------------------------------------
-
-
 SENTINEL = "SENTINEL-HELD-OUT-7d1f"
 
 
 def test_held_out_sentinel_never_reaches_ad_inputs(tmp_path):
     """A sentinel in a held-out unit appears in no AD prompt, receipt, payload
-    or audit input (fails before AD1: there is no AD input to guard)."""
+    or audit input."""
 
     from learnloop.adaptive_difficulty.backfill import backfill
     from learnloop.adaptive_difficulty.background import prepare_items
@@ -473,13 +452,9 @@ def test_held_out_sentinel_never_reaches_ad_inputs(tmp_path):
     assert not [row for row in ad_receipts(paths.sqlite_path) if row["practice_item_id"] == "pi_held"]
 
 
-# -- G-AD1-7 ----------------------------------------------------------------------------------
-
-
 def test_replay_reads_receipts_zero_model_calls(tmp_path, monkeypatch):
     """A rebuild with every model constructor forbidden succeeds and leaves AD's
-    receipts byte-identical: replay neither re-asks nor rewrites them (fails
-    before AD1: there are no receipts to read)."""
+    receipts byte-identical: replay neither re-asks nor rewrites them."""
 
     from learnloop.adaptive_difficulty.outside import Clients, forecast_presentation
     from learnloop.substrate.rebuild_orchestrator import rebuild_all_derived_state
@@ -508,13 +483,10 @@ def test_replay_reads_receipts_zero_model_calls(tmp_path, monkeypatch):
     assert everything_text(paths.sqlite_path) == before
 
 
-# -- G-AD1-8 ----------------------------------------------------------------------------------
-
-
 def test_serve_inputs_frozen_against_later_audit_and_edit(tmp_path):
     """An audit landing after the serve, a re-audit and an item edit change no
     ``item_serve_inputs`` row; the served revision is in
-    ``practice_item_snapshots`` (fails before AD1: no receipt)."""
+    ``practice_item_snapshots``."""
 
     import yaml
 
@@ -572,13 +544,10 @@ def test_serve_inputs_frozen_against_later_audit_and_edit(tmp_path):
     assert audit["complexity"]["value"] == "2" and json.loads(second[0]["resolved_features_json"])["complexity"] == 2
 
 
-# -- G-AD1-9 ----------------------------------------------------------------------------------
-
-
 def test_item_only_forecast_enters_inputs_only_if_received_before_serve(tmp_path):
     """An ``llm_v1:item`` receipt prepared with the pool appears in the first
     serve's ``z_i``; one received after the serve is scored but absent from
-    that serve's inputs (fails before AD1: no item-scoped receipt)."""
+    that serve's inputs."""
 
     from learnloop.adaptive_difficulty.background import prepare_items
     from learnloop.adaptive_difficulty.outside import Clients, forecast_item
