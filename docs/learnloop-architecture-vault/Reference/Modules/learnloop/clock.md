@@ -2121,6 +2121,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_f5_a_regrade_without_the_rules_supersedes_the_held_verdict`
   - `test_live_a_regrade_keeps_a_hold_until_the_grader_validates_the_route`
   - `test_live_an_adjudication_releases_a_hold_on_replay`
+- [tests/test_router_card_recall_weights.py](../../../../../tests/test_router_card_recall_weights.py) — direct import
+  - `test_without_a_fitted_set_the_card_reads_the_default_curve`
 - [tests/test_router_coldness_covariates.py](../../../../../tests/test_router_coldness_covariates.py) — direct import
   - `test_the_replayer_records_the_fsrs_predicted_retrievability`
 - [tests/test_router_offer_log.py](../../../../../tests/test_router_offer_log.py) — direct import
