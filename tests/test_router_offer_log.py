@@ -1,4 +1,4 @@
-"""Router R1: every Today offer is a logged decision (spec_action_router_v1 §9, §11).
+"""Router R1: every Today offer is a logged decision.
 
 Each published offer writes one ``router_decisions`` row in the offer receipt's
 transaction: the full candidate set with planner values, the head Today shows
@@ -428,7 +428,7 @@ def test_a_recomposition_that_disagrees_with_the_served_head_is_refused():
         )
 
 
-# ── Codex review fixes (router R1 review) ────────────────────────────────────
+# ── refusals, design labels, binds, the full list, one read, the pin ─────────
 
 
 def _row_for_insert(row: dict, **changes) -> dict:
@@ -440,7 +440,7 @@ def _row_for_insert(row: dict, **changes) -> dict:
 
 
 def test_a_row_the_ledger_constraints_refuse_raises_instead_of_vanishing(tmp_path):
-    """F1: CHECK and NOT NULL violations raise; only a repeated receipt key is a no-op."""
+    """CHECK and NOT NULL violations raise; only a repeated receipt key is a no-op."""
 
     import sqlite3
 
@@ -465,7 +465,7 @@ def test_a_row_the_ledger_constraints_refuse_raises_instead_of_vanishing(tmp_pat
 
 
 def test_an_offer_row_the_ledger_refuses_is_warned_and_the_offer_still_publishes(tmp_path, monkeypatch, caplog):
-    """F1: the offer call site catches the refusal, warns, and keeps the receipt."""
+    """The offer call site catches the refusal, warns, and keeps the receipt."""
 
     import logging
 
@@ -491,7 +491,7 @@ def test_an_offer_row_the_ledger_refuses_is_warned_and_the_offer_still_publishes
 
 
 def test_an_unregistered_design_is_refused():
-    """F5: the design column names a registered assignment mechanism only."""
+    """The design column names a registered assignment mechanism only."""
 
     from learnloop.db.stores.router import ROUTER_DESIGNS, insert_router_decision
 
@@ -501,7 +501,7 @@ def test_an_unregistered_design_is_refused():
 
 
 def test_today_offers_name_the_schedulers_own_exploration_as_their_design(tmp_path):
-    """F5: the Today draw is not randomization_layer's epsilon_tiebreak."""
+    """The Today draw is not randomization_layer's epsilon_tiebreak."""
 
     paths, repository, ctx, session_id = _two_due_items(tmp_path, toml=_LEGACY_TODAY)
     _call(ctx, "get_today_queue", {"sessionId": session_id})
@@ -512,7 +512,7 @@ def test_today_offers_name_the_schedulers_own_exploration_as_their_design(tmp_pa
 
 
 def test_a_learner_pick_that_cannot_be_logged_never_fails_the_bind(tmp_path, monkeypatch, caplog):
-    """F7: a logging failure inside the bind rolls back alone; the draft saves."""
+    """A logging failure inside the bind rolls back alone; the draft saves."""
 
     import logging
     import sqlite3
@@ -547,7 +547,7 @@ def test_a_learner_pick_that_cannot_be_logged_never_fails_the_bind(tmp_path, mon
 
 
 def test_a_teach_back_reopened_from_a_refreshed_list_is_one_pick(tmp_path):
-    """F7: a conversation's later offer is validated, not picked again."""
+    """A conversation's later offer is validated, not picked again."""
 
     from types import SimpleNamespace
 
@@ -573,7 +573,7 @@ def test_a_teach_back_reopened_from_a_refreshed_list_is_one_pick(tmp_path):
 
 
 def test_while_the_plan_serves_the_full_list_logs_no_system_choice_and_every_bind_is_a_pick(tmp_path, monkeypatch):
-    """F3: under DL1's plan the list is a learner-choice surface, not a served head."""
+    """Under DL1's plan the list is a learner-choice surface, not a served head."""
 
     from learnloop_sidecar.handlers import queue as queue_handler
 
@@ -598,7 +598,7 @@ def test_while_the_plan_serves_the_full_list_logs_no_system_choice_and_every_bin
 
 
 def test_the_full_list_seam_follows_dl1s_plan_once_it_lands(monkeypatch):
-    """F3 tripwire, wired when R1 merged after DL1: the seam reads ``plan_active``
+    """A tripwire: the seam reads ``plan_active``
     (real vaults: tests/test_router_r1_composition.py)."""
 
     from types import SimpleNamespace
@@ -612,8 +612,8 @@ def test_the_full_list_seam_follows_dl1s_plan_once_it_lands(monkeypatch):
 
 
 def test_the_head_rule_and_the_served_list_read_one_state_snapshot(tmp_path, monkeypatch):
-    """F6: a due date moved between the DTO read and the head rule's own read
-    used to refuse the row (OfferHeadMismatch); one shared read logs it."""
+    """A due date moved between the DTO read and the head rule's own read
+    would refuse the row (OfferHeadMismatch); one shared read logs it."""
 
     from learnloop_sidecar.handlers import queue as queue_handler
 
@@ -638,7 +638,7 @@ def test_the_head_rule_and_the_served_list_read_one_state_snapshot(tmp_path, mon
 
 
 def test_teach_back_readiness_is_probed_once_per_offer(tmp_path, monkeypatch):
-    """F6: the served list's filter and the head rule share one readiness probe."""
+    """The served list's filter and the head rule share one readiness probe."""
 
     from learnloop.vault.writer import upsert_practice_item
     from learnloop_sidecar.handlers import queue as queue_handler
@@ -664,7 +664,7 @@ def test_teach_back_readiness_is_probed_once_per_offer(tmp_path, monkeypatch):
 
 
 def test_candidate_propensities_are_one_distribution_with_continue_counted_once():
-    """F9: the pinned item's mass is on "continue" only; everything sums to 1."""
+    """The pinned item's mass is on "continue" only; everything sums to 1."""
 
     pinned = _scheduled("probe", 0.4)
     other = _scheduled("other", 0.5)
@@ -691,7 +691,7 @@ def test_candidate_propensities_are_one_distribution_with_continue_counted_once(
 
 
 def test_the_snapshot_hash_covers_the_decision_inputs_not_the_build_time():
-    """F9: same inputs at another instant hash alike; another session context differs."""
+    """Same inputs at another instant hash alike; another session context differs."""
 
     item = _scheduled("a", 1.0)
 

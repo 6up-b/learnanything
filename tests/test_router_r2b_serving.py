@@ -1,10 +1,10 @@
 """Router R2b serving gates under the mixture (mvp-0.24), with fake models.
 
-* **G1**: no infeasible or unknown option can be drawn; a model answer naming
+* **Feasibility**: no infeasible or unknown option can be drawn; a model answer naming
   one is rejected and its weight goes to the staged rule.
-* **G2**: an irreversible block is the rule's deterministic pick or absent
+* **Irreversible blocks**: an irreversible block is the rule's deterministic pick or absent
   from the options (propensity 0); no model is asked about it.
-* **G9**: a learner pick under the mixture is ``learner_pick`` with no propensity.
+* **Learner picks**: a learner pick under the mixture is ``learner_pick`` with no propensity.
 * **Payloads**: the card and both models' requests and raw answers are stored
   beside the decision; the sensors are logged (``router_qs_v2``).
 * **Kill switches**: ``router.mode = "staged"`` at mvp-0.24 serves R2a
@@ -52,7 +52,7 @@ def _blocks(record):
     return [(block.lane, tuple(item.practice_item_id for item in block.items)) for block in record.blocks]
 
 
-# -- G1 / G2 / G9 ----------------------------------------------------------------------
+# -- feasibility, irreversible blocks, learner picks -----------------------------------
 
 
 def test_a_decider_naming_an_option_it_was_not_asked_is_rejected(tmp_path):
@@ -383,7 +383,7 @@ class _PricedDecider(FakeDecider):
 
 
 def test_an_unfinished_request_keeps_its_reservation_after_a_restart(tmp_path, monkeypatch):
-    # Codex review F5: the process loses a metered request's finish receipt
+    # The process loses a metered request's finish receipt
     # (it exits, or the write fails) after the request was sent. On restart
     # the request's start receipt still holds its reservation: unknown usage
     # is never free, so the next request cannot spend the cap again.
@@ -420,7 +420,7 @@ def test_an_unfinished_request_keeps_its_reservation_after_a_restart(tmp_path, m
 
 
 def test_a_json_repair_is_admitted_as_its_own_request(tmp_path, monkeypatch):
-    # Codex review F4: the production chat provider answers malformed JSON
+    # The production chat provider answers malformed JSON
     # and its transport asks again (a JSON repair) inside one structured
     # operation. The repair is a physical request of its own, admitted by
     # the daily guard: the first request's reservation leaves no room for
@@ -464,7 +464,7 @@ def _seed_drawing(*, first_at_least: float, second_at_least: float):
 
 
 def test_the_llm_rationale_is_shown_only_for_the_option_it_explains(tmp_path):
-    # Codex review F7: the LLM favours the first option (0.6) and explains
+    # The LLM favours the first option (0.6) and explains
     # it; the draw takes the LLM's branch but samples its second option
     # (0.4). The rationale describes another block, so it is not shown: the
     # block shows the computed reason, and the receipt keeps the words.
@@ -564,14 +564,14 @@ def test_a_drawn_llm_pick_shows_its_rationale_and_its_cited_answers(tmp_path):
     from learnloop.daily_plan.view import plan_view
 
     # The plan's row for the block: the cited answer is named in the details; no receipt or command reaches either
-    # line (UX audit F32, part 4's UX-166).
+    # line (UX-166).
     view = plan_view(env, record, context=None, next_step=None)["plan"]
     row = next(row for row in view["blocks"] if row["id"] == block.id)
     assert "second model" in row["why_details"] and "Receipt" not in row["why_details"]
     assert "Receipt" not in (row["why_workings"] or "") and "learnloop " not in (row["why_workings"] or "")
 
 
-# -- G8 at the successor, on the owner's working vaults' backup copies ------------------------------
+# -- the kill switch at the successor, on backup copies of real working vaults ----------------------
 
 
 @pytest.mark.parametrize("fixture", working_vault_params())

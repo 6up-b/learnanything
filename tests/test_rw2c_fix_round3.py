@@ -1,13 +1,13 @@
-"""Reader workbench RW2c, fix round 3 (orchestrator verify of a1027ed04): one Medium and four Low.
+"""The Reader workbench's worked examples and compared methods: four rules.
 
-M1. A worked example's unaided progress reads the verdicts standing at its
+* A worked example's unaided progress reads the verdicts standing at its
     delivery (its own, its hint's, or the last shown check before it); none
     on record is ``unknown``. A reworded step that was already valid is not
-    progress for the hint or for its example (the reviewer's probe).
-L4. The compare worker uses the LIVE vault and switch: a switch-off between
+    progress for the hint or for its example.
+* The compare worker uses the LIVE vault and switch: a switch-off between
     opening the comparison and the model call makes no call.
-L8. An example that cannot start never fails the read of a delivered hint.
-L6. The compare RPCs pass the workbench's withheld-exercise gate.
+* An example that cannot start never fails the read of a delivered hint.
+* The compare RPCs pass the workbench's withheld-exercise gate.
 
 Fakes only: no model is called.
 """
@@ -41,7 +41,7 @@ def _snapshot(entries):
                        for index, (chain, _verdict, hash_) in enumerate(entries, start=1)])
 
 
-# -- M1: the reviewer's probe ---------------------------------------------------------------------
+# -- a reworded valid step is no progress ---------------------------------------------------------
 
 
 def test_m1_rewording_an_already_valid_step_is_progress_for_neither_the_hint_nor_its_example(tmp_path):
@@ -121,7 +121,7 @@ def test_m1_example_rows_store_the_verdicts_they_were_searched_against(tmp_path)
     assert {entry["chain_id"] for entry in stored} == set(chains)
 
 
-# -- L4: the compare worker reads the live switch -------------------------------------------------
+# -- the compare worker reads the live switch -----------------------------------------------------
 
 
 def test_l4_switching_compare_methods_off_after_the_open_makes_no_call(tmp_path, monkeypatch):
@@ -152,7 +152,7 @@ def test_l4_switching_compare_methods_off_after_the_open_makes_no_call(tmp_path,
     ctx.hints_inline = True
 
 
-# -- L8: a failing example start never fails a delivered hint's read ------------------------------
+# -- a failing example start never fails a delivered hint's read ----------------------------------
 
 
 def test_l8_an_example_that_cannot_start_never_fails_the_delivered_hints_read(tmp_path, monkeypatch):
@@ -169,7 +169,7 @@ def test_l8_an_example_that_cannot_start_never_fails_the_delivered_hints_read(tm
     assert ctx.workbench_example_find.calls == []
 
 
-# -- L6: the compare RPCs pass the withheld-exercise gate -----------------------------------------
+# -- the compare RPCs pass the withheld-exercise gate ---------------------------------------------
 
 
 def test_l6_the_compare_rpcs_refuse_a_problem_whose_exercise_is_withheld_now(tmp_path, monkeypatch):

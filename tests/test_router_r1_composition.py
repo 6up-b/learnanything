@@ -1,11 +1,11 @@
-"""Router R1 composed with daily-loop DL1 (owner decisions 2026-10-12).
+"""Router R1 composed with daily-loop DL1.
 
-* **The full list under the plan** (R1 review F3, wired at this merge): while
+* **The full list under the plan**: while
   the finite plan serves Today, ``get_today_queue`` is the full list one key
   away from it. It serves no head, so its builds are logged as
   ``not_served`` on surface ``full_list`` and every bind from it is a learner
   pick. ``today_head_served`` reads ``plan_active``.
-* **Plan block decisions get router decision ids** (owner decision 4): R1
+* **Plan block decisions get router decision ids**: R1
   registers a logger on DL1's ``register_plan_decision_logger`` hook. Each
   block decision and chooser stop ``_boundary`` makes is written as a
   ``router_decisions`` row of kind ``plan_block`` inside the block's
@@ -87,7 +87,7 @@ def frozen_now(monkeypatch):
     return DAY1
 
 
-# -- the full list under the plan (R1 review F3) ------------------------------------
+# -- the full list under the plan ---------------------------------------------------
 
 
 def test_the_full_list_seam_reads_the_plan(tmp_path):
@@ -131,7 +131,7 @@ def test_under_the_plan_the_full_list_serves_no_head_and_a_pick_from_it_is_logge
     assert pick["detail_json"]["offer_served_head"] is False
 
 
-# -- plan block decisions through DL1's hook (owner decision 4) --------------------
+# -- plan block decisions through DL1's hook ---------------------------------------
 
 
 def test_plan_block_decisions_get_router_decision_ids_end_to_end(tmp_path, frozen_now):
@@ -256,7 +256,7 @@ def test_a_malformed_choosers_fallback_block_gets_r1s_id(tmp_path):
     [row] = _rows(paths.sqlite_path, "plan_block")
     assert block.decision_ref == row["id"] != "rd_x"
     assert (row["policy"], row["propensity_kind"]) == ("lane_quota_v1", "deterministic")
-    # The fallback names the chooser's refused pick (R1's DL1 checklist).
+    # The fallback names the chooser's refused pick.
     assert row["fallback"] == block.chosen["fallback_from"]
     assert row["detail_json"]["fallback_reason"] == "propensity_out_of_range"
 

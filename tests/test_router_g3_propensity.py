@@ -1,6 +1,6 @@
-"""Router R2b, G3: propensities are exact.
+"""Router R2b: propensities are exact.
 
-Fail-first (plan §9 R2b, test 2): the logged propensity is reproducible from
+Fail-first: the logged propensity is reproducible from
 the logged components: pi(chosen) recomputed from the row's effective weights,
 both models' distributions, the support, the staged pick and epsilon equals
 the logged propensity; the seed reproduces the two-stage draw; every option

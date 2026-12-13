@@ -1,18 +1,18 @@
-"""Reader workbench RW7b, Codex review fixes (job 20261025-131543-oFLlrm).
+"""Reading paths: the kill switch on built plans, stale paths, the receipt, the report.
 
-* **F1** The kill switch reaches plans already built: a plan whose reading
+* The kill switch reaches plans already built: a plan whose reading
   the path chose, with that reading not yet started, goes back to the
   predecessor's reading (the receipt's ``predecessor``) when
   ``reading_paths.enabled`` is turned off; a staged, unstarted path reading block is ended unread
   (``reading_path_off``, no minutes counted); the minutes are recomputed and
   the transition is recorded on the receipt. A started reading is kept.
-* **F2** A path judged for an older learner state (a changed goal, LO status
+* A path judged for an older learner state (a changed goal, LO status
   or role: a missing current-state judgment) is stale: the plan falls back
   to the predecessor's order for that reading, recorded, and calls no model.
-* **F3** The receipt names the inputs' state key and the judgment it
+* The receipt names the inputs' state key and the judgment it
   consumed separately, with the judge rows and override rows it used, so a
   later judgment or override cannot change what it says.
-* **F4** ``learnloop reader report``'s reading-path block has §15's row:
+* ``learnloop reader report``'s reading-path block has a row for
   misses on LOs whose core section was skipped, after the skip (an earlier
   miss and an unrelated LO do not count).
 
@@ -35,7 +35,7 @@ from tests.reading_path_fixtures import EXT, PathJudgeFake, call, context
 from tests.plan_follows_path_helpers import GUIDE_OFF, _split, _vault
 from tests.rw7b_codex_review_fixes_helpers import LABELS, _blocks, _stage_reading
 
-# -- F1: the kill switch reaches plans already built --------------------------------------------------
+# -- the kill switch reaches plans already built ------------------------------------------------------
 
 
 def test_f1_switching_off_after_the_build_restores_the_predecessors_reading(tmp_path, monkeypatch):
@@ -127,7 +127,7 @@ def test_f1_a_started_path_reading_is_kept(tmp_path, monkeypatch):
     assert _split(repository) == before
 
 
-# -- F2: a stale path falls back to the predecessor's order -------------------------------------------
+# -- a stale path falls back to the predecessor's order -----------------------------------------------
 
 
 def test_f2_a_judgment_for_an_older_state_is_stale_and_the_plan_keeps_the_order(tmp_path, monkeypatch):
@@ -172,7 +172,7 @@ def test_f2_a_goal_change_invalidates_an_enrichment_judgment(tmp_path, monkeypat
     assert [p["status"] for p in receipt["paths"]] == ["stale"]
 
 
-# -- F3: the receipt names the judgment it consumed ---------------------------------------------------
+# -- the receipt names the judgment it consumed -------------------------------------------------------
 
 
 def test_f3_the_receipt_names_the_rows_it_used_and_later_rows_do_not_change_it(tmp_path, monkeypatch):
@@ -211,7 +211,7 @@ def test_f3_the_receipt_names_the_rows_it_used_and_later_rows_do_not_change_it(t
     assert rows([row["judgment_row_id"] for row in sections.values()]) == judged
 
 
-# -- F4: misses on LOs whose core section was skipped -------------------------------------------------
+# -- misses on LOs whose core section was skipped -----------------------------------------------------
 
 
 def _attempt(paths, attempt_id, lo_id, correctness, at):

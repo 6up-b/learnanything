@@ -1,4 +1,4 @@
-"""Router R2a: the exact decision -> presentation -> attempt receipt (plan §5.2).
+"""Router R2a: the exact decision -> presentation -> attempt receipt.
 
 A served plan item writes one append-only ``plan_presentations`` row in the
 same transaction as its ``item_served`` event, and the plan step names it
@@ -10,7 +10,7 @@ presentation, so the action is what the learner was actually served and
 answered, not the block's first planned item; R1's session rule stays only as
 the labelled fallback for rows and clients without a receipt.
 
-Fail-first (plan §9 R2a, item 2): under R1's session rule an attempt on the
+Fail-first: under R1's session rule an attempt on the
 second planned item after a skip is mis-bound. The block's decision names its
 first planned item, so when that item is answered later in the session (here
 picked from the full list) the decision's "action" becomes that later pick.
@@ -167,7 +167,7 @@ def test_a_learner_pick_and_an_open_list_pick_get_their_own_presentations(tmp_pa
         row = connection.execute("SELECT * FROM plan_presentations WHERE id = ?", (pick["presentation_id"],)).fetchone()
     assert row["origin"] == "learner_pick" and row["practice_item_id"] == "pi_m1c"
     # A pick is the learner's own choice, logged as such (no propensity) and
-    # named by its presentation (G9; Codex review F4).
+    # named by its presentation.
     with env.repository.connection() as connection:
         decision = connection.execute("SELECT * FROM router_decisions WHERE id = ?",
                                       (row["router_decision_id"],)).fetchone()
@@ -177,7 +177,7 @@ def test_a_learner_pick_and_an_open_list_pick_get_their_own_presentations(tmp_pa
 
 def test_the_session_rule_stays_the_labelled_fallback_for_an_unbound_attempt(tmp_path):
     """A client that sends no presentation id (an older client, the TUI) is
-    still joined, by R1's session rule, and labelled so R3 can exclude it."""
+    still joined, by R1's session rule, and labelled so a later fit can exclude it."""
 
     env, clock = _env(tmp_path)
     build_plan(env, kind="normal", budget=10.0, remembered=10, minutes_source="chip")
@@ -191,7 +191,7 @@ def test_the_session_rule_stays_the_labelled_fallback_for_an_unbound_attempt(tmp
 
 
 def test_the_session_rule_never_takes_an_attempt_bound_to_another_presentation(tmp_path):
-    """Codex review F3, the negative counterpart of the skip test: block A's
+    """The negative counterpart of the skip test: block A's
     served items are never answered; its skipped first item is answered later
     through block B's own presentation (a pick). That attempt has an exact
     receipt elsewhere, so A's session-rule fallback must not take it: A is
@@ -216,6 +216,6 @@ def test_the_session_rule_never_takes_an_attempt_bound_to_another_presentation(t
     outcome_a = _outcome_for_block(env, block_a)
     assert outcome_a["action_attempt_id"] is None, "A never served what this attempt answered"
     assert outcome_a["action_status"] != "taken"
-    # The pick block's own decision (G9) takes it, exactly.
+    # The pick block's own decision takes it, exactly.
     outcome_b = _outcome_for_block(env, pick["block_id"])
     assert (outcome_b["action_attempt_id"], outcome_b["action_binding"]) == (picked, "presentation")

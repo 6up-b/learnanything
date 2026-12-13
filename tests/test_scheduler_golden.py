@@ -80,7 +80,7 @@ def test_scheduler_goal_frontier_follows_explicit_scope_only(tmp_path):
     vault_root = tmp_path / "vault"
     paths = create_basic_vault(vault_root)
     # A prerequisite edge from the goal concept to related_concept exists, but
-    # edges no longer grant goal scope.
+    # edges do not grant goal scope.
     _add_related_concept_lo_and_item(vault_root, relation_type="prerequisite")
     loaded = load_vault(vault_root)
     repository = Repository(paths.sqlite_path)

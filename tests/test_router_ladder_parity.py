@@ -1,8 +1,8 @@
-"""Router R2a: the P4 ladder's two copies agree (plan §3.1, R1 Codex review).
+"""Router R2a: the staged ladder's two copies agree.
 
 ``staged_policy.ladder_eligibility`` (what the staged frame annotates Today's
 candidates with, and R1 logs) and ``staged_policy.evaluate_staged_rule`` (what
-the staged policy acts on) are two copies of the §4.2 ladder. For every
+the staged policy acts on) are two copies of the staged ladder. For every
 combination of the signals, the rung the first marks ``fired`` is the rule,
 action and subtype the second returns, with and without a commitment whose
 reviewed edge makes rung 8 reachable.

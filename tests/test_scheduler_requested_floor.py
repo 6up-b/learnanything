@@ -1,4 +1,4 @@
-"""Requested-items scheduling floor (spec_tutor_promotion.md §4a)."""
+"""Requested-items scheduling floor."""
 
 from __future__ import annotations
 
@@ -199,9 +199,9 @@ def test_requested_floor_honored_before_limit_slice(tmp_path):
 
 def test_stateless_requested_item_survives_eligibility(tmp_path):
     """A freshly authored requested item — no attempts, no FSRS state, no
-    due_at — must still enter the queue. Previously it zeroed out at the
-    priority filter before the reorder floor ran, so a vault whose only items
-    were requested variants scheduled an EMPTY queue."""
+    due_at — must still enter the queue. Without the floor it would zero out at
+    the priority filter before the reorder ran, so a vault whose only items
+    were requested variants would schedule an EMPTY queue."""
 
     paths = create_basic_vault(tmp_path / "vault")
     _write_item(paths, "pi_fresh_variant", prompt="A just-minted harder sibling.")

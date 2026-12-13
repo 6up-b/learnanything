@@ -1,9 +1,9 @@
-"""RW1a x main: the passage check's model call under the shared output-budget policy.
+"""The passage check's model call under the shared output-budget policy.
 
-RW1a's passage check (the reconnect line's quick check) was built on the T6
-follow-up's policy (``learnloop.ai.output_budget``) but only took its budget:
-a metered call was held to the route's allowance, and a truncation failed the
-check at once. The policy asks more of a caller that owns its spend
+The passage check (the reconnect line's quick check) uses the source retrieval's
+policy (``learnloop.ai.output_budget``). Taking only its budget would hold a
+metered call to the route's allowance and fail the check at once on a
+truncation. The policy asks more of a caller that owns its spend
 admission (one physical request per admitted attempt):
 
 * the route's budget reaches every transport (a prompt hint on the

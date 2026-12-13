@@ -1,4 +1,4 @@
-"""Reader RW5c: the source equation is read from KaTeX's own parse tree (spec §5.3).
+"""Checked labels: the source equation is read from KaTeX's own parse tree.
 
 The vendored KaTeX is pinned to the Reader's lock; the sealed engine fails closed; and the shared
 test: real source strings go through the reader and through the KaTeX the page uses, and whatever

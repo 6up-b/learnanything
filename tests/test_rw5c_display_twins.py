@@ -1,4 +1,4 @@
-"""Reader RW5c (G22's extension): the formatValue and lossless-bound twins, and the derived bounds,
+"""Checked labels: the formatValue and lossless-bound twins, and the derived bounds,
 pinned against JavaScript's own answers (``figureDisplayCorpus.json``; the vitest twin reads the same file)."""
 
 from __future__ import annotations

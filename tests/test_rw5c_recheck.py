@@ -1,4 +1,4 @@
-"""Reader RW5c: stored figures rechecked by code, and *rebuild* (spec §6.6, §10.4; Codex review F3)."""
+"""Checked labels: stored figures rechecked by code, and *rebuild*."""
 
 from __future__ import annotations
 
@@ -38,7 +38,7 @@ def _vault(tmp_path, answers: list[Any]) -> tuple[Any, Any, AuthorFake, Any]:
 
 
 def _stored_before_rw5c(paths: Any, ctx: Any, params: dict[str, Any]) -> dict[str, Any]:
-    """A figure stored before RW5c: built with no source check (step 3 did not exist then)."""
+    """A figure stored before checked labels: built with no source check."""
 
     with pytest.MonkeyPatch.context() as patch:
         patch.setattr(SC, "enabled", lambda _vault: False)
@@ -82,7 +82,7 @@ def test_a_certification_bump_rechecks_at_no_paid_cost(tmp_path, monkeypatch):
 
 
 def _certified_by_the_old_reader(tmp_path) -> tuple[Any, Any, str]:
-    """Codex re-review F1: a figure whose ledger holds the "checked" the reader wrote
+    """A figure whose ledger holds the "checked" the reader wrote
     before it refused the unbraced radical. KaTeX shows \\sqrt16 x as sqrt(1)*6x; the
     old reader read it whole, so 4*x was stored as matching the book."""
 
@@ -162,7 +162,7 @@ def test_the_cli_rechecks_only_what_is_due_and_lists_each_checked_element(tmp_pa
 
 @sandboxed
 def test_the_audit_lists_no_equation_of_a_source_held_out_after_its_check(tmp_path):
-    """Codex review F2: §11.3, a check row is never delivered apart from its figure's protection."""
+    """A check row is never delivered apart from its figure's protection."""
 
     from learnloop.vault.writer import upsert_source_set
 
@@ -266,7 +266,7 @@ def test_the_reuse_key_is_unchanged_without_a_source_check_id():
 @sandboxed
 def test_a_prebuilt_figure_nobody_pressed_for_that_differs_lists_nothing(tmp_path):
     paths, repository, author, _ctx = _vault(tmp_path, [HALF])
-    # A real pre-build (its request's build mode is ``prefetch``: nobody pressed for it), made before RW5c.
+    # A real pre-build (its request's build mode is ``prefetch``: nobody pressed for it), made before checked labels.
     set_config(paths, "figures", prefetch_enabled=True)
     P.set_power_reader(lambda: P.PowerState(True, P.MAINS, "test"))
     try:
@@ -296,7 +296,7 @@ def test_section_figures_leave_a_rejected_figure_out(tmp_path):
     assert FL.section_figures(vault, repository, EXTRACTION, lambda span: "sec") == {}
 
 
-# -- the report's opens and notes go by their own dates (Astra A5) --------------------------------------
+# -- the report's opens and notes go by their own dates -------------------------------------------------
 
 def _opened(repository: Any, figure_id: str, at: str, event_id: str) -> None:
     with repository.connection() as connection:
@@ -365,7 +365,7 @@ def test_since_drops_an_open_before_it_of_a_figure_checked_after(tmp_path):
 
 @sandboxed
 def test_reading_a_figure_never_opens_the_katex_engine(tmp_path, monkeypatch):
-    """§5.3's cost: KaTeX runs at build and recheck time; a Reader read is a ledger read."""
+    """The cost: KaTeX runs at build and recheck time; a Reader read is a ledger read."""
 
     from learnloop.figures import katex_tree as KT
 

@@ -1,8 +1,8 @@
-"""Reading-signal firewall (spec_p3_reader_integration §15.4, §8.2; design §C).
+"""Reading-signal firewall.
 
 Parametrized over the FULL reader/reading kind vocabulary + every salience
 projection: each must be rejected by the evidence-ingestion chokepoint. Plus a
-static-import guard mirroring the familiarity rule-5 precedent: the belief-math /
+static-import guard mirroring the familiarity guard: the belief-math /
 certification modules never import the reading-signal firewall as an evidence
 source. A newly-added reader kind that forgets its authority class fails here.
 """
@@ -48,7 +48,7 @@ def test_non_salience_input_is_not_rejected() -> None:
 
 
 def test_highlights_may_reorder_proposals_only() -> None:
-    # The ONE allowed downstream (§8.2): proposal priority. It accepts salience and
+    # The ONE allowed downstream: proposal priority. It accepts salience and
     # never touches evidence.
     priority = SF.proposal_priority_signal(
         [
@@ -61,7 +61,7 @@ def test_highlights_may_reorder_proposals_only() -> None:
 
 
 def test_salience_projection_v1_is_salience_only_and_rejected_as_evidence() -> None:
-    """The versioned projector v1 (§8.2, slice 3) emits ONLY salience_only outputs; its
+    """The versioned projector v1 emits ONLY salience_only outputs; its
     whole result is rejected at the evidence chokepoint even though it carries a
     proposal_priority + depth_suggestion (those reorder proposals / suggest depth ONLY)."""
 
@@ -84,7 +84,7 @@ def test_salience_projection_v1_is_salience_only_and_rejected_as_evidence() -> N
 
 
 def test_salience_projection_dwell_is_bounded() -> None:
-    # Even a flood of dwell segments is capped at DWELL_SEGMENT_MAX (§8.2): no
+    # Even a flood of dwell segments is capped at DWELL_SEGMENT_MAX: no
     # high-frequency timer ticks leak an unbounded number.
     events = [{"kind": "reader_dwell", "subject_id": "s1"} for _ in range(1000)]
     projection = SF.salience_projection_v1(events)
@@ -92,7 +92,7 @@ def test_salience_projection_dwell_is_bounded() -> None:
 
 
 def test_belief_modules_never_import_the_reading_firewall() -> None:
-    """Static guard (design §C.3): no belief-math / certification / projection module
+    """Static guard: no belief-math / certification / projection module
     may import the reading-signal firewall as an evidence source. The reject guard
     lives at the ingest boundary (attempts), never inside the belief modules."""
 
@@ -113,15 +113,15 @@ def test_belief_modules_never_import_the_reading_firewall() -> None:
         assert "reader_capture" not in text, module
 
 
-# -- the confirmed exception's carve-out (spec_adaptive_difficulty_v1 A12, §5.11; G-AD3-13) -----------
+# -- the confirmed exception's carve-out --------------------------------------------------------------
 
 #: Every source table a reading record can come from, and some it never may.
 _SOURCE_TABLES = ("reader_section_progress", "source_exposure_events", "question_events",
                   "reader_authored_questions", "interaction_events", "judgment_ledger", "reader_observations",
                   "practice_attempts", "salience_projections",
-                  # Teacher TE3a: a lesson's receipt (listed), and its checks and turns (never).
+                  # The teacher: a lesson's receipt (listed), and its checks and turns (never).
                   "lesson_receipts", "lesson_checks", "lesson_turns",
-                  # Teacher v2 TE8a: an open lesson's partial receipt (its finished nodes only).
+                  # The teacher: an open lesson's partial receipt (its finished nodes only).
                   "lesson_partial_receipts")
 _MAGNITUDES = ("dwell_ms", "dwell_seconds", "active_seconds", "idle_seconds", "scroll_depth", "scroll_count",
                "highlight_count", "revisit_count", "outcome_class", "response_md", "answer_md", "answer_text",
@@ -135,7 +135,7 @@ def _record(kind: str, subkind: str, source_table: str, **extra: object) -> dict
             **extra}
 
 
-#: §5.11's table, exactly: (kind, subkind, source table).
+#: The carve-out's table, exactly: (kind, subkind, source table).
 _LISTED = {
     ("reading", "section_read", "reader_section_progress"),
     ("reading", "passage_viewed", "source_exposure_events"),
@@ -148,10 +148,10 @@ _LISTED = {
     ("in_passage_question", "owner_placed", "interaction_events"),
     ("in_passage_question", "self_check:matched", "judgment_ledger"),
     ("in_passage_question", "self_check:missed", "judgment_ledger"),
-    # Teacher TE3a (spec_teacher_v1 rev 5 §14.2; Q5's amendment to A12 limit 1 and D20): a closed lesson's node.
+    # The teacher: a closed lesson's node.
     ("lesson", "landed", "lesson_receipts"),
     ("lesson", "taught", "lesson_receipts"),
-    # Teacher v2 TE8a (spec_teacher_v2 §8.3 D): a node an open lesson's session finished, from its partial receipt.
+    # The teacher: a node an open lesson's session finished, from its partial receipt.
     ("lesson", "landed", "lesson_partial_receipts"),
 }
 _KINDS = ("reading", "reader_tutor_exchange", "worked_example", "in_passage_question", "lesson")
@@ -163,9 +163,9 @@ _CANDIDATES = sorted({(kind, subkind, table)
 
 @pytest.mark.parametrize("source", _CANDIDATES)
 def test_firewall_carve_out_admits_only_listed_kinds(source) -> None:
-    """G-AD3-13 (fail-first: no carve-out existed). Over every reading kind, every salience
+    """Over every reading kind, every salience
     projection and every source table, ``learning_opportunity_events`` admits exactly the listed
-    sources of §5.11 and returns nothing for any other; no record carries a magnitude field; every
+    sources and returns nothing for any other; no record carries a magnitude field; every
     record stays stamped ``salience_only``, so ``reject_salience`` and ``apply_attempt`` refuse it."""
 
     kind, subkind, table = source
@@ -210,12 +210,12 @@ def test_ad_replayer_reads_the_receipt_only_through_the_carve_out() -> None:
                if "ad_reading_opportunities" in path.read_text(encoding="utf-8")
                or "receipt_store.READING" in path.read_text(encoding="utf-8")]
     # The sweep writes it; the replayer reads it through the carve-out; the dose arm and the
-    # serve's warmth read only ids and times (never a dose into the state). Since AD2+AD3 fix
-    # round 8 every read goes through the material view (which revalidates each receipt's source
-    # and hands the replayer rows that still pass only through the carve-out).
-    # protected_tables.py classifies the table for the AD guard (the AD23 redesign), and
-    # column_classes.py its columns (round 5); they read nothing.
-    # Router objective RO2: the full-history card lists a receipt's kind, LO and time as a prompt entry, and
+    # serve's warmth read only ids and times (never a dose into the state). Every read goes
+    # through the material view (which revalidates each receipt's source and hands the replayer
+    # rows that still pass only through the carve-out).
+    # protected_tables.py classifies the table for the AD guard, and
+    # column_classes.py its columns; they read nothing.
+    # The router objective's full-history card lists a receipt's kind, LO and time as a prompt entry, and
     # the cold resolver reads its LO and time as an exposure that censors a per-protocol outcome; neither
     # puts a dose into the state.
     assert set(readers) <= {"reading.py", "replay.py", "dose.py", "serving.py", "data_check.py", "backfill.py",
@@ -223,7 +223,7 @@ def test_ad_replayer_reads_the_receipt_only_through_the_carve_out() -> None:
                             "history_resolve.py"}
 
 
-# -- Reader workbench RW3b: discovered cues (stage reader-rw3b) --------------------------------------
+# -- discovered cues ---------------------------------------------------------------------------------
 
 
 @pytest.mark.parametrize("event", ("cue_try_first",))
@@ -239,7 +239,7 @@ def test_rw3b_cue_events_are_salience_only_server_events_the_client_cannot_recor
 
 
 def test_belief_modules_never_import_rw3b_cue_links_or_impressions() -> None:
-    """RW3b's receipts (``reader_cue_impressions``) and paid links
+    """The discovered cues' receipts (``reader_cue_impressions``) and paid links
     (``passage_links``) are display: no belief, certification, projection,
     grading or scheduling module reads them."""
 

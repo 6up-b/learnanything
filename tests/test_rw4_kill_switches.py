@@ -1,9 +1,9 @@
-"""RW4a's kill switches (spec_reader_workbench_v1 §7.7, §12; G20).
+"""The library ask's kill switches.
 
-With ``library_ask.enabled`` off (or the sources service, or RW1a's inquiry):
+With ``library_ask.enabled`` off (or the sources service, or the Reader's inquiry):
 the prompt contract has no ``libraryAsk`` key and the intent palette has no
-library actions (the contract is RW1b's, byte for byte); every RW4a RPC
-refuses and writes nothing; T6's library search and the Reader's tutor spans
+library actions (the contract is the one without them, byte for byte); every library-ask RPC
+refuses and writes nothing; source retrieval's library search and the Reader's tutor spans
 are unchanged. ``library_ask.expand_graph`` off makes no expansion call;
 ``reader_compare.enabled`` off removes compare.
 """
@@ -43,9 +43,9 @@ def make(tmp_path):
 def _without_library(contract: dict) -> dict:
     out = copy.deepcopy(contract)
     out.pop("libraryAsk", None)
-    # RW4b's exercises live inside the library answer: off with it.
+    # The library's exercises live inside the library answer: off with it.
     out.pop("libraryExercises", None)
-    # RW4d's keep: the library's keep and perspectives go with the library
+    # Syntopic reading's keep: the library's keep and perspectives go with the library
     # answer; the tutor's comparison can still be kept.
     if "compareKeep" in out:
         out["compareKeep"] = {**out["compareKeep"], "library": False, "perspectives": False}
@@ -54,7 +54,7 @@ def _without_library(contract: dict) -> dict:
         for name in ("palette", "notesPalette"):
             groups = []
             for group in intent[name]:
-                # Reader CA3's "how do my other books treat this?" builds on the library answer too.
+                # "How do my other books treat this?" builds on the library answer too.
                 actions = [a for a in group["actions"] if a["effect"]["kind"] not in ("library_ask", "compare")]
                 if actions:
                     groups.append({**group, "actions": actions})
@@ -65,8 +65,8 @@ def _without_library(contract: dict) -> dict:
 def test_the_switch_restores_rw1bs_contract_byte_for_byte(make):
     _on_paths, on = make()
     contract_on = call(on, "reader.prompt_contract", {})
-    # Reader CA3 (reader_compare.scope_enabled, on by default) adds compareScope,
-    # and Reader CA4 (reader_compare.by_point, on by default) compareByPoint.
+    # reader_compare.scope_enabled (on by default) adds compareScope,
+    # and reader_compare.by_point (on by default) compareByPoint.
     assert contract_on["libraryAsk"] == {"expandGraph": True, "personalizedDefault": True, "compare": True,
                                          "compareScope": True, "compareByPoint": True}
     groups = {group["group"] for group in contract_on["intent"]["palette"]}
@@ -75,7 +75,7 @@ def test_the_switch_restores_rw1bs_contract_byte_for_byte(make):
     contract_off = call(off, "reader.prompt_contract", {})
     assert "libraryAsk" not in contract_off
     assert contract_off == _without_library(contract_on)
-    # Orient keeps only RW7a's "what matters here?" (its own switch; no library ask).
+    # Orient keeps only "what matters here?" (its own switch; no library ask).
     assert [a["id"] for g in contract_off["intent"]["palette"] if g["group"] == "orient" for a in g["actions"]] == [
         "what_matters_here"]
     # The notes pane (the learner's own notes) never offered them.

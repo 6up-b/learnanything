@@ -1,4 +1,5 @@
-"""Migration 243: RO0's additive columns and tables, the head fixture holding them, and their roles.
+"""Migration 243: the router objective receipts' additive columns and tables, the head fixture holding them, and their
+roles.
 
 Earlier migrations' additivity tests downgrade the head, so they read ``RO0_ADDED_OBJECTS``.
 """

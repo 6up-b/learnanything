@@ -1,4 +1,4 @@
-"""Router R2a: the learner-facing "why" is plain words (plan §7, UX §9).
+"""Router R2a: the learner-facing "why" is plain words.
 
 Every sentence :mod:`learnloop.router.why` can produce passes the server-side
 copy deny-list (the desktop list plus the router plan's own terms: lanes,
@@ -42,7 +42,7 @@ def test_the_details_line_is_plain():
 
 
 def test_the_details_carry_no_reference_or_command_and_the_workings_carry_them():
-    # UX audit F32: why?'s details showed "This pick had a 47% chance. Based on attempt:01M7V…; Receipt: learnloop
+    # The why's details once showed "This pick had a 47% chance. Based on attempt:01M7V…; Receipt: learnloop
     # router log --decision 01M7V…". The plain reasons stay; the chance, cited references and receipt go one step on.
     summary = {"decided_by": "mixture", "drawn_component": "llm", "fallback_reasons": {"decider": "timeout"},
                "evidence_labels": ["attempt:01M7VQX2Z8", "your answer on Bases on 2026-10-12 (correct)"]}
@@ -51,7 +51,7 @@ def test_the_details_carry_no_reference_or_command_and_the_workings_carry_them()
                        "pick was drawn. The first model didn't answer in time, so its share went to the usual rule. "
                        "Based on your answer on Bases on 2026-10-12 (correct).")
     assert "attempt:" not in details and "learnloop " not in details and "%" not in details
-    # UX journey audit part 4, UX-166 (returner-r4 #97): under more ▸ the learner still read the cited ids and
+    # UX-166: under more ▸ the learner still read the cited ids and
     # "Receipt: learnloop router log --decision …". The workings say the chance in words and nothing else.
     workings = why.mixture_workings(summary, propensity=0.47)
     assert workings == "This pick had a 47% chance."

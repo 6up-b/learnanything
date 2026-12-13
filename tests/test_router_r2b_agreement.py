@@ -1,4 +1,4 @@
-"""Router R2b: the agreement-report adapter, and G6 (replay never asks a model).
+"""Router R2b: the agreement-report adapter, and replay never asks a model.
 
 The Decider migration's report (``learnloop decider agreement``) reads the
 router's own decisions through an adapter: each decision both models answered

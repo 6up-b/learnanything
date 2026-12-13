@@ -1,4 +1,4 @@
-"""Reader RW5c: code-owned, element-scoped labels, option B (spec §7, §8.2; G23d, G23e; F2, F9)."""
+"""Checked labels: code-owned, element-scoped labels."""
 
 from __future__ import annotations
 
@@ -239,7 +239,7 @@ def test_f9_endpoints_are_lossless_never_format_value():
     (0.5, 1, r"\int_{0.5}^{1} f(x)\,dx"),
 ])
 def test_f3_a_scientific_endpoint_is_written_as_the_power_it_means(low, high, shown):
-    """Codex review F3: \\int_{1e-7} is a coefficient, the variable e, and a subtraction (figureLabels.test.tsx renders it)."""
+    """\\int_{1e-7} is a coefficient, the variable e, and a subtraction (figureLabels.test.tsx renders it)."""
 
     template = {"kind": "integral", "body_tex": "f(x)", "body_plain": "f(x)", "variable": "x"}
     tex, plain = E.template_words(template, {"from": low, "to": high, "integers": None, "clipped": False}, js_string)
@@ -337,10 +337,10 @@ def test_a_sketch_view_has_no_elements_or_source_check():
     assert FV.sketch_row({"tier": "sketch"})
 
 
-# -- every code-owned label's writers (Astra A3, A4): plain parses back to the same value, TeX renders ------
+# -- every code-owned label's writers: plain parses back to the same value, TeX renders ---------------------
 
 def test_a_power_of_a_power_keeps_its_grouping_in_plain_text():
-    """Astra A3: a marker at (2^3)^2 sits at 64; its SVG label said 2^3^2, which is 512."""
+    """A marker at (2^3)^2 sits at 64; its SVG label said 2^3^2, which is 512."""
 
     from learnloop.figures import grammar as G
 
@@ -349,7 +349,7 @@ def test_a_power_of_a_power_keeps_its_grouping_in_plain_text():
 
 
 def test_a_scientific_literal_as_a_base_is_grouped_in_both_writers():
-    """Astra A4: 1 \\times 10^{-3}^{2} is a KaTeX error, shown as red raw TeX."""
+    """1 \\times 10^{-3}^{2} is a KaTeX error, shown as red raw TeX."""
 
     from learnloop.figures import grammar as G
 
@@ -391,7 +391,7 @@ _POINTS = [{"x": 0.7, "y": 1.3, "lambda": 2.1, "mu1": 0.4, "a": 3.0}, {"x": -1.2
 
 
 def test_the_plain_writer_parses_back_to_the_same_value_and_the_tex_writer_means_it_in_katex():
-    """Class fix for A3 and A4: over generated trees, the plain writer's output through the figure grammar has
+    """The class of both: over generated trees, the plain writer's output through the figure grammar has
     the tree's value, and the TeX writer's output parses in the page's KaTeX and renders the same meaning."""
 
     import random
@@ -474,7 +474,7 @@ def _tail_bars() -> dict[str, Any]:
 
 @sandboxed
 def test_a2_a_derived_sum_keeps_a_compound_left_hand_side_whole(tmp_path):
-    """Astra A2: the book's 1-F(k)=2^{-k}: the label wrote \\sum 1-F(k) beside 1.75, the sum of the whole left-hand side."""
+    """The book's 1-F(k)=2^{-k}: the label wrote \\sum 1-F(k) beside 1.75, the sum of the whole left-hand side."""
 
     from learnloop.vault.loader import load_vault
 
@@ -515,7 +515,7 @@ def _left_hand_side(chance) -> tuple[str, bool]:
 
 
 def test_a_generated_left_hand_side_is_whole_in_every_template_in_katexs_own_mathml():
-    """A2's class: the real reader, the real templates, and KaTeX's MathML read independently of its tree."""
+    """That case's class: the real reader, the real templates, and KaTeX's MathML read independently of its tree."""
 
     import random
 

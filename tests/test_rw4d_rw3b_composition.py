@@ -1,19 +1,19 @@
-"""RW4d (syntopic reading, kept) composed with RW3b (discovered cues), the landing's interaction test.
+"""Syntopic reading (kept comparisons) composed with discovered cues: the interaction test.
 
 The two Reader layers meet on the same passages: a discovered margin cue
-(RW3b) and a ``⇄`` mark of a kept comparison (RW4d) can sit beside one
+and a ``⇄`` mark of a kept comparison can sit beside one
 passage, and both answer to exam protection. What this pins:
 
 * **Independent marks.** Keeping a comparison changes no cue (the ``⇄`` mark
   is the learner's own, outside the cue budget), and discovery changes no
   kept mark.
-* **One protection, never looser in the cues.** RW4d asks
-  ``exam_material`` (exam and held-out material); RW3b's cue guard
+* **One protection, never looser in the cues.** Syntopic reading asks
+  ``exam_material`` (exam and held-out material); the cue guard
   (``passage_cues.protection``) is ``teaching_exclusions`` (which contains the
-  same exam material) plus ``held_out_material``. So every passage RW4d's
+  same exam material) plus ``held_out_material``. So every passage syntopic reading's
   predicate withholds is also one the cues never surface: checked key by key
   over both books.
-* **Whole-comparison withholding is RW4d's alone.** When the *other* book's
+* **Whole-comparison withholding is syntopic reading's alone.** When the *other* book's
   passage is held out, the comparison is withheld whole (no mark, no reopen,
   no kept object), while the still-open passage keeps its own discovered cue;
   the cue carries only that passage's own words and its target, nothing of
@@ -81,7 +81,7 @@ def _compare_and_keep(ctx, monkeypatch) -> tuple[dict, dict]:
 
 
 def _kept_object_count(ctx) -> int:
-    # RW4e: the cue judge's role proposals on passages still open are not
+    # The cue judge's role proposals on passages still open are not
     # kept-comparison objects (they are counted apart, never withheld here).
     return sum(1 for source in ("src_text", "src_book")
                for head in call(ctx, "reader.source_objects", {"sourceId": source})["sourceObjects"]

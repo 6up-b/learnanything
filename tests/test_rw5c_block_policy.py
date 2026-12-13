@@ -1,4 +1,4 @@
-"""Reader RW5c, Astra review A1: a candidate comes only from a block the Reader displays.
+"""Checked labels: a candidate comes only from a block the Reader displays.
 
 The page drops whole blocks before Markdown sees them (``readerBlockPolicy.json``, which the scoped source and
 :mod:`learnloop.reader.source_render_views` both read), so a check that reads them could certify what the page never shows.
@@ -32,7 +32,8 @@ def _check(book: tuple[Any, Any], spec: dict[str, Any], *spans: str) -> SC.Check
 @sandboxed
 @pytest.mark.parametrize("furniture", ["PageHeader", "PageFooter", "TableOfContents"])
 def test_an_equation_in_furniture_never_certifies_a_curve_beside_a_page_showing_another(tmp_path, furniture):
-    """A1: the header says f(x)=x, the page shows only f(x)=2x, and a figure of x was "checked" with the header as its page."""
+    """The header says f(x)=x, the page shows only f(x)=2x, and a figure of x was "checked" with the header as its
+    page."""
 
     paths, repository = build_check_vault(tmp_path / "vault", [
         ("head", furniture, r"The identity $f(x)=x$"), ("body", "Text", r"Now consider $f(x)=2x$.")])

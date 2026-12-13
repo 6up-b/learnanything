@@ -1,13 +1,13 @@
-"""Router R2a gate G1 (constraints): an infeasible candidate can never be served.
+"""Router R2a, constraints: an infeasible candidate can never be served.
 
-The staged frame (``staged_frame_v1``) runs the P4 constraint engine over every
+The staged frame (``staged_frame_v1``) runs the constraint engine over every
 item of Today's pool against one bounded controller snapshot per boundary and
 drops an item a hard constraint refuses before DL1's packing, logging the
 refusal on the ``plan_block`` row under ``exclusions_json.named.<constraint>``.
 The engine's closed-choice guard stays the backstop: a chooser naming an
-unknown or infeasible id falls back to ``lane_quota_v1`` (DL1 rule 2).
+unknown or infeasible id falls back to ``lane_quota_v1`` (DL1's fallback).
 
-Fail-first (plan §9 R2a, item 3): a diagnostic probe whose surface the learner
+Fail-first: a diagnostic probe whose surface the learner
 has already seen (an exact exposure in the one exposure ledger) is served in a
 DL1 block today; under R2a it is refused with its named reason.
 """
@@ -138,7 +138,7 @@ def test_a_reserved_assessment_surface_is_refused_on_today(tmp_path):
 
 
 def test_a_chooser_naming_an_infeasible_or_unknown_id_falls_back(tmp_path):
-    """The container's closed choice is G1's backstop under any chooser."""
+    """The container's closed choice is the constraints' backstop under any chooser."""
 
     from learnloop.algorithm_versions import ROUTER_STAGED_FRAME_ALGORITHM_VERSION
     from learnloop.daily_plan.policy import policy_for
@@ -181,7 +181,7 @@ def test_the_staged_frame_keeps_refusals_through_the_projection(tmp_path):
     assert all(PROBE not in candidate.item_ids for candidate in decision.candidates)
 
 
-# -- review F2: a failure never erases a hard constraint --------------------------
+# -- a failure never erases a hard constraint -------------------------------------
 
 
 def _reserved_world(tmp_path):
@@ -205,7 +205,7 @@ def _boom(*_args, **_kwargs):
 
 
 def test_an_annotation_failure_keeps_every_refusal(tmp_path, monkeypatch):
-    """Codex review F2: the cold-check and ladder reads are annotations. When
+    """The cold-check and ladder reads are annotations. When
     one raises after the constraints were evaluated, the refusals stand (the
     reserved item and the seen probe stay out), and the failure is named."""
 
@@ -223,7 +223,7 @@ def test_an_annotation_failure_keeps_every_refusal(tmp_path, monkeypatch):
     frame = json.loads(row["detail_json"])["staged_frame"]
     assert "cold_checks" in frame["error"] and "ladder" in frame["error"]
     # A cold-check read that failed leaves reversibility unknown: an item
-    # block is never in a draw's support (G2).
+    # block is never in a draw's support.
     item_blocks = {c["ref"] for c in row["candidates_json"] if c.get("item_ids")}
     assert item_blocks
     assert not item_blocks & set(json.loads(row["detail_json"])["router"].get("draw_support", []))
@@ -231,7 +231,7 @@ def test_an_annotation_failure_keeps_every_refusal(tmp_path, monkeypatch):
 
 def test_a_snapshot_failure_fails_closed_only_where_a_constraint_cannot_be_established(tmp_path, monkeypatch):
     """Without the controller snapshot (the exposure ledger) a quick check's
-    freshness cannot be established: it is refused, as P4 refuses unknown
+    freshness cannot be established: it is refused, as the constraint engine refuses unknown
     freshness. The reservation is its own read, so the reserved item is still
     refused, and ordinary practice is still planned."""
 

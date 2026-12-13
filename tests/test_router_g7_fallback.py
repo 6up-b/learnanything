@@ -1,6 +1,6 @@
-"""Router R2b, G7: fallback to the staged rule, flagged on the receipt.
+"""Router R2b: fallback to the staged rule, flagged on the receipt.
 
-Fail-first (plan §9 R2b, test 3): a model that does not answer in time (a
+Fail-first: a model that does not answer in time (a
 slow fake LLM; a serving step waits ``router.timeout_seconds``) reaches the
 staged rule with ``fallback = llm``: its weight goes to the rule and the
 draw keeps its exact propensity.
@@ -19,7 +19,7 @@ from tests.router_mixture_helpers import B, mixture_env, rows
 from tests.router_model_fakes import FakeDecider, FakeLLM, fake_runtime
 
 # The gated LLM always misses the wait; the decider, on its own thread, must answer inside it, which 0.3 s did not
-# always allow under a loaded ``-n 8 --fresh-connections`` run (arc C close).
+# always allow under a loaded ``-n 8 --fresh-connections`` run.
 FAST = "[router]\ntimeout_seconds = 2.0\nprefetch_timeout_seconds = 4.0\n"
 
 
@@ -59,6 +59,6 @@ def test_an_error_or_an_invalid_answer_falls_back(tmp_path, error, status):
     row = rows(env)[0]
     assert row["fallback"] == "both"
     assert row["detail_json"]["mixture"]["models"]["decider"]["status"] == status
-    # The floor is kept on a full fallback (owner Q7): still an exact draw.
+    # The floor is kept on a full fallback: still an exact draw.
     assert row["propensity_kind"] == "exact"
     assert row["mixture_weights_json"]["effective"] == {"staged": 1.0, "decider": 0.0, "llm": 0.0}

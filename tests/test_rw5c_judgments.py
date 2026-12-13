@@ -1,4 +1,4 @@
-"""Reader RW5c (Codex review F6, G23i): every check is a verdict, committed with its row."""
+"""Checked labels: every check is a verdict, committed with its row."""
 
 from __future__ import annotations
 

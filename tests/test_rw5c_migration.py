@@ -1,7 +1,7 @@
-"""Reader RW5c P1: migration 238, ``figure_source_checks`` (spec_reader_rw5c_checked_labels_v1 §10.2).
+"""Checked labels: migration 238, ``figure_source_checks``.
 
 An append-only ledger (RAW_LEDGER, no replayer), classified for rebuild and for AD (PROTECTED and
-unread). The head fixture is at 240 in rollback mode with an empty table. Earlier migrations'
+unread). The head fixture is past 238 in rollback mode with an empty table. Earlier migrations'
 "nothing else changed" diffs on the way to head read ``RW5C_ADDED_OBJECTS``.
 """
 

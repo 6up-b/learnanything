@@ -1,16 +1,16 @@
-"""The S0 landing gate refuses until the owner's data is safe outside the checkout.
+"""The landing gate refuses until the owner's data is safe outside the checkout.
 
-``scripts/s0_landing.py`` (spec_storage_sync_v1 §7.1 step 6) runs only on
+``scripts/s0_landing.py`` runs only on
 synthetic checkouts here: a git repository holding two vaults built by the
 test helpers (not added to git), a fake git-LFS store with one textbook whose
 pointer git tracks, the owner's text file and one reference paper.
 
-Codex review of S0: F1 the database the app opens (refused layouts, and
-verify-after reads the live vault's own config), F2 the media inventory comes
-from git's index and is persisted before anything is copied (corrupt papers,
-missing source files, wrong materialized LFS bytes), F3 the live vaults are
-marked as working vaults, F4 recovery after a moved vault changes and an
-interrupted, resumed landing.
+Also: the database the app opens (refused layouts, and verify-after reads
+the live vault's own config); the media inventory comes from git's index
+and is persisted before anything is copied (corrupt papers, missing source
+files, wrong materialized LFS bytes); the live vaults are marked as working
+vaults; recovery after a moved vault changes and an interrupted, resumed
+landing.
 """
 
 from __future__ import annotations
@@ -110,7 +110,7 @@ def _land(script, args) -> None:
 
 
 def _merge(checkout: Path) -> None:
-    """What merging S0 does to the synthetic checkout: the media leave git's index and the disk."""
+    """What merging the landing does to the synthetic checkout: the media leave git's index and the disk."""
     _git(checkout, "rm", "-r", "-q", "-f", "--", "new_textbooks", "docs/brainstorming/paper.pdf")
 
 
@@ -147,7 +147,7 @@ def test_the_full_procedure_passes_and_never_changes_the_sources_before_the_move
     live = homes["vaults"] / "linear_algebra"
     assert (live / "state.sqlite").is_file()
     assert len(list(homes["retired"].glob("law-*"))) == 1
-    # F3: the live vault is marked as a working vault; the retired one is not live.
+    # The live vault is marked as a working vault; the retired one is not live.
     assert working_vault_marker_reason(live) is not None
     assert working_vault_marker_reason(next(homes["retired"].glob("law-*"))) is None
     manifest = json.loads((homes["backups"] / "S0-MANIFEST.json").read_text(encoding="utf-8"))
@@ -180,7 +180,7 @@ def test_check_refuses_a_live_vault_that_changed_after_its_backup(layout, capsys
 
 
 def test_after_a_moved_vault_changes_a_fresh_backup_of_the_moved_vaults_recovers(layout, tmp_path, capsys):
-    """F4: the refusal's advice works once the sources have left the checkout."""
+    """The refusal's advice works once the sources have left the checkout."""
     script, _, homes, args = layout
     _land(script, args)
     with sqlite3.connect(homes["vaults"] / "linear_algebra" / "state.sqlite") as connection:
@@ -200,7 +200,7 @@ def test_after_a_moved_vault_changes_a_fresh_backup_of_the_moved_vaults_recovers
 
 
 def test_an_interrupted_landing_resumes(layout, capsys):
-    """F4: each step can be run again after it stopped part-way."""
+    """Each step can be run again after it stopped part-way."""
     script, checkout, homes, args = layout
     first = _with(args, "--vault-names", "linear_algebra")
     assert script.main(["copy-out", *first]) == 0
@@ -226,7 +226,7 @@ def test_check_refuses_a_retired_copy_that_changed(layout, capsys):
     assert "law retired copy" in capsys.readouterr().out
 
 
-# --- F1: the database the app opens --------------------------------------------------------------------
+# --- the database the app opens ------------------------------------------------------------------------
 
 
 @pytest.mark.parametrize("layout_kind", ["absolute", "dotdot", "symlink", "not_sqlite"])
@@ -272,7 +272,7 @@ def test_check_and_verify_after_read_the_database_the_live_vault_config_names(la
     assert script.main(["check", *args]) == 1
 
 
-# --- F2: the media inventory ---------------------------------------------------------------------------
+# --- the media inventory -------------------------------------------------------------------------------
 
 
 def test_books_out_persists_the_inventory_from_git_before_copying(layout):
@@ -353,7 +353,7 @@ def test_copy_out_refuses_to_overwrite_an_existing_backup(layout, capsys):
     assert "exists" in capsys.readouterr().err
 
 
-# --- Codex re-review: F1 a symlinked vault root, F7 local edits to tracked media, F8 papers left the index -----
+# --- a symlinked vault root, local edits to tracked media, papers left the index -------------------------------
 
 
 def test_copy_out_and_move_out_refuse_a_vault_root_that_is_a_symlink(layout, tmp_path, capsys):
@@ -456,7 +456,7 @@ def test_check_refuses_a_books_manifest_without_every_paper(layout, capsys):
 
 
 def test_an_untracked_nested_repository_under_new_textbooks_is_backed_up_file_by_file(layout, capsys):
-    """The owner's checkout holds a cloned repository under new_textbooks/ (S0 landing rehearsal).
+    """A checkout holds a cloned repository under new_textbooks/.
 
     ``git ls-files --others`` names a nested repository as one directory
     entry ending in ``/``; books-out read it as a file and stopped with

@@ -1,7 +1,6 @@
-"""Route rules in the grader (successor mvp-0.20; built as mvp-0.18, a placeholder
-tag, and relabelled at its merge after the sources track's mvp-0.18/0.19).
+"""Route rules in the grader (successor mvp-0.20).
 
-route-check-in-grader (owner decision 2026-10-13) folded mvp-0.17's separate
+The successor folds mvp-0.17's separate
 route check (an item-kind reading, an independent re-derivation call and a
 deterministic gate) into the blind grader's prompt. The protective core is
 kept:
@@ -91,9 +90,8 @@ NO_POLICY = "[diagnosis]\ngrading_support = false"
 
 def test_the_route_rules_follow_the_route_check_and_value_of_information_stopping_follows_them():
     assert SUCCESSOR_CHAIN[11] == VERSION == "mvp-0.20"
-    # Value-of-information stopping (mvp-0.21), Tier 1's Decider judgments
-    # (mvp-0.22) and router R2a's staged frame (mvp-0.23, the latest)
-    # followed the rules and keep them.
+    # Every later tag, from value-of-information stopping (mvp-0.21) on,
+    # follows the rules and keeps them.
     assert SUCCESSOR_CHAIN[-1] == LATEST_ALGORITHM_VERSION == "mvp-0.87"
     # Canonical sources' mvp-0.18 and mvp-0.19 sit between the check and the rules.
     assert SUCCESSOR_CHAIN[10] == SOURCE_FIRST_NEEDS_ALGORITHM_VERSION == "mvp-0.19"
@@ -490,11 +488,11 @@ def test_migration_186_keeps_its_trigger_which_nothing_writes_now(tmp_path):
         assert connection.execute("PRAGMA foreign_key_check").fetchall() == []
 
 
-# -- Codex review of route-check-in-grader (F1-F4) -----------------------------------------
+# -- omitted and unverified criteria, clarification regrades -------------------------------
 
 
 class OmittingGrader(DivergentGrader):
-    """F1: only ``setup`` (0 points) on a divergent route, locating nothing;
+    """Only ``setup`` (0 points) on a divergent route, locating nothing;
     ``result`` is omitted from the criterion evidence."""
 
     def _blind_grading(self, request, context):
@@ -506,7 +504,7 @@ class OmittingGrader(DivergentGrader):
 
 
 class EmptyGrader(DivergentGrader):
-    """F1: no criterion evidence at all on a divergent route."""
+    """No criterion evidence at all on a divergent route."""
 
     def _blind_grading(self, request, context):
         return super()._blind_grading(request, context).model_copy(update={
@@ -519,7 +517,7 @@ ALTERNATIVE_STEP = "Take the eigenvectors of A^T A for V"
 
 
 class UncertainQuotingGrader(DivergentGrader):
-    """F2: the grader cannot verify ``setup`` on a divergent route. It says so
+    """The grader cannot verify ``setup`` on a divergent route. It says so
     (``unverified_criterion_ids``), quotes the step it cannot verify, and still
     marks it down; ``result`` gets full points."""
 
@@ -549,7 +547,7 @@ CLARIFIED_ERROR = "All continuous functions are differentiable."
 
 
 class ClarifiedErrorGrader(DivergentGrader):
-    """F3: on a clarification regrade, ``setup`` is marked down by quoting the
+    """On a clarification regrade, ``setup`` is marked down by quoting the
     learner's reply (an error the reply newly reveals); ``result`` full."""
 
     def __init__(self, quote: str = CLARIFIED_ERROR, **kwargs):
@@ -630,9 +628,9 @@ def test_f1_live_an_incomplete_regrade_keeps_an_existing_hold(tmp_path):
         assert _schedule(repository) == before
 
 
-# -- a criterion worth no points (adversarial review of arc E, finding 1) ---------------------
+# -- a criterion worth no points --------------------------------------------------------------
 
-#: The review's rubric: ``form`` is worth nothing beside ``setup`` and ``result``.
+#: The rubric: ``form`` is worth nothing beside ``setup`` and ``result``.
 WEIGHTLESS_RUBRIC = Rubric.model_validate({
     "id": "r", "max_points": 4,
     "criteria": [{"id": "form", "description": "Writes it up", "points": 0},
@@ -870,7 +868,7 @@ def test_f4_no_route_verdict_without_the_rules(tmp_path):
     assert _route_judgments(repository, result.attempt_id) == []
 
 
-# -- review F5: a regrade the rule did not run over supersedes the verdict ---------------
+# -- a regrade the rule did not run over supersedes the verdict --------------------------
 
 
 def _judgments(repository, attempt_id, task):

@@ -1,15 +1,15 @@
-"""Reader workbench RW2c, fix round 2 (orchestrator verify of bf7f9926c): three High and five Medium.
+"""The Reader workbench's help outcomes, worked examples, compared methods and drawn passages: seven rules.
 
 1. After waiting for its bridge, the example worker re-checks its cancel
    flag and the CURRENT vault (switches, routes, caps) before it reserves
    or searches.
 2. "another passage" revalidates a cached option against the current exam,
    held-out and item-bound exclusions before delivery, with no model call.
-3. With RW2c's switches off, a problem with RW2c history restores exactly
+3. With the workbench's four switches off, a problem with their history restores exactly
    the base code's payload (7e7bdff1b).
-4. A bridge draws only between the spans T6's judge passed (the manifest's
+4. A bridge draws only between the spans source retrieval's judge passed (the manifest's
    ``span_keys``), never a referenced block appended after verification.
-5. S5's outcomes at ``as_of`` come from S5's own historical read (inputs and
+5. Retrieval interventions' outcomes at ``as_of`` come from their own historical read (inputs and
    grades as they stood then, expiry judged then), linked and standalone.
 6. A hint's "continued" is progress where it was placed (its next step, its
    target node, its questionable step), never an unrelated earlier edit.
@@ -52,7 +52,7 @@ def _switches_off(paths) -> None:
     toml.write_text(toml.read_text() + "\n[workbench]\n" + "".join(f"{name} = false\n" for name in SWITCHES))
 
 
-# -- 1 (High): the example after a hint re-reads the live vault after its wait ----------------
+# -- 1: the example after a hint re-reads the live vault after its wait -----------------------
 
 
 @pytest.mark.parametrize("how", ["switches_off", "cancelled"])
@@ -96,7 +96,7 @@ def test_fr2_1_an_example_waiting_on_its_bridge_never_searches_after_switch_off_
     ctx.hints_inline = True
 
 
-# -- 2 (High): "another passage" revalidates the cached option now -----------------------------
+# -- 2: "another passage" revalidates the cached option now ------------------------------------
 
 
 def _drawn_example(tmp_path, hits):
@@ -170,7 +170,7 @@ def test_fr2_2_an_option_that_is_now_the_items_own_passage_or_reproduces_its_ans
                                         workbench_session_id=wb) == "exercise_or_solution"
 
 
-# -- 3 (High): switched off, RW2c history serializes as the base code ---------------------------
+# -- 3: switched off, the switches' history serializes as the base code -------------------------
 
 
 def _run_state(code_root: Path, vault_root: Path, session_id: str) -> dict:
@@ -190,7 +190,7 @@ def test_fr2_3_with_every_switch_off_a_problem_with_rw2c_history_restores_the_ba
                                                      capture_output=True).returncode != 0:
         pytest.skip(f"git or commit {BASE} is not available")
     paths, ctx, _session = sidecar(tmp_path / "vault", writer=WriterFake([wb_answer] * 8))
-    # History made with RW2c on: a drawn bridge in Book B and a pick on it, a
+    # History made with the switches on: a drawn bridge in Book B and a pick on it, a
     # drawn worked example under the hint and a "show me" one.
     ctx.workbench_bridge_provider = _Spans([_span(f"s{index}", "ext_b", source_id="src_b") for index in (1, 2, 3)])
     ctx.workbench_example_find = FindFake([dict(ROUTE, source_id="src_b"),
@@ -222,7 +222,7 @@ def test_fr2_3_with_every_switch_off_a_problem_with_rw2c_history_restores_the_ba
     assert at_base["help_state"]["hints"] and at_base["help_state"]["hints"][0]["bridge"]
     for key in ("help_state", "problem"):
         assert without_later_stage_keys(at_tip[key]) == at_base[key], key
-    # In process, after a reload: the restored state carries no RW2c key.
+    # In process, after a reload: the restored state carries none of the switches' keys.
     ctx.reload()
     off = call(ctx, "workbench.help_state", {"sessionId": wb})
     assert set(off["hints"][0]["bridge"]) == {"assistId", "line", "spanId", "extractionId", "label"}
@@ -234,7 +234,7 @@ def test_fr2_3_with_every_switch_off_a_problem_with_rw2c_history_restores_the_ba
     assert hint_again["bridgeJobId"] and "exampleJobId" not in hint_again
 
 
-# -- 4 (Medium): bridge draws only between judged spans -----------------------------------------
+# -- 4: bridge draws only between judged spans --------------------------------------------------
 
 
 def _bridge(tmp_path, provider):
@@ -261,7 +261,7 @@ def test_fr2_4_the_draw_is_between_the_judged_spans_only(tmp_path):
     assert row["propensity"] == pytest.approx(0.5) and result["alternatives"] == 1
 
 
-# -- 5 (Medium): S5 outcomes at as_of from S5's historical read ---------------------------------
+# -- 5: intervention outcomes at as_of from their historical read -------------------------------
 
 
 def _rebuild_s5(paths) -> None:
@@ -297,9 +297,9 @@ def test_fr2_5_an_s5_record_read_before_its_censoring_horizon_is_pending_not_exp
 
 
 def test_fr2_5_a_later_regrade_never_changes_s5s_outcome_at_as_of_linked_or_standalone(tmp_path):
-    """The cold attempt was graded 1/4 at noon and regraded 4/4 at 14:00; S5
-    rebuilt after it reads a success today. At 13:00 it was a failure, for
-    the standalone S5 record and for the workbench example S5 names."""
+    """The cold attempt was graded 1/4 at noon and regraded 4/4 at 14:00; the
+    intervention record rebuilt after it reads a success today. At 13:00 it was a failure, for
+    the standalone intervention record and for the workbench example it names."""
 
     from learnloop.db.stores.source_service import insert_intervention
 
@@ -331,7 +331,7 @@ def test_fr2_5_a_later_regrade_never_changes_s5s_outcome_at_as_of_linked_or_stan
 
 
 def test_fr2_5_the_s5_historical_read_leaves_current_behaviour_alone(tmp_path):
-    """S5's replayer is unchanged: the historical read at the replayer's own
+    """The interventions' replayer is unchanged: the historical read at the replayer's own
     reference time, with today's grades, gives the persisted rows."""
 
     from datetime import datetime
@@ -358,7 +358,7 @@ def test_fr2_5_the_s5_historical_read_leaves_current_behaviour_alone(tmp_path):
         assert read["ri_1"].get(column) == persisted[column], column
 
 
-# -- 6 (Medium): continuation is progress where the hint was placed -----------------------------
+# -- 6: continuation is progress where the hint was placed --------------------------------------
 
 
 def test_fr2_6_an_unrelated_edit_to_an_earlier_valid_step_is_not_progress_after_a_waypoint(tmp_path):
@@ -420,7 +420,7 @@ def test_fr2_6_progress_is_measured_where_the_hint_was_placed():
     assert _progress({"hint_kind": "next_step"}, nxt) == "unknown"
 
 
-# -- 7 (Medium): book identity through drawn results, placement, views and picks ----------------
+# -- 7: book identity through drawn results, placement, views and picks -------------------------
 
 
 def test_fr2_7_a_drawn_bridge_in_book_b_names_book_b_initially_and_after_a_resumed_pick(tmp_path):
