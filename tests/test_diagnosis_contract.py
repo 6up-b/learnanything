@@ -1,4 +1,4 @@
-"""Slice 1 §5.3–5.5 / C4: every validator rule has a rejecting case."""
+"""Every diagnosis validator rule has a rejecting case."""
 
 from __future__ import annotations
 
@@ -290,12 +290,12 @@ def test_prompt_rules_by_mode(world):
         assert "READ-ONLY WORKSPACE" not in prompt
 
 
-# -- Codex review fixes (2026-10-12) ----------------------------------------------
+# -- indices, degraded quotes, mixed evidence and owned scopes --------------------
 
 
 @pytest.mark.parametrize("ref", ["cause:0:-2", "cause:0:-1", "cause:-1:0", "cause:0:0:0", "cause:0", "cause:0:x", "cause: 0:0"])
 def test_malformed_cause_refs_are_recorded_never_raised_or_wrapped(world, ref):
-    """F9: exactly two nonnegative indices, both bounds checked, before indexing."""
+    """Exactly two nonnegative indices, both bounds checked, before indexing."""
 
     vault, store = world
     result = _validate(vault, store, {
@@ -313,7 +313,7 @@ def test_malformed_cause_refs_are_recorded_never_raised_or_wrapped(world, ref):
 
 
 def test_a_stored_unanchored_divergence_quote_is_not_verbatim_evidence(world):
-    """F7: the grader may degrade an unplaceable quote to whole_answer; repeating it proves nothing."""
+    """The grader may degrade an unplaceable quote to whole_answer; repeating it proves nothing."""
 
     vault, store = world
     prior = store.attempt("att_02_svd_fail")
@@ -334,7 +334,7 @@ def test_a_stored_unanchored_divergence_quote_is_not_verbatim_evidence(world):
 
 
 def test_citation_validity_is_judged_on_the_overlapping_target_itself(world, tmp_path):
-    """F8: an item_contract failure on A plus a valid slip on B is no valid evidence about A."""
+    """An item_contract failure on A plus a valid slip on B is no valid evidence about A."""
 
     from learnloop.diagnosis.split.history import history_attempt_from_blind_record
 
@@ -372,7 +372,7 @@ def test_citation_validity_is_judged_on_the_overlapping_target_itself(world, tmp
 
 
 def test_nested_cause_targets_and_scopes_pass_the_firewalls(world):
-    """F6: criterion targets on passed criteria and grader-owned cause scopes are rejected."""
+    """Criterion targets on passed criteria and grader-owned cause scopes are rejected."""
 
     vault, store = world
     result = _validate(

@@ -1,6 +1,6 @@
-"""DL1 composed with main at its merge (mvp-0.14).
+"""The daily plan (mvp-0.14) composed with diagnosis, the stuck prompt and the tutor.
 
-- **Diagnosis-decided placement** (Phase 6 owner decisions): a check miss whose
+- **Diagnosis-decided placement**: a check miss whose
   diagnosis is pending leaves the assumption open and serves no second check.
   The plan's maintain lane takes assumed checks only from the scheduler, which
   subtracts ``awaiting_diagnosis_learning_object_ids`` from the due checks, and
@@ -9,7 +9,7 @@
 - **The stuck prompt**: an empty "I'm stuck" answer on a plan-served item is an
   ordinary attempt; the plan marks the item done and moves on, and the learner
   field labels the attempt ``daily_plan`` from the plan's receipt.
-- **T6's tutor**: a tutor reveal while a plan item is open primes the attempt
+- **The source-retrieval tutor**: a tutor reveal while a plan item is open primes the attempt
   but changes nothing in the plan's item flow.
 """
 
@@ -162,7 +162,7 @@ def test_a_tutor_reveal_during_a_plan_item_leaves_the_item_flow_alone(tmp_path):
         seed_due(env.repository, item_id, due=now - timedelta(days=1), last=now - timedelta(days=5))
     _record, step = advance(env, serve=True)
     served = step["practice_item_id"]
-    # T6: the tutor answers a question about the open item, citing a source span.
+    # The tutor answers a question about the open item, citing a source span.
     assert record_reveal(
         env.repository, practice_item_id=served, source_kind="source_review", amount=0.5,
         learning_object_id="lo_a", basis="tutor span", clock=FrozenClock(clock.advance(1)),

@@ -1,14 +1,13 @@
-"""Curriculum C0b, Codex review (``docs/reviews/curriculum-c0b-scope-path-codex-review.md``).
+"""The deliverable's scope and path at their edges
+(``docs/reviews/curriculum-c0b-scope-path-codex-review.md``).
 
-One test (or a few) per finding, each written to fail on the reviewed head
-``b69e03225``: request-time protection on both routes (F1), a resolution published
-only over the head it read (F2), the on-extract job's switches read when it runs (F3),
-coverage owed by the LO's current statement (F5), coverage failures surfaced with
-recovery (F6), coalescing that never loses an extraction (F7), journalled scope
-publication (F8), a topic added since the last judgment shown (F9), the primary rule at
-display and on *use this one instead* (F10), the learner's context in the judge's
-request (F11), the prompt bound (F12), the readiness dates from DL2's parameters (F13)
-and the time row (F14). Every model is a fake.
+One test (or a few) per case: request-time protection on both routes, a resolution
+published only over the head it read, the on-extract job's switches read when it runs,
+coverage owed by the LO's current statement, coverage failures surfaced with recovery,
+coalescing that never loses an extraction, journalled scope publication, a topic added
+since the last judgment shown, the primary rule at display and on *use this one
+instead*, the learner's context in the judge's request, the prompt bound, the readiness
+dates from the intent control's parameters and the time row. Every model is a fake.
 """
 from __future__ import annotations
 
@@ -81,7 +80,7 @@ def scoped(tmp_path):
     return paths, repository, goal_id, vault
 
 
-# -- F1: protection checked at request time on both routes ----------------------------------------
+# -- protection checked at request time on both routes --------------------------------------------
 
 
 def test_f1_the_path_keeps_nothing_when_a_section_is_held_out_during_its_call(scoped):
@@ -143,7 +142,7 @@ def test_f1_the_path_worker_reads_the_live_vault_and_checks_against_it(tmp_path)
     assert seen["vault"] is live and seen["live"] is not None
 
 
-# -- F2: an older resolution never overwrites a newer correction -----------------------------------
+# -- an older resolution never overwrites a newer correction ---------------------------------------
 
 
 def test_f2_a_resolution_overtaken_by_a_newer_input_is_kept_but_never_activated(tmp_path):
@@ -168,7 +167,7 @@ def test_f2_a_resolution_overtaken_by_a_newer_input_is_kept_but_never_activated(
     assert verdicts.count("superseded") == 1 and verdicts.count("resolved") == 1
 
 
-# -- F3: the queued on-extract job reads both switches when it runs --------------------------------
+# -- the queued on-extract job reads both switches when it runs ------------------------------------
 
 
 @pytest.mark.parametrize("switch", ["enabled", "coverage_on_extract"])
@@ -209,7 +208,7 @@ def test_f3_judge_itself_refuses_with_the_curriculum_off(tmp_path):
     assert result.status == "unavailable" and result.reason == "curriculum_disabled" and judge.calls == 0
 
 
-# -- F5: coverage owed by the LO's current statement -----------------------------------------------
+# -- coverage owed by the LO's current statement ---------------------------------------------------
 
 
 def test_f5_a_changed_statement_owes_coverage_again(scoped):
@@ -225,7 +224,7 @@ def test_f5_a_changed_statement_owes_coverage_again(scoped):
     assert DP.coverage_owed(changed, repository, goal_id) == ["lo_eigen"]
 
 
-# -- F6: a failed first coverage is shown, with try again, and recovers ----------------------------
+# -- a failed first coverage is shown, with try again, and recovers --------------------------------
 
 
 def test_f6_a_failed_coverage_shows_failed_and_try_again_recovers(tmp_path):
@@ -260,7 +259,7 @@ def test_f6_a_lifted_coverage_admission_refusal_starts_the_coverage_again(tmp_pa
     assert view["status"] == "ready" and view["lines"]
 
 
-# -- F7: an extraction completed while a refresh runs is never lost --------------------------------
+# -- an extraction completed while a refresh runs is never lost ------------------------------------
 
 
 def test_f7_a_running_job_does_not_swallow_a_new_extraction(tmp_path, monkeypatch):
@@ -281,7 +280,7 @@ def test_f7_a_running_job_does_not_swallow_a_new_extraction(tmp_path, monkeypatc
     assert queued == [SC.ON_EXTRACT_JOB]
 
 
-# -- F8: goals.yaml and the resolution receipt never split -----------------------------------------
+# -- goals.yaml and the resolution receipt never split ---------------------------------------------
 
 
 def test_f8_a_stop_after_the_receipt_is_finished_forward(tmp_path, monkeypatch):
@@ -342,7 +341,7 @@ def test_f8_a_goal_whose_first_input_committed_is_recovered_by_the_next_rpc(tmp_
     assert scope["sentence"] == "eigenvalues for my midterm"
 
 
-# -- F9: a topic added since the last judgment is on the path at once ------------------------------
+# -- a topic added since the last judgment is on the path at once ----------------------------------
 
 
 def test_f9_a_topic_added_since_the_judgment_has_a_line_until_the_next(tmp_path):
@@ -362,7 +361,7 @@ def test_f9_a_topic_added_since_the_judgment_has_a_line_until_the_next(tmp_path)
     assert out["override"]["learner_override"] == "skip"
 
 
-# -- F10: the primary rule at display and on use-instead -------------------------------------------
+# -- the primary rule at display and on use-instead ------------------------------------------------
 
 
 def _demote(monkeypatch, ref: tuple[str, str], treatment: str = "mentions"):
@@ -409,7 +408,7 @@ def test_f10_a_stored_swap_to_a_section_no_longer_eligible_is_not_shown_as_core(
     assert line["section"]["section_id"] != "lay_char" and line["override"] is None
 
 
-# -- F11: the learner's context reaches the judge ----------------------------------------------------
+# -- the learner's context reaches the judge ---------------------------------------------------------
 
 
 def test_f11_didnt_help_kept_comparisons_and_minutes_reach_the_judge(scoped):
@@ -444,7 +443,7 @@ def test_f11_minutes_available_are_dl1s_daily_budget_times_the_days_left(tmp_pat
     assert DP.daily_minutes(vault, repository) == vault.config.plan.default_minutes
 
 
-# -- F12: the path judge's prompt is held to its bound ---------------------------------------------
+# -- the path judge's prompt is held to its bound --------------------------------------------------
 
 
 def _inflated(inputs, *, notation: int = 0, title: int = 0, copies: int = 1):
@@ -482,7 +481,7 @@ def test_f12_a_prompt_over_the_bound_drops_notation_before_anything_else(tmp_pat
     assert prompt is not None and len(prompt) <= 2000 * 4 and "nnnnnnnn" not in prompt
 
 
-# -- F13: the readiness dates come from DL2's registered parameters ---------------------------------
+# -- the readiness dates come from the intent control's registered parameters ------------------------
 
 
 def test_f13_the_check_dates_follow_the_vaults_dl2_parameters(tmp_path):
@@ -500,7 +499,7 @@ def test_f13_the_check_dates_follow_the_vaults_dl2_parameters(tmp_path):
         assert classify_config_path(path).kind == "decision"  # registered, governed where they live
 
 
-# -- F14: the time row measures reading against DL1's book-order estimate ---------------------------
+# -- the time row measures reading against the daily plan's book-order estimate ----------------------
 
 
 def test_f14_the_time_row_counts_each_section_once_and_minutes_read_are_recorded(scoped, monkeypatch):
@@ -532,12 +531,11 @@ def test_f14_the_time_row_counts_each_section_once_and_minutes_read_are_recorded
     assert json.dumps(read)  # aggregates only
 
 
-# -- Codex re-review ------------------------------------------------------------------------------
+# -- more edges ------------------------------------------------------------------------------------
 #
-# Each written to fail on the re-reviewed head ``a97cb4864``: protection checked before
-# every write of a resolver answer (F1 reopened), journal recovery that never overwrites
-# a later learner edit (F15), and the subject a new topic joins offered when it cannot be
-# inferred (F16; the panel's selector is pinned in DeliverableSliceCard.test.tsx).
+# Protection checked before every write of a resolver answer, journal recovery that never
+# overwrites a later learner edit, and the subject a new topic joins offered when it cannot
+# be inferred (the panel's selector is pinned in DeliverableSliceCard.test.tsx).
 
 
 def _ledger_count(repository, goal_id):

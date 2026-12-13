@@ -1,9 +1,9 @@
-"""Measurement §5.2 / A6: the coverage-denominator recalibration boundary.
+"""The coverage-denominator recalibration boundary.
 
 A vault-content edit that removes contract cells shrinks the coverage denominator,
 which drives the mastery variance floor — so displayed mastery moves with **no new
-evidence**. A6's argument is that a silent change to a claim the learner has
-already seen is the failure mode, so this must surface as exactly one honest
+evidence**. A silent change to a claim the learner has already seen is the
+failure mode, so this must surface as exactly one honest
 "estimates recomputed, your evidence unchanged" entry.
 
 The version is content-addressed on the effective `(LO, facet, capability)`
@@ -202,7 +202,7 @@ def test_apply_writes_one_boundary_and_a_rerun_writes_none(tmp_path):
     repository = Repository(paths.sqlite_path)
     # The learner must have history: a rebuild that recomputes nothing the learner
     # ever saw is housekeeping, and the reader correctly stays silent for it. The
-    # case A6 cares about is exactly this one — an estimate they have already been
+    # case that matters is exactly this one — an estimate they have already been
     # shown moving without new evidence.
     complete_self_graded_attempt(
         vault,

@@ -1,7 +1,7 @@
 """Regression replay for the causal-attribution post-mortem exhibit.
 
 The IDs and criterion vector below are the historical attempt named by
-spec_causal_attribution_v1.md. The authored contract is the corrected P0b
+spec_causal_attribution_v1.md. The authored contract is the corrected
 contract: multiplication is measured directly; branch retention and ± scoping
 are item-local steps.
 """

@@ -1,11 +1,11 @@
-"""E0 fix round 4 follow-up: the orchestrator-verified prices and the Codex lockdown, fakes only.
+"""E0's verified prices, and no Codex turn, fakes only.
 
-* Every metered pin carries exactly the price, source and date the
-  orchestrator verified on 2026-10-21; Voyage's free tier is noted and never
-  assumed (admission charges the full price).
-* The paid run refuses to start unless the Codex tool lockdown (main
-  55063be64) is importable and in force, and E0's Codex roles (the label
-  passes among them) run through its locked-down turn.
+* Every metered pin carries exactly the verified price, source and date
+  (2026-10-21 for the embeddings, 2026-10-22 for the adjudicators and the
+  OpenRouter Haiku route); Voyage's free tier is noted and never assumed
+  (admission charges the full price).
+* The label passes, and every role, run on the Messages API transport: no
+  Codex client is built.
 
 No network: a socket guard refuses any connection; no Codex turn starts."""
 from __future__ import annotations
@@ -45,8 +45,7 @@ def test_every_metered_pin_carries_exactly_the_orchestrator_verified_price():
         assert pin.price_per_million_upper_bound == price, name
         assert (pin.price_verified.source_url, pin.price_verified.checked_on) == (url, "2026-10-21"), name
         assert pins.price_problem(pin) is None, name
-    # Re-plan 2026-10-22: the adjudicators are Claude Opus 5.5 on the Messages API at Anthropic's
-    # verified price; only the system arms' OpenRouter Haiku route is pending verification.
+    # The adjudicators are Claude Opus 5.5 on the Messages API at Anthropic's verified price.
     for role in ("adjudicator", "judge_adjudicator"):
         pin = pins.ROLE_PINS[role]
         assert (pin.input_price_per_million, pin.output_price_per_million) == (4.0, 20.0)
@@ -77,9 +76,8 @@ def test_voyage_is_admitted_at_the_full_price_never_the_free_tier(tmp_path):
 
 
 def test_the_label_passes_never_reach_a_codex_turn(tmp_path, monkeypatch):
-    """Re-plan 2026-10-22: the label passes (and every role) run on the
-    Messages API transport; no Codex client is built (since refactor C4
-    there is no Codex transport to build)."""
+    """The label passes (and every role) run on the Messages API transport;
+    no Codex client is built (there is no Codex transport to build)."""
 
     import json
 
@@ -109,6 +107,6 @@ def test_the_label_passes_never_reach_a_codex_turn(tmp_path, monkeypatch):
             pass
         client, _identity = caller._client(pins.ROLE_PINS[role])
         assert not is_agent_harness_type(getattr(client, "provider_type", None))
-    # The fake answer does not validate: each pass makes its one admitted JSON repair (paid run 2).
-    # Relabel round (owner 2026-10-23, "Sonnet both + rubric"): both passes are Sonnet 5.5.
+    # The fake answer does not validate: each pass makes its one admitted JSON repair.
+    # Both passes are Sonnet 5.5.
     assert posts == ["claude-sonnet-5-5"] * 4

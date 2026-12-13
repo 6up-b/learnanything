@@ -2,7 +2,7 @@
 
 A default nobody meant to change fails here, and one that was meant to change shows up in review as its own line: the
 file is the whole effective config (``learnloop config effective``, with unset keys kept), flattened to sorted dotted
-keys. It replaces one sha256 per algorithm tag, which held one bit and moved on every default change.
+keys. One sha256 per algorithm tag would hold one bit and move on every default change.
 
 Regenerate after a deliberate default change, and commit the file with the change:
 

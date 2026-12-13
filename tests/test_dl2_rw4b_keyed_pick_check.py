@@ -1,10 +1,10 @@
-"""DL2 x RW4b (landing): a keyed learner pick of an item that has a "Check once".
+"""A keyed learner pick of an item that has a "Check once".
 
-RW4b's keyed ``learner_pick`` (``idempotency_key``, ``within``, the strict
-presentation write and the ``pick_keyed`` receipt) and DL2's "Check once"
-(planned in the maintain lane as DL1's ``check_once``, settled by an attempt
-the one eligibility decision would have served cold) were built on different
-bases. On the merged tree both must hold together:
+The keyed ``learner_pick`` (``idempotency_key``, ``within``, the strict
+presentation write and the ``pick_keyed`` receipt) and the intent control's
+"Check once" (planned in the maintain lane as the plan's ``check_once``,
+settled by an attempt the one eligibility decision would have served cold)
+must hold together:
 
 * a keyed pick of a planned due check serves the check's own planned item (no
   second block), writes one keyed receipt, runs ``within`` once, and the
@@ -14,7 +14,7 @@ bases. On the merged tree both must hold together:
   became due after the plan was built) is the learner's one-item block, and
   its answer satisfies the check too;
 * a keyed pick of an item a waiting check holds is still the learner's own
-  pick (L3), and its attempt before the date answers nothing.
+  pick, and its attempt before the date answers nothing.
 """
 
 from __future__ import annotations

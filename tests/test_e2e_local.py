@@ -90,11 +90,11 @@ def test_local_only_learning_loop(tmp_path):
     assert doctor.exit_code == 0, doctor.output
     assert json.loads(doctor.output)["clean"] is True
 
-    # Cold active LOs open a diagnostic episode on sync (probe redesign). With
-    # no admitted instrument card the episode parks in pending_items, which
-    # keeps the LO schedulable for belief-only ordinary practice: the item is
-    # served, but it carries no probe EIG (§4.2 fix — an item that cannot
-    # discriminate the locked hypothesis set is not a probe).
+    # Cold active LOs open a diagnostic episode on sync. With no admitted
+    # instrument card the episode parks in pending_items, which keeps the LO
+    # schedulable for belief-only ordinary practice: the item is served, but it
+    # carries no probe EIG (an item that cannot discriminate the locked
+    # hypothesis set is not a probe).
     first_review = runner.invoke(app, ["review", "--json", *v])
     assert first_review.exit_code == 0
     first_items = json.loads(first_review.output)["items"]

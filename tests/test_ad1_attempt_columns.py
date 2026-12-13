@@ -1,11 +1,11 @@
-"""Adaptive difficulty AD1: the rating tap (G-AD1-3) and the first-hint progress marker (G-AD1-10).
+"""Adaptive difficulty: the rating tap and the first-hint progress marker.
 
-Spec §12, §11.2, §5.3. The optional "Felt: easy / about right / hard" tap is
+The optional "Felt: easy / about right / hard" tap is
 sent with the submit, so it is stored only when tapped and only before
 feedback; a submit without it succeeds. The practice screen keeps a marker of
 whether an answer had been started when the first hint was revealed, keeps it
 in the saved draft and sends it on submit; a client that sends none stores
-null (read as ``unknown``). Both are logged only. Fails before AD1: no
+null (read as ``unknown``). Both are logged only. Without them there is no
 ``practice_attempts.difficulty_rating`` / ``first_hint_progress`` column, and
 the submit RPC refuses the fields (``extra="forbid"``). The live sidecar path
 (manual self-grade), no model.
@@ -37,7 +37,7 @@ def _attempt(paths, attempt_id):
     return Repository(paths.sqlite_path).fetch_practice_attempt(attempt_id)
 
 
-# -- G-AD1-3 ----------------------------------------------------------------------------------
+# -- the rating tap ---------------------------------------------------------------------------
 
 
 def test_rating_tap_optional_never_blocks_submit(tmp_path):
@@ -81,7 +81,7 @@ def test_the_attempt_layer_validates_the_tap_and_the_marker(tmp_path):
                                          SelfGradeInput(criterion_points={"correctness": 4}, confidence=4))
 
 
-# -- G-AD1-10 ---------------------------------------------------------------------------------
+# -- the first-hint progress marker -----------------------------------------------------------
 
 
 def _reveal(ctx, session_id, key, answer):

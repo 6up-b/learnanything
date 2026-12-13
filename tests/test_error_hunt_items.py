@@ -1,6 +1,6 @@
-"""Meas §3.A3 error-hunt items (implementation plan item 6.4).
+"""Error-hunt items.
 
-The two §10 lines these tests exist for:
+The two requirements these tests exist for:
 
     An error-hunt item whose planted error is found by the misconception-persona
     is rejected.
@@ -8,7 +8,7 @@ The two §10 lines these tests exist for:
     A clean-solution error-hunt on which the learner reports an error writes a
     misconception candidate, not a facet failure.
 
-The first is §3.A3's non-triviality criterion and it inverts the ordinary §3.0
+The first is the non-triviality criterion and it inverts the ordinary persona-gate
 question: on an error hunt a belief-holder FAILS by not seeing the plant, so the
 gate has to test invisibility rather than divergence. The second is the rotation
 that makes the instrument worth having — "a learner who 'finds' an error in a
@@ -171,7 +171,7 @@ def _gate(tmp_path) -> tuple[PersonaGate, Repository]:
 
 
 # ---------------------------------------------------------------------------
-# The §3.0 gate, inverted for A3
+# The persona gate, inverted for error hunts
 # ---------------------------------------------------------------------------
 
 
@@ -197,11 +197,11 @@ def test_a_plant_invisible_to_the_belief_holder_passes(tmp_path):
 
 
 def test_a_plant_the_belief_holder_would_catch_is_rejected(tmp_path):
-    """§10's line. The item measures carefulness, which is not a facet anyone wants.
+    """The first requirement. The item measures carefulness, which is not a facet anyone wants.
 
     The plant is a DIFFERENT wrong step from the one this belief produces, so a
     holder of the belief reads it and sees an error — exactly the proofreading
-    exercise §3.A3's revert criterion exists to detect, caught here at authoring
+    exercise the error hunt's revert criterion exists to detect, caught here at authoring
     time instead of after twenty attempts.
     """
 
@@ -244,8 +244,8 @@ def test_a_plant_the_registry_cannot_corroborate_is_rejected(tmp_path):
 def test_a_facet_error_signature_corroborates_a_plant_with_no_registry_belief(tmp_path):
     """The second admissible provenance: the ingest-emitted `error_signatures`.
 
-    §3.0/D2's "one mechanism, three uses" — the field the mint gate and the
-    persona gate already plant from is enough on its own, so an error hunt does
+    One mechanism, three uses: the field the mint gate and the persona gate
+    already plant from is enough on its own, so an error hunt does
     not require a promoted misconception to exist first.
     """
 
@@ -265,7 +265,7 @@ def test_a_facet_error_signature_corroborates_a_plant_with_no_registry_belief(tm
 
 
 def test_a_plant_with_no_required_repair_is_rejected(tmp_path):
-    """"Flagging is recognition; repairing is construction." §11 forbids the first."""
+    """"Flagging is recognition; repairing is construction." A plant must require a repair."""
 
     gate, _repo = _gate(tmp_path)
     rows = [_row(_hunt_payload(plants=[_plant(required_repair="  ")]))]
@@ -416,7 +416,7 @@ def test_an_item_that_is_not_an_error_hunt_produces_no_outcome(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# §10: the clean-solution false positive
+# The clean-solution false positive
 # ---------------------------------------------------------------------------
 
 
@@ -434,7 +434,7 @@ def _graded(vault, repository, attempt_id: str, *, report, attributions=()):
             practice_item_id=ITEM,
             rubric_score=1,
             # The prose-first contract still applies: a named facet must be
-            # anchored in `diagnosis_md` (causal §5.1), error hunt or not.
+            # anchored in `diagnosis_md`, error hunt or not.
             diagnosis_md=(
                 f"The learner disputed a step the chain rule ({FACET}) makes correct."
             ),
@@ -451,7 +451,7 @@ def _graded(vault, repository, attempt_id: str, *, report, attributions=()):
 
 
 def test_clean_solution_false_positive_writes_a_candidate_not_a_facet_failure(tmp_path):
-    """§10's line, end to end, in both halves.
+    """The second requirement, end to end, in both halves.
 
     The learner is shown CORRECT work and says step 2 is wrong. The grader does
     what it always does — attributes the failure to the item's facet. What must
@@ -503,12 +503,12 @@ def test_clean_solution_false_positive_writes_a_candidate_not_a_facet_failure(tm
     kinds = {event["kind"] for event in (debug.get("causal_attribution") or {}).get("firewall_events", [])}
     assert "clean_solution_false_positive_facet_write_blocked" in kinds
 
-    # Half three, and the one that actually holds §10's line: the LEDGER. An
+    # Half three, and the one that actually holds the requirement: the LEDGER. An
     # emptied target list is indistinguishable from a list the grader never
     # filled, so without a typed block reason on the observation the projection's
     # single-target fallback attributes the whole failure to the criterion's own
     # target — and the facet failure this guard exists to prevent gets banked
-    # anyway. Asserting only the attribution channel above missed exactly that.
+    # anyway. Asserting only the attribution channel above would miss exactly that.
     evidence = repository.fetch_grading_evidence("att_clean_fp")
     assert evidence, "the attempt must carry grading evidence to test the stamp"
     blocked = {
@@ -591,7 +591,7 @@ def test_repeats_on_one_solution_stay_one_observation_and_do_not_promote(tmp_pat
 
     The candidate's count rises on every repeat, but three false positives on
     the SAME worked solution are one observation — the item resolves to one
-    `surface_group_id`. §5.6 arm (b) needs a fingerprint-DISTINCT group, so
+    `surface_group_id`. Durable promotion's arm (b) needs a fingerprint-DISTINCT group, so
     nothing durable may be minted here however many times it recurs.
     """
 

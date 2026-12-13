@@ -1,14 +1,14 @@
-"""Meas §3.A5 discrimination profiles (implementation plan item 6.4).
+"""Discrimination profiles.
 
-The two §10 lines these tests exist for:
+The two requirements these tests exist for:
 
     An item whose facet-holder and misconception-holder personas produce the same
-    outcome is rejected by the §3.0 gate and never reaches a learner.
+    outcome is rejected by the persona gate and never reaches a learner.
 
     ``no_profile_applies`` is representable, recordable, and appears in the
     two-tailed fill-rate telemetry.
 
-The second is the one worth stating carefully. §3.A5's revert criterion is that
+The second is the one worth stating carefully. The profiles' revert criterion is that
 the rejection rate *collapsing toward zero* is the original disease with better
 tooling — so the rejection arm has to be a first-class outcome all the way down:
 a value in the wire schema, a row in the store, a count in the audit report, and
@@ -166,9 +166,9 @@ def test_authoring_a_profile_promotes_the_item_to_the_hard_tier_structurally():
 
 
 def test_profile_whose_signature_equals_the_answer_key_is_blocked(tmp_path):
-    """§10: personas producing the same outcome are rejected by the §3.0 gate.
+    """Personas producing the same outcome are rejected by the persona gate.
 
-    The A5 form of ``diagnostic_gate``'s motivating regression: the item claims
+    The profile form of ``diagnostic_gate``'s motivating regression: the item claims
     to profile a belief whose holder writes the answer key, so the facet-holder
     and the belief-holder are indistinguishable and the item measures nothing
     about the belief.
@@ -194,7 +194,7 @@ def test_profile_whose_signature_equals_the_answer_key_is_blocked(tmp_path):
 def test_a_discriminating_profile_passes_and_plants_every_profile(tmp_path):
     """The positive control, plus the multi-profile rule.
 
-    §3.A5 admits several candidate hypotheses per item, so the gate plants ALL of
+    A profile admits several candidate hypotheses per item, so the gate plants ALL of
     them: an item blind to any one of its own declared candidates has not earned
     the claim it makes about that one.
     """
@@ -237,9 +237,9 @@ def test_incomplete_profiles_are_dropped_before_they_reach_the_gate():
 def test_the_grading_prior_withholds_the_criteria_the_author_expects_to_fail(tmp_path):
     """A prior over causes, not a postdictive claim to confirm.
 
-    ``fails_criteria`` is analysis input for A4's commissioning. Handing it to the
-    grader would hand it a list of criteria the author expects a belief-holder to
-    fail, which is how a prior becomes a constraint (causal §1 principle 4).
+    ``fails_criteria`` is analysis input for contrast-pair commissioning. Handing it
+    to the grader would hand it a list of criteria the author expects a
+    belief-holder to fail, which is how a prior becomes a constraint.
     """
 
     _paths, vault, _repo = _vault(tmp_path)
@@ -364,7 +364,7 @@ def test_a_match_without_a_trace_citation_is_refused(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# §10: recordable, and in the two-tailed fill-rate telemetry
+# Recordable, and in the two-tailed fill-rate telemetry
 # ---------------------------------------------------------------------------
 
 
@@ -397,7 +397,7 @@ def _graded_attempt(vault, repository, attempt_id: str, *, match, correct: bool)
 
 
 def test_no_profile_applies_is_recorded_and_reaches_the_audit_report(tmp_path):
-    """§10's line, end to end: representable, recordable, and in the telemetry."""
+    """The second requirement, end to end: representable, recordable, and in the telemetry."""
 
     _paths, vault, repository = _vault(tmp_path)
 
@@ -429,8 +429,8 @@ def test_the_telemetry_survives_a_derived_state_rebuild(tmp_path):
 
     `rebuild-derived-state` re-derives the payload from the persisted grade, and
     there is no provider on the replay path — so a payload-sourced count would
-    zero itself on the next rebuild, silently, on exactly the tail §3.A5 asks
-    readers to watch.
+    zero itself on the next rebuild, silently, on exactly the tail readers are
+    asked to watch.
     """
 
     from learnloop.substrate.replay import rebuild_derived_state
@@ -545,7 +545,7 @@ def test_rejection_rate_abstains_before_any_judged_failure(tmp_path):
 
 
 def test_rejection_rate_collapsing_toward_zero_is_named_as_the_revert_tail(tmp_path):
-    """§3.A5's stated revert direction, computed rather than judged."""
+    """The stated revert direction, computed rather than judged."""
 
     _paths, _loaded, repository = _vault(tmp_path)
     for index in range(20):
@@ -644,7 +644,7 @@ def test_coverage_reports_how_much_of_the_pool_is_profiled_at_all(tmp_path):
 
 
 def test_profiles_group_by_facet_for_a4_commissioning(tmp_path):
-    """A4 separates two profiles; it needs them indexed by what they contest."""
+    """Contrast-pair commissioning separates two profiles; it needs them indexed by what they contest."""
 
     _paths, vault, _repo = _vault(tmp_path)
 

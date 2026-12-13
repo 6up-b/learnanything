@@ -26,7 +26,7 @@ from tests.e0_fakes import FAKE_KEYS, FakeEmbeddingTransport, FakeQwenClient, Fa
 
 from tests.e0_fakes import verified_prices  # noqa: F401 - the fixture below
 
-#: Every metered pin priced as verified (E0 admission refuses unverified prices; fix round 4).
+#: Every metered pin priced as verified (E0 admission refuses unverified prices).
 pytestmark = pytest.mark.usefixtures("verified_prices")
 
 
@@ -106,8 +106,8 @@ def test_resume_pays_only_for_what_is_missing(tmp_path):
     resent = [request for request in again.requests
               if CANARY_CHUNKS[0] not in str(request["body"]) and request["body"].get("input_type") == "document"]
     assert resent == []
-    # Only the route canaries' public query goes out again (fix round 4: the
-    # canary checks the query contract too, every run).
+    # Only the route canaries' public query goes out again (the canary checks
+    # the query contract too, every run).
     assert [request for request in again.requests if request["body"].get("input_type") == "query"
             and CANARY_QUERY not in str(request["body"])] == []
     # Qwen: only its canary document and canary query; documents, queries and
@@ -137,7 +137,7 @@ def test_the_live_caller_admits_each_physical_request_and_resumes_from_checkpoin
                              role_pins=roles, client_factory=lambda _profile: client)
     assert resumed.call("context", prompt="prompt text", result_model=GeneratedContexts) == first
     assert len(client.requests) == 1 and resumed.cached == 1 and ledger.report()["requests"] == 1
-    # The resumed call reports the ORIGINAL measurement, marked cached (Codex review F9).
+    # The resumed call reports the ORIGINAL measurement, marked cached.
     assert resumed.last.cached and resumed.last.latency_s == measured
     assert "e0_openrouter_haiku" in caller.config.ai.providers
     assert "e0_openrouter_haiku" not in handle.vault.config.ai.providers  # in memory only

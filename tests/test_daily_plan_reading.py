@@ -1,4 +1,4 @@
-"""Daily-loop DL1 §6.10: reading blocks (as-you-read, no pre-questions in DL1).
+"""The daily plan's reading blocks (as-you-read, no pre-questions).
 
 The words-left estimate; a partial block when the section exceeds the minutes
 left; each ``block_ended`` outcome advancing the plan and consuming the

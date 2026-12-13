@@ -42,7 +42,8 @@ REGISTERED_SQL_OWNERS = frozenset(
     {
         "src/learnloop/db/migrate.py",
         "src/learnloop/db/repositories.py",
-        # WB3 (migration 277): append-only adherence, reaction, formula DAG, flow scaffold, path pass, posture, sync, lens, hunch stores.
+        # The workbench (migration 277): append-only adherence, reaction, formula DAG, flow scaffold, path pass,
+        # posture, sync, lens, hunch stores.
         "src/learnloop/daily_plan/adherence/cliffhangers.py",
         "src/learnloop/daily_plan/adherence/deferrals.py",
         "src/learnloop/daily_plan/adherence/pause_days.py",
@@ -76,21 +77,21 @@ REGISTERED_SQL_OWNERS = frozenset(
         "src/learnloop/db/stores/maintenance.py",
         "src/learnloop/db/records.py",
         "src/learnloop/db/stores/ingest_queue.py",
-        # Teacher TE1 (migration 230): the lesson ledger and receipts, and the DERIVED weight state.
+        # The Teacher (migration 230): the lesson ledger and receipts, and the DERIVED weight state.
         "src/learnloop/db/stores/lessons.py",
-        # Teacher TE6 (migration 279): a generated delayed check's sealed question, written once by its author.
+        # The Teacher (migration 279): a generated delayed check's sealed question, written once by its author.
         "src/learnloop/db/stores/lesson_delayed_sealed.py",
-        # Lesson steps LS3 (migration 283): the lesson outbox, admitted and resolved under the lesson lock.
+        # Lesson steps (migration 283): the lesson outbox, admitted and resolved under the lesson lock.
         "src/learnloop/db/stores/lesson_inputs.py",
         "src/learnloop/db/stores/lesson_boundary_debts.py",
         "src/learnloop/db/stores/cold_submissions.py",
         # The submission records, their help rows and their applications (migration 285): append-only.
         "src/learnloop/db/stores/evidence_submissions.py",
-        # Reader RW5d P5 (migration 237): the prefetch decisions (append-only, set once) and the
+        # Show me figures (migration 237): the prefetch decisions (append-only, set once) and the
         # plan's observed usage-limit pauses.
         "src/learnloop/db/stores/figure_prefetch.py",
         "src/learnloop/learner/lesson_weight.py",
-        # Teacher TE1b (migration 236): the lesson suggestions' responses (the decisions go through stores.router).
+        # The Teacher (migration 236): the lesson suggestions' responses (the decisions go through stores.router).
         "src/learnloop/db/stores/router_suggestions.py",
         "src/learnloop/db/stores/data_capture.py",
         "src/learnloop/db/stores/router_objective.py",
@@ -98,34 +99,34 @@ REGISTERED_SQL_OWNERS = frozenset(
         "src/learnloop/db/stores/hypothesis_marks.py",
         "src/learnloop/db/stores/completion.py",
         "src/learnloop/db/stores/model_calls.py",
-        # Refactor B1 (migration 253, ADR-017): the decision record's one insert, in the leaf every layer
+        # Decision records (migration 253, ADR-017): the decision record's one insert, in the leaf every layer
         # writes through, inside a savepoint on the caller's connection.
         "src/learnloop/provenance.py",
-        # Arc B fix round (migration 254): retention's one update of the decision records (their payload columns).
+        # Decision records (migration 254): retention's one update of the decision records (their payload columns).
         "src/learnloop/db/stores/provenance.py",
         "src/learnloop/db/stores/collection.py",
         "src/learnloop/db/stores/embedding_vectors.py",
-        # Local contextual retrieval P1a (migration 220): the embedding space
+        # Local contextual retrieval (migration 220): the embedding space
         # registry, the append-only retrieval feedback and the DERIVED fusion
         # posterior (replaced whole by its replayer and the refit).
         "src/learnloop/db/stores/retrieval_spaces.py",
         # The local space's per-vault vector cache (a derived file outside
         # state.sqlite, written only by the index job).
         "src/learnloop/local_embeddings/cache.py",
-        # Local retrieval P2: the query student's teacher-replay queue, a derived per-vault file
+        # Local retrieval: the query student's teacher-replay queue, a derived per-vault file
         # outside state.sqlite (<vault>/.learnloop/student-replay.sqlite: learner text stays local).
         "src/learnloop/source_retrieval/student_encoder.py",
-        # Inline checks (spec §12.6, migration 270): the open administration (the lock Today reads) and its
+        # Inline checks (migration 270): the open administration (the lock Today reads) and its
         # append-only veil sets, written by their one store.
         "src/learnloop/db/stores/check_administrations.py",
-        # A video's chapters (spec §7.9): the judged suggestions replaced per reading and the learner's accept or
+        # A video's chapters: the judged suggestions replaced per reading and the learner's accept or
         # "not this", written where the chapters are judged and decided (table `video_chapters`, a workflow table).
         "src/learnloop/source_retrieval/video_chapters.py",
         "src/learnloop/db/stores/judgments.py",
-        # Exam protection by extraction identity (Codex review F3): exam-qualified
+        # Exam protection by extraction identity: exam-qualified
         # copies appended to the held-out signal ledger, never an update.
         "src/learnloop/db/stores/held_out_signals.py",
-        # Research experiment E0 (Codex review F1): the redaction of a SERVICE
+        # Research experiment E0: the redaction of a SERVICE
         # copy's protected block text before any production path reads it; the
         # function refuses any database outside fixtures-local, and the frozen
         # corpus copies are only ever opened read-only.
@@ -133,36 +134,36 @@ REGISTERED_SQL_OWNERS = frozenset(
         # Facet identity: applied merge/absorb actions and their facet_merges rows.
         "src/learnloop/db/stores/facet_identity.py",
         "src/learnloop/projects/experiment_store.py",
-        # Slice 1 M1: review_* tables that exist only inside a scratch copy.
+        # The M1 review run: review_* tables that exist only inside a scratch copy.
         "src/learnloop/db/stores/diagnosis_review.py",
         "src/learnloop/db/stores/field.py",
         "src/learnloop/db/stores/families.py",
         "src/learnloop/db/stores/practice_index.py",
-        # Canonical sources (spec_source_practice_and_probes_v1): impressions,
+        # Canonical sources: impressions,
         # imports, key checks, comparisons, tool calls and interventions.
         "src/learnloop/db/stores/source_service.py",
-        # Slice 1 M2: blind grades, diagnoses, card taps and the job queue.
+        # Blind grading and diagnosis: blind grades, diagnoses, card taps and the job queue.
         "src/learnloop/db/stores/diagnoses.py",
-        # Shared capture domain owns only the M1 mobile/inbox workflow tables.
+        # Shared capture domain owns only the mobile/inbox workflow tables.
         "src/learnloop/capture/devices.py",
         "src/learnloop/capture/inbox.py",
         "src/learnloop/capture/jobs.py",
         "src/learnloop/capture/maintenance.py",
         "src/learnloop/capture/routing.py",
-        # Learner field F2 placement receipts and quick-check queue state.
+        # Learner field placement receipts and quick-check queue state.
         "src/learnloop/db/stores/placement.py",
-        # Reader workbench RW2d: what the predecessor's derivation and rule
+        # Reader workbench: what the predecessor's derivation and rule
         # would have decided where the workbench signals changed a placement.
         "src/learnloop/db/stores/field_signal_receipts.py",
-        # Slice A Phase 5a (PF-b): candidates, skeletons and DERIVED fingerprints.
+        # PF generation: candidates, skeletons and DERIVED fingerprints.
         "src/learnloop/db/stores/pf.py",
-        # Slice 2 T1: the recurrence-group projection and escalation receipts.
+        # The recurrence-group projection and escalation receipts.
         "src/learnloop/db/stores/recurrence.py",
-        # Slice 2 T1: leases of the shared judge's in-flight questions.
+        # Leases of the shared judge's in-flight questions.
         "src/learnloop/db/stores/judgment_claims.py",
-        # Slice 2 T6: the DERIVED source_block_fts rebuild (its replayer body).
+        # Source retrieval: the DERIVED source_block_fts rebuild (its replayer body).
         "src/learnloop/db/stores/source_block_fts.py",
-        # Daily-loop DL1: the finite plan's workflow rows and block receipts.
+        # The daily plan: the finite plan's workflow rows and block receipts.
         "src/learnloop/db/stores/daily_plans.py",
         # Diagnosis input provenance (migration 205): append-only write-time
         # records of model-written text and the regrade error-event lineage.
@@ -170,10 +171,10 @@ REGISTERED_SQL_OWNERS = frozenset(
         "src/learnloop/db/stores/input_captures.py",
         # Reveal adjudication (migration 281): the append-only reveal verdicts, one per judged display.
         "src/learnloop/db/stores/reveal_verdicts.py",
-        # Router R1: append-only decision rows and the DERIVED outcome cache;
-        # R2a: the decision payloads (the stored learner-state card).
+        # The router: append-only decision rows and the DERIVED outcome cache;
+        # the decision payloads (the stored learner-state card).
         "src/learnloop/db/stores/router.py",
-        # Router R2a: the append-only plan presentations (the exact
+        # The router: the append-only plan presentations (the exact
         # decision -> presentation -> attempt receipt).
         "src/learnloop/db/stores/plan_presentations.py",
         # Learner-text gaps: the gap ledger, reversals, queue and receipts.
@@ -182,50 +183,50 @@ REGISTERED_SQL_OWNERS = frozenset(
         "src/learnloop/db/stores/voi_forecasts.py",
         # Saved diagnosis forecasts: the append-only forecast_receipts family.
         "src/learnloop/db/stores/forecast_receipts.py",
-        # Adaptive difficulty AD1 (migration 213): the append-only
+        # Adaptive difficulty (migration 213): the append-only
         # item_serve_inputs and ad_reading_opportunities receipts, the
         # item_forecast_payloads workflow rows, and the served revision's
         # practice_item_snapshots row.
         "src/learnloop/db/stores/ad_receipts.py",
-        # Adaptive difficulty AD2+AD3 (migration 214): the append-only
+        # Adaptive difficulty (migration 214): the append-only
         # ad_selections, ad_commission_results, ad_dose_offers,
         # ad_relatedness_runs and ad_coupling_versions, and the DERIVED
         # ad_state, ad_attempt_trace and item_forecast_scores.
         "src/learnloop/db/stores/ad_serving.py",
-        # Reader workbench RW2a: workbench_sessions (lifecycle) and the
+        # Reader workbench: workbench_sessions (lifecycle) and the
         # append-only workbench_steps (migration 207).
         "src/learnloop/db/stores/workbench.py",
-        # Adaptive hints H0: help_assists (migration 210), the authored-hint
+        # Adaptive hints: help_assists (migration 210), the authored-hint
         # reveal rows and their attach to the attempt at submit.
         "src/learnloop/db/stores/help_assists.py",
-        # Adaptive hints H1: approach_maps (migration 211), one immutable row
+        # Adaptive hints: approach_maps (migration 211), one immutable row
         # per map version (the builder in learnloop.hints.map_builder).
         "src/learnloop/db/stores/approach_maps.py",
-        # Reader workbench RW3b: passage_links and reader_cue_impressions
+        # Reader workbench: passage_links and reader_cue_impressions
         # (migration 215), the cue judge's links and the cue receipts.
         "src/learnloop/db/stores/reader_cue_links.py",
-        # Reader workbench RW6b: reader_session_digests (migration 227), one
+        # Reader workbench: reader_session_digests (migration 227), one
         # row per planned session (summary, follow-up ids, valuation receipt).
         "src/learnloop/db/stores/reader_digests.py",
-        # Reader workbench RW7a: reader_path_sections and reader_path_depths
+        # Reader workbench: reader_path_sections and reader_path_depths
         # (migration 217), the path judge's labels and the learner's choices.
         "src/learnloop/db/stores/reading_paths.py",
-        # Deliverable curriculum C0a: section_coverage (migration 222), the
+        # Deliverable curriculum: section_coverage (migration 222), the
         # coverage judge's rows and the learner's corrections (append-only).
         "src/learnloop/db/stores/section_coverage.py",
-        # Deliverable curriculum C0b: the scope inputs, resolutions and the
+        # Deliverable curriculum: the scope inputs, resolutions and the
         # deliverable path (migration 228; append-only).
         "src/learnloop/db/stores/deliverables.py",
-        # Deliverable curriculum C2: learner_notes and learner_note_links
+        # Deliverable curriculum: learner_notes and learner_note_links
         # (migration 229; append-only snapshots of linked notes and links).
         "src/learnloop/db/stores/learner_notes.py",
-        # Mobile PR-4: session ownership (migration 226): the exclusive start,
+        # Mobile: session ownership (migration 226): the exclusive start,
         # the adopt compare-and-swap and the session_handoffs receipts.
         "src/learnloop/db/stores/session_ownership.py",
-        # Reader workbench RW4a: library_asks (migration 209), one row per
+        # Reader workbench: library_asks (migration 209), one row per
         # library question with its manifests and organizer lines.
         "src/learnloop/db/stores/library_asks.py",
-        # Reader workbench RW5a: interactive_figures (migration 216, built
+        # Reader workbench: interactive_figures (migration 216, built
         # figure versions) and the append-only figure_predictions (its one
         # update sets explanation_text once, enforced by trigger).
         "src/learnloop/db/stores/figures.py",
@@ -697,14 +698,14 @@ def test_runtime_constructed_module_references_resolve() -> None:
         parameter_registry._resolve_module_constant(spec.path)
 
 
-# -- RW2b fix rounds 11-12: one accessor for stored symbolic results ------------------------------
+# -- one accessor for stored symbolic results -----------------------------------------------------
 
 #: The raw stored symbolic fields: a check's verdict records, the placement's
 #: ``symbolic`` outcomes, a hint's ``claims``, a decided method, the record
 #: decoder. A READ is a load (a dict key or an assignment target writes).
 _SYMBOLIC_CONSTANTS = {"step_verdicts_json": "step_verdicts_json", "checked_numerically": "checked_numerically"}
 _SYMBOLIC_KEYS = {"symbolic": "symbolic_key", "claims": "claims_key"}
-#: Exemptions by FUNCTION (fix round 12): (module, qualified function) ->
+#: Exemptions by FUNCTION: (module, qualified function) ->
 #: tokens; "<module>" is module level, "*" a whole module. The accessor, the
 #: writer operations (they decide and store the methods), and modules whose
 #: "claims" belong to another domain.
@@ -728,7 +729,7 @@ _SYMBOLIC_FIELD_ALLOWED: dict[tuple[str, str], set[str]] = {
     ("src/learnloop/content/synthesis/source_coverage.py", "*"): {"claims_key"},
     ("src/learnloop/content/synthesis/source_unit_inventory.py", "*"): {"claims_key"},
     ("src/learnloop/db/stores/source_documents.py", "SourceDocumentStoreMixin.source_unit_inventory_claims"): {"claims_key"},
-    # Reader RW5d P2b: a Manim figure's declared claims (the rich author's output JSON).
+    # Show me figures: a Manim figure's declared claims (the rich author's output JSON).
     ("src/learnloop/figures/manim_figure.py", "*"): {"claims_key"},
 }
 #: The readers, each CALLING the accessor (checked by AST).
@@ -740,9 +741,9 @@ _SYMBOLIC_READERS = (
     "src/learnloop/diagnosis/split/live.py",
     "src/learnloop_sidecar/handlers/workbench_help.py",
     "src/learnloop/hints/workbench.py",
-    # Reader RW2c's help outcomes read which steps a check found valid only
-    # through the hint service's per-help outcome (review F4:
-    # hints.report_workbench.workbench_unaided_progress, listed above).
+    # The workbench's help outcomes read which steps a check found valid only
+    # through the hint service's per-help outcome
+    # (hints.report_workbench.workbench_unaided_progress, listed above).
 )
 
 
@@ -803,7 +804,7 @@ def _calls_the_accessor(source: str) -> bool:
 def test_symbolic_field_detector_rejects_a_synthetic_reader() -> None:
     assert _symbolic_field_violations({"src/learnloop/new_reader.py": 'def f(row):\n    return row.get("step_verdicts_json")\n'}) == [
         "src/learnloop/new_reader.py:f: step_verdicts_json"]
-    # The verify's case (round 12): a raw read added to a writer module, outside its writer operations.
+    # A raw read added to a writer module, outside its writer operations.
     workbench = (REPOSITORY_ROOT / "src/learnloop/hints/workbench.py").read_text(encoding="utf-8")
     injected = workbench + '\n\ndef sneaky(row):\n    return row.get("step_verdicts_json")\n'
     assert _symbolic_field_violations({"src/learnloop/hints/workbench.py": injected}) == [
@@ -825,7 +826,7 @@ def test_stored_symbolic_results_are_read_only_through_the_one_accessor() -> Non
         assert _calls_the_accessor(files[relative]), relative
 
 
-#: The TypeScript side (fix round 12): only helpModel's verdictMark and
+#: The TypeScript side: only helpModel's verdictMark and
 #: claimLine render a symbolic mark; nobody else reads a verdict's mark or
 #: writes "✓"/"≠" on the workbench, and the unused CheckMarker stays unused.
 _TS_ROOT = REPOSITORY_ROOT / "apps" / "learnloop-tauri" / "src"
@@ -866,7 +867,7 @@ def test_only_verdict_mark_and_claim_line_render_symbolic_marks() -> None:
 
 def _raw_verdict_reads(source: str) -> list[str]:
     """Scopes that read ``._raw_verdicts`` outside ``WorkbenchHintContext``
-    (RW2b fix round 15: only the context's own ``current()`` reads them)."""
+    (only the context's own ``current()`` reads them)."""
 
     out: list[str] = []
 

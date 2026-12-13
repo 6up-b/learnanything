@@ -1,4 +1,4 @@
-"""Adaptive hints H1's boundaries (spec_adaptive_hints_v1 H1, H2, G-H13; H2's G-H4 boundary).
+"""The approach maps' boundaries.
 
 * No grading or diagnosis prompt builder imports or reads ``approach_maps``:
   ``learnloop.attempts`` and ``learnloop.diagnosis`` (every grader and
@@ -60,7 +60,7 @@ def test_the_import_contracts_pin_both_boundaries():
     assert set(hints["ignore_imports"]) == {
         "learnloop.hints.maps -> learnloop.attempts.answer_check",
         "learnloop.hints.map_seeds -> learnloop.placement.state",
-        # Adaptive hints H2a's pure reads: the hint state's placement intent and
+        # The adaptive hint writer's pure reads: the hint state's placement intent and
         # predictor, and the discriminating questions' EIG ranking.
         "learnloop.hints.state -> learnloop.placement.state",
         "learnloop.hints.state -> learnloop.placement.predictor",

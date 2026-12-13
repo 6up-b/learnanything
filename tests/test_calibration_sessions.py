@@ -1,4 +1,4 @@
-"""Calibration sessions (spec §5.9): batching, budget, cap lift, stop control."""
+"""Calibration sessions: batching, budget, cap lift, stop control."""
 
 from __future__ import annotations
 
@@ -60,7 +60,7 @@ def test_calibration_session_plans_episodes_and_reports_progress(tmp_path):
     assert progress["next_target"] is not None
     assert progress["next_target"]["learning_object_id"] == LO_ID
 
-    # §5.9: the calibration session lifts only the per-session cap.
+    # The calibration session lifts only the per-session cap.
     assert calibration_cap_lifted(repository, "s1", clock=CLOCK)
     assert not calibration_cap_lifted(repository, "other-session", clock=CLOCK)
 

@@ -1,5 +1,5 @@
 """Items held for an assessment: an exam item in its goal's reserved pool, and a lesson's delayed check from its serve
-to its answer (owner, Dec 3 2026: "treat delayed checks as exam items, so all help is refused").
+to its answer (a delayed check is treated as an exam item, so all help is refused).
 
 One fact holds both (``exam_material.held_items``), and every door asks it: no help of any kind (hints, the approach
 map, workbench help and Check my work, the explanation, the printed copy, the tutor), no key, rubric or hints in the

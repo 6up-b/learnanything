@@ -1,4 +1,4 @@
-"""Effective-unit shape from boundary overrides (spec_source_ingestion_v2 §5.3).
+"""Effective-unit shape from boundary overrides.
 
 Deterministic, zero-LLM preview of how the learner's merge/split intents reshape
 an extraction's units — covering merge chains, split with intro blocks, split

@@ -1,4 +1,4 @@
-"""``learnloop decider agreement`` (owner decision 2026-10-13): real pairs only, never a model call.
+"""``learnloop decider agreement``: real pairs only, never a model call.
 
 Per ``judgment_ledger`` task: the pairs where both the Decider and an LLM
 judged the same input, their agreement and confusion, the Decider's fallbacks,
@@ -95,7 +95,7 @@ def test_agreement_cli_is_read_only_and_reads_review_runs(tmp_path, monkeypatch)
 
 
 def test_span_support_labels_never_leak_to_another_rewords_check(tmp_path):
-    """Review F3: a span-support row's endpoints name the facet, not the wording it judged.
+    """A span-support row's endpoints name the facet, not the wording it judged.
 
     The owner's confirm of check A on facet F labels A only; check B on F (a
     different wording, never acted on) has no label, so it is not scored
@@ -128,7 +128,7 @@ def test_span_support_labels_never_leak_to_another_rewords_check(tmp_path):
 
 
 def test_agreement_counts_each_ledger_row_once_across_a_review_runs_vault_copy(tmp_path):
-    """Review F4: a review run's scratch is a backup copy of the vault database, so it repeats every vault row."""
+    """A review run's scratch is a backup copy of the vault database, so it repeats every vault row."""
 
     from typer.testing import CliRunner
 

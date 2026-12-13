@@ -1,10 +1,10 @@
-"""Every desktop source carries positive activation evidence (follow-ups Oct 31).
+"""Every desktop source carries positive activation evidence.
 
 The architecture vault's desktop catalog generator refuses a frontend file it
 cannot classify (no path from the Vite entry, no compiler inclusion, no vitest
-import): a missing caller is never taken as proof of dormancy. That refusal
-went unnoticed for weeks because nothing ran the generator, so the whole
-``desktop_validate.py`` failed on its first line. This runs the same audit
+import): a missing caller is never taken as proof of dormancy. Nothing else
+runs the generator, so that refusal could go unnoticed while the whole
+``desktop_validate.py`` fails on its first line. This runs the same audit
 cheaply (no git, no rendering): a new test helper, Worker, or ambient
 declaration must get an explicit rule in ``desktop_generate.audit_activation``.
 
@@ -23,7 +23,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = REPO_ROOT / "docs" / "learnloop-architecture-vault" / "_scripts" / "desktop_generate.py"
-# "bundled worker entry": RW5d P2's sketch compartment, whose Worker vite.config.mjs bundles into a virtual module.
+# "bundled worker entry": the sketch tier's compartment, whose Worker vite.config.mjs bundles into a virtual module.
 KINDS = {"entry-reachable build graph", "bundled worker entry", "compiler-implicit", "vitest-support", "native-entry-reachable"}
 
 

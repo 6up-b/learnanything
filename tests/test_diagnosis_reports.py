@@ -1,4 +1,4 @@
-"""Slice 1 M2 reports (E5, E7, §12.3) and the PF-c before/after command."""
+"""The diagnosis reports (E5, E7) and the final-answer check's before/after command."""
 
 from __future__ import annotations
 
@@ -46,7 +46,7 @@ def test_m2_report_aggregates_without_learner_text(tmp_path):
 
 class _ArmFake(ReviewFakeClient):
     """Marks every answer down under mvp-2.0 and grades it on the merits under
-    PF-c's mvp-2.1 - the valid-alternative false rejection the report measures."""
+    the final-answer check's mvp-2.1 - the valid-alternative false rejection the report measures."""
 
     def _blind_grading(self, request, context):
         result = super()._blind_grading(request, context)
@@ -151,7 +151,7 @@ def _fake_route(monkeypatch, client):
 
 
 def test_cli_drain_and_retry_plan_and_estimate_before_spending(tmp_path, monkeypatch):
-    """Review F5: both commands have a dry run that plans the queue, estimates
+    """Both commands have a dry run that plans the queue, estimates
     the calls against the caps and changes nothing; a run over its caps is
     refused before any call."""
 
@@ -190,7 +190,7 @@ def test_cli_drain_and_retry_plan_and_estimate_before_spending(tmp_path, monkeyp
 
 
 def _retrieval_vault(tmp_path, monkeypatch):
-    """A split vault with S1.4a on, one registry belief to rank, and the fake
+    """A split vault with embeddings on, one registry belief to rank, and the fake
     diagnoser (subscription) and embedder (metered) on the command's routes."""
 
     import learnloop.diagnosis.split.jobs as jobs_module
@@ -224,16 +224,16 @@ def _registry_method(repository, attempt_id):
 
 
 def test_retrieval_embeddings_are_admitted_and_charged_on_the_command_budget(tmp_path, monkeypatch):
-    """Review F12: a drain's registry retrieval embeds on the command's own
+    """A drain's registry retrieval embeds on the command's own
     budget. With no metered allowance the subscription diagnosis still runs
     and retrieval falls back to the exact set without a single embedding
     request; with one, the dry run estimates retrieval and the run charges it.
 
-    From mvp-0.12 the job's recurrence step (Slice 2 T1) embeds the attempt's
-    own hypotheses on the same embedding route, and the dry run estimates that
-    request in its ``recurrence`` part: the run's embedding requests are bounded
-    by both parts together (refactor bug ledger D-8, a D2b strict xfail: the
-    bound read the retrieval part alone, 3 requests against 2)."""
+    From mvp-0.12 the job's recurrence step embeds the attempt's own hypotheses
+    on the same embedding route, and the dry run estimates that request in its
+    ``recurrence`` part: the run's embedding requests are bounded by both parts
+    together (ledger D-8: a bound reading the retrieval part alone lets 3
+    requests through against 2)."""
 
     paths, vault, repository, client, embedder = _retrieval_vault(tmp_path, monkeypatch)
     first = submit(vault, repository, ReviewFakeClient(), when=at(20))
@@ -278,7 +278,7 @@ def test_retrieval_embeddings_are_admitted_and_charged_on_the_command_budget(tmp
 
 
 def test_retrieval_never_takes_the_call_a_queued_diagnosis_needs(tmp_path, monkeypatch):
-    """Review F12: an embedding request is admitted only while every queued
+    """An embedding request is admitted only while every queued
     diagnosis still fits the command's caps after it."""
 
     paths, vault, repository, client, embedder = _retrieval_vault(tmp_path, monkeypatch)
@@ -296,7 +296,7 @@ def test_retrieval_never_takes_the_call_a_queued_diagnosis_needs(tmp_path, monke
 
 
 def test_an_attempt_scoped_command_reserves_only_its_own_diagnosis(tmp_path, monkeypatch):
-    """Review F12: ``--attempt`` runs one diagnosis, so retrieval keeps room
+    """``--attempt`` runs one diagnosis, so retrieval keeps room
     for that one only, not for every other queued job."""
 
     paths, vault, repository, client, embedder = _retrieval_vault(tmp_path, monkeypatch)
@@ -315,7 +315,7 @@ def test_an_attempt_scoped_command_reserves_only_its_own_diagnosis(tmp_path, mon
     assert json.loads(ran.output)["spend"]["charged"]["calls"] == 1 + embedder.calls == 3
 
 def test_ctrl_c_stops_the_drain_before_the_next_paid_job(tmp_path, monkeypatch):
-    """Review F7: SIGINT during a drain stops it before the next job starts."""
+    """SIGINT during a drain stops it before the next job starts."""
 
     import os
     import signal
@@ -341,7 +341,7 @@ def test_ctrl_c_stops_the_drain_before_the_next_paid_job(tmp_path, monkeypatch):
 
 
 def test_a_cancelled_job_is_released_unspent(tmp_path):
-    """Review F7: cancellation observed after the claim releases the lease."""
+    """Cancellation observed after the claim releases the lease."""
 
     from learnloop.diagnosis.split.jobs import process_next_job
 

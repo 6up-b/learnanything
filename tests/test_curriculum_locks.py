@@ -1,9 +1,9 @@
-"""``can_apply`` after facet identity locks were removed (owner, 2026-10-12).
+"""``can_apply`` with no facet identity locks.
 
-No facet arm refuses anything any more: accrued attempt evidence, an active
-goal's certified scope, independent surface groups and independent mass used
-to lock a facet against merge and split; each now leaves the operation legal
-and review-required. The learning-object arm (an LO with recorded attempts)
+No facet arm refuses anything: accrued attempt evidence, an active goal's
+certified scope, independent surface groups and independent mass do not lock a
+facet against merge and split; each leaves the operation legal and
+review-required. The learning-object arm (an LO with recorded attempts)
 still refuses a destructive LO or practice-item operation.
 """
 
@@ -152,8 +152,8 @@ def test_deactivating_a_practised_learning_object_is_still_invalid(tmp_path):
 
 
 def test_an_unpractised_learning_object_is_legal_with_review_whatever_its_facets_carry(tmp_path):
-    """The LO's facets are in an active goal's certified scope, which used to
-    lock the LO through its facet closure; only the LO's own attempts count now."""
+    """The LO's facets are in an active goal's certified scope, which does not
+    lock the LO through its facet closure; only the LO's own attempts count."""
 
     paths = create_basic_vault(tmp_path / "vault")
     _registered(paths)

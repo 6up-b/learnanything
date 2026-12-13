@@ -1,4 +1,4 @@
-"""Diagnosis adjudication store (spec_diagnostic_augmentation_v1.md §2 A4).
+"""Diagnosis adjudication store.
 
 Every test drives the real `apply_attempt` -> receipt -> adjudicate path. Hand-
 built receipt dicts are how dead code passes review in this area, so nothing
@@ -40,8 +40,8 @@ from tests.helpers import NOW, NOW_ISO, create_basic_vault
 def _attempt(vault, repository, attempt_id: str, *, abstain: bool = False):
     """One real graded attempt: a named learner-state cause, or an abstention.
 
-    The abstention arm is the case §3 B1 insists the eval set must contain --
-    "planted errors that no facet in the vocabulary can express" -- and it is
+    The abstention arm is a case the eval set must contain -- planted errors
+    that no facet in the vocabulary can express -- and it is
     exactly what an `abstained` resolution_status with no candidate cause is.
     """
 
@@ -412,7 +412,7 @@ def test_contest_leads_the_queue_and_is_provenance_never_the_verdict(tmp_path):
     # The learner said the diagnosis was wrong; the adjudicator disagrees. The
     # store must record the ADJUDICATOR's verdict and keep the contest as
     # linked provenance -- a bounded learner report is not `adjudicated`
-    # authority (§2 / SUPPORT_AUTHORITIES).
+    # authority (SUPPORT_AUTHORITIES).
     record = append_diagnosis_adjudication(
         repository, attempt_id="att_contested", verdict="correct"
     )
@@ -508,7 +508,7 @@ def test_ground_truth_export_is_shaped_for_the_planted_overlap(tmp_path):
     assert set(labels) == {"att_gt_named", "att_gt_abstained"}
     assert labels["att_gt_abstained"]["should_abstain"] is True
     assert labels["att_gt_named"]["should_abstain"] is False
-    # The join key B4 compares against a planted anchor.
+    # The join key an evaluation compares against a planted anchor.
     assert labels["att_gt_named"]["anchor_key"] == anchor_key(
         diagnosis_snapshot(repository, "att_gt_named").system_anchor
     )

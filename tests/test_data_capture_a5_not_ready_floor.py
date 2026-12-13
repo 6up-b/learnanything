@@ -1,7 +1,7 @@
-"""Data capture A5: the router's ``not_ready`` branch keeps the existing fallback distribution.
+"""Data capture: the router's ``not_ready`` branch keeps the existing fallback distribution.
 
-With neither model set up the staged rule's pick used to be deterministic, though a full model failure
-later keeps the floor (owner Q7). From mvp-0.44 ``not_ready`` draws from the same distribution with the
+With neither model set up the staged rule's pick was deterministic below mvp-0.44, though a full model
+failure later keeps the floor. From mvp-0.44 ``not_ready`` draws from the same distribution with the
 same ``router.epsilon_min``: no new constant and zero model calls (its switch went once every vault was past
 the tag).
 """

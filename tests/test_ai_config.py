@@ -18,14 +18,11 @@ def test_default_config_contains_ai_codex_profile(tmp_path):
 
     config = load_config(tmp_path / "learnloop.toml")
 
-    # P0.5 cutover: new vaults default to the current tag (spec §7.2). Since
-    # the owner's 2026-10-12 decision that is LATEST_ALGORITHM_VERSION (mvp-0.12:
-    # reveal accounting, the blind-grading split, placement and recurrence
-    # groups, all on the unchanged mvp-0.8 projection namespace).
+    # New vaults default to the current tag, LATEST_ALGORITHM_VERSION.
     assert config.algorithms.algorithm_version == LATEST_ALGORITHM_VERSION
-    # Plan-first transport T1 (owner, 2026-10-21): the tool-free ChatGPT plan
-    # serves every route; the Codex profiles stay defined so an old config
-    # naming one reads the refusal (their transport left in refactor C4).
+    # The tool-free ChatGPT plan serves every route; the Codex profiles stay
+    # defined so an old config naming one reads the refusal (their transport is
+    # gone).
     assert config.ai.active_provider == "chatgpt"
     assert not hasattr(config.ai, "agent_harness_opt_in")
     assert config.ai.providers["chatgpt"].type == "chatgpt_plan"
@@ -169,7 +166,7 @@ def test_in_memory_defaults_match_persisted_algorithm_and_codex_profile(tmp_path
     loaded = load_config(tmp_path / "learnloop.toml")
     in_memory = LearnLoopConfig()
 
-    # P0.5 cutover: new vaults are written as the current tag
+    # New vaults are written as the current tag
     # (LATEST_ALGORITHM_VERSION); the in-memory default stays mvp-0.6 because it
     # is the fallback for configs that predate the field and must never silently
     # activate the new knowledge model over legacy content.

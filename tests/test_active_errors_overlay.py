@@ -1,4 +1,5 @@
-"""The display read of a learning object's active errors under the Slice 1 split.
+"""The display read of a learning object's active errors when grading is blind and
+diagnosis separate.
 
 ``Repository.active_errors_by_learning_object`` selects raw ``error_events``:
 on a blind-graded (mvp-0.10+) vault those rows carry only the grader's

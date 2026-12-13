@@ -178,7 +178,7 @@ def test_client_agnostic_storage_and_prefix_isolation(connection):
 
 
 def test_nearest_among_current_ranks_like_retrieve_over_the_covered_records(connection):
-    # Slice 2 T7: all-pairs neighbours for display, tolerating partial coverage.
+    # All-pairs neighbours for display, tolerating partial coverage.
     for name, vector in {"a": [10, 1, 0], "b": [10, -1, 0], "c": [12, 0, 1], "d": [9, 0, -1]}.items():
         put_vector(connection, **identity(record_id=name), vector=vector)
     put_vector(connection, **identity(record_id="e", content_hash="old"), vector=[0, 0, 9])
@@ -227,7 +227,7 @@ def test_nearest_among_current_edges(connection):
 
 
 def test_current_records_by_model_counts_current_identities_per_model(connection):
-    # Slice 2 T7: coverage per model, so a consumer can count a singleton and
+    # Coverage per model, so a consumer can count a singleton and
     # tell an active model from a replacement still being backfilled.
     put_vector(connection, **identity(record_id="a"), vector=[1, 0])
     put_vector(connection, **identity(record_id="b"), vector=[0, 1])

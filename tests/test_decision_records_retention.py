@@ -1,5 +1,5 @@
-"""Arc B close fix round, migration 254 (ADR-017, strategy §3.7): ``router.payload_retention_days`` clears an old decision
-record's ``alternatives_json`` and ``facts_json`` and keeps the row.
+"""Migration 254 (ADR-017): ``router.payload_retention_days`` clears an old decision record's ``alternatives_json`` and
+``facts_json`` and keeps the row.
 
 The migration replaces only 253's no-update trigger: it lets an update through when it changes nothing but those two
 columns, to their fixed placeholders, on a row over a day old. Every identity column stays immutable and deletes stay

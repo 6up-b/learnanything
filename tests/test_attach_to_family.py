@@ -1,4 +1,4 @@
-"""S1 (G7): an imported exercise joins a matching family, append-only, with undo and recovery."""
+"""An imported exercise joins a matching family, append-only, with undo and recovery."""
 from __future__ import annotations
 
 import pytest

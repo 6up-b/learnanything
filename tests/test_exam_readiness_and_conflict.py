@@ -1,4 +1,4 @@
-"""ING M7 — lightweight exam-readiness report + conflict resolution (§15/§10.2)."""
+"""A lightweight exam-readiness report and conflict resolution."""
 
 from __future__ import annotations
 
@@ -39,7 +39,7 @@ def test_exam_readiness_report_is_deterministic_and_labels_ready_vs_demonstrated
 
 
 def test_exam_readiness_predicted_score_distribution_is_analytic(tmp_path):
-    """ING M8: per-family + aggregate predicted score distribution, labelled
+    """Per-family + aggregate predicted score distribution, labelled
     predicted-vs-demonstrated, deterministic and Monte-Carlo-free."""
 
     root, repo = _setup(tmp_path, with_exam=True)

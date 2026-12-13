@@ -1,9 +1,9 @@
-"""A compare table's source quotes are veiled while a check is open (WB3-4), and a row whose prompt has no
-provenance is never taken for the learner's words (WB3-5).
+"""A compare table's source quotes are veiled while a check is open, and a row whose prompt has no provenance is
+never taken for the learner's words.
 
-Before, ``veil_compare_table_for_check`` had no caller: ``pad.get`` returned the table's quotes during a check, and
-only the desk's default hold kept them out of sight. A row without ``prompt_provenance`` was stored as ``learner``
-and its prompt emitted as the learner's own text.
+Without a caller of ``veil_compare_table_for_check``, ``pad.get`` would return the table's quotes during a check, and
+only the desk's default hold would keep them out of sight. A row without ``prompt_provenance`` stored as ``learner``
+would have its prompt emitted as the learner's own text.
 """
 from __future__ import annotations
 

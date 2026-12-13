@@ -1,4 +1,4 @@
-"""Slice 1 M2 §11: the router tolerates a late diagnosis."""
+"""The router tolerates a late diagnosis."""
 
 from __future__ import annotations
 
@@ -78,7 +78,7 @@ def test_a_pick_served_while_the_diagnosis_is_pending_is_receipted(tmp_path, mon
 
     queue = sidecar.result("get_today_queue", {"sessionId": session_id})
     assert "sections" in queue  # the queue is built regardless
-    # Review F10: a queue refresh is not a serve; only the served item counts.
+    # A queue refresh is not a serve; only the served item counts.
     assert Repository(paths.sqlite_path).diagnosis_wait_receipts() == []
     _serve(sidecar, session_id)
 
@@ -102,7 +102,7 @@ def test_no_wait_and_no_receipt_without_a_pending_diagnosis(tmp_path, monkeypatc
 
 
 def test_the_lag_rate_is_over_every_serve_that_followed_a_diagnosed_answer(tmp_path, monkeypatch):
-    """Review F10: E7's denominator is every serve after a diagnosis-bearing
+    """E7's denominator is every serve after a diagnosis-bearing
     answer in the session, including serves that needed no wait; a serve
     whose diagnosis already landed is served WITH it."""
 
@@ -157,7 +157,7 @@ class _FlipToCorrect(ReviewFakeClient):
 
 
 def test_a_failed_or_budget_skipped_diagnosis_is_unavailable_at_the_serve(tmp_path):
-    """Review F13: availability is the diagnosis in force, not the job's
+    """Availability is the diagnosis in force, not the job's
     state. A required diagnosis that failed or was skipped for budget leaves
     the serve without one; a not-needed one takes the serve out of E7."""
 
@@ -202,7 +202,7 @@ def test_a_failed_or_budget_skipped_diagnosis_is_unavailable_at_the_serve(tmp_pa
 
 
 def test_the_open_factor_takes_the_diagnosis_causes_when_it_lands(tmp_path):
-    """§7.1: a blind attempt's factor opens at grade time with only the
+    """A blind attempt's factor opens at grade time with only the
     synthesized facet arms; when the diagnosis lands, the still-open factor
     takes exactly the candidate set a rebuild would open it with."""
 

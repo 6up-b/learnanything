@@ -1,4 +1,4 @@
-"""Evidence packets EP1: every rendering of a hypothesis keeps its bytes when it reads the claim card.
+"""Evidence packets: every rendering of a hypothesis keeps its bytes when it reads the claim card.
 
 Written and run against the renderings as they read their own rows, before any of them read the card: each digest is
 the sha256 of a rendering's output on a fixed vault, and holds unchanged after the move. The renderings: the Decider's

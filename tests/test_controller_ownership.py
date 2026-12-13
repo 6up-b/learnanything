@@ -1,4 +1,4 @@
-"""P4 §14.2 step 3 -- commitment-scoped controller ownership (design §A.2 / §C).
+"""Commitment-scoped controller ownership.
 
 Covers: staged owns P2 golden-path commitments; legacy is the default owner; a non-P2
 commitment is refused staged ownership; transitions are append-only with receipts; the
@@ -122,7 +122,7 @@ def test_empty_ownership_is_a_noop_exclusion(wired):
 
 
 def test_rollback_is_all_or_nothing_on_mid_failure(wired, monkeypatch):
-    # Audit L10: rollback_to_legacy transitions every owned commitment under ONE shared
+    # rollback_to_legacy transitions every owned commitment under ONE shared
     # receipt inside ONE transaction. A fault partway must roll the WHOLE batch back --
     # no commitment is half-transitioned -- and the legacy queue is byte-identical to the
     # pre-rollback queue (the items stay excluded because ownership never changed).
@@ -177,10 +177,10 @@ def test_rollback_is_all_or_nothing_on_mid_failure(wired, monkeypatch):
 
 
 def test_rebuild_ownership_head_reconstructs_from_events(wired):
-    # Audit L1/D3: the head is a rebuildable projection of the append-only events. After a
-    # corrupted / dropped head, rebuild_ownership_head folds the events back to the exact
-    # standing owner + version. Pre-fix no such rebuild existed, so the "rebuildable
-    # projection head" claim was unbacked.
+    # The head is a rebuildable projection of the append-only events. After a corrupted /
+    # dropped head, rebuild_ownership_head folds the events back to the exact standing
+    # owner + version; without such a rebuild the "rebuildable projection head" claim
+    # would be unbacked.
     vault, repo = wired
     cid, _ = _p2_commitment(repo, vault)
     own.assign_p2_run(repo, commitment_id=cid, clock=CLOCK)          # -> staged (v1)

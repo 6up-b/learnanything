@@ -1,12 +1,12 @@
-"""Daily-loop DL1 gate G1: the plan kill switch, on fixture copies.
+"""The daily plan's kill switch, on fixture copies.
 
 With ``plan.enabled = false`` (or below ``mvp-0.14``) ``get_today_queue``, Start
 and Today behave exactly as the predecessor (``mvp-0.13``), including the
 re-entry cap,
-whatever the router does. Every row of §6.8's ``plan.enabled`` x
-``router.enabled`` table has a parity test. ``router.enabled`` does not exist
-on this base (router R0/R2 are unmerged), so the router rows plug a fake
-router chooser into the §6.8 seam (``PlanPolicy``) exactly as R2 will.
+whatever the router does. Every row of the ``plan.enabled`` x
+``router.enabled`` table has a parity test. The router rows plug a fake
+router chooser into the plan's policy seam (``PlanPolicy``), where the
+router's own chooser plugs in.
 """
 
 from __future__ import annotations
@@ -36,7 +36,7 @@ from tests.helpers import RANDOMIZED_CHECKS_OFF, create_daily_plan_vault
 from tests.daily_plan_build_helpers import _assert_finite, _seed_wide, _wide_items, _wide_vault
 from tests.daily_plan_kill_switch_helpers import _call, _copy, _today_reads
 
-# The owner's working vaults: backup-API copies in the owner_vaults lane (S0).
+# The owner's working vaults: backup-API copies in the owner_vaults lane.
 WORKING_FIXTURES = working_vault_params()
 FROZEN = datetime(2026, 10, 12, 9, 30, tzinfo=UTC)
 
@@ -57,7 +57,7 @@ def test_plan_off_is_dl0_on_fixture_copies(tmp_path, monkeypatch, fixture):
     if not (owner_vault(fixture) / "state.sqlite").exists():
         pytest.skip(f"{fixture} fixture absent")
     monkeypatch.setattr(clock_module.SystemClock, "now", lambda _self: FROZEN)
-    # DL0: the predecessor's tag with the plan's switch off (its off-branch is DL0's code).
+    # The predecessor's tag with the plan's switch off (its off-branch is the predecessor's code).
     dl0, _ = _copy(tmp_path, fixture, "dl0", version="mvp-0.13", toml="[plan]\nenabled = false\n")
     off, off_root = _copy(tmp_path, fixture, "off", version="mvp-0.14", toml="[plan]\nenabled = false\n")
     baseline = _today_reads(dl0)
@@ -81,12 +81,12 @@ def test_plan_off_is_dl0_on_fixture_copies(tmp_path, monkeypatch, fixture):
         assert _call(off, name, params)["enabled"] is False, name
     assert _call(off, "get_today_headline", {})["enabled"] is False
     assert _plan_rows(off_root) == plans_before
-    # Still DL0 after those calls, and that last read wrote nothing either.
+    # Still the predecessor's reads after those calls, and that last read wrote nothing either.
     assert _today_reads(off) == baseline
     assert _plan_rows(off_root) == plans_before
 
 
-# ── §6.8's plan.enabled x router.enabled table ──────────────────────────────
+# ── the plan.enabled x router.enabled table ─────────────────────────────────
 
 
 @dataclass
@@ -152,17 +152,17 @@ def test_router_off_places_no_randomized_check(tmp_path):
 
     # With the router on, the day's first boundary administers the check (the basic item is unseen).
     assert any(item.origin == ro5_check_origin() for item in today("on", router_on=True).items())
-    # Off, Today is DL1's pair exactly (the router's kill switch): no check block.
+    # Off, Today is the plan's lane pair exactly (the router's kill switch): no check block.
     off = today("off", router_on=False)
     assert (off.row["source"], off.row["chooser"]) == ("legacy_lanes_v1", "lane_quota_v1")
     assert not any(item.origin == ro5_check_origin() for item in off.items())
 
 
 def test_plan_on_router_on_keeps_the_containers_invariants(tmp_path):
-    """G2, G12 and G13 hold with a model chooser in the seam."""
+    """Finiteness, learner picks and logged decisions hold with a model chooser in the seam."""
 
-    # RO5's check arm at zero: its block, placed by the rules ahead of the chooser, would be a routed block that is
-    # neither the model's nor a fallback.
+    # The randomized check arm at zero: its block, placed by the rules ahead of the chooser, would be a routed block
+    # that is neither the model's nor a fallback.
     paths = _wide_vault(tmp_path, plan_toml=RANDOMIZED_CHECKS_OFF)
     clock = MovableClock()
     env = make_env(paths.root, _wide_items(), clock=clock, policy=_router_policy())
@@ -172,11 +172,11 @@ def test_plan_on_router_on_keeps_the_containers_invariants(tmp_path):
     picked = False
     for _ in range(40):
         record, step = advance(env, serve=False)
-        _assert_finite(record)  # G2: never past the budget or a lane's allotment
+        _assert_finite(record)  # finite: never past the budget or a lane's allotment
         if step["kind"] != "item":
             break
         if not picked:
-            # G12: a learner pick wins, with no propensity, inside the budget.
+            # A learner pick wins, with no propensity, inside the budget.
             record, pick = learner_pick(env, "pi_p1b")
             picked = True
             _assert_finite(record)
@@ -188,7 +188,7 @@ def test_plan_on_router_on_keeps_the_containers_invariants(tmp_path):
     blocks = record.blocks
     assert any(block.chosen_by == "learner_pick" and block.chosen["propensity"] is None for block in blocks)
     routed = [block for block in blocks if block.chosen_by != "learner_pick"]
-    # G13: every decision logged with its candidate set; bad names fell back.
+    # Every decision logged with its candidate set; bad names fell back.
     assert all(block.chosen["candidate_set"] is not None for block in routed)
     assert any(block.chosen["fallback"] for block in routed) or len(routed) < 3
     assert all(
@@ -204,7 +204,7 @@ def test_new_admission_switch_admits_no_system_chosen_new_material(tmp_path):
     record = build_plan(env, kind="normal", budget=40.0, remembered=40, minutes_source="chip")
     assert record.admission["admitted"] == []
     assert record.admission["stopped_by"] == "admission_disabled"
-    # Learner requests are still served (L3).
+    # Learner requests are still served.
     assert record.blocks[0].items[0].practice_item_id == "pi_spec_easy"
 
 

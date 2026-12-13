@@ -1,6 +1,6 @@
-"""Daily-loop DL1 §7 and gate G10: goal-optional re-entry.
+"""The daily plan's goal-optional re-entry.
 
-It shows without any goal after the gap (the last real activity, F1); it
+It shows without any goal after the gap (the last real activity); it
 respects the minute and item caps; it uses only repair and maintain; it shows
 no overdue count and no streak; no due date is rewritten.
 """
@@ -76,7 +76,7 @@ def test_reentry_needs_no_goal_and_respects_its_minute_and_item_caps(tmp_path):
         advance(env, serve=False, skip_practice_item_id=step["practice_item_id"])
         steps += 1
         assert steps < 30
-    assert record.item_count() <= 8  # D11
+    assert record.item_count() <= 8  # the re-entry's item cap
     assert record.minutes_planned() <= 15.0 + 1e-6
     assert {item.lane for item in record.items()} <= {"repair", "maintain"}
     assert "pi_eig_easy" not in {item.practice_item_id for item in record.items()}

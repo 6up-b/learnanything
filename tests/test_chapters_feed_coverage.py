@@ -1,8 +1,8 @@
-"""Accepted video chapters feed section coverage (owner decision 2026-11-23; spec §7.9: an accepted chapter "can"
-feed it through the coverage correction). Accepting a judged chapter makes its time range coverage of the LOs it is
-tagged with: one learner row per transcript section wholly inside the range, with a ledger verdict naming the chapter,
-once per chapter. "Not this" feeds nothing; the learner's own correction stands and corrects a wrong acceptance; a
-row written against an earlier transcript no longer stands. No model is called."""
+"""Accepted video chapters feed section coverage (through the coverage correction). Accepting a judged chapter makes
+its time range coverage of the LOs it is tagged with: one learner row per transcript section wholly inside the range,
+with a ledger verdict naming the chapter, once per chapter. "Not this" feeds nothing; the learner's own correction
+stands and corrects a wrong acceptance; a row written against an earlier transcript no longer stands. No model is
+called."""
 from __future__ import annotations
 
 import json

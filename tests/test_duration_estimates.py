@@ -1,4 +1,4 @@
-"""Daily-loop DL1 §6.4 (Q12): the learner's own durations, an authored estimate as the prior.
+"""The daily plan's durations: the learner's own, with an authored estimate as the prior.
 
 est_minutes = answer_minutes + feedback_minutes, with answer_minutes the item's
 own (winsorized) latencies shrunk toward g, g the practice-mode median shrunk

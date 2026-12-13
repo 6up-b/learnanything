@@ -1,4 +1,4 @@
-"""P2 §1: the trace-consistency veto is per hypothesis, not per receipt.
+"""The trace-consistency veto is per hypothesis, not per receipt.
 
 Every case here goes through ``apply_attempt`` so the receipt under test is the
 one production writes, not a hand-built dict.
@@ -233,7 +233,7 @@ def test_plan_level_claim_is_not_credited_to_every_rival_candidate(tmp_path):
     ]
     assert len(concrete) == 2
     assert {states[value] for value in concrete} == {"no_deterministic_claims"}
-    # The open-set arm is never dropped (spec §5.1) and gets its own state.
+    # The open-set arm is never dropped and gets its own state.
     open_set = [
         str(ref["id"])
         for ref in receipt["hypotheses"]
@@ -374,7 +374,7 @@ def test_overlay_carries_per_hypothesis_state(tmp_path):
         assert row["support_authority"] == receipt["support_authority"]
 
 
-# -- a criterion the own-route rule left unassessed (adversarial review of arc E, finding 2)
+# -- a criterion the own-route rule left unassessed
 
 
 def _route_rule_receipt(tmp_path, *, marked: bool, tag: str | None = None):
@@ -460,9 +460,9 @@ def test_an_assessed_zero_holds_a_shortfall_claim(tmp_path):
 
 @pytest.mark.parametrize("tag", [GRADE_CHANNEL_FIX_ALGORITHM_VERSION, EVIDENCE_READING_FIX_ALGORITHM_VERSION])
 def test_a_criterion_left_unassessed_neither_holds_nor_fails_a_claim(tmp_path, tag):
-    """ER-2 (the evidence reading fixes, mvp-0.61): a row the route rule left unassessed is no assessed zero to
-    either diagnosis reader. It was a strict xfail until the tag: replay rematerializes the receipt from the stored
-    rows, so the fix moves rebuilt receipts. Below the tag (mvp-0.60) the receipt is today's."""
+    """The evidence reading fixes (mvp-0.61): a row the route rule left unassessed is no assessed zero to either
+    diagnosis reader. Replay rematerializes the receipt from the stored rows, so the fix moves rebuilt receipts and
+    comes with a tag: below it (mvp-0.60) the receipt is today's."""
 
     receipt, hypothesis, result = _route_rule_receipt(tmp_path, marked=True, tag=tag)
     detail = receipt["trace_consistency_detail"]["by_hypothesis"][hypothesis]

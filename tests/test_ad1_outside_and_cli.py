@@ -1,6 +1,6 @@
-"""Adaptive difficulty AD1: the paid routes' spend framework, the background jobs and the owner commands.
+"""Adaptive difficulty: the paid routes' spend framework, the background jobs and the owner commands.
 
-Spec §8.2, §11.4, §14 AD1; orchestrator note 3: the outside forecasters and
+The outside forecasters and
 the feature audit run behind their switches, inside
 ``adaptive_difficulty.daily_spend_cap_usd`` (a metered LLM route needs
 ``adaptive_difficulty.price_per_million``; a refused call is a
@@ -149,7 +149,7 @@ def test_ad_backfill_dry_run_plans_and_writes_nothing(tmp_path):
     assert plan["dry_run"] is True
     assert plan["audit"]["status"] == "planned" and plan["audit"]["revisions"] == active
     assert plan["audit"]["dimensions"] == 5 * active
-    # Each resolved route planned through the spend framework (Codex review F9).
+    # Each resolved route planned through the spend framework.
     assert plan["llm_v1"]["status"] == "planned" and plan["llm_v1"]["items"] == active
     assert plan["llm_v1"]["llm"]["calls"] == active and plan["llm_v1"]["llm"]["role"] == "primary"
     assert plan["audit"]["decider"]["requests"] == active and plan["audit"]["llm"]["role"] == "fallback_worst_case"

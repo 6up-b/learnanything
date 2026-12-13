@@ -1,4 +1,4 @@
-"""Refactor C4: the Codex transport is gone; old configs and stored rows stay readable.
+"""The Codex transport is gone; old configs and stored rows stay readable.
 
 * An old ``learnloop.toml`` that names Codex (the active provider, a fallback,
   pinned routes, a legacy ``codex_http`` profile, the retired opt-in, a retired

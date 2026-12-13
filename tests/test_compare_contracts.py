@@ -68,7 +68,7 @@ def test_workbench_correction_cannot_exceed_session_cap(tmp_path):
     vault.config.workbench.max_calls_per_session = 1
     client = AnswerSequence(empty, good)
     result = run(client)
-    # The cap refuses the correction; the first answer is the check, as before the correction existed.
+    # The cap refuses the correction; the first answer is the check, as if no correction had been asked.
     assert result.status == "ready"
     assert len(client.requests) == WC.session_calls(repository, session) == 1
     assert len(receipts(repository, "workbench_check")) == 2
@@ -105,7 +105,7 @@ def test_daily_envelope_refuses_correction_but_keeps_first_spend(tmp_path, kind)
         purpose = "source_compare"
     result = run(client)
     assert len(client.requests) == 1
-    # The refused correction leaves the first answer, published as before the correction existed.
+    # The refused correction leaves the first answer, published as if no correction had been asked.
     assert result.status == ("ready" if kind == "check" else "ok")
     rows = receipts(repository, purpose)
     root = next(r for r in rows if r["parent_call_id"] is None)

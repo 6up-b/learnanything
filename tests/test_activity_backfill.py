@@ -1,4 +1,4 @@
-"""P0.1 activity-substrate backfill (spec_p0_measurement_correctness §7.1, §9.6)."""
+"""The activity-substrate backfill."""
 
 from __future__ import annotations
 
@@ -16,13 +16,13 @@ from learnloop.vault.repository import open_vault_repository
 from tests.helpers import NOW
 from tests.owner_vaults import owner_vault, owner_vaults
 
-# A backup-API copy in the owner_vaults lane since S0 (tests/owner_vaults.py).
+# A backup-API copy in the owner_vaults lane (tests/owner_vaults.py).
 FIXTURE_VAULT = owner_vault("linear_algebra")
 CLOCK = FrozenClock(NOW)
 
 
 def _copy_fixture(tmp_path) -> Path:
-    """Copy the fixture vault so the backfill never mutates it in place (§9.6)."""
+    """Copy the fixture vault so the backfill never mutates it in place."""
 
     dest = tmp_path / "la"
     shutil.copytree(FIXTURE_VAULT, dest)
@@ -140,7 +140,7 @@ def test_backfill_render_once_per_shared_surface(tmp_path):
 @owner_vaults
 def test_diagnostic_probe_attempts_reuse_shared_surface_hash(tmp_path):
     """A diagnostic-probe attempt's adapter shares the practice surface_hash, so
-    the shared ledger cannot manufacture novelty (§7.1 step 1)."""
+    the shared ledger cannot manufacture novelty."""
 
     vault_root = _copy_fixture(tmp_path)
     vault = load_vault(vault_root)
@@ -164,7 +164,7 @@ def test_diagnostic_probe_attempts_reuse_shared_surface_hash(tmp_path):
 @owner_vaults
 def test_backfill_marks_unverifiable_for_missing_item(tmp_path):
     """An attempt whose item is gone yields a placeholder surface marked
-    legacy_surface_unverifiable (§7.1 step 4)."""
+    legacy_surface_unverifiable."""
 
     vault_root = _copy_fixture(tmp_path)
     vault = load_vault(vault_root)
@@ -205,7 +205,7 @@ def test_backfill_marks_unverifiable_for_missing_item(tmp_path):
 @owner_vaults
 def test_backfill_logs_attempt_duration_interaction_events(tmp_path):
     """Where a legacy attempt carries a latency, an attempt_duration interaction
-    event is logged (§3.8, 'log now, model later')."""
+    event is logged ('log now, model later')."""
 
     vault_root = _copy_fixture(tmp_path)
     _assert_backfill_logs_the_duration(load_vault(vault_root),
@@ -213,10 +213,10 @@ def test_backfill_logs_attempt_duration_interaction_events(tmp_path):
 
 
 def test_backfill_logs_attempt_duration_for_a_pre_substrate_attempt_of_a_live_vault(tmp_path):
-    """The owner-vault test's shape on a synthetic vault (FR3-6's boundary): every attempt here was written live, so
-    one is made history from before the substrate by the stored facts the boundary reads. Deleting its observation
-    alone (the earlier setup) left its live administration, so it was after the substrate began and the backfill,
-    rightly, logged nothing for it."""
+    """The owner-vault test's shape on a synthetic vault: every attempt here was written live, so one is made history
+    from before the substrate by the stored facts the boundary reads. Deleting its observation alone would leave its
+    live administration, so it would fall after the substrate began and the backfill would, rightly, log nothing for
+    it."""
 
     from learnloop.attempts.attempts import AttemptDraft, SelfGradeInput, complete_self_graded_attempt
     from learnloop.substrate.state_sync import sync_vault_state
@@ -241,8 +241,8 @@ def _assert_backfill_logs_the_duration(vault, repo) -> None:
     # (``activity_backfill.substrate_began_at``: the first administration written live, ``legacy_backfilled = 0``):
     # its observation and its own duration event go, and every administration written live at or before it (its
     # own included, which later answers to the same open item can share, so none is deleted) is marked as the
-    # backfill marks what it reconstructs. Before (FR3-6), deleting its observation alone left its live
-    # administration, so it was after the substrate began and the backfill rightly logged nothing for it.
+    # backfill marks what it reconstructs. Deleting its observation alone would leave its live administration, so it
+    # would fall after the substrate began and the backfill would rightly log nothing for it.
     from learnloop.substrate.compat.activity_backfill import predates_substrate, substrate_began_at
 
     with connect(repo.sqlite_path) as connection:
@@ -310,10 +310,10 @@ def _history_with_diagnostics_first(tmp_path):
 
 
 def test_a_practice_answer_between_a_live_diagnostic_and_the_practice_writers_first_record_is_history(tmp_path):
-    """Review round 4, R4-S2: the backfill's boundary is the answer's own writer's first live record, not the vault's
-    first live administration of any purpose. Before, the t10 practice answer fell after the diagnostic administration
-    (t5): it was read as a failed live grade, its legacy observation, exposures and duration event were skipped and
-    doctor reported it."""
+    """The backfill's boundary is the answer's own writer's first live record, not the vault's first live
+    administration of any purpose. By the vault's, the t10 practice answer would fall after the diagnostic
+    administration (t5): it would be read as a failed live grade, its legacy observation, exposures and duration event
+    skipped, and doctor would report it."""
 
     from learnloop.substrate.compat.activity_backfill import answers_without_grade_record
 
@@ -332,9 +332,10 @@ def test_a_practice_answer_between_a_live_diagnostic_and_the_practice_writers_fi
 
 
 def test_an_answer_whose_writer_never_recorded_live_is_reported_with_unknown_provenance(tmp_path):
-    """R4-S2's ambiguous side: when no practice answer was ever recorded live but a diagnostic administration was, a
-    later practice answer without an observation is either history the practice writer never reached or a failed live
-    write. No stored fact tells which: the backfill leaves it and counts it, and doctor's issue names it as unknown."""
+    """The ambiguous side of that boundary: when no practice answer was ever recorded live but a diagnostic
+    administration was, a later practice answer without an observation is either history the practice writer never
+    reached or a failed live write. No stored fact tells which: the backfill leaves it and counts it, and doctor's issue
+    names it as unknown."""
 
     from learnloop.ops.doctor import run_doctor
     from learnloop.substrate.compat.activity_backfill import answers_without_grade_record

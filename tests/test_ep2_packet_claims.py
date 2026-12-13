@@ -1,4 +1,4 @@
-"""Evidence packets EP2, second fix round: a packet claims only what the router layer sees.
+"""Evidence packets: a packet claims only what the router layer sees.
 
 The router starts operations (a call into a provider); it never sees the provider's physical requests, its internal
 JSON repair or an input-limit rejection before HTTP. So a packet names operations, says ``not_attempted`` only for a
@@ -45,7 +45,7 @@ def _requests(env):
             for record in packet_rows(env)}
 
 
-# -- N1: an operation still out at the decision ----------------------------------------------------------------
+# -- an operation still out at the decision --------------------------------------------------------------------
 
 
 def test_a_call_still_out_at_the_decision_reads_attempted_and_pending_never_not_sent(tmp_path):
@@ -67,7 +67,7 @@ def test_a_call_still_out_at_the_decision_reads_attempted_and_pending_never_not_
         assert request["state"] != packets.NOT_SENT
 
 
-# -- N2: the prepared prompt, never an exact copy of what was sent ---------------------------------------------
+# -- the prepared prompt, never an exact copy of what was sent -------------------------------------------------
 
 
 def test_an_answered_call_claims_its_prepared_prompt_never_an_exact_one(tmp_path):
@@ -124,7 +124,7 @@ def test_only_a_refusal_before_any_operation_reads_not_sent(tmp_path):
     assert request["state"] == packets.NOT_SENT and request["prepared"]["state"] == packets.PREPARED
 
 
-# -- N3: preparing a packet never fails the learner's action ---------------------------------------------------
+# -- preparing a packet never fails the learner's action -------------------------------------------------------
 
 
 def _surrogate_runtime(**kwargs):
@@ -147,7 +147,7 @@ def test_an_unencodable_answer_drops_only_that_calls_packet(tmp_path, monkeypatc
     assert rows(env, "SELECT id FROM decision_records WHERE kind = 'model_answer' AND decided_by = 'router_decider'")
 
 
-# -- N4: the workflow follow-up's writer -----------------------------------------------------------------------
+# -- the workflow follow-up's writer ---------------------------------------------------------------------------
 
 
 def test_the_workflow_followup_persists_its_packets_under_its_gate_record(tmp_path, monkeypatch):
@@ -195,7 +195,7 @@ def test_untraced_mid_block_packets_move_no_other_record(tmp_path, monkeypatch):
     assert packet_rows(env) and with_packets == without and differ == []
 
 
-# -- N5: a learning object's row is named by its key -----------------------------------------------------------
+# -- a learning object's row is named by its key ---------------------------------------------------------------
 
 
 def test_a_learning_objects_inventory_row_carries_its_key(tmp_path):

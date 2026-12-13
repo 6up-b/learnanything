@@ -3,8 +3,8 @@
 The quote is the anchor authority; model-emitted char offsets are hints that
 grading recomputes. Localization is never fatal: an unlocatable quote degrades
 to a whole-answer anchor and the grade proceeds. These tests pin the resolver's
-closed basis vocabulary and the exact live bug: a correct quote with miscounted
-offsets used to reject the entire exam grade.
+closed basis vocabulary and a live bug: a correct quote with miscounted offsets
+must not reject the entire exam grade.
 """
 
 from __future__ import annotations

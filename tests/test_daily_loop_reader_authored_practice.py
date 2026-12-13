@@ -1,8 +1,8 @@
-"""Daily-loop audit 2026-10-11: the reader's "write my own question" went nowhere.
+"""The reader's "write my own question" becomes practice.
 
-``reader.author_qa`` saved the learner's Q+A as a commitment plus an activity card
-version, a store the scheduler never reads, while the reader said "It will return
-as personal practice". Writing the question is an explicit adoption into practice
+Saved only as a commitment plus an activity card version, a store the scheduler
+never reads, the learner's Q+A from ``reader.author_qa`` would never return, while
+the reader says "It will return as personal practice". Writing the question is an explicit adoption into practice
 (no confirmation step), so the card must become a real Practice Item that the
 scheduler serves:
 

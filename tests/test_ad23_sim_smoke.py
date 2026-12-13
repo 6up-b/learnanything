@@ -1,4 +1,4 @@
-"""Each AD2+AD3 simulation scenario, run small: the model, the selection rule and the gate's figures work.
+"""Each adaptive difficulty simulation scenario, run small: the model, the selection rule and the gate's figures work.
 
 A gate's pass conditions are only meaningful at its pre-registered size, so they're not asserted here. They stay in
 ``tests/test_ad23_sim.py`` (the ``slow`` lane), which runs in every landing gate. This file catches a broken scenario

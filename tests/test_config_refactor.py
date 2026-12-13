@@ -40,7 +40,7 @@ def test_config_responsibilities_have_canonical_module_owners() -> None:
     assert public_config.DEFAULT_CONFIG_TEXT is template.DEFAULT_CONFIG_TEXT
     assert public_config.write_default_config is template.write_default_config
     assert public_config.codex_profile_value is compat.codex_profile_value
-    # The Codex runtime view left with the Codex transport (refactor C4).
+    # The Codex runtime view left with the Codex transport.
     assert not hasattr(public_config, "CodexConfig")
     assert not hasattr(public_config, "ai_provider_from_codex")
 
@@ -320,8 +320,8 @@ def test_legacy_codex_is_input_only_and_sidecar_does_not_reexport_it(tmp_path) -
 def test_tracked_fixture_config_corpus_is_compatibly_normalized() -> None:
     from tests.owner_vaults import owner_vaults_root, tracked_fixture_files, OWNER_VAULT_NAMES
 
-    # The configs git tracks under fixtures/ (two since S0), plus the owner
-    # lane's copies of the vaults S0 removed when that lane is on.
+    # The configs git tracks under fixtures/ (two), plus the owner lane's
+    # copies of the owner's vaults (kept outside the repository) when that lane is on.
     config_paths = [path for path in tracked_fixture_files("*/learnloop.toml") if path.parent.parent.name == "fixtures"]
     assert len(config_paths) >= 2
     owner_root = owner_vaults_root()
@@ -363,8 +363,8 @@ def test_the_template_renders_at_every_tag_by_its_label_alone(version) -> None:
 
 
 def test_a_successor_merge_appends_one_tag_and_every_gate_follows(monkeypatch) -> None:
-    """Codex review (placement owner decisions): moving LATEST alone would
-    drop a new vault out of the split and placement. The version sets and
+    """Moving LATEST alone would drop a new vault out of the split and
+    placement. The version sets and
     LATEST are derived from SUCCESSOR_CHAIN, so a successor appends one tag."""
 
     from learnloop import algorithm_versions as versions

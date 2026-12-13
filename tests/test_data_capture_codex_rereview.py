@@ -1,8 +1,8 @@
-"""Data capture A1-A6: the Codex re-review's findings, each reproduced first.
+"""Data capture: three failure modes, each reproduced first.
 
-F1 (reopened) with AD's forecast logging off, ordinary Reader activity supplied no exposure, so a warm answer got a
-cold label; F9 decisions sharing a check got a replacement question each; F10 a re-offered measurement stayed
-unavailable. Fakes only; no network.
+With AD's forecast logging off, ordinary Reader activity must still supply an exposure, or a warm answer gets a
+cold label; decisions sharing a check share one replacement question, not one each; a re-offered measurement does
+not stay unavailable. Fakes only; no network.
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ from tests.data_capture_codex_rereview_helpers import _complete_section, _count,
 AD_OFF = "[adaptive_difficulty]\nenabled = false\n"
 
 
-# -- F1: the exposure is captured whatever AD's forecast logging says ------------------------------------------------
+# -- the exposure is captured whatever AD's forecast logging says ----------------------------------------------------
 
 
 def _practice_read_answer(tmp_path, monkeypatch, *, toml=DECIDER_ONLY + AD_OFF, read_after_days=2):
@@ -153,7 +153,7 @@ def test_f1_the_report_counts_the_exposures_on_record(tmp_path, monkeypatch):
     assert section["reading_exposure_receipts"] == 1 and section["ad_reading_receipts"] == 0
 
 
-# -- F9: a replacement is shared ---------------------------------------------------------------------------------------
+# -- a replacement is shared -------------------------------------------------------------------------------------------
 
 
 def _shared_then_warm(tmp_path):
@@ -232,7 +232,7 @@ def _stale_serving(env, _objective):
     return intent_serving(env.vault, env.repository, now=env.clock.now(), force=True)
 
 
-# -- F10: distinct availability transitions ----------------------------------------------------------------------------
+# -- distinct availability transitions ---------------------------------------------------------------------------------
 
 
 def _present(env, item, key):

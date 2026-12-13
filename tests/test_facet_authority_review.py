@@ -1,22 +1,21 @@
-"""The facet-authority chokepoint, after its Codex re-review (job ``20261013-084836-j0SaqX``).
+"""The facet-authority chokepoint (``content.facet_identity.authority``): six ways exam
+material, or an unvalidated citation, could reach a facet's meaning or its displayed
+authority, each held closed.
 
-The re-review of ``783263ef..dd4e41af`` found six ways the one chokepoint
-(``content.facet_identity.authority``) still let exam material, or an
-unvalidated citation, reach a facet's meaning or its displayed authority:
-
-1. a refused undo committed its intent first, so recovery retried the
-   forbidden restoration forever and every later facet operation failed;
-2. ``meaning_support: []`` (or malformed bookkeeping) hid the exam citation a
-   write's own provenance records;
-3. a split unit's children expanded to the whole raw unit, so selecting one
-   child selected the other, and their role overrides overwrote each other;
-4. a re-extraction of a member's pinned revision made the old extraction's
-   citations unresolvable, and an unresolved recorded citation was treated as
-   genuinely uncited (an undo could then mint an exam-only candidate);
-5. a citation that does not resolve became a ``current`` primary source link,
-   and so the facet's displayed semantic authority;
-6. a Library save (the owner's manual authority) recorded no owner verdict, and
-   example-only edits and new facets no record at all.
+1. a refused undo that committed its intent first would make recovery retry the
+   forbidden restoration forever, and every later facet operation would fail;
+2. ``meaning_support: []`` (or malformed bookkeeping) must not hide the exam
+   citation a write's own provenance records;
+3. a split unit's children must not expand to the whole raw unit (selecting one
+   child would select the other, and their role overrides would overwrite each
+   other);
+4. a re-extraction of a member's pinned revision makes the old extraction's
+   citations unresolvable, and an unresolved recorded citation is not genuinely
+   uncited (an undo could then mint an exam-only candidate);
+5. a citation that does not resolve must not become a ``current`` primary source
+   link, and so the facet's displayed semantic authority;
+6. a Library save (the owner's manual authority) records an owner verdict, and
+   example-only edits and new facets a record too.
 """
 
 from __future__ import annotations
@@ -65,7 +64,7 @@ from tests.facet_authority_review_helpers import _add_split_chapter, _authority_
 EXAM_REF = _block_ref("ext_exam", "s1", source_id="src_exam", revision_id="rev_exam")
 
 
-# --- F1: a refused undo is settled, never retried forever --------------------------------
+# --- a refused undo is settled, never retried forever ------------------------------------
 
 
 def test_recovery_settles_an_undo_intent_the_authority_rule_refuses(tmp_path):
@@ -98,7 +97,7 @@ def test_recovery_settles_an_undo_intent_the_authority_rule_refuses(tmp_path):
     assert load_vault(root).evidence_facets["facet_symmetry_definition"].claim == NEW_CLAIM
 
 
-# --- F2: meaning_support never hides the write's own exam citation ------------------------
+# --- meaning_support never hides the write's own exam citation ----------------------------
 
 
 @pytest.mark.parametrize("support", [[], [{"from": "f_new", "citations": []}]])
@@ -168,7 +167,7 @@ def test_a_malformed_meaning_support_is_refused(tmp_path, support):
     assert "facet_malformed" not in load_vault(paths.root).evidence_facets
 
 
-# --- F3: a split unit's children are their own spans, with their own roles ----------------
+# --- a split unit's children are their own spans, with their own roles --------------------
 
 
 def test_selecting_one_child_of_a_split_unit_never_selects_its_sibling(tmp_path):
@@ -215,15 +214,15 @@ def test_the_writer_never_writes_a_reword_citing_the_unselected_half_of_a_split_
 
     # The citation supports nothing (s2 is not in chapter#Theory, and the
     # other half is not selected): the reword is not written, and waits for
-    # the owner's confirm, which names the citation that does not count
-    # (owner, 2026-10-13). Selected as exam material, it is refused instead
+    # the owner's confirm, which names the citation that does not count.
+    # Selected as exam material, it is refused instead
     # (tests/test_facet_reword_confirm.py).
     assert load_vault(root).evidence_facets[SYMMETRY].claim != EXAM_CLAIM
     (confirm,) = pending_reword_confirms(repo, load_vault(root))
     assert confirm["sources"] == [] and any("chapter#Theory" in problem for problem in confirm["unresolved"])
 
 
-# --- F4: a re-extraction never turns exam material into "uncited" ------------------------
+# --- a re-extraction never turns exam material into "uncited" ----------------------------
 
 
 def _re_extract_exam(repo) -> None:
@@ -262,15 +261,14 @@ def test_an_undo_never_mints_a_candidate_whose_recorded_citations_no_longer_reso
     """The exam member left the source set: the candidate's recorded citation
     does not resolve, and that is not the same as citing nothing.
 
-    Exam protection (2026-10-13): while the paper's selection still marks it
-    ``held_out_evaluation`` it stays exam material outside any source set (the
-    one predicate, ``content.sources.exam_material``: held-out units count
-    wherever they sit), so the undo is refused as exam authority. Exam
-    protection by extraction identity (2026-10-15): the paper's inventory
-    was made as exam material and holds the question out, and a held-out
-    signal is its book's protection whatever the source sets say now (final
-    verify F14), so with the mark gone too the undo is still refused as exam
-    authority, never treated as a merely unresolved citation."""
+    While the paper's selection still marks it ``held_out_evaluation`` it stays
+    exam material outside any source set (the one predicate,
+    ``content.sources.exam_material``: held-out units count wherever they sit),
+    so the undo is refused as exam authority. And the paper's inventory was
+    made as exam material and holds the question out, and a held-out signal is
+    its book's protection whatever the source sets say now, so with the mark
+    gone too the undo is still refused as exam authority, never treated as a
+    merely unresolved citation."""
 
     root, repo, result = _exam_alias_consolidation(tmp_path)
     (action,) = result.facet_identity["actions"]
@@ -294,7 +292,7 @@ def test_an_undo_never_mints_a_candidate_whose_recorded_citations_no_longer_reso
     assert facet_actions.action_by_id(repo, action["id"])["status"] == status != "undoing"
 
 
-# --- F5: a citation that does not resolve is never a semantic-authority link ---------------
+# --- a citation that does not resolve is never a semantic-authority link -------------------
 
 
 def test_a_citation_that_does_not_resolve_never_becomes_a_semantic_authority_link(tmp_path):
@@ -325,7 +323,7 @@ def test_a_citation_that_does_not_resolve_never_becomes_a_semantic_authority_lin
     assert shown["semantic_authority"]["locator"] == "span:ext_two/s1"
 
 
-# --- F6: every manual-authority change to a facet's meaning is audited ---------------------
+# --- every manual-authority change to a facet's meaning is audited -------------------------
 
 
 def test_every_library_change_to_a_facets_meaning_records_the_owners_authority_verdict(tmp_path):
@@ -411,8 +409,8 @@ def test_recovery_withdraws_the_verdicts_of_a_library_save_killed_before_its_wri
 
     outcomes = facet_actions.recover_interrupted_actions(paths.root, repository, clock=_CLOCK)
 
-    # The save's intent and its reword are both withdrawn (Codex re-review 2,
-    # F7: the save's intent owns the verdicts).
+    # The save's intent and its reword are both withdrawn (the save's intent
+    # owns the verdicts).
     assert sorted((row.get("kind", "action"), row["to"]) for row in outcomes) == [
         ("action", "abandoned"), ("library_save", "abandoned")]
     verdicts = _authority_verdicts(repository)

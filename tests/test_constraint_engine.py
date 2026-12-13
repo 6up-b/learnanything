@@ -1,6 +1,5 @@
-"""P4 step 1 -- the versioned feasible-set constraint engine (spec_p4 §5, §16.1;
-design §F). Constraints define the feasible set; a score can never resurrect an
-infeasible candidate."""
+"""The versioned feasible-set constraint engine. Constraints define the feasible
+set; a score can never resurrect an infeasible candidate."""
 
 from __future__ import annotations
 

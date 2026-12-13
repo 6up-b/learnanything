@@ -1,5 +1,5 @@
-"""Daily-loop DL1 §6.1 and §6.8: lanes, block packing, finiteness, requests,
-displacement and learner picks (gates G2 and G12)."""
+"""The daily plan: lanes, block packing, finiteness, requests, displacement and
+learner picks."""
 
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ def _lanes(pool):
     return {item.practice_item_id: item.lane for item in pool}
 
 
-# ── §6.1 lane classification ─────────────────────────────────────────────────
+# ── lane classification ──────────────────────────────────────────────────────
 
 
 def test_each_item_takes_the_first_lane_that_matches():
@@ -84,7 +84,7 @@ def test_each_item_takes_the_first_lane_that_matches():
         "pi_follow": "repair",
         "pi_err": "repair",
         # A never-attempted item on an LO with recent errors is still new
-        # material: admission, re-entry and the switch govern it (review F1).
+        # material: admission, re-entry and the switch govern it.
         "pi_new_err": "new",
         "pi_new": "new",
         # Maintain before push: due items on a goal frontier are maintenance.
@@ -115,7 +115,7 @@ def test_due_project_probes_are_scheduled_checks_under_their_daily_cap():
 
 
 def test_project_probes_stay_outside_the_new_item_cap(tmp_path):
-    # RO5's check arm at zero: it would take an unseen probe as its own block, ahead of the lanes under test.
+    # The randomized check arm at zero: it would take an unseen probe as its own block, ahead of the lanes under test.
     paths = create_daily_plan_vault(
         tmp_path / "vault",
         learning_objects={"lo_repo": [(f"pi_probe_{i}", 1.0) for i in range(5)]},
@@ -150,7 +150,7 @@ def test_project_probes_stay_outside_the_new_item_cap(tmp_path):
         unregister_scheduled_check_provider(provider)
 
 
-# ── §6.8 legacy_lanes_v1 packing ─────────────────────────────────────────────
+# ── legacy_lanes_v1 packing ──────────────────────────────────────────────────
 
 
 def _pool_item(item_id, lo, lane, minutes, rank):
@@ -203,7 +203,7 @@ def test_blocks_never_exceed_15_minutes_or_the_lane_or_the_plan():
 
 
 def test_a_3_5_minute_item_is_served_with_4_minutes_left(tmp_path):
-    # RO5's check arm at zero: its block would come first and take minutes off the four.
+    # The randomized check arm at zero: its block would come first and take minutes off the four.
     paths = create_daily_plan_vault(
         tmp_path / "vault", learning_objects={"lo_x": [("pi_x1", 3.0)]}, plan_toml=RANDOMIZED_CHECKS_OFF
     )
@@ -217,7 +217,7 @@ def test_a_3_5_minute_item_is_served_with_4_minutes_left(tmp_path):
     assert block.chosen["stop_offered"] is True and block.chosen["chosen_by"] == "lane_quota"
 
 
-# ── G2: finite ───────────────────────────────────────────────────────────────
+# ── finite ───────────────────────────────────────────────────────────────────
 
 
 @pytest.mark.parametrize("budget", [10, 15, 25, 40])
@@ -230,7 +230,7 @@ def test_the_plan_never_exceeds_its_budget_or_a_lanes_allotment(tmp_path, budget
     assert steps[-1]["kind"] == "done"
     assert record.status == "complete"
     assert record.minutes_planned() <= budget + 1e-6
-    # Every block decision was logged with its candidate set (G13).
+    # Every block decision was logged with its candidate set.
     assert all("candidate_set" in block.chosen for block in record.blocks)
 
 
@@ -272,7 +272,7 @@ def test_mid_plan_followups_displace_the_tail_and_never_grow_the_plan(tmp_path):
 
 def test_items_that_appear_mid_plan_do_not_join_it(tmp_path):
     """A capture adopted mid-day (a new learner request) joins tomorrow's plan
-    or "keep going", never today's (§6.1)."""
+    or "keep going", never today's."""
 
     paths = _wide_vault(tmp_path)
     clock = MovableClock()
@@ -285,12 +285,12 @@ def test_items_that_appear_mid_plan_do_not_join_it(tmp_path):
     assert "pi_spec_hard" not in {item.practice_item_id for item in record.items()}
 
 
-# ── G12: learner picks win and displace ──────────────────────────────────────
+# ── learner picks win and displace ───────────────────────────────────────────
 
 
 def test_a_learner_pick_is_logged_without_propensity_and_displaces_the_tail(tmp_path):
-    # RO5's check arm at zero: its block would be the plan's first, so the build plans 3.5 minutes, not the tail
-    # the pick displaces.
+    # The randomized check arm at zero: its block would be the plan's first, so the build plans 3.5 minutes, not the
+    # tail the pick displaces.
     paths = _wide_vault(tmp_path, plan_toml=RANDOMIZED_CHECKS_OFF)
     clock = MovableClock()
     env = make_env(paths.root, _wide_items(), clock=clock, session_id=None)

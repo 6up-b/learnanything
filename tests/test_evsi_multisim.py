@@ -1,4 +1,4 @@
-"""EVSI multi-family study (stage evsi-multisim): families, fits, simulation, analysis.
+"""EVSI multi-family study: families, fits, simulation, analysis.
 
 Synthetic Eedi files stand in for the real releases (never committed): the
 single-family test's 2024 bank and 2020 answers (two planted misconception
@@ -288,7 +288,7 @@ def test_the_successor_arm_values_with_the_nat_scale_when_no_decision_is_at_stak
     stingy = P.PolicySettings(value_per_nat_minutes=0.0)
     decision = P.decide("voi_successor", single_route(stingy), stingy)
     assert (decision.action, decision.reason) == ("stop", "value_of_information_stop:eig_value")
-    # Review F6 on the successor: with the real routes the same near-sure
+    # With the real routes the same near-sure
     # belief is at stake (its support routes to several repairs), so robust
     # EVSI values it, not the nat scale, unless rank_feasible abstains.
     at_stake = P.decide("voi_successor", _state(scenario, belief, generous), generous)
@@ -382,10 +382,10 @@ def _random_beliefs(hypotheses, n, seed):
 
 
 def test_the_package_with_every_piece_put_back_is_the_successor(eedi):
-    # Codex review F1: the package once served rank_feasible's top-ranked check
-    # while the successor serves the incumbent's highest-EIG one when it pays,
-    # an undocumented fourth change. Now the package shares the successor's
-    # gate and serving rule: with the gate, the fallback and no lookahead put
+    # The package shares the successor's gate and serving rule (serving
+    # rank_feasible's top-ranked check while the successor serves the
+    # incumbent's highest-EIG one when it pays would be an undocumented fourth
+    # change): with the gate, the fallback and no lookahead put
     # back it IS the successor, decision for decision, and the top-value
     # serving is its own arm.
     scenario = build_scenarios(eedi["bank"], eedi["fits"].lca)[0]
@@ -412,7 +412,7 @@ def test_the_package_with_every_piece_put_back_is_the_successor(eedi):
                 served_apart += proposed.question_id != top.question_id
     assert served_apart > 0
 
-    # The review's counterexample shape, without abstention: two checks pay,
+    # The counterexample shape, without abstention: two checks pay,
     # the highest-EIG one is not rank_feasible's top-ranked one.
     found = None
     for belief in _random_beliefs(hypotheses, 200, 1):
@@ -433,10 +433,9 @@ def test_the_package_with_every_piece_put_back_is_the_successor(eedi):
 
 
 def test_the_multi_family_study_runs_every_episode_without_a_count_bound(eedi, tmp_path):
-    # Codex review F4: the study inherited PolicySettings.safety_bound = 25, and
-    # it bound (an NRM learner's eig_no_gate episode: 25 checks with it, 37
-    # without). The bank is finite, so the study runs with no bound: an episode
-    # ends by its own rule or when the subject's questions run out.
+    # PolicySettings.safety_bound = 25 binds in the study (an NRM learner's eig_no_gate episode: 25 checks with it, 37
+    # without). The bank is finite, so the study runs with no bound: an episode ends by its own rule or when the
+    # subject's questions run out.
     base = MF.study_base(MF.MultiFamilySettings())
     assert base.policy.safety_bound is None
     assert MS.MultiSimSettings().policy.safety_bound is None
@@ -479,8 +478,8 @@ def _population_oracle(model, question, single_item_model):
 
 
 def test_the_calibrated_systems_average_responses_over_the_item_pool(eedi):
-    # Codex review F3: the nrm system applied the softmax to the MEAN item
-    # parameters, which is not the mean response the truth draws from. The
+    # A softmax over the MEAN item parameters is not the mean response the
+    # truth draws from. The
     # system rows must equal an explicit item-mixture oracle built from the
     # truth's own answer rows over the identical learner population.
     families = F.build_families(eedi["bank"], eedi["fits"])
@@ -644,8 +643,8 @@ def test_a_zero_effect_everywhere_is_no_difference_not_a_contradiction():
     assert MF._verdict([zero, against]) == "contradicted"
     assert MF._verdict([zero, {"value": -0.3, "ci95": [-0.5, -0.1], "holds": True, "certified": True}]) == \
         "family-dependent"
-    # A value certifies only through a CI (Codex review: C1a was certified by a
-    # fixed margin with no CI): without one it holds at most directionally.
+    # A value certifies only through a CI (a fixed margin with no CI certifies
+    # nothing): without one it holds at most directionally.
     assert MF._verdict([{"value": "8/8", "ci95": None, "holds": True, "certified": True}]) == "directional"
     assert MF._verdict([{"value": 0.3, "ci95": [0.2, 0.4], "holds": True, "certified": True}]) == "supported"
 
@@ -700,9 +699,9 @@ def _synthetic_report(families=("a", "b", "c"), *, learners: int = 30) -> dict:
 
 
 def test_certification_needs_adequate_families_and_every_cell():
-    # Codex review F2: the analyzer counted every family whatever its adequacy,
-    # and a family missing a cell simply did not vote ("every family" became
-    # "every available result").
+    # Counting every family whatever its adequacy, with a family missing a cell
+    # simply not voting, would turn "every family" into "every available
+    # result".
     def claim(analysis, claim_id):
         return next(c for c in analysis["claims"] if c["id"] == claim_id)
 
@@ -754,9 +753,9 @@ def test_certification_needs_adequate_families_and_every_cell():
 
 
 def test_a_required_adequate_family_absent_from_the_report_blocks_certification(tmp_path):
-    # Codex re-review F2: deleting a required family's results (its passing
-    # validation and its place in the study's settings kept) left the other
-    # families to certify alone (3/3 supported) and every regret row complete.
+    # Deleting a required family's results (its passing validation and its
+    # place in the study's settings kept) must not leave the other families to
+    # certify alone (3/3 supported) with every regret row complete.
     report = _synthetic_report(("a", "b", "c", "d"))
     absent = json.loads(json.dumps(report))
     del absent["families"]["d"]
@@ -807,10 +806,10 @@ def test_a_required_adequate_family_absent_from_the_report_blocks_certification(
 
 
 def test_the_nrm_row_cache_never_serves_a_revised_bank(eedi, monkeypatch):
-    # Codex re-review F6: the process-wide nrm row cache was keyed by the model
-    # fingerprint and the question id alone, so a revised bank (same ids,
-    # subjects, hypotheses and fits; different option labels or key) read the
-    # earlier bank's rows in the same process.
+    # A process-wide nrm row cache keyed by the model fingerprint and the
+    # question id alone would let a revised bank (same ids, subjects, hypotheses
+    # and fits; different option labels or key) read the earlier bank's rows in
+    # the same process.
     monkeypatch.setattr(F, "_NRM_ROW_CACHE", {})
     nrm = F.build_families(eedi["bank"], eedi["fits"])["nrm"]
     scenario = build_scenarios(eedi["bank"], eedi["fits"].lca)[0]
@@ -857,9 +856,9 @@ def test_c1a_certifies_through_the_consistency_ci_not_a_fixed_margin():
 
 
 def test_reanalysis_never_destroys_the_stored_report(tmp_path, monkeypatch):
-    # Codex review F5: --reanalyze rewrote the report with Path.write_text,
-    # which truncates first; an interruption (here: the disk fills while the
-    # new report is flushed) lost the stored episodes.
+    # --reanalyze must not rewrite the report with Path.write_text, which
+    # truncates first: an interruption (here: the disk fills while the new
+    # report is flushed) would lose the stored episodes.
     stored = tmp_path / "multisim_report.json"
     report = _synthetic_report()
     report.update({"elapsed_seconds": 1.0, "analysis": {}})

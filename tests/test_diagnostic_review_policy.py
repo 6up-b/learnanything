@@ -1,4 +1,4 @@
-"""§5.3 diagnostic review policy (spec_misconception_diagnostics.md)."""
+"""The diagnostic review policy for misconception diagnostics."""
 
 from __future__ import annotations
 
@@ -99,7 +99,7 @@ def test_soft_warnings_footprint(tmp_path):
 def test_context_none_unchanged(tmp_path):
     loaded = load_vault(create_basic_vault(tmp_path / "vault").root)
     # Without context, a diagnostic-shaped create falls through the ordinary policy
-    # (no source refs -> review_required), exactly as before this phase.
+    # (no source refs -> review_required), exactly as an ordinary create does.
     assert evaluate_review_policy(_diag_item(), loaded) == "review_required"
 
 

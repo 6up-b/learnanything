@@ -1,4 +1,4 @@
-"""Curriculum C0b: curriculum.coverage_on_extract (spec_deliverable_curriculum_v1 §6.3, §12.1).
+"""The curriculum's coverage on extract (``curriculum.coverage_on_extract``).
 
 A completed extraction queues one background job (``curriculum_coverage_on_extract``)
 that judges again the LOs already covered, so a new reading's sections join their

@@ -1,4 +1,4 @@
-"""Data capture A2: reading blocks, wait and stop decisions get real outcomes.
+"""Data capture: reading blocks, wait and stop decisions get real outcomes.
 
 The objective is frozen before assignment (the same whichever arm is drawn), the lesson suggestion's
 intention-to-treat adapter reads it, a "Check once" measures it (preferring to replace a maintenance slot), and
@@ -410,8 +410,8 @@ def test_a7s_interface_takes_any_decision_with_an_experiment_id(tmp_path):
 
 
 def test_a_decision_before_its_objective_could_be_frozen_stays_not_applicable(tmp_path):
-    """A stop logged before data capture froze objectives (a vault's rows from before mvp-0.44; no decision is
-    written so now) has no frozen objective to measure it on."""
+    """A stop logged without a frozen objective (a vault's rows from before mvp-0.44; no decision is written so
+    now) has no frozen objective to measure it on."""
 
     from learnloop.db.stores.router import ROUTER_LOG_VERSION, insert_router_decision
 

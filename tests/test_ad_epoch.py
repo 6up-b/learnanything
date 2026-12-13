@@ -1,16 +1,16 @@
-"""AD23 redesign (E2, owner decision 2026-10-21): one vault-wide protection epoch scopes every cache
-and persisted artefact computed from an operation's projection.
+"""One vault-wide protection epoch scopes every cache and persisted artefact computed from an
+operation's projection.
 
 * the epoch changes on mark, unmark, reserve and release, and not on unrelated edits;
 * each artefact class is in force at its own epoch and out of force at another: a relatedness run,
   a frozen outside-forecast state, the preparation cache (``_PREPARED``), the replay's snapshot cache
   and the span-alias memo;
 * the preparation scheduler: 20 protected revisions queued before a public one leave the public one
-  prepared in the first run (Codex verify F49), and a revision prepared while protected is prepared
-  once it is public again (F50).
+  prepared in the first run, and a revision prepared while protected is prepared once it is public
+  again.
 
-The F49 and F50 cases use only the scheduler's production entry points (``schedule_item_preparation``,
-``prepare_items``), so they run unchanged on the pre-redesign tree (fail-before).
+The scheduler's cases use only its production entry points (``schedule_item_preparation``,
+``prepare_items``).
 
 Fakes only: no network, no model call.
 """
@@ -96,11 +96,11 @@ def _run(trigger):
     return thread
 
 
-# -- F49, F50: the preparation scheduler ---------------------------------------------------------------
+# -- the preparation scheduler -------------------------------------------------------------------------
 
 
 def test_twenty_protected_revisions_queued_first_never_hold_back_the_public_one(tmp_path, monkeypatch):
-    """F49: 20 protected revisions are queued before public revision P. The first run prepares P:
+    """20 protected revisions are queued before public revision P. The first run prepares P:
     protected keys do not count against the run's limit (failed before: the run took the first 20
     entries, all protected, and P waited for another trigger)."""
 
@@ -121,7 +121,7 @@ def test_twenty_protected_revisions_queued_first_never_hold_back_the_public_one(
 
 
 def test_the_synchronous_preparation_counts_visible_revisions_only(tmp_path, monkeypatch):
-    """F49's synchronous half: ``prepare_items`` with 20 protected ids first and a limit of 20 still
+    """The synchronous half: ``prepare_items`` with 20 protected ids first and a limit of 20 still
     prepares the public one (failed before: it sliced the ids before filtering them)."""
 
     from learnloop.adaptive_difficulty.background import prepare_items
@@ -139,7 +139,7 @@ def test_the_synchronous_preparation_counts_visible_revisions_only(tmp_path, mon
 
 
 def test_a_revision_prepared_while_protected_is_prepared_once_it_is_public(tmp_path, monkeypatch):
-    """F50: a revision is prepared while its source is protected (settled as protected); the source
+    """A revision is prepared while its source is protected (settled as protected); the source
     is then released without editing the item, and the next trigger prepares it (failed before: the
     process cache kept it as done for ever)."""
 
@@ -222,9 +222,8 @@ def test_a_relatedness_run_is_in_force_at_its_epoch_only():
 
 
 def test_a_frozen_outside_state_is_sent_only_at_its_epoch(tmp_path, monkeypatch):
-    """E2 (and F33's replacement): the history card is frozen at the serve; any protection change
-    since then, even of a span nothing in the card quotes, expires it (owner decision 2026-10-21),
-    and nothing reaches either model."""
+    """The history card is frozen at the serve; any protection change since then, even of a span
+    nothing in the card quotes, expires it, and nothing reaches either model."""
 
     from tests.ad1_codex_rereview_fixes_helpers import _forecast, _served_with_history
 
@@ -259,9 +258,9 @@ def test_the_replay_cache_and_the_alias_memo_are_keyed_by_the_epoch(tmp_path, mo
     assert _memo_key(repository, "a", "b") != _memo_key(op.repository, "a", "b")
 
 
-# -- round 2 (the closed-checklist verify 20261021-081118-y3cr1s), class 3: epoch completeness ---------
+# -- epoch completeness --------------------------------------------------------------------------------
 #
-# Each case below uses only entry points that exist on the round-1 tree (96c23b28a), so each fails there.
+# Each case below uses only entry points that the code had before the epoch, so each tests the epoch itself.
 
 
 def _ad23_epoch():
@@ -333,7 +332,7 @@ def test_a_reading_receipt_recorded_under_other_protection_is_mapped_again(tmp_p
     from tests.ad23_fakes import set_item
     from tests.ad_projection_helpers import EXT, LO as PLO, P, _iso, _mixed_section, T0
 
-    # A clean reading (the withheld material lies in another extraction): read as stored (round 8).
+    # A clean reading (the withheld material lies in another extraction): read as stored.
     paths = _mixed_section(tmp_path)
     set_item(paths, "pi_m1a", evidence_facets=["fp"], evidence_weights={"fp": 1.0})
     set_item(paths, "pi_f48", learning_object_id=PLO, evidence_facets=["fh"], evidence_weights={"fh": 1.0},
@@ -358,8 +357,8 @@ def test_a_reading_receipt_recorded_under_other_protection_is_mapped_again(tmp_p
 
 
 def test_frozen_serve_signals_trained_on_a_newly_protected_answer_are_not_replayed(tmp_path, monkeypatch):
-    """Finding 4: ``pi_y`` is served while ``z_v1`` is calibrated on ``pi_x``'s forecast and answer
-    (its frozen signals say so); ``pi_x`` is then reserved for an exam. The replay no longer reads
+    """``pi_y`` is served while ``z_v1`` is calibrated on ``pi_x``'s forecast and answer
+    (its frozen signals say so); ``pi_x`` is then reserved for an exam. The replay then does not read
     ``pi_y``'s frozen inputs (failed before: the frozen signal, trained on ``pi_x``, was replayed)."""
 
     from contextlib import closing
@@ -417,7 +416,7 @@ def test_frozen_serve_signals_trained_on_a_newly_protected_answer_are_not_replay
 
 
 def test_a_protected_pending_proposal_never_holds_a_commission_open(tmp_path, monkeypatch):
-    """Finding 5: a commission drawn outside any job expires seven days after its draw unless an item
+    """A commission drawn outside any job expires seven days after its draw unless an item
     proposed for its LO is in review. A pending proposal whose item is made from held-out material
     is withheld before the expiry decision, so twenty days on the commission is closed (failed
     before: the raw pending proposal kept it open)."""

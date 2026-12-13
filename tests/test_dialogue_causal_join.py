@@ -1,5 +1,5 @@
-"""Slice 3 of the remediation redesign: joint candidate drafting, the question
-join, post-reveal admissibility, and eliciting repair.
+"""The remediation's joint candidate drafting, the question join, post-reveal
+admissibility, and eliciting repair.
 
 The unifying claim under test is an epistemic one, not a plumbing one: WHO
 produced a piece of evidence, and WHEN relative to what we showed them, decides
@@ -64,7 +64,7 @@ def test_candidate_cause_round_trips_new_fields_and_accepts_legacy_payloads():
     assert len(rich.discriminating_predictions) == 1
     assert rich.model_dump(mode="json")["mechanism"] == "conceptual_error"
 
-    # A payload from before slice 3 — no weight, no predictions, no label.
+    # An older payload — no weight, no predictions, no label.
     legacy = CandidateCause.model_validate(
         {"statement": "mixed up the two conventions", "cause_scope": "unknown"}
     )
@@ -138,7 +138,7 @@ def test_prior_weights_normalize_and_absent_weights_fall_back_to_uniform():
     assert stated == pytest.approx([0.75, 0.25])
     assert sum(stated) == pytest.approx(1.0)
 
-    # Every pre-slice-3 payload lands here, and behaves exactly as before.
+    # Every older payload (no weight, predictions or label) lands here, and behaves as it always did.
     absent, absent_basis = normalized_prior_weights([{}, {}, {}])
     assert absent_basis == "uniform_no_weights"
     assert absent == pytest.approx([1 / 3, 1 / 3, 1 / 3])
@@ -289,7 +289,7 @@ def test_hypothesis_set_prior_seeds_from_verbalized_weights(tmp_path):
 
 
 def test_hypothesis_set_prior_stays_uniform_without_weights(tmp_path):
-    """Backward compatibility: hypotheses drafted before slice 3."""
+    """Backward compatibility: hypotheses drafted with no weight, predictions or label."""
 
     paths = create_basic_vault(tmp_path / "vault")
     repository = Repository(paths.sqlite_path)
@@ -744,11 +744,11 @@ def test_submit_eliciting_response_sidecar_method(tmp_path):
     assert missing.value.code == "not_found"
 
 
-# --- owner capture 2026-11-08: the question stays on screen after "That's it" ---
+# --- the question stays on screen after "That's it" -----------------------------
 
 
 def _vault_whose_belief_resolves(tmp_path):
-    """A head basic vault with RO5's seeded open-pick arm at its declared zero: the arm leaves
+    """A head basic vault with the seeded open-pick arm at its declared zero: the arm leaves
     ``pick_open_share`` (0.1) of resolving picks open, seeded on the factor's fresh id, so a test of
     the one-tap card resolving would otherwise fail at random."""
 

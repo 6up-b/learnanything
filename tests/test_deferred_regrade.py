@@ -31,8 +31,8 @@ from tests.http_provider_double import serve_structured
 
 import pytest
 
-# The legacy Codex HTTP adapter is refused by the tool lockdown (hardening round 2,
-# H3); these tests drive an in-process HTTP server through it as a provider double.
+# The legacy Codex HTTP adapter is refused by the tool lockdown; these tests drive an in-process HTTP server through it
+# as a provider double.
 pytestmark = pytest.mark.usefixtures("legacy_codex_http_double")
 
 
@@ -114,13 +114,13 @@ def test_deferred_regrade_replays_attempt_derived_state(tmp_path):
 
 def test_deferred_regrade_replays_targeted_error_attribution_facets(tmp_path):
     """A regrade's targeted attribution reaches the facet outcome, the error event and the diagnostic layer, never
-    the canonical belief (D2a finding 4, ledger D-4: KM2's design, docs/reviews/refactor-dfb.md §0).
+    the canonical belief (ledger D-4, docs/reviews/refactor-dfb.md §0).
 
     The belief is folded from criterion observations only: an attribution redistributes a FAILED criterion's mass
     among that criterion's own targets (``canonical_projection.attribution_weights``) and never mints evidence on
-    a facet no criterion targets (KM spec §18, resolved decision 3). Here the one criterion targets ``concept``
+    a facet no criterion targets. Here the one criterion targets ``concept``
     and scores full marks, so ``numeric`` has no belief; its 0.0 outcome opens its per-LO uncertainty instead
-    (the facet-belief successor, mvp-0.59, D-5)."""
+    (the facet-belief successor, mvp-0.59; ledger D-5)."""
 
     vault_root = tmp_path / "vault"
     paths = create_basic_vault(vault_root)

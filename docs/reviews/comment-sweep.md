@@ -3551,3 +3551,438 @@ Each in a 4 GB scope (`MemoryMax=4G`, `MemorySwapMax=1G`), one at a time, on com
 - Vitest run 2 covered 172 test files, past the roughly 150 the run was to stay under; it passed in 75 s with no
   memory trouble, but the split should have put `practice` and `feedback` in run 3.
 - No code or data string changed in any commit: the proof held each time.
+
+## Wave T
+
+Scope: the first batch of `test_*.py` files, at base `1d282203cc` (origin/main), in the order of
+`~/.cache/learnloop-csweep/t/order.list`: from `tests/test_action_kinds_complete.py` to `tests/test_commitments.py`
+(212 files, every one read; 155 edited). The method, the proofs and the decisions are waves O's and P's (tooling
+copied to `~/.cache/learnloop-csweep/t/`, base moved to `1d282203cc`), with these points for test files:
+
+- no name changed: files, functions, fixtures, classes, markers and parametrize ids keep their names even when they
+  carry a stage id (`test_ad1_fix_round4.py`, `test_ad23_fix_r8.py`, `test_f4_every_seeded_solution_needs_exactly_one_route`,
+  the `m1_`/`r1_`/`u1_`/`c1_` tests of `test_approach_maps.py`), because node ids seed pinned draws and ledgers and
+  docs cite them. No string literal that is data changed (assert messages, parametrize ids, `match=` patterns,
+  fixture text, expected outputs, the scripts some tests write into a temporary file);
+- before any edit, every way a test or script reads another test file's text was looked for. `show.py` flagged 25
+  of the 212 files for `__file__`, `getsource`, `__doc__`, `BaseModel` or `model_json_schema`; every hit reads
+  `src/`, `scripts/`, `pyproject.toml` or a fixture under `tests/fixtures/` (`test_ad23_inversion.py` and
+  `test_codex_output_schema.py` call `inspect.getsource` on `src/` modules and functions; the latter's models are
+  `src/`'s), never a test file's own text. Across `tests/` and `scripts/`: `test_notes_never_read.py` reads every
+  `tests/*.py` for two tokens no rewrite names; `test_test_layout.py` reads imports; `test_sqlite_file_copies.py`
+  counts copy calls in code lines (comment lines skipped); `scripts/affected_tests.py` traces imports;
+  `test_structure_ratchets.py`, `test_cli_help_snapshot.py` and `test_identity_pins.py` read `__doc__` or argv only
+  for their own `--write` mains. One reader is behaviour of a kind: conftest's `basic_vault_template` builds the
+  session's vault template only when some selected test file's lowercased text contains "vault"; a rewrite that
+  removed the word from a file naming no vault otherwise could only make that session slower, never change a
+  result (the fixture's own comment says a wrong guess is only slower). No test hashes a test file or counts its
+  comment lines;
+- the regression files written for a review (the adaptive difficulty `fix_round`/`fix_r`/`codex_review` files,
+  `test_approach_maps.py`'s later sections, `test_ad_guard.py`, `test_ad23_contract.py`, `test_ai_compare.py`, the
+  ChatGPT plan files) lose the finding ids, fix rounds, verify job ids, rulings and the commit a test "failed on";
+  each docstring keeps the defect it guards against, introduced as "The defect:" where the text is a past-tense
+  account of what went wrong, and "(failed before: ...)" is kept where it states the wrong value. The module
+  docstrings name what the file pins and keep the pointer to the review record under `docs/reviews/`.
+
+### Files touched
+
+At the base, by the tally's rule (`tally.py` with `BASE=1d282203cc`):
+
+| Group (commit) | Files | Edited | Flagged blocks | Rewritten or deleted | Kept |
+|---|---|---|---|---|---|
+| `test_action_kinds_complete` to `test_ad3_relatedness` (`4797b3fc2c`) | 44 | 43 | 432 | 370 | 62 |
+| `test_ad3_subject_view` to `test_approach_maps` (`65734f4e34`) | 43 | 32 | 261 | 205 | 56 |
+| `test_approach_maps_schema` to `test_causal_p2_acceptance` (`b8671af831`) | 63 | 36 | 246 | 179 | 67 |
+| `test_causal_probe_commissioning` to `test_commitments` (`8789080af5`) | 62 | 44 | 210 | 127 | 83 |
+| all | 212 | 155 | 1,149 | 881 | 268 |
+
+Of the 268 kept blocks, 64 are `# noqa` directives. 39 blocks were deleted outright: the gate-id banners
+(`# -- G-AD2-1 ---`, `# -- G-AD1-4 ---`, `# -- G-AD3-12 ---`, ...) in `test_ad2_model.py`, `test_ad2_serving.py`,
+`test_ad3_dose_arm.py`, `test_ad3_subject_view.py` and `test_adaptive_difficulty_ad1.py`, which said nothing but the
+spec's gate number (each test's name and docstring say what it pins). The 57 files read and not edited are listed in
+`~/.cache/learnloop-csweep/t/unedited.list`; their flagged blocks are directives, version tags, ledger rows, the
+vault's owner, the predecessor and successor, and domain words (FSRS "review", "landing" as a transcription
+landing, "today's rule").
+
+### Kinds of rewrite
+
+- Stage ids that stood for a feature now name it: AD1/AD2/AD3/AD23 (adaptive difficulty, its migrations by number),
+  DL1/DL2 (the daily plan, the intent control), H0/H1/H2a (adaptive hints, approach maps, the adaptive hint writer),
+  T1 (the plan-first transport), T6 (source retrieval), CA2 (the Reader's one-ask successor, `ONE_ASK_ALGORITHM_VERSION`),
+  RW5d (show me figures), mobile PR-4 (the attempt-content successor, mvp-0.37), KM4 (the mechanism vocabulary),
+  RO5 (the randomized check arm, the stop coin), IH5 (the failed policies' share), TE1/TE3a/TE6 (the Teacher), C2
+  (the k-sample diagnostician's cost in `test_agent_run_tokens.py`), "Slice 1 M2" (blind grading and diagnosis),
+  PF-b (PF generation). In `test_architecture.py` the writer-table groups keep their feature and migration number:
+  "Reader workbench RW3b: passage_links ... (migration 215)" is "Reader workbench: passage_links ... (migration 215)".
+- Spec sections, gate ids outside the pre-registered simulations, decision ids (`D8`, `D18`, `D20`), question ids
+  (`Q1`, `Q4`), amendments where the reason is stated (`amendment A10: the band-mode criterion needs answers on A`
+  keeps its reason), "Option B", "E2", "the AD23 redesign, round 2", "Phase 2"/"P0.x"/"P1 step 3" headers, and
+  dated owner decisions went.
+- Examples:
+  - `test_ad1_fix_round4.py`: `"""V1: the job's guard kept the vault object ...` is `"""The defect: the job's guard
+    kept the vault object ...`; the module's "the whole-stage Codex verify's findings V1-V3 and V5, fix round 4
+    (orchestrator)" names what the four groups pin.
+  - `test_ad23_migration.py`: "Since curriculum C0a's 222 the head is 222: such a vault holds 215-222 without 214",
+    beside an assertion that the vault reached 248, is "Such a vault holds every migration through 248 but 214".
+  - `test_ad23_successor.py`, `test_attempt_content_state_successor.py`, `test_batch3_landing.py`,
+    `test_cold_retry_reschedule.py`: the lists of later successors ending "(the latest)" at mvp-0.37, mvp-0.40 or
+    mvp-0.43, beside assertions that the latest is mvp-0.87, now say that the later tags keep the successor.
+  - `test_activity_substrate.py`: "Before the fix (no UNIQUE index, plain SELECT-then-INSERT) two racers each passed
+    the SELECT and inserted" is "Without the UNIQUE index (a plain SELECT-then-INSERT), two racers would each pass
+    the SELECT and insert".
+  - `test_ai_config.py`: "P0.5 cutover: new vaults default to the current tag (spec §7.2). Since the owner's
+    2026-10-12 decision that is LATEST_ALGORITHM_VERSION (mvp-0.12: ...)" is "New vaults default to the current
+    tag, LATEST_ALGORITHM_VERSION."
+  - `test_characterization_*.py`: "Characterization tests (P0.0, spec_p0_measurement_correctness.md §2): ... When
+    P0.x intentionally changes behavior, ..." is "Characterization tests: ... When a change intentionally changes
+    behavior, ...".
+  - `test_approach_maps.py`: the banners "Codex review of H1 (job 20261018-...)" and "Fix round 2 (orchestrator,
+    after Codex job ...)" to "Fix round 6" name what each section tests ("answer leaks, routes, revisions and the
+    durable claim", ..., "symbol case, stated values and decimals"); the quantity table's row notes "round 4:
+    mismatch" are "was mismatch", as the next table's notes already read.
+  - The legacy Codex lockdown note in four CLI test files and two capture files loses "(hardening round 2, H3)".
+- Two comments named the owner's vault by name and with its numbers (`test_ad_guard_reachable_reads.py`: "The
+  owner's probability vault failed ``upgrade --to mvp-0.35``"; `test_causal_p2_acceptance.py`:
+  "``fixtures/linear_algebra`` carries 22 attempts and ZERO ``derived_state_rebuilds`` rows"); both now say "a vault"
+  and keep the reason.
+
+### Stale claims fixed
+
+- `test_ad3_dose_arm.py`: the Reader's fixed map is `tests.ad1_reading_opportunities_helpers.FakeMap`, not
+  `tests.test_ad1_reading_opportunities.FakeMap` (the import already reads the helper).
+- `test_ad23_migration.py`: the head after 214's absence is 248, not 222 (above); the head fixture "holds 214 with
+  main's 215-220" now holds 214 among the later migrations.
+- `test_ad23_successor.py` and the other successor chains: "(the latest)" beside an older tag (above).
+- `test_ad_epoch.py`: "the pre-redesign tree (fail-before)" and "the round-1 tree (96c23b28a), so each fails there"
+  now say the cases use only entry points the code had before the epoch.
+
+### What was kept, and why
+
+- `# noqa` directives (64 blocks).
+- The pre-registered simulation gates' ids (`G-AD2-7` to `G-AD3-15` in `test_ad23_sim.py`, `G-AD3-6` in
+  `test_ad3_6_registered_truth.py` and `test_ad3_subject_view.py`'s replay part, the `-- AD2 --`/`-- AD3 --`
+  banners of the sim file): they name the gates of the pre-registration record
+  (`docs/reviews/adaptive-difficulty-ad23.md` §1.5-1.9) whose figures the strict xfails and the registered-truth
+  pins compare, and the smoke file's parametrize ids (`AD2-7`, ...) are data.
+- Ledger row pointers (`D-2`, `D-7`, `D-10`, `D-11`, `D-12`, `D-16`, `H3-R7`, `H3-R24`, `H3-R25`, `H3-R26`, `H3-R29`),
+  checked against `docs/reviews/refactor-bug-ledger.md`.
+- Record pointers under `docs/reviews/` (the AD1 and AD23 review records, `ad-denial-log.md`,
+  `k2-ingestion-strategy-2026-11-11.md` §3.1 with its crash windows `W2`-`W6`, `refactor-k3.5.md`,
+  `cold-retry-after-assist.md`, `mobile-pr2-content-sync.md`, `reader-rw6b-p2-digest-card.md`,
+  `fix-codex-sandbox*.md`, `followups-oct31.md`, `algorithm-mvp-0.62.md`).
+- Names the code uses: `PF-c` (`outcome_contract.py`), the mint gate `D2` (the CLI's own output), the E0 experiment,
+  the M1 review run, the `C4` history, the `G2` evaluator where it is called the successor evaluator, the run names
+  `R1`/`R2` of `test_ad23_contract.py`, the plan's phases 2 to 4 in `test_ad23_inversion.py`, the steps of the
+  causal acceptance walk ("step 8b"), the causal test files' `p0`/`p1`/`p2` names, version labels (`v3` to `v8` of
+  the canonical projection, `mvp-*` tags), migration numbers stating a schema fact, the commit `88607cb3fe` the
+  Codex config's expected values were taken at.
+- Dates inside a test's own fixture timeline (`test_check_delivery.py`'s "moved to Nov 12").
+- The vault's owner (the owner's CLI, an owner verdict in the ledger, "until the owner adopts a coupling version"),
+  the predecessor and successor, and "Codex" as a provider or transport.
+- `test_authoring_contract.py`'s incident id (`01KYH9F2...`): it identifies the payload the fixture is a scrubbed
+  copy of.
+
+### Where I was unsure
+
+- `test_ad1_fix_round6.py`: "On c6dd14a29 the guard confirmed before the outer gate, and nothing confirmed after the
+  receipt" is now "A guard that confirmed before the outer gate, with nothing confirming after the receipt, would
+  miss a reload between": the consequence is inferred from the test's own description, not run.
+- `test_ad_guard.py` (the referencing child's non-key column): "On SQLite 3.53.1 the statement was refused before
+  too, but only by the foreign-key check's own read ..." is stated in the present ("the foreign-key check's own
+  read refuses the statement anyway, but SQLite authorizes that read after the subquery's SELECT"); not re-run on
+  another SQLite.
+- `test_architecture.py`: "Slice A Phase 5a (PF-b)" is "PF generation" (the tables are `pf_candidates`,
+  skeletons and fingerprints); "Slice 2 T1" and "Slice 2 T6" now name the tables only.
+- `test_causal_activity_policy.py`: "the deliberate divergence from spec §7" is "a deliberate divergence from the
+  causal spec"; which spec the section was in is my reading.
+- `test_agent_run_tokens.py`: "C3" (the augmentation's k-sample diagnostician) is named by what it does; the k=3
+  default is the test's own.
+- `test_ad_z_panel_rates.py`: "every item since H6" is "no writer labels a new item", from
+  `docs/reviews/algorithm-mvp-0.84.md`'s account of H6 (the label writers removed).
+
+### Data strings left for the follow-up
+
+- `test_ad23_contract.py:222` "learned coupling is off by default (owner decision)" and `:281` "a late uptake
+  callback writes nothing (F36)" (assert messages).
+- `test_ad23_migration.py:98` "214 alters only the AD1 receipts it stamps" (assert message).
+- `test_ad_guard_reachable_reads.py:156` "... (CARVE_OUTS: AD1's mastery_ekf comparator, ...)".
+- `test_causal_p2_acceptance.py:330` "the cold retry must fire the §6.2 verification".
+- `test_ad3_relatedness.py:28` the sentinel `SENTINEL-AD3-4-ZQX` (a planted value; harmless).
+- `test_codex_transport_retired.py:89`: the expected refusal text "... (plan-first transport, owner decision
+  2026-10-21) ..." is `src/`'s message, matched here; it changes with `src/`.
+- `test_ad23_sim_smoke.py:19-33`: the parametrize ids `AD2-7` to `AD3-15` (node ids; gate ids, kept above).
+
+### Proof and tests
+
+Proof (`python3 proof.py 1d282203cc` over every changed file, after the fourth commit):
+
+    proof: 155/155 files comment/docstring-only vs 1d282203cc
+
+The only files changed are those 155 `test_*.py` files (`git diff --name-only 1d282203cc HEAD` lists no other file
+before this record); `ruff check` on them: "All checks passed!" at each commit (`commit.sh`). Each added line was
+checked for the 120-character limit and for a closing-quote line added or removed; one reflow in
+`test_ad23_contract.py` was given a range that had moved by a line and wrapped `_contract`'s `def` line into its
+docstring (the proof would have refused it); it was caught on reading the output and rewritten by hand before
+anything was committed. After that no reflow helper was used: long lines were rewrapped in the edit itself.
+
+Tests: the edited files themselves, at most 20 per run, `-n 2`, `-m "not arc_close"`, in a 4 GB scope
+(`MemoryMax=4G`, `MemorySwapMax=1G`), one run at a time (`runseq.sh`), on committed code with no edit to a file
+while a run including it was going; `test_architecture.py` alone.
+
+- group 1 (75 edited files, four runs): "191 passed, 6 skipped in 17.87s"; "344 passed, 3 skipped in 69.38s";
+  "396 passed in 136.56s"; "431 passed, 19 warnings in 43.80s";
+- group 2 (80 edited files): `test_architecture.py` alone "18 passed in 27.53s"; then "228 passed, 4 skipped in
+  44.94s"; "314 passed in 33.69s"; "237 passed in 24.13s"; "546 passed, 2 skipped in 27.82s";
+- the tests that read test files' text or imports (`test_test_layout.py`, `test_notes_never_read.py`,
+  `test_sqlite_file_copies.py`, `test_structure_ratchets.py`, `test_public_tip_guards.py`,
+  `test_affected_tests.py`): "42 passed in 41.63s";
+- in all, 2,747 passed, 15 skipped, nothing failed. `test_identity_pins.py` and `test_lesson_steps_ls2_census.py`
+  were not run: neither is in this wave's files nor reads them.
+
+### Where wave T stopped
+
+All 212 files of `~/.cache/learnloop-csweep/t/order.list` are handled; the last is `tests/test_commitments.py`.
+Commits: `4797b3fc2c`, `65734f4e34`, `b8671af831`, `8789080af5`, then this record. No vault note was regenerated
+(the landing does that). The tooling (`commit.sh` with `BASE=1d282203cc`, `show.py`, `tally.py`, `strscan*.py`,
+`chk.sh`, the edit scripts under `specs/`, `runseq.sh`, the run lists and logs) is in
+`~/.cache/learnloop-csweep/t/`.
+
+## Wave U
+
+Scope: the next batch of `test_*.py` files under `tests/`, at base `1d282203cc` (waves A to S landed), in the order of
+`~/.cache/learnloop-csweep/u/order.list`: from `tests/test_common_repair_delivery.py` to
+`tests/test_facet_authority_review.py` (213 files, every one read; 181 edited; 1,160 flagged blocks). One commit per
+group of files, then this record. The method, the proofs and the decisions are waves O and P's (tooling copied to
+`~/.cache/learnloop-csweep/u/`: `commit.sh`, `scanall.py`, `show.py`, `strscan.py`, `strscan2.py`, `reflow.py`,
+`tally.py`, `runseq.sh`, with the worktree path and `BASE=1d282203cc`; `proof.py` unchanged). New this wave: `chk.sh`
+(added lines over 120 characters, and closing-quote lines removed or added, in the working diff), `fixlong.py`
+(rewraps a full-line comment run that holds a line over 120 characters and prints it before and after),
+`specs/hdr.py` (replaces `# -- <id> ----` section headers by a title, keeping each line's length), `extra.py` (a
+second scan per group for words the tally's regex misses: "verify", "reopened", "findings", "landing", "on main",
+"stage", bare step ids) and `kept.py` (the kept blocks that are not directives, for a second read). Every replacement
+was written by hand as a `rep()` spec under `specs/` (`u01.py` to `u29.py`) and read in the diff.
+
+- No name changed: test files, functions, fixtures, classes, markers and parametrize ids keep their names even when
+  they carry a stage id (`test_curriculum_c1_fix_round2.py`, `test_e0_review_round4.py`, `test_f1_*`, `test_h2_*`,
+  `test_m10_*`, `test_k5_12_*`, `test_gc1_*`, `test_dl2_rw4b_keyed_pick_check.py`), because node ids seed pinned draws
+  and ledgers and docs cite them. No data string changed (assert messages, skip and xfail reasons, expected report
+  headings); the ones that carry provenance are listed below.
+- Before any edit, every way a test or script reads another test file's text was looked for. `show.py` flagged 32 of
+  the 213 files for `__file__`, `getsource`, `__doc__`, `BaseModel` or `model_json_schema`: every `__file__` is a path
+  lookup (goldens, fixtures, `src/`, migrations, review artifacts), `getsource` in `test_e0_review_round8.py` reads
+  two `src/` modules, and the two `BaseModel` subclasses (`test_diagnose_review_spend.py`'s `Answer`,
+  `test_connection_reuse.py`'s local models) carry no docstring that changed. No file in the batch reads its own or
+  another file's `__doc__`, and the one with a `--write` main (`test_effective_defaults_golden.py`) checks
+  `sys.argv` only. Every file's name was looked up in `tests/`, `scripts/`, `src/` and the desktop's sources: the
+  references are imports, `tests/goldens/structure.toml`'s list of stage-named test files (names), the evidence-cutoff
+  census's `proof` rows (function names, read by AST), `test_sqlite_file_copies.py`'s audited copy calls (code lines)
+  and `scripts/refactor_measures.py`, whose test plumbing matches code lines (`T4_DYNAMIC_PATCHES`) and whose
+  head-fixture count reads lines naming the current head fixture (no touched comment names it). The stage-comment
+  ratchet reads `src/` only. No test or script hashes a touched file or counts its comments.
+
+### Files touched
+
+At the base, by the tally's rule (`tally.py` with `BASE=1d282203cc`; a block is kept when its exact text is still in
+the file):
+
+| Group | Files | Edited | Flagged blocks | Rewritten or deleted | Kept |
+|---|---|---|---|---|---|
+| `test_common_repair_delivery` to `test_daily_plan_reentry` | 60 | 54 | 370 | 296 | 74 |
+| `test_daily_plan_review_regressions` to `test_diagnostic_probe_value` | 58 | 52 | 320 | 259 | 61 |
+| `test_diagnostic_review_policy` to `test_e1_worker` | 42 | 34 | 196 | 136 | 60 |
+| `test_e2e_codex_mock` to `test_facet_authority_review` | 53 | 41 | 274 | 191 | 83 |
+| all | 213 | 181 | 1,160 | 882 | 278 |
+
+Of the 278 kept blocks, 71 are `# noqa` directives. The 32 files read and not edited: `test_concept_animation_service`,
+`test_concept_animation_store`, `test_concept_animation_validator`, `test_concepts`, `test_confusable_concepts`,
+`test_contract_readmission`, `test_data_capture_migration`, `test_data_capture_report`, `test_data_capture_successor`,
+`test_debug_advance`, `test_deliverable_work_claim`, `test_diagnosis_journey_golden`, `test_display_accounting`,
+`test_doctor`, `test_due_queue_golden`, `test_due_queue_stages`, `test_e1_gpu_meter`, `test_e1_harness`,
+`test_e1_supplement`, `test_e1_worker`, `test_e2e_tui`, `test_episode_posterior_fold`, `test_evaluation`,
+`test_evidence_config`, `test_evidence_cutoff_census`, `test_evidence_cutoff`, `test_evidence_cutoff_readers`,
+`test_evidence_order_migration`, `test_exam_calibration`, `test_exam_pool`, `test_exam_pool_strata_retired` and
+`test_exercise_authoring` (each `.py`): their flagged blocks are directives, version tags, the predecessor, domain
+words ("follow-up", "review" as FSRS, "no longer" in a state), measurements or record pointers.
+
+### What the ids named
+
+- Review files whose docstring listed findings ("F1: ... was released", "Final verify F12: ...", "Identity review
+  F3: ...", "Review round 4, R4-S11 (FR3-3's residue): ...", "Medium 3 (K0 to K1): ...") now state the case each test
+  holds; where the finding was phrased as the defect ("a cache hit re-anchored the signal onto y1 and bound the
+  inventory to B, which then counted as marked"), the rewrite says what would happen without the guard ("a cache hit
+  that re-anchored the signal onto y1 ... would count B as marked"). Section headers that named only an id (`-- F7
+  --`, `-- High 3: ...`, `-- Medium 10: ...`, `-- M1 --`, `-- L4 --`, `-- N2: ...`, `-- Codex review fixes --`,
+  `-- fix round 5 (orchestrator rulings; Codex verify of fix round 4, F1-F4) --`) name what their tests hold:
+  `test_e0_review_round1.py`'s eighteen headers, for example, became "protected text never reaches a service copy or
+  a batch", "a metered request is sent and reserved at its output budget", ... "vector stores: torn appends, cached
+  queries, concurrent writers"; `test_compare_sources_keep.py`'s round headers became "a keep reached through another
+  ask or the tutor; source objects on every read" and so on.
+- Stage ids that stood for a feature name it, as wave P did: C0a/C0b/C1/C2/C2b/C3 (the coverage judge, the
+  deliverable's scope and path, the curriculum's path in the plan, the linked notes, the vault's notes, the syllabus
+  scoping), RW7a/RW7b (the reading paths, the reading guide), CA3/CA4/CA5a/CA6 (the compare scope, the table by
+  point, the correspondence, side by side), RW4a/RW4b/RW4d (the library compare and its keep), RW5d P2 (the sketch
+  tier), RW6b (the Reader's automatic follow-ups), DL0/DL1/DL2 (the start, the daily plan, the intent control), RO5's
+  check arm (the randomized check arm), A1/A6 in the measurement tests (conjunctive items, trace observations), A4/A5
+  (contrast pairs, discrimination profiles), §3.0 (the persona gate), A6 in the diagnosis tests (a surfaced belief's
+  withdrawal), C1a (the narrow rule), T6 (the source-retrieval tutor), U4's rule (`from_furthest`, the
+  furthest-reading order), Slice 2 T5/T7/R3, Phase 1/5a/5b and Slice 1 M2 in the embedding tests (the concept and
+  repair recipes, the neighbours, fields per kind, the facet/item recipes, the skeleton recipe, the dossier fields,
+  the diagnosis split's database-backed kinds), M2/M2a (the phone), S1.4a (embeddings on). Gate ids (G2, G3, G9-G13,
+  G18, G43, G-C1 to G-C4) became the guarantee: "finite", "learner picks win", "no origin, no filter", "no keep, no
+  write", "no request names exam material".
+- Spec sections, plan items, option and question ids, ledgers of a review ("§5.8.2", "§3.A4", "plan item 6.4",
+  "spec_p4 §6, §16.3", "design §A.2", "invariant 11", "Q10, option a", "owner Q7", "the review's T61-4", "U-028",
+  "(ING §2.2)"), refactor steps and arcs ("refactor step J3", "refactor C4", "Arc B close fix round", "D2a",
+  "refactor B1"), reviewer names ("Codex review F5", "Sol verify V2 (ruling R3)", "the orchestrator verified"), and
+  dated owner decisions ("owner 2026-10-23", "(owner, 2026-10-13)", "Owner decision P6", "Re-plan 2026-10-22") went;
+  where a sentence quoted the spec, the quote became a plain statement.
+- History phrased against a fix ("Before the fix ...", "Pre-fix ...", "used to ...", "as before", "today's",
+  "landed on main") states the invariant: `test_effective_observation.py`'s "Before the fix ``certainty_lcb`` only
+  averaged Dirichlet DRAWS ..." is "Were ``certainty_lcb`` to average only Dirichlet DRAWS ... a uniform
+  interpretation would leak positive certification mass"; `test_daily_loop_reentry_cap.py`'s "Daily-loop audit
+  2026-10-11: the welcome-back "N refreshers" did not limit the queue" is "The welcome-back "N refreshers" limits the
+  queue"; `test_evidence_reading_successor.py`'s "mvp-0.60, today: replay read 0.0 as missing ..." is "mvp-0.60:
+  replay reads 0.0 as missing ...".
+
+### Stale claims fixed
+
+- `test_daily_plan_kill_switch.py`: "``router.enabled`` does not exist on this base (router R0/R2 are unmerged), so the
+  router rows plug a fake router chooser into the §6.8 seam exactly as R2 will" (the file tests `router_on` itself) now
+  says the fake chooser plugs into the plan's policy seam where the router's own chooser plugs in.
+- `test_e0_review_round4_followup.py`: the docstring's "the paid run refuses to start unless the Codex tool lockdown
+  ... and E0's Codex roles run through its locked-down turn" (its own test builds no Codex client) and the comment
+  "only the system arms' OpenRouter Haiku route is pending verification" (the next assertion finds no unverified
+  price) now say what holds; `test_e0_review_round5.py`'s "(price pending verification)" and "two different
+  labellers" likewise (both label passes are Sonnet 5.5, independent requests).
+- `test_e0_budget.py`: "$25 across every paid call" (the cap the test asserts is 40) is "one cap across every paid
+  call".
+- `test_diagnostic_probe_value.py`: "the successor's pure probe evaluator (G2 step 4, unserved)" (the probe router's
+  learner lane serves it, as the same file's import pin says) lost "unserved".
+- `test_diagnosis_input_provenance_landing.py`: "the follow-up ("one context capture point") fixes" now names the
+  capture tag the next paragraph already called it.
+
+### What was kept, and why
+
+- `# noqa` directives (71 blocks); version tags and the floor terms; the algorithm predecessor and successor; the
+  vault's owner, the owner lane and the owner's vaults; "follow-up" and FSRS "review" as domain words.
+- Ledger row pointers (`ledger H6-2`, `D-4`, `D-5`, `D-8`, `D-17`, `RDX-8`, and the evidence-reading file's `G3-1`,
+  `ER-2`, `K5-3`, `K5-8`, `K5-11`, `K5-12` beside the tests named for them), record pointers under `docs/reviews/`
+  (`exam-protection-identity.md`, `exam-protection-codex-review.md`, `curriculum-c0b-scope-path.md`,
+  `diagnosis-input-provenance.md`, `refactor-g2-design.md` §4, `refactor-dfb.md` §0, `refactor-h1.md`) and the tree
+  hashes a golden or a reproduction runs on (`3988cf778`, `808dc9c01`, `bbe340ce9`, `e8d261405`, `883b8da11`,
+  `bfdf35d21`, `499bd3ebd`, `34d6b8abe`, `f948926d`, `a60fd8ead7`, `d154f85e`).
+- Names the code itself uses: U-018 (the depth transition's structural gate, named in `cli/depth.py` and the
+  parameter registry), E5/E7 (the diagnosis report's sections), Tier 1 (`tier1_decider`), router R1/R2, P1 hypotheses
+  and P2 golden-path commitments, the E0/E1 experiments and their arms and rules (D0-D3, R0-R5, S1-S4, S3g), the T8
+  report and its pre-registration, the M1 review run, the C3 rung, the `E4_*` anchors, C4 receipts and the
+  `exam_material` rule numbers, K0/K1 as state labels in the curriculum tests.
+- Access and check dates of external contracts (`test_e0_review_round7.py`'s "read 2026-10-23" for the Perplexity
+  reference, the verified prices' `2026-10-21`/`2026-10-22`), the measured incidents a test reproduces (the paid run
+  that failed its Perplexity canaries, plan `e0_a47534fecc49ded5`; the paid run whose backfill left 177 of 337
+  records unembedded) and the owner's desktop GPU set dated 2026-10-23 in `test_e1_worker.py` (a measurement).
+- `test_decider_agreement.py:39` "A T1 / text-gap executor's rendered distribution": T1 is not explained in the file
+  or in `decider_judgments`, so it was left rather than guessed.
+
+### Where I was unsure
+
+Rewrites whose wording rests on an inference from the test body or the source rather than a line that states it
+(line numbers at the fourth commit):
+
+- `test_compare_keep_switch_off.py:61-81`: the feature names for RW7a, RW5a, C2b, CA3, CA4, CA5a and CA6 are read off
+  the `set_config` key under each comment.
+- `test_compare_methods.py:200`: the section header is made from the test names below it.
+- `test_contract_commissioning.py:5-9` (the mechanism sentence) and `test_contract_reachability.py:3-4` ("a
+  measurement found 43 such attempts").
+- `test_contrast_pairs.py:352`: "D1 has proposed retiring this distinction" became "Coarsening proposes retiring it",
+  from `DEFER_COARSENING` on the next line.
+- `test_curriculum_c3_exam_scoping.py:8-11, 327`: G-C1 and G-C3 named from the `test_gc1_*`/`test_gc3_*` tests; what
+  G-C2 was is not in the file.
+- `test_daily_plan_rpc.py:65, 133` and `test_daily_plan_reentry.py:79`: "# D1 on a fresh vault", "# D3" and "# D11"
+  became "the default on a fresh vault", "keep going's default" and "the re-entry's item cap", from the asserted
+  values and the module docstrings.
+- `test_curriculum_c1_plan_follows_path.py:212`, `test_exam_protection_landing.py:1, 5, 68` and
+  `test_exam_protection_identity.py:1139`: "U4's rule/reading step/order" as `from_furthest` and the furthest-reading
+  step, from `_step(c1, from_furthest=False)`.
+- `test_depth_transition.py:245`: "step-7 events" as milestone/transition events, from the comment above it.
+- `test_diagnosis_adjudication.py:511`: "The join key B4 compares" became "an evaluation compares".
+- `test_diagnosis_embeddings.py:117` and `test_diagnosis_reports.py:193`: "S1.4a on" as embeddings on (the reports
+  vault calls `enable_embeddings`; the embeddings test's vault was not traced further).
+- `test_diagnostic_augmentation.py:193`: "the shipped C3 rung" became "the default C3 rung"; the clause about an
+  unwound promotion went.
+- `test_diagnostic_pack.py:90`: "(U-028 provenance)" became "(provenance)"; U-028 is in no source file.
+- `test_e0_budget.py:39`: "# owner raised the cap, 2026-10-22" became "# the pinned cap, above the $25 envelope".
+- `test_demonstrated_needs_certification_not_a_number.py:1`: "WB3's labels" as the desks' labels (the reading path,
+  the knowledge map and the wrap-up named below it).
+
+### Data strings left for the follow-up
+
+- `test_compare_keep_switch_off.py:119`: the skip reason "RW4d's RPCs do not exist on the base tree".
+- `test_daily_plan_kill_switch.py:135`: the strict xfail reason "D2b2 finding (ledger D-17): RO5's randomized check is
+  gated on [router_objective] alone ... DL1's pair never had".
+- `test_diagnosis_input_provenance_landing.py:210, 212`: `F2_REASON` and `F3_REASON`, "final verify F2 (reopened):
+  ..." and "final verify F3 (reopened): ..." (strict xfail reasons).
+- `test_data_capture_landing_review.py:197`: the assertion message "past the sweep's window (R6)".
+- `test_diagnose_review.py:292`: the expected heading "# Slice 1 M1 offline review report", which is
+  `diagnosis/offline_review/report.py:959`'s output (and `diagnosis/split/reports.py:300` writes "# Slice 1 M2
+  report"): a source change first.
+- Test names carrying stage or finding ids are names, kept by rule (`test_f20_*`, `test_h1_*`, `test_m14_*`,
+  `test_k5_12_*`, `test_every_metered_pin_carries_exactly_the_orchestrator_verified_price`, ...).
+
+### Proof and tests
+
+Proof (`python3 proof.py 1d282203cc` over every changed file, after the fourth commit):
+
+    proof: 181/181 files comment/docstring-only vs 1d282203cc
+
+The only files changed are those 181 `test_*.py` files. `commit.sh` ran the proof and `uv run --no-sync ruff check` on
+each group's files before its commit ("All checks passed!" each time). Tests, each run at most 20 files, `-n 2`,
+`-m "not arc_close"`, in a 4 GB scope (`MemoryMax=4G`, `MemorySwapMax=1G`), one at a time (`runseq.sh`), on committed
+code with no edit to a file while a run that included it was going. The runs are every edited file itself (181),
+then the tests that read other files' text, then the three tests run alone:
+
+- first group (54 files, three runs): "484 passed in 78.24s (0:01:18)"; "173 passed in 72.82s (0:01:12)"; "155
+  passed, 9 skipped, 1 xfailed in 50.85s";
+- second group (52 files, three runs): "337 passed in 45.43s"; "338 passed in 76.12s (0:01:16)"; "215 passed, 2
+  xfailed in 34.36s";
+- third group (34 files, two runs): "237 passed in 22.70s"; "233 passed in 31.19s";
+- fourth group (41 files, three runs): "202 passed, 1 xfailed in 56.11s"; "357 passed in 58.46s"; "114 passed in
+  14.82s";
+- `test_test_layout.py`, `test_structure_ratchets.py`, `test_public_tip_guards.py`, `test_sqlite_file_copies.py`,
+  `test_notes_never_read.py`, `test_affected_tests.py`, `test_cli_help_snapshot.py`,
+  `test_config_digests_are_provenance.py`, `test_evidence_cutoff_census.py`: "79 passed in 76.61s (0:01:16)";
+- `test_architecture.py` alone: "18 passed in 27.59s"; `test_identity_pins.py` alone: "376 passed in 17.50s";
+  `test_lesson_steps_ls2_census.py` alone: "9 passed in 24.09s";
+- in all, 3,327 passed, 9 skipped, 4 xfailed (the strict xfails the files declare), nothing failed.
+
+### Slips, and how they were caught
+
+- Several rewrites ran past 120 characters (`test_contrast_pairs.py`, `test_coverage_rollup.py`, the curriculum
+  landing and follow-up files, `test_daily_plan_build.py`, `test_daily_plan_kill_switch.py`, the review regressions,
+  `test_deferred_regrade.py`, `test_exam_protection_identity.py` and others, mostly where "RO5's check arm" became "The
+  randomized check arm"); `chk.sh` after every spec caught each, and the paragraph was rewrapped (`fixlong.py` for
+  comment runs, `reflow.py` or by hand for docstrings) and read.
+- One `reflow.py` call on `test_daily_loop_start_minutes.py` pulled a docstring's closing quotes onto its last text
+  line; `chk.sh`'s closing-quote count showed it at once and it was put back before the commit. No other closing-quote
+  line moved.
+- A spec entry in `u27.py` replaced a line with itself and matched nothing; `rep()` refused the whole file before
+  writing, and the entry was removed.
+- The `(E0 admission refuses unverified prices; fix round 4)` line was first fixed in a few E0 files only; a grep over
+  `tests/` found it in two more before the third commit.
+- The tally's regex misses "verify", "reopened", "findings", "landing", "on main" and "stage <name>"; `extra.py` run
+  over each group before its commit found about a dozen more blocks (in `test_diagnosis_input_provenance*.py`,
+  `test_dual_authority_administration.py`'s test docstrings, `test_data_capture_a4_delayed_completion.py`,
+  `test_e0_review_round3.py`, `test_evsi_multisim.py` and others), rewritten in the same commits.
+- The fourth commit's message first named U-018, which is in the second group; it was amended before anything else was
+  committed (message only).
+- No code or data string changed in any commit: the proof held each time.
+
+### Where wave U stopped
+
+All 213 files of `~/.cache/learnloop-csweep/u/order.list` are handled: the last file is
+`tests/test_facet_authority_review.py`. Commits: `0f94530cb4` (test_common_repair_delivery to test_daily_plan_reentry),
+`47f5cf9d2d` (test_daily_plan_review_regressions to test_diagnostic_probe_value), `b04294bab9`
+(test_diagnostic_review_policy to test_e1_worker), `8da1465310` (test_e2e_codex_mock to test_facet_authority_review),
+then this record. No vault note was regenerated (the landing does that).
+
+The tooling (`chk.sh`, `fixlong.py`, `extra.py`, `kept.py`, the specs under `specs/`, `commit.sh`, `tally.py`,
+`runseq.sh`, the run lists and logs) is in `~/.cache/learnloop-csweep/u/`.

@@ -457,11 +457,11 @@ def _insert_attempt(connection, *, attempt_id: str, attempt_type: str, session_i
 
 
 def test_a_retried_import_replays_the_object_it_already_wrote(tmp_path, monkeypatch):
-    """Review round 3, FR3-9 / FR3-21: an import whose backdated answers committed, the process stopped before the
-    chronological replay (here the replay itself refuses, as a fence refusal or a crash would), is retried: every
-    question is skipped as already imported, and the retry still replays the learning object those answers are on
-    (failed before: nothing new was seeded, so nothing was replayed, and the live state kept the import applied
-    after the later practice it precedes). The answer already committed is the durable marker."""
+    """An import whose backdated answers committed, the process stopped before the chronological replay (here the
+    replay itself refuses, as a fence refusal or a crash would), is retried: every question is skipped as already
+    imported, and the retry still replays the learning object those answers are on (replaying only what it newly
+    seeded, it would replay nothing, and the live state would keep the import applied after the later practice it
+    precedes). The answer already committed is the durable marker."""
 
     from learnloop.goals import exam_seeding
 
@@ -490,11 +490,11 @@ def test_a_retried_import_replays_the_object_it_already_wrote(tmp_path, monkeypa
 
 
 def test_a_retried_import_finds_its_answers_by_their_import_identity_and_replays_their_own_object(tmp_path, monkeypatch):
-    """Review round 4, R4-S10 (FR3-9 / FR3-21's residue): the already-imported answer is found by its durable import
-    identity (the item, the import's attempt type, the exam date), not among the item's newest 1,000 answers, and the
-    retry replays the learning object that answer was written under, not the item's current one. Failed before: with
-    1,000 later answers on the item the import was written again, and an item moved to another object between the
-    refused import and its retry had that other object replayed."""
+    """The already-imported answer is found by its durable import identity (the item, the import's attempt type, the
+    exam date), not among the item's newest 1,000 answers, and the retry replays the learning object that answer was
+    written under, not the item's current one. Otherwise, with 1,000 later answers on the item the import would be
+    written again, and an item moved to another object between the refused import and its retry would have that
+    other object replayed."""
 
     from learnloop.goals import exam_seeding
 

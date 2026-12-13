@@ -1,4 +1,4 @@
-"""The dead-table drop (refactor step J2): five tables no code reads or writes go, and a database in which any of
+"""The dead-table drop: five tables no code reads or writes go, and a database in which any of
 them holds a row is refused unchanged instead of being emptied.
 
 The number is the migration's file name alone (``MIGRATION``).

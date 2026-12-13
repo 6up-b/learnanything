@@ -1,4 +1,4 @@
-"""M1 desktop destinations record routes only after their durable success."""
+"""Desktop capture destinations record routes only after their durable success."""
 from __future__ import annotations
 
 import json
@@ -25,8 +25,8 @@ from tests.sidecar_quick_add_helpers import _seed_extraction
 from tests.sidecar_tutor_qa_helpers import _TutorServer, _tutor_vault
 from tests.capture_desktop_helpers import _capture, _context
 
-# The legacy Codex HTTP adapter is refused by the tool lockdown (hardening round 2,
-# H3); these tests drive an in-process HTTP server through it as a provider double.
+# The legacy Codex HTTP adapter is refused by the tool lockdown; these tests drive an in-process HTTP server
+# through it as a provider double.
 pytestmark = pytest.mark.usefixtures("legacy_codex_http_double")
 
 

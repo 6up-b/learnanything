@@ -1,4 +1,4 @@
-"""EVSI calibration composed with router R1 (migrations 181 and 184 on main).
+"""EVSI calibration composed with router R1 (migrations 181 and 184).
 
 R1's ``router_decisions`` / ``router_outcomes`` exist on every migrated vault,
 so the calibration report's router adapter reads the real tables, not a stand-in.
@@ -9,7 +9,7 @@ answer) describe the offer, not the presentation, so they never hide the
 attempt the presentation's own binding names: the ledgers decide.
 
 An explored probe (R1 at mvp-0.15 admits probe near-ties to the seeded
-exploration) carries the R1 review F4 marker on its presentation; its forecast
+exploration) carries the ``scheduler_exploration`` marker on its presentation; its forecast
 records the same marker, so the receipt never presents a drawn check as the
 EIG choice.
 """
@@ -210,7 +210,7 @@ def test_an_explored_probes_forecast_says_the_scheduler_drew_it(tmp_path, tickin
     session_id = repository.create_session(
         energy=None, sleep_quality=None, available_minutes=30, notes_md_path=None
     )
-    # The draw lands on the runner-up probe (R1's own F4 test setup).
+    # The draw lands on the runner-up probe (as in R1's own exploration test).
     monkeypatch.setattr(scheduler_module, "_exploration_draws", lambda *_a, **_k: (0.0, 0.0))
     queue = serve_due_queue(vault, repository, session=SchedulerSession(session_id=session_id))
     assert queue[0].components.get("exploration_selected") == 1.0

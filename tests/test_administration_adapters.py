@@ -1,4 +1,4 @@
-"""P1 step 5 -- purpose-specific administration adapters (§3.10, §9.4, §9.2, rule 4)."""
+"""Purpose-specific administration adapters."""
 
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ def repo(tmp_path):
 
 
 def _administration(repo, purpose):
-    """A real P0 administration row under a family of the given purpose."""
+    """A real administration row under a family of the given purpose."""
 
     family_id = repo.ensure_activity_family(purpose=purpose, legacy_kind=None, title=purpose, clock=CLOCK)
     card_id = repo.ensure_activity_card(family_id=family_id, clock=CLOCK)
@@ -49,7 +49,7 @@ def _administration(repo, purpose):
     return family_id, card_id, cv, admin_id
 
 
-# --- §9.4 purpose matrix: same response, four purposes, exact deltas ----------
+# --- purpose matrix: same response, four purposes, exact deltas ---------------
 
 def test_purpose_matrix_effects(repo):
     expected = {
@@ -68,7 +68,7 @@ def test_purpose_matrix_effects(repo):
     }
     for purpose, exp in expected.items():
         eff = AA.resolve_adapter(purpose).effects(eligible=True, failed=False)
-        # Familiarity is full exposure under every purpose (§3.10 last column).
+        # Familiarity is full exposure under every purpose.
         assert eff.records_full_exposure is True
         for key, value in exp.items():
             assert getattr(eff, key) == value, (purpose, key)
@@ -114,7 +114,7 @@ def test_diagnostic_episode_requires_committed_presentation():
 
 def test_practice_effects_never_touch_a_probe_episode(repo):
     # A practice adapter produces no frozen-episode evidence -- a cold practice
-    # response cannot update an open probe episode (invariant 8, §9.4).
+    # response cannot update an open probe episode.
     eff = AA.resolve_adapter("practice").effects(eligible=True, failed=True)
     assert eff.evidence_class != "frozen_episode_only"
 
@@ -129,7 +129,7 @@ def test_purpose_mismatch_rejected():
         AA.resolve_adapter("reading")
 
 
-# --- §7.5 fail-safe: projection error never raises into the writer ------------
+# --- fail-safe: projection error never raises into the writer -----------------
 
 def test_project_administration_is_fail_safe_on_missing_administration(repo):
     result = AA.project_administration(

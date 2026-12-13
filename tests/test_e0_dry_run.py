@@ -15,7 +15,7 @@ from tests.e0_fakes import FAKE_KEYS, build_e0_vault
 
 from tests.e0_fakes import verified_prices  # noqa: F401 - the fixture below
 
-#: Every metered pin priced as verified (E0 admission refuses unverified prices; fix round 4).
+#: Every metered pin priced as verified (E0 admission refuses unverified prices).
 pytestmark = pytest.mark.usefixtures("verified_prices")
 
 
@@ -65,7 +65,7 @@ def test_the_plan_has_every_arm_question_count_estimate_and_key_state(tmp_path):
     assert {row["arm"] for row in plan["embedding_arms"]} == {
         "R1", "R2", "R3", "R4_grouped", "R4_singleton", "R4_independent", "R5_grouped", "R5_singleton",
         "R5_independent"}
-    # The system arms and, since the re-plan (2026-10-22), their OpenRouter Haiku source-route requests.
+    # The system arms and their OpenRouter Haiku source-route requests.
     assert {row["arm"] for row in plan["system_arms"]} == {"R0", "R1_service", "R0_llm", "R1_service_llm"}
     assert set(plan["delivery_arms"]) == {"D0", "D1", "D2", "D3"}
     # Every role but the system arms' source-route pin, which the system rows price.

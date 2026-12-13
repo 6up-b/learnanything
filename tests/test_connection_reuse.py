@@ -400,7 +400,7 @@ def test_a_remembered_json_schema_is_the_real_one_and_a_caller_cannot_change_it(
     assert Model.model_json_schema(by_alias=False) == lane._production_json_schema(Model, by_alias=False)
 
 
-# -- what can escape a checkout (Codex review F4) ------------------------------------------------------------------
+# -- what can escape a checkout ------------------------------------------------------------------------------------
 
 
 def test_a_cursors_connection_is_the_proxy_not_the_raw_handle(tmp_path):

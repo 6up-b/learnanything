@@ -1,12 +1,12 @@
-"""The E0 re-plan (owner 2026-10-22, orchestrator ruling): the Messages API roles, no Codex, fakes only.
+"""E0's Messages API roles, with no Codex, fakes only.
 
 E0's LLM roles post directly to the Anthropic Messages API through the
 experiment-only ``anthropic_api`` transport: a body grammar with no
 ``tools``, one admitted POST per request at its hard maximum charge, usage
 from the response, the key in one header only, allowlisted errors. Two
-different labellers and a different adjudicator; the system arms'
-production source routes go to OpenRouter's Claude Haiku 5.5 (price pending
-verification); E0 makes no Codex call at all.
+independent label passes and a different adjudicator; the system arms'
+production source routes go to OpenRouter's Claude Haiku 5.5; E0 makes no
+Codex call at all.
 
 No network: a socket guard refuses any connection; every HTTP exchange goes
 to an in-process fake server."""
@@ -194,14 +194,14 @@ def test_the_key_is_in_one_header_only_and_errors_are_allowlisted(tmp_path, capl
 
 def test_two_independent_labellers_a_different_adjudicator_and_no_codex_role():
     role = pins.ROLE_PINS
-    # Relabel round (owner 2026-10-23, "Sonnet both + rubric"): both label passes
-    # are Sonnet 5.5 (independent requests, own orders); the adjudicator differs.
+    # Both label passes are Sonnet 5.5 (independent requests, own orders); the
+    # adjudicator differs.
     assert role["label_a"].model == role["label_b"].model == "claude-sonnet-5-5"
     for adjudicator in ("adjudicator", "judge_adjudicator"):
         assert role[adjudicator].model == "claude-opus-5-5"
         assert role[adjudicator].model not in {role["label_a"].model, role["label_b"].model}
     assert role["judge_adjudicator"].model not in {role["judge_a"].model, role["judge_b"].model}
-    assert role["writer"].model == "claude-sonnet-5-5"  # spec §5.1's strong writer
+    assert role["writer"].model == "claude-sonnet-5-5"  # the strong writer
     for name in ("context", "tutor", "judge_a", "judge_b"):
         assert role[name].model == "claude-haiku-5-5"
     for name, pin in role.items():
@@ -213,7 +213,7 @@ def test_two_independent_labellers_a_different_adjudicator_and_no_codex_role():
     assert role["context"].prices_for(100_001) == (0.50, 2.50)
     assert (role["writer"].input_price_per_million, role["writer"].output_price_per_million) == (2.0, 10.0)
     assert (role["adjudicator"].input_price_per_million, role["adjudicator"].output_price_per_million) == (4.0, 20.0)
-    # The OpenRouter Haiku route of the system arms, verified by the orchestrator on 2026-10-22.
+    # The OpenRouter Haiku route of the system arms, its price verified on 2026-10-22.
     verifier = role["system_verifier"]
     assert verifier.model == "anthropic/claude-haiku-5.5" and pins.price_problem(verifier) is None
     assert (verifier.price_verified.source_url, verifier.price_verified.checked_on) == (
@@ -344,14 +344,14 @@ def test_production_never_imports_the_messages_api_transport():
 
 
 def test_the_paid_preflight_passes_with_every_pin_verified_and_zero_codex(tmp_path):
-    """Owner decision 2026-10-22 ($40 cap, models kept): the paid CLI's checks
-    pass on a fresh plan, apart from the keys (absent in a dry run)."""
+    """With the $40 cap and the pinned models, the paid CLI's checks pass on a
+    fresh plan, apart from the keys (absent in a dry run)."""
 
     from learnloop.experiments.contextual_embeddings.boundary import require_no_codex_roles
     from learnloop.experiments.contextual_embeddings.runner import dry_run, require_paid_authorization
 
     assert pins.E0_CAP_USD == 40.0
-    # Re-split for the cumulative cap by the relabel round (2026-10-23).
+    # The allocation, split for the cumulative cap.
     assert pins.ALLOCATION_USD == {"embeddings": 0.25, "drafting_context": 0.85, "labels_audits": 33.00,
                                    "answers_verification": 5.90}
     assert sum(pins.ALLOCATION_USD.values()) == pytest.approx(40.0)
@@ -367,7 +367,7 @@ def test_the_paid_preflight_passes_with_every_pin_verified_and_zero_codex(tmp_pa
     assert set(plan["keys"].values()) == {"absent"}
 
 
-# -- several env files and the preflight-only mode (owner, 2026-10-22) --------------------
+# -- several env files and the preflight-only mode -----------------------------------------
 
 FAKE = {"ANTHROPIC_API_KEY": "sk-ant-fake-value-one-1111111111", "OPENROUTER_API_KEY": "sk-or-fake-value-2222222222",
         "PERPLEXITY_API_KEY": "pplx-fake-value-3333333333", "VOYAGE_API_KEY": "pa-fake-value-4444444444"}

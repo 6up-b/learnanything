@@ -1,9 +1,5 @@
-"""Adaptive difficulty AD2: the model, offline (spec_adaptive_difficulty_v1 §14 AD2, "The model").
-
-G-AD2-1..6, 9..13, 15..17 (the simulation gates G-AD2-7, 8, 14 and 18 are in
-``tests/test_ad23_sim.py``). Each failed before AD2 for the reason the spec
-names: no feature-based demand, no AD state, no replay of frozen inputs, no
-joint factor. Fakes only; no model is called.
+"""Adaptive difficulty: the model, offline (its simulation gates are in
+``tests/test_ad23_sim.py``). Fakes only; no model is called.
 """
 
 from __future__ import annotations
@@ -65,16 +61,12 @@ def _move(variance: float, demand: float, category: int) -> float:
     return _theta(bank) - before
 
 
-# -- G-AD2-1 ------------------------------------------------------------------------------------
-
-
 def test_trivial_success_barely_moves_ability():
-    """The core question (pre-registered with amendment A1): with the cell's posterior mean at
+    """The core question (pre-registered): with the cell's posterior mean at
     1.0, an unassisted success on an item whose features put its demand at -3.0 moves the mean
     by < 0.02, a success at demand ≈ 1.0 moves it by >= 0.2, and a failure on the trivial item
     moves it far more than the trivial success (>= 0.15 and 8x at the usable sd 0.74; >= 0.5 at
-    the cold-start variance). Fails before AD2: no feature-based demand exists (the canonical
-    path is difficulty-blind, G3)."""
+    the cold-start variance)."""
 
     usable = 0.74 ** 2
     trivial = _move(usable, -3.0, 2)
@@ -83,9 +75,6 @@ def test_trivial_success_barely_moves_ability():
     failure = _move(usable, -3.0, 0)
     assert failure <= -0.15 and abs(failure) >= 8 * trivial
     assert _move(P.COLD_START_VARIANCE, -3.0, 0) <= -0.5
-
-
-# -- G-AD2-2 ------------------------------------------------------------------------------------
 
 
 def _audit(paths, item_id: str, values: dict[str, str], at: str) -> None:
@@ -122,8 +111,7 @@ def _events(paths, settings=RP.ReplaySettings(), *, fallback: str | None = None)
 
 def test_overclaimed_features_do_not_lower_demand_estimate(tmp_path):
     """Audited features override stamped ones in the likelihood: an item stamped hard but audited
-    easy enters the update at its audited (easier) features. Fails before AD2: no replay reads the
-    frozen, audited tuple."""
+    easy enters the update at its audited (easier) features."""
 
     hard = {"complexity": 3, "transfer": "far", "scaffolding": "none", "span": "multi_step",
             "response": "long_constructed", "tools": ["closed_book"]}
@@ -140,9 +128,6 @@ def test_overclaimed_features_do_not_lower_demand_estimate(tmp_path):
     assert P.prior_demand(event.spec.features) < P.prior_demand(hard)
 
 
-# -- G-AD2-3 ------------------------------------------------------------------------------------
-
-
 def _flow(tmp_path, n=4, items=("pi_a1", "pi_a2", "pi_a3", "pi_a4", "pi_a5")):
     paths = ad23_vault(tmp_path, items=items)
     env, clock = env_for(paths, items=items)
@@ -153,7 +138,7 @@ def _flow(tmp_path, n=4, items=("pi_a1", "pi_a2", "pi_a3", "pi_a4", "pi_a5")):
 
 
 def test_rebuild_byte_identical(tmp_path):
-    """Two rebuilds of AD's DERIVED tables are byte-identical (§11.3). Fails before AD2: no tables."""
+    """Two rebuilds of AD's DERIVED tables are byte-identical."""
 
     paths, _env, _clock = _flow(tmp_path)
     vault = load_vault(paths.root)
@@ -169,7 +154,7 @@ def test_rebuild_byte_identical(tmp_path):
 
 
 def test_zero_model_calls(tmp_path, monkeypatch):
-    """The whole-vault rebuild (AD's replayers included) builds no model client (A1)."""
+    """The whole-vault rebuild (AD's replayers included) builds no model client."""
 
     from learnloop.substrate.rebuild_orchestrator import rebuild_all_derived_state
 
@@ -187,9 +172,6 @@ def test_zero_model_calls(tmp_path, monkeypatch):
     names = {r.name for r in result.replayers}
     assert {"adaptive_difficulty", "item_forecast_scores"} <= names
     assert rows(paths.sqlite_path, "SELECT COUNT(*) AS n FROM ad_state")[0]["n"] > 0
-
-
-# -- G-AD2-4 ------------------------------------------------------------------------------------
 
 
 EVIDENCE_TABLES = {
@@ -214,7 +196,7 @@ def _evidence(paths):
 def test_ad_never_writes_evidence(tmp_path):
     """Evidence, mastery, facet recall, FSRS and the capability ledger are byte-identical with AD on
     vs off on the same answers, and AD's own rebuild changes none of them; an import-linter contract
-    keeps the AD package away from the evidence writers (A2, §11.3)."""
+    keeps the AD package away from the evidence writers."""
 
     import tomllib
     from pathlib import Path
@@ -244,11 +226,8 @@ def test_ad_never_writes_evidence(tmp_path):
     assert _evidence(on) == before
 
 
-# -- G-AD2-5 ------------------------------------------------------------------------------------
-
-
 def test_self_report_and_held_grades_excluded(tmp_path):
-    """A ``self_report`` row never enters (D8) and a grade held for review never updates."""
+    """A ``self_report`` row never enters and a grade held for review never updates."""
 
     paths, _env, _clock = _flow(tmp_path, n=2)
     events = _events(paths)
@@ -275,7 +254,7 @@ def test_held_grade_excluded(tmp_path, monkeypatch):
 
 
 def test_repeat_surface_attempts_excluded(tmp_path):
-    """Only the first graded attempt on a surface group updates the state (D10)."""
+    """Only the first graded attempt on a surface group updates the state."""
 
     paths, env, clock = _flow(tmp_path, n=1)
     first = next(e for e in _events(paths).attempts if e.eligible)
@@ -283,9 +262,6 @@ def test_repeat_surface_attempts_excluded(tmp_path):
     answer(paths, first.practice_item_id, correct=True, clock=clock)
     repeat = [e for e in _events(paths).attempts if e.practice_item_id == first.practice_item_id]
     assert len(repeat) == 2 and repeat[1].reason == "repeat_surface" and not repeat[1].eligible
-
-
-# -- G-AD2-6 ------------------------------------------------------------------------------------
 
 
 def test_rating_subarm_off_is_identical_to_base():
@@ -304,13 +280,10 @@ def test_rating_subarm_off_is_identical_to_base():
     assert not np.array_equal(tapped.mu[:, tapped.index["G:s"]], with_arm.mu[:, with_arm.index["G:s"]])
 
 
-# -- G-AD2-9 ------------------------------------------------------------------------------------
-
-
 @pytest.mark.parametrize("m,v,g", [(0.5, 0.8, 0.0), (1.8, 0.3, 0.0), (-0.4, 2.0, 0.0), (1.0, 0.5, 0.76),
                                    (3.0, 0.2, 0.0)])
 def test_band_probability_exact(m, v, g):
-    """``P_band`` (§5.7) matches 10⁶-draw Monte Carlo within 1e-3, a band edge outside ``F_x``'s
+    """``P_band`` matches 10⁶-draw Monte Carlo within 1e-3, a band edge outside ``F_x``'s
     range included (a guess floor above 0.70 reaches the band only from its lower edge)."""
 
     exact = float(M.band_probability(np.array([m]), np.array([v]), g, (0.70, 0.80))[0])
@@ -319,9 +292,6 @@ def test_band_probability_exact(m, v, g):
     success = M.residual_success(eta, g)
     mc = float(np.mean((success >= 0.70) & (success <= 0.80)))
     assert abs(exact - mc) < 1e-3
-
-
-# -- G-AD2-10 -----------------------------------------------------------------------------------
 
 
 def _brute(mu_e: float, v_e: float, link: dict[str, float], *, category: int, rating: str, joint: bool) -> tuple[float, float]:
@@ -349,14 +319,13 @@ def _brute(mu_e: float, v_e: float, link: dict[str, float], *, category: int, ra
 
 def test_joint_attempt_factor_integrates_residual_once():
     """With a rating present, the update matches brute-force joint integration over ``ε_i`` within
-    1e-6, and differs from the product of separately marginalized factors (one joint factor,
-    §5.6 step 4)."""
+    1e-6, and differs from the product of separately marginalized factors (one joint factor)."""
 
     bank = M.Bank([P.LO_VIEW_POINT], rating=True)
     view = View(bank, subject_view=False)
     view.ensure(SPEC, 0.0)
     # A posterior state (the cell's sd 1 after some answers). At the cold-start variance the
-    # spec's 32-node rule's error in the posterior variance is ~1e-6 itself (review §2, D-quad).
+    # 32-node rule's error in the posterior variance is ~1e-6 itself.
     for name in ("G:s", "F:f", "E:f:retrieval"):
         i = bank.index[name]
         bank.S[:, i, i] = 1.0 / 3.0
@@ -377,9 +346,6 @@ def test_joint_attempt_factor_integrates_residual_once():
     assert abs(separate[0] - joint[0]) > 1e-3
 
 
-# -- G-AD2-11 -----------------------------------------------------------------------------------
-
-
 def test_link_parameters_always_valid():
     """For any ``(c_1, d̃, ρ̃)`` the rating category probabilities lie in [0, 1] and sum to 1."""
 
@@ -390,9 +356,6 @@ def test_link_parameters_always_valid():
         probs = M.rating_probabilities(eta, rho_t, c1, d_t)
         assert all(-1e-12 <= value <= 1.0 + 1e-12 for value in probs.values())
         assert abs(sum(probs.values()) - 1.0) < 1e-12
-
-
-# -- G-AD2-12 -----------------------------------------------------------------------------------
 
 
 def _claim(paths, *, source: str, scope_type: str, scope_id: str | None, level: float, at: str) -> None:
@@ -406,7 +369,7 @@ def _claim(paths, *, source: str, scope_type: str, scope_id: str | None, level: 
 
 def test_claims_applied_at_created_at_and_request_claims_excluded(tmp_path):
     """A claim never moves an attempt that precedes it, and ``rung_variant_request`` and
-    ``learner_report`` claims never enter the state (D8)."""
+    ``learner_report`` claims never enter the state."""
 
     paths, _env, clock = _flow(tmp_path, n=2)
     baseline = RP.run(_events(paths))
@@ -436,11 +399,8 @@ def test_claims_applied_at_created_at_and_request_claims_excluded(tmp_path):
     assert claimed.subject.bank.state_hash() != plain
 
 
-# -- G-AD2-13 -----------------------------------------------------------------------------------
-
-
 def test_warmth_uses_only_pre_serve_exposures(tmp_path):
-    """An exposure after the serve never changes ``w_t`` or the receipt's ``p`` (§5.4)."""
+    """An exposure after the serve never changes ``w_t`` or the receipt's ``p``."""
 
     items = ("pi_w1", "pi_w2")
     paths = ad23_vault(tmp_path, items=items)
@@ -467,13 +427,10 @@ def test_warmth_uses_only_pre_serve_exposures(tmp_path):
     assert RP._warmth(exposures, LO, RP.days(event.served_at), None) > 0.0
 
 
-# -- G-AD2-15 -----------------------------------------------------------------------------------
-
-
 def test_unknown_hint_timing_never_read_as_after_work():
     """A success with ordinary hints and no marker, and one with a help-equivalent question and no
     progress marker, are both censored ``{0, 1}``; with ``draft_started`` they are category 1, with
-    ``no_draft`` category 0 (§5.3)."""
+    ``no_draft`` category 0."""
 
     hint_unknown = O.AttemptFacts(correctness=1.0, hints_used=1)
     question_unknown = O.AttemptFacts(correctness=1.0, help_questions=(O.HelpQuestion(None, None),))
@@ -497,15 +454,12 @@ def test_unknown_hint_timing_through_the_replay(tmp_path):
     assert event.category == M.CENSORED
 
 
-# -- G-AD2-16 -----------------------------------------------------------------------------------
-
-
 def test_replay_uses_frozen_inputs_and_explicit_history(tmp_path):
     """Each attempt's factor is built from its ``item_serve_inputs`` row, never the current item; a
     historical attempt resolves ``exact``, else ``reconstructed_current`` under AD's history
-    fallback (``adaptive_difficulty.history_fallback``, ``current_content`` by default, owner
-    decision 2026-10-19), or ``excluded`` with it set to ``exclude``; an ``excluded`` attempt never
-    updates (§7.5). Field's own ``legacy_fallback`` is untouched."""
+    fallback (``adaptive_difficulty.history_fallback``, ``current_content`` by default), or
+    ``excluded`` with it set to ``exclude``; an ``excluded`` attempt never updates. Field's own
+    ``legacy_fallback`` is untouched."""
 
     import yaml
 
@@ -531,12 +485,9 @@ def test_replay_uses_frozen_inputs_and_explicit_history(tmp_path):
     assert resolved.input_status == "reconstructed_current"
 
 
-# -- G-AD2-17 -----------------------------------------------------------------------------------
-
-
 def test_pre_exposed_presentation_excluded_from_update_and_scoring(tmp_path):
     """A reveal sum at the auto-prime threshold before ``served_at`` removes the item from ``P_c``,
-    sets ``pre_exposed``, and the attempt neither updates nor is scored (§5.3)."""
+    sets ``pre_exposed``, and the attempt neither updates nor is scored."""
 
     from learnloop.adaptive_difficulty.scoring import score_rows
 
@@ -576,7 +527,7 @@ def test_surface_group_mirrors_the_projection():
 
     from tests.owner_vaults import tracked_fixture_databases
 
-    # The tracked fixture vaults' items (conic-sections left the tip in S0).
+    # The tracked fixture vaults' items.
     paths = sorted(
         path
         for database in tracked_fixture_databases()

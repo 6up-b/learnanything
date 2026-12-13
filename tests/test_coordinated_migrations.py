@@ -1,5 +1,5 @@
 """Only the vault's migration coordinator upgrades a vault's database
-(docs/reviews/exam-protection-identity.md, "F3 final").
+(docs/reviews/exam-protection-identity.md).
 
 Upgrading a vault has a vault-level step: under the vault mutation lock,
 ``learnloop.migration_coordinator.migrate_vault`` applies the migrations and
@@ -137,8 +137,7 @@ def test_a_bare_repository_refuses_to_upgrade_and_leaves_the_database_as_it_was(
 
 def test_a_bare_repository_still_creates_a_database_and_attaches_a_current_one(tmp_path):
     """Creating a database upgrades nothing (no vault data to qualify), and a
-    current database is attached as before: tests and path-only tools keep
-    working."""
+    current database is attached: tests and path-only tools keep working."""
 
     head = {migration.version for migration in discover_migrations()}
     sqlite_path = tmp_path / "new.sqlite"
@@ -194,10 +193,9 @@ def test_vault_repository_upgrades_a_vault_that_is_behind_through_the_coordinato
     assert newest.version in applied_versions(paths.sqlite_path)
 
 
-# --- F8: the rule enforced at run time ----------------------------------------------------
+# --- the rule enforced at run time --------------------------------------------------------
 #
-# Codex verify of the coordinated-migration rule, F8 [Medium]: the source scan
-# above misses indirect calls (an assignment alias, getattr, a wrapper, a
+# The source scan above misses indirect calls (an assignment alias, getattr, a wrapper, a
 # subclass). So the upgrade itself refuses unless it runs under a named
 # allowance (``db.migrate.upgrade_allowance``): the coordinator's, an offline
 # review's scratch copy, or the test suite's fixture. The scan stays as the
@@ -360,7 +358,7 @@ def test_f8_the_coordinator_upgrades_under_its_allowance_and_qualifies(exam_book
     _older_build_with_membership(exam_book, _EXAM_MEMBER)
     # The older build lacks the ledger's migration (204), not the newest one
     # (205, diagnosis input provenance, and 206, saved diagnosis forecasts,
-    # landed after it).
+    # come after it).
     newest = next(migration.version for migration in discover_migrations()
                   if migration.name == "source_held_out_signal_marks")
     assert newest not in applied_versions(repo.sqlite_path)

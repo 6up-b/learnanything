@@ -56,7 +56,7 @@ def test_legacy_criterion_compiles_to_mode_default_capability():
 
 def test_inference_mass_sums_to_evidence_mass_across_rubric():
     # Two criteria splitting a 4-point rubric earn total pseudo-mass == evidence
-    # mass of the attempt type (§5.4 launch allocation rule).
+    # mass of the attempt type (the launch allocation rule).
     evidence_mass = 1.0
     rubric_total = 4.0
     c1 = criterion_pseudo_mass(3.0, rubric_total, evidence_mass)

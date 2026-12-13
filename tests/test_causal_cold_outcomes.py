@@ -1,4 +1,4 @@
-"""Migration 145: typed §4.3 dispositions for the repair lane's cold channel.
+"""Migration 145: typed dispositions for the repair lane's cold channel.
 
 Every terminal disposition of a cold-verification opportunity lands a typed
 row — expiry, decline-shaped unmeasurability, same-surface reuse, assisted

@@ -1,5 +1,5 @@
-"""P4 step 1 -- ControllerSnapshot determinism, hash stability, bounded reads, and
-no cold-answer leakage (spec_p4 §3.1, §16.10; design §F)."""
+"""ControllerSnapshot determinism, hash stability, bounded reads, and no
+cold-answer leakage."""
 
 from __future__ import annotations
 
@@ -52,7 +52,7 @@ def test_snapshot_persists_deduped_on_content_hash(wired):
 
 
 def test_snapshot_construction_is_bounded_no_per_candidate_query(wired):
-    """§3.1 operability bar: the read count is independent of candidate count."""
+    """Operability bar: the read count is independent of candidate count."""
 
     vault, repo = wired
 

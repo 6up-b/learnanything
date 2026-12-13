@@ -1,9 +1,9 @@
-"""Data capture A1-A6: the Codex review's findings F1-F8, each reproduced first.
+"""Data capture: eight failure modes, each reproduced first.
 
-F1 ordinary Reader activity still got a cold label; F2 a measurement consumed before its window; F3 rejected
-probes' likelihood inputs; F4 goal expansion enrolling retroactively; F5 reading time counted twice; F6 the report
-comparing different endpoints across arms; F7 a lost measurement reported as due; F8 receipts committed apart from
-their decisions. Fakes only; no network.
+Ordinary Reader activity getting a cold label; a measurement consumed before its window; rejected probes losing
+their likelihood inputs; goal expansion enrolling retroactively; reading time counted twice; the report comparing
+different endpoints across arms; a lost measurement reported as due; receipts committed apart from their decisions.
+Fakes only; no network.
 """
 
 from __future__ import annotations
@@ -83,7 +83,7 @@ def _derive(repository, version=RO.OUTCOME_VERSION_V3):
             reader_exposures=store.reading_receipts(connection) if version == RO.OUTCOME_VERSION_V3 else None)}
 
 
-# -- F1: ordinary Reader activity is an exposure for every reader of the definition ----------------------------
+# -- ordinary Reader activity is an exposure for every reader of the definition --------------------------------
 
 
 class _View:
@@ -181,7 +181,7 @@ def test_f1_ad_reads_a_span_exposure_on_the_lo_as_the_router_does(world):
     assert _derive(repository)["d1"]["r_cold_status"] == "pending"
 
 
-# -- F2: a measurement can satisfy the decision it measures ------------------------------------------------------
+# -- a measurement can satisfy the decision it measures ----------------------------------------------------------
 
 
 def test_f2_a_check_already_due_is_not_shared_with_a_decision_it_cannot_measure(tmp_path):
@@ -279,7 +279,7 @@ def test_f2_a_cold_answer_is_answered_as_before(tmp_path):
     assert not [event for event in events if event["reason"] == M.ANSWER_NOT_DELAYED]
 
 
-# -- F3: a rejected probe keeps its likelihood inputs --------------------------------------------------------------
+# -- a rejected probe keeps its likelihood inputs ------------------------------------------------------------------
 
 
 def test_f3_every_evaluated_probe_keeps_its_forecast_in_the_receipt_only(tmp_path, monkeypatch):
@@ -311,7 +311,7 @@ def test_f3_a_build_with_no_valued_probe_keeps_no_forecasts():
     assert voi.candidate_forecasts([]) == []
 
 
-# -- F4: membership is read from the contract, not from today's scope ----------------------------------------------
+# -- membership is read from the contract, not from today's scope --------------------------------------------------
 
 
 def _goal(vault, *, concept):
@@ -390,7 +390,7 @@ def test_f4_a_goal_whose_contract_never_covered_the_lo_does_not_enroll_it(world)
     assert row.goal is None
 
 
-# -- F5: an interval is counted once ---------------------------------------------------------------------------------
+# -- an interval is counted once -------------------------------------------------------------------------------------
 
 
 def _reading_block(repository, block, *, start, end, lo=LO):
@@ -456,7 +456,7 @@ def test_f5_two_overlapping_blocks_count_their_union(world):
     assert _metric(world).elapsed_minutes == pytest.approx(30.0)
 
 
-# -- F6: the report compares one endpoint across arms ----------------------------------------------------------------
+# -- the report compares one endpoint across arms --------------------------------------------------------------------
 
 
 def _row(decision_id, *, status, detail):
@@ -495,7 +495,7 @@ def test_f6_the_text_report_names_both(world, monkeypatch):
     assert "objective, by arm" in text and "action-bound" in text and "practice: {'observed': 1}" in text
 
 
-# -- F7: a lost measurement stays visible; a later offer restores it -------------------------------------------------
+# -- a lost measurement stays visible; a later offer restores it -----------------------------------------------------
 
 
 def _state_event(state, at, reason=""):
@@ -550,7 +550,7 @@ def test_f7_the_report_counts_a_replaced_check_as_unavailable(tmp_path):
     assert section["unavailable_reasons"] == {M.CHECK_REPLACED: 1}
 
 
-# -- F8: a receipt commits with its decision ---------------------------------------------------------------------------
+# -- a receipt commits with its decision -------------------------------------------------------------------------------
 
 
 def _spy_on_commit(monkeypatch, path, seen):

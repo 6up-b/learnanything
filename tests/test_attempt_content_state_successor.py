@@ -1,15 +1,13 @@
-"""Mobile PR-4's successor (mvp-0.37; mvp-0.36 on its branch, renumbered at landing after the kept
-replaced claims' mvp-0.36): a live attempt writes only its scheduling columns.
+"""The attempt-content successor (mvp-0.37): a live attempt writes only its scheduling columns.
 
-Codex review F4 (``docs/reviews/mobile-pr3-pr4-codex-review.md``): the PR-4
-race fix (``tests/test_attempt_content_state_race.py``) also changes serving
-WITHOUT a concurrent writer. An item whose ``practice_item_state`` row is
-closed while its YAML is active (review-parked, measurement-superseded, a
-deactivation replay keeps) used to be reopened by an attempt on it, until the
-next content sync re-decided the flag; with the fix it stays closed, so the
-Today queue no longer serves it in that window. That is a change to which
-items are served (the playbook's 2026-10-17 rule), so it is a successor with a
-kill switch (gone once every vault was past the tag):
+The race fix (``tests/test_attempt_content_state_race.py``;
+``docs/reviews/mobile-pr3-pr4-codex-review.md``) also changes serving WITHOUT a
+concurrent writer. An item whose ``practice_item_state`` row is closed while its
+YAML is active (review-parked, measurement-superseded, a deactivation replay
+keeps) would otherwise be reopened by an attempt on it, until the next content
+sync re-decided the flag; it stays closed, so the Today queue does not serve it
+in that window. That is a change to which items are served
+(docs/algorithm-change-playbook.md), so it is a successor:
 
 * the attempt keeps the closed row closed and its content hash as content
   sync wrote it;
@@ -80,7 +78,7 @@ def _served(vault, repository) -> bool:
 
 
 def _closed_then_answered(paths):
-    """The non-concurrent case F4 names: the row is closed while the YAML is
+    """The non-concurrent case: the row is closed while the YAML is
     active (a deactivation the sync rule keeps), then an answer on the item is
     submitted with no other writer in between."""
 
@@ -98,8 +96,7 @@ def _closed_then_answered(paths):
 
 
 def test_mvp037_is_one_constant_after_mvp036():
-    # Built as mvp-0.36 after mvp-0.35; the kept replaced claims' mvp-0.36 landed first, so the landing renumbered it.
-    # The cold-retry reschedule's mvp-0.38, Reader RW6b's mvp-0.39 and curriculum C1's mvp-0.40 (the latest) follow it (and keep it).
+    # The next link after the kept replaced claims' mvp-0.36; the later tags keep it.
     assert SUCCESSOR_CHAIN[-53:-50] == (ONE_ASK_ALGORITHM_VERSION, PREDECESSOR, TAG) == ("mvp-0.35", "mvp-0.36", "mvp-0.37")
     assert SUCCESSOR_CHAIN[-1] == LATEST_ALGORITHM_VERSION == "mvp-0.87"
 

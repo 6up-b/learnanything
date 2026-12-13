@@ -1,4 +1,4 @@
-"""An honest wait (the first evening, step 6): while a book is got ready and its questions are written, the facts
+"""An honest wait: while a book is got ready and its questions are written, the facts
 a waiting screen shows, each recorded when it happened.
 
 - a streamed request's output, through the real plan stream on a fake clock: none yet, advancing, a long silence,

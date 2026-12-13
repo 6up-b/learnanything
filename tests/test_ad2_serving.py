@@ -1,9 +1,6 @@
-"""Adaptive difficulty AD2: the serving (spec_adaptive_difficulty_v1 §14 AD2, "The serving"; G-AD2-19..31).
+"""Adaptive difficulty: the serving.
 
-Each failed before AD2 for the reason the spec names: no slot draw (the plan
-served its planned item), no ``ad_selections``, no deferral (a displaced item
-returned to the pool), the generation prompt carried the band instruction. All
-through the real plan engine on synthetic plan vaults; fakes only, no model call.
+All through the real plan engine on synthetic plan vaults; fakes only, no model call.
 """
 
 from __future__ import annotations
@@ -60,9 +57,6 @@ def _serve_rows(paths) -> list[dict[str, Any]]:
     return selections(paths, kind="serve")
 
 
-# -- G-AD2-19 -----------------------------------------------------------------------------------
-
-
 def test_propensity_recomputes_from_logged_row(tmp_path):
     """A draw's propensities recompute exactly from its logged row (scores, constants, seed)."""
 
@@ -106,13 +100,10 @@ def test_seed_reproduces_draw():
     assert len(draws) > 1  # the near-tie set and the overlap share randomize
 
 
-# -- G-AD2-20 -----------------------------------------------------------------------------------
-
-
 def test_generation_prompt_has_no_band_language_under_successor(tmp_path):
     """Under the successor, the prompt asks for an item AT the
-    commissioned point and drops every band instruction and the target's band field (§7.1).
-    Fails before AD2: the prompt told the model to calibrate to the 70-85% band."""
+    commissioned point and drops every band instruction and the target's band field (none tells
+    the model to calibrate to the 70-85% band)."""
 
     from learnloop.adaptive_difficulty.generation import CONTRACT_TEXT
 
@@ -141,10 +132,7 @@ def test_generation_prompt_has_no_band_language_under_successor(tmp_path):
         assert not selections(other)
 
 
-# -- G-AD2-21 -----------------------------------------------------------------------------------
-
-
-#: An active DL2 commitment for the identity runs (the compose fix round, L4): the LO under Master and
+#: An active intent commitment for the identity runs: the LO under Master and
 #: one sibling paused, so intent orders admission and withholds an item (it is not inert).
 IDENTITY_COMMITMENTS = (("learning_object", LO, "master"), ("practice_item", "pi_e3", "pause"))
 
@@ -173,7 +161,7 @@ def _served_sequence(tmp_path, name: str, *, version: str, ad: str, commitments=
 
 def test_selection_switch_off_restores_lane_order(tmp_path):
     """With ``selection = false`` the plan, its order and every served item are the predecessor's
-    (``mvp-0.29``, DL2's intent) exactly, with an active commitment so intent is not inert, and no
+    (``mvp-0.29``, with the intent control) exactly, with an active commitment so intent is not inert, and no
     draw is written; with it on, AD substitutes the hard slot."""
 
     kw = {"commitments": IDENTITY_COMMITMENTS}
@@ -184,9 +172,6 @@ def test_selection_switch_off_restores_lane_order(tmp_path):
     assert on[2] and on[0][0]["practice_item_id"] != before[0][0]["practice_item_id"]
     # Intent acts in all three: the paused sibling is never served.
     assert all(step["practice_item_id"] != "pi_e3" for run in (before, off, on) for step in run[0])
-
-
-# -- G-AD2-22 -----------------------------------------------------------------------------------
 
 
 def _reserve_exam(monkeypatch, item_ids):
@@ -239,13 +224,9 @@ def test_coordination_requires_envelope(tmp_path):
     assert step["practice_item_id"] == "pi_h"
 
 
-# -- G-AD2-23 -----------------------------------------------------------------------------------
-
-
 def test_calibrate_mode_prefers_overlap_band():
-    """With ``max P_band < calibrate_below`` (0.25, amendment A17) the draw calibrates: the most
-    informative item of the overlap set (near-ties within 5% relative), mixed with the overlap
-    share (§6.2)."""
+    """With ``max P_band < calibrate_below`` (0.25) the draw calibrates: the most informative item
+    of the overlap set (near-ties within 5% relative), mixed with the overlap share."""
 
     scored = [S.Scored("a", 0.20, 0.60, 0.15), S.Scored("b", 0.24, 0.95, 0.40), S.Scored("c", 0.10, 0.70, 0.30),
               S.Scored("d", 0.10, 0.80, 0.296)]
@@ -267,11 +248,8 @@ def test_calibrate_with_empty_overlap_picks_nearest_to_band():
     assert tied == ("x",) and pi["x"] == 1.0  # y ties x at 0.05 from the band; ties by id
 
 
-# -- G-AD2-24 / G-AD2-29 --------------------------------------------------------------------------
-
-
 def test_joint_propensity_logged_with_router_block(tmp_path):
-    """The draw logs ``π_router`` beside ``π_AD`` and the pair's ``π_router · π_AD`` (§10.1)."""
+    """The draw logs ``π_router`` beside ``π_AD`` and the pair's ``π_router · π_AD``."""
 
     paths, env, _clock, record = _plan(tmp_path, ("pi_h", "pi_e1", "pi_e2"), features={"pi_h": HARD},
                                        config=ROUTER_STAGED)
@@ -316,14 +294,11 @@ def test_draw_after_block_choice_with_pair_propensity(tmp_path):
     assert kinds.index("item_substituted") < kinds.index("item_served")
 
 
-# -- G-AD2-25 -----------------------------------------------------------------------------------
-
-
 def test_commission_result_appended_never_mutates_selection(tmp_path):
     """A landed commissioned item gets an ``ad_commission_results`` receipt, ``in_band`` when its
     re-forecast ``p̄`` lies in ``[0.55, 0.90]`` and ``realized_out_of_band`` otherwise; the
     selection row is never mutated, and an out-of-band item, though in the pool, is not served
-    on account of the commission (§7.4)."""
+    on account of the commission."""
 
     from datetime import datetime
 
@@ -359,9 +334,6 @@ def test_commission_result_appended_never_mutates_selection(tmp_path):
     # The commission names no item to serve: no serve draw references it.
     assert commission["chosen_item_id"] is None
     assert all(row["chosen_item_id"] != "pi_land" or row["kind"] == "serve" for row in selections(paths))
-
-
-# -- G-AD2-26 -----------------------------------------------------------------------------------
 
 
 def test_serve_propensity_is_over_existing_items(tmp_path):
@@ -413,13 +385,10 @@ def test_empty_pool_commissions_at_generation(tmp_path):
     assert commission["cell_capability"] == plan.targets[0].rung.capability and commission["chosen_point"]
 
 
-# -- G-AD2-27 / G-AD2-28 --------------------------------------------------------------------------
-
-
 def test_item_over_block_budget_not_in_support(tmp_path):
     """An otherwise eligible item whose estimate exceeds the slot item's plus the slack is not in
     ``S``; after any substitution the block stays within 15 minutes and the plan within its
-    budget. Fails before AD2: no slot substitution existed."""
+    budget."""
 
     paths, env, _clock, record = _plan(tmp_path, ("pi_h", "pi_long", "pi_e1"), features={"pi_h": HARD},
                                        minutes={"pi_long": 6.0})
@@ -437,7 +406,7 @@ def test_support_respects_constraints_reversibility_and_admission(tmp_path, monk
     holding a reserved surface, one planned in another of today's plans, and a costlier item for a
     floor-admitted slot are never in ``S``. The refusal and the cold hold are real incumbent state
     (a learner's variant request still being authored; an open cold retry), computed by the plan in
-    its phase 2 (the final round's Low: no double at a boundary)."""
+    its phase 2 (no double at a boundary)."""
 
     from learnloop.daily_plan import slot_facts, staged_frame
 
@@ -485,9 +454,6 @@ def test_support_respects_constraints_reversibility_and_admission(tmp_path, monk
     assert "pi_ok" in support
 
 
-# -- G-AD2-30 -----------------------------------------------------------------------------------
-
-
 @pytest.mark.parametrize("change", ["exam_reserved", "cold_followup", "recent_reveal", "pre_exposure", "refused"])
 @pytest.mark.parametrize("who", ["slot", "other"])
 def test_support_rechecked_at_draw_slot_item_included(tmp_path, monkeypatch, change, who):
@@ -496,7 +462,7 @@ def test_support_rechecked_at_draw_slot_item_included(tmp_path, monkeypatch, cha
     within the cold retrieval delay, reached the pre-exposure threshold, or is refused on a fresh
     snapshot is not in ``S``. A slot item with no other candidate is displaced with
     ``ad_ineligible``, except in the pre-exposure-only case, served with ``mode = predecessor``
-    and ``π_AD = 1``. Fails before AD2: reconciliation re-checked only status and serving blocks."""
+    and ``π_AD = 1``."""
 
 
     items = ("pi_h", "pi_e1") if who == "other" else ("pi_h",)
@@ -541,9 +507,6 @@ def test_switch_off_serves_the_planned_item_whatever_changed(tmp_path):
     assert not selections(paths) and not block_events(paths, "item_displaced")
 
 
-# -- G-AD2-31 -----------------------------------------------------------------------------------
-
-
 def _advance_n(env: Any, paths: Any, clock: Any, n: int, *, answer_items: bool = True) -> list[dict[str, Any]]:
     steps = []
     for _ in range(n):
@@ -560,12 +523,12 @@ def _advance_n(env: Any, paths: Any, clock: Any, n: int, *, answer_items: bool =
 
 @pytest.mark.parametrize("router", ["off", "staged"])
 def test_ineligible_displacement_defers_until_condition_clears(tmp_path, router):
-    """The verify's scenario (final verify F10): a five-minute never-attempted ordinary item ``a``
+    """A five-minute never-attempted ordinary item ``a``
     with a partial reveal below the auto-prime threshold and no substitutes is displaced once with
     ``ad_ineligible`` (``recent_reveal``); across 20 further advances no block holds it, and with no
     other work the plan closes as complete; the projection never plans it; a keep-going plan the
-    same day excludes it; the plan record rebuilt from its events gives the same exclusion set.
-    Fails before AD2: a displaced item returned to the pool."""
+    same day excludes it; the plan record rebuilt from its events gives the same exclusion set:
+    a displaced item never returns to the pool."""
 
 
     config = ROUTER_OFF if router == "off" else ROUTER_STAGED
@@ -582,7 +545,7 @@ def test_ineligible_displacement_defers_until_condition_clears(tmp_path, router)
     rebuilt = load_records(env.repository, [plan.id])[0]
     assert rebuilt.exclusion_ids() == plan.exclusion_ids()
     # The deferral is folded from the plan's events, so the rebuilt record has it too; it reaches a
-    # pool only through the switch-aware context (Codex verify F13), never the exclusion set.
+    # pool only through the switch-aware context, never the exclusion set.
     assert rebuilt.ad_deferrals() == plan.ad_deferrals() and "pi_a" in rebuilt.ad_deferrals()
     extension = keep_going(env)
     assert all(item.practice_item_id != "pi_a" for block in extension.blocks for item in block.items)
@@ -668,7 +631,7 @@ def test_deferral_switch_off_serves_the_item(tmp_path):
 
 
 def test_why_this_item_names_the_draw_that_chose_it(tmp_path):
-    """§12: the served item's "why this item" line, by the draw's mode (here calibrate: a new
+    """The served item's "why this item" line, by the draw's mode (here calibrate: a new
     cell's posterior is too wide to target the band); none for an item no AD draw chose."""
 
     import learnloop_sidecar.handlers  # noqa: F401 - registers the RPCs

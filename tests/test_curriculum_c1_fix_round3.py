@@ -1,15 +1,16 @@
-"""Curriculum C1, fix round 3 (scoped verify 20261101-011719-nTKDJ1). Fail-first, one test group per
-verbatim finding:
+"""The curriculum's path in the plan: intent endings, the memo's inputs and coalescing. Fail-first,
+one test group per case:
 
-* **Medium 1** (intent): a prefetched, unread C1 reading whose source the learner pauses moves to
-  the fresh choice (C1's invariant runs before DL2's intent ending on a C1 plan), instead of DL2
-  ending it and the plan keeping the paused reading. A reading with history keeps DL2's ending.
-* **Medium 2** (memo inputs): the memo's fingerprint is the whole database (``PRAGMA data_version``
+* **Intent**: a prefetched, unread curriculum reading whose source the learner pauses moves to the
+  fresh choice (the curriculum's invariant runs before the intent control's ending on a curriculum
+  plan), instead of the intent control ending it and the plan keeping the paused reading. A
+  reading with history keeps the intent control's ending.
+* **Memo inputs**: the memo's fingerprint is the whole database (``PRAGMA data_version``
   of a watcher connection, and its own changes), plus the config, the dates, the goals' days left
   and the diagnosis waits crossed: a write to ``attempt_diagnoses`` or ``post_attempt_jobs`` alone,
   or a write from another connection, invalidates; a diagnosis wait running out invalidates with
   no write; repeated reads with no write hit, and a plan read that moves nothing writes nothing.
-* **Medium 3** (coalescing): the daily refresh and the Guide's worker claim the key of the inputs
+* **Coalescing**: the daily refresh and the Guide's worker claim the key of the inputs
   they prepared and send exactly those: K0 observed, K1 prepared, a concurrent Guide open for K1
   sends no second call (and the other way round).
 
@@ -34,7 +35,7 @@ from tests.rw7b_codex_review_fixes_helpers import _stage_reading
 from tests.curriculum_c1_fix_round3_helpers import _env, _raw
 
 
-# -- Medium 1: C1's invariant before DL2's intent ending -----------------------------------------------
+# -- the curriculum's invariant before the intent control's ending --------------------------------------
 
 
 def _pause_notes(ctx) -> None:
@@ -53,7 +54,7 @@ def test_m1_an_unread_c1_reading_on_a_paused_source_moves_to_the_fresh_choice(tm
     assert staged["reading"]["sectionId"] == "ch_det"
     _pause_notes(ctx)  # Lay stays readable
     step = call(ctx, "next_plan_item", {"sessionId": session_id, "serve": False})["step"]
-    # Withdrawn by C1's move (no intent ending), and the plan takes the fresh choice in Lay.
+    # Withdrawn by the curriculum's move (no intent ending), and the plan takes the fresh choice in Lay.
     assert _ended(c1.repository, staged["blockId"]) == [
         {"outcome": "displaced", "reason": "reading_path_off", "minutes_counted": 0.0}]
     split = _split(c1.repository)
@@ -79,7 +80,7 @@ def test_m1_a_paused_reading_with_history_keeps_dl2s_intent_ending(tmp_path, mon
     assert _at(split["reading"]) == ("ext_book", "ch_det") and "moves" not in split["reading_path"]
 
 
-# -- Medium 2: the whole database ------------------------------------------------------------------------
+# -- the whole database ----------------------------------------------------------------------------------
 
 
 JOB = ("INSERT INTO post_attempt_jobs(id, attempt_id, kind, job_key, attempt_completed_at, state, payload_json, "
@@ -168,7 +169,7 @@ def test_m2_the_memo_is_one_database_and_its_watcher_is_closed_on_forget(tmp_pat
     assert RC._WATCHER is None and RC._ENTRY is None
 
 
-# -- Medium 3: claim and send the same prepared inputs -------------------------------------------------
+# -- claim and send the same prepared inputs -----------------------------------------------------------
 
 
 def test_m3_k0_observed_k1_prepared_and_a_concurrent_guide_open_for_k1_send_one_call(tmp_path, monkeypatch):

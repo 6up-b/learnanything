@@ -1,13 +1,14 @@
-"""Pre-paid verify of 6b203def3 (SAFE TO RUN): the small round M1, M2, L1, L4, L7, fakes only.
+"""E0 safeguards before a paid run (SAFE TO RUN): no dotenv, headroom, redirects, the request gate
+and the run directory, fakes only.
 
-* M1: no E0 vault load reads a dotenv or ``settings.env`` (a LEARNLOOP_AI_PROVIDER
+* No E0 vault load reads a dotenv or ``settings.env`` (a LEARNLOOP_AI_PROVIDER
   there would re-route the copies' source routes mid-run).
-* M2: the re-allocation within the $40 cap leaves headroom above an Opus
+* The re-allocation within the $40 cap leaves headroom above an Opus
   reservation in labels and answers.
-* L1: the HTTPS transport never follows a redirect (the key header would be
+* The HTTPS transport never follows a redirect (the key header would be
   replayed); a 3xx is a contract failure, never retried.
-* L4: the Messages API client refuses to send without an active request gate.
-* L7: the paid run refuses a run directory outside fixtures-local.
+* The Messages API client refuses to send without an active request gate.
+* The paid run refuses a run directory outside fixtures-local.
 
 No network: a socket guard refuses any connection."""
 from __future__ import annotations
@@ -41,7 +42,7 @@ def no_network(monkeypatch):
     monkeypatch.setattr(socket, "create_connection", refuse)
 
 
-# -- M1 -----------------------------------------------------------------------------------
+# -- no dotenv ----------------------------------------------------------------------------
 
 
 def test_m1_no_e0_vault_load_reads_settings_env_or_a_copy_dotenv(tmp_path, monkeypatch):
@@ -69,12 +70,12 @@ def test_m1_no_e0_vault_load_reads_settings_env_or_a_copy_dotenv(tmp_path, monke
     assert handle.vault.config.ai.active_provider != "e0-test-provider"
 
 
-# -- M2 -----------------------------------------------------------------------------------
+# -- headroom within the cap --------------------------------------------------------------
 
 
 def test_m2_the_allocation_covers_each_expected_spend_with_headroom_above_an_opus_reservation():
-    """Since the relabel round (2026-10-23) the cap and allocations are
-    cumulative across authorizations, and the committed dry run (with
+    """The cap and allocations are cumulative across authorizations, and the
+    committed dry run (with
     ``--reuse-run``) prices the relabel from run 3's ledger: what is left of
     each category after run 3's spend covers its estimate with headroom above
     one Opus reservation in the two large categories."""
@@ -97,7 +98,7 @@ def test_m2_the_allocation_covers_each_expected_spend_with_headroom_above_an_opu
         assert category["remaining_usd"] - category["estimated_usd"] > one_reservation, name
 
 
-# -- L1 -----------------------------------------------------------------------------------
+# -- no redirect --------------------------------------------------------------------------
 
 
 def test_l1_the_transport_never_follows_a_redirect():
@@ -156,7 +157,7 @@ def test_l1_a_redirect_is_a_contract_failure_that_is_never_retried(tmp_path, mon
     assert failure.value.kind == "contract" and opener.calls == 1
 
 
-# -- L4 -----------------------------------------------------------------------------------
+# -- no send without a request gate -------------------------------------------------------
 
 
 def test_l4_the_messages_client_refuses_to_send_without_a_request_gate():
@@ -174,7 +175,7 @@ def test_l4_the_messages_client_refuses_to_send_without_a_request_gate():
     assert posts == []
 
 
-# -- L7 -----------------------------------------------------------------------------------
+# -- the run directory --------------------------------------------------------------------
 
 
 def test_l7_the_paid_run_refuses_a_run_directory_outside_fixtures_local(tmp_path):

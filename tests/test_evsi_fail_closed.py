@@ -1,4 +1,4 @@
-"""EVSI-1 hardening: the fail-closed input contracts (decision-value spec inv. 5/6).
+"""EVSI hardening: the fail-closed input contracts.
 
 Covers: a missing loss cell may never read as 0.0 (0.0 is the reserved
 "effective repair" value, so an omission would win argmin ties); a route-less

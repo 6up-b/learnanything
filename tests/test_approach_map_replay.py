@@ -1,8 +1,6 @@
-"""Adaptive hints H1 and H2a, G-H10: rebuild and replay make zero model and
-embedding calls with ``approach_maps`` and ``help_assists`` populated (H2a:
-server-written hints folded into an attempt too), and never read
-``approach_maps`` (spec_adaptive_hints_v1 standing constraint H6, §9 "No
-DERIVED table, so no replayer", §11 G-H10).
+"""Rebuild and replay make zero model and embedding calls with ``approach_maps``
+and ``help_assists`` populated (server-written hints folded into an attempt
+too), and never read ``approach_maps`` (no DERIVED table, so no replayer).
 
 The vault carries a stored map (built by a fake), a merged version, authored
 hint reveals and graded attempts. Every model and embedding client
@@ -45,7 +43,7 @@ def _populate(tmp_path: Path):
     for index in (0, 1):
         _call(ctx, "practice.record_hint_reveal", {"sessionId": session_id, "practiceItemId": ITEM,
                                                    "submissionId": "k1", "authoredIndex": index, "answerMd": ""})
-    # Adaptive hints H2a (G-H10 extended): two server-written hints, one of
+    # Two server-written hints, one of
     # them worked help, counted into the attempt by the submit's fold.
     from tests.hint_fakes import ChooserFake, WriterFake, prefer
 
@@ -93,7 +91,7 @@ def _forbid_clients(monkeypatch) -> None:
     monkeypatch.setattr(MB, "_route_client", forbidden)
     monkeypatch.setattr(MB, "build_map", forbidden)
     monkeypatch.setattr(MB, "merge_learner_routes", forbidden)
-    # Adaptive hints H2a: neither hint route is ever asked by replay.
+    # Neither hint route is ever asked by replay.
     from learnloop.hints import chooser as hint_chooser
     from learnloop.hints import service as hint_service
     from learnloop.hints import writer as hint_writer

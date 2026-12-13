@@ -1,4 +1,4 @@
-"""S1 (G4): the source-exercise arm proposes textbook exercises, never served, never held out."""
+"""The source-exercise arm proposes textbook exercises, never served, never held out."""
 from __future__ import annotations
 
 import json
@@ -165,9 +165,9 @@ def test_an_exercise_keeps_its_setup_and_its_unnumbered_lines(tmp_path):
 
 
 def test_exercise_paging_reaches_every_region_through_exhaustion(tmp_path, monkeypatch):
-    """F9 (Codex sources-build review): continuations re-read the same leading
-    pool and dropped the judged exercises only afterwards, so regions past the
-    first pool (and past the first retrieval depth) were never reached."""
+    """Continuations must not re-read the same leading pool and drop the judged
+    exercises only afterwards, or regions past the first pool (and past the
+    first retrieval depth) are never reached."""
 
     from tests import source_service_fakes
 

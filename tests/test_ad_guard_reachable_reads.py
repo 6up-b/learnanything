@@ -1,6 +1,6 @@
-"""Every table AD's reachable code can read is classified (the reachable-reads audit, 2026-10-27).
+"""Every table AD's reachable code can read is classified.
 
-The owner's probability vault failed ``upgrade --to mvp-0.35`` because field's serving attribution,
+A vault failed ``upgrade --to mvp-0.35`` because field's serving attribution,
 run inside the AD material view's rules, read ``scheduler_offer_receipts``, a table the AD guard's
 registry had not classified, on a branch (an attempt bound to a non-forced slate candidate) that no
 test vault took. Two checks close the class:
@@ -10,7 +10,7 @@ test vault took. Two checks close the class:
   takes every branch of field's serving attribution, names (on any branch) only tables the registry
   classifies (:mod:`tests.ad_reachable_reads`). Its negative control: the pipeline alone, whose
   vault never takes the learner-pick branch, still names ``scheduler_offer_receipts`` through
-  ``field.outcomes._serving``, so the scan would have caught this table before the owner's vault did;
+  ``field.outcomes._serving``, so the scan would have caught this table before a real vault did;
 * **dynamic, every branch**: over that vault, the AD replayer (``rebuild-derived-state``), the
   serve's snapshot, the prequential arms and ``ad report`` run with zero guard denials, and the
   view's attempt rows carry field's own serving labels (each one of the branches).
@@ -148,7 +148,7 @@ def _unclassified(named: dict[str, set[str]]) -> dict[str, list[str]]:
 
 
 #: The functions that run inside an operation OUTSIDE the rules and whose own SQL names a table
-#: that is neither neutral nor AD's own, each reviewed (the reachable-reads audit, 2026-10-27): a
+#: that is neither neutral nor AD's own, each reviewed: a
 #: raw read there would be refused and poison the operation, so each must never take that branch
 #: inside one. A function added here names why.
 UNRULED_REVIEWED: dict[str, str] = {
@@ -259,7 +259,7 @@ def test_the_scan_reads_sql_and_composed_table_names():
 
 
 def test_a_legacy_grade_interpretation_reads_its_pooled_alphas_with_zero_denials(tmp_path, observed):
-    """The scan's second finding, taken: an interpretation recorded before the shared certainty LCB
+    """An interpretation recorded before the shared certainty LCB
     was persisted (``shared_certainty_lcb`` NULL) has its calibration model's pooled alphas read by
     field's effective observations, inside the rules (``grader_calibration_alphas``). Failed
     before: the unclassified table poisoned the replay."""

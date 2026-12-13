@@ -287,7 +287,7 @@ def test_the_rollouts_refuse_typed_checks_and_this_path_refuses_untyped_ones():
                                         declined=offer)], draws=DRAWS, seed=SEED)
     with pytest.raises(ValueError, match="untyped commitments"):
         CV.evaluate(inputs, [lesson("old", commitments=((LO, 3.0),))], draws=DRAWS, seed=SEED)
-    # The G2 evaluator prices an offer's accepted branch with typed checks through this path's model (the
+    # The successor evaluator prices an offer's accepted branch with typed checks through this path's model (the
     # activation's adapter): its accepted value is this path's, not a refusal and not the rollouts' old credit.
     payload = DP.DiagnosticProbe(
         topic=LO, hypotheses=(DP.Hypothesis("h1", 0.9, DP.GAP), DP.Hypothesis(DP.OPEN_HYPOTHESIS, 0.1, DP.UNKNOWN)),

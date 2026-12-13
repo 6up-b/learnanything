@@ -146,7 +146,7 @@ def test_repair_class_divergence_locks_existing_hypothesis_set_with_other(
     need = repair_class_need_for_factor(repository, factor_id)
     assert need["repair_class_ids"] == ["repair:method", "repair:recall"]
     assert need["high_priority_diagnostic_need"]
-    # Wave 2: the raw block is now the typed `causal_repair_status` union. The
+    # The raw block is the typed `causal_repair_status` union. The
     # divergent factor has no reviewed-active discriminating instrument, so the
     # branch-specific repair is held pending review rather than served blind.
     with pytest.raises(RemediationBlocked) as blocked:
@@ -441,7 +441,7 @@ def test_cold_success_updates_repair_effect_not_diagnosis(tmp_path):
         )
 
 
-# --- P2 blind-bundle coherence (contract §3) --------------------------------
+# --- blind-bundle coherence -------------------------------------------------
 
 
 def _bundle(

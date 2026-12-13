@@ -1,4 +1,4 @@
-"""Document IR types, hashing, block roles, and repair composition (ING §2.2/§2.3/§2.6)."""
+"""Document IR types, hashing, block roles, and repair composition."""
 
 from __future__ import annotations
 
@@ -89,8 +89,8 @@ def _text_of(html, *, block_type="Text"):
 
 
 def test_marker_inline_math_becomes_dollar_delimited():
-    # Regression: tag stripping used to leave bare LaTeX (`A \cup B`) that no
-    # renderer can recognize as math (probability_v2 audit, 2026-07-21).
+    # Tag stripping must not leave bare LaTeX (`A \cup B`) that no renderer can
+    # recognize as math.
     text = _text_of("<p>the union <math display='inline'>A \\cup B</math> is the event</p>")
     assert text == "the union $A \\cup B$ is the event"
 
@@ -272,7 +272,7 @@ def test_pypdf_extractor_builds_units_from_embedded_outline(monkeypatch):
 
 
 def test_semantic_hash_stable_under_cosmetic_html_changes():
-    # Same normalized text, cosmetically different markup/whitespace → same hash (§2.2).
+    # Same normalized text, cosmetically different markup/whitespace → same hash.
     plain = [_block("s1", "An eigenvector of A satisfies", ordinal=1)]
     fussy = [
         DocumentBlock.build(
@@ -286,7 +286,7 @@ def test_semantic_hash_stable_under_cosmetic_html_changes():
 
 
 def test_semantic_hash_keeps_equation_content_verbatim():
-    # Math is kept verbatim: a LaTeX change *does* change the semantic hash (§2.2).
+    # Math is kept verbatim: a LaTeX change *does* change the semantic hash.
     one = [_block("s1", "$$Av = \\lambda v$$", block_type="Equation", ordinal=1)]
     two = [_block("s1", "$$A v = \\lambda v$$", block_type="Equation", ordinal=1)]
     assert semantic_hash(one) != semantic_hash(two)

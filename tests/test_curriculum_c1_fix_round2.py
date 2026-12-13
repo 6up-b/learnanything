@@ -1,22 +1,22 @@
-"""Curriculum C1, fix round 2 (scoped verify 20261101-003504-qjtNva): one invariant.
+"""The curriculum's path in the plan: one invariant.
 
 *While the plan's reading block has no reading history, it is whatever a fresh build would
-choose right now* (``engine._reading_follows_fresh_choice``). Each verbatim finding, fail-first:
+choose right now* (``engine._reading_follows_fresh_choice``). Each case, fail-first:
 
-* **Medium 1** (auto-completion): C1's reading staged, C1 off (RW7b offers none), the practice
-  exhausted (the plan completes), then RW7b off: the plan reopens with the order's reading. The
-  withdrawn C1 block is no reading of the plan.
-* **Medium 2** (refresh order): nearer A and farther B both stale; B refreshed first (the plan
+* **Auto-completion**: the curriculum's reading staged, the curriculum off (the reading guide
+  offers none), the practice exhausted (the plan completes), then the reading guide off: the plan
+  reopens with the order's reading. The withdrawn curriculum block is no reading of the plan.
+* **Refresh order**: nearer A and farther B both stale; B refreshed first (the plan
   takes B's step), then A: the plan ends on A's step, the nearest fresh path.
-* **Medium 3** (K0 to K1): the build reads the inputs at state K0; a coverage-side change moves
+* **K0 to K1**: the build reads the inputs at state K0; a coverage-side change moves
   the state to K1 and K1's judgment commits before the build looks its rows up. The fresh
   choice's fingerprint is taken before any input, so the next read takes K1's step.
-* **Medium 4** (Library reading): a prefetched, unstarted block the learner read part of in the
+* **Library reading**: a prefetched, unstarted block the learner read part of in the
   reader (``note_reading_progress``), or a staged section read through the Library before its
   block exists, is reading history: a refresh never moves it, and its minutes count.
-* **Medium 5** (one judgment): the Guide's judgment in flight and the day's first plan read (and
+* **One judgment**: the Guide's judgment in flight and the day's first plan read (and
   the other way round) send exactly one model call: one coalescing set.
-* **Low 6** (cost): a path judged but stale again ("stale after refresh") is not chosen afresh on
+* **Cost**: a path judged but stale again ("stale after refresh") is not chosen afresh on
   every read: the choice is memoized on its inputs' fingerprint (a spy counts it), and a read
   that moves nothing writes nothing.
 
@@ -54,7 +54,7 @@ def _record(c1):
     return E.latest_today(E.PlanEnv(load_vault(c1.paths.root), c1.repository))
 
 
-# -- Medium 1: auto-completion, then RW7b's switch off -------------------------------------------------
+# -- auto-completion, then the reading guide's switch off -----------------------------------------------
 
 
 EVERY_ENRICHMENT = {"ch_eigen": "enrichment", "ch_det": "enrichment", "ch_orth": "enrichment"}
@@ -65,11 +65,11 @@ def test_m1_auto_completed_after_c1_off_then_rw7b_off_reopens_with_the_orders_re
     ctx = context(c1.paths.root)
     session_id = call(ctx, "start_session", {"availableMinutes": 25})["sessionId"]
     staged = _stage_reading(ctx, session_id)
-    assert staged["reading"]["sectionId"] == "ch_det"  # C1's step; RW7b's path leaves the notes nothing
+    assert staged["reading"]["sectionId"] == "ch_det"  # the curriculum's; the guide's path gives the notes none
     built = _split(c1.repository)
     assert built["reading_path"]["predecessor"] is None
     assert _at(built["reading_path"]["rw7b"]["predecessor"]) == ("ext_book", "ch_eigen")
-    # C1 off: the fresh choice is RW7b's, which is no reading; the staged block is withdrawn.
+    # The curriculum off: the fresh choice is the reading guide's, which is no reading; the staged block is withdrawn.
     append_config_toml(c1.paths.root, CURRICULUM_OFF)
     ctx = context(c1.paths.root)
     assert _skip_to_done(ctx, session_id)["kind"] == "done"
@@ -78,7 +78,7 @@ def test_m1_auto_completed_after_c1_off_then_rw7b_off_reopens_with_the_orders_re
     closed = _plan_row(c1.repository)
     assert closed["status"] == "complete" and closed["stop_reason"] != "learner_stopped"
     assert _split(c1.repository)["reading"] is None
-    # RW7b's path off too: the order offers a reading, so the plan reopens with it.
+    # The reading guide off too: the order offers a reading, so the plan reopens with it.
     append_config_toml(c1.paths.root, GUIDE_OFF.replace("[reading_paths]\n", "\n[reading_paths]\n"))
     step = call(context(c1.paths.root), "next_plan_item", {"sessionId": session_id, "serve": True})["step"]
     assert step["kind"] == "reading" and step["reading"]["sectionId"] == "ch_eigen"
@@ -105,7 +105,7 @@ def test_m1_a_plan_the_learner_ended_stays_ended(tmp_path, monkeypatch):
     assert _plan_row(c1.repository) == ended and _split(c1.repository) == before
 
 
-# -- Medium 2: the farther deliverable refreshed first, then the nearer ---------------------------------
+# -- the farther deliverable refreshed first, then the nearer -------------------------------------------
 
 
 def test_m2_farther_refreshed_first_then_nearer_ends_on_the_nearer_step(tmp_path, monkeypatch):
@@ -141,7 +141,7 @@ def test_m2_farther_refreshed_first_then_nearer_ends_on_the_nearer_step(tmp_path
     assert receipt["move_count"] == 2
 
 
-# -- Medium 3: K0 read, K1 judged before the lookup ----------------------------------------------------
+# -- K0 read, K1 judged before the lookup --------------------------------------------------------------
 
 
 def test_m3_a_k1_judgment_committed_between_the_builds_inputs_and_its_lookup_is_taken(tmp_path, monkeypatch):
@@ -178,7 +178,7 @@ def test_m3_a_k1_judgment_committed_between_the_builds_inputs_and_its_lookup_is_
     assert _split(c1.repository) == split
 
 
-# -- Medium 4: reading progress is reading history ------------------------------------------------------
+# -- reading progress is reading history ----------------------------------------------------------------
 
 
 def test_m4_a_prefetched_block_read_in_the_reader_is_never_moved_and_its_minutes_count(tmp_path, monkeypatch):
@@ -227,7 +227,7 @@ def test_m4_a_staged_section_read_through_the_library_before_its_block_exists_is
     assert _split(c1.repository) == built
 
 
-# -- Medium 5: one judgment for the Guide and the daily refresh -----------------------------------------
+# -- one judgment for the Guide and the daily refresh ---------------------------------------------------
 
 
 def test_m5_a_plan_read_while_the_guides_judgment_runs_sends_no_second_call(tmp_path, monkeypatch):
@@ -274,7 +274,7 @@ def test_m5_a_guide_open_while_the_daily_refresh_runs_sends_no_second_call(tmp_p
     assert _at(_split(c1.repository)["reading"]) == ("ext_book", "ch_det")
 
 
-# -- Low 6: the fresh choice is memoized on its inputs ---------------------------------------------------
+# -- the fresh choice is memoized on its inputs ----------------------------------------------------------
 
 
 def test_l6_a_path_stale_after_its_refresh_is_not_chosen_afresh_on_every_read(tmp_path, monkeypatch):
@@ -377,6 +377,6 @@ def test_l6_a_choice_made_while_a_read_failed_is_never_kept(tmp_path, monkeypatc
     monkeypatch.setattr(DP, "effective_lines", boom)
     reloaded = E.PlanEnv(load_vault(c1.paths.root), c1.repository)  # another vault object: a miss
     _reading, receipt = E._remembered_fresh_reading(reloaded)
-    assert receipt["deliverable"]["status"] == "unreadable"  # a path that cannot be read: RW7b's
+    assert receipt["deliverable"]["status"] == "unreadable"  # a path that cannot be read: the reading guide's
     monkeypatch.setattr(DP, "effective_lines", lines)
     assert E._remembered_fresh_reading(reloaded)[1]["deliverable"]["status"] == "path"

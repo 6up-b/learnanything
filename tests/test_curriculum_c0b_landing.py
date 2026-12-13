@@ -1,15 +1,15 @@
-"""Curriculum C0b landing onto main: its interactions with Reader CA5a, CA3 and the
-mvp-0.38 cold-retry reschedule (docs/reviews/curriculum-c0b-scope-path.md, "Landing onto main").
+"""The deliverable's scope and path, with the Reader's correspondence, the compare scope and
+the mvp-0.38 cold-retry reschedule (docs/reviews/curriculum-c0b-scope-path.md).
 
-(i) CA5a's *not about this* (and C0a's corrections) with C0b's *also about…*: a
-    dismissal and an *also about* correction on the same section coexist, and both
-    stand through a coverage re-judgment and a path re-judgment.
-(ii) CA3's ``compare_scope`` Decider and C0b's scope resolver are separate routes
-    with separate caps; with ``curriculum.enabled`` off, CA3 reads exactly as with
-    no deliverable, CA5a is off (its data is ``curriculum.enabled``'s) and every C0b
-    RPC refuses.
-(iii) *Check me later* and *Am I ready?* create DL2 Check once commitments that the
-    mvp-0.38 cold-retry reschedule never touches (on and off are identical), and a
+(i) The correspondence's *not about this* (and the coverage judge's corrections) with the
+    deliverable's *also about…*: a dismissal and an *also about* correction on the same
+    section coexist, and both stand through a coverage re-judgment and a path re-judgment.
+(ii) The compare scope's ``compare_scope`` Decider and the deliverable's scope resolver are
+    separate routes with separate caps; with ``curriculum.enabled`` off, the compare scope
+    reads exactly as with no deliverable, the correspondence is off (its data is
+    ``curriculum.enabled``'s) and every deliverable RPC refuses.
+(iii) *Check me later* and *Am I ready?* create Check once commitments (the intent
+    control's) that the mvp-0.38 cold-retry reschedule never touches (on and off are identical), and a
     shadow rebuild is 0/0/0 with them present.
 
 Every model is a fake; nothing leaves the machine.
@@ -80,15 +80,15 @@ def test_i_a_dismissal_and_an_also_about_on_one_section_coexist_through_path_rej
     library = SC.Library(vault, repository)
     assert "lo_eigen" in SC.section_learning_objects(vault, repository, library, *ORIGIN)
 
-    # CA5a: *not about this* on the Lay hit of the open Chapter 5 (lo_eigen on lay_eigen).
+    # The correspondence: *not about this* on the Lay hit of the open Chapter 5 (lo_eigen on lay_eigen).
     SC.dismiss(vault, repository, ORIGIN, TARGET, operation_id="op_landing_0001")
-    # C0b: *also about…* on the same section, resolved to Determinants.
+    # The deliverable: *also about…* on the same section, resolved to Determinants.
     out = DL.also_about(vault, repository, *TARGET, "this one is also about determinants", client=DeliverableFake())
     assert out["status"] == "corrected" and out["learning_object_id"] == "lo_det"
     expected = {(*TARGET, "lo_eigen"): "not_about", (*TARGET, "lo_det"): "is_about"}
     assert {key: value for key, value in _newest_corrections(repository).items() if key[:2] == TARGET} == expected
 
-    # C0a re-judges both LOs (the correction made lo_det's state new); both learner rows still stand.
+    # The coverage judge re-judges both LOs (the correction made lo_det's state new); both learner rows still stand.
     cover_all(paths, repository, "lo_eigen", "lo_det", treatments={"5.1 Eigenvectors and eigenvalues": "applies"})
     vault = load_vault(paths.root)
     standing = SC.standing(vault, repository, SC.Library(vault, repository), ["lo_eigen", "lo_det"])
@@ -147,7 +147,7 @@ def test_ii_compare_scopes_cap_does_not_stop_the_resolver(tmp_path):
     goal_id = DL.create_deliverable(vault, repository, "eigenvalues for my midterm")["goal_id"]
     result = DL.resolve(load_vault(paths.root), repository, goal_id, client=fake)
     assert result.status == "ready" and fake.calls == 1
-    assert CS.calls_today(repository) == 1  # the resolver's call is not counted against CA3's allowance
+    assert CS.calls_today(repository) == 1  # the resolver's call is not counted against the compare scope's allowance
 
 
 def test_ii_the_curriculum_cap_does_not_stop_compare_scope(tmp_path):
@@ -180,10 +180,10 @@ def test_ii_curriculum_off_leaves_ca3_and_ca5a_as_with_no_deliverable(tmp_path):
     for paths in (with_deliverables, plain):
         set_config(paths.root, {("curriculum", "enabled"): False})
 
-    # The Reader's prompt contract (CA3's compareScope, CA5a's correspondence) is the same as with none.
+    # The Reader's prompt contract (compareScope, correspondence) is the same as with none.
     assert _contract(with_deliverables) == _contract(plain)
     assert "correspondence" not in call(context(plain.root), "reader.prompt_contract", {})  # curriculum's data: off
-    # CA3's reading runs exactly as with no deliverable.
+    # The compare scope's reading runs exactly as with no deliverable.
     readings = []
     for paths, repo in ((with_deliverables, repository), (plain, plain_repository)):
         vault = load_vault(paths.root)
@@ -192,7 +192,7 @@ def test_ii_curriculum_off_leaves_ca3_and_ca5a_as_with_no_deliverable(tmp_path):
                           client_factory=lambda decider=decider: decider)
         readings.append((reading.status, reading.intent, reading.source_ids, len(decider.calls)))
     assert readings[0] == readings[1] and readings[0][0] == "read"
-    # CA5a is off with the data it reads; every C0b RPC refuses.
+    # The correspondence is off with the data it reads; every deliverable RPC refuses.
     for name, params in (("reader.correspondents", {"extraction_id": "ext_book", "section_id": BOOK_EIGEN}),
                          ("curriculum.guide_slice", {"extraction_id": "ext_book"}),
                          ("curriculum.path", {"goal_id": created["goalId"]})):
@@ -204,7 +204,7 @@ def test_ii_curriculum_off_leaves_ca3_and_ca5a_as_with_no_deliverable(tmp_path):
 
 
 def _checks(repository) -> list[tuple[Any, ...]]:
-    """The Check once commitments as DL2 folds them (ids and times left out)."""
+    """The Check once commitments as the intent control folds them (ids and times left out)."""
 
     from learnloop.scheduling.intent.resolution import load_snapshots
 
@@ -275,7 +275,7 @@ def test_iii_check_once_commitments_are_never_touched_by_the_cold_retry_reschedu
     # Nothing on the cold-retry lane: no cold retry, no assisted reschedule opportunity.
     tasks, assisted = _cold_lane(repository)
     assert not [task for task in tasks if task[0] == "cold_retry"] and assisted == 0
-    # The checks keep their targets, action and dates (only DL2's own rule may answer them).
+    # The checks keep their targets, action and dates (only the intent control's own rule may answer them).
     assert [row[:2] + row[4:8] for row in after] == [row[:2] + row[4:8] for row in before]
 
 

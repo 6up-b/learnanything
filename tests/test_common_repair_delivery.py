@@ -1,10 +1,10 @@
-"""Journey B delivery: the common minimal repair reaches the learner.
+"""Delivery: the common minimal repair reaches the learner.
 
-Before this wiring the ``skip_common_repair`` / ``skip_action_equivalent``
-arms were reachable only from learner-initiated reads, so a factor whose
-plausible causes share one repair produced no recommendation anywhere —
-"ambiguity never forces a question" held only because the lane was never
-consulted. These tests drive the post-attempt consultation
+Were the ``skip_common_repair`` / ``skip_action_equivalent`` arms reachable
+only from learner-initiated reads, a factor whose plausible causes share one
+repair would produce no recommendation anywhere — "ambiguity never forces a
+question" would hold only because the lane was never consulted. These tests
+drive the post-attempt consultation
 (``followups._consult_common_repair``) and the feedback enrichment
 (``handlers.feedback._attach_common_repair``) over real repository state.
 """
@@ -153,7 +153,7 @@ def test_feedback_bundle_carries_the_recommendation_and_stamps_durable_beliefs(
     # exactly like the Repair screen's `_case_dto` — it is not stamped.
     assert repository.surfaced_beliefs() == []
 
-    # A durable misconception shown on this card IS an A6 exposure.
+    # A durable misconception shown on this card IS an exposure: it is stamped as surfaced.
     repository.insert_misconception(
         id=first_id,
         learning_object_id=LO_ID,
@@ -491,16 +491,17 @@ def test_fully_correct_diagnostic_attempt_opens_no_factor(tmp_path):
     assert _all_status_factors(repository, result.attempt_id) == []
 
 
-# --- G11: learner-derived hypotheses default to learner_state ----------------
+# --- learner-derived hypotheses default to learner_state ---------------------
 
 
 def test_learner_derived_hypothesis_defaults_learner_state_and_offer_survives(
     tmp_path,
 ):
     """A grader diagnosis that never names a cause_scope is still a claim about
-    the LEARNER. Before G11 the event-derived spec defaulted to "unknown", the
-    candidate projection (learner_state heads only) silently dropped it, and
-    ``causal_repair_status`` raised — the repair offer died without a trace."""
+    the LEARNER. Were the event-derived spec to default to "unknown", the
+    candidate projection (learner_state heads only) would silently drop it, and
+    ``causal_repair_status`` would raise — the repair offer would die without a
+    trace."""
 
     from learnloop.attempts.attempts import (
         ApplyAttemptInput,
@@ -599,7 +600,7 @@ def test_learner_derived_hypothesis_defaults_learner_state_and_offer_survives(
     }
 
 
-# --- G12: the durable-misconception arm writes a decision receipt ------------
+# --- the durable-misconception arm writes a decision receipt -----------------
 
 
 def test_durable_case_records_receipt_readable_by_feedback_attach(tmp_path):
@@ -663,7 +664,7 @@ def test_durable_case_records_receipt_readable_by_feedback_attach(tmp_path):
     assert _episode_count(repository) == 1
 
 
-# --- G14: unmapped factor-less diagnosis cases defer, not measure ------------
+# --- unmapped factor-less diagnosis cases defer, not measure -----------------
 
 
 def test_unmapped_diagnosis_case_defers_machine_checks(tmp_path):

@@ -14,8 +14,8 @@ made on, and is resolved there and nowhere else:
 
 A legacy mark that names no reading is ambiguous: its book is protected and
 every reading of it not marked exactly is withheld whole, and the card and
-doctor say so. The final verify's reproductions (F2, F12-F15) are each written
-to fail on 808dc9c01.
+doctor say so. The reproductions below each fail on 808dc9c01, a tree whose
+marks named no reading.
 """
 
 from __future__ import annotations
@@ -96,7 +96,7 @@ def _source_action(vault, repo, **params):
     return source_action(ctx, SourceActionInput.model_validate({"source_id": "src_x", **params}))
 
 
-# --- F2: inventory reuse never moves or erases protection --------------------------------
+# --- inventory reuse never moves or erases protection ------------------------------------
 
 
 def _fresh_signal(repo: Repository, *, extraction_id: str, unit_id: str, span_ids, semantic_hash: str,
@@ -119,11 +119,11 @@ def _fresh_signal(repo: Repository, *, extraction_id: str, unit_id: str, span_id
 
 
 def test_f2_a_reused_inventory_never_releases_duplicate_or_fragment_copies(paper_book):
-    """Final verify F2: A's inventory holds out x1 (both questions); B has an
-    exact copy y1 and fragments y3 (Q1) and y4 (Q2). A cache hit re-anchored
-    the signal onto y1 and bound the inventory to B, which then counted as
-    marked: y3 and y4 were released and the Reader refused neither. Now
-    reuse carries no marking authority: B stays withheld whole."""
+    """A's inventory holds out x1 (both questions); B has an exact copy y1 and
+    fragments y3 (Q1) and y4 (Q2). A cache hit that re-anchored the signal onto
+    y1 and bound the inventory to B would count B as marked: y3 and y4 would be
+    released and the Reader would refuse neither. Reuse carries no marking
+    authority: B stays withheld whole."""
 
     from learnloop.content.synthesis.source_unit_inventory import prepare_unit_inventory
 
@@ -151,9 +151,9 @@ def test_f2_a_reused_inventory_never_releases_duplicate_or_fragment_copies(paper
 
 @pytest.mark.parametrize("protection", ["exact_scope", "exam_member"])
 def test_f2_reuse_never_erases_the_origins_signal(exam_book, protection):
-    """Final verify F2 (second part): with A's own held-out signal, a cache
-    hit for B rebound the cache row to B and A's signal left A's Reader
-    refusal partition. The origin keeps its signal; B stays withheld whole."""
+    """The same with A's own held-out signal: a cache hit for B that rebound
+    the cache row to B would take A's signal out of A's Reader refusal
+    partition. The origin keeps its signal; B stays withheld whole."""
 
     from learnloop.content.synthesis.source_unit_inventory import prepare_unit_inventory
 
@@ -179,15 +179,15 @@ def test_f2_reuse_never_erases_the_origins_signal(exam_book, protection):
     assert _unprotected_copies(repo, after, _EXAM_Q) == []
 
 
-# --- F12: a scope names its reading; a legacy scope fails closed -------------------------
+# --- a scope names its reading; a legacy scope fails closed ------------------------------
 
 
 def test_f12_a_legacy_scope_over_reversed_unit_ids_withholds_every_reading(exam_book):
-    """Final verify F12: A has u1=Exam, u2=Theory; B reverses the ids. A scope
-    hand-edited to B's u2 (no reading named) was read on A: A's Theory was
-    protected and A's question released, and find_sources' post-attempt
-    library scope reopened it for an item citing it. A legacy scope is
-    ambiguous now: every reading of the book is withheld whole."""
+    """A has u1=Exam, u2=Theory; B reverses the ids. A scope hand-edited to B's
+    u2 (no reading named), read on A, would protect A's Theory and release A's
+    question, and find_sources' post-attempt library scope would reopen it for
+    an item citing it. A legacy scope is ambiguous: every reading of the book
+    is withheld whole."""
 
     from learnloop.source_retrieval.corpus import exam_withheld, teaching_exclusions
     from learnloop.source_retrieval.find_sources import scope_for
@@ -243,10 +243,10 @@ def blank_book(tmp_path):
 
 
 def test_f12_a_scope_stays_on_its_reading_when_an_older_one_completes_later(blank_book):
-    """Final verify F12 (second part): the scope was read on the first
-    completed reading by ``created_at``; an interrupted older reading that
-    completed later became "first" and took the scope (its Theory protected,
-    its question released). A scope bound to its reading never moves."""
+    """A scope read on the first completed reading by ``created_at`` would move
+    when an interrupted older reading completed later and became "first" (its
+    Theory protected, its question released). A scope bound to its reading
+    never moves."""
 
     repo, clock = blank_book["repo"], blank_book["clock"]
     _interrupted_older_reading(repo, clock)
@@ -304,13 +304,13 @@ def test_a_scope_naming_a_reading_it_cannot_be_on_fails_closed(exam_book, named)
     assert EM.source_marks(sets, repo)["src_x"].ambiguous
 
 
-# --- F13: the owner's confirmation is bound to the reading and the proposal ---------------
+# --- the owner's confirmation is bound to the reading and the proposal --------------------
 
 
 def test_f13_a_confirmation_made_for_another_reading_returns_a_fresh_one(exam_book):
-    """Final verify F13: the card proposed B's u2; reading C completed before
-    the owner confirmed; ``confirmed`` marked C with an empty selection and
-    released it whole. A confirmation is bound to the reading and the
+    """The card proposed B's u2; reading C completed before the owner
+    confirmed. Were ``confirmed`` to mark C with an empty selection, C would be
+    released whole. A confirmation is bound to the reading and the
     proposal: anything else returns a fresh confirmation and writes nothing."""
 
     repo, clock = exam_book["repo"], exam_book["clock"]
@@ -382,15 +382,15 @@ def test_f13_the_confirmed_proposal_is_applied_exactly_and_bound_to_its_reading(
                                         proposal_hash=shown["proposalHash"], clock=clock)
 
 
-# --- F14: protection is found across every revision, whatever the membership ------------
+# --- protection is found across every revision, whatever the membership -----------------
 
 
 def test_f14_a_refresh_never_drops_signal_only_protection(exam_book):
-    """Final verify F14: an exam member pinned R1, whose inventory holds out
-    A's question; R2's reading B is unmarked; the refresh advanced the
-    member and signal discovery read only R2's inventories, so the leakage
-    gate, the Reader's refusal on R2's question and the held-out partition
-    all came back empty. Signals are found on every revision now."""
+    """An exam member pinned R1, whose inventory holds out A's question; R2's
+    reading B is unmarked; the refresh advanced the member. Were signal
+    discovery to read only R2's inventories, the leakage gate, the Reader's
+    refusal on R2's question and the held-out partition would all come back
+    empty. Signals are found on every revision."""
 
     from learnloop.content.authoring.practice_leakage import build_held_out_inventory, check_leakage
     from learnloop.content.pipeline import revision_refresh as RR
@@ -435,13 +435,13 @@ def test_f14_a_signal_made_on_an_exam_unit_protects_after_its_member_leaves(exam
     assert _unprotected_copies(repo, held, _EXAM_Q) == []
 
 
-# --- F15: settings order the reading step, never protection ------------------------------
+# --- settings order the reading step, never protection -----------------------------------
 
 
 @pytest.mark.parametrize("from_furthest", [True, False])
 def test_f15_no_reading_order_offers_a_held_back_reading(exam_book, from_furthest):
-    """Final verify F15: with ``plan.reading_from_furthest = false`` the plan
-    offered B's Theory section on a reading held back whole."""
+    """With ``plan.reading_from_furthest = false`` the plan must not offer B's
+    Theory section on a reading held back whole."""
 
     from learnloop.daily_plan.reading import next_reading_target
     from learnloop.source_retrieval.corpus import exam_exclusions
@@ -459,7 +459,7 @@ def test_f15_no_reading_order_offers_a_held_back_reading(exam_book, from_furthes
 @pytest.mark.parametrize("toml", ["", "[plan]\nreading_from_furthest = false\n"], ids=["u4", "dl1"])
 def test_f15_the_plans_reading_step_never_offers_held_out_material_in_either_order(tmp_path, monkeypatch, toml):
     """The plan itself (``set_plan_minutes``): the book's Contents section is
-    held out; DL1's order (the switch off) served it anyway."""
+    held out; the plan's own order (the switch off) does not serve it either."""
 
     from datetime import UTC, datetime
 
@@ -657,8 +657,8 @@ def test_migration_225_backfills_each_signal_on_the_reading_it_was_made_on(blank
     extraction: its signals mark that reading. A rebound row (its usage names
     the inventory it was rebound from) or one whose usage cannot be read
     marks no reading, still protects its book, and lets no other signal mark
-    a reading beside it (identity review F2). The inventory profile is no
-    role: an ``assessment`` row records none (re-review F7); its exam
+    a reading beside it. The inventory profile is no role: an
+    ``assessment`` row records none; its exam
     membership qualifies it here."""
 
     import json
@@ -812,7 +812,7 @@ def test_a_scope_edited_outside_the_writer_names_no_reading(exam_book, edit):
     assert "scope_seal" not in _yaml_member(root) and "scope_extraction_id" not in _yaml_member(root)
 
 
-# --- the Codex review of extraction identity (docs/reviews/exam-protection-identity-codex-review.md) ---
+# --- extraction identity, more cases (docs/reviews/exam-protection-identity-codex-review.md) ---
 
 
 def _mark_what_is_shown(vault, repo, clock) -> dict:
@@ -828,11 +828,11 @@ def _mark_what_is_shown(vault, repo, clock) -> dict:
 
 
 def test_identity_review_f1_a_confirmation_never_covers_an_ambiguous_mark_made_after_it(exam_book):
-    """Identity review F1: the owner confirmed B's suggested ``u2``; later an
-    exam scope that names no reading (an older client, a hand edit) names
-    ``u1``, which on B is Theory. The old confirmation exempted B from every
-    ambiguity: B's ``u1`` was released and no fresh marking was offered. A
-    confirmation covers the marks it reviewed only: a new or changed one holds
+    """The owner confirmed B's suggested ``u2``; later an exam scope that names
+    no reading (an older client, a hand edit) names ``u1``, which on B is
+    Theory. Were the old confirmation to exempt B from every ambiguity, B's
+    ``u1`` would be released with no fresh marking offered. A confirmation
+    covers the marks it reviewed only: a new or changed one holds
     B back again until the owner marks it again."""
 
     from learnloop.content.pipeline import exam_marking
@@ -887,12 +887,12 @@ _TWO_QUESTIONS = {"x0": ("SectionHeader", 1, ["Question 1"], "Question 1"), "x1"
 
 
 def test_identity_review_f2_an_unbound_signal_never_lets_a_known_one_mark_its_origin(blank_book, migration_upgrade_allowed):
-    """Identity review F2: before migration 204, A's inventories held out Q1
-    (u1) and Q2 (u2); a cache hit for B reused only Q2's, which moved that
-    cache row to B. The backfill keeps Q1 on A and records Q2's reading as
-    unknown; A then counted as marked by Q1 alone and A's Q2 was released
-    (the Reader's refusal ``[]``). An unbound signal may be about any reading:
-    no known signal marks a reading beside it."""
+    """Before migration 204, A's inventories held out Q1 (u1) and Q2 (u2); a
+    cache hit for B reused only Q2's, which moved that cache row to B. The
+    backfill keeps Q1 on A and records Q2's reading as unknown; counted as
+    marked by Q1 alone, A would release its Q2 (the Reader's refusal ``[]``). An
+    unbound signal may be about any reading: no known signal marks a reading
+    beside it."""
 
     from learnloop.content.synthesis.ai_contracts import SOURCE_UNIT_INVENTORY_PROMPT_VERSION
     from learnloop.content.synthesis.source_unit_inventory import prepare_unit_inventory
@@ -961,13 +961,12 @@ def test_identity_review_a_signal_of_unknown_reading_is_named_plainly(exam_book,
 
 @pytest.mark.parametrize("qualified_by", ["outline_pick", "outline_pick_after_upgrade"])
 def test_identity_review_f3_an_upgraded_exam_signal_survives_its_qualification_leaving(blank_book, qualified_by, migration_upgrade_allowed):
-    """Identity review F3 (the database side): a signal backfilled by 204
-    named no role, so it protected only while its book was exam material,
-    and it was released without any decision once that ended. An inventory
-    on a book with an outline exam pick is recorded as exam material by the
-    upgrade; a pick removed after the upgrade records it first. (Its
-    ``assessment_profile`` case is gone: the profile is no role, re-review
-    F7.)"""
+    """The database side: a signal backfilled by 204 names no role, so left
+    alone it would protect only while its book was exam material, and be
+    released without any decision once that ended. An inventory on a book with
+    an outline exam pick is recorded as exam material by the upgrade; a pick
+    removed after the upgrade records it first. (There is no
+    ``assessment_profile`` case: the profile is no role.)"""
 
     repo, clock = blank_book["repo"], blank_book["clock"]
     _persist(repo, _exam_reading_a(), revision_id="rev_x", extraction_id="extXA", clock=clock)
@@ -997,9 +996,9 @@ def test_identity_review_f3_an_upgraded_exam_signal_survives_its_qualification_l
 
 @pytest.mark.parametrize("change", ["re_role", "remove", "scope_removed"])
 def test_identity_review_f3_a_legacy_signal_survives_its_exam_membership_changing(exam_book, change, migration_upgrade_allowed):
-    """Identity review F3 (the vault side): a backfilled signal on an exam
-    member (or a book with an exam scope) stopped counting once the member
-    left the set, was re-roled or lost its scope. The vault writer records
+    """The vault side: a backfilled signal on an exam member (or a book with an
+    exam scope) would stop counting once the member left the set, was re-roled
+    or lost its scope. The vault writer records
     the book's role-unrecorded signals as exam material before it writes a
     change that ends the book's exam membership in the set."""
 
@@ -1032,7 +1031,7 @@ def test_identity_review_f3_an_unchanged_membership_records_nothing(exam_book, m
     """The writer records nothing for a book that never is exam material
     (the owner's textbook signals keep protecting nothing), nor while its
     exam membership stays as it is. A write that makes it exam material
-    records its signals once (re-review F3)."""
+    records its signals once."""
 
     from learnloop.vault.writer import upsert_source_set
 
@@ -1050,9 +1049,8 @@ def test_identity_review_f3_an_unchanged_membership_records_nothing(exam_book, m
 
 @pytest.mark.durability  # the verdict and the marking in one transaction, under WAL too
 def test_identity_review_f5_the_owners_marking_is_an_owner_verdict_in_the_judgment_ledger(exam_book, monkeypatch):
-    """Identity review F5: the owner's confirmed marking wrote only the
-    selection's mutable metadata; ``judgment_ledger`` had no row. It appends
-    one owner verdict in the marking's transaction (the reading, its
+    """The owner's confirmed marking writes more than the selection's mutable
+    metadata: it appends one owner verdict to ``judgment_ledger`` in the marking's transaction (the reading, its
     revision, the proposal, the units held out, when), once."""
 
     import json
@@ -1134,12 +1132,12 @@ def _plan_with_a_held_out_contents(tmp_path, monkeypatch, toml: str | None, *, s
 
 @pytest.mark.parametrize("toml", [None, "[plan]\nreading_from_furthest = false\n"], ids=["u4", "dl1"])
 def test_identity_review_f6_the_kill_switch_restores_the_predecessors_reading_step(tmp_path, monkeypatch, toml):
-    """Identity review F6: protection in DL1's order changed the offered
-    reading (and the minutes admitted) with no switch restoring the
-    predecessor. ``goals.held_out_selection`` (the serving rules' kill
-    switch) now covers it: off, the reading step is the predecessor's exactly
-    (DL1's order unfiltered; U4's order kept its own filter), and each plan
-    records the rule that chose its step."""
+    """Protection in the plan's own order changes the offered reading (and the
+    minutes admitted), so a switch must restore the predecessor:
+    ``goals.held_out_selection`` (the serving rules' kill switch) covers it.
+    Off, the reading step is the predecessor's exactly (the plan's own order
+    unfiltered; the furthest-reading order keeps its own filter), and each
+    plan records the rule that chose its step."""
 
     from learnloop.daily_plan.reading import next_reading_target
     from learnloop.source_retrieval.corpus import exam_exclusions
@@ -1175,7 +1173,7 @@ def test_the_ledgers_exam_roles_are_the_role_authoritys(tmp_path):
     assert paths.source_sets_path == paths.root / SOURCE_SETS_PATH
 
 
-# --- Codex re-review of extraction identity ------------------------------------------------
+# --- hand edits, the desktop's loads, and inventory profiles -------------------------------
 
 
 def _hand_edit_members(root: Path, members) -> None:
@@ -1198,14 +1196,13 @@ _SCOPED_MEMBER = {"source_id": "src_x", "revision_id": "rev_x", "default_role": 
 @pytest.mark.parametrize("change", ["re_role", "remove", "scope_removed"])
 def test_identity_rereview_f3_a_hand_edit_never_releases_a_signal_its_membership_qualified(exam_book, upgrade,
                                                                                            change, migration_upgrade_allowed):
-    """Codex re-review F3: a ``combined``-profile signal backfilled by 204
-    names no role, so it protected A's question only while its book was exam
-    material in ``source_sets.yaml``. The vault writer recorded it before a
-    write that ended that membership, but a hand edit of the file bypasses the
-    writer, and A's question, B and the book's marks were all released. The
-    app records the signals its vault's exam membership qualifies whenever it
-    migrates or opens the vault (the upgrade first), while that membership is
-    known."""
+    """A ``combined``-profile signal backfilled by 204 names no role, so it
+    protects A's question only while its book is exam material in
+    ``source_sets.yaml``. The vault writer records it before a write that ends
+    that membership, but a hand edit of the file bypasses the writer, which
+    would release A's question, B and the book's marks. So the app records the
+    signals its vault's exam membership qualifies whenever it migrates or opens
+    the vault (the upgrade first), while that membership is known."""
 
     from learnloop.db.migrate import apply_migrations
     from learnloop.migration_coordinator import migrate_vault
@@ -1253,11 +1250,11 @@ def test_identity_rereview_f3_opening_records_only_what_membership_qualifies(exa
 
 @pytest.mark.parametrize("read", ["migrated", "not_yet_migrated"])
 def test_identity_rereview_f7_an_assessment_profile_is_not_an_exam_role(exam_book, read, migration_upgrade_allowed):
-    """Codex re-review F7: the inventory profile is configurable apart from
-    the role (``learnloop inventory --role primary_textbook --profile
-    assessment``). The 204 backfill took an ``assessment`` profile for the
-    exam role: a textbook's held-out signal protected it, and its other
-    reading was withheld whole, theory included. Only role evidence (an exam
+    """The inventory profile is configurable apart from the role (``learnloop
+    inventory --role primary_textbook --profile assessment``). Were the 204
+    backfill to take an ``assessment`` profile for the exam role, a textbook's
+    held-out signal would protect it, and its other reading would be withheld
+    whole, theory included. Only role evidence (an exam
     membership, an outline exam pick) qualifies a backfilled signal."""
 
     from learnloop.db.migrate import apply_migrations
@@ -1279,7 +1276,7 @@ def test_identity_rereview_f7_an_assessment_profile_is_not_an_exam_role(exam_boo
 
 @pytest.mark.parametrize("member", ["exam_role", "exam_scope"])
 def test_identity_rereview_f3_exam_membership_the_writer_adds_survives_a_hand_edit(exam_book, member):
-    """Re-review F3, within one session: the book was a textbook at the
+    """Within one session: the book was a textbook at the
     upgrade (its backfilled signal unrecorded), the owner makes it exam
     material through the app (the vault writer), then removes that in a text
     editor before the app opens the vault again. The writer records the
@@ -1307,7 +1304,7 @@ def test_identity_rereview_f3_exam_membership_the_writer_adds_survives_a_hand_ed
 
 
 def test_identity_rereview_f3_the_running_app_records_hand_edited_exam_membership(exam_book):
-    """Re-review F3 through the desktop app's own path: the app upgrades the
+    """Through the desktop app's own path: the app upgrades the
     vault when it loads it (the book a textbook then), the owner makes the
     book exam material in a text editor, the watcher reloads the vault, and
     the owner then removes the membership in the editor. Every load the app
@@ -1335,11 +1332,11 @@ def test_identity_rereview_f3_the_running_app_records_hand_edited_exam_membershi
     assert "extXB" in held.extractions and "src_x" in EM.source_marks(vault, repository)
 
 
-# --- F3 final: only the coordinator upgrades a vault's database -----------------------------------------
+# --- only the coordinator upgrades a vault's database ----------------------------------------------------
 
 
 #: CLI commands that opened the vault's database with a bare ``Repository(path)`` at bbe340ce9, which
-#: applied the ledger migration (225 on the branch, 204 on main) without recording what the vault's
+#: applied the ledger migration (numbered 225 in that tree, 204 now) without recording what the vault's
 #: exam membership qualifies: a command that built the repository itself, one whose library call
 #: built it, and one that reads its ledger first.
 _CLI_UPGRADES = {
@@ -1351,15 +1348,14 @@ _CLI_UPGRADES = {
 
 @pytest.mark.parametrize("command", sorted(_CLI_UPGRADES))
 def test_f3_final_a_cli_upgrade_records_what_membership_qualifies_before_a_hand_edit(exam_book, command):
-    """F3 final (the final verify's reproduction): before 204, a legacy
-    ``combined`` inventory holds A's question out, the book is an exam member
-    in ``source_sets.yaml``, and B is read. A CLI command upgrades the vault;
-    the owner then removes the membership in a text editor; the app opens the
-    vault. At bbe340ce9 the CLI's bare ``Repository(path)`` applied 225 (now 204) and
-    recorded nothing, so the open appended no row and A's and B's questions,
-    the book's marks and the post-attempt scope were all released. Every
-    upgrade now runs through the coordinator, which records the membership it
-    read."""
+    """Before 204, a legacy ``combined`` inventory holds A's question out, the
+    book is an exam member in ``source_sets.yaml``, and B is read. A CLI command
+    upgrades the vault; the owner then removes the membership in a text editor;
+    the app opens the vault. At bbe340ce9 the CLI's bare ``Repository(path)``
+    applied 225 (now 204) and recorded nothing, so the open appended no row and
+    A's and B's questions, the book's marks and the post-attempt scope were all
+    released. Every upgrade runs through the coordinator, which records the
+    membership it read."""
 
     from typer.testing import CliRunner
 
@@ -1398,7 +1394,7 @@ def test_f3_final_a_cli_upgrade_records_what_membership_qualifies_before_a_hand_
 @pytest.mark.parametrize("vault_was", ["upgraded_by_the_app", "a_textbook_upgraded_by_the_cli"])
 def test_f3_final_a_cli_open_changes_nothing_else(exam_book, vault_was):
     """Controls. A vault the app already upgraded is attached by every CLI
-    command as before: its ledger gains nothing. A book that is not exam
+    command: its ledger gains nothing. A book that is not exam
     material (the owner's vaults: a video's ``combined`` inventory) records
     nothing when a CLI command upgrades it, and protects nothing."""
 

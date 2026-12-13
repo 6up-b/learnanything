@@ -65,7 +65,7 @@ def _failed_ordinary(
     is_misconception=True,
     candidate_cause_scope="learner_state",
 ):
-    """A failed ORDINARY attempt (G10), through the live post-attempt path."""
+    """A failed ORDINARY attempt, through the live post-attempt path."""
 
     from learnloop.diagnosis.followups import evaluate_attempt_intervention_followup
 
@@ -580,7 +580,7 @@ def test_diagnosis_case_without_repair_class_falls_back_to_facets(tmp_path):
     ) == ()
 
 
-# --- G10: ordinary nontrivial failures open the repair lane ------------------
+# --- ordinary nontrivial failures open the repair lane -----------------------
 
 
 def test_ordinary_nontrivial_failure_opens_repair_factor(tmp_path):
@@ -592,7 +592,7 @@ def test_ordinary_nontrivial_failure_opens_repair_factor(tmp_path):
     assert factor["observation_id"] is None
     repair_class_id, hypothesis_ids = _factor_repair_class(factor)
     assert repair_class_id and hypothesis_ids
-    # G11 rides along: the learner-derived hypotheses are learner_state, so
+    # The learner-derived hypotheses are learner_state, so
     # the candidate projection (and therefore the repair offer) sees them.
     assert repository.misconception_candidate_by_normalized(LO_ID, STATEMENT)
 
@@ -618,7 +618,7 @@ def test_ordinary_trivial_slip_opens_no_factor(tmp_path):
 
 
 def test_ordinary_failure_escalation_still_promotes(tmp_path):
-    """G10 widens promotion deferral to ordinary attempts; the bounded exits
+    """Promotion deferral covers ordinary attempts; the bounded exits
     still bound it — a cold failure escalates, and the recurring signature
     promotes on its next materialization."""
 
@@ -659,7 +659,7 @@ def test_ordinary_failure_escalation_still_promotes(tmp_path):
     assert durable[0].promotion_reason == "independent_surface"
 
 
-# --- G15: observation-keyed factors join the deferral exits ------------------
+# --- observation-keyed factors join the deferral exits -----------------------
 
 
 def _seed_observation_factor(

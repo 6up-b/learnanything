@@ -1,4 +1,4 @@
-"""The successor's pure probe evaluator (G2 step 4, unserved): it prices "ask the probe, then act on its result"
+"""The successor's pure probe evaluator: it prices "ask the probe, then act on its result"
 against acting now, over the locked hypotheses, in the router objective's own terms, and returns its value with its
 record. Literal inputs only; no vault.
 
@@ -335,7 +335,7 @@ def test_the_evaluator_is_deterministic_and_its_record_names_its_inputs():
 
 
 def test_a_probe_without_a_payload_is_the_predecessors_and_a_payload_is_refused_there():
-    """No payload: the rollouts value a probe exactly as before (the predecessor's binary probe). A payload reaching
+    """No payload: the rollouts value a probe exactly as the predecessor's binary probe does. A payload reaching
     the predecessor's rollouts is refused rather than priced as a binary probe; only the successor evaluator prices
     it."""
 
@@ -350,9 +350,8 @@ def test_a_probe_without_a_payload_is_the_predecessors_and_a_payload_is_refused_
 
 
 #: The one served module that imports the successor evaluator: the probe router's learner lane, which prices a probe
-#: with it at the router's decision (``docs/reviews/refactor-g2-design.md`` §4, step 6 wires "the new evaluator";
-#: step 4 kept it unserved until then). Every other module under ``src`` stays off it: a second caller would be a
-#: second valuation of the same decision, outside the router.
+#: with it at the router's decision (``docs/reviews/refactor-g2-design.md`` §4). Every other module under ``src`` stays
+#: off it: a second caller would be a second valuation of the same decision, outside the router.
 ROUTER_ENTRY = "src/learnloop/daily_plan/learner_probe.py"
 
 

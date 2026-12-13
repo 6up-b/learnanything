@@ -1,13 +1,13 @@
-"""The relabel round (owner 2026-10-23: "Sonnet both + rubric"), fakes only.
+"""The relabel round (both labels by Sonnet, and a rubric), fakes only.
 
-* **The probability service copy's Qwen backfill.** Paid run 3 left 177 of
-  337 records unembedded: ``ProtectedTextRefused`` on two passes, although
-  the copy's redaction had blanked every withheld block (111). The
-  diagnosis (counts only, on the run's own copies): the guard's probe of one
-  withheld 19-character assessment-lane heading is text that seven
-  PERMITTED blocks of the same extraction also contain, so the guard refused
-  permitted text. Redaction was right and nothing withheld was about to be
-  sent. The guard now probes only what is distinctive to withheld text (every
+* **The probability service copy's Qwen backfill.** A guard that probes a
+  withheld block by its first characters refuses permitted text whenever
+  those characters also occur in permitted blocks: a withheld 19-character
+  assessment-lane heading that seven PERMITTED blocks of the same extraction
+  also contain left 177 of 337 records unembedded in a paid run
+  (``ProtectedTextRefused`` on two passes), although the copy's redaction
+  had blanked every withheld block (111) and nothing withheld was about to be
+  sent. So the guard probes only what is distinctive to withheld text (every
   window of it that no permitted block contains, not just its first 48
   characters), and the backfill refuses, before sending, any record of a
   withheld block (an unredacted copy). Both fail closed.

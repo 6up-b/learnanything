@@ -1,9 +1,9 @@
-"""WB3's "demonstrated" labels follow the vault's certification, never a hand-set number.
+"""The desks' "demonstrated" labels follow the vault's certification, never a hand-set number.
 
-Before, the reading path called an LO demonstrated after one unaided attempt at correctness >= 0.8, or with no cold
-pass at all when its mastery mean reached 0.85; the knowledge map's strip, delta and receipts used the same 0.8 (and
-"worked with help" for any unaided answer >= 0.5); the wrap-up's "remain solid" was retrievability >= 0.85 and its ●
-receipts any answer >= 0.8 without hint or prime. Demonstrated is now the canonical certification credit
+No surface keeps a threshold of its own: not the reading path (one unaided attempt at correctness >= 0.8, or a
+mastery mean of 0.85 with no cold pass at all), not the knowledge map's strip, delta and receipts (the same 0.8, and
+"worked with help" for any unaided answer >= 0.5), not the wrap-up ("remain solid" as retrievability >= 0.85, its ●
+receipts any answer >= 0.8 without hint or prime). Demonstrated is the canonical certification credit
 (``goals.certification``), "worked with help" the canonical assisted test, and "solid" the scheduler's own "not
 due yet".
 """

@@ -1,4 +1,4 @@
-"""S3 (G12): compare_sources: every source considered, quotes verified, no consensus, policy first."""
+"""compare_sources: every source considered, quotes verified, no consensus, policy first."""
 from __future__ import annotations
 
 import pytest
@@ -100,7 +100,7 @@ def test_the_rpc_and_the_switch(textbook):
     assert response["error"]["data"]["code"] == "source_service_disabled"
 
 
-# -- K6-8: a post-attempt display of the item's own passage is debited on every return ----------------
+# -- a post-attempt display of the item's own passage is debited on every return ----------------
 
 
 def _post_attempt(item_id: str) -> CallerContext:

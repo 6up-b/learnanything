@@ -1,10 +1,9 @@
-"""Adaptive difficulty AD3: the relatedness proposal (spec §5.10; G-AD3-4 and the proposal side of G-AD3-5).
+"""Adaptive difficulty: the relatedness proposal.
 
 The proposal job reads exactly the subject's LO and facet text, the concept graph,
 prerequisites and item stems; never learner data, a reference answer or held-out
 material. It is spend-capped, dry-run first and ledgered; an unchanged input makes
-no call, and a change re-proposes only the units it touches. Fails before AD3: no
-proposal job existed. Fakes only (``tests.ad23_fakes.ProposalLLM``).
+no call, and a change re-proposes only the units it touches. Fakes only (``tests.ad23_fakes.ProposalLLM``).
 """
 
 from __future__ import annotations
@@ -32,7 +31,7 @@ LOS = {"lo_ra": ("pi_ra1", "pi_ra2"), "lo_rb": ("pi_rb1",), "lo_rc": ("pi_rc1",)
 
 
 def _vault(tmp_path, *, ad: str = ""):
-    # learned_coupling is off by default (owner decision 2026-10-19); the proposal needs it on.
+    # learned_coupling is off by default; the proposal needs it on.
     ad = ad if "learned_coupling" in ad else COUPLED + ad
     paths = ad23_vault(tmp_path, items=LOS["lo_ra"], learning_objects={"lo_rb": LOS["lo_rb"], "lo_rc": LOS["lo_rc"]},
                        ad=ad)
@@ -72,10 +71,10 @@ def _propose(paths, client: Any) -> R.ProposalOutcome:
 
 
 def test_relatedness_proposal_reads_no_learner_or_held_out_data(tmp_path):
-    """G-AD3-4: the job's input is exactly the subject's LO and facet text, the concept graph,
+    """The job's input is exactly the subject's LO and facet text, the concept graph,
     prerequisites and item stems. A sentinel planted in an attempt, a grade, a diagnosis, a
     reading event, a tutor question, a reference answer, a held-out unit and an item derived
-    from it reaches no prompt (fails before AD3: no proposal job existed)."""
+    from it reaches no prompt."""
 
     from learnloop.content.synthesis.source_unit_selection import save_unit_selection
     from learnloop.vault.models import CanonicalExercise
@@ -112,7 +111,7 @@ def test_relatedness_proposal_reads_no_learner_or_held_out_data(tmp_path):
                                                                         "statement") else None
         connection.commit()
     vault = load_vault(paths.root)
-    vault.config.adaptive_difficulty.learned_coupling = True  # off by default (owner decision 2026-10-19)
+    vault.config.adaptive_difficulty.learned_coupling = True  # off by default
     subject = vault.learning_objects[lo].subjects[0]
     inputs = R.subject_inputs(vault, repository, subject)
     assert set(inputs["payload"]) == {"subject", "learning_objects", "facets", "concept_graph", "items"}

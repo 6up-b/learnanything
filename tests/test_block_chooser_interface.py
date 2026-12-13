@@ -1,11 +1,11 @@
-"""Daily-loop DL1 gate G13: the §6.8 chooser interface.
+"""The daily plan's chooser interface.
 
 A candidate larger than ``minutes_left`` or than its lane's remaining minutes is
 never offered. A chooser that names an unknown or infeasible id, or tries to
 overspend a lane, cannot: the container falls back to ``lane_quota_v1`` and
-flags it. Released lane minutes follow §6.2's flow-on order. Every block
+flags it. Released lane minutes follow the flow-on order. Every block
 decision is logged with its candidate set. These are the container's rules,
-the same whichever source and chooser fill the plan (router R2's included).
+the same whichever source and chooser fill the plan (the router's included).
 """
 
 from __future__ import annotations
@@ -157,7 +157,8 @@ def test_lane_quota_prefers_the_largest_unspent_share_then_repair_first():
 
 
 def test_every_decision_is_logged_with_its_candidate_set(tmp_path):
-    # RO5's check arm at zero: its block would be the plan's first, placed by the rules, not the chooser's decision.
+    # The randomized check arm at zero: its block would be the plan's first, placed by the rules, not the chooser's
+    # decision.
     paths = create_daily_plan_vault(
         tmp_path / "vault", learning_objects={"lo_x": [("pi_x1", 2.0)]}, plan_toml=RANDOMIZED_CHECKS_OFF
     )

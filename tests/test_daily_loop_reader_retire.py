@@ -1,9 +1,9 @@
-"""Daily-loop follow-up: retiring a reader question left its practice card served.
+"""Retiring a reader question retires its practice card.
 
-The reader's "retire" (``reader.maintain`` action ``retire``) appended a
-``retired`` event to the question's commitment and nothing else, so the practice
-item the question had been adopted into stayed in the queue as ordinary practice.
-Retiring the question now retires its linked item through the existing learner
+Were the reader's "retire" (``reader.maintain`` action ``retire``) to append a
+``retired`` event to the question's commitment and nothing else, the practice item
+the question had been adopted into would stay in the queue as ordinary practice.
+Retiring the question retires its linked item through the existing learner
 retire path (``item_authoring.retire_item``): the item leaves the queue, its
 derived serving doors close, and its substrate surface work is made obsolete.
 The reader has no un-retire verb, so there is nothing to restore.

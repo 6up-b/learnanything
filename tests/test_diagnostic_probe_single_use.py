@@ -1,10 +1,10 @@
-"""Single-use diagnostic_probe surfaces (owner design intent).
+"""Single-use diagnostic_probe surfaces.
 
 A vault-authored ``practice_mode: diagnostic_probe`` item exists to carry
 exactly one *diagnostic* administration: re-serving it conflates memorization
 of the question with understanding. Diagnostic attempts are deliberately
 excluded from FSRS (measurement hygiene), so nothing ever re-dues the card —
-before these guards the item simply lived in the ordinary scheduler pool
+without these guards the item would live in the ordinary scheduler pool
 forever.
 
 Doors pinned here:
@@ -16,7 +16,7 @@ Doors pinned here:
 * attempt recording deactivates the item (shared compute path, so replay
   reproduces the flip);
 * the scheduler's candidate gate skips an already-administered diagnostic
-  probe even when its state row is still active (pre-fix vaults);
+  probe even when its state row is still active (older vaults);
 * vault sync never force-reactivates an administered diagnostic probe.
 """
 

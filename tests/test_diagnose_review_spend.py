@@ -1,10 +1,10 @@
-"""Slice 1 M1 spend admission per PHYSICAL request (Codex review F3 / F16).
+"""The diagnosis review's spend admission per PHYSICAL request.
 
 Metered routes admit every physical request (transport retries and JSON
 repairs included) and hand the transport the admitted output limit.
-Subscription routes (Codex on the owner's ChatGPT subscription, Slice A §5
-rule 6) count one call per logical request against the call cap and are not
-bounded per physical request; cancellation still stops them.
+Subscription routes (Codex on the owner's ChatGPT subscription) count one
+call per logical request against the call cap and are not bounded per
+physical request; cancellation still stops them.
 """
 
 from __future__ import annotations
@@ -162,10 +162,9 @@ def test_subscription_requests_still_stop_on_cancellation(monkeypatch):
 
 
 def test_the_call_count_cap_still_stops_subscription_work():
-    """F16 (rejected twice, by the spec): Slice A §5 rule 6 exempts Codex from
-    a PHYSICAL-request bound, tokens and dollars, but "Caps still apply to call
-    count, candidates and pairs, so a runaway loop stops". The shared
-    ``SpendBudget(subscription=True)`` on integrate/slice-a-2-3 enforces
+    """A subscription route is exempt from a PHYSICAL-request bound, tokens and
+    dollars, but caps still apply to call count, candidates and pairs, so a
+    runaway loop stops. The shared ``SpendBudget(subscription=True)`` enforces
     max_calls the same way. max_calls=0 therefore refuses a Codex unit before
     anything is sent, while its tokens and dollars are never capped."""
 

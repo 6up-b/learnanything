@@ -18,13 +18,13 @@ from learnloop.vault.models import EvidenceFacet
 from tests.helpers import create_basic_vault
 from tests.openai_fakes import install_fake_openai
 
-# Phase 5b's practice-index recipes: one per dossier field, sorted by name.
+# The practice-index recipes: one per dossier field, sorted by name.
 DOSSIER_RECIPES = [f"facet/dossier_{field}" for field in ("contrast", "errors", "moves", "scope")]
-# The default vault-content registry, in selection (name) order: Phase 1's
-# facet/item recipes, Phase 5b's dossier fields, Slice 2 T5's concept
-# definitions and instructional repairs, and Phase 5a's item/skeleton (persisted
-# PF-b skeletons; none exist in these vaults). Consumer registries (T4) and
-# database-backed kinds (Slice 1 M2) never join it.
+# The default vault-content registry, in selection (name) order: the
+# facet/item recipes, the dossier fields, the concept definitions and
+# instructional repairs, and item/skeleton (persisted skeletons; none exist in
+# these vaults). Consumer registries (contamination) and the diagnosis split's
+# database-backed kinds never join it.
 DEFAULT_RECIPES = sorted([
     "facet/definition", "item/stem", *DOSSIER_RECIPES, "concept/definition", "facet_repair/text",
     "item/skeleton", "learning_object/statement",
@@ -68,7 +68,7 @@ def vault(tmp_path):
     loaded.evidence_facets["definition"] = EvidenceFacet(
         id="definition", title="SVD", claim="A canonical factorization claim.",
     )
-    # The counts below are about one facet and one item record; Slice 2 T5's
+    # The counts below are about one facet and one item record; the
     # concept/definition recipe is covered in test_graph_nomination.py and the
     # learner-text gaps' learning_object/statement recipe in
     # test_learner_text_gaps.py.
@@ -107,7 +107,7 @@ def test_recipes_declare_canonical_text_and_hash_only_their_inputs(vault):
 
 
 def test_recipes_are_selected_by_kind_or_by_kind_and_field():
-    # Slice 2 R3 adds fields per kind (item/skeleton, facet/dossier_*); a bare
+    # Some kinds have several fields (item/skeleton, facet/dossier_*): a bare
     # kind selects all of its fields, kind/field exactly one.
     assert [r.name for r in select_recipes()] == DEFAULT_RECIPES
     assert [r.name for r in select_recipes(["item"])] == ["item/skeleton", "item/stem"]
@@ -435,9 +435,9 @@ def test_unknown_price_reason_names_the_remedy(vault):
 
 
 def test_content_reuse_covers_explicit_extra_and_registry_records(vault):
-    """Slice 2 T5's content-addressed reuse, composed at its merge with T8's
-    explicit records, Slice 1 M2's database-backed extra records and T4's
-    consumer registry: a vector paid under one record id serves the identical
+    """Content-addressed reuse, composed with explicit records, the diagnosis
+    split's database-backed extra records and the contamination consumer
+    registry: a vector paid under one record id serves the identical
     input under another, whichever way the record reached the backfill."""
 
     from learnloop.db.stores.embedding_vectors import get_vector, put_vector

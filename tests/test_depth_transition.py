@@ -1,5 +1,4 @@
-"""P1 step 8 -- the deterministic one-edge depth-transition service
-(§5.7, §3.1.1, §10; invariants 12; §9.1, §9.2, §9.6)."""
+"""The deterministic one-edge depth-transition service."""
 
 from __future__ import annotations
 
@@ -26,7 +25,7 @@ def repo(tmp_path):
 
 @pytest.fixture
 def live(monkeypatch):
-    """U-018 belt-and-suspenders (B4): live activation needs the module gate constant
+    """U-018 belt-and-suspenders: live activation needs the module gate constant
     ON, not just the argument. The acceptance harness patches the constant explicitly."""
 
     monkeypatch.setattr(DT, "LIVE_ACTIVATION_ENABLED", True)
@@ -52,7 +51,7 @@ def _events(repo, commitment_id):
     return [e["kind"] for e in repo.commitment_events_for(commitment_id)]
 
 
-# --- §3.1.1 / §9.1 policy gating ----------------------------------------------
+# --- policy gating ------------------------------------------------------------
 
 def test_hold_at_target_cannot_auto_activate(repo):
     cid = _auto_commitment(repo, policy="hold_at_target")
@@ -89,7 +88,7 @@ def test_module_default_gate_is_off(repo):
     assert not out.committed and out.kind == "suggest_next"
 
 
-# --- §5.7 one-edge activation (acceptance harness) ----------------------------
+# --- one-edge activation (acceptance harness) ---------------------------------
 
 def test_auto_within_envelope_activates_exactly_one_reviewed_edge(repo, live):
     cid = _auto_commitment(repo)
@@ -135,11 +134,11 @@ def test_achieved_milestone_stays_when_a_deeper_one_activates(repo, live):
         __import__("json").loads(e["detail_json"])["milestone_slug"]
         for e in repo.commitment_events_for(cid) if e["kind"] == "depth_milestone_reached"
     ]
-    # Both achievements are preserved; the earlier one is never cleared (§3.1.1).
+    # Both achievements are preserved; the earlier one is never cleared.
     assert milestones == ["m1", "m2"]
 
 
-# --- §9.2 fork on capability/regime change; surface-only does not fork --------
+# --- fork on capability/regime change; surface-only does not fork -------------
 
 def _card_version(repo, *, contract, title="fam"):
     from learnloop.substrate import activities as A
@@ -187,12 +186,12 @@ def test_surface_only_change_does_not_fork(repo, live):
     assert out.committed and out.forked_lineage_id is None  # surface-preserving -> no fork
 
 
-# --- B3: review_required parks; never a state-preserving commit ---------------
+# --- review_required parks; never a state-preserving commit -------------------
 
 def test_review_required_edit_parks_without_committing(repo, live):
-    # B3 regression. An edit with a differing key the classifier recognizes as neither
-    # cosmetic nor semantic -> review_required. Pre-fix this fell through to a
-    # state-preserving commit (a transition was recorded). It must park instead.
+    # An edit with a differing key the classifier recognizes as neither cosmetic nor
+    # semantic -> review_required. It must park, never fall through to a
+    # state-preserving commit (which would record a transition).
     cid = _auto_commitment(repo)
     fam, card, prev_cv = _card_version(
         repo, contract={"target": "svd", "capability": "retrieval", "mystery_field": "a"}, title="mp")
@@ -214,12 +213,11 @@ def test_review_required_edit_parks_without_committing(repo, live):
     assert "depth_milestone_reached" not in kinds
 
 
-# --- B4: U-018 belt-and-suspenders + retry idempotency ------------------------
+# --- U-018 belt-and-suspenders + retry idempotency ----------------------------
 
 def test_argument_alone_cannot_activate_while_constant_off(repo):
-    # B4 regression. No `live` fixture: LIVE_ACTIVATION_ENABLED stays False. Pre-fix the
-    # live=True ARGUMENT alone activated; now it is AND-ed with the module constant, so
-    # the argument alone can never activate.
+    # No `live` fixture: LIVE_ACTIVATION_ENABLED stays False. The live=True ARGUMENT is
+    # AND-ed with the module constant, so the argument alone can never activate.
     cid = _auto_commitment(repo)
     out = DT.commit_one_edge(repo, commitment_id=cid, milestone="m1", selected_edge_id="e1",
                              evidence_receipt=RECEIPT, live_activation_enabled=True, clock=CLOCK)
@@ -228,9 +226,9 @@ def test_argument_alone_cannot_activate_while_constant_off(repo):
 
 
 def test_commit_one_edge_retry_is_idempotent(repo, live):
-    # B4 regression. Pre-fix the step-7 milestone/transition writes were separate
-    # self-committing calls, so replaying the same decision appended a SECOND
-    # milestone + transition. Dedup on the decision receipt makes the retry a no-op.
+    # Were the milestone/transition writes separate self-committing calls, replaying
+    # the same decision would append a SECOND milestone + transition. Dedup on the
+    # decision receipt makes the retry a no-op.
     cid = _auto_commitment(repo)
     r1 = DT.commit_one_edge(repo, commitment_id=cid, milestone="m1", selected_edge_id="e1",
                             evidence_receipt=RECEIPT, live_activation_enabled=True, clock=CLOCK)
@@ -244,7 +242,7 @@ def test_commit_one_edge_retry_is_idempotent(repo, live):
 
 
 def test_fork_retry_does_not_duplicate_lineage(repo, live):
-    # B4 regression. A fork + its step-7 events are one transaction and idempotent on
+    # A fork + its milestone/transition events are one transaction and idempotent on
     # the receipt, so a retry neither double-commits events nor mints a second lineage.
     cid = _auto_commitment(repo)
     fam, card, prev_cv = _card_version(repo, contract={"target": "svd", "capability": "retrieval"}, title="fp")

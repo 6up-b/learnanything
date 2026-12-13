@@ -1,11 +1,10 @@
-"""Owner decisions of 2026-10-12, applied at DL1's merge (mvp-0.14).
+"""The daily plan's rules for repair, re-entry, the TUI and serving kinds (mvp-0.14).
 
 1. **"Repair" means an open diagnosed problem**: an unresolved causal
    hypothesis (a learner-state head still ``candidate`` or ``validated``,
    whose promoted misconception, if any, is not resolved) or an open
-   unresolved-cause factor, from Slice 1 M2 and Slice 2 T1. A recent error
-   alone is no longer repair. Follow-ups are still repair, and a
-   never-attempted item is still new material (DL1's F1 fix).
+   unresolved-cause factor. A recent error alone is not repair. Follow-ups
+   are still repair, and a never-attempted item is new material.
 2. **Re-entry stays short** (repair and maintain only), and "keep going"
    after a re-entry plan offers new material easily: the plan for the day's
    remaining minutes gives new material its admitted minutes first.
@@ -13,7 +12,7 @@
    ``tui-keeps-the-open-queue`` import contract in ``pyproject.toml``).
 4. **Plan-served attempts carry a ``daily_plan`` serving kind** in the learner
    field, read from the plan's ``item_served`` receipts, and the engine's
-   ``_boundary`` has the hook router R1 logs ``plan_block`` decisions through.
+   ``_boundary`` has the hook the router logs ``plan_block`` decisions through.
 """
 
 from __future__ import annotations
@@ -72,7 +71,7 @@ def _repair_env(tmp_path, *, plan_toml: str | None = None):
     paths = create_daily_plan_vault(tmp_path / "vault", learning_objects=_REPAIR_LOS, plan_toml=plan_toml)
     _no_goals(paths)
     # Every attempted item is due and has a fresh full-severity error on its LO:
-    # under DL1's recent_error rule every one of them was repair.
+    # under a recent_error rule every one of them would be repair.
     items = [
         scheduled(item_id, lo_id, recent_error=0.9, forgetting_risk=0.5)
         for lo_id, pairs in _REPAIR_LOS.items()
@@ -134,7 +133,7 @@ def test_repair_is_an_open_diagnosed_problem_not_a_recent_error(tmp_path):
     # misconception, a resolved factor and a diagnosed slip are due reviews.
     for item_id in ("pi_err", "pi_retired", "pi_fixed", "pi_closed_factor", "pi_slip"):
         assert lanes[item_id] == "maintain", item_id
-    # Follow-ups are still repair; never-attempted items are still new (F1).
+    # Follow-ups are still repair; never-attempted items are still new.
     assert lanes["pi_err_follow"] == "repair"
     assert lanes["pi_hyp_unseen"] == "new"
     assert record.split["repair_rule"] == "open_diagnosis"
@@ -147,8 +146,8 @@ def _reentry_env(tmp_path, last_minutes=40):
     los = {f"lo_r{i}": [(f"pi_r{i}", 1.0)] for i in range(14)}
     los["lo_push"] = [("pi_push_a", 2.0), ("pi_push_b", 2.0)]
     los["lo_new"] = [("pi_new_a", 3.0), ("pi_new_b", 3.0)]
-    # RO5's check arm at zero: its block (an unseen item, in the re-entry) changes the minutes the re-entry spends,
-    # so whether keep going is the day's remaining minutes or the extension.
+    # The randomized check arm at zero: its block (an unseen item, in the re-entry) changes the minutes the re-entry
+    # spends, so whether keep going is the day's remaining minutes or the extension.
     paths = create_daily_plan_vault(tmp_path / "vault", learning_objects=los, plan_toml=RANDOMIZED_CHECKS_OFF)
     _no_goals(paths)
     items = [scheduled(f"pi_r{i}", f"lo_r{i}", forgetting_risk=0.7) for i in range(14)]
@@ -259,8 +258,8 @@ def test_the_field_evaluation_keeps_the_daily_plan_label():
 
 
 def test_router_r1_logs_plan_block_decisions_through_the_boundary_hook(tmp_path):
-    # RO5's check arm at zero: its block, placed by the rules, would be the plan's first and no decision is logged
-    # for it, so the first boundary's decision would never come in this test.
+    # The randomized check arm at zero: its block, placed by the rules, would be the plan's first and no decision is
+    # logged for it, so the first boundary's decision would never come in this test.
     paths = create_daily_plan_vault(
         tmp_path / "vault", learning_objects={"lo_a": [("pi_a", 1.0)]}, plan_toml=RANDOMIZED_CHECKS_OFF
     )
@@ -270,14 +269,14 @@ def test_router_r1_logs_plan_block_decisions_through_the_boundary_hook(tmp_path)
     logged: list[engine.PlanBlockDecision] = []
 
     def r1_logger(connection, decision):
-        # R1 writes its router_decisions row on this connection, inside the
-        # block's own transaction; DL1 builds no router table.
+        # The router's logger writes its router_decisions row on this connection,
+        # inside the block's own transaction; the plan builds no router table.
         assert connection.in_transaction
         logged.append(decision)
         return f"rd_{len(logged)}"
 
-    # The hook's own contract, with router R1's logger (registered by the
-    # engine since R1 merged; tests/test_router_r1_composition.py) set aside.
+    # The hook's own contract, with the router's logger (which the engine
+    # registers; tests/test_router_r1_composition.py) set aside.
     from learnloop.router.plan_log import log_plan_block_decision
 
     engine.unregister_plan_decision_logger(log_plan_block_decision)
@@ -299,7 +298,7 @@ def test_router_r1_logs_plan_block_decisions_through_the_boundary_hook(tmp_path)
     with env.repository.connection() as connection:
         refs = [row[0] for row in connection.execute("SELECT decision_ref FROM attention_blocks WHERE daily_plan_id = ?", (record.id,))]
     assert refs == ["rd_1"] or set(refs) <= {"rd_1", None}
-    assert json.dumps(first.detail)  # serializable for R1's row
+    assert json.dumps(first.detail)  # serializable for the router's row
 
 
 def test_migration_180_widens_the_field_serving_origins_and_keeps_its_rows(tmp_path, migration_upgrade_allowed):

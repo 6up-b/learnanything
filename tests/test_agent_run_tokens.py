@@ -1,9 +1,9 @@
-"""Agent-run token accounting (spec_diagnostic_augmentation_v1.md §2 A7).
+"""Agent-run token accounting.
 
-Migration 131 + the provider seam in `learnloop.ai.usage`: `agent_runs` now
-carries est_/actual_ input_/output_tokens so §3 C3's
+Migration 131 + the provider seam in `learnloop.ai.usage`: `agent_runs`
+carries est_/actual_ input_/output_tokens so the k-sample diagnostician's
 `tokens_per_resolved_diagnostic_episode` has a numerator. The load-bearing case
-is the grading path — that is the run C3 measures — so it is asserted end to end
+is the grading path — that is the run the metric measures — so it is asserted end to end
 against a stub client, not just at the repository boundary.
 """
 
@@ -263,7 +263,7 @@ def test_accounting_state_is_per_instance():
     assert second.consume_usage() == TokenUsage()
 
 
-# --- the path that makes C3 measurable -------------------------------------
+# --- the path that makes the k-sample cost measurable ----------------------
 
 
 class _MeteredGradingClient(TokenUsageAccounting):
@@ -313,7 +313,7 @@ def _graded_attempt(tmp_path, client, *, sample_count: int | None = None):
     paths = create_basic_vault(vault_root)
     vault = load_vault(vault_root)
     if sample_count is not None:
-        # C3's k is a per-vault opt-in, not the shipped default. A cost test must
+        # The diagnostician's k is a per-vault opt-in, not the shipped default. A cost test must
         # SET the k it prices; inheriting it from the default is how three paid
         # grading calls per attempt stopped reading as a decision.
         vault.config.diagnostic_augmentation.sample_count = sample_count
@@ -349,9 +349,9 @@ def test_grading_path_persists_actual_tokens(tmp_path):
     run = repository.agent_run(result.agent_run_id)
     assert run["purpose"] == "grading"
     assert run["status"] == "completed"
-    # Aug C3 runs the live diagnostician three times.  One logical grading run
-    # owns all three calls, so A7 must record the full k-sample cost rather than
-    # making the augmented path look as cheap as its former one-sample baseline.
+    # The augmented path runs the live diagnostician three times.  One logical
+    # grading run owns all three calls, so the accounting must record the full
+    # k-sample cost rather than making it look as cheap as a one-sample run.
     assert (run["actual_input_tokens"], run["actual_output_tokens"]) == (7200, 930)
     receipts = repository.diagnostic_augmentation_receipt_rows()
     assert len(receipts) == 1
@@ -367,7 +367,7 @@ def test_grading_defaults_to_the_one_sample_baseline(tmp_path):
     """The default config pays for ONE call, not k.
 
     The sibling above prices k=3 deliberately; this is what a learner who never
-    opted in is billed. If C3 is ever promoted to k>1 by default, this is the
+    opted in is billed. If k>1 is ever made the default, this is the
     test that has to be changed on purpose.
     """
 
@@ -385,7 +385,7 @@ def test_grading_defaults_to_the_one_sample_baseline(tmp_path):
 
 
 def test_grading_fallback_still_bills_the_failed_run(tmp_path):
-    # The tokens C3 must not lose: a model call that was paid for and then fell
+    # The tokens the accounting must not lose: a model call that was paid for and then fell
     # back to self-grading.
     repository, result = _graded_attempt(tmp_path, _MeteredGradingClient(fail=True))
 

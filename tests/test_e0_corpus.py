@@ -1,4 +1,4 @@
-"""E0 corpus: copies, policy before encoding, units, windows, invalidation (spec §4)."""
+"""E0 corpus: copies, policy before encoding, units, windows, invalidation."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -15,7 +15,7 @@ from tests.e0_fakes import EXAM, LONG_BLOCK, build_e0_vault
 
 from tests.e0_fakes import verified_prices  # noqa: F401 - the fixture below
 
-#: Every metered pin priced as verified (E0 admission refuses unverified prices; fix round 4).
+#: Every metered pin priced as verified (E0 admission refuses unverified prices).
 pytestmark = pytest.mark.usefixtures("verified_prices")
 
 

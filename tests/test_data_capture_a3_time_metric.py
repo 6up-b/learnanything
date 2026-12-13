@@ -1,4 +1,4 @@
-"""Data capture A3: calendar time and recorded minutes to a first delayed success.
+"""Data capture: calendar time and recorded minutes to a first delayed success.
 
 A first-delayed-success proxy, not goal attainment; unfinished trajectories and coverage visible; active never
 blended with elapsed; the goal contract pinned; ``learner_minutes_to_cold_success`` and ``problems_to_cold_success``

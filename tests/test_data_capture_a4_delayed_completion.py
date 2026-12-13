@@ -1,4 +1,4 @@
-"""Data capture A4: failed independent completion and one delayed definition.
+"""Data capture: failed independent completion and one delayed definition.
 
 A genuinely delayed, unexposed presentation followed by requested help is a failure of unassisted completion
 (adaptive difficulty's rule); a pre-exposed presentation and abandonment stay separate; the delay runs since
@@ -259,7 +259,8 @@ def _dose(events, *, draw_at, reveals=(), practice=(), delayed):
 
 
 def test_ad_dose_outcome_warm_practice_a_day_after_the_offer_gets_no_cold_label():
-    """Reproduced first (the predecessor's rule): a day since the offer labels warm performance cold."""
+    """Under the predecessor's rule a day since the offer labels warm performance cold; the delayed definition
+    does not."""
 
     decided = _iso(T0)
     practice = {"learning_object_id": LO, "practice_item_id": B, "created_at": _iso(T0 + timedelta(days=2, minutes=-10))}

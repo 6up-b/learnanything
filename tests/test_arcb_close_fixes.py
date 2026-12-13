@@ -1,6 +1,6 @@
-"""Arc B close, the fix round: the end-of-arc review's findings on the decision records (ADR-017), each staged.
+"""The decision records (ADR-017): regressions, each staged.
 
-What each group pins (each test failed before its fix):
+What each group pins:
 
 * a record written through a repository whose connection the caller holds (a pin) joins the caller's transaction
   and never commits it;

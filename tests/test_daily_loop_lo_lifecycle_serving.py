@@ -1,11 +1,11 @@
-"""Daily-loop audit 2026-10-11: a dormant or resolved Learning Object is still served.
+"""A dormant or resolved Learning Object is not served.
 
 A learner who sets an LO's lifecycle ``status`` to ``dormant`` (parked) or
-``resolved`` (done) has said "stop bringing this up". Before the fix the
-scheduler's item loop (``scheduling/scheduler.py``) checked the item's own status
-and derived state but never the owning LO's, and neither did the follow-up lanes,
-the probe pool or the sidecar's by-id serving doors. Each test below fails on
-the pre-fix code at the door it names.
+``resolved`` (done) has said "stop bringing this up". So the scheduler's item
+loop (``scheduling/scheduler.py``) checks the owning LO's status, not only the
+item's own status and derived state, and so do the follow-up lanes, the probe
+pool and the sidecar's by-id serving doors. Each test below fails if the door it
+names stops checking.
 
 This is a pure serving-eligibility rule: nothing is persisted, so reactivating
 the LO makes its items servable again at once (asserted below).

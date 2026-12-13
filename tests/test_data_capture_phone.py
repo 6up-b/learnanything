@@ -1,4 +1,4 @@
-"""Data capture on the phone's real offer path (mobile M2a: a queue with no plan, ``phone_queue``, its head served).
+"""Data capture on the phone's real offer path (a queue with no plan, ``phone_queue``, its head served).
 
 A phone build must never carry a measurement check it can't show, and a measurement's check it holds back stays due for
 the desktop rather than lost. The offer's prefilter receipt says what the phone was offered and why the rest wasn't. Fakes
@@ -122,7 +122,7 @@ def test_a_phone_offers_receipt_is_linked_and_names_what_it_held_back(tmp_path):
 
 
 def test_the_phone_arranges_nothing_of_its_own_and_has_no_measurement_slot(tmp_path):
-    """A phone has no plan (M2a): no decision of its offers freezes an objective, and no slot comes off a maintain lane."""
+    """A phone has no plan: no decision of its offers freezes an objective, and no slot comes off a maintain lane."""
 
     _paths, repository, ctx = _world(tmp_path)
     _at_tag(ctx)

@@ -1,10 +1,11 @@
-"""Data capture A1: the prefilter receipt, linked into each committed decision.
+"""Data capture: the prefilter receipt, linked into each committed decision.
 
 What was decided before the router saw candidates: considered ids, exclusions and reasons, likelihood and
 config versions, actual inputs, code revision. Deterministic admission is probability 0 or 1, the router's
-own probability stays conditional on it. The plan's pool has no OfferTrace today, scheduler gates are lost
-when no session exists yet, the block receipt holds only project probes' valuations, and VOI receipts keep
-six candidate summaries: each reproduced here. Parts are stored once by hash; nothing here changes serving.
+own probability stays conditional on it. Each gap the receipt fills is reproduced here: a plan pool with no
+OfferTrace, scheduler gates lost when no session exists yet, a block receipt holding only project probes'
+valuations, and VOI receipts keeping only six candidate summaries. Parts are stored once by hash; nothing here
+changes serving.
 """
 
 from __future__ import annotations

@@ -1,25 +1,23 @@
-"""Exam authority holds wherever a facet's meaning is written (Codex verification of F6).
+"""Exam authority holds wherever a facet's meaning is written.
 
-The facet-locks branch fixed F6 for the append reword lane only. An
-independent Codex verification (job ``20261013-055453-vZTyoZ``) found seven
-other routes by which exam material could still change a facet's meaning,
-with locks gone:
+With facet locks gone, exam material could change a facet's meaning by more
+routes than the append reword lane; these tests hold seven of them closed:
 
-1. an uncited ``create`` carrying a registered facet's id overwrote it
+1. an uncited ``create`` carrying a registered facet's id must not overwrite it
    (append and bootstrap normalization, and the proposal writer itself);
-2. a notes (or any non-explanatory) citation beside an exam one defeated the
-   ``exam_authority`` hard fail;
-3. a unit whose ``role_override`` is ``exam`` inside a textbook extraction
-   counted as textbook support;
-4. identity consolidation merged an exam-only candidate into a textbook one and
-   kept its meaning (merge, absorb as precondition, absorb as example), and the
-   merged provenance recorded the exam span as support;
-5. a persisted locator could name a different span from the ids validated;
-6. citations were not limited to the selected units, nor a span to the unit it
-   was cited with;
-7. duplicate facet ids in a Library save broke history and undo.
+2. a notes (or any non-explanatory) citation beside an exam one must not defeat
+   the ``exam_authority`` hard fail;
+3. a unit whose ``role_override`` is ``exam`` inside a textbook extraction is no
+   textbook support;
+4. identity consolidation must not merge an exam-only candidate into a textbook
+   one and keep its meaning (merge, absorb as precondition, absorb as example),
+   nor record the exam span as support in the merged provenance;
+5. a persisted locator cannot name a different span from the ids validated;
+6. citations are limited to the selected units, and a span to the unit it was
+   cited with;
+7. duplicate facet ids in a Library save must not break history and undo.
 
-The fix enforces exam authority once, in ``content.facet_identity.authority``:
+Exam authority is enforced once, in ``content.facet_identity.authority``:
 every facet meaning write (proposal apply, merges and absorbs, consolidation,
 undo, recovery, Library saves) goes through it, with citations resolved there
 from the source sets (unit override over extraction role, selected units only,
@@ -150,7 +148,7 @@ def test_an_uncited_append_facet_carrying_a_registered_id_never_rewrites_it(tmp_
                            repository=repo, clock=_CLOCK)
 
     # Uncited, it is never written as it stands: it is kept as a checked
-    # update that waits for the owner's confirm (owner, 2026-10-13), which
+    # update that waits for the owner's confirm, which
     # shows that it cites no source.
     rows = [row for row in repo.proposal_items(result.proposal_id or "") or []
             if row["item_type"] == "facet" and (row["payload"] or {}).get("claim") == EXAM_CLAIM]
@@ -175,7 +173,7 @@ def test_a_bootstrap_candidate_carrying_a_registered_id_rewords_it_uncited_only_
     normalized = normalize(synth, inputs, vault, NOW, subject_id=SUBJECT)
 
     # Kept as a checked update (never a create over the facet), which the
-    # apply holds for the owner's confirm (owner, 2026-10-13).
+    # apply holds for the owner's confirm.
     (row,) = [row for row in normalized.rows
               if row["item_type"] == "facet" and row["payload"].get("claim") == EXAM_CLAIM]
     assert row["operation"] == "update" and row["payload"]["expected_target_hash"]
@@ -209,7 +207,7 @@ def test_a_proposal_create_over_a_registered_facet_needs_explanatory_support_or_
 
     apply_accepted_items(paths.root, patch_id, clock=_CLOCK)
 
-    # Not written: held for the owner's confirm (owner, 2026-10-13).
+    # Not written: held for the owner's confirm.
     assert _registry_entry(paths.root, SHARED)["claim"] == OLD_CLAIM
     (held,) = list_actions(repository)
     assert (held["action"], held["status"]) == ("reword", "proposed") and facet_actions.is_reword_confirm(held)
@@ -361,7 +359,7 @@ def test_an_ingest_consolidation_keeps_exam_only_meaning_out_and_its_undo_cannot
     vault = load_vault(root)
     assert "facet_symmetry_exam" not in vault.evidence_facets
     assert vault.evidence_facets["facet_symmetry_definition"].model_dump(mode="json") == before
-    # Codex re-review F1: the refusal is decided before the undo intent is
+    # The refusal is decided before the undo intent is
     # recorded, so the action stays as it was (never ``undoing``) with no owner
     # verdict, and the next facet operation (each one runs recovery first) is
     # not blocked by it.
@@ -421,7 +419,7 @@ def test_a_reword_citing_a_span_outside_its_unit_drops_the_citation(tmp_path):
                            new_revision_ids=["rev_alt"], repository=repo, clock=_CLOCK)
 
     # The citation is dropped; left uncited, the reword waits for the owner's
-    # confirm (owner, 2026-10-13) and records nothing it cited.
+    # confirm and records nothing it cited.
     (row,) = [row for row in repo.proposal_items(result.proposal_id or "") or []
               if row["item_type"] == "facet" and row["operation"] == "update"]
     assert "provenance" not in row["payload"]
@@ -465,7 +463,7 @@ def test_the_writer_never_writes_a_reword_whose_only_support_is_unselected(tmp_p
     apply_accepted_items(root, patch_id, clock=_CLOCK)
 
     # Unselected support is no support: the reword waits for the owner's
-    # confirm (owner, 2026-10-13), which says why its citation does not count.
+    # confirm, which says why its citation does not count.
     assert load_vault(root).evidence_facets[SYMMETRY].claim != NEW_CLAIM
     (confirm,) = facet_actions.pending_reword_confirms(repo, load_vault(root))
     assert confirm["sources"] == [] and any("selected" in problem for problem in confirm["unresolved"])

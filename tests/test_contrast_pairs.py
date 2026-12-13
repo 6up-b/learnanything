@@ -1,10 +1,10 @@
-"""Meas §3.A4 contrast pairs (implementation plan item 6.4).
+"""Contrast pairs.
 
-The §10 line "a contrast pair whose members fall in different difficulty bands is
-rejected" was a gate on the members' declared difficulty labels; no prompt asks
-for a label since its retirement, so that gate is gone with its tests.
+"A contrast pair whose members fall in different difficulty bands is rejected"
+was a gate on the members' declared difficulty labels; no prompt asks for a
+label since its retirement, so that gate is gone with its tests.
 
-What remains are the things §3.A4 asks for as *gates rather than
+What remains are the things a contrast pair needs as *gates rather than
 guidance* — the manipulation must change the structure of the correct answer, the
 differing component must be declared and symmetric, and the two must not be
 served adjacent unless their surfaces differ — plus the revert criterion, which
@@ -130,8 +130,8 @@ def test_a_pair_key_is_derived_not_authored():
     """Both members compute the same key without either naming the pair.
 
     An authored key can disagree with `contrast_of` and silently split a pair
-    into two single-member groups, each of which then passes the joint §3.0 rule
-    on its own — the exact check the rule exists to make.
+    into two single-member groups, each of which then passes the persona gate's
+    joint rule on its own — the exact check the rule exists to make.
     """
 
     assert pair_key(FIRST, SECOND) == pair_key(SECOND, FIRST)
@@ -215,7 +215,7 @@ def test_a_pair_differing_only_in_its_numbers_is_rejected(tmp_path):
 
 
 def test_a_pair_must_declare_one_symmetric_differing_component(tmp_path):
-    """Authored so the analysis is structural rather than inferred (§3.A4)."""
+    """Authored so the analysis is structural rather than inferred."""
 
     paths = create_basic_vault(tmp_path / "vault")
     load_vault(paths.root)
@@ -281,7 +281,7 @@ def test_a_member_can_pair_with_an_item_already_in_the_vault(tmp_path):
 
 
 def test_commissioning_turns_identifiability_findings_into_requests(tmp_path):
-    """§3.A4: "those findings become contrast-pair authoring requests."
+    """Identifiability findings become contrast-pair authoring requests.
 
     Driven off a synthetic view rather than a vault so the finding shapes are
     explicit: what is under test is the DISPOSITION per finding class, not
@@ -349,7 +349,7 @@ def test_commissioning_turns_identifiability_findings_into_requests(tmp_path):
 
     assert dispositions == [
         ContrastPairDisposition.COMMISSION,
-        # D1 has proposed retiring this distinction; commissioning an instrument
+        # Coarsening proposes retiring this distinction; commissioning an instrument
         # to preserve it would spend measurement on vocabulary debt.
         ContrastPairDisposition.DEFER_COARSENING,
         # A rung problem: the remedy is an item at the isolated capability.
@@ -489,7 +489,7 @@ def test_serving_randomizes_which_member_goes_first_and_records_the_seed(tmp_pat
 
 
 def test_adjacent_members_are_admitted_only_when_the_surfaces_differ(tmp_path):
-    """§3.A4's own exception, read off `surface_family` rather than re-judged."""
+    """The pair's own exception (surfaces that differ), read off `surface_family` rather than re-judged."""
 
     _paths, vault, _repo = _pair_vault(tmp_path)
 
@@ -602,7 +602,7 @@ def _synthetic_pair(repository, index: int, *, second_worse: bool):
 
 
 def test_order_effects_dominating_is_named_as_the_revert_verdict(tmp_path):
-    """§3.A4's revert direction: the later-served member always fares worse."""
+    """The revert direction: the later-served member always fares worse."""
 
     _paths, vault, repository = _pair_vault(tmp_path)
     for index in range(6):
@@ -658,8 +658,8 @@ def read_pair_member(paths, item_id: str) -> dict:
 def test_the_doctor_catches_a_one_sided_pair_binding(tmp_path):
     """The gates run on generated proposals; a hand-edited item skips them.
 
-    A one-directional `contrast_of` is one item with a reference, and §3.0's
-    joint rule ("the belief-holder must fail exactly one member") cannot even be
+    A one-directional `contrast_of` is one item with a reference, and the persona
+    gate's joint rule ("the belief-holder must fail exactly one member") cannot even be
     asked of it.
     """
 
@@ -695,18 +695,18 @@ def test_the_doctor_is_silent_on_a_well_formed_pair(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# The two gates compose: §3.0's persona clause and A4's own three
+# The two gates compose: the persona gate's clause and the pair gate's own three
 # ---------------------------------------------------------------------------
 
 
 def test_a_pair_must_satisfy_both_the_persona_gate_and_the_pair_gate(tmp_path):
-    """§3.0 owns "the belief-holder fails exactly one member"; A4 owns the rest.
+    """The persona gate owns "the belief-holder fails exactly one member"; the pair gate owns the rest.
 
     They are separate gates on purpose — one asks a question about beliefs, the
     other about two payloads — but a shipping pair has to pass both, and this is
     the test that says so. It also pins the authoring consequence the prompt
-    warns about: the pair carries a discrimination profile, because §3.0 has to
-    be able to PLANT the learner the pair is meant to catch.
+    warns about: the pair carries a discrimination profile, because the persona
+    gate has to be able to PLANT the learner the pair is meant to catch.
     """
 
     from learnloop.content.authoring.persona_gate import GateDecision, PersonaGate, PersonaGateReason
@@ -742,10 +742,10 @@ def test_a_pair_must_satisfy_both_the_persona_gate_and_the_pair_gate(tmp_path):
 
 
 def test_a_pair_the_persona_gate_cannot_plant_does_not_ship(tmp_path):
-    """§3.0's A4 clause is unanswerable without a belief to plant.
+    """The persona gate's contrast-pair clause is unanswerable without a belief to plant.
 
     Recorded here rather than left implicit: it is the one authoring constraint
-    A4 inherits from the shared gate, and the reason the authoring rule tells the
+    the pair gate inherits from the shared gate, and the reason the authoring rule tells the
     model to give the pair a profile.
     """
 
@@ -772,13 +772,13 @@ def test_a_pair_the_persona_gate_cannot_plant_does_not_ship(tmp_path):
 
 
 def test_three_rows_claiming_one_pair_key_are_refused_together(tmp_path):
-    """§3.A4 is "two prompts differing in exactly one requirement".
+    """A contrast pair is "two prompts differing in exactly one requirement".
 
-    A third row makes "the difference" undefined. The gate used to judge
-    ``members[0]`` against ``members[1]`` and record that verdict against every
-    row in the group — so a third item was admitted or refused on evidence about
-    two other items. Refusing the whole group with its own reason is the honest
-    answer: the authoring error is the group, not any one member.
+    A third row makes "the difference" undefined. Judging ``members[0]`` against
+    ``members[1]`` and recording that verdict against every row in the group would
+    admit or refuse a third item on evidence about two other items. Refusing the
+    whole group with its own reason is the honest answer: the authoring error is the
+    group, not any one member.
     """
 
     paths = create_basic_vault(tmp_path / "vault")

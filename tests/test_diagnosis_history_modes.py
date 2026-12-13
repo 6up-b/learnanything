@@ -1,4 +1,4 @@
-"""Slice 1 §5.2 / §5.6 / §9.4: the four history modes and the read-only workspace."""
+"""The four diagnosis history modes and the read-only workspace."""
 
 from __future__ import annotations
 
@@ -210,7 +210,7 @@ def test_hybrid_degrades_to_exact_when_embeddings_fail(seeded):
 
 
 def test_repairs_before_filters_owners_and_cold_outcomes_by_the_cutoff(tmp_path):
-    """F5: a repair class shown as of attempt N carries no owner or outcome from after N."""
+    """A repair class shown as of attempt N carries no owner or outcome from after N."""
 
     import sqlite3
     from contextlib import closing
@@ -249,7 +249,7 @@ def test_repairs_before_filters_owners_and_cold_outcomes_by_the_cutoff(tmp_path)
 
 
 def test_as_of_history_needs_each_record_written_before_the_cutoff(tmp_path):
-    """F5 (re-review): a record written after the cutoff is invisible at it,
+    """A record written after the cutoff is invisible at it,
     whatever earlier attempt it references: a cold observation, a repair
     owner, a new hypothesis episode or a later version of an earlier one."""
 

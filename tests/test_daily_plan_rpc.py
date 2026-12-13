@@ -1,6 +1,6 @@
-"""Daily-loop DL1 plan RPCs through the sidecar (§6.5-§6.7, §6.10, §7; gates G2, G3).
+"""The daily plan's RPCs through the sidecar.
 
-Includes the §6.6 remembered-minutes cases: 40, then a 10-minute keep going,
+Includes the remembered-minutes cases: 40, then a 10-minute keep going,
 defaults to 40 the next day; a 15-minute re-entry plan and the post-re-entry
 remainder leave 40 in place; a chip tap on a re-entry plan changes the
 remembered value but not the re-entry cap.
@@ -62,7 +62,7 @@ def test_the_plan_dto_is_the_one_source_of_every_number(vault, monkeypatch):
     plan = _call(ctx, "get_daily_plan", {})
     assert plan["enabled"] is True
     body = plan["plan"]
-    assert body["minutesBudget"] == 25 and body["rememberedMinutes"] == 25  # D1 on a fresh vault
+    assert body["minutesBudget"] == 25 and body["rememberedMinutes"] == 25  # the default on a fresh vault
     lanes = {row["lane"]: row["displayMinutes"] for row in body["split"]["lanes"]}
     assert body["split"]["line"] == split_line(25, lanes)
     assert sum(lanes.values()) <= 25
@@ -130,7 +130,7 @@ def test_remembered_minutes_survive_keep_going_into_the_next_day(vault, monkeypa
     assert stopped["plan"]["status"] == "stopped"
     extension = _call(ctx, "plan_keep_going", {})
     assert extension["plan"]["kind"] == "keep_going"
-    assert extension["plan"]["minutesBudget"] == 10  # D3
+    assert extension["plan"]["minutesBudget"] == 10  # keep going's default
     assert extension["plan"]["minutesSource"] == "generated"
     assert extension["plan"]["rememberedMinutes"] == 40  # generated budgets never change it
     clock.advance(days=1)
@@ -159,7 +159,7 @@ def test_reentry_and_its_remainder_leave_the_remembered_minutes_in_place(vault, 
     assert remainder["kind"] == "normal" and remainder["minutesSource"] == "generated"
     assert remainder["rememberedMinutes"] == 40
     assert remainder["minutesBudget"] == pytest.approx(40 - reentry["totals"]["plannedMinutes"])
-    # The learner practised that day (a session is real activity, F1), so the
+    # The learner practised that day (a session is real activity), so the
     # next day is an ordinary plan again, at the remembered 40.
     session_id = _call(ctx, "start_session", {"availableMinutes": 15})["sessionId"]
     _call(ctx, "end_session", {"sessionId": session_id})
@@ -224,7 +224,7 @@ def test_rpcs_validate_their_inputs(vault, monkeypatch):
 
 
 def test_g3_every_shown_number_is_what_the_plan_serves(vault, monkeypatch):
-    """Gate G3: the DTO's figures are the engine's own (the client only shows them)."""
+    """The DTO's figures are the engine's own (the client only shows them)."""
 
     from learnloop.daily_plan.engine import PlanEnv, day_records, latest_today
     from learnloop.vault.loader import load_vault

@@ -397,7 +397,7 @@ def test_complete_link_cannot_chain_pair_judgments(tmp_path):
 
 
 def test_ensemble_source_kind_loads_and_round_trips(tmp_path):
-    """Review F10: spec §5.1 lists ``ensemble`` (PF-b's second generation path)."""
+    """``ensemble`` (the second generation path) is a family source kind: it loads and round-trips."""
     paths, vault, _, _, family = setup_family(tmp_path)
     ensemble = family.model_copy(update={"source_kind": "ensemble"})
     ActivityFamily.model_validate(ensemble.model_dump(mode="json"))
@@ -409,7 +409,7 @@ def test_ensemble_source_kind_loads_and_round_trips(tmp_path):
 
 
 def test_learner_edit_during_family_publication_is_not_lost(tmp_path, monkeypatch):
-    """Review F1: a sidecar edit waits for the family's read-validate-publish section."""
+    """A sidecar edit waits for the family's read-validate-publish section."""
     import threading
 
     from learnloop.content.authoring.item_authoring import edit_item

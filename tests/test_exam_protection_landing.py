@@ -1,11 +1,9 @@
-"""Exam protection landing on main: UX Phase 1's exam paths read the one predicate.
+"""Exam protection with automatic builds and the furthest-reading step: both read the one predicate.
 
-UX Phase 1 composed its two exam paths with main's corpus predicates before
-exam protection landed: the automatic build's scope
-(``corpus.source_exam_exclusions``, which added one book's own
-``held_out_evaluation`` units to an ``exam_exclusions`` that read source-set
-members only) and U4's reading step (``corpus.exam_exclusions``). Both now
-read the one predicate (``content.sources.exam_material``), so there is
+The automatic build's scope (``corpus.source_exam_exclusions``, which added one
+book's own ``held_out_evaluation`` units to an ``exam_exclusions`` that read
+source-set members only) and the furthest-reading step
+(``corpus.exam_exclusions``) both read the one predicate (``content.sources.exam_material``), so there is
 exactly one exam and held-out test, and what it adds reaches them: an outline
 role pick ``exam`` (the import-batch path's role, before any study map) and a
 held-out unit of a book in no source set.
@@ -67,7 +65,7 @@ def test_a_book_picked_as_an_exam_in_its_outline_builds_nothing(tmp_path):
 
 def test_the_reading_step_never_offers_a_held_out_section_of_a_book_in_no_source_set(tmp_path):
     """A learner's held-out mark on a book no study map holds yet (rule 3:
-    every unit selection, in a source set or not) keeps U4's reading step off
+    every unit selection, in a source set or not) keeps the furthest-reading step off
     that section, through the real predicate (nothing stubbed)."""
 
     from learnloop.daily_plan.engine import _exam_material
@@ -90,11 +88,11 @@ def test_the_reading_step_never_offers_a_held_out_section_of_a_book_in_no_source
     exam = _exam_material(load_vault(paths.root), repo)
     assert exam is not None and spans <= {span for ext, span in exam.spans if ext == extraction_id}
     assert next_reading_target(repo, exam=exam).section_id == ids["2-matrices"]
-    # DL1's selection (the switch off) never reads the predicate, as before.
+    # The plan's own selection (the switch off) never reads the predicate.
     assert next_reading_target(repo, from_furthest=False, exam=exam).section_id == ids["contents"]
 
 
-# -- The Decider's span-support check (Tier 1, landed on main as mvp-0.22) ----
+# -- The Decider's span-support check (Tier 1, mvp-0.22) ---------------------
 #
 # A model-proposed facet reword that cites explanatory spans is checked by the
 # Decider over the cited span text. The text it sends is only what the one

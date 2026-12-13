@@ -1,4 +1,4 @@
-"""Evidence packets EPp, first part: prediction snapshots on new forecast receipts (spec §7.7, §8 EPp, §10).
+"""Evidence packets: prediction snapshots on new forecast receipts.
 
 A new receipt carries, inside its existing JSON bodies, the evidence cutoff it honoured, the pinned identity of
 what it predicted, its outcome distribution at the precision available (the three category probabilities of
@@ -314,9 +314,9 @@ def test_the_snapshot_names_the_resolver_that_scores_it():
 def test_snapshots_move_no_id_seed_digest_score_or_state_under_a_frozen_clock(tmp_path, monkeypatch):
     """Two copies of one journey, the second with the enrichment as the identity: every row of every table is
     identical (ids, router decisions and their seeds, AD selections, ``item_serve_inputs`` with its ``z_v1``,
-    AD state and trace, the forecast scores) except the keys this part adds to receipts' bodies and the
+    AD state and trace, the forecast scores) except the keys the snapshots add to receipts' bodies and the
     threshold receipts' categories. The receipts written are the same rows with the same keys, ``p``,
-    ``inputs_hash`` and ids: the id stream after every receipt is consumed exactly as before."""
+    ``inputs_hash`` and ids: the id stream after every receipt is consumed exactly as without the snapshots."""
 
     # The first journey of a process mints one id more than later ones (with or without snapshots alike: a
     # one-time process setup), so a discarded warm-up makes the two compared copies start alike.
@@ -349,8 +349,8 @@ def test_snapshots_move_no_id_seed_digest_score_or_state_under_a_frozen_clock(tm
 
 def test_a_protected_revision_withholds_the_receipts_whose_snapshot_names_it(tmp_path, monkeypatch):
     """A receipt whose snapshot names a revision (or facet) the view withholds is withheld with it, while the
-    same row without a snapshot (every receipt before this part) is judged by its columns as before; an
-    unreadable snapshot is withheld (fail closed)."""
+    same row without a snapshot (every receipt written without one) is judged by its columns; an unreadable
+    snapshot is withheld (fail closed)."""
 
     run = journey(tmp_path / "run", monkeypatch)
     paths, step = run["paths"], run["served"][0]

@@ -1,8 +1,9 @@
-"""Adaptive difficulty AD1: the round-6 verify's two items, fix round 7
-(docs/reviews/adaptive-difficulty-ad1-codex-review.md, "Fix round 7").
+"""Adaptive difficulty: a refusal at the Decider's start receipt stops the
+request, and a refused Decider record carries the refusal's status (the defects
+are recorded in docs/reviews/adaptive-difficulty-ad1-codex-review.md).
 
-Each test failed on 0977c3fb5 for the reason its docstring names. Fakes only:
-no network, no paid call.
+Each test's docstring names the defect it guards against. Fakes only: no
+network, no paid call.
 """
 
 from __future__ import annotations
@@ -16,7 +17,7 @@ from tests.ad1_fix_round6_helpers import _Moving
 
 
 def test_a_refusal_at_the_deciders_start_receipt_stops_the_request(tmp_path, monkeypatch):
-    """Medium: a reload between the Decider's gate check and its start
+    """A reload between the Decider's gate check and its start
     receipt made the last confirmation (at the receipt) refuse, but the
     Decider's ``UsageCollector`` swallowed the sink's exception: the request
     was sent, its receipt stayed ``interrupted``, and the outer gate settled
@@ -64,7 +65,7 @@ def test_a_refusal_at_the_deciders_start_receipt_stops_the_request(tmp_path, mon
 
 
 def test_a_refused_decider_record_labels_the_decider_status(tmp_path, monkeypatch):
-    """Low: a reload after the Decider's record check refused its record
+    """A reload after the Decider's record check refused its record
     (the audit ``stale``), but ``decider_status`` stayed ``ok``. It is now
     the refusal's status, as the LLM's handler sets it."""
 

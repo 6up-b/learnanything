@@ -1,5 +1,5 @@
-"""Stage evsi-single-family-unbounded: the single-family EVSI study without its
-25-check bound, the bound's stops counted, and the old-vs-new comparison tool.
+"""The single-family EVSI study without its 25-check bound, the bound's stops
+counted, and the old-vs-new comparison tool.
 
 Synthetic Eedi files stand in for the real releases (never committed): the
 single-family test's bank and answers, and the multi-family test's 40-question
@@ -217,7 +217,7 @@ def test_the_comparison_tools_ordering_is_stable(unbounded):
     assert claim["beyond_ci"] == ["eig_no_gate 0.9/30"]
 
 
-# -- F1 (Codex review): every recorded value is compared -------------------------------------------------------
+# -- every recorded value is compared ----------------------------------------------------------------------------
 
 
 def _leaves(value, path=()):
@@ -265,7 +265,7 @@ def test_every_recorded_value_is_compared(unbounded):
     new = unbounded
     old = _as_stored(new)
 
-    # The Codex example: an untouched arm's member quantile moves, the arm is
+    # An example: an untouched arm's member quantile moves, the arm is
     # flagged and the attribution names it.
     model, policy = next((m, p) for m, arms in new["main"].items() for p, block in arms.items()
                          if isinstance(block["value_of_checks"].get("member_quantile_minus_realized"), dict))
@@ -317,7 +317,7 @@ def test_every_recorded_value_is_compared(unbounded):
     assert (gone["old"], gone["new"], gone["status"]) == (1.0, 0.0, "moved_no_ci")
 
 
-# -- F2 (Codex review): the bound's counts are the bound's only for the bound applied ----------------------------
+# -- the bound's counts are the bound's only for the bound applied -----------------------------------------------
 
 
 def test_the_bound_attribution_needs_the_bound_the_other_report_applied(eedi, unbounded, tmp_path):
@@ -325,7 +325,7 @@ def test_the_bound_attribution_needs_the_bound_the_other_report_applied(eedi, un
     counted = X.run_experiments(eedi["bank"], eedi["fit"], _tiny(reference_bound=3))
     assert C.applied_bound(bounded) == 3 and unbounded["count_bound"]["reference_bound"] == 25
 
-    # The Codex case: a 3-check run against an unbounded run that counted the
+    # A case: a 3-check run against an unbounded run that counted the
     # 25-check bound's stops. Those counts are not this bound's: unsupported,
     # and no arm is called untouched.
     comparison = C.compare_reports(bounded, unbounded)
@@ -376,7 +376,7 @@ def test_the_bound_attribution_needs_the_bound_the_other_report_applied(eedi, un
     assert payload["bound"]["relation"] == "unsupported" and payload["attribution"]["checked"] is False
 
 
-# -- F3 (Codex review): each headline claim is its separate assertions -------------------------------------------
+# -- each headline claim is its separate assertions --------------------------------------------------------------
 
 #: What the claims read of the stored v2 report (the run the calibration review
 #: quotes), pruned to those fields: every assertion holds on it.

@@ -1,9 +1,9 @@
-"""Daily-loop audit 2026-10-11: the Start screen's "postpone" control.
+"""The Start screen offers no "postpone" control.
 
-The desktop Start screen showed a "postpone" button with no handler, and the TUI
-Start screen's "Postpone 1h" only flashed "Session postponed 1h." while doing
-nothing. LearnLoop has no backing behaviour for postponing a session (no reminder,
-no deferred start, no sidecar method), so neither surface may offer the control.
+LearnLoop has no backing behaviour for postponing a session (no reminder, no
+deferred start, no sidecar method), so neither surface may offer the control: a
+desktop "postpone" button with no handler, or a TUI "Postpone 1h" that flashes
+"Session postponed 1h." while doing nothing, would mislead.
 The desktop half is covered by ``apps/learnloop-tauri/src/screens/StartScreen.test.tsx``.
 """
 

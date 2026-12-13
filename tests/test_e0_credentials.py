@@ -1,4 +1,4 @@
-"""E0 keys (spec D13): process environment only; --env-file never echoes values."""
+"""E0 keys: process environment only; --env-file never echoes values."""
 from __future__ import annotations
 
 import logging
@@ -9,7 +9,7 @@ from learnloop.experiments.contextual_embeddings import credentials as K
 
 from tests.e0_fakes import verified_prices  # noqa: F401 - the fixture below
 
-#: Every metered pin priced as verified (E0 admission refuses unverified prices; fix round 4).
+#: Every metered pin priced as verified (E0 admission refuses unverified prices).
 pytestmark = pytest.mark.usefixtures("verified_prices")
 
 

@@ -1,14 +1,14 @@
-"""Curriculum C1, fix round 4 (scoped verify 20261101-020943-Fu1ywd). Fail-first, one group per
-verbatim finding:
+"""The curriculum's path in the plan: diagnosis deadlines, the watcher's file and claim owners.
+Fail-first, one group per case:
 
-* **Mediums 1 and 2** (diagnosis deadlines): the memo's deadline input is placement's own rule
+* **Diagnosis deadlines**: the memo's deadline input is placement's own rule
   (``placement.state.diagnosis_waits_run_out``: live jobs only, a payload naming no mode being
   live, run out strictly after the deadline), so the fingerprint is unchanged before and exactly at
   a deadline, changes just after it, and a shadow job before a live one never stands for it.
-* **Medium 3** (the watcher's file): a database restored at the same path is watched as the new
+* **The watcher's file**: a database restored at the same path is watched as the new
   file (device and inode checked on every fingerprint), and a sidecar context closing or loading
   drops the memo and its watcher.
-* **Medium 4** (claim owners): each job's claim carries its own token, so a Guide job finishing
+* **Claim owners**: each job's claim carries its own token, so a Guide job finishing
   never releases a key another Guide job holds now, and the daily refresh cannot claim it.
 
 Every model is a fake; nothing leaves the machine.
@@ -44,7 +44,7 @@ def _job(c1, job_id, at, payload='{"mode": "live"}', attempt="att_x"):
          (job_id, attempt, f"key_{job_id}", at, payload, at, at))
 
 
-# -- Mediums 1 and 2: placement's own deadline rule ------------------------------------------------------
+# -- placement's own deadline rule -----------------------------------------------------------------------
 
 
 def test_m1_the_deadline_input_moves_strictly_after_the_deadline(tmp_path, monkeypatch):
@@ -95,7 +95,7 @@ def test_m2_the_count_is_placements_rule_for_the_same_rows(tmp_path, monkeypatch
         assert diagnosis_waits_run_out(connection, env.now_iso()) == expected == 1
 
 
-# -- Medium 3: the watcher follows the file -------------------------------------------------------------
+# -- the watcher follows the file -----------------------------------------------------------------------
 
 
 def test_m3_a_database_restored_at_the_same_path_is_watched_as_the_new_file(tmp_path, monkeypatch):
@@ -145,7 +145,7 @@ def test_m3_a_closing_context_drops_the_memo_and_its_watcher(tmp_path, monkeypat
     again.close()
 
 
-# -- Medium 4: one token per job -------------------------------------------------------------------------
+# -- one token per job -----------------------------------------------------------------------------------
 
 
 def test_m4_a_finishing_guide_job_keeps_another_jobs_claim_and_the_refresh_sends_nothing(tmp_path, monkeypatch):

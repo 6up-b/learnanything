@@ -1,13 +1,12 @@
-"""Reader follow-ups (Nov 1), item 3: curriculum C1's two follow-ups from the round-5
-ruling (``docs/reviews/curriculum-c1-plan-follows-path.md``, "Orchestrator rulings",
-round-5 verify 20261101-034720-G33NFM, both ruled Low):
+"""The curriculum's automatic refresh: one route resolution, and a gate bound to protection's
+generation (``docs/reviews/curriculum-c1-plan-follows-path.md``):
 
-* **(a)** "The subscription precheck resolves the route separately from judge()'s own
-  ChatRoute." Now the automatic refresh resolves the path judge's route once, checks it
-  plan-only, and passes it into ``judge()``; the plan-only policy is also enforced on the
-  exact client that sends (a resolution that lands on a metered client sends nothing).
-* **(b)** "The gate check is not bound to the protection admission's generation." Now the
-  gate is asked of the same vault snapshot as protection, inside the coverage guard's
+* **(a)** The subscription precheck and ``judge()`` use one route: the automatic refresh
+  resolves the path judge's route once, checks it plan-only, and passes it into ``judge()``;
+  the plan-only policy is also enforced on the exact client that sends (a resolution that
+  lands on a metered client sends nothing).
+* **(b)** The gate check is bound to the protection admission's generation: the gate is
+  asked of the same vault snapshot as protection, inside the coverage guard's
   generation-bound validation, at request and write admission.
 
 Every model is a fake; nothing leaves the machine.
@@ -81,7 +80,7 @@ def test_c1_r5_followup_a_a_metered_client_behind_a_plan_route_sends_nothing(tmp
 
 def test_c1_r5_followup_a_a_guide_judgment_keeps_its_route_rules(tmp_path, monkeypatch):
     # The plan-only policy is the automatic refresh's alone: a learner's own judgment on a
-    # metered client still runs (today's behaviour, fix round 5).
+    # metered client still runs.
     c1 = _stale(tmp_path, monkeypatch)
     metered = MeteredFake(primaries=PRIMARIES)
     append_config_toml(c1.paths.root, "\n[source_retrieval]\nllm_price_per_million = 1.0\n")
@@ -132,15 +131,15 @@ def test_c1_r5_followup_b_a_reload_right_after_the_gates_read_cannot_slip_into_t
         verdict = _gate_on(current)
         reads.append(verdict)
         if len(reads) == 1:
-            # The reload that turns C1 off lands right after the gate's read at the
-            # request's admission (the round-5 ruling's window).
+            # The reload that turns the curriculum off lands right after the gate's read
+            # at the request's admission.
             published.reload(off_vault)
         return verdict
 
     fake = PlanDeliverableFake(primaries=PRIMARIES)
     rows = _rows(c1)
     result = DP.judge(on_vault, c1.repository, c1.goal_id, client=fake, live_vault=published, still_wanted=gate)
-    # The admission's snapshot is the reloaded vault, C1 off there: nothing is sent or kept.
+    # The admission's snapshot is the reloaded vault, the curriculum off there: nothing is sent or kept.
     assert fake.calls == 0 and _rows(c1) == rows
     assert result.status == "switched_off"
 

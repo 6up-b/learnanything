@@ -1,4 +1,5 @@
-"""Characterization tests (P0.0, spec_p0_measurement_correctness.md §2): pin current behavior; these tests document reality, not desired behavior. When P0.x intentionally changes behavior, update these tests in the same commit and note the change."""
+"""Characterization tests: pin current behavior; these tests document reality, not desired behavior. When a change
+intentionally changes behavior, update these tests in the same commit and note the change."""
 
 from __future__ import annotations
 
@@ -154,7 +155,7 @@ def test_posterior_delta_identical_across_grader_confidence_values():
 
 
 def test_recorded_grader_channel_stores_policy_source_outcome_only(tmp_path):
-    # The exact grader_channel dict the submission path persists (§5.1):
+    # The exact grader_channel dict the submission path persists:
     # grader_policy + grading_source + observed_outcome. No resolved confusion
     # matrix and no calibration model version are stored on the observation.
     repository, attempt_id = _vault_with_attempt(tmp_path)

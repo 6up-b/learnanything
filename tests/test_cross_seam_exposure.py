@@ -1,13 +1,12 @@
-"""P4 §14.2 step 3 -- cross-seam exposure integrity over the ONE ledger (design §A.3, §C
-gate d + scope items 3/5).
+"""Cross-seam exposure integrity over the ONE ledger.
 
 Both controllers (staged + legacy) reserve exposure through the single
-``activity_exposure_events`` ledger inside the P0 ``open_administration_atomic`` in-lock
+``activity_exposure_events`` ledger inside the ``open_administration_atomic`` in-lock
 recheck. These tests prove the seam: two controllers targeting the same surface / near
 clone concurrently -> EXACTLY ONE wins, the loser DEFERS to the winner (not a second
 exposure); assessment reserves are never poached by practice; and an adversarial STALE
 ownership read still cannot produce a double administration (the ledger, not ownership,
-is the last-line authority -- invariant 11).
+is the last-line authority).
 """
 
 from __future__ import annotations
@@ -134,7 +133,7 @@ def test_near_clone_collision_loser_is_refused_not_double_exposed(env):
 def test_assessment_reserve_not_poached_by_practice_at_plan_time(env):
     """The constraint engine excludes an assessment-reserved surface from a non-assessment
     (practice) block -- so a practice controller never selects a surface an assessment
-    reserve holds (design §A.3; §5 leakage rule)."""
+    reserve holds (the leakage rule)."""
 
     vault, repo, _ = env
     reserved_surface = "surf-reserved"
@@ -156,16 +155,16 @@ def test_assessment_reserve_not_poached_by_practice_at_plan_time(env):
 
 
 def test_stale_ownership_still_prevents_double_administration(env):
-    """Adversarial (scope item 5): actually FORCE a stale ownership read. Read the
+    """Adversarial: actually FORCE a stale ownership read. Read the
     commitment's owner (snapshot it), then TRANSITION ownership underneath that read, then
     drive two administrations that each act on a DIFFERENT (divergent) ownership belief --
     the staged controller still holding the pre-transition 'I own it' snapshot and the
     legacy controller seeing the post-transition owner. Both believe they may administer
     the same surface. The ledger's atomic in-lock recheck STILL admits exactly one:
-    ownership is an optimization, the ONE ledger is the last-line authority (invariant 11).
+    ownership is an optimization, the ONE ledger is the last-line authority.
 
-    Pre-rewrite this test never touched an ownership row -- it was a plain concurrency
-    test that could not exhibit the stale-read hazard it claimed to cover.
+    So the test transitions a real ownership row: a plain concurrency test could not
+    exhibit the stale-read hazard.
     """
 
     from learnloop.curriculum import commitments as C

@@ -1,4 +1,4 @@
-"""Reader workbench RW2c: "Compare with the book's method" (spec_reader_workbench_v1 §5.10, §5.4, G40).
+"""Reader workbench: "Compare with the book's method".
 
 Offered only after a correct Submit of a workbench problem; the reference is
 read by id (the item's key; the book's solution only when the key status is
@@ -197,7 +197,7 @@ def test_switched_off_nothing_is_offered_or_written(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# Codex review (reader-rw2c-codex-review.md): F2, F7, F8, F9
+# The verdict as a judgment, pending comparisons, switching off mid-write, a changed reference
 # ---------------------------------------------------------------------------
 
 def _ledger(paths, task="workbench_compare_methods"):

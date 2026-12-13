@@ -1,4 +1,4 @@
-"""The Decider client against a fake endpoint (router spec §12 tests).
+"""The Decider client against a fake endpoint.
 
 Covers the request shape (typed questions only, no unknown fields), the 400
 an unknown field earns, typed parsing that fails closed, receipts, and the
@@ -280,7 +280,7 @@ def test_a_malformed_paid_answer_keeps_its_usage_on_the_receipt(monkeypatch):
 
 
 def test_a_rejected_request_keeps_its_status_and_redacted_error_on_the_receipt(monkeypatch):
-    """Decider v1.2 review: a dead route (OpenRouter's 404) must be readable from receipts."""
+    """A dead route (OpenRouter's 404) must be readable from receipts."""
 
     events = []
 
@@ -320,7 +320,7 @@ def test_an_unreachable_endpoint_is_recorded_as_network_without_a_status(monkeyp
 
 
 def test_a_transport_error_echoing_a_key_reaches_neither_receipt_nor_caller(monkeypatch):
-    """Codex review F5: the propagated exception carries the receipt's redacted text."""
+    """The propagated exception carries the receipt's redacted text."""
 
     events = []
     monkeypatch.setenv("OPENROUTER_API_KEY", "synthetic-key-123")

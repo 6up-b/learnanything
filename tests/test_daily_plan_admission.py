@@ -1,4 +1,4 @@
-"""Daily-loop DL1 §6.3 (Q11): load-based admission with a ceiling, a cap and a floor."""
+"""The daily plan's load-based admission with a ceiling, a cap and a floor."""
 
 from __future__ import annotations
 

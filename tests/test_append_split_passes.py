@@ -218,13 +218,13 @@ def test_a_split_appends_answers_merge_once_per_concept_and_restructure():
     assert [restructure.client_item_id for restructure in answer.restructures] == ["r1", "r3"]
     (diagnostic,) = diagnostics
     assert diagnostic["gate"] == "split_append_restructures" and diagnostic["entity_refs"] == ["lo_a"]
-    # An unsplit append's answer is the model's, as before.
+    # An unsplit append's answer is the model's alone.
     unsplit, _usage, none = SA._within_the_brief(run, merged, shard_count=1)
     assert unsplit is merged and none == []
 
 
 def test_every_pass_shares_its_prompt_through_the_neighbourhood_so_providers_can_cache_it(tmp_path):
-    """The owner's rule (2026-11-20): take advantage of cached tokens. A pass's request renders the task, then the
+    """To take advantage of cached tokens, a pass's request renders the task, then the
     context's fields in sorted order (``render_structured_prompt``): the brief, the change kind, the exam profile and
     the neighbourhood come before the pass's own new inventories, so every pass of a split append sends the same
     prefix through the neighbourhood, the part a provider's prompt cache can reuse."""

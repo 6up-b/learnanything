@@ -1,4 +1,4 @@
-"""Slice 1 M2 §7/§11: the split post-attempt pipeline with the async diagnoser."""
+"""The split post-attempt pipeline with the async diagnoser."""
 
 from __future__ import annotations
 
@@ -299,7 +299,7 @@ def test_regrade_to_full_marks_retires_the_diagnosis(tmp_path):
 
 
 def test_the_accessor_and_the_overlays_agree_on_the_diagnosis_in_force(tmp_path):
-    """Review F9: a newer blind grade, or a failed successor, retires the
+    """A newer blind grade, or a failed successor, retires the
     older explanation for ``diagnosis_for_attempt`` exactly as for the overlays."""
 
     from learnloop.diagnosis.split.jobs import enqueue_diagnosis
@@ -359,7 +359,7 @@ _PUBLICATION_STEPS = (
 
 @pytest.mark.parametrize("where,step", _PUBLICATION_STEPS)
 def test_a_crash_between_regrade_publication_steps_publishes_nothing(tmp_path, monkeypatch, where, step):
-    """Review F4: the regrade's grading revision, attempt grade, superseding
+    """The regrade's grading revision, attempt grade, superseding
     blind record (with its re-diagnosis job) and replayed projection commit
     together; a crash after any one step leaves the old grade and its
     diagnosis exactly in force."""
@@ -393,7 +393,7 @@ def test_a_crash_between_regrade_publication_steps_publishes_nothing(tmp_path, m
 
 
 def test_regrade_replay_never_reads_the_superseded_diagnosis(tmp_path, monkeypatch):
-    """Review F4: the new blind record is in before replay reads the grade."""
+    """The new blind record is in before replay reads the grade."""
 
     from learnloop.attempts import regrade as regrade_module
 
@@ -422,7 +422,7 @@ def test_regrade_replay_never_reads_the_superseded_diagnosis(tmp_path, monkeypat
 
 
 def test_a_joint_attempt_regraded_in_a_split_vault_is_graded_blind_and_isolated(tmp_path):
-    """Review F2: a new grading execution in a split vault is blind and
+    """A new grading execution in a split vault is blind and
     isolated, even for an attempt first graded jointly; the attempt then
     carries a blind record (replay reads its mode from that ledger) and its
     diagnosis is queued in the same publication."""
@@ -468,7 +468,7 @@ def test_a_self_graded_fallback_is_regraded_blind_and_queues_its_diagnosis(tmp_p
 
 
 def test_non_practice_graders_use_the_blind_contract_in_an_isolated_turn(tmp_path):
-    """Review F2: teach-back, exams, the probe audit and the taxonomy regrade
+    """Teach-back, exams, the probe audit and the taxonomy regrade
     share one door; in a split vault it is the blind, isolated contract."""
 
     from learnloop.attempts.grading import build_grading_context, request_vault_grading_proposal
@@ -489,7 +489,7 @@ def test_non_practice_graders_use_the_blind_contract_in_an_isolated_turn(tmp_pat
 
 
 def test_no_door_calls_the_joint_grading_operation():
-    """Review F2 guard: no door grades jointly; every grader goes through the blind doors."""
+    """Guard: no door grades jointly; every grader goes through the blind doors."""
 
     import re
     from pathlib import Path
@@ -524,7 +524,7 @@ def test_no_door_calls_the_joint_grading_operation():
 
 
 def test_failed_calls_count_toward_the_daily_cap_at_admission(tmp_path):
-    """Review F5: a metered call that fails and backs off writes no diagnosis
+    """A metered call that fails and backs off writes no diagnosis
     row until its final attempt; the daily cap counts it anyway."""
 
     _paths, vault, repository = split_vault(tmp_path, config="[diagnosis]\nmax_calls_per_day = 1\nmax_attempts = 5")
@@ -543,7 +543,7 @@ def test_failed_calls_count_toward_the_daily_cap_at_admission(tmp_path):
 
 
 def test_live_diagnosis_is_admitted_through_the_shared_spend_framework(tmp_path):
-    """Review F5: a metered diagnosis route with no known price fails closed
+    """A metered diagnosis route with no known price fails closed
     before anything is sent (a budget skip, never the grade); the subscription
     route runs and its turns are receipted under the attempt."""
 

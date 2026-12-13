@@ -1,12 +1,12 @@
-"""RW4d: "Keep this comparison" (spec_reader_workbench_v1 §7.8, §3.4 item 15; G18, G43).
+"""The Reader's "Keep this comparison".
 
-* **No keep, no write** (G18): comparing writes nothing to ``source_objects``
+* **No keep, no write**: comparing writes nothing to ``source_objects``
   or their relations (a table diff over every table); only the press does.
-* **Kept comparisons are proposals** (G43): Keep writes ``source_objects``
+* **Kept comparisons are proposals**: Keep writes ``source_objects``
   (claim or definition) with ``status = 'proposed'`` and ``authorship = 'ai'``
   and one span-and-quote citation each, and ``source_object_relations`` with
-  ``review_status = 'proposed'`` and ``authorship = 'ai'``, typed by §3.4 item
-  15's mapping with the fine label kept on ``library_asks.kept_json``; *your
+  ``review_status = 'proposed'`` and ``authorship = 'ai'``, typed by the
+  mapping from fine labels with the fine label kept on ``library_asks.kept_json``; *your
   take* is a ``learner_connects`` relation with ``authorship = 'learner'``,
   never read for gaps. No concept edge, facet merge, prerequisite or LO
   change (the vault's YAML is unchanged) and no learning state.
@@ -72,8 +72,8 @@ def _rows(repository, sql: str, *args) -> list[dict]:
 @pytest.fixture
 def library(tmp_path):
     paths, repository, spans = build_library_vault(tmp_path / "vault")
-    # RW4d's keep by source (Reader CA4's keep by point is pinned in
-    # tests/test_reader_ca4_table_by_point.py): the comparison is v1's.
+    # The keep by source (the keep by point is pinned in
+    # tests/test_reader_ca4_table_by_point.py): the comparison is by book.
     set_config(paths, "reader_compare", by_point=False)
     ctx = context(paths.root)
     asked = call(ctx, "reader.library_ask", {"query": QUESTION, "extractionId": "ext_text", "spanIds": ["t3"],
@@ -125,7 +125,7 @@ def _stored(monkeypatch, ctx, repository, ask_id: str, relations: list[dict], *,
     return call(ctx, "reader.library_compare", {"askId": ask_id, "pinnedSpanKeys": list(keys)})
 
 
-# -- G18 / G43: no keep, no write; keep writes only proposals ---------------------------------
+# -- no keep, no write; keep writes only proposals -------------------------------------------
 
 
 def test_comparing_writes_no_proposal_and_keep_writes_only_proposals(library, monkeypatch):
@@ -199,7 +199,7 @@ def test_lines_that_failed_quote_verification_are_never_kept(library, monkeypatc
     assert "words that are nowhere in the passage" not in kept_text and "invented" not in kept_text
 
 
-# -- §3.4 item 15: the mapping and the fine labels --------------------------------------------
+# -- the mapping from fine labels to relation types --------------------------------------------
 
 
 @pytest.mark.parametrize("fine,left,right,coarse", [
@@ -264,11 +264,11 @@ def test_your_take_is_the_learners_own_relation_and_is_not_read_for_gaps(compare
     pair = next(t for t in takes if t["learner_text"].startswith("both"))
     claim = next(t for t in takes if t["learner_text"].startswith("this one"))
     assert pair["related_object_id"] and claim["related_object_id"] is None
-    # The three voices stay separate rows with separate authorship (W2).
+    # The three voices stay separate rows with separate authorship.
     authorship = {r["authorship"] for r in _rows(repository, "SELECT authorship FROM source_object_relations")}
     assert authorship == {"ai", "learner"}
     assert [take["learnerText"] for take in kept["kept"]["takes"]] == [pair["learner_text"], claim["learner_text"]]
-    # Never read for gaps (UX §4.10) and never a question.
+    # Never read for gaps and never a question.
     assert table_counts(repository, gap_tables) == before
 
 
@@ -381,7 +381,7 @@ def test_a_comparison_holding_exam_material_is_refused(library, monkeypatch):
         (exam_span,) = connection.execute(
             "SELECT span_id FROM source_document_blocks WHERE extraction_id = 'ext_exam' AND text != '' "
             "ORDER BY ordinal LIMIT 1").fetchone()
-    # The comparison job's own delivery refuses it whole (fix round 5, F2) ...
+    # The comparison job's own delivery refuses it whole ...
     with pytest.raises(SidecarError) as caught:
         _stored(monkeypatch, ctx, repository, asked["askId"], ["unclear"], extra_sources=[f"ext_exam:{exam_span}"])
     assert caught.value.code == "comparison_withheld"
@@ -463,7 +463,7 @@ def test_the_tutors_comparison_is_kept_only_after_its_press_with_what_it_showed(
 def _tutor_question(repository, event_id: str = "qe_1", *, extraction_id: str = "ext_book",
                     span_id: str = "s6") -> None:
     """The tutor question a synthetic tutor request names (its passage is part of
-    the comparison's provenance; RW4d fix round 4)."""
+    the comparison's provenance)."""
 
     repository.insert_question_event({"id": event_id, "context": "reader", "question_md": QUESTION,
                                       "source_context": {"extraction_id": extraction_id, "span_id": span_id,
@@ -582,7 +582,7 @@ def test_the_router_cards_read_is_typed_and_pure(compared):
                         "relation_id": relation["relation_id"],
                         "left_source_object_id": relation["left_source_object_id"],
                         "right_source_object_id": relation["right_source_object_id"]}
-    # Its two ends are two of the card's own sources (C0a Codex review F6).
+    # Its two ends are two of the card's own sources.
     assert {relation["left_source_object_id"], relation["right_source_object_id"]} <= objects
     assert relation["left_source_object_id"] != relation["right_source_object_id"]
     assert "mine" not in json.dumps(card)  # no prose: the take is counted, never quoted
@@ -620,7 +620,7 @@ def test_the_report_counts_keeps_takes_and_relations_without_quoting(compared):
     assert report["library"]["asks"] == 1
 
 
-# -- review fixes (reader-rw4d Codex review F1, F2, F4-F7, F9) ------------------------------------
+# -- atomic keeps and removes, takes, rechecks, history and marks ----------------------------------
 
 
 def _keep_counts(repository) -> dict[str, int]:
@@ -656,7 +656,7 @@ def _stored_relations(monkeypatch, ctx, repository, ask_id: str, relations: list
 
 
 def test_a_keep_interrupted_after_its_proposals_writes_nothing_and_a_retry_keeps_once(compared, monkeypatch):
-    """F1: the proposals, the keep record and its event are one transaction."""
+    """The proposals, the keep record and its event are one transaction."""
 
     _paths, ctx, repository, _spans, asked, table = compared
     vault, _repo = ctx.require_vault()
@@ -678,7 +678,7 @@ def test_a_keep_interrupted_after_its_proposals_writes_nothing_and_a_retry_keeps
 
 
 def test_an_interrupted_remove_leaves_the_keep_whole(compared, monkeypatch):
-    """F1: Remove's supersessions and the cleared keep commit together."""
+    """Remove's supersessions and the cleared keep commit together."""
 
     _paths, ctx, repository, _spans, asked, table = compared
     vault, _repo = ctx.require_vault()
@@ -698,7 +698,7 @@ def test_an_interrupted_remove_leaves_the_keep_whole(compared, monkeypatch):
 
 
 def test_concurrent_keeps_of_one_comparison_write_one_set(compared, monkeypatch):
-    """F1: a second keep that starts while the first is writing waits for it,
+    """A second keep that starts while the first is writing waits for it,
     then reads the keep (no second set of proposals, no lost keep)."""
 
     import threading
@@ -736,7 +736,7 @@ def test_concurrent_keeps_of_one_comparison_write_one_set(compared, monkeypatch)
 
 
 def test_a_take_on_an_older_kept_comparison_stays_on_it(compared, monkeypatch):
-    """F2: the take names the comparison it was typed under, not the ask's newest."""
+    """The take names the comparison it was typed under, not the ask's newest."""
 
     _paths, ctx, repository, _spans, asked, table = compared
     vault, _repo = ctx.require_vault()
@@ -769,7 +769,7 @@ def test_a_take_on_an_older_kept_comparison_stays_on_it(compared, monkeypatch):
 
 
 def test_replaying_a_take_does_not_duplicate_it_even_at_the_limit(compared):
-    """F4: a take's key is its passages and its words; a replay adds nothing."""
+    """A take's key is its passages and its words; a replay adds nothing."""
 
     _paths, ctx, repository, _spans, asked, table = compared
     key = table["rows"][0]["key"]
@@ -796,7 +796,7 @@ def test_replaying_a_take_does_not_duplicate_it_even_at_the_limit(compared):
 
 
 def test_reopen_shows_only_the_relations_kept_among_same_labelled_pairs(library, monkeypatch):
-    """F5: two relations on the same pair with the same label; one fails Keep's recheck."""
+    """Two relations on the same pair with the same label; one fails Keep's recheck."""
 
     _paths, ctx, repository, _spans, asked = library
     _stored_relations(monkeypatch, ctx, repository, asked["askId"], [
@@ -813,7 +813,7 @@ def test_reopen_shows_only_the_relations_kept_among_same_labelled_pairs(library,
 
 
 def test_the_card_reads_keeps_takes_and_removals_as_of(compared):
-    """F6: a historical card does not change with later takes or a remove."""
+    """A historical card does not change with later takes or a remove."""
 
     from datetime import datetime, UTC
 
@@ -846,7 +846,7 @@ def test_the_card_reads_keeps_takes_and_removals_as_of(compared):
 
 
 def test_relation_successors_record_what_they_supersede(library, monkeypatch):
-    """F7: two indistinguishable relations (both 'refines', same endpoints, no
+    """Two indistinguishable relations (both 'refines', same endpoints, no
     wording) each have their own head after a remove, a re-keep and a remove."""
 
     _paths, ctx, repository, _spans, asked = library
@@ -872,7 +872,7 @@ def test_relation_successors_record_what_they_supersede(library, monkeypatch):
 
 
 def test_a_passages_mark_lists_every_comparison_kept_on_it(compared, monkeypatch):
-    """F9: two kept comparisons share a passage; its mark names both."""
+    """Two kept comparisons share a passage; its mark names both."""
 
     _paths, ctx, repository, _spans, asked, _table = compared
     call(ctx, "reader.library_compare_keep", {"askId": asked["askId"]})
@@ -885,7 +885,7 @@ def test_a_passages_mark_lists_every_comparison_kept_on_it(compared, monkeypatch
     assert all(entry["keptAt"] and entry["query"] == QUESTION for entry in mark["comparisons"])
 
 
-# -- fix round 2 (orchestrator; Codex verify of fix round 1, F1-F4) -------------------------------
+# -- a keep reached through another ask or the tutor; source objects on every read ----------------
 
 
 def _live_keeps(repository) -> list[dict]:
@@ -893,7 +893,7 @@ def _live_keeps(repository) -> list[dict]:
 
 
 def test_a_comparison_another_ask_keeps_is_modified_there_never_kept_twice(compared):
-    """F1: keep C under A; ask again under B and compare the same passages (the
+    """Keep C under A; ask again under B and compare the same passages (the
     service reuses C); a take sent under B (or a plain press) lands on A's keep."""
 
     _paths, ctx, repository, _spans, asked, table = compared
@@ -919,7 +919,7 @@ def test_a_comparison_another_ask_keeps_is_modified_there_never_kept_twice(compa
 
 
 def test_the_tutor_shown_a_comparison_the_learner_keeps_modifies_that_keep(compared):
-    """F1: the tutor's run of a comparison already kept keeps nothing new."""
+    """The tutor's run of a comparison already kept keeps nothing new."""
 
     from learnloop.db.stores import source_service as store
 
@@ -1033,7 +1033,7 @@ def _entry_point_files() -> dict[str, str]:
 
 
 def test_every_registered_handler_reading_source_objects_is_pinned():
-    """F2 (fix rounds 2 and 3): each registered handler of every entry point is
+    """Each registered handler of every entry point is
     enumerated with its read path; the only one that returns source objects is
     the declared guarded call, and no handler or helper reads the raw rows."""
 
@@ -1052,7 +1052,7 @@ def test_every_registered_handler_reading_source_objects_is_pinned():
 
 
 def test_the_pin_catches_a_second_raw_reader():
-    """F2 mutation check: a second RPC in handlers/reader.py that returns the
+    """Mutation check: a second RPC in handlers/reader.py that returns the
     repository's rows unguarded (or a guarded read under an undeclared RPC, or a
     raw read in a helper) fails the pin."""
 
@@ -1101,7 +1101,7 @@ def _heads(repository, source_id):
 
 
 def test_a_kept_comparison_held_out_later_is_not_returned_by_any_reader_rpc(compared):
-    """F2: keep, then withhold, then read every RPC that returns source objects:
+    """Keep, then withhold, then read every RPC that returns source objects:
     no protected exact text, quote or citation; the rows stay in the ledger."""
 
     _paths, ctx, repository, spans, asked, table = compared
@@ -1124,7 +1124,7 @@ def test_a_kept_comparison_held_out_later_is_not_returned_by_any_reader_rpc(comp
         assert "t3" not in [c.get("spanId") for head in result.get("sourceObjects", [])  # type: ignore[union-attr]
                             for c in head.get("citations") or ()], name
     assert after["reader.source_objects:src_text"]["sourceObjects"] == []
-    # The book's own claim came from the same comparison: withheld whole (round 4).
+    # The book's own claim came from the same comparison: withheld whole.
     assert after["reader.source_objects:src_book"]["sourceObjects"] == []
     assert after["reader.kept_comparisons:ext_text"]["marks"] == []
     assert after["reader.kept_comparisons:ext_book"]["marks"] == []
@@ -1135,7 +1135,7 @@ def test_a_kept_comparison_held_out_later_is_not_returned_by_any_reader_rpc(comp
 
 
 def test_source_objects_fail_closed(compared, monkeypatch):
-    """F2: an unreadable predicate returns no source object; one with no span to
+    """An unreadable predicate returns no source object; one with no span to
     place is withheld while its book has protected material."""
 
     from learnloop.content.sources import exam_material as EM
@@ -1163,7 +1163,7 @@ def test_source_objects_fail_closed(compared, monkeypatch):
 
 
 def test_the_card_omits_a_comparison_held_out_now_at_every_as_of(compared, monkeypatch):
-    """F3: the card read asks the held-out predicate now, at any ``as_of``,
+    """The card read asks the held-out predicate now, at any ``as_of``,
     and shows nothing when it cannot be read."""
 
     from datetime import datetime, UTC
@@ -1213,7 +1213,7 @@ def _tutor_keep_with_library_off(tmp_path, monkeypatch):
 
 
 def test_a_tutor_keep_takes_a_take_with_the_library_answer_off(tmp_path, monkeypatch):
-    """F4: library ask off, the tutor's keep on: reopening the tutor's keep and
+    """Library ask off, the tutor's keep on: reopening the tutor's keep and
     adding a take to it follow the tutor keep's rules, its cold check included."""
 
     ctx, repository, kept, pressed = _tutor_keep_with_library_off(tmp_path, monkeypatch)
@@ -1249,7 +1249,7 @@ def test_a_tutor_keep_takes_a_take_with_the_library_answer_off(tmp_path, monkeyp
     assert _all_counts(repository) == before
 
 
-# -- fix round 4 (orchestrator ruling; Codex verify of fix round 3, F1 and F2) ------------------
+# -- a comparison with a withheld contributing passage is withheld whole --------------------------
 # A comparison any of whose contributing passages is withheld now (its
 # sources, counterparts, unverified sources, dropped pins, the ask's anchor,
 # the tutor question's passages), or whose provenance cannot be resolved, is
@@ -1302,7 +1302,7 @@ def _every_read(ctx, repository, ask_id: str, comparison_id: str) -> dict[str, o
 @pytest.mark.parametrize("field", ["lines_text", "lines_perspective", "relation_statement", "kept_relations",
                                    "take"])
 def test_a_withheld_quotation_in_any_derived_field_is_never_returned(library, monkeypatch, field):
-    """Round 4, F1: the anchor's quotation placed in each nested field; once the
+    """The anchor's quotation placed in each nested field; once the
     anchor is held out the whole comparison is withheld on every read path."""
 
     _paths, ctx, repository, spans, asked = library
@@ -1342,7 +1342,7 @@ def test_a_withheld_quotation_in_any_derived_field_is_never_returned(library, mo
 
 
 def test_withholding_the_anchor_before_the_first_keep_refuses_it_with_no_writes(library, monkeypatch):
-    """Round 4, F2: the ask's anchor is a contributing passage; Keep checks it
+    """The ask's anchor is a contributing passage; Keep checks it
     inside the transaction before any write."""
 
     _paths, ctx, repository, spans, asked = library
@@ -1360,7 +1360,7 @@ def test_withholding_the_anchor_before_the_first_keep_refuses_it_with_no_writes(
 
 
 def test_a_new_take_on_an_existing_keep_after_withholding_is_refused(library, monkeypatch):
-    """Round 4, F2: adding a take checks every contributing passage too."""
+    """Adding a take checks every contributing passage too."""
 
     _paths, ctx, repository, spans, asked = library
     table = _stored(monkeypatch, ctx, repository, asked["askId"], ["complementary"], keys=READABLE)
@@ -1376,7 +1376,7 @@ def test_a_new_take_on_an_existing_keep_after_withholding_is_refused(library, mo
 
 
 def test_a_tutor_keep_checks_its_question_passage_before_any_write(library, monkeypatch):
-    """Round 4, F2 (tutor path): the tutor question's passage is a contributing
+    """The tutor path: the tutor question's passage is a contributing
     passage; a tutor request naming no question cannot be checked (refused)."""
 
     from learnloop.db.stores import source_service as store
@@ -1440,7 +1440,7 @@ def test_an_unreadable_comparison_is_withheld_whole(library, monkeypatch):
 
 
 
-# -- fix round 5 (orchestrator rulings; Codex verify of fix round 4, F1-F4) -----------------------
+# -- asks that share a keep, the job's reads and deliveries, unresolvable contributors -------------
 
 
 def _ask_at(ctx, span_id: str) -> str:
@@ -1462,7 +1462,7 @@ def _reads_hidden(ctx, repository, ask_id: str, comparison_id: str, secret: str)
 
 
 def test_reuse_keeps_every_asks_provenance(library, monkeypatch):
-    """F1: C kept under A (anchor readable); B (anchor ext_text:t3) is shown C.
+    """C kept under A (anchor readable); B (anchor ext_text:t3) is shown C.
     With B's anchor held out, a take through B is refused; a take B added
     earlier is hidden once B's anchor is held out, even after B moved on."""
 
@@ -1486,7 +1486,7 @@ def test_reuse_keeps_every_asks_provenance(library, monkeypatch):
 
 
 def test_a_take_another_ask_added_stays_its_provenance_after_it_moves_on(library, monkeypatch):
-    """F1 (durable): B adds a take to A's keep, then compares something else;
+    """Durably: B adds a take to A's keep, then compares something else;
     holding out B's anchor still hides A's keep with B's take."""
 
     _paths, ctx, repository, spans, _asked = library
@@ -1509,7 +1509,7 @@ def test_a_take_another_ask_added_stays_its_provenance_after_it_moves_on(library
 
 
 def test_a_tutor_take_on_a_learner_keep_is_hidden_once_its_question_is_held_out(library, monkeypatch):
-    """F1 (tutor): the tutor's question adds a take to the learner's keep of the
+    """Through the tutor: the tutor's question adds a take to the learner's keep of the
     same comparison; holding out the question's passage later hides it."""
 
     from learnloop.db.stores import source_service as store
@@ -1537,7 +1537,7 @@ def test_a_tutor_take_on_a_learner_keep_is_hidden_once_its_question_is_held_out(
 
 
 def test_a_comparison_job_read_after_withholding_returns_nothing_of_it(compared, monkeypatch):
-    """F2: a finished compare job (its table, keep state and take) read again
+    """A finished compare job (its table, keep state and take) read again
     through reader.library_job after a contributing passage is held out."""
 
     from tests.recap_fixtures import call as call_rpc
@@ -1558,7 +1558,7 @@ def test_a_comparison_job_read_after_withholding_returns_nothing_of_it(compared,
 
 
 def test_a_comparison_jobs_first_delivery_is_withheld_whole(library, monkeypatch):
-    """F2: the first delivery too: a comparison whose question's anchor is held
+    """The first delivery too: a comparison whose question's anchor is held
     out is refused as it goes out (its passages themselves are readable)."""
 
     _paths, ctx, repository, spans, asked = library
@@ -1569,7 +1569,7 @@ def test_a_comparison_jobs_first_delivery_is_withheld_whole(library, monkeypatch
 
 
 def test_a_dropped_pin_naming_no_passage_withholds_the_comparison(library, monkeypatch):
-    """F3: every named contributor is resolved; a dropped pin naming a passage
+    """Every named contributor is resolved; a dropped pin naming a passage
     that does not exist withholds the whole comparison (fail closed)."""
 
     _paths, ctx, repository, _spans, _asked = library
@@ -1592,8 +1592,8 @@ def test_a_dropped_pin_naming_no_passage_withholds_the_comparison(library, monke
 
 
 def test_remove_on_a_withheld_comparison_answers_only_a_status(library, monkeypatch):
-    """F4 (rejected: Remove stays allowed, it writes nothing derived): its
-    response carries no table, take or quote, only the status."""
+    """Remove stays allowed on a withheld comparison (it writes nothing
+    derived): its response carries no table, take or quote, only the status."""
 
     _paths, ctx, repository, spans, asked = library
     quote = _anchor_quote(repository)
@@ -1608,11 +1608,11 @@ def test_remove_on_a_withheld_comparison_answers_only_a_status(library, monkeypa
     assert _ask(repository, asked["askId"])["kept_at"] is None
 
 
-# -- fix round 6 (orchestrator rulings; Codex verify of fix round 5, F1, F3, F4) ----------------
+# -- the ask the learner is in, the question recorded at the keep, and keep off -------------------
 
 
 def test_a_take_sent_as_the_acting_ask_after_it_moved_on_keeps_its_provenance(library, monkeypatch):
-    """F1: the UI now sends the ask the learner is in (B). B compared again
+    """The UI sends the ask the learner is in (B). B compared again
     since, but its table still shows C (kept by A): the sidecar finds A's keep,
     records B, and B's anchor held out later withholds C."""
 
@@ -1643,7 +1643,7 @@ def _library_question(repository, ask_id: str, event_id: str, span_id: str) -> N
 
 
 def test_a_replaced_library_question_stays_the_keeps_provenance(library, monkeypatch):
-    """F3: A's question Q1 (about ext_text:t3) is current when C is kept with a
+    """A's question Q1 (about ext_text:t3) is current when C is kept with a
     take; asking again replaces it with Q2 (about t5). Holding out t3 still
     withholds C: Q1 was recorded at the keep."""
 
@@ -1659,7 +1659,7 @@ def test_a_replaced_library_question_stays_the_keeps_provenance(library, monkeyp
 
 
 def test_a_deleted_recorded_question_withholds_the_comparison(library, monkeypatch):
-    """F3: the recorded question Q1, replaced and then deleted, cannot be
+    """The recorded question Q1, replaced and then deleted, cannot be
     resolved: the comparison is withheld whole (fail closed)."""
 
     _paths, ctx, repository, _spans, _asked = library
@@ -1694,8 +1694,8 @@ def _finished_compare(ctx, monkeypatch, repository, ask_id: str) -> tuple[str, d
 
 
 def test_switched_off_a_compare_with_a_withheld_anchor_is_bases(tmp_path, monkeypatch):
-    """F4: keep off, RW4d installs no withholding at delivery: a finished compare
-    whose ask's anchor is held out since is read back exactly as before (base)."""
+    """Keep off, the keep feature installs no withholding at delivery: a finished
+    compare whose ask's anchor is held out since is read back as the base reads it."""
 
     from tests.recap_fixtures import call as call_rpc
 
@@ -1707,8 +1707,8 @@ def test_switched_off_a_compare_with_a_withheld_anchor_is_bases(tmp_path, monkey
 
 
 def test_switched_off_a_compare_with_an_unresolved_reference_is_bases(tmp_path, monkeypatch):
-    """F4: keep off, a comparison naming a passage that does not exist is read
-    back exactly as before (base): no comparison_withheld."""
+    """Keep off, a comparison naming a passage that does not exist is read
+    back as the base reads it: no comparison_withheld."""
 
     from tests.recap_fixtures import call as call_rpc
 

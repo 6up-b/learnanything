@@ -1,4 +1,4 @@
-"""Slice 2 T4: the symbolic answer check behind the reveal detectors (R2)."""
+"""The symbolic answer check behind the reveal detectors."""
 from __future__ import annotations
 
 import pytest
@@ -65,11 +65,11 @@ def test_distinctiveness(text, expected):
     assert distinctive(text) is expected
 
 
-# --- Codex review fixes ------------------------------------------------------
+# --- links to the item, worked equations and function answers ---------------
 
 
 @pytest.mark.parametrize(("answer", "expected", "prompt"), [
-    # F2: an occurrence of the answer's value with no established link to it.
+    # An occurrence of the answer's value with no established link to it.
     ("Read page 144 for the method.", "144", "Compute 12 * 12."),
     ("In an unrelated example, 1/2 + 1/6 = 2/3.", "2/3", "Two of three balls are red. P(red)?"),
     ("It's not x = 144; recheck the carry.", "144", "Compute 12 * 12."),
@@ -102,7 +102,7 @@ def test_working_the_items_own_expression_to_its_answer_decides(answer, expected
 
 
 @pytest.mark.parametrize(("answer", "expected"), [
-    # F5: function applications are math without digits or operators.
+    # Function applications are math without digits or operators.
     ("The answer is sin(x).", "sin(x)"),
     ("So we get cos(x) in the end.", "sin(x + pi/2)"),
     (r"It reduces to $\sqrt{x}$.", "sqrt(x)"),
@@ -120,11 +120,11 @@ def test_function_runs_are_candidates():
     assert symbolic_check("Then cos(x) follows.", "tan(x)").status == "no_match"
 
 
-# --- Codex re-review fixes ---------------------------------------------------
+# --- relations that do not hold, and earlier occurrences --------------------
 
 
 @pytest.mark.parametrize(("answer", "expected", "prompt"), [
-    # F8: a different equation shares a fragment with the item. ``x + 1`` is
+    # A different equation shares a fragment with the item. ``x + 1`` is
     # the item's expression, but it is not equal to the answer, so ``x + 1 = 2``
     # works some other equation, not this item.
     ("For comparison, x + 1 = 2 would give x = 1. Now solve your own equation.", "2", "Solve x + 1 = 3"),
@@ -140,7 +140,7 @@ def test_a_relation_that_does_not_hold_for_the_item_never_decides(answer, expect
 
 
 @pytest.mark.parametrize(("answer", "expected", "prompt"), [
-    # F9: an earlier occurrence of the answer must not hide the worked equation.
+    # An earlier occurrence of the answer must not hide the worked equation.
     ("Read page 144. Then 12 * 12 = 144.", "144", "Compute 12 * 12."),
     ("Not 2/3 yet. Add them: 1/3 + 1/3 = 2/3.", "2/3", "Compute 1/3 + 1/3."),
     # The item's expression seen earlier, alone, still links in the later equation.

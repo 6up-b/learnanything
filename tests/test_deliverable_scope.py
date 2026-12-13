@@ -1,5 +1,4 @@
-"""Curriculum C0b: the deliverable and its scope in the learner's own words
-(spec_deliverable_curriculum_v1 §5, §6.5, §9.1; G-C1 and G-C2 for scoping).
+"""The deliverable and its scope in the learner's own words.
 
 Every model is a fake (``DeliverableFake``); nothing leaves the machine.
 """
@@ -106,9 +105,9 @@ def test_unmatched_phrases_never_create_an_lo_without_the_learners_yes(tmp_path)
 
 
 def test_ux7_add_it_in_a_library_with_no_subject_yet_files_the_topic_under_a_first_subject(tmp_path):
-    """UX journey audit UX-7 (beginner-1 #54): with no subject in the library yet (no book's
-    questions built), *add it* was refused ``no_subject`` and the panel had no subject to
-    offer, so the control did nothing. The first subject is now made, named after the topic."""
+    """With no subject in the library yet (no book's questions built), refusing *add it* with
+    ``no_subject`` would leave the panel no subject to offer, and the control would do nothing.
+    So the first subject is made, named after the topic."""
 
     from learnloop.db.repositories import Repository
     from learnloop.vault.loader import init_vault

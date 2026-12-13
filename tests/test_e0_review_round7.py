@@ -1,11 +1,11 @@
-"""The Perplexity canary round (SAFE TO RUN, fakes only).
+"""The Perplexity request and response shapes (SAFE TO RUN, fakes only).
 
-The first paid run (plan e0_a47534fecc49ded5, stopped after the canaries,
-$0.0004 spent) failed all three Perplexity canaries with ``contract`` in about
-70 ms. The adapters sent ``input_type`` and ``encoding_format: "int8"``; the
-published API reference for both endpoints (read 2026-10-23) has no
-``input_type`` and ``encoding_format`` is ``base64_int8`` or ``base64_binary``:
-a 422 ``HTTPValidationError``.
+A request with ``input_type`` and ``encoding_format: "int8"`` gets a 422
+``HTTPValidationError``: the published API reference for both endpoints (read
+2026-10-23) has no ``input_type``, and ``encoding_format`` is ``base64_int8`` or
+``base64_binary``. A paid run (plan e0_a47534fecc49ded5, stopped after the
+canaries, $0.0004 spent) failed all three Perplexity canaries with ``contract``
+in about 70 ms that way.
 
 * The documented request and response shapes, from
   https://docs.perplexity.ai/api-reference/embeddings-post and
@@ -13,7 +13,7 @@ a 422 ``HTTPValidationError``.
 * A failed attempt records ``http_status`` and a SAFE ``contract_reason``
   (allowlisted codes, field paths, JSON types, counts; never body text or keys),
   a parse failure after a 2xx included.
-* Resume: the plan id (pins fingerprint) is unchanged by this round, the
+* Resume: the plan id (pins fingerprint) is unchanged by the shapes, the
   ledger is reopened without --new-authorization, and an interrupted
   reservation stays counted in full.
 
@@ -309,8 +309,8 @@ def test_a_canary_failure_reaches_the_contracts_result_with_its_reason(tmp_path,
 
 
 def test_this_round_keeps_the_frozen_plans_pins_fingerprint():
-    """This round changed no pin (its rerun reopened e0_a47534fecc49ded5's ledger).
-    The relabel round (2026-10-23) changed the label pins on purpose: the
+    """The shapes changed no pin (their rerun reopened e0_a47534fecc49ded5's ledger).
+    The relabel round changed the label pins on purpose: the
     committed artifact is now the relabel plan, still current with the pins."""
 
     artifact = json.loads(ARTIFACT.read_text())

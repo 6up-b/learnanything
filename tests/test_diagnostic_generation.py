@@ -1,4 +1,4 @@
-"""§5 diagnostic generation end-to-end + §6 gate wiring."""
+"""Diagnostic generation end to end, and the gate's wiring."""
 
 from __future__ import annotations
 

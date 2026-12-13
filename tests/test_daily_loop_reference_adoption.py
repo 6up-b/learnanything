@@ -1,4 +1,4 @@
-"""Daily-loop follow-up: reference-only reader questions are adopted later.
+"""Reference-only reader questions are adopted later.
 
 A question written while reading a passage that no active Learning Object cites
 is kept as a reference (``practice_status: reference_only``). Once an active LO
@@ -124,10 +124,10 @@ def _set_adoption(paths, enabled: bool) -> None:
 
 
 def test_adoption_kill_switch_restores_baseline_and_keeps_adopted_cards(tmp_path):
-    """Review F8: the automatic sweep sits behind tutor_qa.adopt_reference_questions.
+    """The automatic sweep sits behind tutor_qa.adopt_reference_questions.
 
     Off restores the baseline: no new adoption, and cards adopted earlier are not
-    served by the queue or the by-id doors (re-review F8). They stay authored:
+    served by the queue or the by-id doors. They stay authored:
     on disk, active, marked and linked to their question; on again serves them."""
     import learnloop_sidecar.handlers  # noqa: F401
     from learnloop_sidecar.context import SidecarContext

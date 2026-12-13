@@ -190,10 +190,9 @@ def _grading_context() -> GradingContext:
 
 
 def test_c3_default_is_one_call_and_claims_no_agreement():
-    """The shipped C3 rung: one call, the grader's own attribution, no consensus.
+    """The default C3 rung: one call, the grader's own attribution, no consensus.
 
-    k=1 is where the sample-count default sits after the C1-C4 simultaneous
-    promotion was unwound. The failure this pins is a *quiet* one: 1/1 is 1.0, and
+    k=1 is the sample-count default. The failure this pins is a *quiet* one: 1/1 is 1.0, and
     a 1.0 flowing out as ``agreement_support`` would reach the attribution as
     ``diagnostic_sample_support`` and flip ``causal_attribution``'s support
     authority to ``sample_agreement`` -- a measured-consensus claim built from a
@@ -261,7 +260,7 @@ def test_c3_k1_leaves_no_sample_support_on_the_stored_attribution(tmp_path):
 
 
 def test_a_committed_joint_grade_carries_its_receipt_and_grading_record(tmp_path):
-    """Q14: the receipt (with the C4 history shown) and the grading's record
+    """The receipt (with the C4 history shown) and the grading's record
     commit with the grade, in one transaction."""
 
     from learnloop.db.stores.write_provenance import grading_record
@@ -321,13 +320,14 @@ def test_c3_disagreement_becomes_unresolved_cause_set_and_real_support():
 def test_c3_unscoped_disagreement_arm_defaults_to_learner_state():
     """An unstated grader scope means learner_state, never the string "None".
 
-    ``str(getattr(attribution, "cause_scope", None))`` used to stand at this
-    site, so a grader that never scoped its attribution produced the literal
-    string ``"None"``.  That is truthy, so the ``or "unknown"`` fallback never
-    fired and the arm was stored on the receipt with a nonsense scope; the
-    ``CandidateCause`` re-validation then flattened it to ``"unknown"``.  Either
-    way the arm was excluded from ``_projected_causal_candidates`` (learner_state
-    heads only), so the probe that separated these arms had no repair to offer.
+    Were ``str(getattr(attribution, "cause_scope", None))`` to stand at this
+    site, a grader that never scoped its attribution would produce the literal
+    string ``"None"``.  That is truthy, so the ``or "unknown"`` fallback would
+    never fire and the arm would be stored on the receipt with a nonsense scope;
+    the ``CandidateCause`` re-validation would then flatten it to ``"unknown"``.
+    Either way the arm would be excluded from ``_projected_causal_candidates``
+    (learner_state heads only), so the probe that separated these arms would
+    have no repair to offer.
     """
 
     client = _SequenceDiagnostician(

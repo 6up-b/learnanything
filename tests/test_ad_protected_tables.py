@@ -1,4 +1,4 @@
-"""AD23 redesign, step 2: the AD guard's registry (``adaptive_difficulty.protected_tables``).
+"""The AD guard's registry (``adaptive_difficulty.protected_tables``).
 
 * every column of every protected table in the head schema is classified (a value or a reference of
   a known kind), and nothing else: a migration adding a column to a protected table fails here until
@@ -22,7 +22,7 @@ from tests.ad23_fakes import ad23_vault
 KINDS = {"value", "item", "revision", "attempt", "presentation", "note", "reader_question", "question_event",
          "facet", "dose_draw", "selection", "receipt", "administration", "surface", "extraction", "self",
          "epoch", "derived_by_position", "reading_payload",
-         # Teacher TE3a: a lesson's plan and receipt reference their lesson.
+         # The Teacher: a lesson's plan and receipt reference their lesson.
          "lesson"}
 WITH_COLUMN = {"span", "section", "spans", "entity", "served_item", "source", "plan_detail"}
 

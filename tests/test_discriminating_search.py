@@ -1,4 +1,4 @@
-"""S2a: intents, typed constraints on both arms, open hypotheses, screens, exposure and paging."""
+"""The discriminating search: intents, typed constraints on both arms, open hypotheses, screens, exposure and paging."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -117,7 +117,7 @@ def test_open_hypotheses_one_problem_per_space_with_typed_misses(textbook):
     assert f"misconception:{misconception}" in problems[0].slots
     assert abs(sum(problems[0].prior.values()) - 1.0) < 1e-9
     reasons = {entry["reason"] for entry in unavailable}
-    # Learner-text gaps are merged on main: an unknown gap is looked up, not unavailable.
+    # Learner-text gaps are in the tree: an unknown gap is looked up, not unavailable.
     assert "unknown_named_gap" in reasons and "no_hypothesis_set" in reasons
 
 
@@ -145,7 +145,7 @@ def _attempt(paths, repository, item_id, *, points, hints=0):
 
 
 def test_retention_is_posed_only_after_an_assisted_only_success_with_the_active_predictor(textbook):
-    """F17 (Codex sources-build review): the "holds unaided" question needs a
+    """The "holds unaided" question needs a
     recent success that was assisted only, and its prior is the active
     predictor's P(success), not the mastery sigmoid relabelled."""
 
@@ -335,12 +335,12 @@ def test_presentation_order_applies_dominance_inside_the_valued_group():
     assert presentation_order(receipt, eligibility) == ["c", "plain", "labelled", "b", "u"]
 
 
-# -- Codex sources-build review F7, F8 ---------------------------------------------------------
+# -- final assembly, exposure, and verified keys -----------------------------------------------
 
 
 def test_final_assembly_never_restores_a_hard_exclusion():
-    """F7: the learner-initiated tail appended every relevant candidate in
-    relevance order, putting an exposure-rejected one back into the result."""
+    """The learner-initiated tail must not append every relevant candidate in
+    relevance order, which would put an exposure-rejected one back into the result."""
 
     from learnloop.practice_index.retrieval import _valued_order
 
@@ -375,7 +375,7 @@ def test_an_exposed_item_is_not_proposed_for_a_value_intent(textbook, intent):
 
 @pytest.mark.parametrize("status", ["model_answer", "disputed", "changed_since_check"])
 def test_an_unverified_import_is_excluded_from_value_intents_but_not_practice(textbook, status):
-    """F8 (G6): only verified keys qualify for the value intents; the item stays
+    """Only verified keys qualify for the value intents; the item stays
     available for ordinary practice, with its honest label."""
 
     from learnloop.content.authoring.source_exercise_import import import_source_exercise
@@ -415,7 +415,7 @@ def test_an_unverified_import_is_excluded_from_value_intents_but_not_practice(te
 
 
 def test_an_unjudged_studied_worked_example_excludes_every_independent_intent(textbook):
-    """Codex re-review F4: the learner studied a worked example and the
+    """The learner studied a worked example and the
     equivalence judge could not run. Unknown equivalence is a typed exclusion
     from independence until it is resolved, for ``discriminate`` too; ordinary
     practice keeps the candidate, honestly labelled."""
@@ -467,9 +467,9 @@ class _MeteredLLM(FakeServiceLLM):
 
 @pytest.mark.parametrize("refusal", ["over_budget", "failed"])
 def test_a_refused_rerank_leaves_its_page_pending_and_a_resume_judges_it(textbook, refusal):
-    """Codex re-review F6: a rerank refused before any judgment (its budget, or
-    a failed call) marked its whole pool judged, so resuming skipped those
-    candidates for good. Only persisted judgments advance the cursor."""
+    """A rerank refused before any judgment (its budget, or a failed call) must
+    not mark its whole pool judged, or resuming would skip those candidates for
+    good. Only persisted judgments advance the cursor."""
 
     paths, repository, _spans, _m = textbook
     vault = loaded(paths)
@@ -519,7 +519,7 @@ class _RelevantOnly(FakeServiceLLM):
 
 
 def test_a_value_search_pages_on_until_a_stop_inside_one_call(textbook):
-    """Codex re-review F5: the first page's candidates are unsuitable and a
+    """The first page's candidates are unsuitable and a
     later candidate would pass. The value search keeps paging inside the call
     (no fixed candidate page is a count cap) and values the later candidate."""
 
@@ -551,7 +551,7 @@ def test_a_value_search_pages_on_until_a_stop_inside_one_call(textbook):
     del first_page
 
 
-# -- Codex third pass F12: a continuation is the same request, and carried exercises are readmitted ----------
+# -- a continuation is the same request, and carried exercises are readmitted -------------------------------
 
 
 def _stopped_value_search(textbook, constraints):

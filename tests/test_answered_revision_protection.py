@@ -1,4 +1,4 @@
-"""Review round 3, class 1: one reader of "which revision did this attempt answer" (``db.stores.answered_revision``)
+"""One reader of "which revision did this attempt answer" (``db.stores.answered_revision``)
 for the protection view, the grade-time forecaster and its receipt writer. Fakes only; no network, no model call."""
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ def _grade_receipts(paths, attempt_id: str) -> list[tuple]:
 
 
 def test_a_plan_answer_to_a_held_out_served_revision_writes_no_grade_receipt(tmp_path, monkeypatch):
-    """FR3-2 (H3-R24/R25): ``pi_hist`` is served at R1, cut from held-out material, then replaced by its public R2; the
+    """H3-R24/R25: ``pi_hist`` is served at R1, cut from held-out material, then replaced by its public R2; the
     answer names the presentation and no contract. It keeps its link, and the receipt table holds nothing for it: no
     forecast, no snapshot, no hash of either revision (failed before: the R2 forecast and its snapshot were stored)."""
 
@@ -62,7 +62,7 @@ def test_a_plan_answer_to_a_held_out_served_revision_writes_no_grade_receipt(tmp
 
 
 def test_a_presentation_after_a_grade_froze_its_contract_saves_the_revision_it_showed(tmp_path):
-    """FR3-14 (H3-R25's next presentation): a grade froze the contract of R1 first (citing, not saving, the revision);
+    """H3-R25's next presentation: a grade froze the contract of R1 first (citing, not saving, the revision);
     the learner is then shown R1, the item is edited to R2, and the answer on R1's contract is forecast at R1, exactly
     as in a copy where no grade came first (failed before: the presentation found the contract and saved nothing, so
     the forecast was lost)."""
@@ -104,7 +104,7 @@ def test_a_presentation_after_a_grade_froze_its_contract_saves_the_revision_it_s
 
 @pytest.mark.parametrize("tag", ["mvp-0.75", "mvp-0.76"])
 def test_a_later_held_out_grade_does_not_change_an_unrelated_public_answers_forecast(tmp_path, monkeypatch, tag):
-    """FR3-5's protection half, at every tag: the grade-time forecast's later-evidence guard reads only what adaptive
+    """At every tag, the grade-time forecast's later-evidence guard reads only what adaptive
     difficulty may see. A held-out item's answer recorded after a public answer's time (its grade is newer than every
     public one) leaves the public answer's grade-time forecast exactly as in a copy without the held-out answer
     (failed before: the guard read the newest raw grade of any item, held-out included, so the public answer got no
@@ -153,7 +153,7 @@ def _held_hist_on_record(paths, *, prompt: str, span: str) -> str:
 
 
 def test_an_answer_to_a_repeat_presentation_that_froze_no_revision_writes_no_grade_receipt(tmp_path, monkeypatch):
-    """Review round 4, R4-S7 (FR3-2's residue): a repeat presentation of ``pi_hist`` froze no revision (no serve-input
+    """A repeat presentation of ``pi_hist`` froze no revision (no serve-input
     row, no selection) while the item, which has held-out material on record, was held out; the item was then replaced
     by its public revision. The answer naming that presentation gets no forecast (failed before: the public item was
     forecast). A public item never protected still gets its receipt through the same door."""
@@ -175,7 +175,7 @@ def test_an_answer_to_a_repeat_presentation_that_froze_no_revision_writes_no_gra
 
 
 def test_an_answer_whose_contract_cites_an_unsaved_held_revision_is_withheld(tmp_path, monkeypatch):
-    """Review round 4, R4-S7 (FR3-1's residue): a grade-frozen contract cites a held-out revision of ``pi_hist`` whose
+    """A grade-frozen contract cites a held-out revision of ``pi_hist`` whose
     snapshot was never saved, and the item was replaced by its public revision. The unknown hash cannot be shown
     public (the item has held-out material on record), so the answer is out of adaptive difficulty's history (failed
     before: an unknown hash passed). An unsaved hash of an item never protected stays visible."""

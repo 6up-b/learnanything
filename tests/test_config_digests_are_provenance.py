@@ -7,8 +7,8 @@ hash ``config.model_dump``: the live model, so retiring a config field moves the
 model"). That is harmless only while nothing reads them, so the journey golden records the decision state's digest as
 ``<config-version>`` (``tests/diagnosis_journey_helpers.py``), as it does the code version.
 
-These tests hold that ruling. A new reader of either digest fails here. If it is meant, the digest is no longer
-provenance: give it an explicit, pinned view (H6-2's option a) and register it with the identity pins, in the same
+These tests hold that arrangement. A new reader of either digest fails here. If it is meant, the digest is no longer
+provenance: give it an explicit, pinned view and register it with the identity pins, in the same
 commit that adds the reader.
 
 The daily plan's other config digest, the fresh-reading fingerprint (``daily_plan/engine._fresh_reading_fingerprint``),

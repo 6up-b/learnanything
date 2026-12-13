@@ -1,15 +1,12 @@
-"""Meas §3.A1 conjunctive items + §3.A6 opportunistic trace evidence.
+"""Conjunctive items and opportunistic trace evidence.
 
-Implementation-plan items 6.1 / 6.2, validated against
-``spec_measurement_efficiency_v1.md`` §10.
-
-The one thing A1 buys is cells-per-question: a criterion may now declare that
+The one thing conjunctive items buy is cells-per-question: a criterion may declare that
 the step it owns *consumes* a facet (``supporting``) rather than only that it
 *is* one (``primary``), so a single capstone attempt can credit several ledger
-cells. The one thing A1 manufactures is positive smearing — the passed-facet
+cells. The one thing they manufacture is positive smearing — the passed-facet
 firewall covers only the negative direction, and nobody objects to being told
-they know something. Guard 1 (supporting credit requires an A6 trace
-observation) and guard 2 (the embedded-share cap) are what bound it, and the
+they know something. Guard 1 (supporting credit requires a trace
+observation of the facet) and guard 2 (the embedded-share cap) are what bound it, and the
 end-to-end projection tests below are written so that a regression in either
 guard shows up as *credit appearing where no trace justified it*.
 """
@@ -242,12 +239,12 @@ def test_authored_targets_compile_verbatim_including_supporting():
     targets = compile_criterion_targets(_pi(capability="retrieval"), criterion)
     assert targets == authored
     # The item's own declared capability does NOT override an authored target:
-    # A1's whole point is that one item observes several rungs.
+    # the whole point of a conjunctive item is that one item observes several rungs.
     assert [t.capability for t in targets] == ["procedure_execution", "method_selection"]
 
 
 def test_criterion_without_targets_still_compiles_to_all_primary_at_the_item_capability():
-    """Legacy behaviour is byte-identical: A1 is strictly additive."""
+    """A criterion without targets compiles as it always did: supporting targets are strictly additive."""
 
     criterion = RubricCriterion(id="c1", points=4, description="x")
     item = _pi(capability="method_selection")
@@ -260,7 +257,7 @@ def test_criterion_without_targets_still_compiles_to_all_primary_at_the_item_cap
 
 # ---------------------------------------------------------------------------
 # 2. The core end-to-end projection: a pass credits every primary cell, and a
-#    supporting cell only where A6 saw the facet exercised.
+#    supporting cell only where a trace observation saw the facet exercised.
 # ---------------------------------------------------------------------------
 
 
@@ -271,7 +268,7 @@ def test_full_pass_credits_every_primary_cell_and_banks_unexercised_supporting_m
 
     cells = _cells(repository)
     # One attempt, three primary cells at two capabilities: this is the whole
-    # cells-per-question argument of §0, measured.
+    # cells-per-question argument, measured.
     for key in (
         (SETUP, "procedure_execution"),
         (SOLVE, "procedure_execution"),
@@ -310,7 +307,7 @@ def test_trace_evidence_turns_the_supporting_target_into_embedded_credit(tmp_pat
 
 
 def test_a_trace_row_for_a_different_facet_does_not_license_the_supporting_target(tmp_path):
-    """Guard 1 matches on the facet the criterion authored, not "any A6 row"."""
+    """Guard 1 matches on the facet the criterion authored, not "any trace row"."""
 
     _paths, vault, repository = _vault(tmp_path)
     result = _attempt(vault, repository, points={"c_setup": 2, "c_solve": 1, "c_check": 1})
@@ -357,7 +354,7 @@ def test_failure_at_step_three_indicts_only_the_diverged_facet(tmp_path):
     assert diverged.direct_negative_mass > 0.0
     assert diverged.direct_positive_mass == pytest.approx(0.0)
     # Steps 1 and 2 passed. A conjunctive failure says nothing about them, and
-    # the passed-facet firewall is what makes A1's asymmetry safe.
+    # the passed-facet firewall is what makes the supporting credit's asymmetry safe.
     for key in ((SETUP, "procedure_execution"), (SOLVE, "procedure_execution")):
         assert cells[key].direct_positive_mass > 0.0
         assert cells[key].direct_negative_mass == pytest.approx(0.0)
@@ -412,7 +409,7 @@ def test_an_unexercised_supporting_target_costs_its_criterion_no_measurement(tmp
     weights. Without that, the same failure that localizes cleanly onto
     ``f_solve`` becomes ambiguous the moment an author adds a supporting target
     — i.e. honest authoring would strictly reduce the evidence the item
-    produces, which is the opposite of what A1 is for.
+    produces, which is the opposite of what conjunctive items are for.
     """
 
     # Baseline: one primary target, and the failure localizes.
@@ -435,7 +432,7 @@ def test_an_unexercised_supporting_target_costs_its_criterion_no_measurement(tmp
 
 
 def test_an_exercised_supporting_target_does_make_the_failure_ambiguous(tmp_path):
-    """The complement: with an A6 observation the supporting target IS a real
+    """The complement: with a trace observation the supporting target IS a real
     second candidate cause, so the ambiguity gate fires and the failure opens an
     unresolved-cause factor instead of localizing. That is the gate working as
     designed — the trace showed the learner used both facets in this step, so
@@ -694,7 +691,7 @@ def test_a_legacy_criterion_with_no_targets_produces_no_errors():
 
 
 # ---------------------------------------------------------------------------
-# 7. A6 grading-side validation
+# 7. Trace evidence: grading-side validation
 # ---------------------------------------------------------------------------
 
 
@@ -885,7 +882,7 @@ def test_the_store_refuses_an_unknown_observation_scope(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# 9. A6 elicitation: the four typed refusals and the reward
+# 9. Trace elicitation: the four typed refusals and the reward
 # ---------------------------------------------------------------------------
 
 
@@ -935,9 +932,8 @@ def test_schema_interpretation_gets_the_applicability_prompt():
         elicitations_this_session=0,
     )
     assert decision.elicit is True
-    # UX Phase 4 (m13) reworded the applicability prompt from "what made this
-    # case fit?" to "what told you this idea applies here?"; the discriminator
-    # is still the applicability question, not the decision-point one.
+    # The applicability prompt asks "what told you this idea applies here?"; the
+    # discriminator is the applicability question, not the decision-point one.
     prompt = (decision.prompt or "").lower()
     assert "applies here" in prompt
     assert "why this approach" not in prompt
@@ -1031,7 +1027,7 @@ def test_item_components_without_authored_targets_is_unchanged(tmp_path):
 
 
 def test_item_components_reads_authored_primary_targets_at_both_capabilities(tmp_path):
-    """A1's gain, priced: one item testifying at two rungs, not one."""
+    """The conjunctive item's gain, priced: one item testifying at two rungs, not one."""
 
     _paths, vault, _repository = _vault(tmp_path)
     item = vault.practice_items[CAPSTONE]
@@ -1051,7 +1047,7 @@ def test_a_supporting_only_facet_contributes_no_reachable_cell(tmp_path):
     """A facet the rubric names ONLY as ``supporting`` contributes no cell.
 
     ``_item_components`` answers "which contract cells can this item close", and
-    §5.3 says embedded credit never certifies a component on its own. So the
+    embedded credit never certifies a component on its own. So the
     exclusion has to survive the "facets the rubric never targets still testify
     at the item's own rung" fallback: if that fallback keyed on primary targets
     alone, a supporting-only facet would re-enter at the item's declared
@@ -1073,10 +1069,10 @@ def test_a_supporting_only_facet_contributes_no_reachable_cell(tmp_path):
 #
 # `facet_evidence_timeline` runs an independent fold over the same ledger the
 # projection banks, and `test_receipt_exactness` requires the two to agree to the
-# float. That test's fixtures carry no A6 observations and no supporting targets,
-# so before these cases the claim "both guards live in both folds" had no test at
-# all — and the first implementation of guard 2 in the fold was reachable only
-# through a default that switched it off.
+# float. That test's fixtures carry no trace observations and no supporting
+# targets, so these cases are the only test of the claim "both guards live in
+# both folds" — including that guard 2 in the fold is not reachable only through
+# a default that switches it off.
 
 
 def _timeline_endpoint(vault, repository, facet: str) -> float:
@@ -1124,7 +1120,7 @@ def test_guard_1_holds_in_the_receipt_fold_as_well_as_the_projection(tmp_path):
 
 
 def test_a_merged_facet_does_not_desynchronise_the_two_folds(tmp_path):
-    """An A6 observation recorded under a RETIRED facet id.
+    """A trace observation recorded under a RETIRED facet id.
 
     The projection resolves observation ids through the transitive merge map
     before comparing them to a target's facet. Reading them raw in the timeline

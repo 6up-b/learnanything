@@ -1,7 +1,4 @@
-"""Adaptive difficulty AD3: the subject view live (spec §5.6, §5.10, §6.1, §9.5, §10.1; G-AD3-1, 2, 5, 6, 10).
-
-Each failed before AD3: no AD state existed (no subject view, no couplings, no
-readiness numbers). Fakes only; no model is called.
+"""Adaptive difficulty: the subject view live. Fakes only; no model is called.
 """
 
 from __future__ import annotations
@@ -27,15 +24,12 @@ from learnloop.vault.loader import load_vault
 from tests.ad23_fakes import COUPLED, LO, ProposalLLM, env_for, rows, set_item
 from tests.ad3_subject_view_helpers import MINE, OTHER, _scenario, _scores, _serve_and_answer, _two_los
 
-# -- G-AD3-1 ------------------------------------------------------------------------------------
-
-
 def test_live_decisions_read_subject_view_and_switch_restores_lo_view(tmp_path):
     """With ``promoted_predictor`` on, answers on another LO change an LO's ``P_band``, ``π`` and
-    commission point, and a never-seen LO's first draw reads the subject-level estimate (D18).
+    commission point, and a never-seen LO's first draw reads the subject-level estimate.
     With it off they change none of them (they still change ``ad_threshold@subject``'s receipts),
     and the draws and the ``@lo`` receipts are those of the same successor without the other LO's
-    answers. Fails before AD3: no AD state existed."""
+    answers."""
 
     on_seen = _scenario(tmp_path, "on_seen", seen=True)
     on_fresh = _scenario(tmp_path, "on_fresh", seen=False)
@@ -55,9 +49,6 @@ def test_live_decisions_read_subject_view_and_switch_restores_lo_view(tmp_path):
     assert off_seen["step"]["practice_item_id"] == off_fresh["step"]["practice_item_id"]
     assert off_seen["receipts"]["ad_threshold@lo"]["p"] == off_fresh["receipts"]["ad_threshold@lo"]["p"]
     assert off_seen["receipts"]["ad_threshold@subject"]["p"] != off_fresh["receipts"]["ad_threshold@subject"]["p"]
-
-
-# -- G-AD3-2 ------------------------------------------------------------------------------------
 
 
 def test_readiness_numbers_from_subject_view_with_untested_cells(tmp_path):
@@ -104,9 +95,6 @@ def test_shared_terms_alone_never_show_likely_ready():
     snap.subject.bank.ensure_subject("s", 0.0)
     snap.subject.bank.mu[:, snap.subject.bank.index["G:s"]] = 6.0  # a learner far above the target
     assert ("f", "retrieval") not in snap.observed_cells
-
-
-# -- G-AD3-5 ------------------------------------------------------------------------------------
 
 
 EVIDENCE_TABLES = {
@@ -250,7 +238,7 @@ def test_hyperparameters_learned_and_replayable():
 
 
 def test_a_proposal_recorded_after_a_coordinate_exists_changes_no_earlier_state():
-    """A later run reaches only what does not exist yet (§5.10 "As of"): coordinates created
+    """A later run reaches only what does not exist yet: coordinates created
     before it keep their construction, and the state up to that point is unchanged."""
 
     los = ["L0", "L1"]
@@ -296,9 +284,6 @@ def test_shadow_report_names_what_a_new_version_reinterprets(tmp_path):
     assert inputs["unit_hashes"]
 
 
-# -- G-AD3-10 -----------------------------------------------------------------------------------
-
-
 def test_subject_view_mixture_keeps_propensities_exact():
     """``P_band`` under the mixture matches 10⁶-draw Monte Carlo over ``ξ`` and the state within
     1e-3; a draw's ``π`` recomputes from its logged row; the seed reproduces the draw."""
@@ -329,7 +314,7 @@ def test_subject_view_mixture_keeps_propensities_exact():
 
 
 def test_ro0_decision_state_fields_read_the_cards_numbers_with_the_state_they_came_from(tmp_path):
-    """RO0 row 9: the card's numbers for each candidate LO, its untested mark beside its raw prediction, one state."""
+    """The card's numbers for each candidate LO, its untested mark beside its raw prediction, one state."""
 
     seen = _scenario(tmp_path, "state", seen=True)
     vault = load_vault(seen["paths"].root)

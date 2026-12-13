@@ -1,4 +1,5 @@
-"""Regressions for the Codex re-review of the E0 harness (F6, F7 reopened; F19, F20), fakes only.
+"""More E0 harness regressions: rejected quotes, merged labels, verification charges and delegated
+comparisons, fakes only.
 
 Every test runs offline: hash-vector embeddings, fake role clients and a
 socket guard that refuses any connection. Production retrieval runs on
@@ -26,7 +27,7 @@ from tests.embedding_fakes import BagOfWordsEmbedder
 
 from tests.e0_fakes import verified_prices  # noqa: F401 - the fixture below
 
-#: Every metered pin priced as verified (E0 admission refuses unverified prices; fix round 4).
+#: Every metered pin priced as verified (E0 admission refuses unverified prices).
 pytestmark = pytest.mark.usefixtures("verified_prices")
 
 
@@ -47,7 +48,7 @@ def _snapshot(tmp_path, **kwargs):
     return C.build_snapshot(C.open_copy(paths.root), **kwargs), paths
 
 
-# -- F6 (reopened) ----------------------------------------------------------------------------
+# -- a rejected quote never reaches delivery, the tutor or the judges -------------------------
 
 
 def _withheld_quote_question(snapshot):
@@ -86,8 +87,8 @@ def test_f6_delivery_refuses_a_protected_quote_even_from_an_unfrozen_selection(t
 def test_f6_a_permitted_quote_is_still_delivered(tmp_path):
     snapshot, _paths = _snapshot(tmp_path)
     permitted = next(unit for unit in snapshot.units if unit.extraction_id == "ext_book")
-    # A quote PROVEN to be permitted canonical text (fix round 4, High 7: an
-    # unproven quote is dropped): a part of the selected block itself.
+    # A quote PROVEN to be permitted canonical text (an unproven quote is
+    # dropped): a part of the selected block itself.
     block = next(item for item in snapshot.blocks["ext_book"] if item.span_id == permitted.members[0].span_id)
     quote = " ".join(block.text.split())[:48]
     question = B.freeze_context(B.BankQuestion(
@@ -98,7 +99,7 @@ def test_f6_a_permitted_quote_is_still_delivered(tmp_path):
     assert any(span.get("relation") == "selected_text" and span["text"] == quote for span in delivered.spans)
 
 
-# -- F7 (reopened) ----------------------------------------------------------------------------
+# -- set members against the merged final labels ----------------------------------------------
 
 
 def _background_pool(snapshot):
@@ -145,7 +146,7 @@ def test_f7_an_inherited_supporting_label_still_completes_a_set(tmp_path):
     assert not result.unresolved and result.problems == [] and len(result.final_sets) == 1
 
 
-# -- F19 ------------------------------------------------------------------------------------
+# -- verification charged once per physical request -----------------------------------------
 
 
 def _verify_respond(_role, prompt, _model):
@@ -267,7 +268,7 @@ def test_f19_the_ledger_envelope_ignores_a_subscription_sentinel(tmp_path):
     assert ledger.report()["requests"] == 0
 
 
-# -- F20 ------------------------------------------------------------------------------------
+# -- a failed delegated comparison is missing, not ranked -----------------------------------
 
 
 def _compare_result(status, *, verification="verified", query_embedding="embedded", sources=2):

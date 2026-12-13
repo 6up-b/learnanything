@@ -25,7 +25,7 @@ from learnloop_sidecar.registry import METHOD_REGISTRY
 from tests.check_door_helpers import BOOK, HIDDEN, PAD, PLAIN, VIDEO, texts_of, veil_vault
 
 COLD = CV.CheckView(state=CV.COLD, administration_token="cad_census")
-#: What must stay usable while a check is cold, on every device (the owner's rule: no extra strictness).
+#: What must stay usable while a check is cold, on every device (no extra strictness).
 MUST_STAY_OPEN = (
     "get_daily_plan", "next_plan_item", "get_today_queue", "get_practice_item", "open_queue_item", "submit_attempt",
     "save_practice_draft", "recover_practice_submission", "submit_dont_know", "skip_practice_item",

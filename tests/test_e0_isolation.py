@@ -15,7 +15,7 @@ import tomllib
 import pytest
 from tests.e0_fakes import verified_prices  # noqa: F401 - the fixture below
 
-#: Every metered pin priced as verified (E0 admission refuses unverified prices; fix round 4).
+#: Every metered pin priced as verified (E0 admission refuses unverified prices).
 pytestmark = pytest.mark.usefixtures("verified_prices")
 
 
@@ -78,7 +78,7 @@ def test_the_import_linter_contract_names_every_production_package():
 
 def test_the_experiments_write_sql_only_to_redact_a_service_copy():
     # The one raw SQL write is the redaction of a SERVICE copy's protected
-    # block text (Codex review F1; refused outside fixtures-local). Verdicts go
+    # block text (refused outside fixtures-local). Verdicts go
     # through the production append_judgment into the experiment's own
     # repository; nothing writes a frozen copy.
     allowed = {("system_arms.py", "UPDATE ")}

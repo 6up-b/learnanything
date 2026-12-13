@@ -1,6 +1,6 @@
-"""Review round 3, class 4 (atomic doors), exam finish: FR3-3 (an answer accepted while finish runs is applied before
-the sitting completes, or the sitting stays open while it is pending; never reported with no attempt) and FR3-13 (an
-attempt's failed completion work is not dropped: the next finish of the sitting resumes it). The intervention
+"""Exam finish as atomic doors: an answer accepted while finish runs is applied before the sitting completes, or the
+sitting stays open while it is pending (never reported with no attempt); and an attempt's failed completion work is not
+dropped: the next finish of the sitting resumes it. The intervention
 allowance on retry is ``tests/test_post_attempt_pipeline.py``'s."""
 
 from __future__ import annotations
@@ -75,9 +75,9 @@ def test_an_answers_failed_completion_work_is_resumed_by_the_next_finish(tmp_pat
 
 
 def test_a_second_grade_of_the_same_answer_neither_replaces_the_first_nor_clears_its_link(tmp_path, monkeypatch):
-    """Review round 4, R4-S11 (FR3-3's residue): two graders start on the same pending answer. The first grade stands:
-    the second, of the same text, changes neither the stored grade nor, while finish applies the answer, its link
-    (failed before: the upsert replaced the score and wrote the link back to none)."""
+    """Two graders start on the same pending answer. The first grade stands: the second, of the same text, changes
+    neither the stored grade nor, while finish applies the answer, its link (an upsert would replace the score and
+    write the link back to none)."""
 
     vault, repository, session = _reserved_and_started(tmp_path)
     session_id = session["session_id"]

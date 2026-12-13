@@ -1,8 +1,8 @@
-"""Daily-loop DL1: regressions for the Codex review findings (F1-F10) and its re-review (F11-F13).
+"""The daily plan's regressions: one failure mode per test.
 
-Each test reproduces one finding against the fixed engine. Fakes only: the
+Each test reproduces one failure mode against the engine. Fakes only: the
 plan reads the scheduler's ranked list through ``PlanEnv.eligible`` (or the
-real ``serve_due_queue`` where the finding is about real scheduler
+real ``serve_due_queue`` where the case is about real scheduler
 components), and no model or embedding client is ever constructed.
 """
 
@@ -33,15 +33,15 @@ def _ended_session(repository: Repository, session_id: str, moment) -> None:
         connection.commit()
 
 
-# -- F1: never-attempted items are new material, and repair has a bound --
+# -- never-attempted items are new material, and repair has a bound --
 # (the recency bound is the fallback while the diagnosis split is off; with it
-# on, repair is an open diagnosed problem: owner decision 2026-10-12)
+# on, repair is an open diagnosed problem)
 
 
 def _failed_and_unseen(tmp_path, *, error_days_ago: float, plan_toml: str | None = None):
     """One LO with a failed (attempted) item and an unseen sibling, real scheduler state."""
 
-    # RO5's check arm at zero: its draw takes an unseen item as the day's cold check, planned by its own rule
+    # The randomized check arm at zero: its draw takes an unseen item as the day's cold check, planned by its own rule
     # whatever the lane, the re-entry or new-material admission says (a "scheduled check" by design); with no goals
     # lo_err is the only valued topic, so the check is its unseen sibling, the item under test.
     paths = create_daily_plan_vault(
@@ -112,8 +112,7 @@ def test_f1_reentry_never_plans_an_unseen_sibling_of_an_old_error(tmp_path):
 
 
 def test_f1_an_open_diagnosis_repairs_the_failed_item_and_the_unseen_one_is_new(tmp_path):
-    # Owner decision 2026-10-12 (at DL1's merge): with the diagnosis split on,
-    # repair is an open diagnosed problem, not a recent error, so the failed
+    # With the diagnosis split on, repair is an open diagnosed problem, not a recent error, so the failed
     # item's LO carries an unresolved hypothesis here. A recent error alone is
     # a due review (tests/test_daily_plan_owner_decisions.py).
     env = _failed_and_unseen(tmp_path, error_days_ago=1)
@@ -170,7 +169,7 @@ def test_f1_repair_needs_a_recent_error_not_any_active_one():
     assert lane(0.0, state=None, intervention_followup=1.0) == "repair"  # follow-ups stay repair
 
 
-# -- F2: a session left open yesterday is activity, not a break --
+# -- a session left open yesterday is activity, not a break --
 
 
 def _single_due(tmp_path):
@@ -222,7 +221,7 @@ def test_f2_the_break_still_shows_when_the_only_open_session_began_today(tmp_pat
     assert record.kind == "reentry" and record.split["reentry_gap"]["gap_days"] == 12
 
 
-# -- F3: the view's projection never runs the live chooser --
+# -- the view's projection never runs the live chooser --
 
 
 def test_f3_plan_reads_never_call_the_live_chooser(tmp_path):
@@ -251,8 +250,8 @@ def test_f3_plan_reads_never_call_the_live_chooser(tmp_path):
             return replace(choice, chosen_by="mixture", propensity=0.5)
 
     los = {f"lo_p{i}": [(f"pi_p{i}", 1.0)] for i in range(10)}
-    # RO5's check arm at zero: its block, placed by the rules, would be the first block, so the first step would
-    # make no chooser decision for the view to be compared against.
+    # The randomized check arm at zero: its block, placed by the rules, would be the first block, so the first step
+    # would make no chooser decision for the view to be compared against.
     paths = create_daily_plan_vault(tmp_path / "vault", learning_objects=los, plan_toml=RANDOMIZED_CHECKS_OFF)
     chooser = GuardedChooser()
     policy = PlanPolicy(source_name="fake_source", chooser=chooser, make_source=legacy_source)
@@ -274,7 +273,7 @@ def test_f3_plan_reads_never_call_the_live_chooser(tmp_path):
     assert plan_view(env, record, context=context, next_step=step)["plan"]["projected"] == view["plan"]["projected"]
 
 
-# -- F4: mid-plan follow-ups respect the item cap and their lane --
+# -- mid-plan follow-ups respect the item cap and their lane --
 
 
 def _assert_lanes_within_allotments(record):
@@ -289,8 +288,8 @@ def test_f4_followups_keep_a_reentry_plan_within_its_item_cap_and_lanes(tmp_path
     from tests.daily_plan_fakes import make_env, scheduled, seed_due
 
     los = {f"lo_r{i}": [(f"pi_r{i}", 1.0)] for i in range(14)}
-    # RO5's check arm at zero: its block (one of these items, never answered) would be the plan's first, placed by
-    # the rules, so the plan the follow-ups arrive in would not be the one this test builds.
+    # The randomized check arm at zero: its block (one of these items, never answered) would be the plan's first, placed
+    # by the rules, so the plan the follow-ups arrive in would not be the one this test builds.
     paths = create_daily_plan_vault(tmp_path / "vault", learning_objects=los, plan_toml=RANDOMIZED_CHECKS_OFF)
     _no_goals(paths)
     state = {"followups": []}
@@ -338,7 +337,7 @@ def test_f4_a_followup_that_cannot_fit_is_declined_not_appended(tmp_path):
     from tests.daily_plan_fakes import make_env, scheduled, seed_due
 
     los = {f"lo_{key}": [(f"pi_{key}", 1.5)] for key in "abcd"} | {"lo_f": [("pi_f", 9.5)]}
-    # RO5's check arm at zero: its block (one of these items, never answered) would be the plan's first, so the
+    # The randomized check arm at zero: its block (one of these items, never answered) would be the plan's first, so the
     # merged maintain block below would not be.
     paths = create_daily_plan_vault(tmp_path / "vault", learning_objects=los, plan_toml=RANDOMIZED_CHECKS_OFF)
     _no_goals(paths)
@@ -363,7 +362,7 @@ def test_f4_a_followup_that_cannot_fit_is_declined_not_appended(tmp_path):
     assert record.minutes_planned() <= record.budget + 1e-6
 
 
-# -- F5: plan builds publish no offer the learner never saw --
+# -- plan builds publish no offer the learner never saw --
 
 
 def _rpc(ctx, name, params):
@@ -430,7 +429,7 @@ def test_f5_plan_rpcs_finalize_no_offer_and_picks_keep_the_list_offer(tmp_path, 
     assert _offer_receipts(paths.sqlite_path) == receipts
 
 
-# -- F6: every stop decision is an append-only receipt --
+# -- every stop decision is an append-only receipt --
 
 
 def _small_plan_env(tmp_path, *, policy=None, count=3, minutes=3.0, plan_toml=None):
@@ -498,8 +497,8 @@ def test_f6_a_router_stop_keeps_its_propensity_and_candidates(tmp_path):
         def choose(self, state, feasible):
             return BlockChoice(STOP_FOR_TODAY, "mixture", 0.3, "stop here", "model_written", "rd_1")
 
-    # RO5's check arm at zero: its block, placed by the rules before the router's first decision, would leave the
-    # plan open with a block.
+    # The randomized check arm at zero: its block, placed by the rules before the router's first decision, would leave
+    # the plan open with a block.
     env, _clock = _small_plan_env(
         tmp_path, policy=PlanPolicy("fake_source", StoppingRouter(), legacy_source), plan_toml=RANDOMIZED_CHECKS_OFF
     )
@@ -512,7 +511,7 @@ def test_f6_a_router_stop_keeps_its_propensity_and_candidates(tmp_path):
     assert stop.chosen["feasible_ids"] and stop.chosen["candidate_set"]
 
 
-# -- F10: a pick after the plan closed keeps its learner_pick record --
+# -- a pick after the plan closed keeps its learner_pick record --
 
 
 def test_f10_a_pick_after_the_plan_closed_is_recorded(tmp_path):
@@ -538,7 +537,7 @@ def test_f10_a_pick_after_the_plan_closed_is_recorded(tmp_path):
     assert served is not None and '"serving_origin":"learner_pick"' in served[0]
 
 
-# -- F7: a chooser's output is validated at the seam --
+# -- a chooser's output is validated at the seam --
 
 
 def test_f7_malformed_choices_fall_back_and_are_flagged(tmp_path):
@@ -567,7 +566,7 @@ def test_f7_malformed_choices_fall_back_and_are_flagged(tmp_path):
         (Router("mixture", True), "propensity_out_of_range"),
         (Router("mixture", 0.4, why_kind="vibes"), "why_kind_unknown"),
     ]
-    # RO5's check arm at zero: its block, placed by the rules, would be ``blocks[0]`` instead of the chooser's.
+    # The randomized check arm at zero: its block, placed by the rules, would be ``blocks[0]`` instead of the chooser's.
     for index, (router, reason) in enumerate(cases):
         env, _clock = _small_plan_env(tmp_path / f"case{index}", policy=PlanPolicy("fake_source", router, legacy_source),
                                       plan_toml=RANDOMIZED_CHECKS_OFF)
@@ -575,8 +574,8 @@ def test_f7_malformed_choices_fall_back_and_are_flagged(tmp_path):
         block = record.blocks[0]
         assert block.chosen["fallback"] is True and block.chosen["fallback_reason"] == reason, (router, block.chosen)
         assert block.chosen_by == "lane_quota" and block.chosen["propensity"] == 1.0
-        # Never the refused chooser's own id: the fallback's decision is router
-        # R1's plan_block row (since R1 merged; tests/test_router_r1_composition.py).
+        # Never the refused chooser's own id: the fallback's decision is the
+        # router's plan_block row (tests/test_router_r1_composition.py).
         assert block.decision_ref != "rd_x"
         with env.repository.connection() as connection:
             kind = connection.execute(
@@ -591,7 +590,7 @@ def test_f7_malformed_choices_fall_back_and_are_flagged(tmp_path):
     assert block.chosen["propensity"] == 0.4 and block.decision_ref == "rd_x"
 
 
-# -- F8: an out-of-range expected_minutes never rejects a generated item --
+# -- an out-of-range expected_minutes never rejects a generated item --
 
 
 def test_f8_out_of_range_expected_minutes_reach_the_writer_bounded(tmp_path):
@@ -624,7 +623,7 @@ def test_f8_out_of_range_expected_minutes_reach_the_writer_bounded(tmp_path):
         assert written.get("expected_minutes") == kept, (raw, written.get("expected_minutes"))
 
 
-# -- F9: displayed numbers match what is served --
+# -- displayed numbers match what is served --
 
 
 def _load_vault_env(tmp_path, *, plan_toml=None, requested=()):
@@ -727,7 +726,7 @@ def test_f9_reentry_panel_names_only_what_it_counts(tmp_path, monkeypatch):
     assert panel.slipped_count == 0 and panel.slipped_names == ()
 
 
-# -- F10: other gaps --
+# -- other gaps --
 
 
 def test_f10_more_new_on_an_open_plan_is_refused_and_keeps_the_plan(tmp_path):
@@ -788,7 +787,7 @@ def test_f10_a_crash_before_the_first_block_keeps_requests_first(tmp_path, monke
     assert step["practice_item_id"] == "pi_req"
 
 
-# -- N1 (found re-measuring the fixture copies): estimates and the stored split agree --
+# -- estimates and the stored split agree --
 
 
 def test_n1_an_item_whose_estimate_is_its_lanes_whole_load_is_planned(tmp_path):
@@ -808,7 +807,7 @@ def test_n1_an_item_whose_estimate_is_its_lanes_whole_load_is_planned(tmp_path):
     assert spent["maintain"] <= allotment["maintain"]
 
 
-# -- Re-review F11: a requested or follow-up item is planned once, and the plan ends --
+# -- a requested or follow-up item is planned once, and the plan ends --
 
 
 def _due_request_env(tmp_path, *, count=4, requested=("pi_q0",)):
@@ -940,7 +939,7 @@ def test_f11_simulated_blocks_plan_a_forced_request_once(tmp_path):
     assert ids[0] == "pi_q0" and len(ids) == len(set(ids)), ids
 
 
-# -- Re-review F12: a pick after the plan closed is not feedback time --
+# -- a pick after the plan closed is not feedback time --
 
 
 def test_f12_a_pick_after_the_plan_closed_adds_no_feedback_dwell(tmp_path):
@@ -962,7 +961,7 @@ def test_f12_a_pick_after_the_plan_closed_adds_no_feedback_dwell(tmp_path):
     assert after == before
 
 
-# -- Re-review F13: a pick keeps only a live, shown offer --
+# -- a pick keeps only a live, shown offer --
 
 
 def test_f13_a_pick_ignores_a_used_or_unshown_offer(tmp_path, monkeypatch):

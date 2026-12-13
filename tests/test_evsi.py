@@ -1,4 +1,4 @@
-"""P4 step 3 -- robust EVSI, LCB stop, ranking vs stop, abstention (spec_p4 §6, §16.3).
+"""Robust EVSI, LCB stop, ranking vs stop, abstention.
 
 Covers: EVSI=0 when hypotheses share one optimal action; positive EVSI on a separating
 question; burden makes net value non-positive without a negative EIG; ranking uses
@@ -83,8 +83,8 @@ def test_burden_can_make_net_value_non_positive_without_negative_evsi():
 def test_stop_rule_uses_per_candidate_burden():
     # A strongly-separating cheap question MEASURES at zero burden, but a large
     # per-candidate administration burden lifts the stop threshold above its robust EVSI
-    # -> stop (audit M1/F3). Pre-fix the stop rule used only the global burden_cost, so
-    # candidate.burden_minutes could never force a stop.
+    # -> stop. A stop rule that used only the global burden_cost would never let
+    # candidate.burden_minutes force a stop.
     strong = EV.DiagnosticCandidate("q", (_SEP_CONDITIONALS,), _PRIOR,
                                     expected_minutes=0.5, burden_minutes=0.0)
     assert EV.rank_feasible([strong], _SEPARATING).verdict == "measure"
@@ -125,7 +125,7 @@ def test_no_pze_substitution_uses_composed_pe_given_h():
 
 def test_perturbation_flip_causes_abstention():
     # A knife-edge separating question whose winner flips under the ±0.15 stress must
-    # abstain, not silently pick a mean winner (§6.5).
+    # abstain, not silently pick a mean winner.
     a = {"h1": {"e1": 0.52, "e2": 0.48}, "h2": {"e1": 0.48, "e2": 0.52}}
     b = {"h1": {"e1": 0.50, "e2": 0.50}, "h2": {"e1": 0.50, "e2": 0.50}}
     ca = EV.DiagnosticCandidate("a", (a,), _PRIOR, expected_minutes=0.2)
@@ -140,10 +140,10 @@ def test_perturbation_flip_causes_abstention():
 
 def test_downstream_action_flip_across_members_abstains():
     # Two ensemble members that GENUINELY disagree on the recommended action after an
-    # emission (audit H2/F1). member 1 says "e1 -> a1", member 2 says "e1 -> a2": the
-    # decision you would take after observing e1 flips across the credible set, so the
-    # selector must abstain (§6.5). Pre-fix action_flipped keyed off the prior-only
-    # current_action (member-invariant) and was never True.
+    # emission. member 1 says "e1 -> a1", member 2 says "e1 -> a2": the decision you
+    # would take after observing e1 flips across the credible set, so the selector must
+    # abstain. Keyed off the prior-only current_action (member-invariant), action_flipped
+    # would never be True.
     m1 = {"h1": {"e1": 0.9, "e2": 0.1}, "h2": {"e1": 0.1, "e2": 0.9}}
     m2 = {"h1": {"e1": 0.1, "e2": 0.9}, "h2": {"e1": 0.9, "e2": 0.1}}
     r = EV.robust_evsi([m1, m2], _PRIOR, _SEPARATING)
@@ -174,7 +174,7 @@ def test_members_that_agree_on_action_do_not_abstain():
 
 def test_stress_that_reverses_recommended_action_abstains():
     # A single ensemble member whose per-emission recommended action REVERSES under the
-    # ±0.15 stress (audit H2/F2). The rank is stable (one candidate) and members agree
+    # ±0.15 stress. The rank is stable (one candidate) and members agree
     # (one member), so only the stressed-vs-nominal argmin comparison catches it.
     knife = {"h1": {"e1": 0.58, "e2": 0.42}, "h2": {"e1": 0.42, "e2": 0.58}}
     cand = EV.DiagnosticCandidate("q", (knife,), _PRIOR, expected_minutes=0.05)

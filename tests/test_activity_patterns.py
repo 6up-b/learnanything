@@ -1,5 +1,4 @@
-"""P1 step 2 -- capability aliases, TaskFeatures, ActivityPattern registry
-(spec_p1_shared_substrate §3.3, §3.4, §3.5, §9.1)."""
+"""Capability aliases, TaskFeatures and the ActivityPattern registry."""
 
 from __future__ import annotations
 
@@ -43,7 +42,7 @@ def _base(**over):
     return fields
 
 
-# --- §3.3 capability alias registry ------------------------------------------
+# --- capability alias registry -----------------------------------------------
 
 def test_map_capability_identity_alias_and_unmapped(repo):
     AP.ensure_capability_alias_registry(repo, clock=CLOCK)
@@ -53,7 +52,7 @@ def test_map_capability_identity_alias_and_unmapped(repo):
     assert AP.map_capability(repo, "totally_unknown") == AP.LEGACY_UNMAPPED
 
 
-# --- §9.1 invalid capability fails new authoring -----------------------------
+# --- invalid capability fails new authoring ----------------------------------
 
 def test_invalid_capability_fails_new_authoring(repo):
     with pytest.raises(AP.InvalidPattern):
@@ -71,14 +70,14 @@ def test_invalid_operation_and_learning_process_fail(repo):
         )
 
 
-# --- §9.1 coordination only via integration component ------------------------
+# --- coordination only via integration component -----------------------------
 
 def test_coordination_requires_integration_component(repo):
     with pytest.raises(AP.InvalidCoordinationUse):
         AP.register_pattern_version(
             repo, pattern_slug="c1", fields=_base(allowed_capabilities=["coordination"]), clock=CLOCK
         )
-    # Valid only when the pattern is a whole-task integration component (§3.3).
+    # Valid only when the pattern is a whole-task integration component.
     ok = AP.register_pattern_version(
         repo,
         pattern_slug="whole_task",
@@ -93,18 +92,18 @@ def test_coordination_requires_integration_component(repo):
     assert "coordination" in ok.allowed_capabilities
 
 
-# --- §3.5 pattern out-of-bounds candidate fails closed -----------------------
+# --- pattern out-of-bounds candidate fails closed ----------------------------
 
 def test_candidate_out_of_bounds_fails_closed(repo):
     version = AP.register_pattern_version(repo, pattern_slug="mr", fields=_base(), clock=CLOCK)
     assert AP.candidate_within_bounds(version, operation="retrieve", capability="retrieval") is True
-    # An LLM may not invent a new operation, capability, or purpose (§3.5).
+    # An LLM may not invent a new operation, capability, or purpose.
     assert AP.candidate_within_bounds(version, operation="create") is False
     assert AP.candidate_within_bounds(version, capability="coordination") is False
     assert AP.candidate_within_bounds(version, purpose="assessment") is False
 
 
-# --- U-035: learning_process never enters an evidence/projection input --------
+# --- learning_process never enters an evidence/projection input ---------------
 
 def test_learning_process_excluded_from_evidence_dto(repo):
     version = AP.register_pattern_version(repo, pattern_slug="mr", fields=_base(), clock=CLOCK)
@@ -118,12 +117,12 @@ def test_learning_process_excluded_from_evidence_dto(repo):
 
 
 def test_no_projection_module_reads_learning_process():
-    """Static ALLOWLIST guard (B7, U-035 / §3.5): the literal ``learning_process`` may
-    appear ONLY in ``substrate/activity_patterns.py`` and the pattern-registration/read
-    methods of ``db/stores/activity.py``. ANY other occurrence anywhere under
-    ``src/learnloop`` fails -- this is an allowlist, not the old filename-token denylist
-    (which only inspected files whose NAME contained projection/evidence/scheduler and
-    so missed, e.g., a mastery.py that read the routing-only field)."""
+    """Static ALLOWLIST guard: the literal ``learning_process`` may appear ONLY in
+    ``substrate/activity_patterns.py`` and the pattern-registration/read methods of
+    ``db/stores/activity.py``. ANY other occurrence anywhere under ``src/learnloop`` fails --
+    an allowlist, not a filename-token denylist (which would inspect only files whose NAME
+    contained projection/evidence/scheduler and so miss, e.g., a mastery.py that read the
+    routing-only field)."""
 
     src = Path(__file__).resolve().parents[1] / "src" / "learnloop"
     # The only module allowed to name the field outright.
@@ -154,7 +153,7 @@ def test_no_projection_module_reads_learning_process():
     assert offenders == [], offenders
 
 
-# --- §3.4 TaskFeature validation ---------------------------------------------
+# --- TaskFeature validation --------------------------------------------------
 
 def test_task_feature_validation(repo):
     schema_id = AP.ensure_builtin_task_feature_schema(repo, clock=CLOCK)
@@ -169,7 +168,7 @@ def test_task_feature_validation(repo):
     assert len(bad_errors) == 3
 
 
-# --- §3.5 builtin launch patterns + adapter ----------------------------------
+# --- builtin launch patterns + adapter ---------------------------------------
 
 def test_ensure_builtin_patterns_idempotent(repo):
     first = AP.ensure_builtin_patterns(repo, clock=CLOCK)

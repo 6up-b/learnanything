@@ -1,8 +1,7 @@
-"""Regressions for the pre-paid-run verify of the E0 harness (fix round 4), fakes only.
+"""E0 harness regressions a paid run depends on, fakes only.
 
-High 1-8 and Medium 9-14 of Codex job 20261021-131313-hCUxeG, with the
-orchestrator's rulings (verified prices and hard maximum charges, one budget
-per authorization, a Codex request allowance). Every test runs offline
+Containment, verified prices and hard maximum charges, one budget per
+authorization, a Codex request allowance, and the rest below. Every test runs offline
 behind a socket guard: fake embedding transports, the fake ``openai``
 module, hash vectors and fake role clients. Only the tests that need an
 admitted metered request mark the prices verified (``verified_prices``);
@@ -48,8 +47,8 @@ KEY = FAKE_KEYS["OPENROUTER_API_KEY"]
 
 
 def _new(name):
-    """A name this fix round adds (looked up per test, so each test fails on its
-    own against an older harness instead of the module failing to import)."""
+    """A name the harness must export (looked up per test, so each test fails on
+    its own against an older harness instead of the module failing to import)."""
 
     return getattr(_budget, name)
 
@@ -89,7 +88,7 @@ def _documents():
     return [A.Document("w1", (A.Chunk("w1:a", "Definition of a vector space."),), key="k1")]
 
 
-# -- High 1: containment ------------------------------------------------------------------
+# -- containment --------------------------------------------------------------------------
 
 
 def _owner_database(tmp_path):
@@ -144,7 +143,7 @@ def test_h1_prepare_rebases_a_relocated_database_into_the_copy(tmp_path):
     assert _sha(relocated) == before
 
 
-# -- High 2: verified prices, hard maximum, overage halts --------------------------------
+# -- verified prices, hard maximum, overage halts ----------------------------------------
 
 
 def test_h2_an_unverified_price_refuses_every_metered_request_before_sending(tmp_path, unverified_prices):
@@ -213,7 +212,7 @@ def test_h2_the_dry_run_reports_unverified_prices_and_authorization_refuses_them
         require_paid_authorization(authorized=True, dry_run_ok=True, unverified_prices=plan["prices"]["unverified"])
 
 
-# -- High 3: one budget per authorization -------------------------------------------------
+# -- one budget per authorization ---------------------------------------------------------
 
 
 def test_h3_one_canonical_ledger_per_plan_whatever_the_run_directory(tmp_path):
@@ -257,7 +256,7 @@ def test_h3_two_paid_runs_with_different_run_directories_share_one_budget(tmp_pa
     assert two["ledger"]["requests"] > one["ledger"]["requests"]  # the second run kept counting
 
 
-# -- High 4: the Qwen client is checked against its pin -----------------------------------
+# -- the Qwen client is checked against its pin -------------------------------------------
 
 
 @pytest.mark.parametrize("change", [{"model_id": "other/embedding-model"}, {"dims": 2048},
@@ -296,7 +295,7 @@ def test_h4_the_qwen_identity_is_in_cache_keys_and_receipts_and_the_service_gate
                    prompt=["q"], budget=None)
 
 
-# -- High 5: protected headings -----------------------------------------------------------
+# -- protected headings -------------------------------------------------------------------
 
 
 def _blocks():
@@ -339,7 +338,7 @@ def test_h5_a_heading_marked_later_invalidates_the_units_built_under_it(tmp_path
     assert C.stale_reasons(dependency, marked) == ["now_withheld:exam_or_held_out"]
 
 
-# -- High 6: logged questions resolve their provenance ------------------------------------
+# -- logged questions resolve their provenance --------------------------------------------
 
 
 def _snapshot(tmp_path, **kwargs):
@@ -376,7 +375,7 @@ def test_h6_the_production_protection_rejects_an_unknown_item_question(tmp_path)
     assert counts["provenance_unresolved"] + counts["provenance_protected"] >= 1
 
 
-# -- High 7: an unproven quote is dropped -------------------------------------------------
+# -- an unproven quote is dropped ---------------------------------------------------------
 
 
 def test_h7_a_quote_without_complete_canonical_coverage_is_dropped(tmp_path):
@@ -401,7 +400,7 @@ def test_h7_a_quote_without_complete_canonical_coverage_is_dropped(tmp_path):
     assert any("coverage" in str(item.get("reason")) for item in delivered.receipt.get("policy_dropped", []))
 
 
-# -- High 8: provider text never leaves an E0 path ----------------------------------------
+# -- provider text never leaves an E0 path ------------------------------------------------
 
 
 def test_h8_an_error_body_echoing_the_key_never_reaches_logs_errors_or_the_cli(tmp_path, monkeypatch, caplog,
@@ -441,7 +440,7 @@ def test_h8_an_error_body_echoing_the_key_never_reaches_logs_errors_or_the_cli(t
     assert result.exit_code == 1 and KEY not in result.output
 
 
-# -- Medium 9: the canary checks the query contract, Qwen included ------------------------
+# -- the canary checks the query contract, Qwen included ----------------------------------
 
 
 def test_m9_a_broken_query_method_fails_the_canary_before_any_bulk_work(tmp_path, verified_prices):
@@ -487,7 +486,7 @@ def test_m9_the_qwen_route_is_canaried_before_its_service_backfill(tmp_path, ver
     assert set(systems) == {"R0"} and report["qwen"]["how"] == "skipped" and broken.calls == []
 
 
-# -- Medium 10: a Codex request allowance, a persisted clock ------------------------------
+# -- a Codex request allowance, a persisted clock -----------------------------------------
 
 
 def test_m10_subscription_requests_are_bounded_by_a_persisted_allowance(tmp_path):
@@ -517,12 +516,12 @@ def test_m10_the_dry_run_reports_the_planned_codex_requests(tmp_path):
     paths, _repository = build_e0_vault(tmp_path)
     plan = dry_run([paths.root], environ={})
     codex = plan["subscription_requests"]
-    # Re-plan 2026-10-22: no Codex request is planned, against a paid-run allowance of zero.
+    # No Codex request is planned, against a paid-run allowance of zero.
     assert codex["allowance"] == pins.PAID_RUN_SUBSCRIPTION_ALLOWANCE == 0
     assert codex["planned"] == sum(codex["roles"].values()) + sum(codex["system_arms"].values()) == 0
 
 
-# -- Medium 11: execution state by complete request identity ------------------------------
+# -- execution state by complete request identity -----------------------------------------
 
 
 def _live_caller(tmp_path, handle, client, *, ledger=None, records=None):
@@ -610,7 +609,7 @@ def test_m11_concurrent_workers_send_one_request_and_a_known_failure_may_retry(t
     assert len(recovered.requests) == 1
 
 
-# -- Medium 12: failures are normalized and always reported -------------------------------
+# -- failures are normalized and always reported ------------------------------------------
 
 
 def test_m12_a_provider_failure_records_incomplete_work_instead_of_aborting(tmp_path, verified_prices):
@@ -654,7 +653,7 @@ def test_m12_an_unexpected_failure_still_writes_the_aggregate_report(tmp_path, m
     assert (run_dir / plan["run_id"] / paths.root.name / "report.md").is_file()
 
 
-# -- Medium 13: coverage of every required slice ------------------------------------------
+# -- coverage of every required slice -----------------------------------------------------
 
 
 def test_m13_an_arm_that_fails_every_logged_question_stops_verdicts(tmp_path, monkeypatch, verified_prices):
@@ -684,7 +683,7 @@ def test_m13_an_arm_that_fails_every_logged_question_stops_verdicts(tmp_path, mo
     assert result["status"] == "incomplete"
 
 
-# -- Medium 14: S4's families come from its paired evidence -------------------------------
+# -- S4's families come from its paired evidence ------------------------------------------
 
 
 def test_m14_s4_counts_only_the_paired_evidence_families_and_honours_exploratory():
