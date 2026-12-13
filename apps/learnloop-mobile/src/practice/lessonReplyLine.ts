@@ -66,10 +66,10 @@ export function phoneLessonReplyView(input: {
     mayShow,
     servedLine,
     servedCheck,
-    // A withdrawn check's message, like a banner, already names the reply when the line is true.
-    bannerOnScreen: Boolean(servedCheck?.banner) || withdrawn,
+    bannerOnScreen: Boolean(servedCheck?.banner),
     reading: reading ? { line: reading.line, practiceBanner: reading.practiceBanner } : null,
     unknown
   });
-  return { line: view.line, banner: view.banner, eligibilityMessage };
+  // A withdrawn check's message on screen already names the reply whenever the line is true.
+  return { line: view.line && !withdrawn, banner: view.banner, eligibilityMessage };
 }

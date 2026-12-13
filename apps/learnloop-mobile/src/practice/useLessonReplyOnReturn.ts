@@ -8,14 +8,17 @@
 //
 // The desktop's rules, without its wait for a closed lesson screen's last intervals (the phone has no lesson screen
 // and records none):
-// - One refresh per return. Events of the same return (a page coming back fires a visibility change and a focus) are
-//   covered by one read; a return while the read is on its way gets one more read after it, since the read may
-//   predate what changed.
+// - One refresh per return. A return is the move from away to shown (`useForegroundReturn`), so the visibility change
+//   and the focus of one return, each in its own task, make one read; a later return while that read is on its way
+//   gets one more read after it, since the read may predate what changed.
+// - Each read is one request, with no automatic retries (`phone.lessonReplyLine`): a failure leaves the answer
+//   unknown until the next return reads again, and a screen that has gone away sends nothing more.
 // - From a return until a read succeeds the answer is unknown (`unknown`), and the screen says nothing affirmative
 //   meanwhile. A failed read (the transport, or the host saying it could not read it) leaves it unknown.
 // - An answer counts only for the serve it was asked for: a newer serve (`generation`), the read no longer applying,
 //   or the screen going away drop an outstanding read's answer.
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useForegroundReturn } from "../shell/foregroundReturn";
 
 export function useLessonReplyOnReturn<T>(
   /** The read, or null when the line cannot belong on this screen. */
@@ -104,17 +107,7 @@ export function useLessonReplyOnReturn<T>(
     setUnknown(false);
   }, [reads, invalidate]);
 
-  useEffect(() => {
-    const back = () => {
-      if (document.visibilityState !== "hidden") refresh();
-    };
-    window.addEventListener("focus", back);
-    document.addEventListener("visibilitychange", back);
-    return () => {
-      window.removeEventListener("focus", back);
-      document.removeEventListener("visibilitychange", back);
-    };
-  }, [refresh]);
+  useForegroundReturn(refresh);
 
   return { unknown };
 }

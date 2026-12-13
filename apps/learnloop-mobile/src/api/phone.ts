@@ -463,8 +463,13 @@ export const phone = {
   /** Whether a lesson reply the learner has not had on the desktop's screen alone makes an answer on this item practice
    *  now, with the serve's two sentences that can name it worded for that answer. Read again on returning to the
    *  foreground; it serves, claims and writes nothing (never `get_practice_item` again, which serves). */
-  lessonReplyLine: (practiceItemId: string, sessionId: string) =>
-    call<LessonReplyLineDto>("practice.lesson_reply_line", { practiceItemId, sessionId }),
+  lessonReplyLine: async (practiceItemId: string, sessionId: string): Promise<LessonReplyLineDto> => {
+    // One request, not `call`'s retries: the screen reads again on the next return anyway, so retrying here would
+    // only multiply requests while the desktop is away, and keep sending after the screen has gone.
+    const outcome = await rpcOnce<LessonReplyLineDto>("practice.lesson_reply_line", { practiceItemId, sessionId });
+    if (outcome.kind === "accepted") throw new Error("practice.lesson_reply_line is not a short method.");
+    return outcome.result;
+  },
   /** Serve the action the learner chose and keep it with the options then. `preferenceId` is the act's own key: a
    *  retried send is answered as it was made and writes once. */
   planSomethingElse: (input: {

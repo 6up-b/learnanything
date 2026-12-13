@@ -36,7 +36,18 @@ async function openQuestion(served: Record<string, unknown>) {
 }
 
 const line = () => screen.queryByTestId("lesson-reply-line");
-const back = () => window.dispatchEvent(new Event("focus"));
+/** The next task, as a browser delivers each event of a return in its own task. */
+const nextTask = () => new Promise((resolve) => setTimeout(resolve, 0));
+/** The phone goes away and comes back: the page hides, then shows again (a visibility change) and gets the focus, each
+ *  in its own task, as a real return delivers them. */
+async function back() {
+  window.dispatchEvent(new Event("blur"));
+  await nextTask();
+  document.dispatchEvent(new Event("visibilitychange"));
+  await nextTask();
+  window.dispatchEvent(new Event("focus"));
+  await nextTask();
+}
 
 /** The next `count` re-reads, each answered (or failed) when the test says. */
 function pendingReads(count = 1) {
@@ -61,7 +72,7 @@ describe("a new lesson reply on the phone's question screen", () => {
     expect(called("practice.lesson_reply_line")).toEqual([]);
     // Back from the desktop, where the learner read the reply: read again, and the line goes.
     answers["practice.lesson_reply_line"] = reading(false);
-    back();
+    await back();
     await waitFor(() => expect(called("practice.lesson_reply_line")).toHaveLength(1));
     expect(called("practice.lesson_reply_line")[0].params).toEqual({ practiceItemId: "i1", sessionId: "s1" });
     await waitFor(() => expect(line()).toBeNull());
@@ -73,31 +84,41 @@ describe("a new lesson reply on the phone's question screen", () => {
     await openQuestion({ lessonReplyLine: false });
     expect(line()).toBeNull();
     answers["practice.lesson_reply_line"] = reading(true);
-    back();
+    await back();
     await waitFor(() => expect(line()?.textContent).toBe(LESSON_REPLY_PRACTICE_LINE));
   });
 
-  it("one return is one read; a return while it is on its way gets one more after it", async () => {
+  it("one return is one read; a later return while it is on its way gets one more after it", async () => {
     await openQuestion({ lessonReplyLine: false });
-    const reads = pendingReads(2);
-    back();
-    document.dispatchEvent(new Event("visibilitychange"));
-    await waitFor(() => expect(reads.spy).toHaveBeenCalledTimes(1));
-    back();
+    const reads = pendingReads(3);
+    // The visibility change and the focus of one return, in separate tasks: one read, and none after it.
+    await back();
     reads.answer(0, reading(true));
-    await waitFor(() => expect(reads.spy).toHaveBeenCalledTimes(2));
-    // The first answer may predate the second return: nothing affirmative until the read after it.
-    expect(line()).toBeNull();
-    reads.answer(1, reading(true));
     await waitFor(() => expect(line()?.textContent).toBe(LESSON_REPLY_PRACTICE_LINE));
+    await nextTask();
+    expect(reads.spy).toHaveBeenCalledTimes(1);
+    // A stray focus with no departure before it is not a return either.
+    window.dispatchEvent(new Event("focus"));
+    await nextTask();
+    expect(reads.spy).toHaveBeenCalledTimes(1);
+    // Away and back: a read. Away and back again while it is on its way: one more after it.
+    await back();
     expect(reads.spy).toHaveBeenCalledTimes(2);
+    await back();
+    reads.answer(1, reading(true));
+    await waitFor(() => expect(reads.spy).toHaveBeenCalledTimes(3));
+    // The second answer may predate the later return: nothing affirmative until the read after it.
+    expect(line()).toBeNull();
+    reads.answer(2, reading(true));
+    await waitFor(() => expect(line()?.textContent).toBe(LESSON_REPLY_PRACTICE_LINE));
+    expect(reads.spy).toHaveBeenCalledTimes(3);
   });
 
   it("says nothing while the read is on its way, and through failed reads until one succeeds", async () => {
     await openQuestion({ lessonReplyLine: true });
     expect(line()).not.toBeNull();
     const reads = pendingReads(2);
-    back();
+    await back();
     await waitFor(() => expect(reads.spy).toHaveBeenCalledTimes(1));
     expect(line()).toBeNull();
     // The transport fails: still nothing.
@@ -105,14 +126,14 @@ describe("a new lesson reply on the phone's question screen", () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(line()).toBeNull();
     // The host says it could not read it: not an answer, still nothing.
-    back();
+    await back();
     await waitFor(() => expect(reads.spy).toHaveBeenCalledTimes(2));
     reads.answer(1, reading(false, { readFailed: true }));
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(line()).toBeNull();
     // A read that succeeds decides again.
     answers["practice.lesson_reply_line"] = reading(true);
-    back();
+    await back();
     await waitFor(() => expect(line()?.textContent).toBe(LESSON_REPLY_PRACTICE_LINE));
   });
 
@@ -122,7 +143,7 @@ describe("a new lesson reply on the phone's question screen", () => {
     expect(line()).toBeNull();
     // While the re-read is on its way, the banner keeps only its consequence.
     const reads = pendingReads();
-    back();
+    await back();
     await waitFor(() => expect(reads.spy).toHaveBeenCalledTimes(1));
     expect(screen.getByText(PRACTICE_CONSEQUENCE_ONLY)).toBeTruthy();
     expect(screen.queryByText(LESSON_REPLY_BANNER)).toBeNull();
@@ -132,9 +153,25 @@ describe("a new lesson reply on the phone's question screen", () => {
     expect(line()).toBeNull();
     // It became new again: reworded, and still no second line.
     answers["practice.lesson_reply_line"] = reading(true, { practiceBanner: LESSON_REPLY_BANNER });
-    back();
+    await back();
     await waitFor(() => expect(screen.getByText(LESSON_REPLY_BANNER)).toBeTruthy());
     expect(line()).toBeNull();
+  });
+
+  it("a Check once answered or ended elsewhere keeps only that this one is practice, promising no later check", async () => {
+    await openQuestion({ lessonReplyLine: false, intentCheck: checkOnce(PRACTICE_BANNER) });
+    expect(screen.getByText(PRACTICE_BANNER)).toBeTruthy();
+    answers["practice.lesson_reply_line"] = reading(false, { practiceBanner: null });
+    await back();
+    await waitFor(() => expect(screen.getByText(PRACTICE_CONSEQUENCE_ONLY)).toBeTruthy());
+    expect(screen.queryByText(PRACTICE_BANNER)).toBeNull();
+    expect(document.body.textContent).not.toMatch(/comes back later/);
+    // A new reply now covers it: the consequence names no reply, so the quiet line says it.
+    answers["practice.lesson_reply_line"] = reading(true, { practiceBanner: null });
+    await back();
+    await waitFor(() => expect(line()?.textContent).toBe(LESSON_REPLY_PRACTICE_LINE));
+    expect(screen.getByText(PRACTICE_CONSEQUENCE_ONLY)).toBeTruthy();
+    expect(findJargon(PRACTICE_CONSEQUENCE_ONLY)).toEqual([]);
   });
 
   it("under the reworded withdrawn check's message there is no second line, and message and line refresh together", async () => {
@@ -142,7 +179,7 @@ describe("a new lesson reply on the phone's question screen", () => {
     expect(screen.getByText(LESSON_REPLY_WITHDRAWN)).toBeTruthy();
     expect(line()).toBeNull();
     const reads = pendingReads();
-    back();
+    await back();
     await waitFor(() => expect(reads.spy).toHaveBeenCalledTimes(1));
     expect(screen.getByText(WITHDRAWN_CONSEQUENCE_ONLY)).toBeTruthy();
     expect(screen.queryByText(LESSON_REPLY_WITHDRAWN)).toBeNull();
@@ -150,7 +187,7 @@ describe("a new lesson reply on the phone's question screen", () => {
     await waitFor(() => expect(screen.getByText(ANSWER_SHOWN)).toBeTruthy());
     expect(line()).toBeNull();
     answers["practice.lesson_reply_line"] = reading(true);
-    back();
+    await back();
     await waitFor(() => expect(screen.getByText(LESSON_REPLY_WITHDRAWN)).toBeTruthy());
     expect(line()).toBeNull();
     expect(findJargon(WITHDRAWN_CONSEQUENCE_ONLY)).toEqual([]);
@@ -173,7 +210,7 @@ describe("a new lesson reply on the phone's question screen", () => {
     await openQuestion({ lessonReplyLine: true, ...served });
     expect(line()).toBeNull();
     answers["practice.lesson_reply_line"] = reading(true);
-    back();
+    await back();
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(called("practice.lesson_reply_line")).toEqual([]);
     expect(line()).toBeNull();
@@ -188,16 +225,29 @@ describe("a new lesson reply on the phone's question screen", () => {
     expect(screen.getByTestId("probe-line")).toBeTruthy();
     expect(line()).toBeNull();
     answers["practice.lesson_reply_line"] = reading(true);
-    back();
+    await back();
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(called("practice.lesson_reply_line")).toEqual([]);
     expect(line()).toBeNull();
   });
 
+  it("a failed read is one request, not a burst of retries; the next return reads again", async () => {
+    await openQuestion({ lessonReplyLine: true });
+    answers["practice.lesson_reply_line"] = { status: 503, body: { ok: false, error: { code: "desktop_offline", message: "x", retryable: true } } };
+    await back();
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+    expect(called("practice.lesson_reply_line")).toHaveLength(1);
+    expect(line()).toBeNull();
+    answers["practice.lesson_reply_line"] = reading(true);
+    await back();
+    await waitFor(() => expect(line()?.textContent).toBe(LESSON_REPLY_PRACTICE_LINE));
+    expect(called("practice.lesson_reply_line")).toHaveLength(2);
+  });
+
   it("an answer asked for an earlier serve is dropped", async () => {
     await openQuestion({ lessonReplyLine: false });
     const reads = pendingReads();
-    back();
+    await back();
     await waitFor(() => expect(reads.spy).toHaveBeenCalledTimes(1));
     // The learner leaves and opens the question again: a new serve, which says no.
     fireEvent.click(screen.getByRole("button", { name: "Back" }));
