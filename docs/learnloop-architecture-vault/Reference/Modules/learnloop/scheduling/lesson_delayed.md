@@ -47,46 +47,48 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/scheduling/lesson_delayed.py](../../../../../../src/learnloop/scheduling/lesson_delayed.py) |
-| Source lines | 350 |
+| Source lines | 394 |
 | Owning package | [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class DelayedCheck` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 42) — One check's events folded: its source, draw, question, commitment and date.
-  - `item_id(self) -> str | None` (line 54; public)
-  - `commitment_id(self) -> str | None` (line 61; public)
-  - `due(self) -> str | None` (line 66; public)
-  - `committed_at(self) -> str | None` (line 71; public)
-  - `served_at(self) -> str | None` (line 76; public)
-  - `ready_at(self) -> str | None` (line 81; public)
-  - `assigned(self) -> dict[str, Any]` (line 86; public) — The draw's assignment as it was made (immutable): the arm and its propensity.
-  - `realized(self, entry: Mapping[str, Any] | None=None) -> dict[str, Any]` (line 91; public) — What was served and its distribution: the assignment, unless the close's fallback decided (a vault draw with no vault item left: generated with certainty, ``entry['realized']`` or a generated event's source).
-  - `recorded_state(self) -> tuple[str, str | None]` (line 101; public) — The state the events alone say, with its reason (``answered`` needs the attempt ledger: :func:`state`).
-- `checks(repository: Any, lesson_id: str | None=None, *, item_id: str | None=None, until: str | None=None) -> dict[tuple[str, str, str], DelayedCheck]` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 112) — Every check's events folded, by ``(lesson, node, purpose)``, as recorded by ``until`` (all when None); {} before migration 279.
-- `check_of(repository: Any, lesson_id: str, node_id: str, purpose: str=PURPOSE) -> DelayedCheck | None` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 135)
-- `write_event(repository: Any, *, algorithm_version: str, lesson_id: str, node_id: str, learning_object_id: str, event: str, source: str, item_id: str | None=None, commitment_id: str | None=None, job_id: str | None=None, due: str | None=None, reason: str | None=None, detail: Mapping[str, Any] | None=None, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 139) — One event, at most once per kind and check (a retried write is a no-op, False).
-- `answer_after(repository: Any, item_id: str, after: str | None, *, until: str | None=None, known: str='created_at') -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 153) — The question's first attempt at or after ``after`` (its one administration's answer), or None.
-- `past(due: str, now: str) -> bool` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 173) — The check's day has ended: ``due`` is a date (the first day it may be served).
-- `state(repository: Any, check: DelayedCheck, *, due: str | None=None, now: str | None=None, entry: Mapping[str, Any] | None=None, known: str='created_at') -> dict[str, Any]` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 181) — What a reader shows: the state and its reason, the question, the commitment, the date and the answer.
-- `waits_for_serve_screen(check: DelayedCheck) -> bool` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 207) — Open lessons: a question written (admitted) at the open-lessons tag and not screened yet waits for the screen its serve asks for (``scheduling.lesson_delayed_serve``): never ``missing`` for that alone, however late, and never served before it.
-- `exposure_since(repository: Any, check: DelayedCheck, *, now: str) -> str | None` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 218) — Why a check can no longer be taken cold at ``now``, or None: the one rule (``attempts.delayed_check_exposure.topic_exposure``), from the check's commitment.
-- `current_state(repository: Any, check: DelayedCheck, *, now: str, entry: Mapping[str, Any] | None=None, known: str='created_at') -> dict[str, Any]` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 229) — The one current reading of a check: :func:`state` as recorded, and ``exposed`` (reason, ``recorded: False``) when a ready, unanswered question's topic was shown since its commitment and no door or worker has recorded it yet.
-- `lifecycle(repository: Any, lesson_id: str, entries: Sequence[Mapping[str, Any]], *, now: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 243) — Each of a closed lesson's delayed checks as a reader shows it now: purpose, LO, date, source, state and reason; never its question, key or item.
-- `record_exposures(repository: Any, *, algorithm_version: str, clock: Clock | None=None) -> int` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 267) — Withdraw every ready, unanswered generated question whose topic was shown since its commitment, recording ``exposed`` (the delayed checks' worker calls this, the authorized writer of their lifecycle, so the readers that leave an exposed question out of every queue never wait for…
-- `due_now(check: DelayedCheck, now: str) -> bool` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 294)
-- `due_items(repository: Any, *, now: str) -> frozenset[str]` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 298) — The generated questions whose own Check once may serve them now: ready, on or after the date, unanswered and not exposed.
-- `serve_refusal(repository: Any, item_id: str, *, clock: Clock | None=None) -> str | None` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 314) — A door's verdict for a generated delayed check: None when its own Check once may serve it now (the caller then takes the generated probe's first-serve claim, which decides a re-open), else why not.
+- `class DelayedCheck` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 43) — One check's events folded: its source, draw, question, commitment and date.
+  - `item_id(self) -> str | None` (line 55; public)
+  - `commitment_id(self) -> str | None` (line 62; public)
+  - `due(self) -> str | None` (line 67; public)
+  - `committed_at(self) -> str | None` (line 72; public)
+  - `served_at(self) -> str | None` (line 77; public)
+  - `ready_at(self) -> str | None` (line 82; public)
+  - `assigned(self) -> dict[str, Any]` (line 87; public) — The draw's assignment as it was made (immutable): the arm and its propensity.
+  - `realized(self, entry: Mapping[str, Any] | None=None) -> dict[str, Any]` (line 92; public) — What was served and its distribution: the assignment, unless the close's fallback decided (a vault draw with no vault item left: generated with certainty, ``entry['realized']`` or a generated event's source).
+  - `recorded_state(self) -> tuple[str, str | None]` (line 102; public) — The state the events alone say, with its reason (``answered`` needs the attempt ledger: :func:`state`).
+- `checks(repository: Any, lesson_id: str | None=None, *, item_id: str | None=None, until: str | None=None) -> dict[tuple[str, str, str], DelayedCheck]` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 113) — Every check's events folded, by ``(lesson, node, purpose)``, as recorded by ``until`` (all when None); {} before migration 279.
+- `check_of(repository: Any, lesson_id: str, node_id: str, purpose: str=PURPOSE) -> DelayedCheck | None` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 136)
+- `write_event(repository: Any, *, algorithm_version: str, lesson_id: str, node_id: str, learning_object_id: str, event: str, source: str, item_id: str | None=None, commitment_id: str | None=None, job_id: str | None=None, due: str | None=None, reason: str | None=None, detail: Mapping[str, Any] | None=None, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 140) — One event, at most once per kind and check (a retried write is a no-op, False).
+- `answer_after(repository: Any, item_id: str, after: str | None, *, until: str | None=None, known: str='created_at') -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 154) — The question's first attempt at or after ``after`` (its one administration's answer), or None.
+- `past(due: str, now: str) -> bool` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 174) — The check's day has ended: ``due`` is a date (the first day it may be served).
+- `state(repository: Any, check: DelayedCheck, *, due: str | None=None, now: str | None=None, entry: Mapping[str, Any] | None=None, known: str='created_at') -> dict[str, Any]` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 182) — What a reader shows: the state and its reason, the question, the commitment, the date and the answer.
+- `waits_for_serve_screen(check: DelayedCheck) -> bool` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 208) — Open lessons: a question written (admitted) at the open-lessons tag and not screened yet waits for the screen its serve asks for (``scheduling.lesson_delayed_serve``): never ``missing`` for that alone, however late, and never served before it.
+- `exposure_end(repository: Any, check: DelayedCheck, *, now: str, why: str, writer: str, algorithm_version: str | None) -> Any` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 219) — The record of what ended ``check`` (``attempts.check_end_records``), for the writer that found it exposed: the exposure rule read once more at the same instant, every branch with what it counted.
+- `write_end(repository: Any, record: Any, check: DelayedCheck, event: str) -> None` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 244) — ``record`` pointed at the check's ``event`` row and written in the caller's transaction (the end's own).
+- `exposure_since(repository: Any, check: DelayedCheck, *, now: str) -> str | None` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 258) — Why a check can no longer be taken cold at ``now``, or None: the one rule (``attempts.delayed_check_exposure.topic_exposure``), from the check's commitment.
+- `current_state(repository: Any, check: DelayedCheck, *, now: str, entry: Mapping[str, Any] | None=None, known: str='created_at') -> dict[str, Any]` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 269) — The one current reading of a check: :func:`state` as recorded, and ``exposed`` (reason, ``recorded: False``) when a ready, unanswered question's topic was shown since its commitment and no door or worker has recorded it yet.
+- `lifecycle(repository: Any, lesson_id: str, entries: Sequence[Mapping[str, Any]], *, now: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 283) — Each of a closed lesson's delayed checks as a reader shows it now: purpose, LO, date, source, state and reason; never its question, key or item.
+- `record_exposures(repository: Any, *, algorithm_version: str, clock: Clock | None=None) -> int` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 307) — Withdraw every ready, unanswered generated question whose topic was shown since its commitment, recording ``exposed`` (the delayed checks' worker calls this, the authorized writer of their lifecycle, so the readers that leave an exposed question out of every queue never wait for…
+- `due_now(check: DelayedCheck, now: str) -> bool` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 336)
+- `due_items(repository: Any, *, now: str) -> frozenset[str]` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 340) — The generated questions whose own Check once may serve them now: ready, on or after the date, unanswered and not exposed.
+- `serve_refusal(repository: Any, item_id: str, *, clock: Clock | None=None) -> str | None` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 356) — A door's verdict for a generated delayed check: None when its own Check once may serve it now (the caller then takes the generated probe's first-serve claim, which decides a re-open), else why not.
 
 ### Module constants
 
-- `PURPOSE` ([src/learnloop/scheduling/lesson_delayed.py](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 26)
-- `SERVED` ([src/learnloop/scheduling/lesson_delayed.py](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 30)
-- `STATES` ([src/learnloop/scheduling/lesson_delayed.py](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 32)
-- `VAULT_ITEM_GONE` ([src/learnloop/scheduling/lesson_delayed.py](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 34)
-- `NOT_WRITTEN_BY_ITS_DATE` ([src/learnloop/scheduling/lesson_delayed.py](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 36)
-- `CONTENT_GONE` ([src/learnloop/scheduling/lesson_delayed.py](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 38)
+- `PURPOSE` ([src/learnloop/scheduling/lesson_delayed.py](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 27)
+- `SERVED` ([src/learnloop/scheduling/lesson_delayed.py](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 31)
+- `STATES` ([src/learnloop/scheduling/lesson_delayed.py](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 33)
+- `VAULT_ITEM_GONE` ([src/learnloop/scheduling/lesson_delayed.py](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 35)
+- `NOT_WRITTEN_BY_ITS_DATE` ([src/learnloop/scheduling/lesson_delayed.py](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 37)
+- `CONTENT_GONE` ([src/learnloop/scheduling/lesson_delayed.py](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 39)
 
 ### Explicit exports
 
@@ -114,9 +116,11 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `current_state`
 - `due_items`
 - `due_now`
+- `exposure_end`
 - `lifecycle`
 - `record_exposures`
 - `exposure_since`
+- `write_end`
 - `past`
 - `serve_refusal`
 - `state`
@@ -135,10 +139,10 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/daily_plan/check_delivery|learnloop.daily_plan.check_delivery]] — imports `module`; statically calls `checks`, `current_state`
 - [[Reference/Modules/learnloop/followup_run/jobs|learnloop.followup_run.jobs]] — imports `record_exposures`; statically calls `record_exposures`
 - [[Reference/Modules/learnloop/scheduling/frame_constraints|learnloop.scheduling.frame_constraints]] — imports `due_items`; statically calls `due_items`
-- [[Reference/Modules/learnloop/scheduling/lesson_delayed_serve|learnloop.scheduling.lesson_delayed_serve]] — imports `module`; statically calls `answer_after`, `checks`, `due_now`, `exposure_since`, `write_event`
+- [[Reference/Modules/learnloop/scheduling/lesson_delayed_serve|learnloop.scheduling.lesson_delayed_serve]] — imports `module`; statically calls `answer_after`, `checks`, `due_now`, `exposure_end`, `exposure_since`, `write_end`, `write_event`
 - [[Reference/Modules/learnloop/scheduling/serving_exclusions|learnloop.scheduling.serving_exclusions]] — imports `due_items`; statically calls `due_items`
 - [[Reference/Modules/learnloop/teacher/delayed_drain|learnloop.teacher.delayed_drain]] — imports `module`; statically calls `checks`, `due_now`
-- [[Reference/Modules/learnloop/teacher/delayed_generated|learnloop.teacher.delayed_generated]] — imports `ADMITTED`, `ANSWERED`, `BEING_WRITTEN`, `COMMITTED`, `DelayedCheck`, `EXPOSED`, `GENERATED`, `MISSING`, `PURPOSE`, `READY`, `SERVED`, `STATES`, `VAULT`, `check_of`, `checks`, `past`, `state`, `write_event`; statically calls `check_of`, `state`, `write_event`
+- [[Reference/Modules/learnloop/teacher/delayed_generated|learnloop.teacher.delayed_generated]] — imports `ADMITTED`, `ANSWERED`, `BEING_WRITTEN`, `COMMITTED`, `DelayedCheck`, `EXPOSED`, `GENERATED`, `MISSING`, `PURPOSE`, `READY`, `SERVED`, `STATES`, `VAULT`, `check_of`, `checks`, `past`, `state`, `write_end`, `write_event`; statically calls `check_of`, `state`, `write_end`, `write_event`
 - [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] — imports `module`; statically calls `lifecycle`
 - [[Reference/Modules/learnloop_sidecar/serving|learnloop_sidecar.serving]] — imports `serve_refusal`; statically calls `serve_refusal`
 
@@ -147,7 +151,8 @@ No private top-level function or class definition is declared in this file.
 ### LearnLoop dependencies
 
 - [[Reference/Modules/learnloop/algorithm_versions|learnloop.algorithm_versions]] — imports `open_lessons_on`; calls `open_lessons_on`
-- [[Reference/Modules/learnloop/attempts/delayed_check_exposure|learnloop.attempts.delayed_check_exposure]] — imports `topic_exposure`; calls `topic_exposure`
+- [[Reference/Modules/learnloop/attempts/check_end_records|learnloop.attempts.check_end_records]] — imports `module`; calls `event_id`, `exposure_end`, `quietly`, `row_kinds`, `write`
+- [[Reference/Modules/learnloop/attempts/delayed_check_exposure|learnloop.attempts.delayed_check_exposure]] — imports `exposure_reading`, `topic_exposure`; calls `exposure_reading`, `topic_exposure`
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `Clock`, `parse_utc`, `utc_now_iso`; calls `parse_utc`, `utc_now_iso`
 - [[Reference/Modules/learnloop/db/stores/lessons|learnloop.db.stores.lessons]] — imports `module`; calls `delayed_events`, `insert_delayed_event`
 - [[Reference/Modules/learnloop/followup_serve/identity|learnloop.followup_serve.identity]] — imports `module`; calls `closed_probe_ids`, `withdraw`
@@ -175,6 +180,22 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/teacher_te6_helpers.py](../../../../../../tests/teacher_te6_helpers.py) — direct import
 - [tests/test_assessment_hold_readers.py](../../../../../../tests/test_assessment_hold_readers.py) — direct import
   - `test_a_pending_import_check_on_an_item_held_for_good_ends_not_verified`
+- [tests/test_check_end_records.py](../../../../../../tests/test_check_end_records.py) — direct import
+  - `test_a_claimed_check_whose_lesson_went_on_records_the_turns`
+  - `test_a_door_records_the_cause_it_never_stored_before`
+  - `test_a_failed_reading_still_ends_the_check_and_records_the_error`
+  - `test_a_rebuild_writes_no_end_record_and_keeps_them`
+  - `test_a_record_that_cannot_be_written_never_changes_the_end`
+  - `test_a_screen_at_serve_records_the_turn_it_read_and_its_last_passing_turn`
+  - `test_a_screen_at_the_close_records_its_gate_and_the_lessons_last_turn`
+  - `test_each_writers_record_agrees_with_topic_exposure_on_every_fixture`
+  - `test_long_id_lists_are_capped_with_their_overflow_counted`
+  - `test_records_hold_ids_and_codes_only`
+  - `test_the_serving_build_records_its_exposure`
+  - `test_the_stage_records_read_only_sql_counts_ends_by_writer_branch_and_cause`
+  - `test_the_worker_records_every_holding_branch_with_the_rows_each_counted`
+  - `test_why_item_shows_the_records_by_subject`
+  - `test_writing_a_record_draws_no_id_from_the_decisions_stream`
 - [tests/test_lesson_steps_ls6a_drain.py](../../../../../../tests/test_lesson_steps_ls6a_drain.py) — direct import
   - `test_a_check_its_screen_rejects_is_recorded_exposed_and_the_step_goes_on`
   - `test_a_check_whose_lesson_moved_after_its_screen_is_screened_again_before_publication`

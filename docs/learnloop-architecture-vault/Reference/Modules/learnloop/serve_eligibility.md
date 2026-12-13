@@ -320,6 +320,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 - [tests/not_right_now_helpers.py](../../../../../tests/not_right_now_helpers.py) — direct import
 - [tests/reveal_verdict_fakes.py](../../../../../tests/reveal_verdict_fakes.py) — direct import
+- [tests/test_check_end_records.py](../../../../../tests/test_check_end_records.py) — direct import
+  - `test_a_certification_withdrawal_writes_the_decision_it_acted_on`
+  - `test_the_plans_serve_eligibility_record_is_unchanged_by_the_move`
+  - `test_the_rule_codes_the_classes_read_are_the_writers_own`
 - [tests/test_check_view_veil.py](../../../../../tests/test_check_view_veil.py) — direct import
   - `test_a_measured_opening_below_the_cutoff_puts_the_check_on_its_hold_and_everything_returns`
   - `test_an_unmeasured_opening_makes_the_answer_practice_and_everything_returns`

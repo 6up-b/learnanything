@@ -20,10 +20,10 @@ source_paths:
   - "src/learnloop/adaptive_difficulty/protected_tables.py"
   - "src/learnloop/adaptive_difficulty/serve_inputs.py"
   - "src/learnloop/algorithm_versions.py"
+  - "src/learnloop/attempts/check_end_records.py"
   - "src/learnloop/attempts/coldness_receipt.py"
   - "src/learnloop/attempts/reveal_decisions.py"
   - "src/learnloop/attempts/reveal_verdict_job.py"
-  - "src/learnloop/daily_plan/objective_inputs.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/raw-ledger"

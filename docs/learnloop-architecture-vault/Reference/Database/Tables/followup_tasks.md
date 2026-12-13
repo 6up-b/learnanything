@@ -20,10 +20,10 @@ source_paths:
   - "src/learnloop/adaptive_difficulty/protected_tables.py"
   - "src/learnloop/algorithm_versions.py"
   - "src/learnloop/attempts/attempts.py"
+  - "src/learnloop/attempts/check_end_records.py"
   - "src/learnloop/content/pipeline/add_source.py"
   - "src/learnloop/curriculum/knowledge_map_transparency.py"
   - "src/learnloop/daily_plan/next_practice.py"
-  - "src/learnloop/db/evidence_cutoff.py"
   - "src/learnloop/content/authoring/item_authoring.py"
   - "src/learnloop/daily_plan/engine.py"
   - "src/learnloop/daily_plan/staged_frame.py"
@@ -173,6 +173,7 @@ Indexes and uniqueness:
 - `tests/test_ad_surprise_kl_script.py`
 - `tests/test_causal_cold_outcomes.py`
 - `tests/test_certification_serving_reservation.py`
+- `tests/test_check_end_records.py`
 - `tests/test_cold_retry_reschedule.py`
 - `tests/test_coldness_receipt.py`
 - `tests/test_curriculum_c0b_landing.py`
@@ -183,7 +184,6 @@ Indexes and uniqueness:
 - `tests/test_lesson_steps_ls6a_measurement.py`
 - `tests/test_mcp_c1a_landing.py`
 - `tests/test_mcp_c1a_review.py`
-- `tests/test_reader_ca1_codex_review.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

@@ -100,6 +100,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
 - [[Reference/Modules/learnloop/ai/execution|learnloop.ai.execution]] — imports `current_trace`; statically calls `current_trace`
+- [[Reference/Modules/learnloop/attempts/check_end_records|learnloop.attempts.check_end_records]] — imports `DecisionRecord`, `module`; statically calls `DecisionRecord`, `is_code`, `ref`, `where`, `write_through`
 - [[Reference/Modules/learnloop/attempts/grade_records|learnloop.attempts.grade_records]] — imports `module`; statically calls `DecisionRecord`, `current_cause`, `current_trace`, `is_code`
 - [[Reference/Modules/learnloop/cli/app|learnloop.cli.app]] — imports `module`; statically calls `get`, `trace_scope`
 - [[Reference/Modules/learnloop/content/authoring/jobs|learnloop.content.authoring.jobs]] — imports `module`; statically calls `DecisionRecord`, `current_trace`, `is_code`
@@ -155,7 +156,7 @@ Use this module in context through:
 - [[Initialize a Vault]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/ai/execution|learnloop.ai.execution]], [[Reference/Modules/learnloop/attempts/grade_records|learnloop.attempts.grade_records]], [[Reference/Modules/learnloop/cli/app|learnloop.cli.app]], [[Reference/Modules/learnloop/content/authoring/jobs|learnloop.content.authoring.jobs]], [[Reference/Modules/learnloop/content/pipeline/add_source|learnloop.content.pipeline.add_source]] and 32 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/ai/execution|learnloop.ai.execution]], [[Reference/Modules/learnloop/attempts/check_end_records|learnloop.attempts.check_end_records]], [[Reference/Modules/learnloop/attempts/grade_records|learnloop.attempts.grade_records]], [[Reference/Modules/learnloop/cli/app|learnloop.cli.app]], [[Reference/Modules/learnloop/content/authoring/jobs|learnloop.content.authoring.jobs]] and 33 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -192,6 +193,11 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_grade_records_hold_no_prose`
   - `test_the_grades_trace_carries_through_the_diagnosis_to_the_follow_up`
   - `test_the_sidecar_records_a_rejected_probe_value`
+- [tests/test_check_end_records.py](../../../../../tests/test_check_end_records.py) — direct import
+  - `test_a_screen_at_serve_records_the_turn_it_read_and_its_last_passing_turn`
+  - `test_long_id_lists_are_capped_with_their_overflow_counted`
+  - `test_records_hold_ids_and_codes_only`
+  - `test_the_plans_serve_eligibility_record_is_unchanged_by_the_move`
 - [tests/test_ep2_packet_manifests.py](../../../../../tests/test_ep2_packet_manifests.py) — direct import
   - `test_retention_prunes_only_bytes_and_the_manifest_core_stays`
 - [tests/test_figure_decision_records.py](../../../../../tests/test_figure_decision_records.py) — direct import

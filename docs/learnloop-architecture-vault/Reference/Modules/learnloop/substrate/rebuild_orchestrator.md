@@ -219,6 +219,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_missing_mandatory_capture_is_reported_and_never_reconstructed`
   - `test_a_vault_at_the_tag_without_its_activation_is_refused_rather_than_backfilled`
   - `test_the_head_fixture_upgraded_to_the_tag_rebuilds_deterministically_and_writes_no_raw_rows`
+- [tests/test_check_end_records.py](../../../../../../tests/test_check_end_records.py) — direct import
+  - `test_a_rebuild_writes_no_end_record_and_keeps_them`
 - [tests/test_daily_plan_composition.py](../../../../../../tests/test_daily_plan_composition.py) — direct import
   - `test_an_empty_stuck_answer_on_a_plan_item_is_done_and_labelled_daily_plan`
 - [tests/test_daily_plan_replay.py](../../../../../../tests/test_daily_plan_replay.py) — direct import

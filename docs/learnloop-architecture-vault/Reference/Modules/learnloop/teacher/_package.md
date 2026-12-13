@@ -87,7 +87,7 @@ For system intent, use [[Architecture Overview]].
 | [[Reference/Modules/learnloop/teacher/delayed|learnloop.teacher.delayed]] | [[Reference/Modules/learnloop/teacher/delayed#^module-purpose|purpose]] | `ACTIVE` | 5 | 7 |
 | [[Reference/Modules/learnloop/teacher/delayed_drain|learnloop.teacher.delayed_drain]] | [[Reference/Modules/learnloop/teacher/delayed_drain#^module-purpose|purpose]] | `ACTIVE` | 2 | 2 |
 | [[Reference/Modules/learnloop/teacher/delayed_draw|learnloop.teacher.delayed_draw]] | [[Reference/Modules/learnloop/teacher/delayed_draw#^module-purpose|purpose]] | `ACTIVE` | 2 | 1 |
-| [[Reference/Modules/learnloop/teacher/delayed_generated|learnloop.teacher.delayed_generated]] | [[Reference/Modules/learnloop/teacher/delayed_generated#^module-purpose|purpose]] | `ACTIVE` | 5 | 5 |
+| [[Reference/Modules/learnloop/teacher/delayed_generated|learnloop.teacher.delayed_generated]] | [[Reference/Modules/learnloop/teacher/delayed_generated#^module-purpose|purpose]] | `ACTIVE` | 5 | 6 |
 | [[Reference/Modules/learnloop/teacher/diagnosed_sources|learnloop.teacher.diagnosed_sources]] | [[Reference/Modules/learnloop/teacher/diagnosed_sources#^module-purpose|purpose]] | `ACTIVE` | 2 | 2 |
 | [[Reference/Modules/learnloop/teacher/displays|learnloop.teacher.displays]] | [[Reference/Modules/learnloop/teacher/displays#^module-purpose|purpose]] | `ACTIVE` | 2 | 1 |
 | [[Reference/Modules/learnloop/teacher/doctrines|learnloop.teacher.doctrines]] | [[Reference/Modules/learnloop/teacher/doctrines#^module-purpose|purpose]] | `ACTIVE` | 2 | 2 |
@@ -116,7 +116,7 @@ For system intent, use [[Architecture Overview]].
 
 - [[Reference/Modules/learnloop/_package|learnloop]] — 45 static module edges
 - [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 33 static module edges
-- [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] — 21 static module edges
+- [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] — 22 static module edges
 - [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] — 13 static module edges
 - [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] — 13 static module edges
 - [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] — 10 static module edges
@@ -164,7 +164,7 @@ flowchart LR
     n_learnloop_sidecar_handlers["learnloop_sidecar.handlers"]
     center -->|45| n_learnloop
     center -->|33| n_learnloop_db_stores
-    center -->|21| n_learnloop_attempts
+    center -->|22| n_learnloop_attempts
     center -->|13| n_learnloop_ai
     center -->|13| n_learnloop_source_retrieval
     n_learnloop_followup_run -->|11| center

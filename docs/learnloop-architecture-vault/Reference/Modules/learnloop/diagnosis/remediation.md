@@ -47,59 +47,60 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/diagnosis/remediation.py](../../../../../../src/learnloop/diagnosis/remediation.py) |
-| Source lines | 1597 |
+| Source lines | 1619 |
 | Owning package | [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `class RemediationError(ValueError)` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 63)
-- `class RemediationBlocked(RemediationError)` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 67) — A repair that the causal state holds back, with its typed status.
-  - `__init__(self, status: Any) -> None` (line 75; internal)
-  - `status(self) -> str` (line 80; public)
-- `open_episode_for_practice_item(repository: Repository, practice_item_id: str | None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 84) — The live repair episode a reveal on ``practice_item_id`` belongs to.
-- `episode_reveal_spend(repository: Repository, episode_id: str | None) -> float` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 113) — How much answer this repair episode has already handed over (0..1+).
-- `start_remediation_episode(repository: Repository, misconception_id: str, *, vault: LoadedVault | None=None, session_id: str | None=None, clock: Clock | None=None, factor_id: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 135) — Start the repair episode, or raise the typed causal hold.
-- `episode_case(repository: Repository, episode: dict[str, Any]) -> Any | None` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 172)
-- `case_value(case: Any, key: str, default: Any=None) -> Any` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 178)
-- `prescribe_remediation(vault: LoadedVault, repository: Repository, episode_id: str, *, clock: Clock | None=None, passage_provider: Any | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 184) — Prescribe the passages a repair overlay shows.
-- `record_prescription_delivery(repository: Repository, episode: Mapping[str, Any], *, clock: Clock | None=None, exposure_fields: Mapping[str, Any] | None=None) -> list[str]` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 287) — Record that this episode's prescribed passages were delivered for render.
-- `item_step_checkpoint_ids(target_refs) -> tuple[str, ...]` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 357)
-- `item_checkpoints(item: Any) -> set[str]` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 431)
-- `start_remediation_treatment(vault: LoadedVault, repository: Repository, episode_id: str, *, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 531)
-- `record_remediation_attempt(repository: Repository, attempt: dict[str, Any], *, clock: Clock | None=None, vault: LoadedVault | None=None) -> None` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 824) — Link treatment attempts and consume delayed tasks exactly once.
-- `reschedule_assisted_cold_retry(vault: LoadedVault | None, repository: Repository, attempt: Mapping[str, Any], *, clock: Clock | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 1117) — Help taken on a due repair cold retry: end it and schedule ONE fresh cold retry for the same repair (``mvp-0.38``).
-- `assisted_attempt(attempt: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 1351) — Did the attempt take help (hints, a hinted type) or see its answer (primed)?
-- `withdraw_cold_measurement(vault: LoadedVault | None, repository: Repository, task_id: str, *, reason: str, reveal_event_ids: tuple[str, ...] | list[str]=(), decision: Mapping[str, Any] | None=None, stage: str='serve', release_reservation: bool=True, clock: Clock | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 1372) — Withdraw an open cold measurement its selected surface can no longer give a cold reading (the one eligibility decision, ``mvp-0.27``): the item's answer was shown with no lapse (submit primes it until an attempt, and an attempt on it is a hard exposure of the cold item in the re…
-- `episode_item_id(repository: Repository, episode: Mapping[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 1504) — The practice item of the miss ``episode`` repairs, or None when no diagnosing attempt resolves.
-- `review_came_due(repository: Repository, item_id: str, *, opened: str, now: datetime, due_read: Callable[[str, Any], datetime | None]) -> bool` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 1546) — Whether ``item_id``'s next ordinary review since ``opened`` has come due by ``now``.
-- `end_untaken_episodes(vault: LoadedVault, repository: Repository, *, clock: Clock | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 1558) — End every untaken episode whose item's next ordinary review is due; returns the episodes ended.
-- `misconception_status_history(repository: Repository, misconception_id: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 1590)
+- `class RemediationError(ValueError)` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 64)
+- `class RemediationBlocked(RemediationError)` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 68) — A repair that the causal state holds back, with its typed status.
+  - `__init__(self, status: Any) -> None` (line 76; internal)
+  - `status(self) -> str` (line 81; public)
+- `open_episode_for_practice_item(repository: Repository, practice_item_id: str | None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 85) — The live repair episode a reveal on ``practice_item_id`` belongs to.
+- `episode_reveal_spend(repository: Repository, episode_id: str | None) -> float` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 114) — How much answer this repair episode has already handed over (0..1+).
+- `start_remediation_episode(repository: Repository, misconception_id: str, *, vault: LoadedVault | None=None, session_id: str | None=None, clock: Clock | None=None, factor_id: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 136) — Start the repair episode, or raise the typed causal hold.
+- `episode_case(repository: Repository, episode: dict[str, Any]) -> Any | None` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 173)
+- `case_value(case: Any, key: str, default: Any=None) -> Any` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 179)
+- `prescribe_remediation(vault: LoadedVault, repository: Repository, episode_id: str, *, clock: Clock | None=None, passage_provider: Any | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 185) — Prescribe the passages a repair overlay shows.
+- `record_prescription_delivery(repository: Repository, episode: Mapping[str, Any], *, clock: Clock | None=None, exposure_fields: Mapping[str, Any] | None=None) -> list[str]` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 288) — Record that this episode's prescribed passages were delivered for render.
+- `item_step_checkpoint_ids(target_refs) -> tuple[str, ...]` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 358)
+- `item_checkpoints(item: Any) -> set[str]` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 432)
+- `start_remediation_treatment(vault: LoadedVault, repository: Repository, episode_id: str, *, clock: Clock | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 532)
+- `record_remediation_attempt(repository: Repository, attempt: dict[str, Any], *, clock: Clock | None=None, vault: LoadedVault | None=None) -> None` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 825) — Link treatment attempts and consume delayed tasks exactly once.
+- `reschedule_assisted_cold_retry(vault: LoadedVault | None, repository: Repository, attempt: Mapping[str, Any], *, clock: Clock | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 1118) — Help taken on a due repair cold retry: end it and schedule ONE fresh cold retry for the same repair (``mvp-0.38``).
+- `assisted_attempt(attempt: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 1352) — Did the attempt take help (hints, a hinted type) or see its answer (primed)?
+- `withdraw_cold_measurement(vault: LoadedVault | None, repository: Repository, task_id: str, *, reason: str, reveal_event_ids: tuple[str, ...] | list[str]=(), decision: Mapping[str, Any] | None=None, stage: str='serve', release_reservation: bool=True, clock: Clock | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 1373) — Withdraw an open cold measurement its selected surface can no longer give a cold reading (the one eligibility decision, ``mvp-0.27``): the item's answer was shown with no lapse (submit primes it until an attempt, and an attempt on it is a hard exposure of the cold item in the re…
+- `episode_item_id(repository: Repository, episode: Mapping[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 1526) — The practice item of the miss ``episode`` repairs, or None when no diagnosing attempt resolves.
+- `review_came_due(repository: Repository, item_id: str, *, opened: str, now: datetime, due_read: Callable[[str, Any], datetime | None]) -> bool` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 1568) — Whether ``item_id``'s next ordinary review since ``opened`` has come due by ``now``.
+- `end_untaken_episodes(vault: LoadedVault, repository: Repository, *, clock: Clock | None=None) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 1580) — End every untaken episode whose item's next ordinary review is due; returns the episodes ended.
+- `misconception_status_history(repository: Repository, misconception_id: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 1612)
 
 ### Module constants
 
-- `REPAIR_COLD_OPPORTUNITY_POLICY_VERSION` ([src/learnloop/diagnosis/remediation.py](../../../../../../src/learnloop/diagnosis/remediation.py), line 24)
-- `COLD_RETRIEVAL_DELAY` ([src/learnloop/diagnosis/remediation.py](../../../../../../src/learnloop/diagnosis/remediation.py), line 35)
-- `COLD_RETRY_WINDOW` ([src/learnloop/diagnosis/remediation.py](../../../../../../src/learnloop/diagnosis/remediation.py), line 41)
-- `EPISODE_REVEAL_BUDGET` ([src/learnloop/diagnosis/remediation.py](../../../../../../src/learnloop/diagnosis/remediation.py), line 60)
-- `REMEDIATION_DELIVERY_CONTEXT` ([src/learnloop/diagnosis/remediation.py](../../../../../../src/learnloop/diagnosis/remediation.py), line 279)
-- `REMEDIATION_DELIVERY_ENTITY_TYPE` ([src/learnloop/diagnosis/remediation.py](../../../../../../src/learnloop/diagnosis/remediation.py), line 284)
-- `RECENT_ATTEMPT_WINDOW` ([src/learnloop/diagnosis/remediation.py](../../../../../../src/learnloop/diagnosis/remediation.py), line 354)
-- `ASSISTED_RESCHEDULE_CONTEXT_KEY` ([src/learnloop/diagnosis/remediation.py](../../../../../../src/learnloop/diagnosis/remediation.py), line 1109)
-- `ASSISTED_RESCHEDULE_TRIGGER` ([src/learnloop/diagnosis/remediation.py](../../../../../../src/learnloop/diagnosis/remediation.py), line 1114)
-- `WITHDRAWN_COLD_RETRY_OUTCOME` ([src/learnloop/diagnosis/remediation.py](../../../../../../src/learnloop/diagnosis/remediation.py), line 1369)
+- `REPAIR_COLD_OPPORTUNITY_POLICY_VERSION` ([src/learnloop/diagnosis/remediation.py](../../../../../../src/learnloop/diagnosis/remediation.py), line 25)
+- `COLD_RETRIEVAL_DELAY` ([src/learnloop/diagnosis/remediation.py](../../../../../../src/learnloop/diagnosis/remediation.py), line 36)
+- `COLD_RETRY_WINDOW` ([src/learnloop/diagnosis/remediation.py](../../../../../../src/learnloop/diagnosis/remediation.py), line 42)
+- `EPISODE_REVEAL_BUDGET` ([src/learnloop/diagnosis/remediation.py](../../../../../../src/learnloop/diagnosis/remediation.py), line 61)
+- `REMEDIATION_DELIVERY_CONTEXT` ([src/learnloop/diagnosis/remediation.py](../../../../../../src/learnloop/diagnosis/remediation.py), line 280)
+- `REMEDIATION_DELIVERY_ENTITY_TYPE` ([src/learnloop/diagnosis/remediation.py](../../../../../../src/learnloop/diagnosis/remediation.py), line 285)
+- `RECENT_ATTEMPT_WINDOW` ([src/learnloop/diagnosis/remediation.py](../../../../../../src/learnloop/diagnosis/remediation.py), line 355)
+- `ASSISTED_RESCHEDULE_CONTEXT_KEY` ([src/learnloop/diagnosis/remediation.py](../../../../../../src/learnloop/diagnosis/remediation.py), line 1110)
+- `ASSISTED_RESCHEDULE_TRIGGER` ([src/learnloop/diagnosis/remediation.py](../../../../../../src/learnloop/diagnosis/remediation.py), line 1115)
+- `WITHDRAWN_COLD_RETRY_OUTCOME` ([src/learnloop/diagnosis/remediation.py](../../../../../../src/learnloop/diagnosis/remediation.py), line 1370)
 
 ## Internal implementation anchors
 
-- `_case_target_checkpoint_ids(repository: Repository, misconception, *, case_kind: str='misconception', case_ref: str | None=None) -> tuple[str, ...]` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 369) — The checkpoint ids the case's selected repair class targets, if known.
-- `_rank_items(vault: LoadedVault, repository: Repository, misconception, *, target_checkpoint_ids: tuple[str, ...]=(), clock: Clock | None=None) -> tuple[list[Any], list[dict[str, Any]]]` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 442) — The repair's candidate items best-first, plus the servability skips.
-- `_independent_cold_item(vault: LoadedVault, repository: Repository, candidates: list[Any], *, excluded_surfaces: set[str | None]) -> Any | None` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 676) — The best-ranked candidate on a surface group outside ``excluded_surfaces`` whose own material the learner was not shown (exam protection: ``exposed_items`` with held-out material), or None.
-- `_independent_cold_candidates(vault: LoadedVault, repository: Repository, candidates: list[Any], *, excluded_surfaces: set[str | None]) -> list[Any]` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 697) — Every candidate :func:`_independent_cold_item` accepts, in rank order.
-- `_record_unbound_primed_disposition(repository: Repository, attempt: dict[str, Any], *, vault: LoadedVault | None=None, clock: Clock | None=None) -> None` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 713) — Typed disposition for a primed repair attempt with NO episode.
-- `_repair_forecast(vault: LoadedVault | None, repository: Repository, attempt: Mapping[str, Any], *, repair_class_id: str | None, hypothesis_ids: list[str] | tuple[str, ...]=(), episode: Mapping[str, Any] | None=None, task: Mapping[str, Any] | None=None, censor_reason: str | None=None, clock: Clock | None=None) -> None` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 797) — Saved diagnosis forecasts: the repair's predicted cold outcome, in the primed attempt's transaction (bound to its cold task, or censored at birth with the reason none was scheduled).
-- `_reschedule_assisted_cold_retry(vault: LoadedVault | None, repository: Repository, attempt: Mapping[str, Any], *, withdrawn_episode_ids: list[str], clock: Clock | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 1182) — The rescheduling itself; ``withdrawn_episode_ids`` collects the episode of a retry it withdrew.
-- `_reviewed_since(repository: Repository, item_id: str, since: str) -> bool` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 1533)
+- `_case_target_checkpoint_ids(repository: Repository, misconception, *, case_kind: str='misconception', case_ref: str | None=None) -> tuple[str, ...]` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 370) — The checkpoint ids the case's selected repair class targets, if known.
+- `_rank_items(vault: LoadedVault, repository: Repository, misconception, *, target_checkpoint_ids: tuple[str, ...]=(), clock: Clock | None=None) -> tuple[list[Any], list[dict[str, Any]]]` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 443) — The repair's candidate items best-first, plus the servability skips.
+- `_independent_cold_item(vault: LoadedVault, repository: Repository, candidates: list[Any], *, excluded_surfaces: set[str | None]) -> Any | None` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 677) — The best-ranked candidate on a surface group outside ``excluded_surfaces`` whose own material the learner was not shown (exam protection: ``exposed_items`` with held-out material), or None.
+- `_independent_cold_candidates(vault: LoadedVault, repository: Repository, candidates: list[Any], *, excluded_surfaces: set[str | None]) -> list[Any]` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 698) — Every candidate :func:`_independent_cold_item` accepts, in rank order.
+- `_record_unbound_primed_disposition(repository: Repository, attempt: dict[str, Any], *, vault: LoadedVault | None=None, clock: Clock | None=None) -> None` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 714) — Typed disposition for a primed repair attempt with NO episode.
+- `_repair_forecast(vault: LoadedVault | None, repository: Repository, attempt: Mapping[str, Any], *, repair_class_id: str | None, hypothesis_ids: list[str] | tuple[str, ...]=(), episode: Mapping[str, Any] | None=None, task: Mapping[str, Any] | None=None, censor_reason: str | None=None, clock: Clock | None=None) -> None` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 798) — Saved diagnosis forecasts: the repair's predicted cold outcome, in the primed attempt's transaction (bound to its cold task, or censored at birth with the reason none was scheduled).
+- `_reschedule_assisted_cold_retry(vault: LoadedVault | None, repository: Repository, attempt: Mapping[str, Any], *, withdrawn_episode_ids: list[str], clock: Clock | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 1183) — The rescheduling itself; ``withdrawn_episode_ids`` collects the episode of a retry it withdrew.
+- `_record_certification_withdrawal(repository: Repository, task: Mapping[str, Any], *, reason: str, reveal_event_ids: tuple[str, ...] | list[str], decision: Mapping[str, Any] | None) -> None` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 1489) — The decision a certification probe's withdrawal acted on, as a record (``attempts.check_end_records``), in the withdrawal's transaction: its expiry alone cannot be told apart from an ordinary one.
+- `_reviewed_since(repository: Repository, item_id: str, since: str) -> bool` ([source](../../../../../../src/learnloop/diagnosis/remediation.py), line 1555)
 
 ## Who imports or calls it
 
@@ -128,6 +129,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 ### LearnLoop dependencies
 
 - [[Reference/Modules/learnloop/algorithm_versions|learnloop.algorithm_versions]] — imports `untaken_episode_end_on`; calls `untaken_episode_end_on`
+- [[Reference/Modules/learnloop/attempts/check_end_records|learnloop.attempts.check_end_records]] — imports `module`; calls `certification_withdrawal`, `quietly`, `row_kinds`, `write`
 - [[Reference/Modules/learnloop/attempts/coldness_receipt|learnloop.attempts.coldness_receipt]] — imports `LANE_REPAIR_COLD_RETRY`, `evaluate_final_coldness`, `record_final_receipt`, `record_schedule_refusal_receipt`, `repair_surface_hard_contamination`; calls `evaluate_final_coldness`, `record_final_receipt`, `record_schedule_refusal_receipt`, `repair_surface_hard_contamination`
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `Clock`, `SystemClock`, `parse_utc`; calls `SystemClock`, `parse_utc`
 - [[Reference/Modules/learnloop/content/sources/exam_material|learnloop.content.sources.exam_material]] — imports `exam_material`, `exposed_items`; calls `exam_material`, `exposed_items`

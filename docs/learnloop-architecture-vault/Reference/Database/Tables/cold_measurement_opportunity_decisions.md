@@ -122,12 +122,12 @@ None found by exact static reference scan.
 - `tests/test_assumed_known.py`
 - `tests/test_causal_cold_outcomes.py`
 - `tests/test_certification_cold_probe.py`
+- `tests/test_check_end_records.py`
 - `tests/test_coldness_receipt.py`
 - `tests/test_compare_methods.py`
 - `tests/test_daily_loop_lo_lifecycle_serving.py`
 - `tests/test_diagnostic_probe_freshness.py`
 - `tests/test_first_questions_today.py`
-- `tests/test_followup_diagnostic_selection.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

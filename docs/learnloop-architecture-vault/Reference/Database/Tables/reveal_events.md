@@ -21,9 +21,9 @@ source_paths:
   - "src/learnloop/adaptive_difficulty/material_view.py"
   - "src/learnloop/adaptive_difficulty/protected_tables.py"
   - "src/learnloop/attempts/attempts.py"
+  - "src/learnloop/attempts/check_end_records.py"
   - "src/learnloop/attempts/cold_outcomes.py"
   - "src/learnloop/attempts/coldness_receipt.py"
-  - "src/learnloop/attempts/facts.py"
   - "src/learnloop/attempts/delayed_check_exposure.py"
   - "src/learnloop/attempts/reveal_ledger.py"
   - "src/learnloop/diagnosis/quick_check.py"
@@ -152,10 +152,10 @@ Database triggers:
 - `tests/test_ad_protected_readings.py`
 - `tests/test_assessment_hold_readers.py`
 - `tests/test_check_delivery.py`
+- `tests/test_check_end_records.py`
 - `tests/test_check_inputs.py`
 - `tests/test_check_view_veil.py`
 - `tests/test_coldness_receipt.py`
-- `tests/test_compare_sources.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

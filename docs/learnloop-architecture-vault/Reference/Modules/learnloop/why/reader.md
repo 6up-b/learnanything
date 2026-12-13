@@ -129,6 +129,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 - [tests/test_arcb_close_fixes.py](../../../../../../tests/test_arcb_close_fixes.py) — direct import
   - `test_codes_only_withholds_text_fields_and_their_keys_whatever_the_spelling`
+- [tests/test_check_end_records.py](../../../../../../tests/test_check_end_records.py) — direct import
+  - `test_why_item_shows_the_records_by_subject`
 - [tests/test_ingest_decision_records.py](../../../../../../tests/test_ingest_decision_records.py) — direct import
   - `test_an_automatic_build_records_scope_inventory_rows_and_apply_under_its_planners_trace`
 - [tests/test_why_reader.py](../../../../../../tests/test_why_reader.py) — direct import

@@ -105,7 +105,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 - [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] — imports `module`; statically calls `primed_and_recorded`, `record`
 - [[Reference/Modules/learnloop/attempts/cold_outcomes|learnloop.attempts.cold_outcomes]] — imports `answer_provenance`; statically calls `answer_provenance`
-- [[Reference/Modules/learnloop/scheduling/lesson_delayed|learnloop.scheduling.lesson_delayed]] — imports `topic_exposure`; statically calls `topic_exposure`
+- [[Reference/Modules/learnloop/scheduling/lesson_delayed|learnloop.scheduling.lesson_delayed]] — imports `exposure_reading`, `topic_exposure`; statically calls `exposure_reading`, `topic_exposure`
 
 ## Dependencies
 
@@ -138,6 +138,15 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/lesson_replies_helpers.py](../../../../../../tests/lesson_replies_helpers.py) — direct import
+- [tests/test_check_end_records.py](../../../../../../tests/test_check_end_records.py) — direct import
+  - `test_a_door_records_the_cause_it_never_stored_before`
+  - `test_a_failed_reading_still_ends_the_check_and_records_the_error`
+  - `test_the_rule_codes_the_classes_read_are_the_writers_own`
+  - `test_the_serving_build_records_its_exposure`
+  - `test_the_stage_records_read_only_sql_counts_ends_by_writer_branch_and_cause`
+  - `test_the_worker_records_every_holding_branch_with_the_rows_each_counted`
+  - `test_writing_a_record_draws_no_id_from_the_decisions_stream`
 - [tests/test_lesson_reply_priming.py](../../../../../../tests/test_lesson_reply_priming.py) — direct import
   - `test_a_failed_after_close_read_records_unknown_never_decided`
   - `test_an_exempt_display_of_a_lesson_without_intervals_is_no_reason_for_unknown`
