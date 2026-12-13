@@ -40,8 +40,9 @@ WB3_ALLOWED = frozenset({
     "adherence.wrap_up_summary", "practice.defer_not_now", "practice.record_reaction",
     "practice.motivation_anchor", "pad.spoken.transcribe",
 })
-#: Lessons you can find: the phone's Today names an open lesson, read only (no lesson is served there).
-LF_ALLOWED = frozenset({"lesson.open_lessons"})
+#: Lessons you can find: the phone's Today names an open lesson, read only (no lesson is served there), and the
+#: question screen reads again whether a new lesson reply makes its answer practice (read only too).
+LF_ALLOWED = frozenset({"lesson.open_lessons", "practice.lesson_reply_line"})
 PHONE_ALLOWED = (M2_ALLOWED | V2_ALLOWED | V3_ALLOWED | V4_ALLOWED | IH0_ALLOWED | IH3_ALLOWED | LF_ALLOWED
                  | WB3_ALLOWED)
 # Desktop-only capture RPCs, and the sidecar RPCs of the Today start summary, the diagnosis card,

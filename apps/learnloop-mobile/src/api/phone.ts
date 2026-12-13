@@ -12,6 +12,7 @@ import type {
   GradingClarificationResultDto,
   HypothesisMark,
   HypothesisMarksDto,
+  LessonReplyLineDto,
   PhoneOpenLessonDto,
   PlanStepDto,
   PracticeItemDetail,
@@ -459,6 +460,11 @@ export const phone = {
   /** The lessons left open (read only, no model call): the phone serves none, and its Today says they wait on the
    *  desktop. */
   lessonOpenLessons: () => call<{ lessons: PhoneOpenLessonDto[] }>("lesson.open_lessons", {}),
+  /** Whether a lesson reply the learner has not had on the desktop's screen alone makes an answer on this item practice
+   *  now, with the serve's two sentences that can name it worded for that answer. Read again on returning to the
+   *  foreground; it serves, claims and writes nothing (never `get_practice_item` again, which serves). */
+  lessonReplyLine: (practiceItemId: string, sessionId: string) =>
+    call<LessonReplyLineDto>("practice.lesson_reply_line", { practiceItemId, sessionId }),
   /** Serve the action the learner chose and keep it with the options then. `preferenceId` is the act's own key: a
    *  retried send is answered as it was made and writes once. */
   planSomethingElse: (input: {

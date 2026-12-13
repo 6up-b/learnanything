@@ -236,9 +236,12 @@ _IH3 = (
 
 #: Lessons you can find: the phone serves no lesson, but its Today says which lesson is
 #: open and that it waits on the desktop. A read (no model call, nothing written); its "Teach me this" is the
-#: "Something else would help" choice.
+#: "Something else would help" choice. The question screen reads again, when the phone comes back to the
+#: foreground, whether a lesson reply the learner has not had on the desktop's screen alone makes this answer
+#: practice (``practice.lesson_reply_line``): a read that serves, claims and writes nothing, so a retry is safe.
 _LF = (
     MobileMethod("lesson.open_lessons", "LF", "short", True, _no_constraint),
+    MobileMethod("practice.lesson_reply_line", "LF", "short", True, _no_constraint),
 )
 
 
