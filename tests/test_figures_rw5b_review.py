@@ -1,8 +1,7 @@
-"""RW5b Codex review fixes (docs/reviews/reader-rw5b-codex-review.md).
+"""Figure offers: reuse, the ledger's verdict, the tutor's context (docs/reviews/reader-rw5b-codex-review.md).
 
-F2: a figure of a block is reused whatever offered it, and one stored
-before the panels is reused under them. (F4 and F5 concerned the panels'
-switch, retired since.) Fakes only: no model is called.
+A figure of a block is reused whatever offered it, and one stored before the
+panels is reused under them. Fakes only: no model is called.
 """
 
 from __future__ import annotations
@@ -30,7 +29,7 @@ def _offered_library(paths, repository) -> str:
     return ask_id
 
 
-# --- F2: one figure per block, whatever offered it -------------------------------------------------
+# --- one figure per block, whatever offered it -----------------------------------------------------
 
 def test_a_block_built_from_a_selection_is_reused_when_a_library_offer_names_it(tmp_path):
     paths, repository = _vault(tmp_path)
@@ -57,8 +56,8 @@ def test_the_reuse_key_never_names_the_origin_and_keeps_rw5as_keys():
 
 @contextmanager
 def _before_the_panels():
-    """A build as before the panels: every prompt version it names is RW5a's (the reuse key's alternates still
-    read those, for figures stored then)."""
+    """A build without the panels: every prompt version it names is a pre-panels one (the reuse key's alternates
+    still read those, for figures stored before the panels)."""
 
     real = R.author_prompt_version
     with pytest.MonkeyPatch.context() as patch:
@@ -88,7 +87,7 @@ def test_another_prompts_cant_draw_verdict_is_not_reused(tmp_path):
     assert author.calls == 1 and again["figure"]["verification"] == "illustrative"
 
 
-# --- F3: the explorable verdict is in judgment_ledger, and the press reads it there -------------------
+# --- the explorable verdict is in judgment_ledger, and the press reads it there -----------------------
 
 def _ledger(repository, task):
     return [row for row in rows(repository, "judgment_ledger") if row["task"] == task]
@@ -145,7 +144,7 @@ def test_a_tutor_view_naming_a_block_without_its_ledger_verdict_is_refused(tmp_p
 
 
 def test_a_reader_ask_answer_offers_and_its_press_builds_from_its_question_event(tmp_path, monkeypatch):
-    """F1 + F3 end to end on the server: reader.ask (a fake tutor judging the
+    """End to end on the server: reader.ask (a fake tutor judging the
     cited equation explorable) writes the verdict to the ledger and carries the
     button; the press names the answer's question event and builds."""
 
@@ -170,14 +169,14 @@ def test_a_reader_ask_answer_offers_and_its_press_builds_from_its_question_event
     monkeypatch.setattr(reader_handler, "ready_tutor_qa_provider", lambda vault: ("fake", Ready(), tutor))
     answer = call(ctx, "reader.ask", {"extractionId": EXTRACTION, "spanId": "p3", "question": "what is this density?",
                                       "selectionSpanIds": ["p3"], "selectionQuote": "f_X(x)"})
-    # RW5d P1 (show me on by default) widens it with the optional figure goal.
+    # Show me (on by default) widens it with the optional figure goal.
     assert tutor.result_models[-1].startswith("ReaderTutorExplorable")
     buttons = [(b["kind"], b["spanId"]) for b in (answer.get("tutorOffers") or {}).get("buttons") or []]
     assert ("make_explorable", "p3") in buttons
     verdicts = _ledger(repository, TUTOR_EXPLORABLE_TASK)
     assert [(row["left_id"], row["right_id"], row["verdict"]) for row in verdicts] == [
         (answer["eventId"], f"{EXTRACTION}:p3", "yes")]
-    # The interaction event is not the judgment (F1): refused before any call.
+    # The interaction event is not the judgment: refused before any call.
     with pytest.raises(SidecarError) as caught:
         call(ctx, "reader.figure_request", {"extractionId": EXTRACTION, "spanIds": ["p3"], "origin": "tutor",
                                             "offerRef": answer["readerAnswerEventId"]})
@@ -185,14 +184,14 @@ def test_a_reader_ask_answer_offers_and_its_press_builds_from_its_question_event
     built = build(ctx, {"extractionId": EXTRACTION, "spanIds": ["p3"], "origin": "tutor", "offerRef": answer["eventId"]})
     assert built["figure"]["origin"] == "tutor" and author.calls == 1
     # The answer's own response carried the judgment; its history never does
-    # (the review's §1.5 claim: history is RW1c's, offers on or off).
+    # (history is the tutor's own, offers on or off).
     assert answer["tutor"]["explorable"] == [{"extractionId": EXTRACTION, "spanId": "p3"}]
     history = call(ctx, "reader.ask_history", {"extractionId": EXTRACTION})["exchanges"]
     assert history and all("explorable" not in (exchange.get("tutor") or {}) for exchange in history)
     assert history[0]["tutor"]["modes"]
 
 
-# --- F7: the tutor is told which delivered passages are equations or figures -------------------------
+# --- the tutor is told which delivered passages are equations or figures -----------------------------
 
 def test_the_tutor_context_marks_each_equation_and_figure_block(tmp_path):
     from learnloop.tutor import ai_contracts as C
@@ -210,7 +209,7 @@ def test_the_tutor_context_marks_each_equation_and_figure_block(tmp_path):
         "p2": None, "p3": "equation", "p4": "figure"}
     prompt = C.tutor_qa_prompt(built)
     assert '"block": "figure"' in prompt and "carries `block`" in prompt
-    # Off (or with nothing to judge) nothing is marked: RW1c's context.
+    # Off (or with nothing to judge) nothing is marked: the tutor's context without offers.
     off = TQ._reader_lookup_context(
         repository, spans, ([], {"books_cover": True}, request), question_md="q", thread=[], answer_mode=None,
         withheld=None, delivery_receipt=None, budget_tokens=50_000, expanded=False, explorable=False)

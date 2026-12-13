@@ -1,8 +1,7 @@
-"""Reader RW5a fix round 4 (orchestrator): the verify's findings, each reproduced.
+"""The Reader's figures: checkpointed markers, finite leaves and bounded compilation, each reproduced.
 
-The source-check (spec §8.3 step 3) and admission tests these rounds added were removed
-with that machinery by the owner's scope decision of 2026-10-21; their successors
-are in tests/test_figures_scope_redesign.py. What stays here still holds.
+The source-check and admission tests that stood here went with that machinery;
+their successors are in tests/test_figures_scope_redesign.py.
 
 See docs/reviews/reader-rw5a-codex-review.md, "Fix round 4 (orchestrator)".
 
@@ -49,7 +48,7 @@ needs_sandbox = pytest.mark.skipif(not sandbox_ready(), reason="bubblewrap is no
 # ---------------------------------------------------------------------------
 
 # ---------------------------------------------------------------------------
-# Medium 3 (F5): the marker is checkpointed with the reading
+# the marker is checkpointed with the reading
 # ---------------------------------------------------------------------------
 
 def test_f5_an_explanation_after_a_checkpointed_reading_is_its_own_text(tmp_path, monkeypatch):

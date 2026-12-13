@@ -1,16 +1,15 @@
-"""Reader RW5a: the Codex review's findings, each reproduced (docs/reviews/reader-rw5a-codex-review.md).
+"""Seven edges of the Reader's figures, each reproduced (docs/reviews/reader-rw5a-codex-review.md).
 
-The source-check (spec §8.3 step 3) and admission tests these rounds added were removed
-with that machinery by the owner's scope decision of 2026-10-21; their successors
-are in tests/test_figures_scope_redesign.py. What stays here still holds.
+The source-check and admission tests that stood here went with that machinery;
+their successors are in tests/test_figures_scope_redesign.py.
 
-F1 a context neighbour held out after authoring withholds the figure everywhere;
-F2 a region-built figure is anchored under its region's block;
-F3 every ``equals_source`` definition must be checked before "matches the book";
-F4 an inconclusive negative control is never a rejection;
-F5 a later "what changed?" is read as its own text, the earlier reading kept;
-F6 a missed prediction wakes the stopped gap worker;
-F7 identical concurrent builds join one build, and a paid answer survives a crash.
+* a context neighbour held out after authoring withholds the figure everywhere;
+* a region-built figure is anchored under its region's block;
+* every ``equals_source`` definition must be checked before "matches the book";
+* an inconclusive negative control is never a rejection;
+* a later "what changed?" is read as its own text, the earlier reading kept;
+* a missed prediction wakes the stopped gap worker;
+* identical concurrent builds join one build, and a paid answer survives a crash.
 
 Every model is a fake; the sandbox's equivalence runner is a fake here too
 (its documented result shape), so nothing runs a verifier's program.
@@ -49,7 +48,7 @@ from tests.figures_codex_review_helpers import _clients, _gap_jobs, _gap_rows, _
 
 
 # ---------------------------------------------------------------------------
-# F1: the complete input-span manifest
+# the complete input-span manifest
 # ---------------------------------------------------------------------------
 
 def test_f1_a_context_neighbour_held_out_after_authoring_withholds_the_figure(tmp_path, monkeypatch):
@@ -94,7 +93,7 @@ def test_f1_a_neighbour_left_out_at_build_time_does_not_withhold_later(tmp_path,
 
 
 # ---------------------------------------------------------------------------
-# F2: a region's figure lands under the region's block
+# a region's figure lands under the region's block
 # ---------------------------------------------------------------------------
 
 def test_f2_a_region_built_figure_is_anchored_under_its_region(tmp_path, crops):
@@ -111,7 +110,7 @@ def test_f2_a_region_built_figure_is_anchored_under_its_region(tmp_path, crops):
 
 
 # ---------------------------------------------------------------------------
-# F3 and F4: complete source coverage; inconclusive controls
+# complete source coverage; inconclusive controls
 # ---------------------------------------------------------------------------
 
 def _equivalence(checks):
@@ -126,7 +125,7 @@ def _equivalence(checks):
 
 
 # ---------------------------------------------------------------------------
-# F5 and F6: the formative reading of a later "what changed?"; the worker
+# the formative reading of a later "what changed?"; the worker
 # ---------------------------------------------------------------------------
 
 def test_f5_an_explanation_after_the_reading_is_read_as_its_own_text(tmp_path):
@@ -212,7 +211,7 @@ def test_f6_the_stopped_worker_starts_and_reads_the_prediction(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# F7: identical concurrent builds; a crash between the receipt and the row
+# identical concurrent builds; a crash between the receipt and the row
 # ---------------------------------------------------------------------------
 
 def test_f7_identical_concurrent_builds_join_one_build(tmp_path):

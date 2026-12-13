@@ -1,20 +1,20 @@
-"""Reader RW5d P1: "show me" (docs/specs/spec_reader_show_me_figures_v1.md §6.1-6.3, §7, §8; gates G-SM1-G-SM7).
+"""The "show me" figure request.
 
 * **The request.** ``figure.request`` takes ``FigureRequestV1``: a goal in the
   learner's words, an optional anchor, where the learner was reading and the
-  host references; ``goal_author`` is the server's (G-SM5), a client never
-  states its policy, a check on your own refuses, and P3/P4 hosts are refused.
-* **Grounding** (§8.3). With no passage the goal is grounded through the
+  host references; ``goal_author`` is the server's, a client never states its
+  policy, a check on your own refuses, and attempt and lesson hosts are refused.
+* **Grounding.** With no passage the goal is grounded through the
   sources service's verified retrieval (intent explain, verify on, at most
   three passages, exam material withheld and rechecked); nothing found is built
-  anyway, an illustration that quotes nothing, labelled "not from your books"
-  (G-SM3). A joint request uses the anchor's context and adds the goal.
-* **Held-out material** (G-SM2): never sent, and a figure whose retrieved
+  anyway, an illustration that quotes nothing, labelled "not from your books".
+  A joint request uses the anchor's context and adds the goal.
+* **Held-out material:** never sent, and a figure whose retrieved
   passage is held out later is neither listed nor delivered.
-* **Reuse** (G-SM4): the key changes with the goal and the grounding, never
-  with the origin; an RW5a/b request is hashed and prompted exactly as before.
-* **The tutor's goal** (G-SM5, G-SM7): a stored ``figure_goal`` becomes a
-  button whose press is checked against it; switched off, the tutor is RW5b's.
+* **Reuse:** the key changes with the goal and the grounding, never with the
+  origin; an anchor-only request is hashed and prompted exactly as without show me.
+* **The tutor's goal:** a stored ``figure_goal`` becomes a button whose press
+  is checked against it; switched off, the tutor is the one without figure goals.
 * **The ledger**: every request, built or reused, appends one
   ``figure_requests`` row (append-only; ``figure_id`` set once).
 
@@ -57,7 +57,7 @@ from tests.figures_show_me_helpers import (
 )
 
 # ---------------------------------------------------------------------------
-# G-SM1: the switch and the minimum request
+# the switch and the minimum request
 # ---------------------------------------------------------------------------
 
 def test_neither_goal_nor_anchor_is_refused_and_show_me_needs_words(tmp_path):
@@ -91,7 +91,7 @@ def test_the_client_never_names_the_goals_author_its_policy_or_a_later_host(tmp_
         with pytest.raises(SidecarError) as caught:
             call(ctx, "figure.request", {"goalText": GOAL, "readingAt": READING_AT, "hostRef": ref})
         assert caught.value.code == "validation_error"
-    # SM4: nothing during a check on your own (the take step is P3's).
+    # Nothing during a check on your own (the take step belongs to figures as help).
     with pytest.raises(SidecarError) as caught:
         call(ctx, "figure.request", {"goalText": GOAL, "readingAt": READING_AT, "coldActive": True})
     assert caught.value.code == "cold_check"
@@ -99,7 +99,7 @@ def test_the_client_never_names_the_goals_author_its_policy_or_a_later_host(tmp_
 
 
 # ---------------------------------------------------------------------------
-# Grounding (§8.3) and G-SM3
+# Grounding, and a goal nothing grounds
 # ---------------------------------------------------------------------------
 
 def test_a_goal_alone_is_grounded_in_the_books_and_lands_where_the_learner_was(tmp_path):
@@ -190,7 +190,7 @@ def test_a_joint_request_uses_the_anchors_context_and_adds_the_goal(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# G-SM2: held-out material, at the request and later
+# held-out material, at the request and later
 # ---------------------------------------------------------------------------
 
 def test_exam_passages_never_reach_the_author_and_an_exam_home_is_refused(tmp_path):
@@ -257,7 +257,7 @@ def test_a_missed_predictions_text_rechecks_the_retrieved_passages(tmp_path, mon
 
 
 # ---------------------------------------------------------------------------
-# G-SM4: the reuse key
+# the reuse key
 # ---------------------------------------------------------------------------
 
 def test_the_reuse_key_follows_the_goal_and_grounding_never_the_origin(tmp_path):
@@ -292,7 +292,7 @@ def test_an_rw5ab_request_hashes_and_prompts_exactly_as_before(tmp_path):
     ctx = _ctx(paths, author=author)
     build(ctx)  # reader.figure_request, the selection p3
     (row,) = rows(repository, "interactive_figures")
-    # The pre-224 key: no goal, grounding or show-me field, RW5b's prompt version.
+    # The pre-224 key: no goal, grounding or show-me field, the offers' prompt version.
     sent = author.contexts[0]
     old_key = content_key({
         "spec_version": S.SPEC_VERSION, "prompt_version": R.ADVANCED_PROMPT_VERSION, "extraction_id": EXTRACTION,
@@ -349,7 +349,7 @@ def test_the_build_job_belongs_to_figure_request_for_t1s_offer(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# G-SM5 and G-SM7: the tutor's figure goal
+# the tutor's figure goal
 # ---------------------------------------------------------------------------
 
 def test_the_tutors_goal_is_a_button_and_its_press_builds_from_the_cited_passages(tmp_path, monkeypatch):
@@ -404,7 +404,7 @@ def test_the_show_me_tutor_prompt_is_rw5bs_plus_the_goal_clause():
 
 
 # ---------------------------------------------------------------------------
-# G-SM6 (server side): the intent box's one action
+# server side: the intent box's one action
 # ---------------------------------------------------------------------------
 
 def test_the_intent_boxs_figure_action_is_show_me_while_on():
@@ -417,7 +417,7 @@ def test_the_intent_boxs_figure_action_is_show_me_while_on():
     assert actions["make_explorable"].label == "show me…"
     assert actions["make_explorable"].describe.endswith(RI.SHOW_ME_CLAUSE)
     assert actions["make_explorable"].effect == {"kind": "figure"}
-    # Reader CA3 (on by default) adds Transfer's "how do my other books treat
+    # Compare anywhere (on by default) adds Transfer's "how do my other books treat
     # this?", so the set carries its suffix; without it, show me's set exactly.
     assert RI.question_set_version(on) == RI.SHOW_ME_QUESTION_SET_VERSION + RI.COMPARE_QUESTION_SET_SUFFIX
     config.reader_compare.scope_enabled = False
@@ -470,7 +470,7 @@ def test_the_reader_report_counts_show_me_without_the_words(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# G-SM19: the new event is salience-only and carries no words
+# the new event is salience-only and carries no words
 # ---------------------------------------------------------------------------
 
 def test_show_me_requested_is_a_salience_only_event_without_the_words(tmp_path):

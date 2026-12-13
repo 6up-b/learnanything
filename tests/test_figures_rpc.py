@@ -1,4 +1,4 @@
-"""Reader RW5a RPCs: caps, exam protection, reuse, switches and events (spec §8.5, §8.6, W9, W10, G19).
+"""The figure RPCs: caps, exam protection, reuse, switches and events.
 
 Every model is a fake. The caps are counted on the fakes: at most two author
 attempts and one verifier call per request; a metered route is held to
@@ -40,8 +40,8 @@ def test_the_prompt_contract_and_the_intent_box_carry_figures_while_on(tmp_path)
     paths, _repository = _vault(tmp_path)
     ctx = context(paths.root)
     contract = call(ctx, "reader.prompt_contract", {})
-    # RW5b adds offers; RW5d P1 show_me (neither has a switch of its own).
-    # RW5d P3 help (figures.help_kind_enabled, on by default).
+    # Offers and showMe have no switch of their own; help is
+    # figures.help_kind_enabled, on by default.
     assert contract["figures"] == {"predictions": True, "region": True, "revisions": True, "offers": True,
                                    "showMe": True, "help": True}
     actions = {action["id"]: action for group in contract["intent"]["palette"] for action in group["actions"]}
@@ -162,8 +162,8 @@ def test_caps_two_author_attempts_per_request_and_no_verifier(tmp_path):
     assert build(ctx)["figure"]["verification"] == "failed"
     assert author.calls == 2
     figure = build(ctx, {"extractionId": EXTRACTION, "spanIds": ["p2", "p3"]})["figure"]
-    # A reconstruction is an illustration; RW5a has no verifier route, so an
-    # injected one is never asked (the source check is RW5c's).
+    # A reconstruction is an illustration; the build has no verifier route, so
+    # an injected one is never asked (the source check is not part of it).
     assert author.calls == 3 and verifier.calls == 0
     assert figure["verification"] == "illustrative"
 
@@ -281,12 +281,12 @@ def test_validation_refusals(tmp_path):
     assert caught.value.code == "validation_error"
     with pytest.raises(SidecarError) as caught:
         build(ctx, {"extractionId": EXTRACTION, "spanIds": ["no_such_span"]})
-    # Reader CA6b fix round 5: a passage the reading does not have is the typed refusal.
+    # A passage the reading does not have is the typed refusal.
     assert caught.value.code == "span_extraction_mismatch"
 
 
 def test_the_client_records_a_companion_figure_set_aside_as_not_useful(tmp_path):
-    """Spec §13.1: "not useful" on Show me's figure in the companion removes it and is logged (salience only)."""
+    """"Not useful" on Show me's figure in the companion removes it and is logged (salience only)."""
 
     paths, repository = _vault(tmp_path)
     ctx = context(paths.root)

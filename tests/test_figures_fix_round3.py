@@ -1,8 +1,7 @@
-"""Reader RW5a fix round 3 (orchestrator): the verify's findings, each reproduced.
+"""The figure grammar's parity by construction, and the cases around it, each reproduced.
 
-The source-check (spec §8.3 step 3) and admission tests these rounds added were removed
-with that machinery by the owner's scope decision of 2026-10-21; their successors
-are in tests/test_figures_scope_redesign.py. What stays here still holds.
+The source-check and admission tests that stood here went with that machinery;
+their successors are in tests/test_figures_scope_redesign.py.
 
 See docs/reviews/reader-rw5a-codex-review.md, "Fix round 3 (orchestrator)".
 
@@ -11,7 +10,7 @@ Object.prototype name), every value is canonical (no -0), a sum's bounds
 follow one rule in both evaluators and in the SymPy translation, and a
 definition SymPy cannot read exactly is not source-verifiable. The
 differential property test (tests/test_figure_property.py and its vitest
-twin) is the contract; the cases here pin the verify's reproductions.
+twin) is the contract; the cases here pin particular reproductions.
 
 Also: structural verification covers every displayed derived value (a map's
 determinant and corners, the renderer's scales), and the backlog reconciles a
@@ -96,7 +95,7 @@ def test_a_finite_map_and_the_flagship_still_pass_structure():
 
 
 # ---------------------------------------------------------------------------
-# Medium 3 (F5): the explanation a reading read is a marker, not a substring
+# the explanation a reading read is a marker, not a substring
 # ---------------------------------------------------------------------------
 
 def test_f5_an_explanation_repeating_the_answer_is_still_read(tmp_path):

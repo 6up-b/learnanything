@@ -1,7 +1,7 @@
-"""Reader RW5a: verification before a figure shows (spec §8.3 steps 1-2; G23 vacuous, G45).
+"""Verification before a figure shows.
 
-Structure and invariants decide whether a figure is shown at all. RW5a has no
-source match (§8.3 step 3 is RW5c's): every shown figure is an illustration.
+Structure and invariants decide whether a figure is shown at all. The build has
+no source match (that is the source check's): every shown figure is an illustration.
 All model calls are fakes.
 """
 
@@ -81,9 +81,9 @@ def test_quotes_must_be_verbatim():
 
 
 def test_g23_holds_vacuously_a_reconstruction_is_an_illustration(tmp_path):
-    """RW5a makes no "matches the book" claim (owner scope decision
-    2026-10-21; the source check is RW5c's): G23 ("only after step 3 passed")
-    holds vacuously. A reconstruction is stored and shown as an illustration,
+    """The build makes no "matches the book" claim (the source check is
+    separate), so "only after the source match passed" holds vacuously. A
+    reconstruction is stored and shown as an illustration,
     and an injected verifier is never asked."""
 
     from learnloop.figures import view as FV
@@ -106,7 +106,7 @@ def test_g23_holds_vacuously_a_reconstruction_is_an_illustration(tmp_path):
 
 
 def test_g45_the_half_density_is_never_shown(tmp_path):
-    """The UX's first W11 draft (total mass ½): integrates_to_one rejects it on
+    """A density with total mass ½ (an early UX draft's): integrates_to_one rejects it on
     both attempts, so the figure is stored failed and never shown."""
 
     paths, repository = build_figure_vault(tmp_path / "vault")

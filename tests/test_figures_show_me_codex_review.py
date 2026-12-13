@@ -1,13 +1,13 @@
-"""Reader RW5d P1: the Codex review's findings, each reproduced (docs/reviews/reader-rw5d-p1-show-me-codex-review.md).
+"""Show me's edges, each reproduced (docs/reviews/reader-rw5d-p1-show-me-codex-review.md).
 
-F1 grounding's physical calls are admitted by the build's live figures gate;
-F2 every supplied question-event reference determines the caller, whatever the origin;
-F3 a reused goal lands where the current request was made, and lists at every placement;
-F4 a goal-only figure's home is rechecked for held-out material after it was built;
-F5 a missed prediction on a goal-only figure is read with its grounding passages;
-F6 the tutor's figure goal has its judgment_ledger row, and the press is checked against it;
-F7 a reused figure's request row is required: a storage failure fails the request, retryably;
-F9 the grounding cap is registered (the parameter audit's module inventory).
+* grounding's physical calls are admitted by the build's live figures gate;
+* every supplied question-event reference determines the caller, whatever the origin;
+* a reused goal lands where the current request was made, and lists at every placement;
+* a goal-only figure's home is rechecked for held-out material after it was built;
+* a missed prediction on a goal-only figure is read with its grounding passages;
+* the tutor's figure goal has its judgment_ledger row, and the press is checked against it;
+* a reused figure's request row is required: a storage failure fails the request, retryably;
+* the grounding cap is registered (the parameter audit's module inventory).
 
 Fakes only: the author, the retrieval and every model are injected; no model is reached.
 """
@@ -40,7 +40,7 @@ def _hold(monkeypatch, *keys: tuple[str, str]) -> None:
 
 
 # ---------------------------------------------------------------------------
-# F1: grounding is inside the build's gate
+# grounding is inside the build's gate
 # ---------------------------------------------------------------------------
 
 class _PhysicalCalls:
@@ -117,7 +117,7 @@ def test_f1_a_reuse_after_figures_are_switched_off_is_refused(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# F2: a supplied question event's restriction is the request's
+# a supplied question event's restriction is the request's
 # ---------------------------------------------------------------------------
 
 def _event(repository, *, context: str = "reader", restriction: dict[str, Any] | None = None) -> str:
@@ -171,7 +171,7 @@ def test_f2_two_different_answers_named_at_once_are_refused(tmp_path):
 
 @pytest.mark.parametrize("restriction", [{"cold": True}, None], ids=["cold host", "open host"])
 def test_f2_rereview_a_valid_goal_offer_with_a_different_host_is_refused(tmp_path, monkeypatch, restriction):
-    """Re-review F2: with a VALID tutor goal offer, a different
+    """With a VALID tutor goal offer, a different
     ``hostRef.questionEventId`` is not overwritten by ``offerRef``: the two
     references are compared as supplied, before any normalization."""
 
@@ -194,7 +194,7 @@ def test_f2_rereview_a_valid_goal_offer_with_a_different_host_is_refused(tmp_pat
 
 
 # ---------------------------------------------------------------------------
-# F3: placement follows the request
+# placement follows the request
 # ---------------------------------------------------------------------------
 
 @pytest.mark.parametrize("hits", [[("ext_book", "s2")], []], ids=["grounded", "nothing found"])
@@ -230,7 +230,7 @@ def test_f3_an_anchored_figure_is_listed_once_at_its_anchor(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# F4: a goal-only figure's home, held out later
+# a goal-only figure's home, held out later
 # ---------------------------------------------------------------------------
 
 def test_f4_a_home_held_out_after_construction_withholds_the_figure(tmp_path, monkeypatch):
@@ -282,7 +282,7 @@ def test_f4_an_unreadable_home_fails_closed(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# F5: the formative reading of a goal-only figure's prediction
+# the formative reading of a goal-only figure's prediction
 # ---------------------------------------------------------------------------
 
 def test_f5_a_goal_only_figures_prediction_is_read_with_its_grounding_passages(tmp_path, monkeypatch):
@@ -353,7 +353,7 @@ def test_f5_an_anchored_figures_text_is_unchanged(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# F6: the tutor's figure goal is a ledger judgment
+# the tutor's figure goal is a ledger judgment
 # ---------------------------------------------------------------------------
 
 def test_f6_the_tutors_goal_has_one_ledger_row_and_the_press_reads_it(tmp_path, monkeypatch):
@@ -429,7 +429,7 @@ def _set_view_goal(repository, event_id: str, source_context: dict[str, Any], go
 
 
 # ---------------------------------------------------------------------------
-# F7: a reuse's request row is required
+# a reuse's request row is required
 # ---------------------------------------------------------------------------
 
 def test_f7_a_reuse_whose_request_cannot_be_recorded_fails_retryably_and_the_retry_reuses(tmp_path, monkeypatch):
@@ -458,7 +458,7 @@ def test_f7_a_reuse_whose_request_cannot_be_recorded_fails_retryably_and_the_ret
 
 
 # ---------------------------------------------------------------------------
-# F9: the grounding cap is registered
+# the grounding cap is registered
 # ---------------------------------------------------------------------------
 
 def test_f9_the_grounding_cap_is_registered_and_audited():
@@ -471,7 +471,7 @@ def test_f9_the_grounding_cap_is_registered_and_audited():
 
 
 # ---------------------------------------------------------------------------
-# F8 (server side): a cited passage names its source, so its chip can open it
+# server side: a cited passage names its source, so its chip can open it
 # ---------------------------------------------------------------------------
 
 def test_f8_every_cited_passage_names_its_source(tmp_path, monkeypatch):

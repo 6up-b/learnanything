@@ -1,8 +1,8 @@
-"""FG1d: the marks panel's read takes the causes the feedback bundle already computed.
+"""The marks panel's read takes the causes the feedback bundle already computed.
 
-FG1c's panel recomputed ``claim_checked_feedback`` on every desktop feedback open with no factor
-to list, and opened a connection per repository read; together 62 to 89 ms per open on a synthetic
-vault. The panel is now read on one pinned connection from the bundle's causes. These tests hold
+Recomputing ``claim_checked_feedback`` on every desktop feedback open with no factor to list, with a
+connection per repository read, cost 62 to 89 ms per open on a synthetic vault; the panel is read on
+one pinned connection from the bundle's causes. These tests hold
 it to the same bytes as the recomputing read: the same panel, seed and order, and the same
 exposure row after it.
 """
@@ -41,7 +41,7 @@ def _journey(desk):
 
 
 def _recomputed(vault, repository, attempt_id):
-    """The panel as FG1c read it: every cause read here, unpinned."""
+    """The recomputing read: every cause read here, unpinned."""
 
     view = panel.bundle_view(vault, repository, attempt_id)
     return None if view is None else to_camel(view)

@@ -1,16 +1,16 @@
-"""FG1d: a generated probe's answer, live against replay.
+"""A generated probe's answer, live against replay.
 
 The desktop submits a generated probe's answer with its ``probePresentationId``
 (``PracticeScreen.tsx``). That answer's calibrated grade interpretation is written by
-the probe-episode path, after the attempt's own canonical projection had run, so live
-banked the answer with zero reliable mass (the probe item's ``method_selection`` cells
-at alpha 1, beta 1, raw mass 0) while replay, reading the interpretation off the
-ledger, banked 0.3678. A later projection (the diagnosis job, the next attempt, a
-rebuild) hid it. ``rebuild --shadow`` now reads 0/0/0 straight after the answer, on
-every door the answer can come through.
+the probe-episode path, after the attempt's own canonical projection has run. The
+defect: live banked the answer with zero reliable mass (the probe item's
+``method_selection`` cells at alpha 1, beta 1, raw mass 0) while replay, reading the
+interpretation off the ledger, banked 0.3678, and a later projection (the diagnosis
+job, the next attempt, a rebuild) hid it. ``rebuild --shadow`` reads 0/0/0 straight
+after the answer, on every door the answer can come through.
 
 The clock is frozen at a whole second: a live write at a sub-second instant against
-replay's whole second is R14, a known difference of its own, and not this one.
+replay's whole second is a known difference of its own, and not this one.
 """
 
 from __future__ import annotations
@@ -61,7 +61,7 @@ def _answer_generated_probe(desk, *, door: str, with_presentation: bool = True):
 @pytest.mark.parametrize("door", ["held", "show_anyway", "exam"])
 def test_a_generated_probes_answer_on_its_presentation_reads_zero_in_the_shadow(desk, door):
     _attempt_id, row, _vault, repository = _answer_generated_probe(desk, door=door)
-    # The answer is evidence from the first serve (FG1 §4.1): its cells carry mass now, not after
+    # The answer is evidence from the first serve: its cells carry mass now, not after
     # some later projection.
     cells = _probe_cells(repository, row["practice_item_id"])
     assert cells and all(cell.raw_coverage_mass > 0 for cell in cells), cells

@@ -1,4 +1,4 @@
-"""The view's label code and ``shown`` (K10.14): the desktop draws its badge from the code and reads ``shown``, so
+"""The view's label code and ``shown``: the desktop draws its badge from the code and reads ``shown``, so
 the code set is closed, every presented row maps to one, and the desktop's type names exactly that set."""
 
 from __future__ import annotations

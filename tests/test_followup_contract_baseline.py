@@ -1,4 +1,4 @@
-"""Physical counts and prompt bytes captured before the step 5 adoption."""
+"""Physical counts and prompt bytes of follow-up authoring, captured before it adopted the structured contracts."""
 
 from datetime import timedelta
 import hashlib

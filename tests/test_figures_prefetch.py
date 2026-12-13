@@ -1,9 +1,9 @@
-"""Reader RW5d P5: figures ahead of need (docs/specs/spec_reader_show_me_figures_v1.md §10b; gates G-SM27-G-SM30).
+"""Figures ahead of need.
 
-* **The switch** (``figures.prefetch_enabled``, default on, Q21): off, no pass runs, nothing is read, written or
-  called, and a prebuilt figure nobody pressed for is not listed (rev 1 exactly).
+* **The switch** (``figures.prefetch_enabled``, default on): off, no pass runs, nothing is read, written or
+  called, and a prebuilt figure nobody pressed for is not listed (exactly as without prefetch).
 * **The five triggers**: the stored plan's reading section, the next section after reading progress,
-  RW5b's offers (anchor-only, no judge), a lesson plan's nodes not yet reached (with a teacher's planned
+  the Reader's offers (anchor-only, no judge), a lesson plan's nodes not yet reached (with a teacher's planned
   goal), and open gaps on the plan's or a lesson's topics (the gap judge writes the goal).
 * **The judge** (``figure_prefetch_judge``): listwise, at most three blocks, ids and probabilities checked
   (a bad answer retried once, then nothing), cached by the section's content, the ChatGPT plan only.
@@ -96,7 +96,7 @@ def test_the_switch_defaults_on():
     from learnloop.config.schema import FiguresConfig
 
     config = FiguresConfig()
-    assert config.prefetch_enabled is True  # Q21's recommended default (Codex review F15)
+    assert config.prefetch_enabled is True  # on by default
     assert config.prefetch.max_daily_builds == 10 and config.prefetch.max_daily_render_minutes == 30.0
 
 
@@ -171,11 +171,10 @@ def test_offer_trigger_is_anchor_only_and_needs_no_judge(tmp_path):
 
 
 def test_lesson_trigger_builds_the_planned_visuals_of_nodes_not_yet_reached(tmp_path, monkeypatch):
-    """A stored node carrying a planned ``visual`` (spec §10.4; RW5d P4b's ``write_plan`` node
-    ``PlannedVisualV1``): only that node is a candidate (Codex review F8: n3, with no visual, is not),
-    built as the lesson step's own request (landing ruling R5: no passage, the delivered passages as
-    grounding keys; the end-to-end reuse through the real lesson is in
-    ``test_figures_prefetch_review_fixes``)."""
+    """A stored node carrying a planned ``visual`` (the lesson ``write_plan`` node's
+    ``PlannedVisualV1``): only that node is a candidate (n3, with no visual, is not), built as the lesson
+    step's own request (no passage, the delivered passages as grounding keys; the end-to-end reuse through
+    the real lesson is in ``test_figures_prefetch_review_fixes``)."""
 
     from learnloop.teacher import service as TS
 

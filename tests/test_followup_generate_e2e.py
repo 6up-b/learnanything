@@ -1,4 +1,4 @@
-"""FG1 §4.1, §5.1, §10: a miss with two rivals leads to one generated item, admitted by machine."""
+"""A miss with two rivals leads to one generated item, admitted by machine."""
 
 from __future__ import annotations
 
@@ -139,7 +139,7 @@ def test_the_authoring_route_is_not_the_decider():
     assert ROUTE_FOR_OPERATION["followup_probe_authoring"] == "followup_probe_author"
 
 
-# -- §4.3: entry and need work ------------------------------------------------------------
+# -- entry and need work ------------------------------------------------------------------
 
 
 def _entered(vault, repository, lo_id):

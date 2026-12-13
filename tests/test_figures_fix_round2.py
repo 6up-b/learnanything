@@ -1,21 +1,20 @@
-"""Reader RW5a fix round 2 (orchestrator): the pre-landing verify's findings, each reproduced.
+"""Six edges of the Reader's figures, each reproduced.
 
-The source-check (spec §8.3 step 3) and admission tests these rounds added were removed
-with that machinery by the owner's scope decision of 2026-10-21; their successors
-are in tests/test_figures_scope_redesign.py. What stays here still holds.
+The source-check and admission tests that stood here went with that machinery;
+their successors are in tests/test_figures_scope_redesign.py.
 
 See docs/reviews/reader-rw5a-codex-review.md, "Fix round 2 (orchestrator)".
 
-F1 a missed prediction whose figure's manifest is held out now reaches no gap reader;
-F4 the sandbox reports a check's answer as given (None, 0 and "" are inconclusive),
-   through the real harness into the figure's verdict, and the PF callers keep
-   counting inconclusive as not passing;
-F3 "matches the book's equation (checked)" is bound to what is drawn;
-bounds: sum limits and PMF supports past the safe integers, the counted loops;
-F7 a build that committed between the two reads before the lock is reused, not rebuilt;
-F5 the backlog sweep reads an explanation saved while gap reading was off.
+* a missed prediction whose figure's manifest is held out reaches no gap reader;
+* the sandbox reports a check's answer as given (None, 0 and "" are inconclusive),
+  through the real harness into the figure's verdict, and the PF callers keep
+  counting inconclusive as not passing;
+* "matches the book's equation (checked)" is bound to what is drawn;
+* bounds: sum limits and PMF supports past the safe integers, the counted loops;
+* a build that committed between the two reads before the lock is reused, not rebuilt;
+* the backlog sweep reads an explanation saved while gap reading was off.
 
-Every model is a fake. The F4 composition runs the real PF-b harness in the
+Every model is a fake. The harness composition runs the real PF-b harness in the
 bubblewrap sandbox (skipped where bubblewrap is unavailable).
 """
 
@@ -51,7 +50,7 @@ needs_sandbox = pytest.mark.skipif(not sandbox_ready(), reason="bubblewrap is no
 
 
 # ---------------------------------------------------------------------------
-# F1: held-out material never reaches the gap reader
+# held-out material never reaches the gap reader
 # ---------------------------------------------------------------------------
 
 def test_f1_a_held_out_neighbour_keeps_a_missed_prediction_from_the_gap_reader(tmp_path, monkeypatch):
@@ -107,7 +106,7 @@ def test_f1_an_open_manifest_still_reads(tmp_path, monkeypatch):
 
 
 # ---------------------------------------------------------------------------
-# F4: the harness never coerces a check's answer
+# the harness never coerces a check's answer
 # ---------------------------------------------------------------------------
 
 _GENERATOR = '''
@@ -163,7 +162,7 @@ def test_f4_pf_equivalence_confirms_nothing_when_a_control_is_answered_with_no_b
 
 
 # ---------------------------------------------------------------------------
-# F3: the checked definition is what is drawn as the book's equation
+# the checked definition is what is drawn as the book's equation
 # ---------------------------------------------------------------------------
 
 # ---------------------------------------------------------------------------
@@ -195,7 +194,7 @@ def test_pmf_supports_past_the_safe_integers_are_refused():
 
 
 # ---------------------------------------------------------------------------
-# F7: the reusable rows are reread inside the build lock
+# the reusable rows are reread inside the build lock
 # ---------------------------------------------------------------------------
 
 def test_f7_a_build_committed_between_the_reads_is_reused_inside_the_lock(tmp_path, monkeypatch):
@@ -219,13 +218,13 @@ def test_f7_a_build_committed_between_the_reads_is_reused_inside_the_lock(tmp_pa
     second = FB.build_figure(vault, Repository.attach(repository.sqlite_path), request, author_client=author)
     assert author.calls == 0  # no second paid generation
     assert second.reused is True and second.view["figure_id"] == first.view["figure_id"]
-    # This input's reads (RW5b review F2 also looks, once per read, under the
+    # This input's reads (the build also looks, once per read, under the
     # other prompt version: never this input's key).
     assert reads.count(reads[0]) == 2 and len(rows(repository, "interactive_figures")) == 1
 
 
 # ---------------------------------------------------------------------------
-# F5: the backlog reconciles an explanation saved while gap reading was off
+# the backlog reconciles an explanation saved while gap reading was off
 # ---------------------------------------------------------------------------
 
 def test_f5_off_save_on_sweep_reads_the_explanation_once(tmp_path):

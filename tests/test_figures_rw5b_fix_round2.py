@@ -1,9 +1,9 @@
-"""RW5b fix round 2 (orchestrator re-review; docs/reviews/reader-workbench-RW5b.md).
+"""Figure offers on repeated asks, and the tutor's offer rows (docs/reviews/reader-workbench-RW5b.md).
 
-F8: a library offer on a repeated or forked ask builds when pressed (the
-ledger rows the ask's notes name were written under the first ask's id: a
-second identical ask is answered from the ledger, and RW4d's fork copies the
-notes under a new id). F10: the tutor's ``figure_explorable`` rows hash only
+A library offer on a repeated or forked ask builds when pressed (the ledger
+rows the ask's notes name were written under the first ask's id: a second
+identical ask is answered from the ledger, and a kept comparison's fork copies
+the notes under a new id). The tutor's ``figure_explorable`` rows hash only
 their input, so a later owner or verifier label can pair with them, and keep
 the verdict in a small JSON rationale. Fakes only: no model is called.
 """
@@ -31,7 +31,7 @@ def _press(paths, offer_ref: str, span: str = "p3") -> tuple[dict, AuthorFake]:
     return build(ctx, {"extractionId": EXTRACTION, "spanIds": [span], "origin": "library", "offerRef": offer_ref}), author
 
 
-# --- F8: a repeated or forked ask's offer builds ----------------------------------------------------
+# --- a repeated or forked ask's offer builds --------------------------------------------------------
 
 def test_the_same_question_asked_twice_offers_and_builds_on_the_second_ask(tmp_path):
     paths, repository = _vault(tmp_path)
@@ -57,7 +57,7 @@ def test_a_forked_ask_offers_and_builds_on_the_fork(tmp_path):
     LA.organize(load_vault(paths.root), repository, ask_id, client=ExplorableOrganizer())
     fork = "la_" + new_ulid()
     with repository.connection() as connection:
-        # RW4d: a second comparison of a kept question forks the ask (kept_comparisons._fork_for).
+        # A second comparison of a kept question forks the ask (kept_comparisons._fork_for).
         LA.ask_store.fork_ask(connection, ask_id, new_id=fork, created_at="2026-10-23T11:00:00Z")
         connection.commit()
     assert LA.ask_row(repository, fork)["organizer"]["notes"] == LA.ask_row(repository, ask_id)["organizer"]["notes"]
@@ -68,8 +68,8 @@ def test_a_forked_ask_offers_and_builds_on_the_fork(tmp_path):
 def test_a_library_note_pointing_at_another_tasks_yes_row_is_refused(tmp_path):
     """Without the left id the press still names one judgment: the note's ledger
     row must be the organizer's own (``library_contribution``) for this block. A
-    tutor ``figure_explorable`` yes on the same block (whose rationale now
-    carries the verdict, F10) does not stand in for it."""
+    tutor ``figure_explorable`` yes on the same block (whose rationale
+    carries the verdict) does not stand in for it."""
 
     paths, repository = _vault(tmp_path)
     ask_id = _ask(repository)
@@ -90,7 +90,7 @@ def test_a_library_note_pointing_at_another_tasks_yes_row_is_refused(tmp_path):
     assert caught.value.code == "not_offered" and author.calls == 0
 
 
-# --- F10: the tutor's ledger rows hash their input only ---------------------------------------------
+# --- the tutor's ledger rows hash their input only --------------------------------------------------
 
 def _tutor_rows(repository):
     return {row["right_id"]: row for row in rows(repository, "judgment_ledger") if row["task"] == TUTOR_EXPLORABLE_TASK}

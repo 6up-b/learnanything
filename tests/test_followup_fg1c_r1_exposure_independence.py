@@ -1,6 +1,5 @@
-"""FG1c landing, R1: a recorded exposure of a workflow's causes before its probe's answer makes that answer
-not independent, whatever surface showed them and whether or not feedback was held. Codex's verify job
-20261104-110826-NW4UVh is the first test."""
+"""A recorded exposure of a workflow's causes before its probe's answer makes that answer not independent,
+whatever surface showed them and whether or not feedback was held. The first test is the reproduction."""
 
 from __future__ import annotations
 
@@ -78,7 +77,7 @@ def _versions(repository, attempt_id):
     return [str(value["id"]) for value in repository.causal_hypotheses_for_attempt(attempt_id)]
 
 
-# -- Codex's reproduction ---------------------------------------------------------------------------
+# -- The reproduction -------------------------------------------------------------------------------
 
 
 def test_codexs_reproduction_an_exam_origin_exposure_at_noon_and_an_answer_at_two(journey):

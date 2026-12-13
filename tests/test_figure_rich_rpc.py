@@ -1,4 +1,4 @@
-"""RW5d P2b: the rich tiers through the sidecar (spec §6.8, §8.6, §9b.3, §12.3; G-SM21, G-SM22).
+"""The rich tiers through the sidecar.
 
 * The prompt contract carries ``figures.rich`` (the Manim opt-in's state)
   only while the rich tiers are on.
@@ -7,15 +7,15 @@
 * A press with Manim on the menu builds the quick figure and starts the rich
   job on the durable queue; ``reader.figures`` shows the fuller line; a
   rich-only press answers with its pending line.
-* Origin (SM9): a granted press's job carries its token and action; without a
+* Origin: a granted press's job carries its token and action; without a
   grant it carries neither (no offer, no grant honoured). A plan-waiting job
   is asked again by a later read, at most once per interval, and no response
   carries an offer for it.
 * ``figure.rich_cancel`` cancels only the rich job; ``figure.rich_retry``
-  requeues a rich-only build that ended with no row (Codex review F9).
-* A read recovers a rich job whose enqueue never happened (F8), and "not
-  right?" on an animation goes to the rich author or, asked for a different
-  kind, back to the tier choice (F11).
+  requeues a rich-only build that ended with no row.
+* A read recovers a rich job whose enqueue never happened, and "not right?"
+  on an animation goes to the rich author or, asked for a different kind,
+  back to the tier choice.
 
 Fakes only: the authors, the renderer and the function runner are injected;
 the queue drains in the foreground.
@@ -66,7 +66,7 @@ def test_allowing_where_manim_cannot_run_is_refused(tmp_path, monkeypatch):
         call(ctx, "figure.manim_opt_in", {"choice": "allow"})
     assert refused.value.code == "manim_unavailable"
     assert load_vault(paths.root).config.figures.manim_opt_in is None
-    assert "rich" not in _contract(ctx)  # where Manim can't run, the contract is P2's
+    assert "rich" not in _contract(ctx)  # where Manim can't run, the contract is the V2 one
 
 
 def test_a_press_builds_the_quick_figure_and_the_fuller_one_lands_under_it(tmp_path, monkeypatch):
@@ -177,7 +177,7 @@ def test_rich_build_cancelled_is_a_salience_only_event_without_words(tmp_path, m
 
 
 def test_an_interrupted_rich_only_build_reads_as_failed_and_rich_retry_requeues_it(tmp_path, monkeypatch):
-    """Codex review F9 through the sidecar: the failed line, then ``figure.rich_retry``."""
+    """An interrupted rich-only build through the sidecar: the failed line, then ``figure.rich_retry``."""
 
     from learnloop.content.pipeline.runner import IngestRunner
 
@@ -204,7 +204,7 @@ def test_an_interrupted_rich_only_build_reads_as_failed_and_rich_retry_requeues_
 
 
 def test_reading_a_source_starts_a_rich_job_whose_enqueue_never_happened(tmp_path, monkeypatch):
-    """Codex review F8 through the sidecar: the read recovers the durable intent, with no grant."""
+    """A lost enqueue through the sidecar: the read recovers the durable intent, with no grant."""
 
     from learnloop.figures import build as FB
 
@@ -229,7 +229,7 @@ def test_reading_a_source_starts_a_rich_job_whose_enqueue_never_happened(tmp_pat
 
 @pytest.mark.parametrize("different_kind", [False, True])
 def test_not_right_on_an_animation_through_the_sidecar(tmp_path, monkeypatch, different_kind):
-    """Codex review F11: ``reader.figure_revise`` on a Manim figure (and its "different kind" escape)."""
+    """``reader.figure_revise`` on a Manim figure (and its "different kind" escape)."""
 
     _paths, repository, ctx, author, rich_author = _ctx(
         tmp_path, monkeypatch, [("rich", "manim", RF.brief(), WHY), flagship(kind="illustrative")])
@@ -254,7 +254,7 @@ def test_not_right_on_an_animation_through_the_sidecar(tmp_path, monkeypatch, di
 
 
 def test_a_failed_animation_correction_reads_as_failed_and_rich_retry_asks_again(tmp_path, monkeypatch):
-    """Codex re-review F14 through the sidecar: the correction's failed line
+    """A failed correction through the sidecar: the correction's failed line
     (the earlier animation stays), then ``figure.rich_retry`` asks afresh."""
 
     wrong = RF.scene_output(declared={**RF.DECLARED, "claims": [

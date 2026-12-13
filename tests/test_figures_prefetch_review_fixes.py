@@ -1,24 +1,24 @@
-"""Reader RW5d P5, Codex review fixes (docs/reviews/reader-rw5d-p5-prefetch-codex-review.md).
+"""The figure prefetch's edges, each pinned (docs/reviews/reader-rw5d-p5-prefetch-codex-review.md).
 
-* **F1** a judge retry never resends a passage that became withheld (section and gap modes).
-* **F2** a prebuild is never metered: the figure author's route and the durable rich job's route are
+* a judge retry never resends a passage that became withheld (section and gap modes).
+* a prebuild is never metered: the figure author's route and the durable rich job's route are
   checked against the vault as configured NOW, before every request.
-* **F3** a recovered prebuild intent stays a prebuild (switch off: nothing starts).
-* **F4** an item under a live administration, outside today's plan too, holds its passages back,
+* a recovered prebuild intent stays a prebuild (switch off: nothing starts).
+* an item under a live administration, outside today's plan too, holds its passages back,
   over the author's whole context (the neighbours).
-* **F5** a deferral for the power or the plan is retried, never decided twice.
-* **F6** the daily cap is spent when a build starts (a resumed one included); the rich worker
+* a deferral for the power or the plan is retried, never decided twice.
+* the daily cap is spent when a build starts (a resumed one included); the rich worker
   checks the render minutes.
-* **F7** the judge, a quick build's requests and a prebuild's rich job yield to foreground work;
+* the judge, a quick build's requests and a prebuild's rich job yield to foreground work;
   a prebuild's rich job in flight holds the next prebuild.
-* **F8** the lesson trigger builds only planned visuals (TE1's real plans carry none).
-* **F9** outcomes read only what happened before the horizon; an ask is the same request.
-* **F10** a speculative rich-only prebuild shows no pending or failure line.
-* **F11** the Reader hears that a prebuild is coming; unpressed prebuilt lines keep to the cue budget.
-* **F12** an unknown Linux power inventory is not mains.
-* **F13** the gap judge's verdict is a ``judgment_ledger`` row.
-* **F14** known tokens move the plan load; a build's expected requests are measured.
-* **F15** ``figures.prefetch_enabled`` is on by default (Q21); the suite's env keeps hooks inert.
+* the lesson trigger builds only planned visuals (the Teacher's real plans carry none).
+* outcomes read only what happened before the horizon; an ask is the same request.
+* a speculative rich-only prebuild shows no pending or failure line.
+* the Reader hears that a prebuild is coming; unpressed prebuilt lines keep to the cue budget.
+* an unknown Linux power inventory is not mains.
+* the gap judge's verdict is a ``judgment_ledger`` row.
+* known tokens move the plan load; a build's expected requests are measured.
+* ``figures.prefetch_enabled`` is on by default; the suite's env keeps hooks inert.
 
 Fakes only: the judge, the authors, the renderer and the power reader are injected; no model is reached.
 """
@@ -78,7 +78,7 @@ def _rich_rig(tmp_path, monkeypatch, answers, rich_answers=None) -> _Rig:
 
 
 # ---------------------------------------------------------------------------
-# F1: retries revalidate the prompt's passages
+# retries revalidate the prompt's passages
 # ---------------------------------------------------------------------------
 
 def test_f1_a_section_judge_retry_is_not_sent_once_a_block_is_held_out(tmp_path, monkeypatch):
@@ -120,7 +120,7 @@ def test_f1_a_gap_judge_retry_is_not_sent_once_its_passage_is_held_out(tmp_path,
 
 
 # ---------------------------------------------------------------------------
-# F2: never metered, as configured now
+# never metered, as configured now
 # ---------------------------------------------------------------------------
 
 def test_f2_a_quick_prebuild_on_a_metered_author_route_sends_nothing(tmp_path):
@@ -147,7 +147,7 @@ def test_f2_a_queued_prebuild_rich_job_is_not_sent_once_its_route_is_metered(tmp
 
 
 # ---------------------------------------------------------------------------
-# F3: recovery keeps a prebuild a prebuild
+# recovery keeps a prebuild a prebuild
 # ---------------------------------------------------------------------------
 
 def test_f3_a_recovered_prebuild_intent_keeps_its_guards(tmp_path, monkeypatch):
@@ -167,7 +167,7 @@ def test_f3_a_recovered_prebuild_intent_keeps_its_guards(tmp_path, monkeypatch):
 
 
 # ---------------------------------------------------------------------------
-# F4: live administrations, outside the plan, over the whole author context
+# live administrations, outside the plan, over the whole author context
 # ---------------------------------------------------------------------------
 
 def test_f4_a_cold_items_passage_and_its_neighbours_are_never_prebuilt(tmp_path, monkeypatch):
@@ -225,7 +225,7 @@ def test_f4_a_build_rechecks_the_protection_before_it_starts(tmp_path, monkeypat
 
 
 # ---------------------------------------------------------------------------
-# F5: deferrals are retried
+# deferrals are retried
 # ---------------------------------------------------------------------------
 
 @pytest.mark.parametrize("deferral", ["deferred_power", "deferred_plan"])
@@ -253,7 +253,7 @@ def test_f5_a_deferred_decision_is_built_once_the_condition_clears(tmp_path, def
 
 
 # ---------------------------------------------------------------------------
-# F6: caps when work starts
+# caps when work starts
 # ---------------------------------------------------------------------------
 
 def test_f6_a_resumed_build_spends_todays_cap(tmp_path):
@@ -287,7 +287,7 @@ def test_f6_a_prebuilds_rich_job_checks_the_render_minutes_when_it_starts(tmp_pa
 
 
 # ---------------------------------------------------------------------------
-# F7: yielding and one pipeline at a time
+# yielding and one pipeline at a time
 # ---------------------------------------------------------------------------
 
 def test_f7_the_judge_waits_for_foreground_work(tmp_path, monkeypatch):
@@ -343,7 +343,7 @@ def test_f7_a_prebuilds_rich_job_in_flight_holds_the_next_prebuild_and_the_judge
 
 
 # ---------------------------------------------------------------------------
-# F8: only planned visuals, through TE1's real plan
+# only planned visuals, through the Teacher's real plan
 # ---------------------------------------------------------------------------
 
 def test_f8_a_te1_lesson_plan_has_no_planned_visual_so_nothing_is_prebuilt(tmp_path):
@@ -366,7 +366,7 @@ def test_f8_a_te1_lesson_plan_has_no_planned_visual_so_nothing_is_prebuilt(tmp_p
 
 
 # ---------------------------------------------------------------------------
-# F9: outcomes bounded by the horizon; asks by request identity
+# outcomes bounded by the horizon; asks by request identity
 # ---------------------------------------------------------------------------
 
 def test_f9_an_open_after_the_horizon_is_not_an_outcome(tmp_path):
@@ -412,7 +412,7 @@ def test_f9_an_ask_is_the_same_request_before_the_horizon(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# F10: speculation invisible until useful
+# speculation invisible until useful
 # ---------------------------------------------------------------------------
 
 def test_f10_a_rich_only_prebuild_shows_no_pending_or_failure_line(tmp_path, monkeypatch):
@@ -433,7 +433,7 @@ def test_f10_a_rich_only_prebuild_shows_no_pending_or_failure_line(tmp_path, mon
 
 
 # ---------------------------------------------------------------------------
-# F11: the Reader hears of a prebuild to come; the cue budget
+# the Reader hears of a prebuild to come; the cue budget
 # ---------------------------------------------------------------------------
 
 def test_f11_reader_figures_says_a_prebuild_is_coming_until_it_lands(tmp_path):
@@ -445,7 +445,7 @@ def test_f11_reader_figures_says_a_prebuild_is_coming_until_it_lands(tmp_path):
     from learnloop_sidecar.prefetch_runtime import PrefetchRuntime
 
     runtime = PrefetchRuntime()
-    runtime._running = True  # re-review F18: an unstarted decision is coming while a pass runs
+    runtime._running = True  # an unstarted decision is coming while a pass runs
     ctx.figure_prefetch = runtime
     assert call(ctx, "reader.figures", {"extractionId": EXTRACTION}).get("prefetchPending") is True
     PF.run_trigger(env_for(vault, repository, author=author), PF.Trigger("offer", "tutor:q", blocks=()))
@@ -474,7 +474,7 @@ def test_f11_unpressed_prebuilt_lines_keep_to_the_cue_budget(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# F12: an unknown inventory is not mains
+# an unknown inventory is not mains
 # ---------------------------------------------------------------------------
 
 def test_f12_an_unknown_linux_power_inventory_fails_closed(tmp_path):
@@ -497,7 +497,7 @@ def test_f12_an_unknown_linux_power_inventory_fails_closed(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# F13: the gap judge's judgment
+# the gap judge's judgment
 # ---------------------------------------------------------------------------
 
 def test_f13_the_gap_judges_verdict_is_a_judgment_ledger_row_once(tmp_path):
@@ -517,7 +517,7 @@ def test_f13_the_gap_judges_verdict_is_a_judgment_ledger_row_once(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# F14: tokens and measured incremental load
+# tokens and measured incremental load
 # ---------------------------------------------------------------------------
 
 def test_f14_known_tokens_move_the_load_and_missing_tokens_count_as_an_average_request():
@@ -552,7 +552,7 @@ def test_f14_a_builds_expected_requests_are_measured(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# F15: on by default; the suite keeps the hooks inert
+# on by default; the suite keeps the hooks inert
 # ---------------------------------------------------------------------------
 
 def test_f15_figures_ahead_of_need_are_on_by_default_and_the_suite_keeps_hooks_inert(tmp_path):
@@ -572,7 +572,7 @@ def test_f15_figures_ahead_of_need_are_on_by_default_and_the_suite_keeps_hooks_i
 
 
 # ===========================================================================
-# Codex re-review (F1 reopened, F16-F18)
+# Revalidation on the vault loaded now, the switch after a wait, plan waits, pending lines
 # ===========================================================================
 
 def _newer_snapshot_holds(monkeypatch, newer, spans: set[str]) -> None:
@@ -735,7 +735,7 @@ def test_f17_a_speculative_prebuilds_plan_wait_is_retried_by_the_reader_read(tmp
                              spawn_rich=_rich_spawner(ctx, ctx.vault, granted=False))
     (job,) = repository.ingest_jobs_by_types(["figure_rich"])
     assert job["status"] == "failed" and job["error"]["code"] == RICH.WAITING_FOR_PLAN
-    assert FL.rich_pending(ctx.vault, repository, EXTRACTION) == []  # still invisible (F10)
+    assert FL.rich_pending(ctx.vault, repository, EXTRACTION) == []  # still invisible
     assert FL.prefetch_plan_waits(ctx.vault, repository, EXTRACTION) == [job["id"]]
     listed = call(ctx, "reader.figures", {"extractionId": EXTRACTION})
     assert retried == [job["id"]] and listed.get("richPending") == []
@@ -796,8 +796,8 @@ def test_f18_a_prebuilds_rich_job_is_pending_on_mains_only(tmp_path, monkeypatch
 
 
 # ---------------------------------------------------------------------------
-# Landing ruling R1 (final verify F18): a speculative fuller version whose rich
-# intent is not queued is pending only while background admission would start it
+# A speculative fuller version whose rich intent is not queued is pending only
+# while background admission would start it
 # ---------------------------------------------------------------------------
 
 def _unqueued_prebuild_intent(tmp_path, monkeypatch) -> _Rig:
@@ -865,8 +865,8 @@ def test_r1_a_queued_speculative_fuller_is_marked_speculative(tmp_path, monkeypa
 
 
 # ---------------------------------------------------------------------------
-# Landing ruling R5: the lesson trigger prebuilds P4b's real planned visual as the
-# very request the lesson's step makes, so delivery reuses it with no author call
+# The lesson trigger prebuilds the lesson plan's real planned visual as the very
+# request the lesson's step makes, so delivery reuses it with no author call
 # ---------------------------------------------------------------------------
 
 def test_r5_a_planned_visual_is_prebuilt_and_the_lesson_step_reuses_it_with_no_author_call(tmp_path):
@@ -881,7 +881,7 @@ def test_r5_a_planned_visual_is_prebuilt_and_the_lesson_step_reuses_it_with_no_a
     state = load_state(repository, lesson_id)
     planned = PF.planned_visual(state.plans[-1]["outline"][0])
     assert planned is not None and planned["goal"] == GOAL
-    # The candidate is P4b's own request for that node (same goal and grounding keys).
+    # The candidate is the lesson's own request for that node (same goal and grounding keys).
     lesson_request = TV.figure_request(state, {"goal": planned["goal"], "anchors": planned["anchors"], "node": "n1",
                                                "planned": True}, caller=None)
     vault = load_vault(paths.root)
