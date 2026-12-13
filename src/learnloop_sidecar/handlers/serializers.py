@@ -12,6 +12,7 @@ from learnloop.db.repositories import MasteryState, PracticeItemState, Repositor
 from learnloop.db.stores.attempts import GradingEvidenceRecord
 from learnloop.curriculum.confusable_concepts import learner_observed_confusable_concepts
 from learnloop.attempts.grading import resolved_rubric
+from learnloop.attempts.lesson_priming import recorded_lesson_reply_primed
 from learnloop.learner.mastery import display_mastery, sigmoid
 from learnloop.learner.mastery_step_attribution import explain_mastery_step
 from learnloop.scheduling.scheduler import (
@@ -1029,6 +1030,9 @@ def feedback_bundle(
             # solution. The total is the audit trail for that reclassification.
             "auto_primed": auto_primed_total is not None,
             "auto_primed_reveal_total": auto_primed_total,
+            # Lesson replies the learner had not opened decided the priming (the fact recorded when the answer was
+            # decided, never re-derived, so a reload says the same): the feedback says so instead of "shown".
+            "lesson_reply_primed": recorded_lesson_reply_primed(debug_payload),
             # Non-null only when this attempt WAS the unassisted check for an
             # earlier assisted repair. Announced after the grade, never before.
             "cold_check_result": _cold_check_result(vault, repository, attempt),
@@ -1113,7 +1117,8 @@ HELD_ATTEMPT_FIELDS = frozenset({
     "learner_answer_md", "learner_explanation_md", "rubric_score", "max_points", "correctness", "grader_confidence",
     "grading_source", "fallback_reason", "manual_review_reason", "fsrs_rating", "next_due_at", "surprise",
     "mastery_before", "mastery_after", "mastery_step", "feedback_shown_count", "feedback_first_shown_at",
-    "feedback_last_shown_at", "primed", "auto_primed", "auto_primed_reveal_total", "followup_source",
+    "feedback_last_shown_at", "primed", "auto_primed", "auto_primed_reveal_total", "lesson_reply_primed",
+    "followup_source",
     "followup_rating", "followup_queued", "question_hint_equivalents", "diagnosis_status",
 })
 

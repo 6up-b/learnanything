@@ -448,6 +448,8 @@ def get_practice_item(ctx: SidecarContext, params: ServePracticeItemInput) -> di
                                                 practice_item_id=item.id)
         if open_randomized_check(PlanEnv(vault=vault, repository=repository), item.id, presentation_id=restored):
             detail["noHelp"] = True
+    if params.session_id is not None:
+        _say_lesson_reply(vault, repository, item, detail, session_id=params.session_id)
     detail["elicitation"] = (
         None
         if params.session_id is None
@@ -468,6 +470,75 @@ def get_practice_item(ctx: SidecarContext, params: ServePracticeItemInput) -> di
         # fails because of it or changes because of it.
         _schedule_approach_map(ctx, vault, repository, item.id)
     return detail
+
+
+def _say_lesson_reply(vault, repository, item, detail: dict[str, Any], *, session_id: str) -> None:
+    """``lessonReplyLine`` on a session serve: unopened lesson replies alone make this answer practice
+    (``learnloop_sidecar.lesson_reply_line``). Where the serve's own sentence says "you've seen this answer" (a Check
+    once made practice; a withdrawn cold follow-up's message), that sentence names the reply instead, and the screen
+    shows no second line for it. Changes no decision, administration or record."""
+
+    from learnloop import serve_eligibility
+    from learnloop.intent.checks import LESSON_REPLY_PRACTICE_BANNER, PRACTICE_BANNER
+    from learnloop_sidecar import lesson_reply_line as LRL
+    from learnloop_sidecar.handlers.queue import LESSON_REPLY_WITHDRAWN_MESSAGE
+
+    check = detail.get("intentCheck")
+    line = not LRL.excluded(item, assessment_hold=detail.get("assessment_hold"), intent_check=check,
+                            cold_followup=detail.get("active_followup_kind") is not None,
+                            no_help=bool(detail.get("noHelp"))) and LRL.covered_by_new_replies(
+        vault, repository, item.id, session_id=session_id)
+    detail["lessonReplyLine"] = line
+    if not line:
+        return
+    if check is not None and check.get("banner") == PRACTICE_BANNER:
+        detail["intentCheck"] = {**check, "banner": LESSON_REPLY_PRACTICE_BANNER}
+    eligibility = detail.get("eligibility")
+    if eligibility is not None and eligibility.get("reason") == serve_eligibility.COLD_CHECK_ANSWER_SHOWN:
+        detail["eligibility"] = {**eligibility, "message": LESSON_REPLY_WITHDRAWN_MESSAGE}
+
+
+class LessonReplyLineInput(ParamsModel):
+    practice_item_id: str
+    session_id: str | None = None
+
+
+@method("practice.lesson_reply_line", LessonReplyLineInput)
+def practice_lesson_reply_line(ctx: SidecarContext, params: LessonReplyLineInput) -> dict[str, Any]:
+    """The practice screen's re-read of ``lessonReplyLine`` (on returning from the lesson, or to the window): the same
+    answer the serve gave, read again, serving nothing (no claim, no administration, no served record)."""
+
+    from learnloop.clock import SystemClock
+    from learnloop.content.sources.exam_material import held_item
+    from learnloop.intent.checks import cold_followup_view, served_check
+    from learnloop_sidecar import lesson_reply_line as LRL
+
+    vault, repository = ctx.require_vault()
+    item = vault.practice_items.get(params.practice_item_id)
+    if item is None:
+        raise SidecarError("not_found", f"Practice item {params.practice_item_id} not found.")
+    now = SystemClock().now()
+    check = served_check(vault, repository, item.id, now=now) or cold_followup_view(vault, repository, item.id, now=now)
+    line = not LRL.excluded(item, assessment_hold=held_item(repository, item.id), intent_check=check,
+                            cold_followup=any(repository.active_followup_task_for_item(item.id, kind=kind) is not None
+                                              for kind in ("cold_retry", "certification_cold_probe")),
+                            no_help=_randomized_check(ctx, vault, repository, item.id, params.session_id)
+                            ) and LRL.covered_by_new_replies(vault, repository, item.id, session_id=params.session_id)
+    return versioned({"lessonReplyLine": line})
+
+
+def _randomized_check(ctx: SidecarContext, vault, repository, practice_item_id: str, session_id: str | None) -> bool:
+    """The serve's ``noHelp`` read again: on a device, the day's randomized check is answered with no help."""
+
+    if session_id is None or ctx.request_origin is None:
+        return False
+    from learnloop.daily_plan.engine import PlanEnv, open_randomized_check
+    from learnloop_sidecar.handlers.sessions import checkpoint_plan_presentation
+
+    restored = checkpoint_plan_presentation(repository.fetch_session_checkpoint(session_id),
+                                            practice_item_id=practice_item_id)
+    return open_randomized_check(PlanEnv(vault=vault, repository=repository), practice_item_id,
+                                 presentation_id=restored)
 
 
 def _schedule_approach_map(ctx: SidecarContext, vault, repository, practice_item_id: str) -> None:

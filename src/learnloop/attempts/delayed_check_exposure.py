@@ -12,7 +12,7 @@ It sits in the attempts package, below the serving doors, because an answer must
 
 from __future__ import annotations
 
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from typing import Any
 
 from learnloop.attempts.reveal_ledger import production_admissibility, production_reveal_ids
@@ -201,6 +201,167 @@ def answer_provenance(repository: Any, item_id: str, *, at: str,
     return None
 
 
+@dataclass(frozen=True)
+class Branch:
+    """One branch of the exposure rule as read: whether it holds, what it counted (reveal rows, or for re-teaching
+    another lesson's checks) and, for the topic sum, its total."""
+
+    holds: bool
+    ids: tuple[str, ...] = ()
+    total: float | None = None
+
+
+@dataclass(frozen=True)
+class ExposureReading:
+    """Every branch of :func:`topic_exposure`'s rule read at once, each with what it counted, in the rule's order: a
+    row on the check's own item; the topic's rows summed against the threshold (the committing lesson's own displays
+    left out while it was open); after the lesson's close, the ledger's admissibility; another lesson checking the
+    topic. Every branch is read whichever holds first, so two readings can be compared branch by branch."""
+
+    own_item: Branch
+    topic: Branch
+    after_close: Branch
+    retaught: Branch
+    #: The reveal verdicts the reads applied (in scope and window).
+    verdict_ids: tuple[str, ...]
+    at: str
+    since: str
+    lesson_end: str
+
+    @property
+    def reason(self) -> str | None:
+        """The rule's answer: the first branch that holds (``topic_exposure``'s reason on the same reads)."""
+
+        if self.own_item.holds or self.topic.holds or self.after_close.holds:
+            return ANSWER_SHOWN_SINCE
+        return RETAUGHT_SINCE if self.retaught.holds else None
+
+    @property
+    def holding(self) -> tuple[str, ...]:
+        names = ("own_item", "topic", "after_close", "retaught")
+        return tuple(name for name in names if getattr(self, name).holds)
+
+
+def exposure_reading(repository: Any, *, item_id: str, learning_object_id: str, lesson_id: str, since: str, now: str,
+                     submission: tuple[str | None, str | None] | None = None, knowledge: Any = None,
+                     leave_out: frozenset[str] = frozenset(),
+                     leave_out_checks: frozenset[str] = frozenset()) -> ExposureReading:
+    """:func:`topic_exposure`'s rule as an :class:`ExposureReading`, reading only (it writes nothing and never reads
+    the check's recorded events). ``leave_out`` names reveal rows and ``leave_out_checks`` other lessons' checks
+    removed from every branch: with them, the reading asks whether those rows decided the exposure (left empty, it is
+    the rule itself)."""
+
+    from learnloop.serve_eligibility import (
+        AUTO_PRIME_REVEAL_THRESHOLD,
+        disclosure_identity,
+        is_own_disclosure,
+        read_answer_shown,
+    )
+
+    def own(row: Any) -> bool:
+        if str(row.get("practice_item_id") or "") != str(item_id):
+            return False
+        if submission is not None:
+            return is_own_disclosure(row, submission[0], submission[1])
+        return disclosure_identity(row) is not None
+
+    def left_out(row: Any) -> bool:
+        return str(row.get("id") or "") in leave_out
+
+    def ids(rows: Any) -> tuple[str, ...]:
+        return tuple(value for row in rows if (value := str(row.get("id") if isinstance(row, dict)
+                                                             else getattr(row, "id", "") or "")))
+
+    with repository.connection() as connection:
+        row = connection.execute("SELECT closed_at FROM lessons WHERE id = ?", (lesson_id,)).fetchone()
+        checks = [str(found[0]) for found in connection.execute(
+            "SELECT id FROM lesson_checks WHERE learning_object_id = ? AND lesson_id != ? AND created_at > ? "
+            "AND created_at <= ? ORDER BY created_at, id", (learning_object_id, lesson_id, since, now))]
+    closed = str(row[0]) if row and row[0] else None
+    lesson_end = min(closed, now) if closed else now
+    on_item = read_answer_shown(repository, practice_item_id=item_id, since=since, until=now,
+                                rule=lambda row: not own(row) and not left_out(row), knowledge=knowledge)
+    lesson_basis = f"lesson:{lesson_id}"
+    during = read_answer_shown(repository, practice_item_id=item_id, learning_object_id=learning_object_id,
+                               since=since, until=lesson_end,
+                               rule=lambda row: (row.get("basis") or "") != lesson_basis and not own(row)
+                               and not left_out(row), knowledge=knowledge)
+    after = Branch(holds=False)
+    if closed is not None and closed < now:
+        window = {"practice_item_id": item_id, "learning_object_id": learning_object_id, "produced_at": now,
+                  "since": max(closed, since), "exempt": lambda row: own(row) or left_out(row), "knowledge": knowledge}
+        after = Branch(holds=not production_admissibility(repository, **window).admissible,
+                       ids=production_reveal_ids(repository, **window))
+    kept_checks = tuple(check for check in checks if check not in leave_out_checks)
+    return ExposureReading(
+        own_item=Branch(holds=on_item.any_shown, ids=ids(on_item.rows)),
+        topic=Branch(holds=during.reaches(AUTO_PRIME_REVEAL_THRESHOLD), ids=ids(during.rows), total=during.total),
+        after_close=after, retaught=Branch(holds=bool(kept_checks), ids=kept_checks),
+        verdict_ids=tuple(dict.fromkeys((*on_item.verdict_ids, *during.verdict_ids))),
+        at=now, since=since, lesson_end=lesson_end)
+
+
+def answer_lesson_priming(repository: Any, item_id: str, *, at: str,
+                          submission: tuple[str | None, str | None] | None = None,
+                          knowledge: Any = None) -> Any:
+    """For an answer whose own reads found its generated check exposed: whether lesson replies the learner had not
+    opened as of ``at`` decided that, as a ``lesson_priming.PrimingFact``; None when the reading finds no exposure.
+
+    The rule is read again (:func:`exposure_reading`) without the lesson rows not opened (on the check's item or its
+    learning object since the commitment) and without other lessons' checks saved after their lesson was last opened.
+    It never reads the check's recorded events: an ``exposed`` recorded earlier (by a door, the worker or the serve)
+    ended the check for causes that event does not store, so such an answer is ``unknown``, and
+    :func:`answer_provenance`'s terminal branch is never taken here. Nothing is written.
+
+    Removing only rows keeps the rest of the rule fixed, so ``decided`` is sound whatever else counted. When the check
+    stays exposed without the unopened rows but a lesson among the candidates does not record its screen's intervals,
+    those rows might have been unopened too: ``unknown``."""
+
+    from learnloop import lesson_replies as LR
+    from learnloop.attempts import lesson_priming as LP
+    from learnloop.serve_eligibility import repository_knowledge, verdict_rows
+
+    with repository.connection() as connection:
+        rows = store.delayed_events(connection, item_id=item_id)
+    by_check: dict[tuple[str, str, str], dict[str, dict[str, Any]]] = {}
+    for row in rows:
+        by_check.setdefault((str(row["lesson_id"]), str(row["node_id"]), str(row["purpose"])), {})[
+            str(row["event"])] = row
+    for (lesson_id, _node_id, _purpose), events in by_check.items():
+        ready = events.get("ready")
+        if ready is None or ready.get("item_id") != item_id or ready.get("source") != "generated":
+            continue
+        if events.get("exposed") is not None:
+            return LP.UNKNOWN_FACT
+        learning_object_id = str(ready["learning_object_id"])
+        since = str((events.get("committed") or ready)["created_at"])
+        common = {"item_id": item_id, "learning_object_id": learning_object_id, "lesson_id": lesson_id,
+                  "since": since, "now": at, "submission": submission, "knowledge": knowledge}
+        if exposure_reading(repository, **common).reason is None:
+            return None
+        candidates = [row for row in [
+            *repository.reveal_events_for_target(practice_item_id=item_id, learning_object_id=learning_object_id,
+                                                 since=since, until=at),
+            *verdict_rows(repository, practice_item_id=item_id, learning_object_id=learning_object_id,
+                          knowledge=knowledge if knowledge is not None else repository_knowledge(repository))]
+            if LR.lesson_of(row.get("basis")) is not None]
+        with repository.connection() as connection:
+            checks = [(str(row[0]), str(row[1]), str(row[2])) for row in connection.execute(
+                "SELECT id, lesson_id, created_at FROM lesson_checks WHERE learning_object_id = ? AND lesson_id != ? "
+                "AND created_at > ? AND created_at <= ?", (learning_object_id, lesson_id, since, at)).fetchall()]
+            openings = LR.opening(connection, {*LP.lessons_in(candidates), *(lesson for _, lesson, _ in checks)}, at)
+        found = LP.unopened_rows(candidates, openings, at)
+        unopened_checks = {(check, lesson) for check, lesson, created_at in checks
+                           if openings.get(lesson, LR.NOT_JUDGED).unopened(created_at, at)}
+        if (found.ids or unopened_checks) and exposure_reading(
+                repository, **common, leave_out=found.ids,
+                leave_out_checks=frozenset(check for check, _ in unopened_checks)).reason is None:
+            return LP.PrimingFact(LP.DECIDED, tuple(sorted({*found.lessons, *(lesson for _, lesson in unopened_checks)})))
+        unjudged = found.unjudged or any(not openings.get(lesson, LR.NOT_JUDGED).judged for _, lesson, _ in checks)
+        return LP.UNKNOWN_FACT if unjudged else LP.PrimingFact(LP.NOT_DECIDED)
+    return None
+
+
 def record_answer_exposure(repository: Any, exposure: dict[str, Any], *, attempt_id: str, algorithm_version: str,
                            clock: Clock | None = None) -> bool:
     """The exposure an answer found, on the check's ledger with the attempt (``exposed``, at most once)."""
@@ -247,5 +408,5 @@ def record(vault: Any, repository: Any, exposure: dict[str, Any], attempt_id: st
                                   algorithm_version=vault.config.algorithms.algorithm_version, clock=clock)
 
 
-__all__ = ["ANSWER_SHOWN_SINCE", "RETAUGHT_SINCE", "answer_exposure", "answer_provenance", "for_live_answer", "primed_if_exposed",
-           "record", "record_answer_exposure", "topic_exposure"]
+__all__ = ["ANSWER_SHOWN_SINCE", "RETAUGHT_SINCE", "Branch", "ExposureReading", "answer_exposure",
+           "answer_lesson_priming", "answer_provenance", "exposure_reading", "for_live_answer", "primed_if_exposed", "record", "record_answer_exposure", "topic_exposure"]

@@ -59,6 +59,10 @@ REFUSED_BEFORE_GRADING = "refused_before_grading"
 ATTEMPT_RECORDED = "attempt_recorded"
 REFUSED_AT_APPLICATION = "refused_at_application"
 REFUSED_ON_RESEND = "refused_on_resend"
+#: The learner's words for a refusal before grading that lesson replies the learner had not opened decided (the
+#: decision taken again without them would have admitted the answer). Said in place of the refusal's own words, which
+#: would claim the answer was shown; it names no lesson.
+LESSON_REPLY_REFUSAL = "A new lesson reply covered this answer, so it can't count as your check on your own."
 #: The learner's words for a refusal at application that exposure committed while the answer was graded decided, when
 #: that exposure was a lesson's display. Said in place of the refusal's own words; nothing says what was shown.
 LATE_LESSON_REFUSAL = ("Your lesson covered this answer while it was being checked, so it can't count as your check on "
@@ -98,6 +102,8 @@ class _Tracker:
     refusal: _Observation | None = None
     #: The latest successful decision after admission (the application's own replaces any intermediate one).
     latest: _Observation | None = None
+    #: The first decision found this submission's admission already written: a resend of words already sent.
+    resend: bool = False
 
 
 _ACTIVE: ContextVar[_Tracker | None] = ContextVar("cold_outcomes_tracker", default=None)
@@ -224,6 +230,7 @@ def _admit(tracker: _Tracker, repository: Any, draft: Any, inputs: serve_eligibi
             door_exposed=bool(provenance and provenance["why"]), reveal_watermark=draft.reveal_watermark,
             admitted_at=utc_now_iso(clock), evidence_submission_id=getattr(draft, "evidence_submission_id", None))
         resolved = not created and store.has_disposition(repository.connection(), str(row["id"]))
+    tracker.resend = not created
     tracker.admission = _Admission(
         id=str(row["id"]), measurement_key=key, decision=str(row["decision"]),
         seen_reveals=frozenset(row["seen_reveal_ids"]), seen_checks=frozenset(row["seen_check_ids"]),
@@ -282,6 +289,14 @@ def late_refusal_words(observation: _Observation | None) -> str | None:
     return LATE_LESSON_REFUSAL
 
 
+def resent() -> bool:
+    """Whether the tracked submission's door found its admission already written (the same words sent again): a
+    refusal there keeps the door's own words, since what decided it may have come long after the first sending."""
+
+    tracker = _ACTIVE.get()
+    return tracker is not None and tracker.resend
+
+
 def record_applied(repository: Any, attempt_id: str, *, delayed_exposed: bool = False,
                    clock: Clock | None = None) -> None:
     """Inside the attempt's own transaction: its admission's disposition, ``attempt_recorded``, with the overlap facts
@@ -334,7 +349,7 @@ def _reveal_bases(connection: Any, ids: set[str]) -> Mapping[str, str]:
     return found
 
 
-__all__ = ["ADMISSIONS", "ADMITTED", "ATTEMPT_RECORDED", "DISPOSITIONS", "LATE_LESSON_REFUSAL",
+__all__ = ["ADMISSIONS", "ADMITTED", "ATTEMPT_RECORDED", "DISPOSITIONS", "LATE_LESSON_REFUSAL", "LESSON_REPLY_REFUSAL",
            "REFUSED_AT_APPLICATION", "REFUSED_BEFORE_GRADING", "REFUSED_ON_RESEND", "decide", "late_refusal_words",
            "lesson_names",
-           "first_live_decision", "measurement_key", "record_applied", "track", "tracked"]
+           "first_live_decision", "measurement_key", "record_applied", "resent", "track", "tracked"]

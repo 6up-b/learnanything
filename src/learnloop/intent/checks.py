@@ -50,6 +50,13 @@ PRACTICE_BANNER = (
     "Practice: you've seen this answer, so this one is practice, not your check on your own. "
     "Your check comes back later."
 )
+#: :data:`PRACTICE_BANNER` when lesson replies the learner has not had on screen are, on their own, what made the
+#: answer practice: the cause reworded (nothing says the learner saw it), the consequence kept. The serve's shell
+#: chooses it (``learnloop_sidecar.lesson_reply_line``); it names no lesson.
+LESSON_REPLY_PRACTICE_BANNER = (
+    "Practice: a new lesson reply covers this, so this one is practice, not your check on your own. "
+    "Your check comes back later."
+)
 #: The check's item is also measured under a stricter duty (a cold
 #: follow-up, a diagnostic): no help is promised, because none is offered.
 MEASURED_BANNER = "A check on your own: this one is measured on your own, so no help is offered."
@@ -250,6 +257,7 @@ __all__ = [
     "DUTY_COLD_FOLLOWUP",
     "DUTY_DIAGNOSTIC",
     "HELP_LADDER_HEADER",
+    "LESSON_REPLY_PRACTICE_BANNER",
     "MEASURED_BANNER",
     "PLAN_LINE",
     "PRACTICE_BANNER",
