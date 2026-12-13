@@ -1,8 +1,8 @@
-"""Daily-loop DL2: resolving an item's intent, the most recent choice wins (§5.3, G4).
+"""Intent: resolving an item's intent, the most recent choice wins.
 
 Every case runs through the real control (``apply_choice``) and the real
 scheduler (``serve_due_queue``); clocks advance between choices so "most
-recent" is a stored-time fact. "Check once" cases are the spec's §13 list.
+recent" is a stored-time fact. "Check once" cases are at the end.
 """
 
 from __future__ import annotations
@@ -167,7 +167,7 @@ def test_the_projected_cost_follows_the_recall_target(iv):
     assert (minutes["pause"].cost_minutes_per_day, minutes["pause"].cost_label) == (0.0, "no reviews")
 
 
-# -- "Check once" (§5.2; §13's DL2 list) ---------------------------------------
+# -- "Check once" --------------------------------------------------------------
 
 
 def test_check_once_on_an_uncommitted_item_serves_one_check_after_the_delay_then_nothing(iv):

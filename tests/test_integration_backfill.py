@@ -1,8 +1,8 @@
-"""D3's integration criterion applied to persisted blueprints (plan item 5.2).
+"""The integration admission criterion applied to persisted blueprints.
 
-D3 (spec_measurement_efficiency_v1 §6, sibling rule to D2) shipped at ingest;
-§5.8.3 recorded that it "does not repair existing vaults" because blueprints are
-vault content and no rebuild touches them. These tests pin the retroactive pass:
+Ingest applies the criterion, but it does not repair existing vaults, because
+blueprints are vault content and no rebuild touches them. These tests pin the
+retroactive pass:
 each arm of the criterion, the typed reason it produces, and the fact that the
 write side is diff-first because it edits hand-authored files.
 """
@@ -76,14 +76,14 @@ def _judge_one(paths):
     return verdict, report
 
 
-# -- D3 criterion 1: is the assembly failure nameable? -------------------------
+# -- Criterion 1: is the assembly failure nameable? ----------------------------
 
 
 def test_drop_when_the_integration_facet_duplicates_a_component(tmp_path):
     """The dominant shape on the measured vault: 14 of 19 components.
 
     The integration names the SAME facet as one of the recipe's own components, one
-    rung deeper. D3 requires the assembly failure to be "separately repairable" —
+    rung deeper. The criterion requires the assembly failure to be "separately repairable" —
     repairing this one is repairing that component's facet, so there is no distinct
     obligation and "omission is the correct output, not a gap".
     """
@@ -108,7 +108,7 @@ def test_drop_when_the_integration_facet_duplicates_a_component(tmp_path):
 def test_drop_when_fewer_than_two_binding_components(tmp_path):
     # "A learner could hold every all_of component and still fail" presupposes at
     # least two parts to assemble. `facilitating` components never gate anything
-    # (knowledge-model §8.2), so they do not count toward the two.
+    # in the knowledge model, so they do not count toward the two.
     paths = _write_recipe(
         create_basic_vault(tmp_path / "vault"),
         all_of=[
@@ -125,10 +125,10 @@ def test_drop_when_fewer_than_two_binding_components(tmp_path):
 
 
 def test_criterion_one_is_capability_independent(tmp_path):
-    # D3: "Absent (1), omit the component" — with no reference to the rung it
+    # "Absent (1), omit the component" — with no reference to the rung it
     # claimed. A duplicate-facet integration at an *observable* capability is still
-    # dropped, which is why the pass reports the one `method_selection` integration
-    # §5.8.3 highlighted rather than exempting it.
+    # dropped, which is why the pass reports a `method_selection` integration
+    # rather than exempting it.
     paths = _write_recipe(
         create_basic_vault(tmp_path / "vault"),
         all_of=[
@@ -143,11 +143,11 @@ def test_criterion_one_is_capability_independent(tmp_path):
     assert verdict.reason is IntegrationReason.FACET_DUPLICATES_COMPONENT
 
 
-# -- D3 criterion 2: is the capability observable? -----------------------------
+# -- Criterion 2: is the capability observable? --------------------------------
 
 
 def test_lower_when_coordination_is_unobservable_and_a_deeper_authorable_rung_exists(tmp_path):
-    """§5.8.3's "lowered to an observable rung" arm.
+    """The "lowered to an observable rung" arm.
 
     A real assembly (three distinct binding components, a fourth distinct facet as
     the integration), coordination unobservable, and the trajectory tip is still
@@ -174,11 +174,11 @@ def test_lower_when_coordination_is_unobservable_and_a_deeper_authorable_rung_ex
 
 
 def test_keep_and_flag_when_no_observable_rung_is_deeper_than_the_parts(tmp_path):
-    """The "genuinely coordination" arm, owed an A1 capstone (plan item 6.1).
+    """The "genuinely coordination" arm, owed a whole-task capstone.
 
     A component already sits at the trajectory tip, so lowering the integration
     would put it at or below a part it assembles — no longer an assembly claim at
-    all. §5.8.3 keeps these deliberately: the component "announces the obligation
+    all. The pass keeps these deliberately: the component "announces the obligation
     it creates rather than creating it silently".
     """
 
@@ -203,7 +203,7 @@ def test_keep_and_flag_when_no_observable_rung_is_deeper_than_the_parts(tmp_path
 
 def test_keep_when_the_capability_is_already_observable(tmp_path):
     # An integration at a default-trajectory capability is authorable by
-    # definition, so criterion 2 is satisfied and D3 has no complaint.
+    # definition, so criterion 2 is satisfied and the criterion has no complaint.
     paths = _write_recipe(
         create_basic_vault(tmp_path / "vault"),
         all_of=[
@@ -221,7 +221,7 @@ def test_keep_when_the_capability_is_already_observable(tmp_path):
 def test_coordination_becomes_keepable_once_an_instrument_observes_it(tmp_path):
     """Criterion 2 is measured, not assumed.
 
-    §5.8.2: "Zero of 55 items observe ``coordination``". Once an A1 whole-task
+    A measured vault had zero of 55 items observing ``coordination``. Once a whole-task
     capstone exists the same code stops lowering, with no flag flipped — which is
     what makes this a criterion rather than a policy.
     """
@@ -258,8 +258,8 @@ def test_coordination_becomes_keepable_once_an_instrument_observes_it(tmp_path):
 
 
 def test_out_of_vocabulary_capability_abstains(tmp_path):
-    # Unplaceable on the ladder: no lowering target is defined, and this is 3.1's
-    # `repair_blueprint_capability`, not D3's business.
+    # Unplaceable on the ladder: no lowering target is defined, and this is
+    # `repair_blueprint_capability`'s business, not the criterion's.
     paths = _write_recipe(
         create_basic_vault(tmp_path / "vault"),
         all_of=[
@@ -377,7 +377,7 @@ def test_apply_lowers_the_capability_in_place(tmp_path):
     assert integration.capability == "method_selection"
     assert integration.facet == "assembly_facet"
     # The cell survives (still one integration cell) but is now on the authorable
-    # trajectory — §5.8.3: the fix "does not move the reachable-cell count at all".
+    # trajectory: the fix does not move the reachable-cell count at all.
     after = analyze_contract_reachability(reloaded)
     assert after.integration_cell_count == 1
     assert [row.cell.capability for row in after.cells if row.cell.integration] == [
@@ -386,8 +386,8 @@ def test_apply_lowers_the_capability_in_place(tmp_path):
 
 
 def test_drop_removes_the_cell_without_moving_the_reachable_count(tmp_path):
-    """§5.8.3's measured shape: "it removes a third of the contract cells outright
-    — but it does not move the reachable-cell count at all"."""
+    """The measured shape: it removes a third of the contract cells outright, but it
+    does not move the reachable-cell count at all."""
 
     paths = _write_recipe(
         create_basic_vault(tmp_path / "vault"),

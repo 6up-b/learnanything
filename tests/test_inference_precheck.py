@@ -1,4 +1,4 @@
-"""Plan 8.1: static cells-converted precheck before building B1 or B3."""
+"""A static cells-converted precheck before building B1 or B3."""
 
 from __future__ import annotations
 

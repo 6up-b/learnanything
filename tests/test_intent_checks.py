@@ -1,11 +1,11 @@
-"""Daily-loop DL2: serving "Check once" (§5.2) and the Reader's DL2 requests (§18).
+"""The daily loop: serving "Check once" and the Reader's check requests.
 
 (a) the dated branch reads ``commitment_versions.due_hint`` when present and
-falls back to ``capture.test_me_later_days`` otherwise (RW6b depends on it);
+falls back to ``capture.test_me_later_days`` otherwise (the Reader's follow-ups depend on it);
 (b) the plan's ``check_once`` provider (``test_intent_plan.py`` covers the
 minutes bound); (c) a served check on your own: the cold banner, help never
-blocked with the ladder's header stating the consequence (D42), a header
-that locates nothing until feedback (D46, G61); (d) the way back after the
+blocked with the ladder's header stating the consequence, a header
+that locates nothing until feedback; (d) the way back after the
 measurement when the provenance carries inquiry roots or anchor spans.
 """
 
@@ -35,7 +35,7 @@ def iv(tmp_path):
 
 
 def _reader_check(iv, item_id, *, due_hint=None, provenance=None, at=NOW):
-    """A test_me_later commitment another path made (Reader "reconstruct", RW6b follow-ups)."""
+    """A test_me_later commitment another path made (Reader "reconstruct", the Reader's follow-ups)."""
 
     return C.create_commitment(
         iv.repository, action="test_me_later", intent_text="rebuild without the book",
@@ -124,7 +124,7 @@ def test_the_way_back_is_rendered_only_when_the_provenance_carries_it(iv):
     assert link["detail"] == "Mixture CDF → integration bounds"
     assert link["anchor_span_ids"] == ["sp_9"] and link["inquiry_root_event_ids"] == ["ev_1"]
     commitment_id = _reader_check(iv, "pi_b1", provenance=provenance)
-    # A reader follow-up is served only with its session digest (RW6b round 5, F17: fail closed).
+    # A reader follow-up is served only with its session digest (fail closed).
     from learnloop.db.stores import reader_digests as RDG
 
     with iv.repository.connection() as connection:

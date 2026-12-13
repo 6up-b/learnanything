@@ -1,23 +1,21 @@
-"""Daily-loop DL2 fix round 4 (orchestrator rulings on the verify of
-``8e0ca1875``, Codex job 20261020-021715-9JeVsu): the fail-first tests.
+""""Check once": the fail-first tests for three defects of the daily loop's intent planning.
 
-F13 (High): an assisted reconstruction (``reconstruction_after_walkthrough``,
-unprimed, no hints) satisfied a "Check once". R1: ``on_your_own`` is the
-activity policy's canonical assistance classification.
+An assisted reconstruction (``reconstruction_after_walkthrough``, unprimed, no
+hints) satisfied a "Check once". The rule: ``on_your_own`` is the activity
+policy's canonical assistance classification.
 
-F14 (Medium): teach-back composition (and ``pick_checks`` before it) could
-drop a due check on every build. R2: a due check survives composition and is
-planned within the plan's minutes; the only non-serve is minutes exhausted,
-recorded (the contract test builds plans at advancing clocks over randomized
-vaults).
+Teach-back composition (and ``pick_checks`` before it) could drop a due check
+on every build. The rule: a due check survives composition and is planned
+within the plan's minutes; the only non-serve is minutes exhausted, recorded
+(the contract test builds plans at advancing clocks over randomized vaults).
 
-F15 (Medium): a check that also carries a stricter measurement duty (a cold
-follow-up, an active diagnostic) promised help the duty then refused. R3: it
-is served under that duty, with a banner chosen server-side that promises no
-help; an on-your-own completion satisfies both.
+A check that also carries a stricter measurement duty (a cold follow-up, an
+active diagnostic) promised help the duty then refused. The rule: it is served
+under that duty, with a banner chosen server-side that promises no help; an
+on-your-own completion satisfies both.
 
-The behaviour tests ran against ``8e0ca1875`` and failed for the reasons the
-findings give; the controls passed (counts in
+The behaviour tests ran against ``8e0ca1875`` and failed for the reasons given
+here; the controls passed (counts in
 ``docs/reviews/daily-loop-dl2-codex-review.md``). Fakes only; no model is
 ever called.
 """
@@ -53,7 +51,7 @@ from tests.intent_fix_round4_helpers import _as_teach_back, _never_worth_its_min
 ASSISTED_TYPES = {"hinted_attempt", "guided_walkthrough", "reconstruction_after_walkthrough"}
 
 
-# -- F13 / R1: the canonical assistance classification -------------------------------------------
+# -- the canonical assistance classification -----------------------------------------------------
 
 
 @pytest.mark.parametrize("attempt_type", SUPPORTED_ATTEMPT_TYPES)
@@ -129,7 +127,7 @@ def test_f13_an_independent_attempt_still_answers(tmp_path):
     assert settle_answered_checks(iv.vault, iv.repository, clock=later) == [commitment]
 
 
-# -- F14 / R2: a due check survives composition and is planned within the minutes ------------------
+# -- a due check survives composition and is planned within the minutes ----------------------------
 
 
 def test_f14_an_item_check_on_a_teach_back_survives_composition(tmp_path, monkeypatch):
@@ -190,7 +188,7 @@ def test_f14_a_due_check_is_planned_first_within_the_minutes(tmp_path):
     assert "pi_c2" in {item.practice_item_id for item in record.items()}
     (row,) = record.split["checks"]
     assert row["practice_item_id"] == "pi_c2"
-    # A scheduled check in the maintain lane, not a request (§5.2, §6.1).
+    # A scheduled check in the maintain lane, not a request.
     assert record.split["requested"] == []
     (planned,) = [item for item in record.items() if item.practice_item_id == "pi_c2"]
     assert planned.lane == "maintain" and planned.check_kind == "check_once"
@@ -205,7 +203,7 @@ def test_f14_a_check_the_minutes_cannot_hold_is_recorded_not_silent(tmp_path):
     assert miss["practice_item_id"] == "pi_c2" and miss["reason"] == "plan_minutes_exhausted"
 
 
-# -- F14 contract: randomized vaults, plans at advancing clocks --------------------------------------
+# -- the due-check contract: randomized vaults, plans at advancing clocks ----------------------------
 
 BUILDS = 6
 
@@ -260,7 +258,7 @@ def _random_vault(root, rng: random.Random):
 
 @pytest.mark.parametrize("seed", range(16))
 def test_f14_contract_a_due_check_is_planned_within_n_builds_or_every_miss_says_minutes(tmp_path, seed, monkeypatch):
-    """R2's contract: over randomized vaults (item or LO checks, teach-backs
+    """The due-check contract: over randomized vaults (item or LO checks, teach-backs
     never worth their minutes, standing and recent exposure, due reviews
     competing for the maintain share) and plans built at advancing clocks
     with random budgets, the commitment's item is planned within
@@ -289,7 +287,7 @@ def test_f14_contract_a_due_check_is_planned_within_n_builds_or_every_miss_says_
         assert reasons == {"plan_minutes_exhausted"}, (seed, build, unplanned)
 
 
-# -- F15 / R3: a check under a stricter measurement duty -------------------------------------------------
+# -- a check under a stricter measurement duty -----------------------------------------------------------
 
 MEASURED = "measured on your own"
 
@@ -312,7 +310,7 @@ def test_f15_a_check_under_an_active_diagnostic_is_served_under_that_duty(tmp_pa
 
 
 def test_f15_a_seen_check_with_a_cold_follow_up_stays_practice(tmp_path):
-    """Control: a check whose answer was seen is practice (F3) whatever else
+    """Control: a check whose answer was seen is practice whatever else
     the item carries; the measured banner would claim a check it cannot be."""
 
     iv = make_intent_vault(tmp_path / "vault")
@@ -329,7 +327,7 @@ def test_f15_a_seen_check_with_a_cold_follow_up_stays_practice(tmp_path):
 
 
 def test_f15_an_ordinary_check_still_offers_help(tmp_path):
-    """Control: no other duty, the D42 banner and ladder header."""
+    """Control: no other duty, the check's own banner and ladder header."""
 
     iv = make_intent_vault(tmp_path / "vault")
     iv.choose("practice_item", "pi_b1", "check_once", NOW)
@@ -363,8 +361,8 @@ def _real_now():
 
 def test_f15_the_serve_chooses_the_variant_server_side_and_one_completion_satisfies_both(side):
     """The practice item's serve, when the item has a due cold follow-up, is
-    the check's cold view with the help ladder (Reader CA2 never withholds
-    help on a cold follow-up); an on-your-own answer completes the cold retry
+    the check's cold view with the help ladder (a cold follow-up never
+    withholds help); an on-your-own answer completes the cold retry
     and answers the check."""
 
     iv, context = side

@@ -1,12 +1,12 @@
-"""Daily-loop DL2 Codex re-review (job 20261020-003824-5riC17): the fail-first tests.
+"""The daily loop's intent planning: fail-first tests from its second review
+(``docs/reviews/daily-loop-dl2-codex-review.md``).
 
-F2 (the successor, reopened), F3 (a "Check once" answered under a sibling's
-hold, reopened) and F11 (an unavailable cold sibling suppressing the only
-servable candidate). Each test names its finding. The behaviour tests (the
-first eight) ran against ``a220306fb`` (the re-reviewed commit): six failed for
-the reason the finding gives and the two positive controls passed. The F2
-chain, gate, upgrade and new-vault pins name the new tag and have no
-predecessor to fail on. Fakes only; no model is ever called.
+Intent as the successor tag, a "Check once" answered under a sibling's hold,
+and an unavailable cold sibling suppressing the only servable candidate. The
+behaviour tests (the first eight) ran against ``a220306fb``: six failed for the
+reason their docstrings give and the two positive controls passed. The chain,
+gate, upgrade and new-vault pins name the new tag and have no predecessor to
+fail on. Fakes only; no model is ever called.
 """
 
 from __future__ import annotations
@@ -24,7 +24,6 @@ from learnloop.vault.yaml_io import read_yaml, write_yaml
 from tests.daily_plan_fakes import iso
 from tests.intent_fakes import ITEM_LO, NOW, make_intent_vault
 
-#: The predecessor: the newest tag below the intent successor on this branch.
 
 @pytest.fixture
 def iv(tmp_path):
@@ -62,11 +61,11 @@ def _cold_retry(iv, item_id, *, ref):
     )
 
 
-# -- F2: intent is the successor ---------------------------------------------------------------------
+# -- intent is the successor -------------------------------------------------------------------------
 
 
 def test_f2_a_paused_items_cold_retry_waits(tmp_path):
-    """The re-review's trigger: a paused item's pending cold retry waits (F1)."""
+    """A paused item's pending cold retry waits."""
 
     at_tag = make_intent_vault(tmp_path / "at_tag")
     _cold_retry(at_tag, "pi_a1", ref="mc_f2b")
@@ -91,7 +90,7 @@ def test_f2_the_intent_control_is_on(tmp_path):
     assert get_intent(_Ctx(at_tag), params)["enabled"] is True
 
 
-# -- F3: an attempt answers a check only when the check could be taken cold then ----------------------
+# -- an attempt answers a check only when the check could be taken cold then --------------------------
 
 
 def test_f3_an_attempt_under_a_siblings_hold_is_practice_not_the_check(iv):
@@ -127,7 +126,7 @@ def test_f3_a_cold_attempt_still_answers_the_check_its_own_feedback_notwithstand
     assert C.resolve_disposition(iv.repository, commitment) == "satisfied"
 
 
-# -- F11: candidates routine serving can never serve do not decide the check ----------------------------
+# -- candidates routine serving can never serve do not decide the check ---------------------------------
 
 
 def _exposed_a1_check(iv):
@@ -163,7 +162,7 @@ def test_f11_an_available_cold_sibling_is_still_preferred(iv):
     assert iv.serving(due_day).withhold_reason("pi_a1") == "intent_check_held"
 
 
-# -- F2: the tag and its upgrade ----------------------------------------------------------------------
+# -- the tag and its upgrade --------------------------------------------------------------------------
 
 
 def test_f2_the_chain_ends_at_the_intent_successor():
@@ -173,9 +172,7 @@ def test_f2_the_chain_ends_at_the_intent_successor():
         SUCCESSOR_CHAIN,
     )
 
-    # Adaptive difficulty AD2+AD3 (mvp-0.30) follows it, and the Reader workbench RW2d's field
-    # signals (mvp-0.31), RW7b's reading path (mvp-0.32), LP-min (a)'s claim fixes (mvp-0.33) and rebuild
-    # equivalence (mvp-0.34), Reader CA2 (mvp-0.35), the kept replaced claims (mvp-0.36) and mobile PR-4 (mvp-0.37, the latest) follow that; all keep it.
+    # Adaptive difficulty's mvp-0.30 follows it, and every later tag up to the latest keeps it.
     assert INTENT_ALGORITHM_VERSION == "mvp-0.29" == SUCCESSOR_CHAIN[19]
     assert LATEST_ALGORITHM_VERSION == SUCCESSOR_CHAIN[-1] == "mvp-0.87"
     assert SUCCESSOR_CHAIN[20] == "mvp-0.30"
@@ -188,7 +185,5 @@ def test_f2_new_vaults_start_at_the_successor_with_intent_live(tmp_path):
 
     init_vault(tmp_path / "fresh", clock=FrozenClock(NOW))
     config = load_vault(tmp_path / "fresh").config
-    # The latest successor (curriculum C1's mvp-0.40, after the cold-retry reschedule's mvp-0.38, mobile PR-4's mvp-0.37, the kept replaced
-    # claims' mvp-0.36, Reader CA2's mvp-0.35, rebuild equivalence's, LP-min (a)'s, RW7b's, RW2d's and adaptive
-    # difficulty's) keeps intent live.
+    # The latest successor keeps intent live.
     assert config.algorithms.algorithm_version == "mvp-0.87"

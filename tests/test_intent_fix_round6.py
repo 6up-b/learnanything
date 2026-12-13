@@ -1,7 +1,6 @@
-"""Daily-loop DL2 fix round 6 (orchestrator ruling on the verify of
-``1846cef39``, Codex job 20261020-133353-evoWmI): the fail-first tests.
+""""Check once": one feasibility gate, the fail-first tests.
 
-The ruling: ONE "Check once" feasibility gate
+ONE "Check once" feasibility gate
 (``scheduling.intent.serving.check_feasibility``), the same under the staged,
 mixture and DL1-pair policies, which every candidate passes before it can be
 selected or forced: held-out protection always (whatever
@@ -12,13 +11,13 @@ evaluated even under DL1's pair purely as a check gate. Every due,
 unanswered, unreplaced check is planned or recorded in ``checks_unplanned``
 with its reason and each refused candidate's key.
 
-F18 (High): held-out material became a check with ``held_out_selection``
-off. F19 (Medium): under DL1's pair a check bypassed the frame's
-``hard_exposure_collision``. F20 (Medium): a due check whose candidates the
-admission refused vanished with no recorded miss.
+The defects: held-out material became a check with ``held_out_selection``
+off; under DL1's pair a check bypassed the frame's
+``hard_exposure_collision``; a due check whose candidates the admission
+refused vanished with no recorded miss.
 
-The behaviour tests ran against ``1846cef39`` and failed for the reasons the
-findings give; the controls passed (counts in
+The behaviour tests ran against ``1846cef39`` and failed for the reasons given
+here; the controls passed (counts in
 ``docs/reviews/daily-loop-dl2-codex-review.md``). Fakes only: the mixture
 policy runs on a fake runtime with no model set up, the staged one with
 ``router.mode = "staged"``; no model is ever asked.
@@ -104,7 +103,7 @@ def _exam_reserved(monkeypatch, items):
     monkeypatch.setattr(serving_exclusions, "reserved_item_ids", lambda repository: set(found))
 
 
-# -- F18: held-out material is never a check, whatever held_out_selection says ---------------------
+# -- held-out material is never a check, whatever held_out_selection says --------------------------
 
 
 @pytest.mark.parametrize("name", POLICIES)
@@ -117,8 +116,8 @@ def test_f18_held_out_material_never_becomes_a_check_with_the_switch_off(tmp_pat
     miss = _miss(record, commitment)
     assert miss["reason"] == "refused_candidates"
     assert _keys(miss) == {("pi_c2", "held_out_material")}
-    # The switch keeps governing ordinary serving exactly as before: the
-    # uncommitted held-out item is still served with it off.
+    # The switch keeps governing ordinary serving: the uncommitted held-out
+    # item is still served with it off.
     assert "pi_b1" in iv.queue(DUE_DAY)
 
 
@@ -128,7 +127,7 @@ def test_f18_control_the_switch_on_still_withholds_ordinary_held_out_items(tmp_p
     assert "pi_b1" not in iv.queue(DUE_DAY)
 
 
-# -- F19: the frame's mandatory constraints gate a check under DL1's pair too ------------------------
+# -- the frame's mandatory constraints gate a check under DL1's pair too -----------------------------
 
 
 def _probe_iv(tmp_path, name):
@@ -187,7 +186,7 @@ def test_f19_dl1_pair_plans_are_otherwise_unchanged(tmp_path):
     assert "pi_c2" in _planned(record)
 
 
-# -- F20: every due check is planned or recorded with its reasons -------------------------------------
+# -- every due check is planned or recorded with its reasons ------------------------------------------
 
 
 @pytest.mark.parametrize("name", POLICIES)

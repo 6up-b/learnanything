@@ -1,6 +1,5 @@
-"""ING M3 — outline, unit selection, acquisition preview, build plan, and
-consent-gated extraction repair (spec_source_ingestion_v2 §3/§5.3/§8.6, §14 rows:
-outline determinism, consent, token budgets)."""
+"""Source ingestion: outline, unit selection, acquisition preview, build plan, and
+consent-gated extraction repair (outline determinism, consent, token budgets)."""
 
 from __future__ import annotations
 
@@ -99,7 +98,7 @@ Problem 1. Prove the triangle inequality.
 
 
 # --------------------------------------------------------------------------
-# §14 "Outline determinism: same extraction run → identical outline, zero agent runs"
+# Outline determinism: same extraction run → identical outline, zero agent runs
 # --------------------------------------------------------------------------
 
 
@@ -141,7 +140,7 @@ def test_approx_token_count_is_chars_over_four():
 
 
 # --------------------------------------------------------------------------
-# Unit selection persistence + re-anchor survival (§5.3)
+# Unit selection persistence + re-anchor survival
 # --------------------------------------------------------------------------
 
 
@@ -205,7 +204,7 @@ def test_reanchor_flags_unresolved_units_for_review(tmp_path):
 
 
 # --------------------------------------------------------------------------
-# Acquisition preview (§8.6.1) — no downloads/extraction/LLM
+# Acquisition preview — no downloads/extraction/LLM
 # --------------------------------------------------------------------------
 
 
@@ -292,13 +291,13 @@ def test_legacy_openrouter_audio_translation_preserves_consent_surface(tmp_path)
 
 
 # --------------------------------------------------------------------------
-# Build plan (§8.6.2) — §14 "Token budgets: preflight emits per-stage estimates"
+# Build plan — token budgets: preflight emits per-stage estimates
 # --------------------------------------------------------------------------
 
 
 def _config_with_provider(context_tokens=None, max_output_tokens=None) -> LearnLoopConfig:
     config = LearnLoopConfig()
-    # Canonical ingest routes to the workload-specific "chatgpt_medium" profile (T1).
+    # Canonical ingest routes to the workload-specific "chatgpt_medium" profile.
     config.ingest.providers["chatgpt_medium"] = IngestProviderLimits(
         context_tokens=context_tokens, max_output_tokens=max_output_tokens
     )
@@ -407,7 +406,7 @@ def test_build_plan_charts_per_run_budget_overrides(tmp_path):
 
 
 # --------------------------------------------------------------------------
-# Extraction health analysis (§2.5)
+# Extraction health analysis
 # --------------------------------------------------------------------------
 
 
@@ -444,7 +443,7 @@ def test_extraction_health_flags_method_differs_from_neighbors():
 
 
 # --------------------------------------------------------------------------
-# Consent-gated extraction repair (§2.5) — §14 consent rows
+# Consent-gated extraction repair — consent
 # --------------------------------------------------------------------------
 
 
@@ -499,7 +498,7 @@ def test_targeted_repair_records_consent_and_preserves_unaffected_hashes(tmp_pat
     result = job["result"]
     assert result["consent"] == consent  # provider/pages/consent recorded
     assert result["repaired_pages"] == [2]
-    # The child run links back to the parent (§2.3).
+    # The child run links back to the parent.
     child = runner.repo.get_extraction_run(result["repair_extraction_id"])
     assert child["parent_extraction_id"] == result["parent_extraction_id"]
     # Unaffected unit keeps its hash; the repaired unit gets a fresh one.
@@ -542,7 +541,7 @@ def test_declining_repair_leaves_a_usable_flagged_extraction(tmp_path):
 
 
 def test_plain_import_performs_no_external_egress(tmp_path):
-    # §14 consent row: plain Import must be reachable with NO external/repair path.
+    # Consent: plain Import must be reachable with NO external/repair path.
     # We drain an import batch through services that raise if any external LLM /
     # repair egress is attempted, and assert it still succeeds.
     class _Tripwire(RuntimeError):
@@ -572,7 +571,7 @@ def test_plain_import_performs_no_external_egress(tmp_path):
 
 def test_import_snapshots_build_plan_estimate_into_payload(tmp_path):
     # When a batch is started from a plan, the estimate snapshots into the job
-    # payload (§8.6.2 / §6.2). Exercised via the durable-jobs wrapper.
+    # payload. Exercised via the durable-jobs wrapper.
     from learnloop.content.pipeline.jobs import DurableIngestJobs
 
     repo = _repo(tmp_path)
@@ -621,7 +620,7 @@ def test_import_snapshots_pdf_engine_choice_into_payload(tmp_path):
     auto = jobs.enqueue_import([str(tmp_path / "scan.pdf")], pdf_engine="auto")
     assert "pdf_config" not in repo.ingest_jobs_for_batch(auto)[0]["payload"]
 
-    # A per-run "native" choice used to be dropped on the floor; it is an
+    # A per-run "native" choice must not be dropped on the floor: it is an
     # explicit engine like the others and joins the extraction identity.
     native = jobs.enqueue_import([str(tmp_path / "scan.pdf")], pdf_engine="native")
     assert repo.ingest_jobs_for_batch(native)[0]["payload"]["pdf_config"] == {"engine": "native"}

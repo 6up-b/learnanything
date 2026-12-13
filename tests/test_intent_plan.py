@@ -1,9 +1,9 @@
-"""Daily-loop DL2 in the finite plan (§5.2, §5.4, §6.1, §6.3, §7).
+"""Intent in the finite plan.
 
 The real scheduler feeds the real plan engine (``PlanEnv`` with no fake
-list). "Check once" items are scheduled checks in the maintain lane (DL1's
-``check_once`` kind), never requests-first; several due on one day are bounded
-by the plan's minutes, not a count (Reader §9.3 item 6, G27). Learn and
+list). "Check once" items are scheduled checks in the maintain lane (the
+plan's ``check_once`` kind), never requests-first; several due on one day are
+bounded by the plan's minutes, not a count. Learn and
 Master feed push; Keep and Light touch admit no new material; re-entry leaves
 Light touch out and orders by intent tier.
 """
@@ -71,7 +71,7 @@ def _many_checks_vault(tmp_path, count: int = 8):
     return vault, repository
 
 
-# Fix round 4 (R2): due checks are planned first within the minutes (the
+# Due checks are planned first within the minutes (the
 # estimator puts each at about 2.8 minutes, so three fit in 10; the other five
 # are recorded in ``checks_unplanned`` as minutes exhausted).
 @pytest.mark.parametrize("budget,at_most,at_least", [(10, 3, 2), (40, 8, 5)])
@@ -229,7 +229,7 @@ def test_the_reentry_panel_counts_active_intents_against_their_own_targets(tmp_p
 
 
 def test_an_assumed_lo_with_no_commitment_reads_as_keep_for_its_check(tmp_path):
-    """§5.6: an LO assumed known (not tested) with no commitment is Keep for
+    """An LO assumed known (not tested) with no commitment is Keep for
     its check (maintain lane, target 0.85); an explicit commitment wins."""
 
     from learnloop.daily_plan.engine import _Pool, _intent_views
@@ -248,4 +248,4 @@ def test_an_assumed_lo_with_no_commitment_reads_as_keep_for_its_check(tmp_path):
     views = _intent_views(env, built, ["lo_a", "lo_b", "lo_c"])
     assert views["lo_a"] == IntentView(choice="keep", disposition="active", recall_target=0.85)
     assert views["lo_b"].choice == "master" and views["lo_b"].recall_target == pytest.approx(0.92)
-    assert "lo_c" not in views  # uncommitted, not assumed: DL1's default view
+    assert "lo_c" not in views  # uncommitted, not assumed: the default view

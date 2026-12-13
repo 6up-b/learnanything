@@ -1,6 +1,6 @@
-"""Instruct hand-off IH7 (spec_instruct_handoff_v1 §7c): a lesson opened after a miss reads what the diagnosis points at.
+"""Instruct hand-off: a lesson opened after a miss reads what the diagnosis points at.
 
-The Nov 7 shape, synthetic: a decision-regions topic whose linked section is a short code listing, and a softmax
+A real trace's shape, synthetic: a decision-regions topic whose linked section is a short code listing, and a softmax
 confusion that chapter 3 discusses. Fakes only; no model call (the retrieval is keyword-only).
 """
 
@@ -155,8 +155,8 @@ class World:
 
     def ask(self, *, minutes: float = 2.0, kind: str = "lesson", lo: str = LO, preference_id: str = "pref_learn",
             attempt: str | None = None) -> str:
-        """IH3's "learn this": the learner's preference for a lesson on ``lo`` (the row the desktop's choice writes),
-        naming the attempt whose feedback it was tapped on (``attempt``), as ``learner_action.choose`` does."""
+        """The "learn this" choice: the learner's preference for a lesson on ``lo`` (the row the desktop's choice
+        writes), naming the attempt whose feedback it was tapped on (``attempt``), as ``learner_action.choose`` does."""
 
         stamp = (T0 + timedelta(minutes=minutes)).strftime("%Y-%m-%dT%H:%M:%SZ")
         _exec(self.repository,
@@ -210,7 +210,7 @@ def _diagnosed(world: World, **kwargs) -> str:
     return world.offer()
 
 
-# -- the Nov 7 shape -----------------------------------------------------------------------------------------------
+# -- a real trace's shape ------------------------------------------------------------------------------------------
 
 
 def test_a_softmax_confusion_brings_in_the_softmax_section_beside_the_linked_one(world):
@@ -408,7 +408,7 @@ def test_nothing_matching_the_confusion_means_an_unchanged_brief(world):
 
 def test_a_lesson_the_learner_started_is_unchanged(world):
     """A Reader selection and a typed topic open as ``learner_pick`` with no origin ref and no preference: nothing on
-    record links them to a miss. (IH3's "learn this" names its preference: decision 2's tests below.)"""
+    record links them to a miss. ("Learn this" names its preference: the tests of a lesson asked for, below.)"""
 
     _diagnosed(world)
     plain, _b, _r = world.brief(None, origin=None)
@@ -420,12 +420,12 @@ def test_a_lesson_the_learner_started_is_unchanged(world):
     assert "sources_follow" not in _open_payload(world.repository, view["lesson_id"])
 
 
-# -- a lesson the learner asked for (the owner's decision 2, Nov 9) --------------------------------------------------
+# -- a lesson the learner asked for ----------------------------------------------------------------------------------
 
 
 def test_a_lesson_asked_for_with_learn_this_reads_the_latest_miss_on_its_topic(world):
-    """"Yes, definitely use the latest miss on that topic": a ``learner_pick`` lesson from IH3's "learn this" loads the
-    sections matching the diagnosed confusion, beside the linked one, and the record names the request."""
+    """A ``learner_pick`` lesson from "learn this" uses the latest miss on that topic: it loads the sections matching
+    the diagnosed confusion, beside the linked one, and the record names the request."""
 
     attempt = world.miss()
     world.diagnose(attempt)
@@ -537,11 +537,11 @@ def test_a_learner_asked_lesson_with_no_diagnosed_miss_opens_as_before(world):
     assert _bytes(brief) == _bytes(plain) and record["status"] == "none"
 
 
-# -- review 3: the miss the learner asked from (M1) and one lesson per request (m3) ---------------------------------
+# -- the miss the learner asked from, and one lesson per request ----------------------------------------------------
 
 
 def test_learn_this_while_the_answers_diagnosis_is_pending_reads_no_older_miss_and_says_so(world):
-    """Review 3, M1 (R1): a diagnosed miss a month earlier, then the miss the learner is looking at, its diagnosis still
+    """A diagnosed miss a month earlier, then the miss the learner is looking at, its diagnosis still
     queued, and "learn this" on its feedback. The lesson opens without diagnosed sections (it never waits), and the
     record names the attempt it considered and why nothing was added. The month-old miss is not read."""
 
@@ -613,7 +613,7 @@ def test_an_attempt_on_another_topic_or_unknown_is_passed_over_by_name(world):
 
 
 def test_a_request_opens_one_lesson_and_a_second_opening_is_ignored_and_recorded(world):
-    """Review 3, m3 (R1b): the first opening consumes the request (its open turn names it); the same id five minutes or
+    """The first opening consumes the request (its open turn names it); the same id five minutes or
     two weeks later reads nothing, and the record names the lesson that used it. No age constant."""
 
     attempt = world.miss()

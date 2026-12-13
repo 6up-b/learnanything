@@ -1,18 +1,18 @@
-"""UX-1: a unit's inventory output allowance (UX journey audit walks, 2026-11-18).
+"""A unit's inventory output allowance.
 
-Two persona walks added the sample chapter as a web page and got "Questions for
-this article need another try", with "inventory output exceeded its configured
-token budget" in the card's details; Retry failed the same way. The page is one
+A sample chapter added as a web page could end in "Questions for this article
+need another try", with "inventory output exceeded its configured token
+budget" in the card's details, and Retry failed the same way. The page is one
 unit of one window. The model was told 3000 tokens and wrote about 2900 (by the
 same four-characters-a-token estimate), but it was charged for the stored copy,
 which carries the ids the service writes after the call (about 300 tokens more),
 and that copy was over 3000. The window had been saved before the check, so
 Retry reused it and failed at the same point.
 
-The rule now: the configured amount is one window's. Each window's request is
+The rule: the configured amount is one window's. Each window's request is
 held to it and a window is charged for what the model wrote; a unit is allowed
-that amount per window; a reused window is not charged again. Since UX-13 a
-window is kept up to its ceiling (``inventory_output_ceiling_tokens``) and one
+that amount per window; a reused window is not charged again. A window is
+kept up to its ceiling (``inventory_output_ceiling_tokens``) and one
 over it is refused and not kept. Every model call here is a house fake.
 """
 

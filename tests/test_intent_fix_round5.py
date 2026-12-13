@@ -1,23 +1,21 @@
-"""Daily-loop DL2 fix round 5 (orchestrator rulings on the verify of
-``1a8128254``, Codex job 20261020-124824-K2sjh2): the fail-first tests.
+""""Check once" and assessment reservations, and a moved deadline: the fail-first tests.
 
-F16 (High, a round-4 regression): a due "Check once" was forced into the
-plan's first block past the staged frame, so an item holding a live
-assessment reservation (``activity_surface_reservations``) was planned as a
-check. Ruling: checks are exempt from value and count composition only, never
-from a mandatory constraint. A reserved candidate is never a check's item: an
-LO check takes an eligible sibling (its own selection rule: the top-ranked
-servable candidate); a check left with none is recorded in
-``checks_unplanned`` as ``assessment_reservation`` (round 6: as
-``refused_candidates``, the key inside). Every other staged-frame
-refusal is evaluated before an item is forced; a refused check stays in the
-pool, so the frame refuses it and names the refusal on the ``plan_block`` row.
+A due "Check once" was forced into the plan's first block past the staged
+frame, so an item holding a live assessment reservation
+(``activity_surface_reservations``) was planned as a check. The rule: checks
+are exempt from value and count composition only, never from a mandatory
+constraint. A reserved candidate is never a check's item: an LO check takes an
+eligible sibling (its own selection rule: the top-ranked servable candidate);
+a check left with none is recorded in ``checks_unplanned`` as
+``refused_candidates``, with ``assessment_reservation`` as the key inside.
+Every other staged-frame refusal is evaluated by the one check gate before an
+item can be selected or forced.
 
-F17 (Medium): moving a deadline kept the linked goal's ``target_recall`` from
-the depth the deadline was added at.
+Moving a deadline kept the linked goal's ``target_recall`` from the depth the
+deadline was added at.
 
-The behaviour tests ran against ``1a8128254`` and failed for the reasons the
-findings give; the controls passed (counts in
+The behaviour tests ran against ``1a8128254`` and failed for the reasons given
+here; the controls passed (counts in
 ``docs/reviews/daily-loop-dl2-codex-review.md``). Fakes only; the staged
 policy runs with ``router.mode = "staged"`` (no model is ever asked).
 """
@@ -88,7 +86,7 @@ def _plan_block_rows(repository):
     return rows
 
 
-# -- F16: the verify's reproduction, through the staged policy ---------------------------------
+# -- the reproduction, through the staged policy -----------------------------------------------
 
 
 @pytest.mark.parametrize("staged", [True, False], ids=["staged", "dl1_pair"])
@@ -100,7 +98,7 @@ def test_f16_a_reserved_item_check_is_never_planned_and_the_miss_is_recorded(tmp
     assert "pi_c2" not in _planned(record)
     assert [row for row in record.split.get("checks") or [] if row["practice_item_id"] == "pi_c2"] == []
     (miss,) = [row for row in record.split["checks_unplanned"] if row["commitment_id"] == commitment]
-    # Round 6 (F20): one record shape for every refusal.
+    # One record shape for every refusal.
     assert miss["reason"] == "refused_candidates"
     assert [(row["practice_item_id"], row["constraint_key"]) for row in miss["refused_candidates"]] == [
         ("pi_c2", "assessment_reservation")
@@ -125,10 +123,9 @@ def test_f16_the_frames_constraints_refuse_a_reserved_check_on_their_own(tmp_pat
     reservation read disabled) refuses the reserved check, and the miss is
     recorded with the constraint's key and reason.
 
-    Round 6: the frame's mandatory evaluation is part of the one check gate
+    The frame's mandatory evaluation is part of the one check gate
     (``scheduling.intent.feasibility``), run before selection, so a refused
-    candidate never reaches the plan's pool (round 5 asked the frame just
-    before forcing and named the refusal on the ``plan_block`` row)."""
+    candidate never reaches the plan's pool."""
 
     from learnloop.scheduling.intent import feasibility
 
@@ -173,7 +170,7 @@ def test_f16_a_reservation_taken_after_planning_displaces_the_planned_check(tmp_
     assert item.displaced_reason == "intent_check_reserved"
 
 
-# -- F16 contract: the round-4 property test with random reservations ------------------------------
+# -- the due-check property test with random reservations ------------------------------------------
 
 BUILDS = 6
 # Round 6: every refusal is recorded as ``refused_candidates`` (its keys
@@ -221,7 +218,7 @@ def _random_vault(root, rng: random.Random):
 
 @pytest.mark.parametrize("seed", range(16))
 def test_f16_contract_no_reserved_item_is_ever_planned_and_every_miss_is_named(tmp_path, seed, monkeypatch):
-    """R2's contract with random reservations, through the staged policy: no
+    """The due-check contract with random reservations, through the staged policy: no
     build ever plans a reserved item; the commitment's item is planned within
     ``BUILDS`` builds, or every build that missed it recorded minutes
     exhausted or the reservation."""
@@ -250,7 +247,7 @@ def test_f16_contract_no_reserved_item_is_ever_planned_and_every_miss_is_named(t
         assert reasons and reasons <= ALLOWED_MISSES, (seed, build, unplanned)
 
 
-# -- F17: moving a deadline after a depth change ---------------------------------------------------
+# -- moving a deadline after a depth change --------------------------------------------------------
 
 
 def test_f17_moving_a_deadline_after_a_depth_change_updates_the_goal_target(tmp_path):

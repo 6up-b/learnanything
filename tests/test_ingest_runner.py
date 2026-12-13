@@ -24,7 +24,7 @@ from tests.ingest_runner_helpers import _clock, _ok_handler, _repo, _runner
 
 
 # --------------------------------------------------------------------------
-# Named verification rows (§14)
+# Named verification rows
 # --------------------------------------------------------------------------
 
 
@@ -788,7 +788,7 @@ def test_append_synthesis_job_is_implemented(tmp_path):
 
 
 def test_bootstrap_synthesis_job_validates_payload(tmp_path):
-    # `bootstrap_synthesis` landed in ING M6: a missing source_set_id is a
+    # `bootstrap_synthesis` is implemented: a missing source_set_id is a
     # validation failure, not a not_implemented seam.
     runner = _runner(tmp_path)
     batch_id = runner.enqueue_batch("create_study_map", [JobSpec("bootstrap_synthesis", {})])
@@ -995,7 +995,7 @@ def test_default_inventory_client_routes_via_canonical_ingest(tmp_path, monkeypa
 
 
 def test_default_inventory_client_defaults_to_codex_and_errors_when_unavailable(tmp_path, monkeypatch):
-    """Default routing resolves the ChatGPT plan (T1), signed out in tests: the
+    """Default routing resolves the ChatGPT plan, signed out in tests: the
     runner raises a typed error instead of silently switching providers."""
 
     import types
@@ -1906,10 +1906,10 @@ def test_legacy_one_shot_pipeline_never_uses_the_native_engine():
 
 
 def test_append_synthesis_preserves_gate_failure_code_and_diagnostics(tmp_path, monkeypatch):
-    """The append handler used to flatten a StudyMapError into the message and
-    raise a bare IngestRunnerError: code became `invalid_job`, the gate
-    diagnostics the Activity panel renders were dropped, and retryable
-    defaulted to False. Mirror the bootstrap lane's mapping."""
+    """The append handler must not flatten a StudyMapError into the message and
+    raise a bare IngestRunnerError: code would become `invalid_job`, the gate
+    diagnostics the Activity panel renders would be dropped, and retryable
+    would default to False. It mirrors the bootstrap lane's mapping."""
 
     from learnloop.content.pipeline import runner as ir
     from learnloop.content.synthesis.source_set_synthesis import StudyMapError
