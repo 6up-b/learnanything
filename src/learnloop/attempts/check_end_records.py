@@ -95,11 +95,6 @@ LESSON_WENT_ON = "lesson_went_on_before_publication"
 PRACTISED_SINCE_SCHEDULED = "cold_check_practised_since_scheduled"
 RETAUGHT_SINCE = "retaught_since"
 
-#: The first failing turn could not be established: a later prefix passed after an earlier one failed, or the screen
-#: on the whole journal did not refuse as the recorded screen did.
-UNKNOWN_TURN = "unknown"
-
-
 def row_class(source_kind: Any, basis: Any) -> str:
     """The cause class of one counted row, from its ``source_kind`` and ``basis`` alone (pure)."""
 
@@ -280,10 +275,11 @@ def publication_end(*, item_id: Any, lesson_id: Any, node_id: Any, learning_obje
 
 def screen_end(*, writer: str, gate: Any, item_id: Any, lesson_id: Any, node_id: Any, learning_object_id: Any,
                receipt: Mapping[str, Any] | None, turn_read: Any, last_passing_turn: Any = None, at: Any = None,
-               algorithm_version: Any = None) -> DecisionRecord:
+               algorithm_version: Any = None, error: BaseException | None = None) -> DecisionRecord:
     """A generated check refused by its screen (at serve: ``exposed``; at the close: ``missing``): the gate, the
     lesson turn the screen read and, at serve, the turn of its latest passing screen before it. Only codes and
-    numbers from the screen's receipt (its version and the measures beside their threshold), never its objects."""
+    numbers from the screen's receipt (its version and the measures beside their threshold), never its objects.
+    ``error``: the turns could not be read; the record names the gate and says so."""
 
     receipt = dict(receipt or {})
     comparator = dict(receipt.get("comparator") or {})
@@ -301,28 +297,10 @@ def screen_end(*, writer: str, gate: Any, item_id: Any, lesson_id: Any, node_id:
         "shared_objects_n": len(independence.get("shared_objects") or ()) or None,
     }))
     facts["causes"] = list(cause_classes(gate, screen=receipt))
-    return DecisionRecord(
+    record = DecisionRecord(
         kind=KIND, status="withdrawn", subject_kind="item", subject_id=provenance.ref(item_id), decided_by=writer,
         rule=_code(gate) or "unspecified", facts=facts, detail_table="lesson_delayed_checks",
         versions=_compact({"algorithm_version": _code(algorithm_version)}))
-
-
-def first_failing_turn(parent: DecisionRecord, *, first_failing: Any, turns: int, screens_run: int,
-                       error: BaseException | None = None) -> DecisionRecord:
-    """The child of a screen's end: the earliest lesson turn whose journal prefix the same screen refuses (``0``: the
-    lesson's text did not matter), :data:`UNKNOWN_TURN` when that could not be established, with how many prefix
-    screens it took. ``first_failing <= last_passing_turn`` on the parent means the vault view changed, not the
-    lesson."""
-
-    facts = _compact({"first_failing_turn": first_failing if isinstance(first_failing, int)
-                      and not isinstance(first_failing, bool) else _code(first_failing),
-                      "turn_read": parent.facts.get("turn_read"),
-                      "last_passing_turn": parent.facts.get("last_passing_turn"),
-                      "turns": _number(turns), "screens_run": _number(screens_run)})
-    record = DecisionRecord(
-        kind=f"{KIND}_turn", status="withdrawn", subject_kind=parent.subject_kind, subject_id=parent.subject_id,
-        decided_by=parent.decided_by, rule=parent.rule, facts=facts, parent_id=parent.id,
-        detail_table=parent.detail_table, detail_id=parent.detail_id)
     return _failed(record, error) if error is not None else record
 
 
@@ -429,8 +407,8 @@ def quietly(build: Any, fallback: Any = None) -> DecisionRecord | None:
 __all__ = [
     "BRANCHES", "CERTIFICATION_WITHDRAWAL", "DOOR", "FEEDBACK_DISPLAY", "HELP", "KIND", "LESSON_REPLY", "LINEAGE",
     "OWN_CHECK", "PRACTISED", "READER_PASSAGE", "REPAIR", "RE_TEACHING", "SCREEN_AT_CLOSE", "SCREEN_AT_SERVE",
-    "SCREEN_LIMIT", "SERVING_BUILD", "TUTOR_ANSWER", "UNCLASSIFIED", "UNKNOWN_TURN", "WORKER", "WRITERS", "capped",
+    "SCREEN_LIMIT", "SERVING_BUILD", "TUTOR_ANSWER", "UNCLASSIFIED", "WORKER", "WRITERS", "capped",
     "cause_classes", "certification_withdrawal", "eligibility_facts", "event_id", "exposure_end",
-    "first_failing_turn", "publication_end", "quietly", "row_class", "row_kinds", "screen_end",
+    "publication_end", "quietly", "row_class", "row_kinds", "screen_end",
     "serve_eligibility", "write",
 ]

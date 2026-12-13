@@ -341,17 +341,20 @@ def _screen_and_commit(vault: Any, repository: Any, check: DelayedCheck, *, expo
                                     algorithm_version=vault.config.algorithms.algorithm_version,
                                     created_at=utc_now_iso(clock))
         if gate is not None:
-            _write(repository, vault, lesson_id=check.lesson_id, node_id=check.node_id,
-                   learning_object_id=check.learning_object_id, event=EXPOSED, source=GENERATED, item_id=item.id,
-                   commitment_id=check.commitment_id, due=check.due, reason=gate,
-                   detail={"screen": receipt, "at": "serve"}, clock=clock)
+            if _write(repository, vault, lesson_id=check.lesson_id, node_id=check.node_id,
+                      learning_object_id=check.learning_object_id, event=EXPOSED, source=GENERATED, item_id=item.id,
+                      commitment_id=check.commitment_id, due=check.due, reason=gate,
+                      detail={"screen": receipt, "at": "serve"}, clock=clock):
+                _record_screen_end(vault, repository, check, gate, receipt, event=EXPOSED, turn_read=at_turn,
+                                   clock=clock)
             return EXPOSED
         if READY in check.events:
             return READY  # screened again: its record above is what the serving build reads
     if gate is not None:
-        _write(repository, vault, lesson_id=check.lesson_id, node_id=check.node_id,
-               learning_object_id=check.learning_object_id, event=MISSING, source=GENERATED, item_id=item.id,
-               reason=gate, detail={"screen": receipt}, clock=clock)
+        if _write(repository, vault, lesson_id=check.lesson_id, node_id=check.node_id,
+                  learning_object_id=check.learning_object_id, event=MISSING, source=GENERATED, item_id=item.id,
+                  reason=gate, detail={"screen": receipt}, clock=clock):
+            _record_screen_end(vault, repository, check, gate, receipt, event=MISSING, turn_read=None, clock=clock)
         return MISSING
     with repository.atomic():
         commitment = C.create_commitment(
@@ -367,6 +370,35 @@ def _screen_and_commit(vault: Any, repository: Any, check: DelayedCheck, *, expo
                learning_object_id=check.learning_object_id, event=READY, source=GENERATED, item_id=item.id,
                commitment_id=commitment.id, due=due, detail={"screen": receipt, "dated_by": dated_by}, clock=clock)
     return READY
+
+
+def _record_screen_end(vault: Any, repository: Any, check: DelayedCheck, gate: str, receipt: Mapping[str, Any], *,
+                       event: str, turn_read: int | None, clock: Clock | None) -> None:
+    """The record of a screen's refusal (``attempts.check_end_records``), in the end's transaction: the gate, the turn
+    the screen read (at serve, the turn its screens row keeps; at the close, the lesson's latest turn as the screen ran,
+    before the close's own last turns) and, at serve, the turn of its latest passing screen, so a refusal after a pass
+    at an earlier turn can be told from a first screen. Never raises."""
+
+    from learnloop.attempts import check_end_records as CE
+    from learnloop.clock import utc_now_iso
+    from learnloop.scheduling.lesson_delayed import write_end
+
+    common: dict[str, Any] = {
+        "writer": CE.SCREEN_AT_SERVE if turn_read is not None else CE.SCREEN_AT_CLOSE, "gate": gate,
+        "item_id": check.item_id, "lesson_id": check.lesson_id, "node_id": check.node_id,
+        "learning_object_id": check.learning_object_id, "receipt": receipt, "at": utc_now_iso(clock),
+        "algorithm_version": vault.config.algorithms.algorithm_version}
+
+    def build() -> Any:
+        with repository.connection() as connection:
+            passing = store.latest_passing_screen(connection, check.lesson_id, check.node_id) \
+                if turn_read is not None else None
+            read = turn_read if turn_read is not None else int(connection.execute(
+                "SELECT COALESCE(MAX(seq), 0) FROM lesson_turns WHERE lesson_id = ?", (check.lesson_id,)).fetchone()[0])
+        return CE.screen_end(**common, turn_read=read, last_passing_turn=passing)
+
+    write_end(repository, CE.quietly(build, lambda error: CE.screen_end(**common, turn_read=turn_read, error=error)),
+              check, event)
 
 
 # =============================================================================

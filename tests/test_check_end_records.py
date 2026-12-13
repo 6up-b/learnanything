@@ -322,3 +322,155 @@ def test_the_screen_gates_and_withdrawal_reasons_have_their_classes():
     assert CE.cause_classes("cold_check_practised_since_scheduled") == (CE.PRACTISED,)
     assert CE.cause_classes("answer_shown_since", [("repair_display", "repair_display")], retaught=True) == (
         CE.RE_TEACHING, CE.REPAIR)
+
+
+# -- the screens -----------------------------------------------------------------------------------------------------
+
+
+def _all_record_text(repository) -> str:
+    with repository.connection() as connection:
+        return "\n".join(" ".join(str(value) for value in row) for row in connection.execute(
+            "SELECT kind, rule, subject_id, facts_json, versions_json, alternatives_json FROM decision_records"))
+
+
+def test_a_screen_at_serve_records_the_turn_it_read_and_its_last_passing_turn(tmp_path, monkeypatch):
+    from tests.teacher_fakes import landed_turn
+    from tests.teacher_te6_helpers import KEY, QUESTION
+    from tests.teacher_te8a_helpers import boundary, jobs_on_its_date, open_lesson, serve_on_its_date
+
+    lesson = open_lesson(tmp_path, monkeypatch, arm="generated")
+    lesson.act("reply", {"text": "Yes, go on."}, turns=[landed_turn("n1")])
+    boundary(lesson)
+    lesson.run_jobs()
+    serve_on_its_date(lesson)
+    jobs_on_its_date(lesson, hours=1)
+    [(passed,)] = lesson.rows("SELECT turn_seq FROM lesson_delayed_screens WHERE verdict = 'passed'")
+    shown = "Keep this in mind. Kestrel heron: the vector stretched by four."
+    lesson.act("reply", {"text": "Remind me?"}, turns=[{"message": shown}])
+    serve_on_its_date(lesson, hours=2)
+    jobs_on_its_date(lesson, hours=3)
+    check = lesson.check("n1")
+    exposed = check.events[LD.EXPOSED]
+    [(latest,)] = lesson.rows("SELECT MAX(seq) FROM lesson_turns WHERE lesson_id = ?", (lesson.lesson_id,))
+    [record] = _records(lesson.repository)
+    assert (record.decided_by, record.rule) == (CE.SCREEN_AT_SERVE, exposed["reason"])
+    assert (record.subject_id, record.detail_id) == (check.item_id, str(exposed["id"]))
+    assert record.facts["turn_read"] == latest and record.facts["last_passing_turn"] == passed < latest
+    assert record.facts["screen_version"] == exposed["detail"]["screen"]["version"]
+    assert record.facts["causes"] and provenance.check_no_prose(record) == []
+    # Ids and codes only: none of the sealed question, its key or the lesson's words.
+    text = _all_record_text(lesson.repository).lower()
+    assert not any(word in text for word in ("kestrel", "heron", "stretch", "matrix"))
+    assert QUESTION.lower() not in text and KEY.lower() not in text
+
+
+def test_a_screen_at_the_close_records_its_gate_and_the_lessons_last_turn(tmp_path, monkeypatch):
+    from tests.teacher_fakes import close_turn, landed_turn, plan_turn
+    from tests.teacher_te6_helpers import DelayedAuthor, DelayedLesson, force_arm
+
+    worked = ("Worked example: Find the eigenvalues of [[2,0],[0,5]] using the characteristic polynomial. "
+              "They are 2 and 5.")
+    class TitledAuthor(DelayedAuthor):
+        """Writes the question under the LO's title, as the live author grounds a question in its target."""
+
+        def run_followup_probe_authoring(self, context):
+            if self.answers and "prompt" in self.answers[0]:
+                self.answers[0] = {**self.answers[0],
+                                   "prompt": f"On {context.learning_object_title}: {self.answers[0]['prompt']}"}
+            return super().run_followup_probe_authoring(context)
+
+    force_arm(monkeypatch, "generated")
+    lesson = DelayedLesson(tmp_path, [plan_turn], author=TitledAuthor(
+        {"prompt": "[[2,0],[0,5]] scales two directions; by which two factors?",
+         "key": "two and five, the entries on the diagonal of this triangular matrix"}))
+    lesson.act("reply", {"text": "Yes, go on."}, turns=[landed_turn("n1")])
+    lesson.act("reply", {"text": "show me one"}, turns=[{"message": worked}])
+    lesson.run_jobs()
+    lesson.act("reply", {"text": "Thanks."}, turns=[close_turn("That is all for today.")])
+    check = lesson.check()
+    missing = check.events[LD.MISSING]
+    assert missing["reason"] == "screen_uncertain", {k: (v["reason"], v["detail"]) for k, v in check.events.items()}
+    [(latest,)] = lesson.rows("SELECT MAX(seq) FROM lesson_turns WHERE lesson_id = ?", (lesson.lesson_id,))
+    [record] = _records(lesson.repository)
+    assert (record.decided_by, record.rule) == (CE.SCREEN_AT_CLOSE, missing["reason"]) == (
+        CE.SCREEN_AT_CLOSE, "screen_uncertain")
+    # The close screens in its own transaction before its last turns are written: the journal as it stood then.
+    assert record.detail_id == str(missing["id"]) and 0 < record.facts["turn_read"] < latest
+    assert "last_passing_turn" not in record.facts and record.facts["causes"] == [CE.SCREEN_LIMIT]
+    assert record.facts["shared_objects_n"] == 1 and "[[2,0],[0,5]]" not in _all_record_text(lesson.repository)
+
+
+# -- whether the screen's refusal is monotone in the lesson's journal ---------------------------------------------------
+#
+# A first failing turn (the earliest journal prefix the same screen refuses) can be found by bisection only if the
+# refusal never turns back into a pass as the journal grows. These pin what holds and where it breaks.
+
+
+def _item(prompt: str, answer: str):
+    from types import SimpleNamespace
+
+    return SimpleNamespace(id="pi_screened", prompt=prompt, expected_answer=answer)
+
+
+def _exposure(texts=(), lineage=(), prompts=(), solutions=()):
+    from learnloop.teacher.delayed_generated import Exposure
+
+    return Exposure(texts=tuple(texts), lineage=frozenset(lineage), check_prompts=tuple(prompts),
+                    check_solutions=tuple(solutions))
+
+
+def test_the_screens_refusal_is_monotone_when_every_input_only_grows_and_its_texts_only_append():
+    """Every measure: the word pairs of the joined text, lineage, the lesson's check prompts and solutions, the answer
+    measures per text and on the joined text (``answer_leak_overlap``'s substring and token share, the short-answer
+    run), and the shared objects. Seeded random cases over a small vocabulary, so pairs, keys and objects collide."""
+
+    import random
+
+    from learnloop.teacher.delayed_generated import screen
+
+    vocabulary = ["one", "two", "three", "four", "five", "six", "seven", "eigen", "value", "scale", "by", "and", "0",
+                  "12", "[[1,0],[0,2]]", "(1, 0)", "no", ","]
+    rng = random.Random(20261213)
+
+    def words(low: int, high: int) -> str:
+        return " ".join(rng.choice(vocabulary) for _ in range(rng.randint(low, high)))
+
+    refusals = 0
+    for _ in range(600):
+        item = _item(words(3, 8), words(1, 5))
+        before = _exposure([words(0, 8) for _ in range(rng.randint(0, 3))],
+                           {f"family:f{rng.randint(0, 9)}" for _ in range(rng.randint(0, 1))},
+                           [words(2, 6) for _ in range(rng.randint(0, 1))],
+                           [words(1, 4) for _ in range(rng.randint(0, 1))])
+        after = _exposure([*before.texts, *(words(0, 8) for _ in range(rng.randint(0, 3)))],
+                          {*before.lineage, *(f"family:f{rng.randint(0, 9)}" for _ in range(rng.randint(0, 1)))},
+                          [*before.check_prompts, *(words(2, 6) for _ in range(rng.randint(0, 1)))],
+                          [*before.check_solutions, *(words(1, 4) for _ in range(rng.randint(0, 1)))])
+        gate_before = screen(item, before)[0]
+        if gate_before is not None:
+            refusals += 1
+            assert screen(item, after)[0] is not None, (item, before, after)
+    assert refusals > 100  # the cases reach refusals, not only passes
+
+
+def test_an_unmeasurable_key_is_refused_on_an_empty_journal():
+    """So its first failing turn is 0: the lesson's text did not matter."""
+
+    from learnloop.teacher.delayed_generated import UNCERTAIN_GATE, screen
+
+    assert screen(_item("Does a quarter turn keep any real eigenvector?", "No"), _exposure())[0] == UNCERTAIN_GATE
+
+
+def test_a_passage_placed_after_the_displayed_texts_can_make_a_later_journal_pass():
+    """Where it breaks: the screen's texts put the cited passages after everything the lesson displayed
+    (``teacher.displays.taught``), so a later turn's text lands between the two, and word pairs that ran across their
+    join in the earlier prefix are gone in the later one. A bisection over such a journal must record the first
+    failing turn as unknown when a later prefix passes after an earlier one failed."""
+
+    from learnloop.teacher.delayed_generated import screen
+
+    item = _item("one two three four five six", "the quick brown fox jumps")
+    earlier = _exposure(["one", "two three"])          # turn 1's words, then the passage it cited
+    later = _exposure(["one", "seven", "two three"])   # turn 2's words land before the passage
+    assert screen(item, earlier)[0] == "restates_lesson"
+    assert screen(item, later)[0] is None
