@@ -1,13 +1,14 @@
-"""Teacher TE2, the Codex review's findings F1-F5 (docs/reviews/teacher-te2-codex-review.md). Fakes only; no network.
+"""The teacher's TE2 lessons: defects, each reproduced (docs/reviews/teacher-te2-codex-review.md). Fakes only; no
+network.
 
-* F1: a lesson probe's answer is reliable canonical evidence from the first serve, live and after a rebuild (not
+* A lesson probe's answer is reliable canonical evidence from the first serve, live and after a rebuild (not
   merely equal on both sides at zero).
-* F2: an answer after the lesson showed text on its topic is recorded as an instructional diagnostic and is no
+* An answer after the lesson showed text on its topic is recorded as an instructional diagnostic and is no
   qualifying cold outcome for the lesson weight or a lesson forecast; a clean one stays a pure diagnostic.
-* F3: the attempt, the item's retirement, the result and the episode commit together, and an answer already
+* The attempt, the item's retirement, the result and the episode commit together, and an answer already
   recorded is finished without a second grade or insert.
-* F4: ``resume`` after a probe's result or *Teach it anyway* calls the teacher the outage left owing.
-* F5: the probe author and the typed-goal resolver send nothing on a metered route.
+* ``resume`` after a probe's result or *Teach it anyway* calls the teacher the outage left owing.
+* The probe author and the typed-goal resolver send nothing on a metered route.
 """
 
 from __future__ import annotations
@@ -32,7 +33,7 @@ def _probe_cells(lesson, item_id):
     return [cell for cell in lesson.repository.canonical_facet_recall_states() if cell.practice_item_id == item_id]
 
 
-# -- F1 -------------------------------------------------------------------------------------------------------------
+# -- reliable evidence from the first serve -------------------------------------------------------------------------
 
 
 def test_f1_a_probe_answer_carries_reliable_canonical_mass_live_and_after_a_rebuild(tmp_path):
@@ -52,7 +53,7 @@ def test_f1_a_probe_answer_carries_reliable_canonical_mass_live_and_after_a_rebu
     assert lesson.rows("SELECT COUNT(*) FROM raw_grade_events WHERE attempt_id = ?", (probe.attempt_id,)) == [(1,)]
 
 
-# -- F7 (re-review) -------------------------------------------------------------------------------------------------
+# -- a blind probe grade keeps the blind calibration identity -------------------------------------------------------
 
 
 def test_f7_a_blind_lesson_probe_grade_keeps_the_blind_calibration_identity(tmp_path):
@@ -83,7 +84,7 @@ def test_f7_a_blind_lesson_probe_grade_keeps_the_blind_calibration_identity(tmp_
     assert _cells(lesson) == live
 
 
-# -- F2 -------------------------------------------------------------------------------------------------------------
+# -- an answer after the lesson showed its topic is instructional ---------------------------------------------------
 
 
 def _class(lesson, attempt_id):
@@ -122,7 +123,7 @@ def test_f2_an_answer_after_teaching_on_its_topic_is_instructional_and_no_cold_o
     assert attempt in _qualifying(clean)
 
 
-# -- F3 -------------------------------------------------------------------------------------------------------------
+# -- one commit for the attempt, the retirement, the result and the episode -----------------------------------------
 
 
 @pytest.mark.parametrize("boundary", ["retire", "result", "episode"])
@@ -209,7 +210,7 @@ def test_f3_a_second_submit_of_an_answered_probe_returns_its_result(tmp_path):
     assert lesson.rows("SELECT COUNT(*) FROM lesson_turns WHERE action = 'probe_result'") == [(1,)]
 
 
-# -- F4 -------------------------------------------------------------------------------------------------------------
+# -- resume calls the teacher the outage left owing -----------------------------------------------------------------
 
 
 def _down():
@@ -260,7 +261,7 @@ def test_f4_resume_after_teach_it_anyway_whose_teacher_call_never_ran(tmp_path):
     assert _teacher_calls(lesson) == calls + 1 and lesson.view["closed"]
 
 
-# -- F6 (the review's §11.8 row) ------------------------------------------------------------------------------------
+# -- Today closes a lesson opened before TE2 ------------------------------------------------------------------------
 
 
 def test_f6_today_can_close_a_te1_lesson_left_open_before_te2(tmp_path):
@@ -281,7 +282,7 @@ def test_f6_today_can_close_a_te1_lesson_left_open_before_te2(tmp_path):
         other.act("teach_anyway")
 
 
-# -- F5 -------------------------------------------------------------------------------------------------------------
+# -- nothing sent on a metered route --------------------------------------------------------------------------------
 
 
 def test_f5_a_metered_probe_author_is_sent_nothing(tmp_path):

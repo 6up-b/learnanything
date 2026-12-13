@@ -1,5 +1,4 @@
-"""Teacher v2 TE8a: open lessons leave partial records and are offered to pick up (spec_teacher_v2 §8.3 D, §7.2 step
-1, §8.4's last row).
+"""Open lessons leave partial records and are offered to pick up.
 
 A lesson opened at the open-lessons tag and left open writes a partial receipt at a desktop boundary when a node landed
 that no partial receipt recorded; it records those nodes and commits their delayed retention checks then, dated from
@@ -213,7 +212,7 @@ def test_the_lesson_weight_fit_resolves_each_forecast_once_after_resuming_and_fi
 def test_a_boundary_days_later_dates_its_checks_in_the_past_and_they_behave_as_te6s(tmp_path, monkeypatch):
     """The learner left on day 0 and the desktop opened again on day 8: the checks are dated from the lesson's last
     activity, so their date has passed. A generated one whose question could not be written by its date is missing,
-    with TE6's reason, never written late."""
+    with the generated checks' reason, never written late."""
 
     lesson = open_lesson(tmp_path, monkeypatch, arm="generated")
     lesson.act("reply", {"text": "Yes, go on."}, turns=[landed_turn("n1")])
@@ -334,7 +333,8 @@ def test_a_lesson_opened_below_the_tag_keeps_its_predecessors_record_after_the_u
 
 def test_the_receipt_at_the_tag_without_a_boundary_is_the_predecessors_shape(tmp_path, monkeypatch):
     """A lesson closed with no boundary while it was open: the close writes the receipt the predecessor wrote (no
-    partial receipt, no re-listed entry), so a lesson finished in one sitting is recorded as before."""
+    partial receipt, no re-listed entry), so a lesson finished in one sitting is recorded as the predecessor recorded
+    it."""
 
     lesson = open_lesson(tmp_path, monkeypatch)
     lesson.act("reply", {"text": "Yes, go on."}, turns=[landed_turn("n1")])

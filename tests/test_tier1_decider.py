@@ -1,4 +1,4 @@
-"""Tier 1, the Decider migration (owner decision 2026-10-13): fakes only, no network.
+"""Tier 1, the judgments the Decider takes over: fakes only, no network.
 
 Each moved judgment: the Decider decides (the argmax of its distribution, not
 its separate choice field), the LLM runs only when the Decider is unavailable,
@@ -480,11 +480,11 @@ def test_only_new_authoritative_decider_links_reach_recurrence(tmp_path):
     assert edges[0]["ref"] == "judgment:authoritative"
 
 
-# -- review fixes ------------------------------------------------------------------------------------
+# -- ties, versions, disclosures and the link pass ---------------------------------------------------
 
 
 def test_a_tied_top_option_is_no_answer_and_hands_over(tmp_path):
-    """Review F8: a tie for the top probability is no clear answer; the first option never wins it."""
+    """A tie for the top probability is no clear answer; the first option never wins it."""
 
     from learnloop.decider_judgments import FAILURE_VERDICTS, decide, log_llm
 
@@ -528,7 +528,7 @@ def test_a_tied_gap_pair_goes_to_the_llm(tmp_path):
 
 
 def test_a_predecessor_second_opinion_is_never_reused_as_the_tier1_verdict(tmp_path):
-    """Review F9: a pair's mvp-0.21 Decider row took the choice field; at mvp-0.22 the argmax decides."""
+    """A pair's mvp-0.21 Decider row took the choice field; at mvp-0.22 the argmax decides."""
 
     from learnloop.diagnosis.text_gaps.kinds import SAME_PREREQUISITE
     from learnloop.diagnosis.text_gaps.pipeline import PipelineClients, _judge_all
@@ -556,7 +556,7 @@ def test_a_predecessor_second_opinion_is_never_reused_as_the_tier1_verdict(tmp_p
 
 
 def test_the_learner_text_gaps_decider_switch_still_keeps_learner_text_from_the_decider(tmp_path):
-    """Review F5: ``learner_text_gaps.decider_enabled = false`` holds at mvp-0.22 too."""
+    """``learner_text_gaps.decider_enabled = false`` holds at mvp-0.22 too."""
 
     from tests.learner_text_gaps_helpers import EIGEN_GAP, _ask, _run, _vault
     from tests.text_gap_fakes import GapLLMFake, GapTutor, word_match
@@ -572,7 +572,7 @@ def test_the_learner_text_gaps_decider_switch_still_keeps_learner_text_from_the_
 
 
 def test_settings_and_eval_judges_disclose_the_tier1_routes(tmp_path):
-    """Review F5: learner text reaches the Decider on two more routes; each has its disclosure."""
+    """Learner text reaches the Decider on two more routes; each has its disclosure."""
 
     from learnloop.ai.disclosures import judge_route_disclosures
 
@@ -590,7 +590,7 @@ def test_settings_and_eval_judges_disclose_the_tier1_routes(tmp_path):
 
 def test_contamination_one_routes_switch_restores_its_old_checkpoints_budget_check_and_ledger(tmp_path,
                                                                                                monkeypatch):
-    """Review F6: with the leak judgment on and the reveal judgment off, reveal requests are mvp-0.21's."""
+    """With the leak judgment on and the reveal judgment off, reveal requests are mvp-0.21's."""
 
     from learnloop import decider_judgments as tier1
     from learnloop.ai.execution import content_key
@@ -605,7 +605,7 @@ def test_contamination_one_routes_switch_restores_its_old_checkpoints_budget_che
     first = Judge("clean")
     assert run(loaded, first)["judge"]["completed"] == 1 and len(first.calls) == 1
     (row,) = [row for row in _rows(repository) if row["task"] == "reveal"]
-    # The LLM row's input hash is the request's checkpoint hash, as before Tier 1.
+    # The LLM row's input hash is the request's checkpoint hash, as on the LLM-only path.
     question = [row["task"], row["left_kind"], row["left_id"], row["right_kind"], row["right_id"]]
     assert "ctj_" + content_key({"input_hash": row["input_hash"], "question": question, "pass": 1}) == row["id"]
 
@@ -624,7 +624,7 @@ def test_contamination_one_routes_switch_restores_its_old_checkpoints_budget_che
 
 
 def test_a_review_dry_run_plans_and_prices_the_deciders_link_calls(tmp_path):
-    """Review F7: at mvp-0.22 the Decider judges every labelled link; the dry run shows those calls."""
+    """At mvp-0.22 the Decider judges every labelled link; the dry run shows those calls."""
 
     from typer.testing import CliRunner
 
@@ -646,7 +646,7 @@ def test_a_review_dry_run_plans_and_prices_the_deciders_link_calls(tmp_path):
 
 
 def test_a_review_resume_refuses_a_changed_decider_profile(tmp_path, monkeypatch):
-    """Review F7: the run binds the Decider's route like every other route it calls."""
+    """The run binds the Decider's route like every other route it calls."""
 
     from learnloop import decider_judgments as tier1
     from learnloop.ai.spend import SpendCaps
@@ -679,7 +679,7 @@ def test_a_review_resume_refuses_a_changed_decider_profile(tmp_path, monkeypatch
 
 
 def test_links_the_decider_answered_are_never_paid_for_again_when_the_fallback_failed(tmp_path, monkeypatch):
-    """Review F7: a pass whose LLM fallback fails keeps the Decider's answers for the next run."""
+    """A pass whose LLM fallback fails keeps the Decider's answers for the next run."""
 
     from learnloop import decider_judgments as tier1
     from learnloop.ai.review_spend import ReviewSpend

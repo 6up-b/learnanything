@@ -1,10 +1,10 @@
-"""Teacher v2 TE8a: AD reads an open lesson's partial receipts (spec_teacher_v2 §8.3 D, §8.4: "a resumed lesson's
-partial receipt is never double-counted by AD").
+"""Open lessons: AD reads an open lesson's partial receipts ("a resumed lesson's partial receipt is never
+double-counted by AD").
 
 One lesson opportunity per node and LO, from the first receipt that names it: a node a partial receipt recorded is
 not listed again from a later partial receipt or the lesson's final receipt, and its source time is the partial
 receipt's (when the node became known). The live sweep, a fresh replay of the recorded rows and the rebuild agree.
-Synthetic vaults (the TE3a fixtures); no model call.
+Synthetic vaults (the lesson-opportunity fixtures); no model call.
 """
 
 from __future__ import annotations

@@ -1,8 +1,8 @@
-"""Teacher TE6: a delayed check's question, key and rubric reach no reader until it is answered (spec_teacher_v2 §7.2).
+"""Generated delayed checks: a check's question, key and rubric reach no reader until it is answered.
 
 A check is written with a sentinel in its question, its key and its rubric, screened and made ready, and walked in
 three states: sealed (before its date: no item exists), published by its serve and not opened, and opened on the
-desktop and not answered. In each, every reader the reviews named returns nothing carrying a sentinel and sends
+desktop and not answered. In each, every reader listed here returns nothing carrying a sentinel and sends
 nothing carrying one to a model: Today, the plan, search (find_practice, search everything, the inspector), the
 dataset export's rendered files, the item doors and the content doors by the check's id (tutor Q&A, hints, the
 explanation, the printed copy), the learning context, the authors' reserved questions, the teacher's prompts,
@@ -41,7 +41,7 @@ STATES = ("sealed", "published", "opened")
 
 
 class SentinelAuthor(DelayedAuthor):
-    """FG1's author writing a question whose stem, key and rubric each carry a sentinel."""
+    """A follow-up author writing a question whose stem, key and rubric each carry a sentinel."""
 
     def run_followup_probe_authoring(self, context: Any) -> Any:
         authored = super().run_followup_probe_authoring(context)
@@ -182,8 +182,8 @@ MUST_ANSWER = {"today", "plan", "find by topic", "search by topic", "inspect a w
 MUST_ANSWER_DESKTOP = MUST_ANSWER | {"headline", "questions", "export claims"}
 #: The doors by the check's id, which must refuse it once it is an item (before, there is no item to open).
 MUST_REFUSE_PUBLISHED = {"item read", "printed copy", "explanation", "hint", "tutor on the check"}
-#: Decided (owner, Dec 4; ledger TE6-D4b): the daily plan's item preview keeps a published, unopened check's question
-#: (never its key or rubric). Walked on its own below, on every surface.
+#: The daily plan's item preview keeps a published, unopened check's question (never its key or rubric; ledger
+#: TE6-D4b). Walked on its own below, on every surface.
 PLAN_PREVIEW = ("plan", "ZQSEALEDQUESTION")
 
 
@@ -354,7 +354,7 @@ def _rows_naming(value: Any, item_id: str) -> list[dict[str, Any]]:
 
 @pytest.mark.parametrize("walked", ["published"], indirect=True)
 def test_the_plan_previews_a_published_checks_question_and_never_its_key_rubric_or_hints(walked):
-    """Owner (Dec 4, ledger TE6-D4b, decided: kept): Today's plan row keeps the question preview of a published,
+    """Ledger TE6-D4b: Today's plan row keeps the question preview of a published,
     unopened check (the question the learner is about to be asked), on the desktop, the phone and the terminal, and
     never shows its key, its rubric or any hint."""
 

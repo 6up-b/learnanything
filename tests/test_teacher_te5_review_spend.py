@@ -1,4 +1,4 @@
-"""TE5 review fix round, spend (TE5-R3): every physical request a lesson makes meets the lesson's settings on the route
+"""Lesson spend (TE5-R3): every physical request a lesson makes meets the lesson's settings on the route
 it actually takes. A subscription teacher with a separately metered grader and the lesson's price or cap unset: the
 grader's request is never sent, the answer is kept unassessed and the lesson says why in plain words."""
 from __future__ import annotations

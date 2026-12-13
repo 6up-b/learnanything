@@ -1,9 +1,9 @@
-"""Teacher TE6: what a generated delayed check's answer is evidence of (spec_teacher_v2 §7.2-§7.3).
+"""Generated delayed checks: what a generated check's answer is evidence of.
 
 The lesson weight reads a generated check's answer with a learned difficulty offset δ_gen (prior N(0, 0.5²), basis
 simulation), learned from those answers against the mastery model's own prediction; a vault-item check and every vault
-below the tag read exactly as before. The delivery reader pools generated checks apart from the vault picker's, and
-the router's population sees a generated check once it is ready.
+below the tag read exactly as without generated checks. The delivery reader pools generated checks apart from the vault
+picker's, and the router's population sees a generated check once it is ready.
 """
 
 from __future__ import annotations

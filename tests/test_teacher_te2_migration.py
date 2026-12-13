@@ -1,4 +1,4 @@
-"""Teacher TE2, migration 248 (spec_teacher_v1 rev 5 §11.3, §11.7, §11.9, §18.2, §24 row TE2).
+"""The teacher's TE2 lessons, migration 248.
 
 Four CHECK rebuilds (every row and id kept), and ``lesson_episodes.refusal_reason`` with its close-once trigger
 recreated so a probe's generated item id may be set once with the close. No new table.
@@ -42,7 +42,7 @@ def test_the_head_fixture_holds_248_in_rollback_mode():
     assert HEAD.read_bytes()[18:20] == b"\x01\x01"
     with closing(sqlite3.connect(f"file:{HEAD}?mode=ro", uri=True)) as connection:
         sql = {row[0]: row[1] for row in connection.execute("SELECT name, sql FROM sqlite_master")}
-        # 279 (teacher TE6) widened both again, after 248's 'lesson'.
+        # 279 (generated delayed checks) widened both again, after 248's 'lesson'.
         assert "'lesson', 'lesson_delayed')" in sql["followup_generation_jobs"]
         assert "'manual', 'lesson', 'lesson_delayed')" in sql["generated_probe_items"]
         assert "'lesson', 'external_chat'" in sql["learner_text_gaps"]

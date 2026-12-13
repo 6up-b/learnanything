@@ -1,10 +1,10 @@
-"""Teacher TE2: the brief's version, gaps, typed goals, the resume card and rebuild equivalence
-(spec_teacher_v1 rev 5 §8.1, §11.5, §11.7, §11.8, §18.3, §24 row TE2). Every model is a fake; no network.
+"""The teacher's TE2 lessons: the brief's version, gaps, typed goals, the resume card and rebuild equivalence.
+Every model is a fake; no network.
 
-* The brief is ``lesson_brief_v2`` (no vault probe headers; each node's delayed-check line; where the last lesson
-  left off); ``propose_gap`` files the learner's words with ``source_kind = 'lesson'``; a typed goal opens through
-  C0b's resolver, a new topic through ``create_goal_lo`` with ``teacher_goal_v1``; Today lists open lessons and
-  "Close it" closes one with no teacher call.
+* The brief is ``lesson_brief_v2`` (no vault probe headers; each node's delayed-check line; where the last lesson left
+  off); ``propose_gap`` files the learner's words with ``source_kind = 'lesson'``; a typed goal opens through the
+  curriculum's goal resolver, a new topic through ``create_goal_lo`` with ``teacher_goal_v1``; Today lists open lessons
+  and "Close it" closes one with no teacher call.
 """
 
 from __future__ import annotations
@@ -201,8 +201,8 @@ def test_rebuild_equivalence_on_a_lesson_with_a_probe(tmp_path):
     assert result.live_database_unchanged
     summary = result.learner_state_diff["summary"]
     assert summary["mastery"] == 0 and summary["facet"] == 0
-    # Landing ruling R3: FG1's persist_item stamps the generated item's content hash (as the rebuild's sync does),
-    # so no schedule row differs, the probe's own included (before R3 its state differed by that stamp alone).
+    # The follow-up workflow's persist_item stamps the generated item's content hash (as the rebuild's sync does),
+    # so no schedule row differs, the probe's own included (without the stamp its state would differ by it alone).
     assert result.learner_state_diff["schedule"]["changes"] == []
     probe_row = lesson.repository.practice_item_state(_first_probe_item(lesson))
     assert probe_row is not None and probe_row.content_hash and not probe_row.active

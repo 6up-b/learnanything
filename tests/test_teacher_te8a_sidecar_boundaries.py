@@ -1,4 +1,4 @@
-"""Teacher v2 TE8a: the desktop's four boundaries write open lessons' partial receipts after the operation's response is
+"""Open lessons: the desktop's four boundaries write open lessons' partial receipts after the operation's response is
 built, in their own failure boundary (``learnloop_sidecar.lesson_boundaries``).
 
 One test per hook: the writer fence refuses the maintenance (the vault was upgraded while this process had it open),

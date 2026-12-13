@@ -1,9 +1,9 @@
-"""Teacher TE2-log, part 6: ``learnloop teacher report``'s new lines (spec_teacher_v1 §11.10), on a synthetic lesson.
+"""The episode log: ``learnloop teacher report``'s lines for it, on a synthetic lesson.
 
 Read-only: the pool weight's trajectory per forecaster (λ̂ and its sd from the seeded prior through each update),
 the lessons (opened, closed by reason, active and elapsed minutes apart, missing intervals, delayed checks), the
 episodes, the probe and placement forecasts (natural and randomized outcomes apart, each labelled) and the coverage
-of item 5's fields.
+of the episode fields.
 """
 
 from __future__ import annotations

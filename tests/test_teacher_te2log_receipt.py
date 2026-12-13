@@ -1,8 +1,8 @@
-"""Teacher TE2-log, part 5: the receipt's ``episodes`` and ``minutes`` (spec_teacher_v1 §8.3, §11.6, §11.9).
+"""The episode log: the receipt's ``episodes`` and ``minutes``.
 
 With ``teacher.episode_log`` on, ``LessonReceiptV1`` lists the lesson's episode ids by kind, its active and elapsed
 minutes side by side with their source (missing intervals counted, never filled in), and its ``lesson_node_held``
-forecast keys; a detour note whose row was refused is a warning. Off, the receipt is TE1's (tests in
+forecast keys; a detour note whose row was refused is a warning. Off, the receipt is the log-free one (tests in
 test_teacher_te2log_episodes.py).
 """
 

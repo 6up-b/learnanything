@@ -1,5 +1,6 @@
-"""Teacher TE6: one content-access decision for a lesson's generated delayed check, asked by every door that serves,
-lists, inspects or puts the question into a model's prompt (spec_teacher_v2 §7.2; FG1 §4.2's ``lesson_delayed`` row).
+"""Generated delayed checks: one content-access decision for a lesson's generated delayed check, asked by every door
+that serves, lists, inspects or puts the question into a model's prompt (the follow-up workflow's ``lesson_delayed``
+row).
 
 Until the serving build on its date publishes it, the question is sealed and no door has anything to decide
 (``tests/test_teacher_te6_sealed_walk.py``). From then the decision (``followup_serve.delayed_access``) has four

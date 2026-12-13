@@ -1,5 +1,5 @@
-"""Teacher TE1: the learned lesson-check weight, the forecast pool and the tap/hedge recalibration
-(spec_teacher_v1 §12.1, §12.2, §18.4; LP-min). DERIVED replay equivalence, filtering as of each check,
+"""The teacher: the learned lesson-check weight, the forecast pool and the tap/hedge recalibration.
+DERIVED replay equivalence, filtering as of each check,
 the one seam into mastery, and the report. Every model is a fake; no network.
 """
 

@@ -1,5 +1,5 @@
-"""Teacher v2 TE8a: a generated check a partial receipt committed is screened when it is served (spec_teacher_v2 §7.2
-steps 3-4; ``teacher.delayed_generated``'s TE8a paragraph).
+"""Open lessons: a generated check a partial receipt committed is screened when it is served (the open-lessons rules
+of ``teacher.delayed_generated``).
 
 * The job writes the question and does not screen it; while it waits for its screen the check is neither missing nor
   served, however late.
@@ -10,7 +10,7 @@ steps 3-4; ``teacher.delayed_generated``'s TE8a paragraph).
 * Everything the lesson displays is screened, the grader's feedback on its own checks included.
 * After publication a display is accounted as it is shown (the grader's feedback, a probe's question): an answer it
   gives is a reveal on the published check or the committed vault item.
-* Below the tag a written question whose job runs after its date is missing, as before.
+* Below the tag a written question whose job runs after its date is missing, as the predecessor records it.
 
 Every model is a fake; no network.
 """
@@ -249,8 +249,8 @@ def test_a_question_written_after_its_lesson_closed_is_still_screened_only_when_
 
 @pytest.mark.parametrize("version", [BEFORE, "mvp-0.84"])
 def test_below_the_tag_a_written_question_whose_job_runs_after_its_date_is_missing(tmp_path, monkeypatch, version):
-    """TE6's reading below the open-lessons tag: the question was admitted after the close, its screen interrupted;
-    the job's retry after the check's date records it missing, never screens it late."""
+    """The generated checks' reading below the open-lessons tag: the question was admitted after the close, its screen
+    interrupted; the job's retry after the check's date records it missing, never screens it late."""
 
     from types import SimpleNamespace
 

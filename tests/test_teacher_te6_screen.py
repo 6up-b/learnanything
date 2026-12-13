@@ -1,5 +1,5 @@
-"""Teacher TE6: the screen of a generated delayed check records ``uncertain`` where its lexical stand-in cannot
-establish that the question is independent of what the lesson showed (spec_teacher_v2 §7.2 step 3).
+"""Generated delayed checks: the screen of a generated delayed check records ``uncertain`` where its lexical
+stand-in cannot establish that the question is independent of what the lesson showed.
 
 The stand-in (``tutor_qa.span_answer_overlap``) cannot measure a one-token answer without a digit pair ("No", "0"),
 and word-pair overlap cannot see a worked example restated in other words around the same object. An uncertain

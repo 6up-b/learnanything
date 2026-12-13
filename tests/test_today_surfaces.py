@@ -1,4 +1,4 @@
-"""Focused read-model tests for the F5/F7 Today surfaces (spec §4.3-§4.5).
+"""Focused read-model tests for the Today surfaces (overconfidence, welcome-back, decay pressure).
 
 These cover the deterministic selection/ranking/threshold logic in isolation:
 the underlying FSRS projection (``facet_projections_at``) and ``goal_report`` are
@@ -118,7 +118,7 @@ def _report(facets: list[FacetProjection]) -> GoalReport:
     )
 
 
-# --- F5 overconfidence -------------------------------------------------------
+# --- overconfidence ----------------------------------------------------------
 
 
 def test_overconfidence_excludes_demonstrated_and_low_ready(monkeypatch):
@@ -187,7 +187,7 @@ def test_blueprint_weight_by_facet_sums_referencing_blueprints():
     assert weights[("lo1", "f_a")] == pytest.approx(2.5)
 
 
-# --- F7 welcome-back ---------------------------------------------------------
+# --- welcome-back ------------------------------------------------------------
 
 
 def test_reentry_below_threshold_does_not_show(monkeypatch):
@@ -232,7 +232,7 @@ def test_reentry_splits_solid_slipped_and_excludes_held_flat(monkeypatch):
     assert [f.facet_id for f in summary.slipped_top] == ["f_slip"]
 
 
-# --- F7 decay pressure -------------------------------------------------------
+# --- decay pressure ----------------------------------------------------------
 
 
 def test_decay_pressure_crossing_day_math(monkeypatch):
@@ -274,7 +274,7 @@ def test_decay_pressure_already_below_target_crosses_at_zero(monkeypatch):
     assert pressure.facets[0].crosses_in_days == 0
 
 
-# --- F5 overconfidence probe origin (§4.3) -----------------------------------
+# --- overconfidence probe origin ---------------------------------------------
 
 
 @owner_vaults
@@ -299,7 +299,7 @@ def test_overconfidence_probe_records_origin(tmp_path, migration_upgrade_allowed
 @owner_vaults
 def test_overconfidence_probe_origin_survives_target_selection(tmp_path, migration_upgrade_allowed):
     """Driving the real target-selection flow overwrites target_decision_json but
-    must not erase the origin (spec §4.3)."""
+    must not erase the origin."""
 
     from learnloop.diagnosis.probe_controls import stop_diagnosing_and_teach
 

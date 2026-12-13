@@ -1,5 +1,4 @@
-"""Teacher TE2-log, migration 247: ``lesson_episodes`` and ``lesson_activity_intervals``
-(spec_teacher_v1 §11.6, §11.9, §18.1).
+"""The episode log, migration 247: ``lesson_episodes`` and ``lesson_activity_intervals``.
 
 Two RECEIPT tables, empty at the head; nothing else changes. An episode row is
 inserted at its opening and its closing fields are set once; an interval is

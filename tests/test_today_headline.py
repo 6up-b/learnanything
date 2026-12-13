@@ -1,4 +1,4 @@
-"""Daily-loop DL1 §6.7 (D7): the Today headline's classes.
+"""Daily-loop DL1: the Today headline's classes.
 
 Each active LO is in exactly one class, in order: assumed, demonstrated (the
 whole LO, never part of it), learning (direct evidence), untested. One of two
@@ -92,7 +92,7 @@ def test_each_lo_is_in_exactly_one_class(capability_world):
 
 
 def test_a_blueprint_lo_with_an_integration_gap_is_learning(tmp_path):
-    # The KM3 composite-LO vault (mvp-0.7), whose certification the headline
+    # The composite-LO vault (mvp-0.7), whose certification the headline
     # reuses unchanged through lo_certification.
     paths = build_blueprint_vault(tmp_path / "vault", version=BLUEPRINT_OLD_TAG)
     vault = load_vault(paths.root)
@@ -120,7 +120,7 @@ def test_assumed_comes_first_and_is_omitted_before_placement(tmp_path):
     line = today_headline(vault, repository, now=now)
     assert line["counts"]["assumed"] == 1 and line["show_assumed"] is True
     assert " assumed · " in line["line"]
-    # Before Phase 6 (placement off) the class is omitted rather than shown as 0.
+    # With placement off the class is omitted rather than shown as 0.
     off = create_daily_plan_vault(tmp_path / "off", plan_toml="[placement]\nenabled = false\n")
     off_vault = load_vault(off.root)
     no_assumed = today_headline(off_vault, Repository(off.sqlite_path), now=now)

@@ -1,4 +1,4 @@
-"""Teacher TE6: a generated delayed check's lifecycle is shown from one current reader (being written, ready,
+"""Generated delayed checks: a check's lifecycle is shown from one current reader (being written, ready,
 answered, missing, exposed), never its question, and an exposure is recorded at the worker's boundary, so the lesson
 view, the delivery reader and the router's population stop treating an exposed check as pending without a door."""
 

@@ -1,13 +1,13 @@
-"""Teacher TE6: a lesson's generated delayed check is sealed until its own Check once, on or after its date
-(spec_teacher_v2 §7.2 step 3-5; FG1 §4.2's ``lesson_delayed`` reservation). A leaked delayed check is worthless as a
+"""Generated delayed checks: a lesson's generated delayed check is sealed until its own Check once, on or after its
+date (the follow-up workflow's ``lesson_delayed`` reservation). A leaked delayed check is worthless as a
 cold measurement. Before its serve no door has anything to refuse (``tests/test_teacher_te6_sealed_walk.py`` walks
 them); from the serving build that publishes it, each door is asked at the date, after an exposure and after the answer.
 
 The doors: the routine serving exclusions every selector reads (the plan pool, the queue, AD's pool, exam pools, the
 probe episodes through ``door_sets``); the shared per-item admission (``admission_reason``: a request, i.e. a Check once
-or a learner pick, and a routine selector); the plan's queue (``read_due_queue``); the sidecar's (and the phone's)
-item door (``refuse_generated_probe_door``) with FG1's first-serve claim; the delayed checks' own candidate rule; the
-practice index (``find_practice``); remint; the brief and the lesson view; state sync and rebuild.
+or a learner pick, and a routine selector); the plan's queue (``read_due_queue``); the sidecar's (and the phone's) item
+door (``refuse_generated_probe_door``) with the follow-up workflow's first-serve claim; the delayed checks' own
+candidate rule; the practice index (``find_practice``); remint; the brief and the lesson view; state sync and rebuild.
 """
 
 from __future__ import annotations

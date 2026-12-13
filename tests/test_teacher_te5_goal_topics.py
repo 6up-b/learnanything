@@ -1,4 +1,4 @@
-"""Teacher topic requests resolve first and create through C0b only on the learner's decision."""
+"""Teacher topic requests resolve first and create through the curriculum's resolver only on the learner's decision."""
 from __future__ import annotations
 
 import pytest

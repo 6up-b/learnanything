@@ -1,4 +1,4 @@
-"""Teacher TE2-log, part 3: ``lesson_activity_intervals`` and ``lesson.activity`` (spec_teacher_v1 §11.6).
+"""The episode log: ``lesson_activity_intervals`` and ``lesson.activity``.
 
 Active minutes are the foreground intervals' sum, elapsed minutes ``closed − opened``: the two are reported side by
 side and never blended. An interval that never arrives is recorded as missing (a seq gap; the elapsed time no

@@ -1,17 +1,17 @@
-"""Teacher TE2 landing ruling R1: a regrade publishes the replacement grade's own calibration identity.
+"""A lesson probe's regrade publishes the replacement grade's own calibration identity.
 
-Codex's final verify (job ``20261106-055937-v8K8dy``) reopened F7 on regrades: a regrade's new blind record names the
-grader that produced the replacement grade, but the attempt's active grade interpretation kept the original grader's
-identity and calibration, and replay preserved it. Its two reproductions are the first two tests here:
+A regrade's new blind record names the grader that produced the replacement grade; an attempt whose active grade
+interpretation kept the original grader's identity and calibration, with a replay that preserved it, would misstate
+both. The first two tests reproduce that:
 
 - a lesson probe answered with split grading off (the joint grader), split switched on, then regraded blind;
 - a lesson probe in a split vault (graded blind under the mvp-2.0 identity), regraded blind under the practice
-  door's newer reference-policy prompt (the "ordinary blind regrade" of the verify).
+  door's newer reference-policy prompt (an ordinary blind regrade).
 
-After the fix the regrade's publication appends and activates a raw grade event and interpretation carrying the
+The regrade's publication appends and activates a raw grade event and interpretation carrying the
 replacement grade's identity (prompt, schema, grader identity hash and calibration model); ordinary replay mints no
-duplicate. The third test is R1's check on an ordinary, non-probe regrade (no such defect: it passes on the pre-fix
-source). The fourth is FG1's presentation path (which shares ``_dual_write_probe_grade``): its first write carries
+duplicate. The third test checks an ordinary, non-probe regrade (it never had the defect). The fourth is the
+follow-up workflow's presentation path (which shares ``_dual_write_probe_grade``): its first write carries
 the submission's identity, and its regrade the replacement's. Fakes only; no model call.
 """
 
@@ -104,7 +104,7 @@ def test_a_lesson_probe_graded_jointly_then_regraded_blind_carries_the_blind_cal
 
 
 def test_a_lesson_probe_regraded_blind_under_a_newer_prompt_carries_the_newer_calibration(tmp_path):
-    """Codex's second reproduction, split on throughout: the probe's first grade is the mvp-2.0 blind identity
+    """The second reproduction, split on throughout: the probe's first grade is the mvp-2.0 blind identity
     (``vault_grading_calibration_identity``), its regrade the practice door's reference-policy prompt."""
 
     lesson = _Lesson(tmp_path, [probe_turn])
@@ -134,11 +134,11 @@ def test_a_lesson_probe_regraded_blind_under_a_newer_prompt_carries_the_newer_ca
 
 
 def test_an_ordinary_practice_regrade_already_carries_the_newer_calibration(tmp_path):
-    """R1's check on an ordinary, non-probe regrade: no such defect. Its replay re-applies the attempt, and
+    """An ordinary, non-probe regrade: no such defect. Its replay re-applies the attempt, and
     ``_dual_write_grade_channel`` re-mints the grade event under the identity the new blind record names, so the
-    active interpretation is the replacement grade's before and after a rebuild (passes on the pre-fix source).
-    That re-mint happens on every replay, so a rebuild appends one more event each time: recorded for the
-    follow-up batch (docs/reviews/teacher-te2.md, Landing onto main), not pinned here."""
+    active interpretation is the replacement grade's before and after a rebuild. That re-mint happens on every
+    replay, so a rebuild appends one more event each time: recorded in docs/reviews/teacher-te2.md ("Landing onto
+    main"), not pinned here."""
 
     from learnloop.algorithm_versions import LATEST_ALGORITHM_VERSION
     from learnloop.clock import FrozenClock
@@ -171,8 +171,8 @@ def test_an_ordinary_practice_regrade_already_carries_the_newer_calibration(tmp_
 
 
 def test_fg1s_presentation_path_stamps_the_submissions_identity_and_its_regrade_the_replacements(tmp_path):
-    """The re-review's open question: FG1's presentation path passed no identity to ``_dual_write_probe_grade``, so
-    a blind grade was stamped (and calibrated) as the joint grader's. Its first write now carries the submission's
+    """The follow-up workflow's presentation path must pass an identity to ``_dual_write_probe_grade``, or a blind
+    grade is stamped (and calibrated) as the joint grader's. Its first write carries the submission's
     ``grader_identity``; a regrade of it publishes the replacement's, as the lesson probe's does."""
 
     from learnloop.algorithm_versions import LATEST_ALGORITHM_VERSION

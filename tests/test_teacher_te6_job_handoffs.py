@@ -1,6 +1,6 @@
-"""Teacher TE6: the generated delayed check's hand-offs between the lesson, its job and the upgrade (spec_teacher_v2
-§7.2): a close that lands while the question is being written, the allocation of a node landed before the tag, the
-realized source when the vault item is gone by the close, and the job's physical requests against its allowance."""
+"""Generated delayed checks: the check's hand-offs between the lesson, its job and the upgrade: a close that lands while
+the question is being written, the allocation of a node landed before the tag, the realized source when the vault item
+is gone by the close, and the job's physical requests against its allowance."""
 
 from __future__ import annotations
 

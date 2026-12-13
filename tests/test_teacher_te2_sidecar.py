@@ -1,6 +1,6 @@
-"""Teacher TE2's RPCs (desktop only): ``lesson.goal`` (a typed goal through C0b's resolver), ``lesson.open_lessons``
-(Today's "Continue your lesson"), ``lesson.turn``'s new actions and its worker wake-up, and the config key the desktop
-reads (``teacher.te2``). Every model is a fake; no network."""
+"""The teacher's TE2 RPCs (desktop only): ``lesson.goal`` (a typed goal through the curriculum's goal resolver),
+``lesson.open_lessons`` (Today's "Continue your lesson"), ``lesson.turn``'s new actions and its worker wake-up, and the
+config key the desktop reads (``teacher.te2``). Every model is a fake; no network."""
 
 from __future__ import annotations
 
@@ -20,10 +20,10 @@ def test_the_rpcs_are_registered_desktop_only():
     assert H.LESSON_TE2_RPCS == ("lesson.goal", "lesson.open_lessons")
     for name in H.LESSON_TE2_RPCS:
         assert name in METHOD_REGISTRY
-    # The typed goal stays the desktop's; the open lessons are a read the phone's Today shows too (the owner's Q5 of
-    # Dec 6: "continue it on your desktop"), as a short, retry-safe read with no constraint.
+    # The typed goal stays the desktop's; the open lessons are a read the phone's Today shows too, as a short,
+    # retry-safe read with no constraint.
     assert "lesson.goal" not in ALLOWLIST
-    # LS1b: the typed goal's resolution is read back as a polled job, desktop only too.
+    # The typed goal's resolution is read back as a polled job, desktop only too.
     assert H.LESSON_GOAL_JOB_RPCS == ("lesson.goal_job",) and "lesson.goal_job" in METHOD_REGISTRY
     assert "lesson.goal_job" not in ALLOWLIST
     assert ALLOWLIST["lesson.open_lessons"].kind == "short" and ALLOWLIST["lesson.open_lessons"].retry_safe
@@ -53,7 +53,7 @@ def test_lesson_goal_and_open_lessons_through_the_handlers(tmp_path, monkeypatch
     monkeypatch.setattr(DL, "resolve_typed_goal", lambda *a, **k: original(*a, **{**k, "client": fake}))
     started = H.lesson_goal(ctx, H.LessonGoalInput.model_validate({"text": "eigenvalues, and when diagonalization fails",
                                                                    "requestId": "goal_1"}))
-    # LS1b: a polled job (off the serial loop); the poll reads what the synchronous call returned.
+    # A polled job (off the serial loop); the poll reads what the synchronous call returned.
     assert ctx.lesson_goal_jobs.get("", "goal_1").done.wait(20)
     polled = H.lesson_goal_job(ctx, H.LessonGoalJobInput.model_validate({"requestId": started["requestId"]}))
     assert polled["status"] == "done"
