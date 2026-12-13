@@ -28,7 +28,7 @@ Area: [[Reference/Desktop/TypeScript/copy/_area|TypeScript/copy]] · Jump to [[#
 
 ## Why this module exists
 
-Provides `NEW_REPLY_LEAD`, `NEW_REPLY_TAIL`, `lessonNewReplyLine`, `READ_IT` and related exports within the desktop's TypeScript/copy ownership area.
+Provides `NEW_REPLY_LEAD`, `NEW_REPLY_TAIL`, `lessonNewReplyLine`, `READ_IT_ON_YOUR_DESKTOP` and related exports within the desktop's TypeScript/copy ownership area.
 
 The system-level behavior stays authoritative in the linked architecture, concept, and workflow notes; this note owns only source-level lookup facts.
 
@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/copy/lessonReplies.ts](../../../../../../apps/learnloop-tauri/src/copy/lessonReplies.ts) |
-| Source lines | 42 |
+| Source lines | 57 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/copy/_area|TypeScript/copy]] |
 | Refactor status | `ACTIVE` |
@@ -57,11 +57,14 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `export const NEW_REPLY_LEAD = "Your lesson on"` — const, line 12
 - `export const NEW_REPLY_TAIL = "has a new reply"` — const, line 13
 - `export function lessonNewReplyLine(title: string): string` — function, line 16
-- `export const READ_IT = "Read it"` — const, line 21
-- `export const LESSON_REPLY_PRACTICE_LINE = "A new lesson reply covers this, so this answer will count as practice."` — const, line 25
-- `export const PRACTICE_CONSEQUENCE_ONLY = "Practice: this one isn't your check on your own. Your check comes back later."` — const, line 30
-- `export const LESSON_REPLY_FEEDBACK_LINE = "A new lesson reply covered this answer, so it counts as practice."` — const, line 33
-- `export const LESSON_REPLY_SENTENCES: readonly string[] = [ lessonNewReplyLine("Dot product"), READ_IT, LESSON_REPLY_PRACTICE_LINE, PRACTICE_CONSEQUENCE_ONLY, LESSON_REPLY_FEEDBACK_LINE ]` — const, line 36
+- `export const READ_IT_ON_YOUR_DESKTOP = "· read it on your desktop."` — const, line 22
+- `export function lessonNewReplyOnDesktopLine(title: string): string` — function, line 25
+- `export const READ_IT = "Read it"` — const, line 30
+- `export const LESSON_REPLY_PRACTICE_LINE = "A new lesson reply covers this, so this answer will count as practice."` — const, line 34
+- `export const PRACTICE_CONSEQUENCE_ONLY = "Practice: this one isn't your check on your own. Your check comes back later."` — const, line 39
+- `export const WITHDRAWN_CONSEQUENCE_ONLY = "Practice: this question no longer counts as a check."` — const, line 43
+- `export const LESSON_REPLY_FEEDBACK_LINE = "A new lesson reply covered this answer, so it counts as practice."` — const, line 46
+- `export const LESSON_REPLY_SENTENCES: readonly string[] = [ lessonNewReplyLine("Dot product"), lessonNewReplyOnDesktopLine("Dot product"), READ_IT, LESSON_REPLY_PRACTICE_LINE, PRACTICE_CONSEQUENCE_ONLY, WITHDRAWN_CONSEQUENCE_ONLY, LESSON_REPLY_FEEDBACK_LINE ]` — const, line 49
 
 ## Internal implementation anchors
 

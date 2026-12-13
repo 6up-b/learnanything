@@ -897,6 +897,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_with_no_commitment_intent_changes_nothing_and_the_plan_build_is_one`
 - [tests/test_learner_pick_proposal.py](../../../../../../tests/test_learner_pick_proposal.py) — direct import
   - `test_the_delivery_carries_the_exact_decision_of_the_block_that_served_it`
+- [tests/test_lesson_reply_phone_host.py](../../../../../../tests/test_lesson_reply_phone_host.py) — direct import
+  - `test_the_question_screens_reread_through_the_phone_host_is_read_only_and_protected`
 - [tests/test_lessons_teach_me_and_reason.py](../../../../../../tests/test_lessons_teach_me_and_reason.py) — direct import
   - `test_teach_me_this_opens_the_lesson_and_writes_no_router_row`
 - [tests/test_mcp_c1a_narrow.py](../../../../../../tests/test_mcp_c1a_narrow.py) — direct import

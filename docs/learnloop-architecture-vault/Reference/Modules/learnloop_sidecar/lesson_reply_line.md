@@ -127,6 +127,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/test_lesson_reply_phone_host.py](../../../../../tests/test_lesson_reply_phone_host.py) — direct import
+  - `test_the_question_screens_reread_through_the_phone_host_is_read_only_and_protected`
 - [tests/test_lesson_reply_priming.py](../../../../../tests/test_lesson_reply_priming.py) — direct import
   - `test_a_failing_read_never_fails_the_serve_or_the_re_read`
   - `test_a_short_check_served_through_the_desktops_item_serve_gets_no_line_and_no_reworded_banner`
