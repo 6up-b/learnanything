@@ -1,6 +1,5 @@
-"""A6: the system must be able to say it was wrong.
+"""The system must be able to say it was wrong.
 
-``spec_diagnostic_augmentation_v1.md`` §2 A6 / ``implementation_plan_v1.md`` 1.4.
 A belief that was SURFACED to the learner and is later demoted/retired/
 contradicted/superseded owes the learner an explicit retraction, named in the
 words they were shown. A belief nobody saw owes them nothing.
@@ -11,7 +10,7 @@ Covers:
   - never-surfaced → retired yields none (the scope guard), including the case
     where the attention budget suppressed the card;
   - re-reading the feed, and re-presenting the claim, never duplicate the entry;
-  - each of A6's four reasons maps to its own stated wording;
+  - each of the four withdrawal reasons maps to its own stated wording;
   - a supersession that hands over a REPLACEMENT belief still narrates the
     withdrawal explicitly, and never restates it as the weaker successor;
   - both production `claim_ref` shapes (bare id from Review, structured dict from
@@ -107,7 +106,7 @@ def _withdrawals(vault, repository) -> list[dict]:
     return [entry for entry in changelog if entry["kind"] == "belief_withdrawn"]
 
 
-# ── The core A6 obligation ─────────────────────────────────────────────────
+# ── The core retraction obligation ─────────────────────────────────────────
 
 
 def test_surfaced_then_retired_yields_one_correction_in_the_shown_words(tmp_path):
@@ -145,7 +144,7 @@ def test_surfaced_then_retired_yields_one_correction_in_the_shown_words(tmp_path
     assert entry["at"] == LATER.isoformat().replace("+00:00", "Z")
     assert entry["surfaced_on"] == "feedback"
     assert entry["surfaced_at"] == NOW.isoformat().replace("+00:00", "Z")
-    # A6: name the claim, then say it is withdrawn and why.
+    # Name the claim, then say it is withdrawn and why.
     assert SHOWN in entry["statement"]
     assert "withdrawn" in entry["statement"]
     assert "misdiagnosis" in entry["statement"]
@@ -294,7 +293,7 @@ def test_repeated_presentation_keeps_the_first_wording_and_exposure(tmp_path):
     vault, repository = _seeded(tmp_path)
     belief_id = _belief(repository)
     _present(repository, belief_id)
-    # A later mount with re-worded copy must not rewrite history: A6 quotes what
+    # A later mount with re-worded copy must not rewrite history: the retraction quotes what
     # the learner read, and they read the first version.
     _present(repository, belief_id, claim_text="Reworded copy.", at=NOW + timedelta(minutes=5))
     record_belief_withdrawal(
@@ -398,7 +397,7 @@ def test_an_untyped_reason_is_refused(tmp_path):
 
 
 def test_a_belief_cannot_supersede_itself(tmp_path):
-    """In-place replacement is the rewrite A6 forbids: nothing left to withdraw."""
+    """In-place replacement is the rewrite the retraction rule forbids: nothing left to withdraw."""
 
     _vault, repository = _seeded(tmp_path)
     belief_id = _belief(repository)
@@ -521,7 +520,7 @@ def test_belief_reference_resolution_covers_the_shapes_in_production():
         )
         == expected
     )
-    # Non-belief claims resolve to nothing, and that is not an error: A6
+    # Non-belief claims resolve to nothing, and that is not an error: a retraction
     # apologises for diagnoses, not for estimates, policies, or ledger facts.
     assert resolve_belief_reference("ready_estimate", "facet:recall") is None
     assert resolve_belief_reference("schedule_choice", {"itemId": "pi_1"}) is None

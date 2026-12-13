@@ -1,6 +1,5 @@
-"""P4 step 3 -- the staged policy's within-block selector upgraded to robust EVSI per
-minute (spec_p4 §6.4, §16.1/§16.3). The selector ranks ONLY within the feasible set the
-constraint engine gated; the policy stays shadow-mode.
+"""The staged policy's within-block selector: robust EVSI per minute. The selector ranks
+ONLY within the feasible set the constraint engine gated; the policy stays shadow-mode.
 """
 
 from __future__ import annotations
@@ -100,11 +99,11 @@ def _tied_report():
 
 
 def test_epsilon_tiebreak_seed_is_decision_specific():
-    # Audit M2/F4: two IDENTICAL-value candidates are exactly tied, so the ε tie-break
-    # fires. The seed must be decision-specific -- two different decisions (snapshot
-    # hashes) draw differently, and the same decision replayed draws identically. Pre-fix
-    # the seed was a static "evsi_tiebreak" constant, so every decision drew the same
-    # value (a hidden fixed bias in which tied candidate wins).
+    # Two IDENTICAL-value candidates are exactly tied, so the ε tie-break fires. The
+    # seed must be decision-specific -- two different decisions (snapshot hashes) draw
+    # differently, and the same decision replayed draws identically. A static
+    # "evsi_tiebreak" seed would make every decision draw the same value (a hidden
+    # fixed bias in which tied candidate wins).
     report = _tied_report()
     diagnostic = _tied_diagnostic()
     _, _, _, _, a1 = sp._select_diagnostic(report, diagnostic, repository=None, clock=CLOCK, snapshot_hash="hashA")
@@ -118,7 +117,7 @@ def test_epsilon_tiebreak_seed_is_decision_specific():
 
 
 def test_randomize_refuses_static_fallback_seed_without_snapshot():
-    # Audit M2/F4: randomize with no snapshot hash and no explicit seed has no
+    # Randomize with no snapshot hash and no explicit seed has no
     # decision-specific seed to derive -> refuse rather than silently fall back to a
     # static constant.
     report = _tied_report()

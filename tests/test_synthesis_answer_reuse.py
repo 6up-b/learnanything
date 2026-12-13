@@ -1,9 +1,9 @@
 """Saved synthesis answers answer only the requests they stand for, and a rejection drops only what it judged.
 
 A completed shard is reused only when it stands for one request: a shard with a span round reruns its passes,
-each from its own checkpoint, so a changed span request is paid (phase-1 review I4) and a rejected span answer is
-dropped with its base pass (I6). A gate rejection drops the saved answers it judged, not whatever is saved under
-their keys by then, so a fresh answer another run paid for survives (I5).
+each from its own checkpoint, so a changed span request is paid and a rejected span answer is dropped with its
+base pass. A gate rejection drops the saved answers it judged, not whatever is saved under their keys by then, so a
+fresh answer another run paid for survives.
 
 No LLM: house fake clients count every call.
 """
@@ -58,7 +58,7 @@ def _stored(repo, purpose):
             "SELECT cache_key, result_json FROM model_work_checkpoints WHERE purpose = ?", (purpose,))}
 
 
-# --- I4: a completed shard stands for every request it answered -------------
+# --- a completed shard stands for every request it answered -----------------
 
 
 def test_a_completed_shard_does_not_answer_a_changed_span_round_request(tmp_path, monkeypatch):
@@ -101,7 +101,7 @@ def test_an_unchanged_two_pass_shard_is_answered_by_its_checkpoints(tmp_path, mo
     assert result.span_request_count == 1
 
 
-# --- I6: a rejection drops a reused shard's span answer too ------------------
+# --- a rejection drops a reused shard's span answer too ----------------------
 
 
 def test_a_rejected_reused_shard_drops_its_span_round_answer(tmp_path, monkeypatch):
@@ -131,7 +131,7 @@ def test_a_rejected_reused_shard_drops_its_span_round_answer(tmp_path, monkeypat
     assert (len(_base_calls(client)), len(_span_calls(client))) == (2, 2)
 
 
-# --- I5: a rejection drops the answer it judged, not a newer one -------------
+# --- a rejection drops the answer it judged, not a newer one -----------------
 
 
 def test_a_checkpoint_discard_keeps_an_answer_saved_after_the_one_judged(tmp_path):

@@ -216,7 +216,7 @@ def test_an_empty_stuck_answer_scores_zero_without_a_model_call(tmp_path):
     assert result.attempt_id not in {row["id"] for row in repository.pending_self_grade_regrade_attempts()}
     assert repository.latest_blind_grade_record(result.attempt_id) is None
     assert diagnosis_status(repository, result.attempt_id)["status"] == NOT_NEEDED
-    # A bare 0 at the standard mass: no error tag (owner decision 2026-10-12).
+    # A bare 0 at the standard mass: no error tag.
     assert repository.error_events_for_attempt(result.attempt_id) == []
     assert attempt["error_type"] is None
     row = _field_row(vault, repository, result.attempt_id)
@@ -237,7 +237,7 @@ def _attribution_rows(repository, attempt_id: str) -> dict[str, int]:
 
 
 def test_an_empty_stuck_answer_is_a_bare_zero_with_no_error_tag(tmp_path):
-    """Owner decision 2026-10-12: an empty "I'm stuck" answer is just a score
+    """An empty "I'm stuck" answer is just a score
     of 0. It says nothing about understanding beyond "the learner could not
     write anything", so it writes no error tag (no retrieval_failure, and no
     scaffold_failure after hints), no error event and no attribution, live or
@@ -346,7 +346,7 @@ def _sidecar(root):
 def test_sidecar_empty_stuck_submission_is_instant_and_routes_to_feedback(tmp_path):
     paths, _vault, repository = _stuck_vault(tmp_path)
     ctx, session_id = _sidecar(paths.root)
-    # Every surface offers the control: the snapshot no longer says so.
+    # Every surface offers the control, so the snapshot does not say so.
     assert "practice" not in ctx.app_snapshot()["config"]
 
     payload = _call(ctx, "submit_attempt", {
@@ -504,7 +504,7 @@ def test_the_owner_summary_counts_text_share_confusion_and_grading_runs(tmp_path
     assert summary["grading_wait_seconds"]["runs"] == 1
 
 
-# -- review F1: a stuck answer never takes the option-letter shortcut ----------------
+# -- a stuck answer never takes the option-letter shortcut ---------------------------
 
 MC_ITEM = "pi_svd_mc_001"
 
@@ -577,7 +577,7 @@ def test_the_fallback_door_also_skips_the_letter_shortcut_for_a_stuck_answer(tmp
     assert (letter.grading_source, letter.rubric_score) == ("deterministic", 4)
 
 
-# -- review F6: the grader's reading is a verdict in judgment_ledger ------------------
+# -- the grader's reading is a verdict in judgment_ledger -----------------------------
 
 
 def _stuck_judgments(repository, attempt_id):
@@ -650,7 +650,7 @@ def test_a_regrade_appends_a_superseding_stuck_judgment(tmp_path):
     assert not [signal for signal in signals if signal.signal_type == STUCK_CONFUSION_SIGNAL]
 
 
-# -- review F3: the grader reads the stuck answer ------------------------------------
+# -- the grader reads the stuck answer -----------------------------------------------
 
 
 def test_confusion_is_read_and_signalled(tmp_path):
@@ -697,7 +697,7 @@ def test_an_ordinary_grading_context_carries_no_stuck_field(tmp_path):
     assert grading_context_hash(context) == grading_context_hash(type(context)(**payload))
 
 
-# -- review F4: the TUI shows the worked answer after an empty stuck answer -----------
+# -- the TUI shows the worked answer after an empty stuck answer ----------------------
 
 
 def test_tui_empty_stuck_submit_shows_the_result_and_the_worked_answer(tmp_path):
@@ -790,7 +790,7 @@ def test_tui_empty_stuck_probe_answer_keeps_feedback_deferred(tmp_path, monkeypa
     ]
 
 
-# -- review F2: the stuck marker survives draft recovery ------------------------------
+# -- the stuck marker survives draft recovery -----------------------------------------
 
 
 def test_the_draft_checkpoint_keeps_the_stuck_marker_across_a_restart(tmp_path, monkeypatch):
@@ -834,7 +834,7 @@ def test_the_draft_checkpoint_keeps_the_stuck_marker_across_a_restart(tmp_path, 
     assert _call(restarted, "get_session", {"sessionId": session_id})["checkpoint"]["declaredStuck"] is False
 
 
-# -- review F5: the paid CLI door has a dry run and spend admission -------------------
+# -- the paid CLI door has a dry run and spend admission ------------------------------
 
 
 def _cli_attempt(monkeypatch, root, client, *args, item=ITEM):
@@ -923,7 +923,7 @@ def test_cli_metered_stuck_grading_is_admitted_and_charged_with_a_price(tmp_path
 
 def test_cli_subscription_grading_counts_calls_without_a_token_bound(tmp_path, monkeypatch):
     paths, _vault, repository = _stuck_vault(tmp_path)
-    client = StuckFake()  # codex_sdk: the owner's subscription
+    client = StuckFake()  # codex_sdk: a subscription route
     result, _built = _cli_attempt(
         monkeypatch, paths.root, client, "--stuck", "--answer", "Why is V transposed?", "--max-tokens", "0"
     )
@@ -951,7 +951,7 @@ def test_cli_subscription_grading_counts_calls_without_a_token_bound(tmp_path, m
     assert _attempt_ids(repository) == before
 
 
-# -- re-review F7: a spend refusal mid-grade is over budget, never a self-grade -------
+# -- a spend refusal mid-grade is over budget, never a self-grade ---------------------
 
 
 class MeteredTurnsFake(StuckFake):
@@ -1032,7 +1032,7 @@ def test_cli_a_later_sample_refused_by_the_caps_is_over_budget_not_a_self_grade(
     assert payload["spend"]["charged"]["metered_total_tokens"] >= 400_000
 
 
-# -- re-review F8: the TUI's worked answer is a reveal; the retry is primed -----------
+# -- the TUI's worked answer is a reveal; the retry is primed -------------------------
 
 
 def _tui_empty_stuck_feedback(paths):

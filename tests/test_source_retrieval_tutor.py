@@ -1,4 +1,4 @@
-"""Slice 2 T6: question-dependent, verified tutor spans and labelled LO suggestions."""
+"""Source retrieval: question-dependent, verified tutor spans and labelled LO suggestions."""
 from __future__ import annotations
 
 from contextlib import closing
@@ -183,7 +183,7 @@ def test_the_same_question_over_the_same_pool_is_verified_from_the_ledger(tmp_pa
     assert manifests[0]["verification"]["verdicts"] == manifests[1]["verification"]["verdicts"]
 
 
-# --- review F4: the question row lands first, retrieval is time-boxed, no rewrite by default ---
+# --- the question row lands first, retrieval is time-boxed, no rewrite by default --------------
 
 
 def test_the_question_row_is_written_before_retrieval(tmp_path):
@@ -276,7 +276,7 @@ def test_the_tutor_does_not_rewrite_questions_by_default(tmp_path):
 
 
 def test_the_tutor_records_as_delivered_only_the_spans_it_was_given(tmp_path, monkeypatch):
-    """Local contextual retrieval, Codex review F9: the search's candidate pool
+    """Local contextual retrieval: the search's candidate pool
     is not a delivery. With a new embedding space on, the delivered rows are
     exactly the verified spans the tutor was given, in that order, and the
     tutor's validated citations join them."""

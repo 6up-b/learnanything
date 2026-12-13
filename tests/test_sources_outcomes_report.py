@@ -1,4 +1,4 @@
-"""S5 (§11.3): `learnloop sources outcomes`."""
+"""Retrieval interventions' outcomes: `learnloop sources outcomes`."""
 from __future__ import annotations
 
 import json

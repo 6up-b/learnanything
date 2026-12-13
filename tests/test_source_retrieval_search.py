@@ -1,4 +1,4 @@
-"""Slice 2 T6: the source_block/text recipe, dense index, hybrid search and its consumers."""
+"""Source retrieval: the source_block/text recipe, dense index, hybrid search and its consumers."""
 from __future__ import annotations
 
 from contextlib import closing

@@ -45,8 +45,8 @@ def test_state_sync_initializes_and_deactivates_missing_yaml(tmp_path):
 
 def test_state_sync_enters_probe_for_new_active_goal_learning_object(tmp_path):
     vault_root = tmp_path / "vault"
-    # The predecessor's opening probe: from mvp-0.11 (learner field F2) sync opens no initial probe
-    # episode for a new LO, and `placement.enabled` off serves it exactly. Goes with that switch in D7.
+    # The predecessor's opening probe: from mvp-0.11 (the learner field) sync opens no initial probe
+    # episode for a new LO, and `placement.enabled` off serves it exactly. This goes when that switch does.
     paths = create_basic_vault(vault_root)
     append_config_toml(vault_root, "[placement]\nenabled = false")
     repository = Repository(paths.sqlite_path)
@@ -67,8 +67,8 @@ def test_state_sync_enters_probe_for_new_active_goal_learning_object(tmp_path):
 
 def test_state_sync_enters_probe_for_new_active_learning_object_without_goal(tmp_path):
     vault_root = tmp_path / "vault"
-    # The predecessor's opening probe: from mvp-0.11 (learner field F2) sync opens no initial probe
-    # episode for a new LO, and `placement.enabled` off serves it exactly. Goes with that switch in D7.
+    # The predecessor's opening probe: from mvp-0.11 (the learner field) sync opens no initial probe
+    # episode for a new LO, and `placement.enabled` off serves it exactly. This goes when that switch does.
     paths = create_basic_vault(vault_root)
     append_config_toml(vault_root, "[placement]\nenabled = false")
     write_yaml(paths.goals_path, {"schema_version": 1, "goals": []})
@@ -83,15 +83,15 @@ def test_state_sync_enters_probe_for_new_active_learning_object_without_goal(tmp
     assert episode is not None
     assert episode.status == "pending_items"
     assert [item.practice_item_id for item in queue] == ["pi_svd_define_001"]
-    # §4.2 fix: an item with no executable instrument binding is not a probe
+    # An item with no executable instrument binding is not a probe
     # candidate; it schedules as ordinary (belief-only) practice.
     assert queue[0].components["probe_eig"] == 0.0
 
 
 def test_state_sync_enters_probe_when_practice_item_arrives_after_learning_object(tmp_path):
     vault_root = tmp_path / "vault"
-    # The predecessor's opening probe: from mvp-0.11 (learner field F2) sync opens no initial probe
-    # episode for a new LO, and `placement.enabled` off serves it exactly. Goes with that switch in D7.
+    # The predecessor's opening probe: from mvp-0.11 (the learner field) sync opens no initial probe
+    # episode for a new LO, and `placement.enabled` off serves it exactly. This goes when that switch does.
     paths = create_basic_vault(vault_root)
     append_config_toml(vault_root, "[placement]\nenabled = false")
     paths.practice_item_path("linear-algebra", "pi_svd_define_001").unlink()
@@ -154,19 +154,19 @@ def test_state_sync_uses_strong_learner_claim_for_initial_mastery(tmp_path):
     mastery = repository.mastery_state("lo_svd_definition")
     assert mastery.logit_mean == pytest.approx(logit(0.9))
     # Claims remain deliberately broad: the production floor dominates
-    # 1 / prior_pseudo_count, and from the claim-fixes successor (mvp-0.33,
-    # review F4) a claim moves the mean only, never below the cold start's variance.
+    # 1 / prior_pseudo_count, and from the claim-fixes successor (mvp-0.33)
+    # a claim moves the mean only, never below the cold start's variance.
     assert mastery.logit_variance == pytest.approx(
         max(loaded.config.mastery.claim_prior_min_variance, loaded.config.mastery.cold_start_prior_logit_variance)
     )
     assert mastery.evidence_count == 0
     assert mastery.last_evidence_at is None
-    # From mvp-0.11 (learner field F2) sync opens no initial probe episode, claim or not.
+    # From mvp-0.11 (the learner field) sync opens no initial probe episode, claim or not.
     assert repository.open_probe_episode("lo_svd_definition") is None
 
 
 def test_state_sync_seeds_from_weak_learner_claim_below_probe_threshold(tmp_path):
-    # spec_tutor_promotion.md §3 G2: ANY covering claim now seeds the prior (a low
+    # ANY covering claim seeds the prior (a low
     # self-rating must move it, not silently no-op). claim_skip_threshold keeps its
     # role ONLY in probes.py — a sub-threshold claim still seeds mastery but does
     # NOT shorten the probe phase.
@@ -194,21 +194,20 @@ def test_state_sync_seeds_from_weak_learner_claim_below_probe_threshold(tmp_path
     assert mastery.logit_mean == pytest.approx(logit(0.7))
     # The configured production floor (2.0 by default) intentionally prevents
     # a self-report from becoming an overconfident mastery prior; from the
-    # claim-fixes successor (mvp-0.33, review F4) neither may it drop below the cold start's.
+    # claim-fixes successor (mvp-0.33) neither may it drop below the cold start's.
     assert mastery.logit_variance == pytest.approx(
         max(loaded.config.mastery.claim_prior_min_variance, loaded.config.mastery.cold_start_prior_logit_variance)
     )
     assert mastery.evidence_count == 0
-    # From mvp-0.11 (learner field F2) sync opens no initial probe episode, so the
+    # From mvp-0.11 (the learner field) sync opens no initial probe episode, so the
     # sub-threshold claim has no fast path to shorten.
     assert repository.open_probe_episode("lo_svd_definition") is None
 
 
 def test_state_sync_no_probe_gap_for_item_less_goal_lo(tmp_path):
-    # Behavior change with facet-based goal scope: a goal's scope is resolved
-    # from the evidence facets its LOs' practice items require, so an LO with no
-    # practice items is never in scope. The old concept-membership branch used to
-    # log a probe gap for such LOs; that path is now unreachable.
+    # With facet-based goal scope, a goal's scope is resolved from the evidence
+    # facets its LOs' practice items require, so an LO with no practice items is
+    # never in scope and no probe gap is logged for it.
     vault_root = tmp_path / "vault"
     paths = create_basic_vault(vault_root)
     paths.practice_item_path("linear-algebra", "pi_svd_define_001").unlink()

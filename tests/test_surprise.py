@@ -61,7 +61,7 @@ def test_negative_surprise_when_high_prior_meets_low_score():
 
 
 def test_no_surprise_for_on_target_outcome():
-    # A 50/50 (on-target, b=0) outcome is unsurprising either way (spec §9).
+    # A 50/50 (on-target, b=0) outcome is unsurprising either way.
     assert _surprise(0.0, 4).surprise_direction == "none"
     assert _surprise(0.0, 0).surprise_direction == "none"
 
@@ -72,7 +72,7 @@ def test_no_surprise_for_expected_outcome():
 
 
 def test_easy_correct_and_hard_wrong_are_unsurprising():
-    # Expected outcomes barely move the standardized innovation (spec §4.2 / §9).
+    # Expected outcomes barely move the standardized innovation.
     assert _surprise(0.0, 4, item_b=-2.0).surprise_direction == "none"  # easy correct
     assert _surprise(0.0, 0, item_b=2.0).surprise_direction == "none"   # hard wrong
 

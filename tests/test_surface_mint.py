@@ -1,5 +1,4 @@
-"""P1 step 7 -- mint/gate infrastructure + durable pre-mint jobs
-(§5.2, §5.3, §5.6; §9.3, §9.7)."""
+"""Mint/gate infrastructure + durable pre-mint jobs."""
 
 from __future__ import annotations
 
@@ -51,7 +50,7 @@ def _expose(repo, surface_id, *, kind="rendered", surface_hash=None):
     )
 
 
-# --- §5.6 durable jobs ---------------------------------------------------------
+# --- durable jobs --------------------------------------------------------------
 
 def test_request_candidates_is_idempotent(repo):
     _, _, cv, anchor = _card_and_surface(repo, hash_suffix="a")
@@ -173,11 +172,11 @@ def test_purpose_leakage_blocks_assessment_hard_collision(repo):
     assert not names["purpose_leakage"]
 
 
-# --- §5.3 rotation -------------------------------------------------------------
+# --- rotation ------------------------------------------------------------------
 
 def test_rotation_triggers_after_exposure_cadence(repo):
     # A surface renders at most once; cadence counts card-level administrations across
-    # the card's surfaces (§5.3). Expose ROTATION_CADENCE_ADMINISTRATIONS distinct
+    # the card's surfaces. Expose ROTATION_CADENCE_ADMINISTRATIONS distinct
     # surfaces under one card, then the current surface is due to rotate.
     _, _, cv, surface = _card_and_surface(repo, hash_suffix="i")
     assert not SM.needs_rotation(repo, surface_id=surface)  # fresh
@@ -190,7 +189,7 @@ def test_rotation_triggers_after_exposure_cadence(repo):
 
 
 def test_fixed_surface_never_auto_rotates(repo):
-    # Fixed policy short-circuits: it never auto-rotates regardless of cadence (§5.3).
+    # Fixed policy short-circuits: it never auto-rotates regardless of cadence.
     _, _, cv, surface = _card_and_surface(repo, hash_suffix="j", surface_policy="fixed")
     repo.upsert_activity_surface_authoring(surface_id=surface, fields={"surface_policy": "fixed"}, clock=CLOCK)
     _expose(repo, surface)
@@ -201,7 +200,7 @@ def test_fixed_surface_never_auto_rotates(repo):
     assert not SM.needs_rotation(repo, surface_id=surface)
 
 
-# --- §5.6/§9.3 retirement obsoletes queued work --------------------------------
+# --- retirement obsoletes queued work ------------------------------------------
 
 def test_retirement_obsoletes_queued_mint_work(repo):
     _, _, cv, anchor = _card_and_surface(repo, hash_suffix="k")
@@ -213,7 +212,7 @@ def test_retirement_obsoletes_queued_mint_work(repo):
     assert SM.claim_next_mint_job(repo, worker_id="w1", clock=CLOCK) is None
 
 
-# --- §9.7 operability ----------------------------------------------------------
+# --- operability ---------------------------------------------------------------
 
 def test_opening_administration_does_not_enqueue_or_call_generator(repo):
     # Opening/administering never touches the mint module: a pending job is unrelated to
@@ -258,7 +257,7 @@ def test_cache_race_does_not_double_admit(repo):
     assert row["status"] == "admitted"  # a single terminal row; no double administration
 
 
-# --- B1 mint double-admit fencing ---------------------------------------------
+# --- mint double-admit fencing ------------------------------------------------
 
 def _rotation_eligible_surfaces(repo, cv):
     eligible = []
@@ -270,10 +269,10 @@ def _rotation_eligible_surfaces(repo, cv):
 
 
 def test_reprocessing_admitted_job_never_double_admits(repo):
-    # B1 regression. Pre-fix: process_mint_job wrote unconditionally, so a re-run of the
-    # SAME claimed request admitted a SECOND surface -> two rotation-eligible surfaces
-    # from one request. With the status/lease re-read guard the re-run refuses and
-    # writes nothing.
+    # Were process_mint_job to write unconditionally, a re-run of the SAME claimed
+    # request would admit a SECOND surface -> two rotation-eligible surfaces from one
+    # request. With the status/lease re-read guard the re-run refuses and writes
+    # nothing.
     _, _, cv, anchor = _card_and_surface(repo, hash_suffix="dbladmit")
     SM.request_candidates(repo, card_version_id=cv, anchor_surface_id=anchor, clock=CLOCK)
     job = SM.claim_next_mint_job(repo, worker_id="w1", clock=CLOCK)
@@ -293,7 +292,7 @@ def test_reprocessing_admitted_job_never_double_admits(repo):
 
 
 def test_expired_lease_recovery_rejects_stale_worker_write(repo):
-    # B1 regression. A slow-but-alive worker w1 holds an expired lease; w2 legitimately
+    # A slow-but-alive worker w1 holds an expired lease; w2 legitimately
     # re-claims (bumping the fencing epoch). w1's late write must be rejected while w2's
     # admit wins -> still exactly one rotation-eligible surface, and it is w2's.
     _, _, cv, anchor = _card_and_surface(repo, hash_suffix="explease")
@@ -318,11 +317,11 @@ def test_expired_lease_recovery_rejects_stale_worker_write(repo):
     assert _rotation_eligible_surfaces(repo, cv) == [c_w2]
 
 
-# --- B5 admit requires a passing gate result ----------------------------------
+# --- admit requires a passing gate result -------------------------------------
 
 def test_admit_candidate_without_passing_gate_raises(repo):
-    # B5 regression. Pre-fix admit_candidate accepted gate_result=None and marked the
-    # surface admitted + rotation-eligible with no gate evidence at all.
+    # admit_candidate must not accept gate_result=None and mark the surface admitted +
+    # rotation-eligible with no gate evidence at all.
     _, _, cv, anchor = _card_and_surface(repo, hash_suffix="gatebypass")
     request_id = SM.request_candidates(repo, card_version_id=cv, anchor_surface_id=anchor, clock=CLOCK)
     cand = repo.ensure_activity_surface(card_version_id=cv, surface_hash="sh-gb", fingerprint=None,
@@ -340,12 +339,12 @@ def test_admit_candidate_without_passing_gate_raises(repo):
     assert _rotation_eligible_surfaces(repo, cv) == []
 
 
-# --- B2 NULL-anchor enqueue idempotency ---------------------------------------
+# --- NULL-anchor enqueue idempotency ------------------------------------------
 
 def test_no_anchor_enqueue_is_idempotent_under_concurrency(repo):
-    # B2 regression. Pre-fix the anchor column was nullable and the UNIQUE index treated
-    # NULL anchors as distinct, so two concurrent no-anchor enqueues could create two
-    # rows. The '' sentinel + UNIQUE + IntegrityError->re-SELECT collapse them to one.
+    # A nullable anchor column would let the UNIQUE index treat NULL anchors as distinct,
+    # so two concurrent no-anchor enqueues could create two rows. The '' sentinel +
+    # UNIQUE + IntegrityError->re-SELECT collapse them to one.
     import threading
 
     _, _, cv, _ = _card_and_surface(repo, hash_suffix="noanchor")

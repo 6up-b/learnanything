@@ -1,5 +1,5 @@
-"""ING M4 — source-set vault entity, one-source-two-sets, exam use modes,
-coverage preview, and doctor checks (spec_source_ingestion_v2 §4.3, §9.3, §14)."""
+"""Source-set vault entity, one-source-two-sets, exam use modes, coverage
+preview, and doctor checks."""
 
 from __future__ import annotations
 
@@ -50,7 +50,7 @@ def test_one_source_two_sets_different_roles(tmp_path):
     )
     _persist(repo, ir, revision_id="rev_axler", extraction_id="ext_axler")
 
-    # The SAME source pinned in two sets with different roles/scopes (§4.3).
+    # The SAME source pinned in two sets with different roles/scopes.
     upsert_source_set(
         root,
         {

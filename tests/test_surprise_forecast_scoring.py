@@ -86,9 +86,9 @@ def test_without_the_irt_link_the_configured_clip_holds_after_the_priming_shift(
 
 @pytest.mark.parametrize("p", [0.99, 0.005])
 def test_without_the_irt_link_a_clip_below_two_percent_is_the_only_clip(p):
-    """Review round 4, R4-S6 (a same-day correction inside mvp-0.76): with the default clip (1e-4) a forecast of 0.99,
-    or 0.005, is inside the configured interval and is scored as it is, the residual centred on its exact logit. Failed
-    before: mastery's logit, which holds any value to [0.02, 0.98], scored it at 0.98 (0.02)."""
+    """R4-S6 (a same-day correction inside mvp-0.76): with the default clip (1e-4) a forecast of 0.99, or 0.005, is
+    inside the configured interval and is scored as it is, the residual centred on its exact logit. The defect:
+    mastery's logit, which holds any value to [0.02, 0.98], scored it at 0.98 (0.02)."""
 
     at = _score_irt_off_at("mvp-0.76", p=p, p_clip=1e-4)
     assert at.predicted_score_dist["p_scored"] == pytest.approx(p)
