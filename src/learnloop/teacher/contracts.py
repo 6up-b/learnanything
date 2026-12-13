@@ -6,6 +6,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import Field, ValidationInfo, model_validator
 
+from learnloop import lesson_replies
 from learnloop.ai.schemas import WireModel
 
 from .legacy_turns import (
@@ -69,15 +70,8 @@ def capabilities(*, visuals: bool, episodes: bool, probes: bool) -> Capabilities
 
 
 def lesson_capabilities(lesson: Mapping[str, Any], turns: Sequence[Mapping[str, Any]]) -> Capabilities:
-    saved = (lesson.get("goal") or {}).get("capabilities")
-    if saved is not None:
-        return frozenset(saved)
-    # Old lessons record paragraphs on accepted turns. An interrupted open has
-    # only its brief version as evidence of the available tools.
-    last = next((t.get("payload") or {} for t in reversed(turns)
-                 if t["action"] == "teacher_turn" and t["validation"] == "ok"), {})
-    return capabilities(visuals=bool(last.get("visuals")), episodes=bool(last.get("episodes")),
-                        probes=lesson.get("brief_version") == "lesson_brief_v2")
+    # One definition, kept where the attempt's door can read it too (which lessons record the screen's intervals).
+    return lesson_replies.lesson_capabilities(lesson, turns)  # type: ignore[return-value]
 
 
 class ReadSource(ActionRequestTE2VisualsEpisodesV1):

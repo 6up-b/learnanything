@@ -532,12 +532,18 @@ def lesson_goal_job(ctx: SidecarContext, params: LessonGoalJobInput) -> dict[str
 def lesson_open_lessons(ctx: SidecarContext, params: LessonOpenLessonsInput) -> dict[str, Any]:
     """Today's *Continue your lesson on X* (no model call; empty unless typed-goal lessons serve). Under the same
     live protection as ``lesson.list``: a lesson on a topic a begun check covers names nothing (``held``). The phone
-    gets only what its one line shows (the title, none when held), never the goal, topic ids, dates or step."""
+    gets only what its one line shows (the title, none when held, and whether a new reply waits), never the goal, topic
+    ids, dates or step. ``newReply``: the lesson's latest reply was saved after the lesson was last on the desktop's
+    screen; false when held; null on the desktop when its screen records no intervals (false on the phone)."""
 
     vault, repository = ctx.require_vault()
-    lessons = _protected(vault, repository, S.open_lessons(vault, repository))
+    # A held lesson never says it has a new reply: inviting the learner to read it could turn the begun check its
+    # topic covers into practice by our own prompt.
+    lessons = [{**lesson, "new_reply": False} if lesson.get("held") else lesson
+               for lesson in _protected(vault, repository, S.open_lessons(vault, repository))]
     if ctx.request_origin is not None:
-        lessons = [{"title": None, "held": True} if lesson.get("held") else {"title": lesson["title"], "held": False}
+        lessons = [{"title": None, "held": True, "newReply": False} if lesson.get("held") else
+                   {"title": lesson["title"], "held": False, "newReply": bool(lesson.get("new_reply"))}
                    for lesson in lessons]
     return versioned({"lessons": lessons})
 

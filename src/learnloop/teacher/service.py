@@ -73,6 +73,7 @@ from learnloop.db import writer_fence
 from learnloop.db.stores import lessons as store
 from learnloop.db.stores.model_calls import delete_checkpoint
 from learnloop.ids import new_ulid
+from learnloop import lesson_replies as LR
 from learnloop.teacher import carried as CQ
 from learnloop.teacher import checks as CK
 from learnloop.teacher import compaction as C
@@ -312,18 +313,14 @@ def _closed_input(vault: Any, repository: Any, state: "LessonState", action: str
     raise AssertionError("unreachable")
 
 
-#: The rows the screen shows as output (a teacher turn, a check result, a probe served, a close, and the rest of what the
-#: feed carries that the learner did not write): a reply based on an older revision did not see them.
-_LEARNER_VISIBLE = frozenset({"pose_prediction", "pose_check", "check_result", "check_withdrawn", "topic_offer",
-                              "topic_refused", "visual", "close", "goal_lo", PR.SERVED, PR.RESULT, PR.REFUSED})
-
-
 def _newer_output(state: "LessonState", based_on_seq: int | None) -> bool:
+    """Whether the screen has shown output since ``based_on_seq`` (a teacher turn, a check result, a probe served, a
+    close, and the rest the learner did not write): a reply based on an older revision did not see it. The same rows
+    are a lesson's new reply on Today (``lesson_replies.is_display``), so both read one list."""
+
     if based_on_seq is None:
         return False
-    return any(int(turn["seq"]) > int(based_on_seq) and (
-        turn["action"] in _LEARNER_VISIBLE or (turn["action"] == "teacher_turn" and turn["validation"] == "ok"))
-        for turn in state.turns)
+    return any(int(turn["seq"]) > int(based_on_seq) and LR.is_display(turn) for turn in state.turns)
 
 
 def _revision(repository: Any, lesson_id: str) -> int:
@@ -4662,13 +4659,19 @@ def partial_receipts_at(vault: Any, repository: Any, *, boundary: str, origin: s
 def open_lessons(vault: Any, repository: Any) -> list[dict[str, Any]]:
     """Today's *Continue your lesson on X*, newest first: every open lesson with its topic in
     plain words. Nothing closes a lesson on a timer. Listed with lessons off too: an open lesson can still be
-    read and closed (display only, no model call)."""
+    read and closed (display only, no model call). ``new_reply``: its latest display was saved after the lesson was
+    last in front of the learner (``lesson_replies.new_reply``; None when its screen records no intervals); the
+    caller's protection layer turns it off for a held lesson."""
 
     out = []
+    now = utc_now_iso()
     with repository.connection() as connection:
         rows = connection.execute("SELECT id FROM lessons WHERE closed_at IS NULL ORDER BY opened_at DESC, id DESC"
                                   ).fetchall()
         lessons = [store.lesson(connection, str(row[0])) for row in rows]
+        # A reply saved since the lesson was last in front of the learner (None: its screen records no intervals).
+        replies = {str(lesson["id"]): LR.new_reply(connection, str(lesson["id"]), now)
+                   for lesson in lessons if lesson is not None}
     reserved = G.reserved_book(vault, repository) if lessons else None
     # The lesson a step is running on says so (Today's line); read once, nothing written.
     working = working_lesson(repository) if lessons else None
@@ -4686,7 +4689,8 @@ def open_lessons(vault: Any, repository: Any) -> list[dict[str, Any]]:
                     "goal": goal, "opened_at": lesson.get("opened_at"),
                     "learning_object_ids": list(lesson.get("learning_object_ids") or []),
                     "last_active_at": where["last_active_at"], "step": where["step"],
-                    "working": working is not None and working == str(lesson["id"])})
+                    "working": working is not None and working == str(lesson["id"]),
+                    "new_reply": replies.get(str(lesson["id"]))})
     return out
 
 
