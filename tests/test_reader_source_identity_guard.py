@@ -1,4 +1,4 @@
-"""Reader CA6b fix round 5 (structural): the passage-identity guard.
+"""The passage-identity guard.
 
 Every persisting RPC that names passages (span ids, a raw selection's nodes, a
 region, a preset's subject, an exchange, library pins) together with a reading
@@ -160,7 +160,7 @@ def test_inquiry_status_reconnect_and_quick_check(books):
         _refused(ctx, repository, "reader.reconnect_answer", {"extractionId": "ext_a", "exchangeId": other,
                                                                "answer": answer})
     _refused(ctx, repository, "reader.inquiry_question", {"extractionId": "ext_a", "exchangeId": other})
-    # Named with its own reading, the same exchange's status is set as before.
+    # Named with its own reading, the same exchange's status is set.
     result = call(ctx, "reader.set_inquiry_status", {"extractionId": "ext_b", "exchangeId": other,
                                                       "resolution": "resolved"})
     assert result["resolution"] == "resolved"
@@ -179,7 +179,7 @@ def test_workbench_open(books):
     paths, repository = books
     ctx = context(paths.root)
     base = {"origin": "reader", "entry": "work_through", "stemMd": "Prove it.", "clientIdempotencyKey": "w1"}
-    # The problem's passages are another reading's (finding 2: B's reading with A's passage ids).
+    # The problem's passages are another reading's (B's reading with A's passage ids).
     _refused(ctx, repository, "workbench.open", {**base, "extractionId": "ext_a", "spanIds": ["b0"],
                                                   "importRequest": {"extractionId": "ext_a", "sourceId": "src_a",
                                                                     "revisionId": "rev_a", "rawSelection": B_NODE}})
@@ -226,7 +226,7 @@ def test_library_ask_compare_and_tutor_pins(books):
                                                             "question": "why?"})
 
 
-# -- Fix round 6: span ids repeat across books ----------------------------------------------------------
+# -- span ids repeat across books ----------------------------------------------------------------------
 #
 # Production extractors number every book's blocks the same way (s0, s1, ...), so a passage id alone is not
 # its book. Two synthetic books, ``ext_x`` (src_x) and ``ext_y`` (src_y), both have s0, s1, s2, each with its
@@ -241,7 +241,7 @@ def test_round6_capture_refuses_another_books_render_view_with_an_id_this_book_a
     ctx = context(paths.root)
     base = {"sourceId": "src_x", "revisionId": "rev_x", "extractionId": "ext_x", "action": "annotate",
             "clientIdempotencyKey": "k6", "learnerText": "my note"}
-    # B's s1 through B's render view, with A's source, revision and reading (verify finding 1).
+    # B's s1 through B's render view, with A's source, revision and reading.
     error = _refused(ctx, repository, "reader.capture", {**base, "renderViewId": "rv_ext_y", "rawSelection": Y_S1})
     assert error.details["reason"] == "render_view"
     # Without a render view, the selection names its own reading: another book's is refused.
@@ -293,7 +293,7 @@ def test_round6_reanchoring_moves_an_annotation_only_within_its_own_book(twins):
     paths, repository = twins
     ctx = context(paths.root)
     annotation = _annotation(paths, repository, book="x")
-    # Verify finding 2: neither path attaches A's annotation to B.
+    # Neither path attaches A's annotation to B.
     error = _refused(ctx, repository, "reader.manual_anchor", {
         "annotationId": annotation, "extractionId": "ext_y", "rawSelection": {**Y_S1, "extractionId": "ext_y"},
     })

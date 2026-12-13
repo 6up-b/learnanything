@@ -1,5 +1,4 @@
-"""Reader workbench RW6a: Wrap up (spec_reader_workbench_v1 §9.1, D16, D34;
-UX §4.8, S11; gate G50's second half).
+"""The Reader recap: Wrap up.
 
 * Wrap up is offered once a session has **activity**: an inquiry, a workbench
   session, a formative answer or a kept comparison. Scrolling, highlights and

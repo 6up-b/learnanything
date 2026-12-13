@@ -1,20 +1,18 @@
-"""Fail-first tests for Codex's verify of reading-hardening
-(``~/.cache/codex-agent/jobs/20261013-191205-2qLDSo``, verdict REOPENED;
-docs/reviews/reading-hardening.md, "Verify follow-up").
+"""Fail-first tests: no new work after a cancel, and one unreadable retry time blocks
+nothing (record: docs/reviews/reading-hardening.md, "Verify follow-up").
 
-* F1 (remainder): a cancel could still be followed by new work. Every path
-  that queues work after reading the book's request (a finished build's
-  follow-on, ``after_auto_build``, in the sidecar's worker or a CLI drain;
-  the act, ``act_on_reading_request``) read the request, worked out the
-  chapters, and queued them, with no check that the request was still the
-  one it read. A cancel that committed in between (and settled the request)
-  was followed by the very work it answered. Now the queueing and the settle
-  are one transaction, and the settle is revision-conditional: a request a
-  cancel settled first leaves nothing to queue. A planner whose own batch was
+* Every path that queues work after reading the book's request (a finished
+  build's follow-on, ``after_auto_build``, in the sidecar's worker or a CLI
+  drain; the act, ``act_on_reading_request``) reads the request, works out the
+  chapters, and queues them. Without a check that the request is still the one
+  it read, a cancel that committed in between (and settled the request) would
+  be followed by the very work it answered. So the queueing and the settle are
+  one transaction, and the settle is revision-conditional: a request a cancel
+  settled first leaves nothing to queue. A planner whose own batch was
   cancelled while it planned queues no build either.
-* N2: one stored retry time that overflowed on conversion to UTC
-  (``0001-01-01T00:00:00+01:00``) failed the whole sweep pass, so no request
-  after it was ever acted on. Now it reads as due now, and each row's time is
+* One stored retry time that overflows on conversion to UTC
+  (``0001-01-01T00:00:00+01:00``) would fail the whole sweep pass, so no request
+  after it would ever be acted on. It reads as due now, and each row's time is
   read on its own.
 
 Every model call is a house fake.
@@ -96,7 +94,7 @@ def _cli_cancel(root, batch_id: str) -> None:
 
 
 # ---------------------------------------------------------------------------
-# F1: a cancel that settled the request first leaves nothing to queue
+# A cancel that settled the request first leaves nothing to queue
 # ---------------------------------------------------------------------------
 
 
@@ -104,13 +102,12 @@ def _cli_cancel(root, batch_id: str) -> None:
 def test_f1_a_cancel_committing_while_a_finished_build_plans_its_follow_on_leaves_nothing_queued(
     tmp_path, monkeypatch, drained_by
 ):
-    """Codex's same-process scenario: Ch. 3's build finishes while u4 waits
-    behind it; its completion step reads u4 and works out the follow-on
-    chapters without the reading lock. The learner cancels the build right
-    then: the cancel commits and settles u4. Before, the completion step
-    queued the follow-on anyway (and the same drain ran it). Now the
-    follow-on and the settle are one transaction that finds u4 already
-    settled, so nothing is queued."""
+    """In one process: Ch. 3's build finishes while u4 waits behind it; its
+    completion step reads u4 and works out the follow-on chapters without the
+    reading lock. The learner cancels the build right then: the cancel commits
+    and settles u4. A completion step that queued the follow-on anyway would
+    have the same drain run it; the follow-on and the settle are one
+    transaction that finds u4 already settled, so nothing is queued."""
 
     root, ctx, source_id, extraction_id = _added_book(tmp_path)
     _deferred_behind_a_queued_build(ctx, extraction_id, source_id)
@@ -137,12 +134,12 @@ def test_f1_a_cancel_committing_while_a_finished_build_plans_its_follow_on_leave
 
 
 def test_f1_a_cli_cancel_committing_while_the_sidecar_acts_leaves_nothing_queued(tmp_path, monkeypatch):
-    """Codex's cross-process scenario: u4 waits behind Ch. 3's queued planner.
-    The sidecar's sweep reads u4; before it checks the book's work, the CLI
-    cancels the planner (and settles u4) in its own process, which the
-    sidecar's lock does not cover. Before, the act then found the work gone
-    and queued a planner for Ch. 3–4, the chapters just cancelled. Now its
-    queueing and settle are one revision-checked transaction: nothing."""
+    """Across processes: u4 waits behind Ch. 3's queued planner. The sidecar's
+    sweep reads u4; before it checks the book's work, the CLI cancels the
+    planner (and settles u4) in its own process, which the sidecar's lock does
+    not cover. An act that then found the work gone would queue a planner for
+    Ch. 3–4, the chapters just cancelled; its queueing and settle are one
+    revision-checked transaction, so nothing is queued."""
 
     root, ctx, source_id, extraction_id = _added_book(tmp_path)
     planner = _deferred_behind_a_queued_build(ctx, extraction_id, source_id)
@@ -207,7 +204,7 @@ def test_f1_a_planner_cancelled_while_it_plans_queues_no_build(tmp_path, monkeyp
 
 
 # ---------------------------------------------------------------------------
-# N2: one unreadable retry time blocks no other request
+# One unreadable retry time blocks no other request
 # ---------------------------------------------------------------------------
 
 
@@ -217,11 +214,10 @@ def test_n2_a_stored_retry_time_that_cannot_be_read_is_due_now(stored):
 
 
 def test_n2_a_retry_time_that_overflows_blocks_no_other_book(tmp_path, monkeypatch):
-    """Codex's scenario: the first pending request's stored retry time
-    overflows on conversion to UTC, and a second book's request is due after
-    it. Before, every pass raised on the first row and acted on neither. Now
-    the first reads as due now and both are acted on, in one pass that does
-    not fail."""
+    """The first pending request's stored retry time overflows on conversion
+    to UTC, and a second book's request is due after it. A pass that raised on
+    the first row would act on neither; the first reads as due now and both
+    are acted on, in one pass that does not fail."""
 
     root, ctx, first, first_extraction = _added_book(tmp_path)
     second_book = write_book(tmp_path, "second_book.md", BOOK_MARKDOWN.replace("Probability", "Statistics"))

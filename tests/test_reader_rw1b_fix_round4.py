@@ -1,5 +1,6 @@
-"""RW1b fix round 4 (docs/reviews/reader-rw1b-codex-review.md), after Codex's
-verify of round 3 reopened F16 with four interleavings through the real drain.
+"""Reader captures: a revert, rebind or revival interleaved with a synthesis
+request's landing, four ways, through the real drain
+(record: docs/reviews/reader-rw1b-codex-review.md).
 
 * landing serializes with binding changes: the binding read, the commitment
   mapping and the completion run in one write transaction, so a revert,
@@ -185,7 +186,7 @@ def test_b_a_revert_after_the_stopped_check_moves_the_mapping(tmp_path, monkeypa
 def test_c_a_revival_during_landing_ends_mapped_to_the_reviving_capture(tmp_path, monkeypatch):
     """(c) A is reverted while its synthesis runs (the request is flagged).
     B revives it between landing's binding read and its artifact writes.
-    It used to complete with no mapping for B."""
+    The request must still end mapped to B."""
 
     _vault, repo = _setup(tmp_path)
     first = _capture(repo, "cap-a")
@@ -224,8 +225,8 @@ def test_c_a_revival_during_landing_ends_mapped_to_the_reviving_capture(tmp_path
 
 
 def _legacy_capture(repo, monkeypatch, key: str, text: str) -> dict:
-    """A capture converted the way rows were keyed before round 3: no
-    instructions in the request key."""
+    """A capture converted the way rows were keyed before instructions joined
+    the request key: no instructions in it."""
 
     real = RR.request_key
     monkeypatch.setattr(RR, "request_key", lambda **kwargs: real(**{**kwargs, "instructions": ""}))
@@ -245,8 +246,8 @@ def _unhashed_key(row: dict) -> str:
 
 def test_d_a_no_note_capture_never_revives_a_legacy_request_asking_something_else(tmp_path, monkeypatch):
     """(d) A running request keyed without instructions ("matrix algebra") is
-    reverted, then a no-note capture with the same key revived it: it landed
-    on the new capture with the old instructions."""
+    reverted, then a no-note capture with the same key: a revival would land
+    it on the new capture with the old instructions, so it is never revived."""
 
     _vault, repo = _setup(tmp_path)
     first = _legacy_capture(repo, monkeypatch, "cap-a", "matrix algebra")
@@ -288,7 +289,7 @@ def test_d_a_legacy_rekey_that_collides_takes_a_key_no_enqueue_computes(tmp_path
     first = _legacy_capture(repo, monkeypatch, "cap-a", "matrix algebra")
     (legacy,) = _requests(repo)
     RI.revert_capture(repo, annotation_id=first["annotation_id"])
-    # A capture after round 3 asking the same thing holds the hashed key.
+    # A capture keyed with its instructions, asking the same thing, holds the hashed key.
     third = _capture(repo, "cap-c", "matrix algebra")
     RC.drain_outbox(repo)
     hashed = [r for r in _requests(repo) if r["id"] != legacy["id"]]
@@ -320,7 +321,7 @@ def test_d_a_compatible_no_note_revival_keeps_its_exact_key(tmp_path):
     _assert_serves(repo, request["id"], second, first)
 
 
-# -- ruling 2: a revert after completion reconciles -------------------------------------------------------
+# -- a revert after completion reconciles -----------------------------------------------------------------
 
 
 def test_a_revert_of_a_completed_shared_request_moves_its_commitment_mapping(tmp_path):
@@ -356,7 +357,7 @@ def test_a_revert_of_a_completed_request_nobody_else_holds_leaves_it(tmp_path):
 
 def test_an_explicit_cancel_of_a_running_request_still_lands(tmp_path):
     """Only a request a revert cancelled discards its result: an explicit
-    cancel while it runs (no capture reverted) lands as before."""
+    cancel while it runs (no capture reverted) still lands."""
 
     _vault, repo = _setup(tmp_path)
     enqueued = RR.enqueue_request(repo, source_id="src1", revision_id="rev1", extraction_id="ext1",
@@ -373,7 +374,7 @@ def test_an_explicit_cancel_of_a_running_request_still_lands(tmp_path):
 
 
 def test_the_landing_writes_the_drains_result(tmp_path):
-    """The landing completes the request with the row the drain used to write."""
+    """The landing completes the request with the drain's result, its token counts, no lease and a completion time."""
 
     _vault, repo = _setup(tmp_path)
     enqueued = RR.enqueue_request(repo, source_id="src1", revision_id="rev1", extraction_id="ext1",

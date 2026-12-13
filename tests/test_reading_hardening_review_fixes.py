@@ -1,15 +1,14 @@
-"""Fail-first tests for Codex's review of reading-hardening
-(``~/.cache/codex-agent/jobs/20261013-183451-akyp7h``;
-docs/reviews/reading-hardening-codex-review.md).
+"""Fail-first tests: a cancel and its settle commit together, and a failure inside the
+sweep never wakes that sweep (record: docs/reviews/reading-hardening-codex-review.md).
 
-* F1: a cancel and the settling of the book's reading request were two
-  commits. When the settle failed (or the process died between them) the
-  cancel still went through, the request stayed due, and the sweep re-planned
-  the very chapters the learner had just cancelled. Now the cancel and the
-  settle commit together or not at all, on every cancel path.
-* F2: an act that failed inside the sweep, whose failure could not even be
-  recorded, woke the sweep it ran on, so the sweep's own backoff collapsed to
-  zero waits. The sweep no longer wakes itself.
+* Were a cancel and the settling of the book's reading request two commits, a
+  failed settle (or a process dying between them) would let the cancel go
+  through while the request stayed due, and the sweep would re-plan the very
+  chapters the learner had just cancelled. So the cancel and the settle commit
+  together or not at all, on every cancel path.
+* Were an act that failed inside the sweep, its failure unrecordable, to wake
+  the sweep it ran on, the sweep's own backoff would collapse to zero waits. So
+  the sweep never wakes itself.
 
 Every model call is a house fake.
 """
@@ -49,7 +48,7 @@ class _Crash(BaseException):
 
 def _fail_next(monkeypatch, name: str, error: BaseException) -> dict[str, bool]:
     """Make the next call of ``Repository.<name>`` raise ``error`` once
-    ``armed`` is set (the failure Codex injected into the cancel's settle)."""
+    ``armed`` is set (the failure injected into the cancel's settle)."""
 
     real = getattr(Repository, name)
     state = {"armed": False, "fired": False}
@@ -76,19 +75,18 @@ def _sweep_once(jobs) -> None:
 
 
 # ---------------------------------------------------------------------------
-# F1: the cancel and its settle commit together, or neither does
+# The cancel and its settle commit together, or neither does
 # ---------------------------------------------------------------------------
 
 
 @pytest.mark.parametrize("failing", ["settle_reading_request", "pending_reading_request"])
 def test_f1_a_cancel_whose_settle_fails_cancels_nothing_and_says_so(tmp_path, monkeypatch, failing):
-    """Codex's scenario: u4 waits behind Ch. 3's queued planner; the learner
-    cancels it, and reading or settling the request fails once. Before, the
-    cancel reported success, the request stayed due, and the next sweep
-    planned Ch. 3 again (the cancelled planner has no child build, so its
-    chapters were still unplanned). Now the cancel fails as a whole: nothing
-    was cancelled, the request still waits behind the planner, and the
-    learner's next cancel settles both."""
+    """u4 waits behind Ch. 3's queued planner; the learner cancels it, and
+    reading or settling the request fails once. A cancel that reported success
+    would leave the request due, and the next sweep would plan Ch. 3 again (the
+    cancelled planner has no child build, so its chapters are still unplanned).
+    So the cancel fails as a whole: nothing was cancelled, the request still
+    waits behind the planner, and the learner's next cancel settles both."""
 
     _root, ctx, source_id, extraction_id = _added_book(tmp_path)
     planner = _deferred_behind_a_queued_build(ctx, extraction_id, source_id)
@@ -213,7 +211,7 @@ def test_f1_kill_codex_interrupts_nothing_when_its_settle_fails(tmp_path, monkey
 
 
 # ---------------------------------------------------------------------------
-# F2: a failure inside the sweep never wakes that same sweep
+# A failure inside the sweep never wakes that same sweep
 # ---------------------------------------------------------------------------
 
 
@@ -243,10 +241,10 @@ class _RecordingWake:
 
 
 def test_f2_planning_and_its_record_both_failing_back_off_through_the_sweeps_own_loop(tmp_path, monkeypatch, stopped):
-    """Codex's reproduction: planning fails and recording its retry time fails
-    too (database writes unavailable). The act's wake set the sweep's own
-    event, so every backoff wait (1, 2, 4, 8, 16, 30 s) returned at once and
-    the sweep retried the failing act in a tight loop. Run through the real
+    """Planning fails and recording its retry time fails too (database writes
+    unavailable). Were the act's wake to set the sweep's own event, every
+    backoff wait (1, 2, 4, 8, 16, 30 s) would return at once and the sweep
+    would retry the failing act in a tight loop. Run through the real
     sweep loop, pass and act; only the event is replaced, by one that records
     each wait instead of blocking."""
 

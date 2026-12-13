@@ -1,15 +1,15 @@
-"""Reader RW3a landing onto main after router R2a (docs/reviews/reader-hook-rw3a.md).
+"""Margin cues' "check me" with router R2a's pick block (record: docs/reviews/reader-hook-rw3a.md).
 
-RW3a's "check me" proposes one item on the cue's Learning Object
+The cue's "check me" proposes one item on the cue's Learning Object
 (``reader.cue_action``, under the Reader's caller) and the shell opens it as a
 learner pick through ``plan_learner_pick`` (``app/readerCheck.ts``). At
 mvp-0.23 ``plan_learner_pick`` logs the pick block's own router decision and
-plan presentation (router R2a, review F4). The composition:
+plan presentation (router R2a). The composition:
 
 * the Reader's tap logs no router decision and no presentation, so the pick's
   is the only one: one decision, one presentation, one delivery naming it;
 * the answer, sent with the pick step's ``presentationId`` (``readerCheckOffer``
-  carries it since this landing), binds by presentation, not by R1's labelled
+  carries it), binds by presentation, not by R1's labelled
   session-rule fallback.
 """
 
@@ -62,7 +62,7 @@ def test_check_me_goes_through_the_plan_path_and_is_logged_once(tmp_path, monkey
         return
     assert decision["receipt_key"] == f"plan_block:{step['blockId']}"
     if case == "new_pick_block":
-        # R2a review F4: the pick block's own decision, the learner's choice.
+        # The pick block's own decision, the learner's choice.
         assert presentation["origin"] == "learner_pick"
         assert (decision["learner_pick"], decision["propensity"]) == (1, None)
         assert after["router_decisions"] - before["router_decisions"] == 1

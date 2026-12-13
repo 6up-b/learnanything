@@ -41,8 +41,8 @@ def _stored(repo, row):
 
 def test_round8_sols_interleaving_keeps_the_shared_check_live(tmp_path, monkeypatch):
     """B carries [D, R]; the first snapshot's receipt has only D; during D's
-    valuation a publication restores R; D says stop. Round 7 retired B as
-    below the stop; now the pass is discarded and recomputed with R."""
+    valuation a publication restores R; D says stop. Without the guard B would
+    be retired as below the stop; the pass is discarded and recomputed with R."""
 
     vault, repo, row, commitment_id, retention_entry = _dropped_retention(tmp_path, monkeypatch)
     calls = []

@@ -1,6 +1,5 @@
-"""Reader workbench RW2b + hints H3, fix round 11: one accessor for stored symbolic results; the client floor; the base refold.
-
-``docs/reviews/reader-rw2b-h3-codex-review.md``, "Fix round 11 (orchestrator)":
+"""Workbench help: one accessor for stored symbolic results; the client floor; the base refold
+(record: ``docs/reviews/reader-rw2b-h3-codex-review.md``):
 
 1. every reader of a stored symbolic verdict or claim status goes through
    ``learnloop.symbolic_view`` with the CURRENT switch: a cached hint job read
@@ -9,8 +8,8 @@
    raw fields);
 2. the client floor applies to the non-server subtotal, and the union of
    server assist ids adds to it (in the refold too);
-3. while no RW2b server assist exists before grading or in the transaction,
-   the refold keeps RW2a's pre-grading count and type exactly, as the base.
+3. while no server assist exists before grading or in the transaction,
+   the refold keeps the workbench's own pre-grading count and type exactly, as the base does.
 
 Fakes only; no model is reached.
 """

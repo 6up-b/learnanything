@@ -1,4 +1,5 @@
-"""Reader workbench RW2b + hints H3, fix round 12 (``docs/reviews/reader-rw2b-h3-codex-review.md``).
+"""Workbench help: the refold's snapshot, the client's book, in-flight hint jobs, the fallback
+(record: ``docs/reviews/reader-rw2b-h3-codex-review.md``).
 
 1. an empty component snapshot in the refold (the last open problem closed
    during grading) is never read as legacy carried hints;
@@ -54,7 +55,7 @@ class _Draft:
 
 
 def test_item1_the_refold_keeps_one_when_the_last_problem_closed_during_grading():
-    # The verify's pure reproduction: one check counted; its problem is gone in the transaction.
+    # The pure case: one check counted; its problem is gone in the transaction.
     fold = ServerHintFold(practice_item_id=ITEM, session_id="s", submission_id="k", since=None, folded_hints=0,
                           folded_primed=False, base_hints=1, base_primed=False,
                           held_reader=lambda _connection: ((), False), held_client_hints=0, held_hints=1,
@@ -80,8 +81,8 @@ def test_item1_end_to_end_a_problem_submitted_during_grading_is_not_counted_twic
 
     monkeypatch.setattr(practice_handler, "_server_hint_fold", during_grading)
     attempt = _box(ctx, session, "closed-during", hintsUsed=0, authoredHints=0)
-    # Never 2. Fix round 13 (H2b's R1 rule): the workbench attempt committed
-    # first and took the check, so the answer box counts it no more.
+    # Never 2. Under the item's window rule the workbench attempt committed
+    # first and took the check, so the answer box does not count it again.
     assert entered and _attempt(paths, attempt["attemptId"])["hints_used"] == 0
 
 

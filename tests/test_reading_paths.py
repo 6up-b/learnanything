@@ -1,11 +1,11 @@
-"""Reader workbench RW7a: reading paths in the Guide, display only (spec_reader_workbench_v1 §10.1; G47).
+"""Reading paths in the Guide, display only.
 
-* **Honest labels in code (G47; orchestrator note 2).** The judge's
+* **Honest labels in code.** The judge's
   ``already_shown`` stands only when every LO the section teaches is
   demonstrated (``lo_certification(...).demonstrated``) and ``assumed`` only
   with an open ``assumption_decisions`` row; otherwise ``core``, after the
   model and again at display.
-* **Display only (note 1).** With paths, depths, overrides and a skip stored,
+* **Display only.** With paths, depths, overrides and a skip stored,
   ``get_daily_plan``, ``get_today_queue`` and the guide plan answer the bytes
   recorded on ``a76c8358a`` (``tests/fixtures/reading_paths_base_a76c8358a.json``).
   An override writes one ``learner_card`` verdict and one
@@ -14,12 +14,12 @@
   section list sent, every linked LO's status): a fresh path makes no call;
   each trigger re-judges once; nothing is called while switched off; the
   spend cap is checked before the call.
-* **Exam protection (note 3):** withheld sections are never sent or shown,
+* **Exam protection:** withheld sections are never sent or shown,
   stored rows withheld later are not shown, an exam or held-out exercise is
   never named, an exam reading has no path.
-* **Depth and DL2 (note 7):** the newer of the Guide's choice and DL2's
-  source intent (mapped) governs; DL2's rows are never written.
-* **Switch-off pins (note 6):** off, the prompt contract and the guide plan
+* **Depth and the intent control:** the newer of the Guide's choice and the
+  intent control's source intent (mapped) governs; its rows are never written.
+* **Switch-off pins:** off, the prompt contract and the guide plan
   are ``a76c8358a``'s and every RPC refuses.
 
 Fakes only (``PathJudgeFake``); no network.
@@ -58,25 +58,25 @@ GOLDEN = json.loads((Path(__file__).parent / "fixtures" / "reading_paths_base_a7
 
 
 def _without_rw5a(contract: dict) -> dict:
-    """RW5a (explorable figures, landed after a76c8358a and on by default) adds its own key and its one intent-box
-    action, pinned by tests/test_figures_switch_off.py; these pins are about RW7a's switch (RW5a landing)."""
+    """Explorable figures (newer than a76c8358a and on by default) add their own key and their one intent-box
+    action, pinned by tests/test_figures_switch_off.py; these pins are about the reading paths' switch."""
     assert contract.pop("figures") == {"predictions": True, "region": True, "revisions": True, "offers": True,
-                                       "showMe": True, "sketch": True, "help": True}  # RW5b: offers; RW5d P1: showMe; RW5d P2: sketch (on since G-SM14 passed); RW5d P3: help (figures.help_kind_enabled, on by default)
-    # Reader CA3 (on by default, pinned by tests/test_reader_ca3_compare_anywhere.py): its contract key and
+                                       "showMe": True, "sketch": True, "help": True}  # help: figures in attempts (figures.help_kind_enabled, on by default)
+    # Compare from anywhere (on by default, pinned by tests/test_reader_ca3_compare_anywhere.py): its contract key and
     # Transfer's "how do my other books treat this?".
     assert contract["libraryAsk"].pop("compareScope") is True
-    # Reader CA4 (on by default, pinned by tests/test_reader_ca4_table_by_point.py): libraryAsk.compareByPoint.
+    # The table by point (on by default, pinned by tests/test_reader_ca4_table_by_point.py): libraryAsk.compareByPoint.
     assert contract["libraryAsk"].pop("compareByPoint") is True
     for group in contract["intent"]["palette"]:
         group["actions"] = [action for action in group["actions"]
                             if action["effect"] != {"kind": "figure"} and action["effect"]["kind"] != "compare"]
-    # Reader CA5a (landed after a76c8358a, on by default) adds its own key, pinned by
-    # tests/test_reader_ca5a_find_section.py; these pins are about RW7a's switch.
-    # Reader CA5 adds the also-in-your-books line and its hide preferences to it.
+    # Find this section (newer than a76c8358a, on by default) adds its own key, pinned by
+    # tests/test_reader_ca5a_find_section.py; these pins are about the reading paths' switch.
+    # Also in your books adds its line and its hide preferences to it.
     assert contract.pop("correspondence") == {"enabled": True, "findSection": True, "alsoInBooks": True, "hiddenEverywhere": False, "hiddenSources": []}
-    # Reader CA6 (on by default) adds its own key too, pinned by tests/test_reader_ca6_side_by_side.py.
+    # Side by side (on by default) adds its own key too, pinned by tests/test_reader_ca6_side_by_side.py.
     assert contract.pop("sideBySide") == {"enabled": True}
-    # Curriculum C2b: the vault's own notes, in every vault (pinned by tests/test_notes_linked.py).
+    # The vault's own notes, in every vault (pinned by tests/test_notes_linked.py).
     assert contract.pop("notes")["enabled"] is True
     # The learner-blindness relax (on by default, pinned by tests/test_learner_blindness_relax.py): the
     # version suffix, the learner-state manifest line and the ability reading out of the never-list.
@@ -106,7 +106,7 @@ def path_vault_old_tag(tmp_path, monkeypatch):
 
 def _twin_plan(tmp_path) -> dict:
     """Today's plan on the same fixture built again with no path, depth or override: the plan a76c8358a's golden held
-    was decided by the mixture's no-model rule before data capture A5 gave that branch its floor, so the comparison
+    was decided by the mixture's no-model rule before that branch had its floor, so the comparison
     is with this vault, decided by the same code."""
 
     twin, _repository, _spans = build_path_vault(tmp_path / "twin", version=INTENT_ALGORITHM_VERSION)
@@ -165,7 +165,7 @@ def test_on_by_default_classified_and_the_contract_and_palette_gain_only_rw7a_ke
 
     paths, _repository, _spans, _clock = path_vault
     keys = [f"reading_paths.{name}" for name in ReadingPathsConfig.model_fields]
-    # RW7b's plan switch went once every vault was past its tag (tests/test_plan_follows_path.py).
+    # The plan's follow-the-path switch is gone: every vault is past its tag (tests/test_plan_follows_path.py).
     assert keys == ["reading_paths.enabled", "reading_paths.max_daily_cost_usd"]
     for path in [*keys, "ai.routing.reading_path_judge"]:
         rule = classify_config_path(path)
@@ -206,7 +206,7 @@ def test_switched_off_the_guide_contract_and_palette_are_a76c8358a_and_every_rpc
     assert fake.calls == 0 and table_counts(repository) == before
 
 
-# -- display only (G47): plan builds and Today are a76c8358a's ---------------------------------------
+# -- display only: plan builds and Today are a76c8358a's ---------------------------------------------
 
 
 def test_with_paths_depths_overrides_and_a_skip_stored_plan_today_and_guide_are_a76c8358a(path_vault_old_tag, tmp_path):
@@ -265,7 +265,7 @@ def test_an_override_is_kept_across_a_rejudgment_and_can_be_cleared(path_vault):
     assert (history["override"], history["effectiveLabel"]) == (None, "enrichment")
 
 
-# -- honest labels (G47), after the model and at display ---------------------------------------------
+# -- honest labels, after the model and at display ---------------------------------------------------
 
 
 def test_already_shown_stands_only_when_every_lo_the_section_teaches_is_demonstrated(path_vault, monkeypatch):
@@ -513,7 +513,7 @@ def test_the_goal_it_serves_is_named_and_otherwise_the_path_says_it_follows_the_
         "No active goal covers this book: the path follows the depth you chose.")
     assert fake.contexts[0]["goal"] == ""
     # The basic vault's active goal covers the SVD concept: once a section
-    # teaches lo_svd_definition, the path names it (RW7a creates no goal).
+    # teaches lo_svd_definition, the path names it (reading paths create no goal).
     cite(paths, "lo_svd_definition", spans["sec_history"][1])
     view = _path(_ctx(paths, fake))
     assert view["goal"] == {"id": "goal_linear_algebra_ml", "title": "Linear algebra for ML"}
@@ -533,7 +533,7 @@ def test_each_core_section_names_its_exercise_block_and_try_it_carries_the_reade
     assert eigen["label"] == "Exercise 1.1" and eigen["spanIds"] == [spans["sec_eigen"][2]]
     assert eigen["importRequest"] == {
         "extractionId": EXT, "sourceId": SOURCE, "revisionId": "rev_text",
-        # Reader CA6b fix round 6: the selection names its reading (span ids repeat across books).
+        # The selection names its reading (span ids repeat across books).
         "rawSelection": {"extractionId": EXT, "nodes": [{"spanId": spans["sec_eigen"][2], "start": 0, "end": len(
             "Exercise 1.1 Compute the eigenvalues of the diagonal matrix [[2,0],[0,3]].")}]}}
     # Only core sections name one (sec_diag is enrichment), and only where one exists.
@@ -673,7 +673,7 @@ def test_next_activity_counts_read_anyway_as_core_and_is_none_when_nothing_is_le
     assert RP.next_activity(sections, "fluency", {"a": {"completed_at": "x"}, "b": {"completed_at": "y"}}) is None
 
 
-# -- the depth: remembered per source, DL2's intent one setting (display-level) ---------------------
+# -- the depth: remembered per source, the intent control's intent one setting (display-level) ------
 
 
 def test_the_depth_is_remembered_per_source_and_changeable(path_vault):
@@ -699,11 +699,11 @@ def test_dl2_intent_preselects_the_depth_and_the_newer_setting_wins_without_writ
     clock.advance(minutes=5)
     view = _depth(ctx, "get_the_idea")
     assert (view["depth"], view["depthOrigin"]) == ("get_the_idea", "guide")
-    # The Guide's choice wrote nothing of DL2's: its stored intent is unchanged.
+    # The Guide's choice wrote nothing of the intent control's: its stored intent is unchanged.
     assert _rows(repository, "SELECT * FROM commitments ORDER BY id") == commitments
     assert _rows(repository, "SELECT * FROM commitment_versions ORDER BY id") == versions
     assert view["intent"] == {"choice": "master", "label": "Master"}
-    # A later DL2 choice governs again (Learn -> learn to use it).
+    # A later intent-control choice governs again (Learn -> learn to use it).
     clock.advance(minutes=5)
     apply_choice(load_vault(paths.root), repository, Scope("source", SOURCE), "learn",
                  clock=FrozenClock(DAY1.replace(minute=30)))
@@ -744,7 +744,7 @@ def test_an_unknown_depth_or_choice_is_refused(path_vault):
         _override(ctx, "sec_nowhere", "skip")
 
 
-# -- roles: ingest's role_hint and RW4e's visible proposals (the existing positive reader) ------------
+# -- roles: ingest's role_hint and the roles request's visible proposals (the existing positive reader) ---
 
 
 def test_section_roles_combine_role_hint_and_visible_rw4e_proposals(path_vault):
@@ -781,7 +781,7 @@ def test_the_reader_report_counts_labels_overrides_and_depth_choices(path_vault)
                       "depth_choices": {"learn_to_use_it": 1}}
 
 
-# -- Codex review (job 20261021-014015-qgX3JQ) -------------------------------------------------------
+# -- assumed gaps, the whole exercise, budget refusals, cache keys, claims ---------------------------
 
 
 def _commit_gap(repository, lo_id, commitment_id="com_gap_1"):
@@ -804,7 +804,7 @@ def _commit_gap(repository, lo_id, commitment_id="com_gap_1"):
 
 
 def test_f1_a_learner_gap_commitment_is_never_assumed_known(path_vault):
-    """F1 (High): placement reads a created prerequisite's light commitment as
+    """Placement reads a created prerequisite's light commitment as
     an open assumption; it names a gap, so the path never says "assumed"."""
 
     from learnloop.placement.state import load_placement_state
@@ -839,7 +839,7 @@ LONG_UNITS = {
 
 
 def test_f2_try_it_carries_the_whole_exercise_and_only_the_preview_is_clipped(tmp_path, monkeypatch):
-    """F2: a statement past the preview length keeps its last condition in
+    """A statement past the preview length keeps its last condition in
     the workbench's stem (``statement``); the preview alone is clipped."""
 
     FixedClock(monkeypatch)
@@ -862,7 +862,7 @@ def _replace_toml(root, old, new):
 
 
 def test_f4_a_budget_refusal_is_reconsidered_when_the_day_turns_or_the_cap_changes(path_vault):
-    """F4: an admission refusal (capped, unpriced) is not kept for the
+    """An admission refusal (capped, unpriced) is not kept for the
     sidecar's life: the next read re-checks it, in the same context."""
 
     paths, repository, _spans, clock = path_vault
@@ -917,7 +917,7 @@ def _rewrite_yaml(path, edit):
 
 
 def test_f5_a_role_proposal_the_role_switch_and_title_edits_rejudge_a_cached_path(path_vault):
-    """F5: the cache key covers the whole judgment input (roles, titles, the goal's title)."""
+    """The cache key covers the whole judgment input (roles, titles, the goal's title)."""
 
     from learnloop.reader import source_roles as RS
 
@@ -926,7 +926,7 @@ def test_f5_a_role_proposal_the_role_switch_and_title_edits_rejudge_a_cached_pat
     ctx = _ctx(paths, fake)
     keys = [_depth(ctx)["stateKey"]]
     assert fake.calls == 1
-    # RW4e proposes a role on a section already judged.
+    # The roles request proposes a role on a section already judged.
     RS.propose_roles(load_vault(paths.root), repository, [
         {"extraction_id": EXT, "span_id": spans["sec_spectral"][1], "role": "intuition", "confidence": "high",
          "ledger_id": None}], judge=RS.JUDGE_LABELLER, prompt_version="role_labeller.v1", model="seed")
@@ -963,7 +963,7 @@ def test_f5_a_role_proposal_the_role_switch_and_title_edits_rejudge_a_cached_pat
 
 
 def test_f6_two_sidecars_opening_one_uncached_path_pay_for_one_judgment(path_vault, monkeypatch):
-    """F6: the judgment's durable claim is taken before the call; a second
+    """The judgment's durable claim is taken before the call; a second
     context (its own repository) waits on it and reads the first one's rows."""
 
     import threading
@@ -1056,7 +1056,7 @@ def test_a_lapsed_unclaimed_path_keeps_the_paid_answer_for_retry(path_vault, mon
                  (RP.OWNER_KIND,)) == [(1,)]
 
 
-# -- orchestrator fix round (whole-stage verify 20261021-081146-cZ35am) ------------------------------
+# -- held-out reasons, kept model lines, the report switched off -------------------------------------
 
 
 class _GatedJudge(PathJudgeFake):
@@ -1092,7 +1092,7 @@ def _no_model_line(view, quote):
 
 
 def test_fix_a_cached_reason_quoting_a_section_held_out_since_is_never_shown(path_vault):
-    """Ruling 1 (verify High 1): A's stored reason quotes B; B is then held
+    """A's stored reason quotes B; B is then held
     out. The stale path shown meanwhile carries no model-written line from
     that judgment (A's code line instead), while it is re-judged and after a
     failed re-judge; the learner's override row copies none either. A
@@ -1173,14 +1173,14 @@ def _cli_report(paths):
     assert result.exit_code == 0, result.output
     report = json.loads(result.output)
     report["window"]["until"] = "<now>"  # the CLI's own clock
-    # RW5a's figures block (landed after a76c8358a, on by default; tests/test_figures_switch_off.py pins it).
+    # The figures block (newer than a76c8358a, on by default; tests/test_figures_switch_off.py pins it).
     report.pop("figures")
     return json.loads(normalized(report))
 
 
 @pytest.mark.parametrize("populated", [False, True], ids=["empty_tables", "populated_tables"])
 def test_fix_switched_off_the_reader_report_is_a76c8358a(path_vault, populated):
-    """Ruling 2 (verify High 2): with reading_paths.enabled off, ``learnloop
+    """With reading_paths.enabled off, ``learnloop
     reader report --json`` is the report a76c8358a's CLI gives on the same
     database (``tests/fixtures/reading_paths_report_base_a76c8358a.json``,
     recorded with a76c8358a's code), with the path tables empty and with
@@ -1196,7 +1196,7 @@ def test_fix_switched_off_the_reader_report_is_a76c8358a(path_vault, populated):
         _override(ctx, "sec_eigen", "skip")
         _depth(ctx, "fluency")
         assert _rows(repository, "SELECT COUNT(*) FROM reader_path_sections")[0][0] == 10
-    assert "reading_paths" in _cli_report(paths)  # on: the stage's block
+    assert "reading_paths" in _cli_report(paths)  # on: the reading paths' block
     append_config_toml(paths.root, "[reading_paths]\nenabled = false\n")
     off = _cli_report(paths)
     assert "reading_paths" not in off

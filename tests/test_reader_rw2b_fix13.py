@@ -1,6 +1,7 @@
-"""Reader workbench RW2b + hints H3, fix round 13 (``docs/reviews/reader-rw2b-h3-codex-review.md``).
+"""Workbench help: the item's window, and in-flight verification
+(record: ``docs/reviews/reader-rw2b-h3-codex-review.md``).
 
-1. RW2b's server assists follow H2b's R1 rule: the counted set is the item's
+1. The workbench's server assists follow the hints' window rule: the counted set is the item's
    WINDOW (shown, unattached, server-counted workbench checks and level 1-3
    hints requested since the item's last attempt, whatever their problem's
    status), attached by the attempt that counts them;

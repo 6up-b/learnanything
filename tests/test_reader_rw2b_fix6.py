@@ -1,14 +1,14 @@
-"""Reader workbench RW2b + hints H3, fix round 6: defined names are never resolved.
+"""Workbench help: defined names are never resolved
+(record: ``docs/reviews/reader-rw2b-h3-codex-review.md``).
 
-``docs/reviews/reader-rw2b-h3-codex-review.md``, "Fix round 6 (orchestrator)":
-the ruling removes defined-name resolution from every "checked" path. A step
+No "checked" path resolves a defined name. A step
 or a hint claim that applies a name as a function (``f(...)``, ``\\phi(...)``,
 ``g'(x)``) or writes a name the problem or an earlier step defines is the
 model's reading, read from the syntax (``\\alpha`` and ``alpha`` one
 identifier). A solve with any restriction token in its text or its equation
 is the model's reading. Name-free steps of every remaining kind still check.
 
-The real PF-b sandbox (skipped without bubblewrap); fakes only, no model.
+The real sandbox (``pf_sandbox``; skipped without bubblewrap); fakes only, no model.
 """
 
 from __future__ import annotations
@@ -29,7 +29,7 @@ def _outcomes(*claims):
     return [(o.method, o.holds) for o in outcomes]
 
 
-# -- The verify's four reproductions (Codex job 20261018-191835-vPxfGb) --------------------------
+# -- four ways a restriction could slip through a name -------------------------------------------
 
 
 def test_a_greek_parameter_never_lets_a_restricted_definition_through():
@@ -61,7 +61,7 @@ def test_a_solve_with_any_restriction_token_is_never_checked_greek_included():
     assert _outcomes(
         SymbolicClaim(1, "solving", "alpha**2/alpha = 1", "1", "alpha", text=r"\alpha = 1",
                       earlier=(r"\frac{\alpha^2}{\alpha} = 1",)),
-        # A restriction that involves no letter at all counts too (fix round 6).
+        # A restriction that involves no letter at all counts too.
         SymbolicClaim(2, "solving", "x/2 = 3", "6", "x", text="x = 6", earlier=(r"\frac{x}{2} = 3",)),
         SymbolicClaim(3, "solving", "x = 1/2", "1/2", "x", text=r"x = \frac{1}{2}", earlier=("2x = 1",)),
     ) == [(MODEL, None)] * 3

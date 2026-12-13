@@ -1,10 +1,8 @@
 """Fail-first tests for the level-triggered reading-request sweep
 (docs/reviews/reading-hardening.md, part 1).
 
-Codex's verify of the UX Phase 1 finishing pass
-(``~/.cache/codex-agent/jobs/20261013-152028-hedJsZ``, F1 reopened) found five
-ways the book's durable "keep one chapter ahead" request could strand, each
-because acting on it depended on being woken at the right moment:
+The book's durable "keep one chapter ahead" request could strand five ways
+whenever acting on it depended on being woken at the right moment:
 
 * (a) a transient error in the worker's due scan, followed by its idle exit;
 * (b) the start's reconciliation deferred behind a build already queued, with
@@ -15,7 +13,7 @@ because acting on it depended on being woken at the right moment:
 * (e) a reconciliation read failure outside the planning handler, logged
   without scheduling another attempt.
 
-The redesign keeps no wake-up on the correctness path: while the sidecar runs,
+So no wake-up is on the correctness path: while the sidecar runs,
 a periodic sweep acts on every due request whose book's work is done, retries a
 failed scan or a failed act with backoff, and never takes a failure for
 "nothing due". Each scenario runs through the real worker and sweep threads
@@ -63,7 +61,7 @@ from tests.reading_request_sweep_helpers import (  # noqa: F401 - fixtures, used
 
 
 def test_a_a_transient_scan_failure_is_retried_not_taken_for_nothing_due(tmp_path, monkeypatch, fast_sweep, stopped):
-    """Codex's reproduction: rounds 1-2 see a retry still to come; by round 3
+    """Rounds 1-2 see a retry still to come; by round 3
     it is due, and that round's scan raises one transient database error. The
     request must still be acted on, with nothing else waking anything."""
 
@@ -117,9 +115,10 @@ def test_a_a_transient_scan_failure_is_retried_not_taken_for_nothing_due(tmp_pat
 
 
 def test_b_a_start_deferred_behind_a_queued_build_runs_that_build_and_then_acts(tmp_path, fast_sweep, stopped):
-    """Codex: ``bind()`` recovers leases without starting the worker, and the
+    """``bind()`` recovers leases without starting the worker, and the
     start's reconciliation, deferred behind Ch. 3's build queued before the
-    restart, woke nothing: the build and the request both waited forever."""
+    restart, wakes nothing: without the sweep the build and the request would
+    both wait forever."""
 
     root, ctx, source_id, extraction_id = _added_book(tmp_path)
     planner = _deferred_behind_a_queued_build(ctx, extraction_id, source_id)
@@ -140,8 +139,8 @@ def test_b_a_start_deferred_behind_a_queued_build_runs_that_build_and_then_acts(
 
 
 def test_c_cancelling_the_build_a_request_waits_behind_settles_it(tmp_path, fast_sweep, stopped):
-    """Codex: a request deferred behind work the learner cancels was neither
-    settled nor woken. Decided semantics: the cancel settles the book's
+    """A request deferred behind work the learner cancels must not be left
+    neither settled nor woken. By design, the cancel settles the book's
     request (the revision it had), so nothing re-plans the cancelled work
     behind the learner's back; the next section the learner reaches asks again."""
 
@@ -166,7 +165,7 @@ def test_c_cancelling_the_build_a_request_waits_behind_settles_it(tmp_path, fast
 
 
 def test_c_a_request_recorded_after_the_cancel_survives_it(tmp_path):
-    """Revision-safe (F9): the cancel settles the revision it read; a newer
+    """Revision-safe: the cancel settles the revision it read; a newer
     request is acted on as usual."""
 
     _root, ctx, source_id, extraction_id = _added_book(tmp_path)
@@ -206,8 +205,8 @@ def test_c_the_cli_cancel_settles_the_request_too(tmp_path):
 
 
 def test_d_work_the_cli_finishes_leaves_the_request_due_for_the_sweep(tmp_path, fast_sweep, stopped):
-    """Codex: blocking work completed through the CLI's ``IngestRunner.drain()``
-    never ran the reading scan. Here Ch. 3's build, queued by the sidecar,
+    """Blocking work completed through the CLI's ``IngestRunner.drain()``
+    never runs the reading scan. Here Ch. 3's build, queued by the sidecar,
     is drained by a CLI process and fails there (after_auto_build never runs);
     the running sidecar's sweep acts on u4 without being woken."""
 
@@ -238,8 +237,8 @@ def test_d_work_the_cli_finishes_leaves_the_request_due_for_the_sweep(tmp_path, 
 
 
 def test_e_a_read_failure_at_the_start_is_retried_by_the_sweep(tmp_path, monkeypatch, fast_sweep, stopped):
-    """Codex: reading the pending request failed outside the planning
-    handler, so the start only logged it. The request here also had its
+    """Reading the pending request fails outside the planning
+    handler, so the start only logs it. The request here also had its
     worker retries run out before the restart (no retry time), which nothing
     but a report or another start would rearm."""
 

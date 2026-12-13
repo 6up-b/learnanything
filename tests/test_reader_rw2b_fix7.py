@@ -1,6 +1,5 @@
-"""Reader workbench RW2b + hints H3, fix round 7: blunt, syntactic name and solve rules.
-
-``docs/reviews/reader-rw2b-h3-codex-review.md``, "Fix round 7 (orchestrator)":
+"""Workbench help: blunt, syntactic name and solve rules
+(record: ``docs/reviews/reader-rw2b-h3-codex-review.md``):
 
 1. a step or hint claim is the model's reading if its own text writes a
    formatting (or any unlisted) command or a subscript on an identifier, or
@@ -12,7 +11,7 @@
    relation, with no restriction token there (or, for a first step, the
    problem's single equation), never an older one.
 
-The real PF-b sandbox (skipped without bubblewrap); fakes only, no model.
+The real sandbox (``pf_sandbox``; skipped without bubblewrap); fakes only, no model.
 """
 
 from __future__ import annotations
@@ -40,7 +39,7 @@ def _claim(index, earlier=(), **values):
                          earlier=tuple(earlier), **values)
 
 
-# -- Rule 1: names (the verify's reproductions, Codex job 20261018-193340-5s348l) ---------------
+# -- Rule 1: names ------------------------------------------------------------------------------
 
 
 @pytest.mark.parametrize("definition", ["f(x_1)=x_1", "f_1(x)=x", r"\mathrm{f}(x)=x", r"\operatorname{f}(x)=x"])
@@ -76,7 +75,7 @@ def test_a_primed_or_applied_identifier_anywhere_is_a_name():
 
 @pytest.mark.parametrize("fraction", ["frac", "dfrac", "tfrac"])
 def test_a_solve_never_skips_a_restricted_preceding_equation(fraction):
-    # The verify's reproduction: 2x=0, \frac{x^2}{x}=0, x=0 (undefined at 0).
+    # The case: 2x=0, \frac{x^2}{x}=0, x=0 (undefined at 0).
     steps = ["2x=0", "\\" + fraction + "{x^2}{x}=0"]
     assert _outcomes(_claim(1, steps, kind="solving", expression="2*x", result="0", variable="x",
                             text="x=0")) == [(MODEL, None)]
@@ -90,7 +89,7 @@ def test_a_solve_checks_only_against_the_immediately_preceding_step():
                text="x = 6"),
         _claim(3, [], kind="solving", expression="2*x = 12", result="6", variable="x", text="x = 6",
                problem="Solve $2x = 12$."),
-        # Fix round 8, rule 3: a first step that solves is never checked against the problem.
+        # A first step that solves is never checked against the problem.
     ) == [(MODEL, None), (CHECKED, True), (MODEL, None)]
 
 

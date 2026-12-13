@@ -1,7 +1,7 @@
-"""Reader workbench RW2b + hints H3, fix round 9: symbolic checks are OFF by default.
+"""Workbench help: symbolic checks are OFF by default
+(record: ``docs/reviews/reader-rw2b-h3-codex-review.md``).
 
-``docs/reviews/reader-rw2b-h3-codex-review.md``, "Fix round 9 (orchestrator
-decision)": ``workbench.symbolic_checks_enabled`` defaults to false. With the
+``workbench.symbolic_checks_enabled`` defaults to false. With the
 switch at its default no "checked" or "≠ checked" label is produced on any
 path (the check, a hint's claims, the persisted placement and ledger rows,
 help_state, the workbench report), and the sandbox is never invoked. Each

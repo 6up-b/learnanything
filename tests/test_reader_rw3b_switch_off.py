@@ -1,12 +1,12 @@
-"""Reader workbench RW3b: with every RW3b switch off, RW3a's cues are byte-identical (stage pin).
+"""Discovered cues: with every discovery switch off, the Guide's margin cues are byte-identical (a pin).
 
 The fixture ``tests/fixtures/reader_rw3a_cues_c9ad9cce1.json`` was written by
-this test on the unchanged base ``c9ad9cce1`` (RW1c's landing tip, before any
-RW3b code), with ``LEARNLOOP_WRITE_RW3B_PIN=1``: the guide plan's ``cues``
-through the real sidecar for the RW3a fixture vault at every density, and the
-cue actions' answers. With ``cues.discovery_enabled``, ``try_first_enabled``,
-``value_order_enabled`` off and ``holdout_rate = 0`` (RW3b's switches), the
-same requests must answer the same bytes. Fakes only; no model is called.
+this test on the base ``c9ad9cce1`` (before any discovered-cue code), with
+``LEARNLOOP_WRITE_RW3B_PIN=1``: the guide plan's ``cues`` through the real
+sidecar for the margin-cue fixture vault at every density, and the cue actions'
+answers. With ``cues.discovery_enabled``, ``try_first_enabled``,
+``value_order_enabled`` off and ``holdout_rate = 0`` (the discovery switches),
+the same requests must answer the same bytes. Fakes only; no model is called.
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ from tests.reader_cues_helpers import _cue_vault
 from tests.sidecar_reader_helpers import _init, _rpc
 
 FIXTURE = Path(__file__).resolve().parent / "fixtures" / "reader_rw3a_cues_c9ad9cce1.json"
-#: RW3b's own switches, all off. The base ignores none of them: on the base
+#: The discovery switches, all off. The base ignores none of them: on the base
 #: run they are not written (its CuesConfig predates them).
 RW3B_OFF = "discovery_enabled = false\ntry_first_enabled = false\nvalue_order_enabled = false\nholdout_rate = 0.0\n"
 DENSITIES = ("off", "fewer", "normal", "more")

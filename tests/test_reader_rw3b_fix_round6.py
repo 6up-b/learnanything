@@ -1,6 +1,6 @@
-"""Reader workbench RW3b, fix round 6 (docs/reviews/reader-rw3b-codex-review.md).
+"""Discovered cues: the daily cap's rolling window (record: docs/reviews/reader-rw3b-codex-review.md).
 
-F16: ``cues.max_calls_per_source_per_day`` counts a rolling 24 hours in UTC,
+``cues.max_calls_per_source_per_day`` counts a rolling 24 hours in UTC,
 so no timezone or DST rule refills it. Each case runs discovery with the
 machine in New York and a frozen clock over receipts already stored: the
 fall-back (2026-11-01), the spring-forward (2026-03-08), an ordinary local
@@ -67,8 +67,8 @@ def _utc(text: str) -> datetime:
 
 
 def test_the_fall_back_never_refills_the_allowance(tmp_path, new_york):
-    # 36 calls at 00:30 EDT on 2026-11-01 (04:30Z); at 02:00 EST (07:00Z) the
-    # old local-midnight rule put midnight at 05:00Z and counted none of them.
+    # 36 calls at 00:30 EDT on 2026-11-01 (04:30Z); at 02:00 EST (07:00Z) a
+    # local-midnight rule would put midnight at 05:00Z and count none of them.
     paths, repository, _spans = build_cue_vault(tmp_path / "v")
     _more_targets(repository, 3)
     _receipts(repository, [_utc("2026-11-01T04:30:00+00:00")] * 36)
@@ -78,7 +78,7 @@ def test_the_fall_back_never_refills_the_allowance(tmp_path, new_york):
 
 def test_the_spring_forward_keeps_the_last_24_hours_counted(tmp_path, new_york):
     # 36 calls at 22:50 EST on 2026-03-07 (03:50Z on the 8th); at 03:10 EDT (07:10Z)
-    # the old rule put midnight at 04:00Z (the EDT offset) and counted none of them.
+    # that rule would put midnight at 04:00Z (the EDT offset) and count none of them.
     paths, repository, _spans = build_cue_vault(tmp_path / "v")
     _more_targets(repository, 3)
     _receipts(repository, [_utc("2026-03-08T03:50:00+00:00")] * 36)

@@ -1,12 +1,12 @@
-"""Reader workbench RW3b, fix round 4 (docs/reviews/reader-rw3b-codex-review.md).
+"""Discovered cues: the call budget, impressions, propensities and the holdout report
+(record: docs/reviews/reader-rw3b-codex-review.md).
 
-The whole-stage verify's findings, each reproduced on the real functions
-(fakes for every model): F16 one source open has one judge call budget,
-whatever the targets do mid-open; F17 an impression is resolved against the
-plan it was seen on, and an unknown or expired plan is refused with nothing
-stored; F18 the stored propensity is the draw's own probability, unrounded;
-F19 the holdout report withholds its interval when an outcome attempt counts
-in both arms.
+Each reproduced on the real functions (fakes for every model): one source open
+has one judge call budget, whatever the targets do mid-open; an impression is
+resolved against the plan it was seen on, and an unknown or expired plan is
+refused with nothing stored; the stored propensity is the draw's own
+probability, unrounded; the holdout report withholds its interval when an
+outcome attempt counts in both arms.
 """
 
 from __future__ import annotations
@@ -34,7 +34,7 @@ def _rows(repository) -> list[dict]:
         return store.impressions(connection)
 
 
-# -- F16: one call budget per source open ----------------------------------------------------------
+# -- one call budget per source open ---------------------------------------------------------------
 
 
 def _discover(ctx, open_id: str) -> dict:
@@ -93,7 +93,7 @@ def test_a_source_open_id_names_one_source(tmp_path):
         jobs._open("open_1", "ext_other", loaded(paths))
 
 
-# -- F17: impressions against the plan they were seen on -------------------------------------------
+# -- impressions against the plan they were seen on ------------------------------------------------
 
 
 def _plan_ctx(tmp_path, monkeypatch, *, rate: float = 0.0, density: str = "more"):
@@ -162,7 +162,7 @@ def test_an_expired_or_dropped_plan_is_refused_and_nothing_is_stored(tmp_path, m
     assert len(_rows(repository)) == 1
 
 
-# -- F18: the stored propensity is the draw's probability ------------------------------------------
+# -- the stored propensity is the draw's probability -----------------------------------------------
 
 
 RATE = 0.123456789
@@ -196,11 +196,11 @@ def test_a_logged_impression_stores_the_exact_propensity(tmp_path, monkeypatch):
         assert row["propensity"] in (RATE, 1.0 - RATE)
 
 
-# -- F19: no interval that ignores shared outcomes --------------------------------------------------
+# -- no interval that ignores shared outcomes -------------------------------------------------------
 
 
 def test_shared_outcome_attempts_withhold_the_interval_and_say_why():
-    # The verify's case: two outcome attempts, each counted in both arms, correctness 0 and 1.
+    # The case: two outcome attempts, each counted in both arms, correctness 0 and 1.
     units = [
         {"link_id": "l1", "shown": True, "propensity": 0.9, "outcome": 0.0, "outcome_attempt_id": "a1"},
         {"link_id": "l2", "shown": True, "propensity": 0.9, "outcome": 1.0, "outcome_attempt_id": "a2"},

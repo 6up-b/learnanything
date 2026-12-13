@@ -1,6 +1,5 @@
-"""Reader RW4b fix round 5, ruling R1 (Codex final verify F2, reopened): a
-picked exercise's admission is idempotent across a failure, not only across a
-success. The learner pick carries a durable identity derived from the
+"""The exercise finder: a picked exercise's admission is idempotent across a
+failure, not only across a success. The learner pick carries a durable identity derived from the
 workbench session id (``admission_key``), stored with the pick's plan
 receipt; a retry finds that pick and its serve and completes only the missing
 admission write. With an injected ``database is locked`` on the final write,
@@ -91,7 +90,7 @@ def _sidecar(tmp_path, monkeypatch):
     ctx = SidecarContext()
     ctx.load(paths.root)
     _vault, repository = ctx.require_vault()
-    # Today's plan, closed (Codex's reproduction): a pick is an open-list pick receipt.
+    # Today's plan, closed: a pick is an open-list pick receipt.
     from learnloop_sidecar.handlers import daily_plan
 
     required = daily_plan._require(ctx, "s1")
@@ -138,7 +137,7 @@ def test_r1_a_retry_after_a_locked_final_write_makes_no_second_pick(tmp_path, mo
         handler._admit(ctx, session_id, "s1")
     assert WB.exercise_pick_due(WB.session_row(repository, session_id))  # still owed
     handler._admit(ctx, session_id, "s1")  # the retry, no restart
-    # One learner pick: one receipt, one presentation (Codex: two and two).
+    # One learner pick: one receipt, one presentation (never two and two).
     assert (_presentations(repository), _all_receipts(repository) - before) == (1, 1)
     pick = WB.exercise_pick(WB.session_row(repository, session_id))
     assert pick["admitted_at"]
@@ -164,10 +163,10 @@ def test_r1_a_lost_pick_record_is_found_by_its_key_in_the_plans_receipt(tmp_path
 
 def test_r1_a_lost_serve_record_repeats_no_pick_and_no_presentation(tmp_path, monkeypatch):
     """The pick commits; the problem's record of the serve (``served``)
-    fails. The retry makes no second pick and no second presentation. Since
-    fix round 6 the serve and its ``served`` record share one transaction,
-    so the failed serve rolled back with it and the retry's serve is the
-    only one (``test_reader_rw4b_fix6.py`` pins that)."""
+    fails. The retry makes no second pick and no second presentation. The
+    serve and its ``served`` record share one transaction, so the failed
+    serve rolled back with it and the retry's serve is the only one
+    (``test_reader_rw4b_fix6.py`` pins that)."""
 
     ctx, repository, session_id = _sidecar(tmp_path, monkeypatch)
     real = WB.record_admission_stage

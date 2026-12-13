@@ -158,7 +158,7 @@ def test_f14_the_exact_three_search_sequence_ends_with_exactly_one_live_check(tm
     assert second["status"] == "incomplete"
     third = _plan(vault, repo, session, search, minutes=NOW_MIN + 120)
     assert len(search.calls) == 3 and third["status"] == "planned"
-    # Round 2 ended here with A and B both stopped, the digest planned and Coming up empty.
+    # Retiring by reconciliation would end here with A and B both stopped, the digest planned and Coming up empty.
     [live] = _live(repo)
     _consistent(repo, third)
     refs = {line["commitment_id"]: line["ref"] for line in third["valuation"]["chosen"]}

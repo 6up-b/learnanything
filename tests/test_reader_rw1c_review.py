@@ -1,17 +1,17 @@
-"""RW1c Codex review fixes (docs/reviews/reader-rw1c-codex-review.md), backend.
+"""The Reader tutor's guards, backend (record: docs/reviews/reader-rw1c-codex-review.md).
 
-* **F1.** A Reader question asked inside a workbench session bound to an item
+* **Help on the item.** A Reader question asked inside a workbench session bound to an item
   is help on that item: the question row carries the server-derived item and
   practice session, so the submit's fold counts it, and every displayed
   component (the explanation, the excerpt, the bridge, the cited passages)
   reaches the reveal ledger.
-* **F2.** A cold administration refuses every tool, practice request and
+* **Cold refuses everything.** A cold administration refuses every tool, practice request and
   offer, whether the client says so or the server derives it; a bound Reader
   question rebuilt as a tutor caller never reads wider than it was asked.
-* **F3.** Item-bound, the guards hold for the complete delivered context (the
+* **The whole delivered context.** Item-bound, the guards hold for the complete delivered context (the
   selection's neighbours and the blocks they cite, not only the retrieved
   passages), and the excerpt guard is the span guard (a short key).
-* **F7.** "Another way" never shows again a passage the inquiry showed: not as
+* **Another way.** "Another way" never shows again a passage the inquiry showed: not as
   an excerpt, not as a citation, and the passages its pressed offers showed
   are excluded from its retrieval too.
 """
@@ -28,7 +28,7 @@ from tests.source_service_fakes import set_item_answer, table_counts
 from tests.reader_tutor_retrieval_helpers import _bound_session, _workbench_steps
 from tests.reader_rw1c_review_helpers import ITEM, _bound_to, _cold_attempt, _rebind
 
-# --- F1: a bound Reader question is help on the item ----------------------------------------------
+# --- a bound Reader question is help on the item --------------------------------------------------
 
 
 def test_a_bound_reader_question_counts_on_its_items_submission(tmp_path, monkeypatch):
@@ -83,7 +83,7 @@ def test_an_unbound_reader_question_stays_unbound(tmp_path, monkeypatch):
         assert connection.execute("SELECT COUNT(*) FROM reveal_events").fetchone()[0] == 0
 
 
-# --- F2: cold refuses every tool and offer ---------------------------------------------------------
+# --- cold refuses every tool and offer -------------------------------------------------------------
 
 
 REQUESTS = [
@@ -136,7 +136,7 @@ def test_a_bound_reader_question_rebuilds_as_its_items_caller(tmp_path, monkeypa
     assert derive_policy(caller_for_question_event(vault, repository, plain["eventId"]))[0] == "reading"
 
 
-# --- F3: the complete delivered context is guarded ---------------------------------------------------
+# --- the complete delivered context is guarded -------------------------------------------------------
 
 
 def test_item_bound_the_neighbours_and_references_are_guarded_too(tmp_path, monkeypatch):
@@ -177,7 +177,7 @@ def test_the_excerpt_guard_catches_a_short_key():
     assert control is not None and none is None
 
 
-# --- F7: another way never repeats a shown passage ---------------------------------------------------
+# --- another way never repeats a shown passage -------------------------------------------------------
 
 
 def test_another_way_drops_a_repeated_excerpt_and_citation():
@@ -244,7 +244,7 @@ def test_another_way_shown_set_reaches_the_request(tmp_path, monkeypatch, intent
     assert not shown & first
 
 
-# --- Re-review (Codex re-review of 015e02706) ---------------------------------------------------------
+# --- cold bound questions, the retrieval switch, the excerpt's debit ----------------------------------
 
 
 def _cold_row(repository, answer: dict) -> dict:
@@ -264,7 +264,7 @@ def _reveals(repository, event_id: str) -> list[dict]:
 
 
 def test_a_cold_bound_question_keeps_its_reveals_and_counts_one_hint(tmp_path, monkeypatch):
-    """F1 (reopened): the client's cold path records the hint; the bound question
+    """The client's cold path records the hint; the bound question
     still carries the item, so what the answer showed reaches the reveal ledger."""
 
     from learnloop.tutor.tutor_qa import hint_equivalents_for_submission
@@ -281,7 +281,7 @@ def test_a_cold_bound_question_keeps_its_reveals_and_counts_one_hint(tmp_path, m
     answer = ask(ctx, workbenchSessionId=session, coldActive=True, coldAttemptId="att_cold_rw1c")
     event = repository.question_event(answer["eventId"])
     assert event["practice_item_id"] == ITEM
-    # The hint is counted once (fix round 4, F1): by the bound question, in the
+    # The hint is counted once: by the bound question, in the
     # item's window; the cold path's practice row is the link, its flag off.
     assert event["hint_equivalent"] is True
     assert _cold_row(repository, answer)["hint_equivalent"] is False
@@ -291,7 +291,7 @@ def test_a_cold_bound_question_keeps_its_reveals_and_counts_one_hint(tmp_path, m
 
 
 def test_an_explicitly_cold_question_rebuilds_cold(tmp_path, monkeypatch):
-    """F2 (reopened): a cold Ask with no item binding never rebuilds as reading."""
+    """A cold Ask with no item binding never rebuilds as reading."""
 
     from learnloop.instructional.policy import caller_for_question_event
     from learnloop.source_retrieval.policy import derive_policy
@@ -311,7 +311,7 @@ def test_an_explicitly_cold_question_rebuilds_cold(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize("retrieval", [False, True])
 def test_a_server_derived_cold_refuses_tools_whatever_the_retrieval_switch(tmp_path, monkeypatch, retrieval):
-    """F2 (reopened): retrieval off and offers on, the server's own cold status still refuses everything."""
+    """Retrieval off and offers on, the server's own cold status still refuses everything."""
 
     import learnloop.instructional.policy as policy
 
@@ -335,7 +335,7 @@ def test_a_server_derived_cold_refuses_tools_whatever_the_retrieval_switch(tmp_p
 
 
 def test_retrieval_off_a_bound_question_offers_nothing_and_rebuilds_as_its_item(tmp_path, monkeypatch):
-    """F2 (reopened): the bound restriction does not depend on the retrieval switch either."""
+    """The bound restriction does not depend on the retrieval switch either."""
 
     from learnloop.instructional.policy import caller_for_question_event
     from learnloop.source_retrieval.policy import derive_policy
@@ -357,7 +357,7 @@ PARTIAL_KEY = ("Cofactor expansion along column three; triangular reduction give
 
 
 def test_a_displayed_excerpt_is_debited_once(tmp_path, monkeypatch):
-    """F11: the excerpt is one displayed component; its partial exposure (about
+    """The excerpt is one displayed component; its partial exposure (about
     0.29 of the key) is recorded once, so it does not cross the 0.35 auto-prime
     threshold by being counted twice."""
 
@@ -382,7 +382,7 @@ def test_a_displayed_excerpt_is_debited_once(tmp_path, monkeypatch):
     assert reveal_total_for_submission(repository, ITEM) < AUTO_PRIME_REVEAL_THRESHOLD
 
 
-# --- Fix round 3 (orchestrator): the replacement row must count where the bound question would --------
+# --- the replacement row must count where the bound question would ------------------------------------
 
 
 def _later_attempt(repository, vault, attempt_id: str, session_id: str) -> dict:
@@ -399,7 +399,7 @@ def _later_attempt(repository, vault, attempt_id: str, session_id: str) -> dict:
 
 @pytest.mark.parametrize("cold_attempt", ["other_session", "null_session", "no_attempt"])
 def test_a_hint_shown_in_the_bound_session_counts_there_once(tmp_path, monkeypatch, cold_attempt):
-    """F1 (reopened twice): a cold attempt on the item in another practice session
+    """A cold attempt on the item in another practice session
     A, or in no session, or no cold attempt at all, replaces nothing in the bound
     session B. The bound question keeps its hint, so B's next submission and the
     B attempt both count it once. (``no_attempt`` is a control: no replacement
@@ -427,14 +427,14 @@ def test_a_hint_shown_in_the_bound_session_counts_there_once(tmp_path, monkeypat
     assert hint_equivalents_for_attempt(repository, _later_attempt(repository, vault, "att_b_rw1c", session_b)) == 1
     assert event["hint_equivalent"] is True
     if cold_attempt == "other_session":
-        # Fix round 4 (F1): the cold row in A no longer counts too, so A never sees 2.
+        # The cold row in A does not count too, so A never sees 2.
         assert _cold_row(repository, answer)["hint_equivalent"] is False
 
 
 def test_a_same_session_cold_hint_still_counts_once(tmp_path, monkeypatch):
     """The control: the cold row is in the bound session's own window, and only one
-    of the two rows counts (1, never 2), at submission and post hoc. Since fix
-    round 4 (F1) the bound question carries it, so a session change cannot lose it."""
+    of the two rows counts (1, never 2), at submission and post hoc. The bound
+    question carries it, so a session change cannot lose it."""
 
     from learnloop.tutor.tutor_qa import hint_equivalents_for_attempt, hint_equivalents_for_submission
 
@@ -455,7 +455,7 @@ def test_a_same_session_cold_hint_still_counts_once(tmp_path, monkeypatch):
     assert _cold_row(repository, answer)["hint_equivalent"] is False
 
 
-# --- Fix round 4 (orchestrator) ------------------------------------------------------------------------
+# --- bound hints across sessions; cold guards; the fallback; the desktop's request ---------------------
 
 
 def _end(repository, session_id: str) -> None:
@@ -463,7 +463,7 @@ def _end(repository, session_id: str) -> None:
 
 
 def test_a_bound_hint_asked_before_any_practice_session_counts_once(tmp_path, monkeypatch):
-    """F1 (round 4): no practice session is open when the learner asks; the
+    """No practice session is open when the learner asks; the
     submit then opens one. The bound question counts in the item's window,
     whatever its session (here none), so that submit counts it once, and the
     workbench's own line says so before the submit."""
@@ -489,7 +489,7 @@ def test_a_bound_hint_asked_before_any_practice_session_counts_once(tmp_path, mo
 
 
 def test_a_bound_hint_asked_in_an_ended_session_counts_in_the_next(tmp_path, monkeypatch):
-    """F1 (round 4): asked in practice session B, B ends, the learner resumes
+    """Asked in practice session B, B ends, the learner resumes
     and submits in C: C's submit counts the hint once; the next attempt after
     that counts 0 (the window moved past it)."""
 
@@ -519,7 +519,7 @@ def test_a_bound_hint_asked_in_an_ended_session_counts_in_the_next(tmp_path, mon
 
 
 def test_a_cold_bound_hint_survives_a_session_change_once(tmp_path, monkeypatch):
-    """F1 (round 4) with the cold path: asked cold in A (the cold attempt and the
+    """With the cold path: asked cold in A (the cold attempt and the
     workbench both in A), A ends, the learner submits in C: counted once in C,
     never twice in A."""
 
@@ -539,8 +539,8 @@ def test_a_cold_bound_hint_survives_a_session_change_once(tmp_path, monkeypatch)
 
 
 def test_an_unbound_reader_question_still_counts_nowhere(tmp_path, monkeypatch):
-    """F1 (round 4) control: an unbound Reader question binds no item, so no
-    window counts it, as before."""
+    """Control: an unbound Reader question binds no item, so no
+    window counts it."""
 
     from learnloop.tutor.tutor_qa import hint_equivalents_for_submission
 
@@ -553,7 +553,7 @@ def test_an_unbound_reader_question_still_counts_nowhere(tmp_path, monkeypatch):
     assert hint_equivalents_for_submission(repository, ITEM, None) == 0
 
 
-#: The verify's case (fix round 4, F2): the exercise's own solution states the key.
+#: The exercise's own solution states the key.
 PROBABILITY_KEY = "2/13"
 PROBABILITY_SOLUTION = "The required probability is 2/13."
 
@@ -570,7 +570,7 @@ def _probability_book(monkeypatch) -> None:
 
 @pytest.mark.parametrize("cold", ["client", "server"])
 def test_a_cold_bound_question_keeps_the_items_guards(tmp_path, monkeypatch, cold):
-    """F2 (round 4): while the bound item is cold, retrieval adds nothing, but
+    """While the bound item is cold, retrieval adds nothing, but
     the selection's neighbours are still delivered; the item's guards hold for
     them, so the solution stating 2/13 reaches neither the tutor nor the excerpt."""
 
@@ -604,7 +604,7 @@ def test_a_cold_bound_question_keeps_the_items_guards(tmp_path, monkeypatch, col
 
 
 def test_another_way_in_the_fallback_repeats_nothing(tmp_path, monkeypatch):
-    """F4 (round 4): with the sources service off, "another way" keeps its
+    """With the sources service off, "another way" keeps its
     presentation intent, so the passages the inquiry showed are neither quoted
     nor cited again; only the lookup's retrieval intent falls back to explain."""
 
@@ -632,12 +632,12 @@ DESKTOP_BOUND_ASK = (Path(__file__).resolve().parents[1] / "apps" / "learnloop-t
 
 
 def test_the_desktops_offers_only_bound_ask_refuses_tools_when_cold(tmp_path, monkeypatch):
-    """F3 (round 4), the backend half of ``tutorBoundAsk.test.tsx``: the request
+    """The backend half of ``tutorBoundAsk.test.tsx``: the request
     the desktop sends from a bound workbench with only offers on (the shared
     fixture's keys), replayed through the handler while the server derives a
     cold administration of the item: no tool requests, no practice request, no
-    offers, no tool call written. The control is the request the desktop sent
-    before the fix (no binding): read as plain reading, its tools run."""
+    offers, no tool call written. The control is the same request without the
+    binding: read as plain reading, its tools run."""
 
     import json
 
@@ -663,7 +663,7 @@ def test_the_desktops_offers_only_bound_ask_refuses_tools_when_cold(tmp_path, mo
     assert table_counts(repository, ["source_tool_calls"]) == before
 
 
-# --- Fix round 5 (orchestrator rulings) ----------------------------------------------------------------
+# --- one hint flag; earlier answers rechecked; the field; the history projection -----------------------
 
 OFFERS_ONLY = {"reader_tutor": {"retrieval_enabled": False, "offers_enabled": True}}
 
@@ -678,7 +678,7 @@ def _next_attempt_counts(repository, vault, session_id: str) -> tuple[int, int]:
 
 
 def test_an_offers_only_bound_question_counts_once(tmp_path, monkeypatch):
-    """R1 (F1, the verify's second case): retrieval off and offers on, a
+    """Retrieval off and offers on, a
     substantive question in a bound workbench keeps its item, so the next
     attempt counts it once. The unbound control counts nowhere."""
 
@@ -701,8 +701,8 @@ def test_an_offers_only_bound_question_counts_once(tmp_path, monkeypatch):
 @pytest.mark.parametrize("cold", [False, True])
 @pytest.mark.parametrize("question_type", ["mechanism", "other"])
 def test_the_responses_hint_flag_is_the_stored_flag(tmp_path, monkeypatch, retrieval, cold, question_type):
-    """R1: one source of truth. Bound, the flag is the ordinary classification
-    (cold too, from Reader CA2), retrieval on or off, and the response and the
+    """One source of truth. Bound, the flag is the ordinary classification
+    (cold too, under the one help rule), retrieval on or off, and the response and the
     exchange read the stored value."""
 
     tutor = LookupTutor(question_type=question_type)
@@ -712,8 +712,8 @@ def test_the_responses_hint_flag_is_the_stored_flag(tmp_path, monkeypatch, retri
     session = repository.create_session()
     answer = ask(ctx, workbenchSessionId=_bound_to(repository, ITEM, session), **({"coldActive": True} if cold else {}))
     stored = repository.question_event(answer["eventId"])["hint_equivalent"]
-    # Reader CA2's one help rule (mvp-0.34, so the head): a cold question counts only when substantive, as any
-    # other does, so the flag is the ordinary classification; the predecessor's L6 also counted every cold one.
+    # The one help rule (mvp-0.35, so at the head): a cold question counts only when substantive, as any
+    # other does, so the flag is the ordinary classification; the predecessor also counted every cold one.
     assert stored is (question_type == "mechanism")
     assert answer["hintEquivalent"] == stored
     with repository.connection() as connection:
@@ -726,7 +726,7 @@ def test_the_responses_hint_flag_is_the_stored_flag(tmp_path, monkeypatch, retri
 
 @pytest.mark.parametrize("cold", ["none", "client", "server"])
 def test_offers_only_the_bound_items_guards_hold(tmp_path, monkeypatch, cold):
-    """R1 (F2): retrieval off and offers on, the verify's probability
+    """Retrieval off and offers on, with the probability
     neighbour. Bound, cold or not, the solution stating 2/13 reaches neither
     the tutor's context nor the manifest the exchange records; the unbound
     control shows it."""
@@ -766,7 +766,7 @@ FOLLOW_UP = "so what is the probability?"
 @pytest.mark.parametrize("retrieval", [True, False])
 @pytest.mark.parametrize("cold", [False, True])
 def test_an_earlier_answer_is_rechecked_under_the_binding(tmp_path, monkeypatch, retrieval, cold):
-    """R2 (F5): asked unbound, the tutor answered "The required probability
+    """Asked unbound, the tutor answered "The required probability
     is 2/13."; bound to the item, a follow-up under that answer must not give
     it to the tutor again. The answer is replaced by the fixed line, the
     thread keeps its shape (both questions, the unrelated root answer), and
@@ -803,7 +803,7 @@ def test_an_earlier_answer_is_rechecked_under_the_binding(tmp_path, monkeypatch,
 
 
 def test_the_learner_work_keeps_the_learners_own_steps():
-    """R2's audit: the bridge's context keeps the learner's own steps; an open
+    """The bridge's context keeps the learner's own steps; an open
     question's statement (LearnLoop's reading) or a problem line that would
     give the answer away is left out, under a binding only."""
 
@@ -834,7 +834,7 @@ def _field_rows(vault, attempts: list[tuple[str, str]]):
 
 @pytest.mark.parametrize("asked,attributed", [("bound_cold", True), ("bound", True), ("unbound", False)])
 def test_a_bound_question_precedes_the_next_attempt_in_the_field(tmp_path, monkeypatch, asked, attributed):
-    """R3 (F6): a cold bound Ask from a passage without a source-to-LO
+    """A cold bound Ask from a passage without a source-to-LO
     mapping, naming a fetchable prior attempt (the cold row's flag is off:
     the bound row carries the hint). The field still sees the question before
     the next attempt of the item ("questions: with"), through the item window
@@ -878,7 +878,7 @@ def test_a_bound_question_precedes_the_next_attempt_in_the_field(tmp_path, monke
 
 def _base_ask_history():
     """fab576ac1's ``ask_history``, read from the base commit (``git archive``)
-    and compiled against today's module namespace."""
+    and compiled against the current module namespace."""
 
     import __future__
     import ast
@@ -904,7 +904,7 @@ def _base_ask_history():
 
 
 def test_switching_both_off_restores_the_base_history_projection(tmp_path, monkeypatch):
-    """R4 (F7): a saved RW1c answer (an excerpt) projects its ``tutor`` while
+    """A saved Reader tutor answer (an excerpt) projects its ``tutor`` while
     either switch is on; with both off, ``reader.ask_history`` returns exactly
     what the base's projection returns for the same stored event. The durable
     event keeps the view."""
@@ -936,7 +936,7 @@ def test_switching_both_off_restores_the_base_history_projection(tmp_path, monke
     assert json.loads(payload)["tutor"]["excerpt"]["span_id"] == "t3"
 
 
-# --- Fix round 6 (orchestrator rulings) ----------------------------------------------------------------
+# --- split answers, placeholders, attribution, gap statements, misconceptions --------------------------
 
 SPLIT_KEY = "Swapping two rows multiplies the determinant by minus one, so it flips."
 SPLIT_FIRST = "Swapping two rows multiplies the determinant."
@@ -947,7 +947,7 @@ UNRELATED_ANSWER = "Think of the permutations behind each term."
 @pytest.mark.parametrize("retrieval", [True, False])
 @pytest.mark.parametrize("cold", [False, True])
 def test_an_answer_split_across_earlier_turns_is_not_delivered_whole(tmp_path, monkeypatch, retrieval, cold):
-    """R1 (F5 reopened): two earlier answers that each say part of the key
+    """Two earlier answers that each say part of the key
     (0.67 and 0.33 alone) say all of it side by side. Bound, the one with the
     higher overlap is left out, so the delivered thread and the manifest no
     longer expose the key; the unrelated root answer and every learner
@@ -982,7 +982,7 @@ def test_an_answer_split_across_earlier_turns_is_not_delivered_whole(tmp_path, m
 
 
 def test_a_placeholder_the_key_matches_is_replaced_by_nothing():
-    """R1: the replacement is validated too. A degenerate key that the fixed
+    """The replacement is validated too. A degenerate key that the fixed
     line itself states ("while you work this problem") gets the empty answer,
     so nothing delivered matches the guard; the question stays."""
 
@@ -1001,7 +1001,7 @@ def test_a_placeholder_the_key_matches_is_replaced_by_nothing():
 
 
 def test_a_mapped_lo_does_not_suppress_the_attribution(tmp_path, monkeypatch):
-    """R2 (F6 reopened): the passage maps to the item's LO, the item's subject
+    """The passage maps to the item's LO, the item's subject
     is ``math`` and the question recorded none, so its own row (subject
     ``default``) does not attribute. The zero-mass row always does; it changes
     no other signal, no mass, no coldness, assistance or hint count (compared
@@ -1062,7 +1062,7 @@ def _leaking_gap(repository, vault) -> None:
 
 
 def test_a_leaking_gap_statement_never_reaches_the_lookup(tmp_path, monkeypatch):
-    """R3 (F8): retrieval and personalization on, a non-cold bound question on
+    """Retrieval and personalization on, a non-cold bound question on
     a passage whose LO has the open question "The required probability is
     2/13." (the key): neither the lookup query nor the verification's prompt
     carries it, nor the bridge's work. The unbound control's query does."""
@@ -1093,7 +1093,7 @@ def test_a_leaking_gap_statement_never_reaches_the_lookup(tmp_path, monkeypatch)
 
 
 def test_that_didnt_help_bound_withholds_a_leaking_misconception(tmp_path, monkeypatch):
-    """R3's audit: "that didn't help" under a binding sends the item's LO's
+    """"That didn't help" under a binding sends the item's LO's
     misconceptions (statement and correction) to the verification's context;
     one that states the key is withheld there too."""
 
@@ -1113,7 +1113,7 @@ def test_that_didnt_help_bound_withholds_a_leaking_misconception(tmp_path, monke
     assert not any(PROBABILITY_KEY in prompt for prompt in verifier.prompts[seen:])
 
 
-# --- Fix round 7 (orchestrator ruling) -----------------------------------------------------------------
+# --- texts that give the key away together are withheld as one -----------------------------------------
 
 PASSAGE_T2 = {"spanId": "t2", "selectionSpanIds": ["t2"], "selectionQuote": "Eigenvalues are the roots"}
 BEGIN = "how should I begin?"
@@ -1136,7 +1136,7 @@ def _misconception(repository, vault, statement: str, correction: str | None = N
 
 @pytest.mark.parametrize("asked", ["bound", "bound_cold", "unbound", "switches_off"])
 def test_an_earlier_answer_and_a_gap_are_withheld_as_one(tmp_path, monkeypatch, asked):
-    """R1 (F8, the verify's first case): an earlier answer ("Swapping two rows
+    """An earlier answer ("Swapping two rows
     multiplies the determinant.", 0.67) and an open gap on the passage's LO
     ("By minus one, so it flips.", 0.33) pass alone but give the key away in
     one tutor call. Bound, cold or not, the plan withholds the higher one, so
@@ -1165,7 +1165,7 @@ def test_an_earlier_answer_and_a_gap_are_withheld_as_one(tmp_path, monkeypatch, 
                  **PASSAGE_T2)
     context = tutor.contexts[-1]
     if asked in ("unbound", "switches_off"):
-        assert context["thread"][0]["answer_md"] == SPLIT_FIRST  # as before
+        assert context["thread"][0]["answer_md"] == SPLIT_FIRST  # delivered unchanged
         if asked == "unbound":
             assert SPLIT_SECOND in _model_written_union(context)
         return
@@ -1180,7 +1180,7 @@ def test_an_earlier_answer_and_a_gap_are_withheld_as_one(tmp_path, monkeypatch, 
 
 
 def test_a_gap_and_a_misconceptions_correction_are_withheld_as_one(tmp_path, monkeypatch):
-    """R1 (F8, the verify's second case): "that didn't help", bound. One
+    """"That didn't help", bound. One
     misconception states the first half of the key (an open gap and a
     remediation target), another's correction states the second half; the
     verification reads the gaps in its question and the misconceptions in its
@@ -1212,7 +1212,7 @@ def test_a_gap_and_a_misconceptions_correction_are_withheld_as_one(tmp_path, mon
 
 
 def test_a_three_slot_split_is_withheld_as_one(tmp_path, monkeypatch):
-    """R1: the key in three thirds, each 0.33 alone, two of them 0.67: an
+    """The key in three thirds, each 0.33 alone, two of them 0.67: an
     earlier answer, an open gap (the bridge's open question) and the problem
     line of the learner's workbench. One tutor call carries all three; the
     plan withholds one (a tie: the most recent, the problem line), and the
@@ -1245,7 +1245,7 @@ def test_a_three_slot_split_is_withheld_as_one(tmp_path, monkeypatch):
     assert steps["steps"] == ["swap rows 1 and 2"] and steps["problem"] == ""
 
 
-# --- Fix round 8 (orchestrator ruling) -----------------------------------------------------------------
+# --- a length limit never cuts a statement into the key ------------------------------------------------
 
 NEAR_KEY_GAP = "The probability is 2/130."
 
@@ -1274,9 +1274,9 @@ def _recording_lookups(monkeypatch) -> list[str]:
 @pytest.mark.parametrize("service", [True, False])
 @pytest.mark.parametrize("intent", ["explain", "alternative", "remediate"])
 def test_a_length_limit_never_cuts_a_statement_into_the_key(tmp_path, monkeypatch, intent, service):
-    """R1 (F8, the verify's reproduction): key 2/13, a passing open gap "The
+    """Key 2/13, a passing open gap "The
     probability is 2/130." (whole, it scores 0) and a 1,976-character
-    learner question: the old 2,000-character cut turned the gap into "... 2/13"
+    learner question: a plain 2,000-character cut would turn the gap into "... 2/13"
     in the query, its rewrite and the verification's question. Bound, the
     statement is dropped whole, so no delivered query or verification prompt
     holds a text the guard scores as leaking. "Another way" reads its parent's
@@ -1315,7 +1315,7 @@ def test_a_length_limit_never_cuts_a_statement_into_the_key(tmp_path, monkeypatc
 
 
 def test_a_statement_that_fits_whole_is_still_delivered(tmp_path, monkeypatch):
-    """R1: the limit drops only what does not fit whole; a short question
+    """The limit drops only what does not fit whole; a short question
     keeps the gap statement in the bound query."""
 
     tutor = LookupTutor()
@@ -1331,8 +1331,8 @@ def test_a_statement_that_fits_whole_is_still_delivered(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize("bound", [True, False])
 def test_the_learners_question_is_truncated_as_before(tmp_path, monkeypatch, bound):
-    """R1: the learner's own text is still cut at the limit as before; unbound,
-    the whole query is the old one (the old cut, statement included)."""
+    """The learner's own text is still cut at the limit; unbound, the whole
+    query is the plain cut, statement included."""
 
     from learnloop.source_retrieval.reader_tutor import QUERY_CHARS
 
@@ -1352,10 +1352,10 @@ def test_the_learners_question_is_truncated_as_before(tmp_path, monkeypatch, bou
     old = f"{near} {NEAR_KEY_GAP}"[:QUERY_CHARS]
     assert queries[-1] == (near if bound else old)
     if not bound:
-        assert old.endswith("2/13")  # the unbound query is exactly the base RW1c one
+        assert old.endswith("2/13")  # the unbound query is exactly the plain cut
 
 
-# --- Fix round 9 (orchestrator ruling) -----------------------------------------------------------------
+# --- the verification union is checked after fitting ---------------------------------------------------
 
 NUMERATOR_GAP = "The probability numerator is 2"
 SAMPLE_SPACE_GAP = "Which outcomes belong to the sample space?"
@@ -1385,9 +1385,9 @@ def _verification_union(plan) -> str:
 
 @pytest.mark.parametrize("learner_chars", range(1918, 1970))
 def test_the_verification_union_is_checked_after_fitting(learner_chars):
-    """R1 (F8 reopened, the verify's sweep): the learner's query text at
+    """The learner's query text at
     1,918-1,969 characters leaves room for the first gap statement only. The
-    second, dropped for length, used to separate the first from the item's
+    second, dropped for length, is what separated the first from the item's
     LO misconception in the verification's union; without it the two read
     "... numerator is 2 / 13 is the denominator." (1.0 against 2/13). The plan
     fits the query itself and reads that call as delivered."""
@@ -1406,7 +1406,7 @@ def test_the_verification_union_is_checked_after_fitting(learner_chars):
 
 
 def test_the_fixpoint_reads_the_rebuilt_call_again():
-    """R1: a case that needs a second pass. The first gap leaks alone and is
+    """A case that needs a second pass. The first gap leaks alone and is
     withheld; that frees room for the next one, which then fits and, with the
     misconception, gives the key away; the rebuilt call is read again and one
     more text is withheld. The query delivered is the one the plan checked."""
@@ -1427,7 +1427,7 @@ def test_the_fixpoint_reads_the_rebuilt_call_again():
 
 
 def test_a_misconception_beside_a_fitted_gap_never_reaches_the_verification(tmp_path, monkeypatch):
-    """R1 (the verify's reproduction, end to end): "that didn't help", bound,
+    """End to end: "that didn't help", bound,
     non-cold, the sources service on; the passage's LO has the two gap
     statements, the item's LO the misconception; the learner's query text is
     1,950 characters. No verification prompt's model-written union gives the
@@ -1445,7 +1445,7 @@ def test_a_misconception_beside_a_fitted_gap_never_reaches_the_verification(tmp_
     vault, _repository = ctx.require_vault()
     assert vault.practice_items[other_item].learning_object_id != vault.practice_items[ITEM].learning_object_id
     # The passage's LO; its open questions are listed newest first, so the
-    # numerator's statement comes first, as in the verify's reproduction.
+    # numerator's statement comes first, as in the case reproduced.
     for statement in (SAMPLE_SPACE_GAP, NUMERATOR_GAP):
         _misconception(repository, vault, statement)
     repository.insert_misconception(learning_object_id=vault.practice_items[other_item].learning_object_id,
@@ -1469,7 +1469,7 @@ def test_a_misconception_beside_a_fitted_gap_never_reaches_the_verification(tmp_
         assert not span_leaks_expected("\n\n".join(texts), PROBABILITY_KEY)
 
 
-# --- Fix round 10 (orchestrator rulings) ---------------------------------------------------------------
+# --- the practice question in the verification; whole-token cuts ---------------------------------------
 
 FAVORABLE_GAP = "The favorable count is 2"
 COUNT_STEM = "13 equally likely outcomes make up the sample space. What is the probability?"
@@ -1523,7 +1523,7 @@ def _bound_lookups(ctx, repository, item_id: str, intent: str) -> None:
 @pytest.mark.parametrize("case", ["union", "cut"])
 def test_the_practice_question_is_a_planned_member_of_the_verification(tmp_path, monkeypatch, case, intent,
                                                                        service):
-    """R1-R3 (F8, the verify's two reproductions end to end): (union) a gap
+    """Two cases, end to end: (union) a gap
     "The favorable count is 2" and the model-authored stem "13 equally likely
     outcomes make up the sample space. ..." each pass alone and give 2/13
     away together: the gap is withheld, the stem never; (cut) a stem whose
@@ -1562,7 +1562,7 @@ def test_the_practice_question_is_a_planned_member_of_the_verification(tmp_path,
 
 @pytest.mark.parametrize("limit", range(1, 80))
 def test_a_whole_token_cut_never_splits_a_token_or_a_group(limit):
-    """R1: the cut falls on a space outside braces and ``$...$`` math, at or
+    """The cut falls on a space outside braces and ``$...$`` math, at or
     before the limit; "2/130" never becomes "2/13" and a LaTeX group is
     never opened without being closed."""
 
@@ -1576,7 +1576,7 @@ def test_a_whole_token_cut_never_splits_a_token_or_a_group(limit):
 
 
 def test_the_stem_is_never_withheld():
-    """R2: the item's question is a fixed member of the verification's
+    """The item's question is a fixed member of the verification's
     union. With a statement that completes the key, the statement is
     withheld; a question that states the key alone is recorded and withholds
     nothing on its account; it is delivered in both cases."""
@@ -1608,7 +1608,7 @@ def replace_item(binding, **changes):
 @pytest.mark.parametrize("service", [True, False])
 @pytest.mark.parametrize("intent", ["explain", "alternative", "remediate"])
 def test_no_bound_model_call_receives_item_text_from_outside_the_plan(tmp_path, monkeypatch, intent, service):
-    """R3 (scan): during a bound request nothing builds the item's question on
+    """A scan: during a bound request nothing builds the item's question on
     its own (both builders refuse), every verification prompt carries the
     plan's fitted question, and no tutor prompt carries the item's text."""
 
@@ -1641,7 +1641,7 @@ def test_no_bound_model_call_receives_item_text_from_outside_the_plan(tmp_path, 
     assert not any("equally likely outcomes" in prompt for prompt in tutor.prompts)
 
 
-# --- Fix round 11 (orchestrator rulings) ---------------------------------------------------------------
+# --- the canonical form: whitespace variants, the send boundary, groups --------------------------------
 
 SPACED_KEY = "x = 2, y = 3, z = 4, a = 5, b = 6"
 
@@ -1656,8 +1656,8 @@ def _fuzz(text: str, variant: str) -> str:
         "nbsp": lambda: text.replace(" ", " "),
         "zero_width": lambda: text.replace("=", "=\u200b").replace(", ", ",\u200b "),
         "casing": lambda: text.upper(),
-        # Fix round 12: a format character between a base letter and its
-        # combining mark (one canonical pass left "a" + ring, the next "å").
+        # A format character between a base letter and its
+        # combining mark (one canonical pass leaves "a" + ring, the next "å").
         "cf_combining": lambda: text.replace("a", "a\u200b\u030a").replace("x", "x\u200b\u0301"),
     }[variant]()
 
@@ -1690,9 +1690,9 @@ def _prompt_payload(prompt: str) -> dict:
 @pytest.mark.parametrize("variant", ["spaces", "newlines", "tabs"])
 def test_a_whitespace_variant_of_the_key_never_reaches_the_rewrite(tmp_path, monkeypatch, variant, intent,
                                                                    service):
-    """R1, R2, R5 (F8, the verify's 18 cases): a gap statement that is the key
-    with its spaces doubled, or turned into newlines or tabs, scored 0.0 as
-    written; the search's whitespace collapse then sent the exact key to the
+    """A gap statement that is the key
+    with its spaces doubled, or turned into newlines or tabs, scores 0.0 as
+    written, and the search's whitespace collapse would then send the exact key to the
     rewrite (and the verification). The guard reads the canonical form, so it
     is withheld, and nothing sent scores as leaking."""
 
@@ -1726,7 +1726,7 @@ VARIANTS = ["spaces", "tabs", "newlines", "nbsp", "zero_width", "casing", "cf_co
 @pytest.mark.parametrize("service", [True, False])
 @pytest.mark.parametrize("intent", ["explain", "alternative", "remediate"])
 def test_every_sent_model_written_fragment_was_checked(tmp_path, monkeypatch, intent, service, cold, variant):
-    """R3, the send-boundary contract: for the tutor, the rewrite and the
+    """The send-boundary contract: for the tutor, the rewrite and the
     verification calls of a bound request, the exact prompts the fake models
     receive carry (a) only model-written text the final pass of the delivery
     plan checked (each fragment, canonical, is a slot it read) and (b) a
@@ -1776,7 +1776,7 @@ def test_every_sent_model_written_fragment_was_checked(tmp_path, monkeypatch, in
 
     def passes(texts: list[str]) -> bool:
         """(b) on the exact delivered bytes: each fragment is a canonical fixed
-        point (fix round 12), and neither the underlying matcher nor the guard,
+        point, and neither the underlying matcher nor the guard,
         given the union as sent, finds the key. Nothing is re-canonicalised."""
 
         fragments = [text for text in texts if text]
@@ -1817,7 +1817,7 @@ def test_every_sent_model_written_fragment_was_checked(tmp_path, monkeypatch, in
 
 
 def test_unbound_queries_are_built_as_before(tmp_path, monkeypatch):
-    """R2: unbound, the learner's and the statements' text is normalised only as
+    """Unbound, the learner's and the statements' text is normalised only as
     the search already did (whitespace collapsed); a zero-width character is
     still sent as written (pinned)."""
 
@@ -1853,7 +1853,7 @@ def _groups_closed(text: str) -> bool:
 
 @pytest.mark.parametrize("group", sorted(GROUPS))
 def test_a_cut_never_opens_a_group_it_does_not_close(group):
-    """R4, R5 (F10): every limit across a display, inline, ``\\(...\\)``,
+    """Every limit across a display, inline, ``\\(...\\)``,
     ``\\[...\\]`` or brace group: the cut falls at a space with every group
     closed, so the group is delivered whole or not at all."""
 
@@ -1868,7 +1868,7 @@ def test_a_cut_never_opens_a_group_it_does_not_close(group):
 
 
 def test_the_verifys_display_math_case_is_cut_before_the_group():
-    """F10, the verify's reproduction: an unclosed-looking ``$$`` near the
+    """An unclosed-looking ``$$`` near the
     700-character limit is never left open."""
 
     from learnloop.tutor.reader_modes import whole_token_cut
@@ -1878,7 +1878,7 @@ def test_the_verifys_display_math_case_is_cut_before_the_group():
     assert _groups_closed(cut) and cut.endswith("Start")
 
 
-# --- Fix round 12 (orchestrator rulings) ---------------------------------------------------------------
+# --- canonical is a fixed point; the guard reads only delivered text -----------------------------------
 
 #: What makes canonicalisation interesting: format characters between bases and
 #: combining marks, Hangul jamo, compatibility forms, whitespace of every kind.
@@ -1892,7 +1892,7 @@ CANON_ALPHABET = [
 
 
 def test_canonical_is_a_fixed_point():
-    """R1: ``canonical(canonical(x)) == canonical(x)`` over every string of up to
+    """``canonical(canonical(x)) == canonical(x)`` over every string of up to
     three characters of the alphabet and 20,000 seeded longer ones."""
 
     import itertools
@@ -1900,7 +1900,7 @@ def test_canonical_is_a_fixed_point():
 
     from learnloop.text_canon import canonical
 
-    assert canonical("A\u200b̊ = 2") == "Å = 2"  # the verify's case, in one call
+    assert canonical("A\u200b̊ = 2") == "Å = 2"  # the case below, in one call
     for size in (1, 2, 3):
         for chars in itertools.product(CANON_ALPHABET, repeat=size):
             text = "".join(chars)
@@ -1914,7 +1914,7 @@ def test_canonical_is_a_fixed_point():
 
 
 def test_the_guard_reads_only_delivered_text():
-    """R2: the guard scores exactly what it is given and refuses text that is
+    """The guard scores exactly what it is given and refuses text that is
     not the canonical, delivered form instead of transforming it."""
 
     from learnloop.source_retrieval.reader_tutor import ItemBoundGuard
@@ -1930,10 +1930,10 @@ def test_the_guard_reads_only_delivered_text():
 
 @pytest.mark.parametrize("cold", [True, False])
 def test_the_verifys_cold_thread_case_delivers_what_was_scored(tmp_path, monkeypatch, cold):
-    """R3 (F8, the verify's reproduction): key "a = 2"; the unbound tutor's
-    earlier answer "A", zero-width space, combining ring, " = 2". Round 11 sent
-    "A" + ring (the matcher's exact score 1.0) while the guard scored "Å = 2"
-    (0.0). The delivered thread answer is now the canonical fixed point the
+    """Key "a = 2"; the unbound tutor's
+    earlier answer "A", zero-width space, combining ring, " = 2". A single canonical
+    pass would send "A" + ring (the matcher's exact score 1.0) while the guard scored "Å = 2"
+    (0.0). The delivered thread answer is the canonical fixed point the
     guard scored, and the matcher on those exact bytes finds no key."""
 
     from learnloop.text_canon import canonical

@@ -1,17 +1,18 @@
-"""Reader RW6b part 2 landing onto main (docs/reviews/reader-rw6b-p2-digest-card.md, "Landing onto
-main"): its interactions with curriculum C1 (mvp-0.40), which landed first.
+"""The Reader digest's narrative together with the curriculum's path in the plan (mvp-0.40)
+(record: docs/reviews/reader-rw6b-p2-digest-card.md).
 
-(i) A Today build on a C1 plan (receipt ``reading_path_plan_v2``, the reading chosen by the
+(i) A Today build on a curriculum plan (receipt ``reading_path_plan_v2``, the reading chosen by the
     deliverable) with an ended reader session waiting for its narrative: the background job
-    narrates after planning, and C1's reading and receipt do not move. The narrative is a database
-    write, so it invalidates C1's fresh-choice memo once (one recomputation, the same choice);
+    narrates after planning, and the plan's reading and receipt do not move. The narrative is a database
+    write, so it invalidates the plan's fresh-choice memo once (one recomputation, the same choice);
     afterwards the memo holds again.
-(ii) The router card against a C1 plan: with ``digest.enabled`` off it is the predecessor's card
-    byte for byte (payload, hash, text), as it is with digest on and nothing to say; with reader
+(ii) The router card against a curriculum plan: with ``digest.enabled`` off it is the card without a
+    digest byte for byte (payload, hash, text), as it is with digest on and nothing to say; with reader
     activity on the plan's LOs the card gains only its "Reader activity" section.
-(iii) The narration's durable claim and the claims C1's path relies on (RW7b's reading-path claims,
-    the one leased-claim table ``judgment_work_claims``): distinct keys and tasks, neither blocks or
-    renews the other. C1's own deliverable judgments coalesce in process and take no claim row.
+(iii) The narration's durable claim and the claims the curriculum's path relies on (the reading guide's
+    reading-path claims, the one leased-claim table ``judgment_work_claims``): distinct keys and tasks,
+    neither blocks or renews the other. The curriculum's own deliverable judgments coalesce in process
+    and take no claim row.
 
 Every model is a fake; nothing leaves the machine.
 """
@@ -56,7 +57,7 @@ def _today(c1, fake, monkeypatch) -> dict:
     return _split(c1.repository)
 
 
-# -- (i) the narrative job beside C1's reading ------------------------------------------------------------
+# -- (i) the narrative job beside the curriculum's reading ------------------------------------------------
 
 
 # Production's lane on purpose: a Today build holds AD's read snapshot while its background job commits the narrative.
@@ -107,11 +108,11 @@ def test_i_a_narrative_write_invalidates_c1s_memo_once_and_the_choice_is_the_sam
     RCH.forget()
 
 
-# -- (ii) the router card against a C1 plan ---------------------------------------------------------------
+# -- (ii) the router card against a curriculum plan -------------------------------------------------------
 
 
 def _card(c1, monkeypatch):
-    """The router's learner-state card for the C1 plan's first block, as the chooser builds it."""
+    """The router's learner-state card for the curriculum plan's first block, as the chooser builds it."""
 
     from learnloop.daily_plan.engine import _live_context, decide, get_or_create_today
     from learnloop.daily_plan.policy import policy_for
@@ -129,7 +130,7 @@ def _card(c1, monkeypatch):
 def test_ii_digest_off_is_the_predecessor_card_byte_for_byte_on_a_c1_plan(tmp_path, monkeypatch):
     c1 = _c1(tmp_path, monkeypatch)
     plain, decision = _card(c1, monkeypatch)
-    plan = _split(c1.repository)  # the day's C1 plan the block is decided on
+    plan = _split(c1.repository)  # the day's curriculum plan the block is decided on
     assert plan["reading_path"]["chosen_by"] == "deliverable"
     assert plan["reading_path"]["version"] == "reading_path_plan_v2"
     los = sorted({lo for c in decision.feasible for lo in c.learning_object_ids})
@@ -148,13 +149,13 @@ def test_ii_digest_off_is_the_predecessor_card_byte_for_byte_on_a_c1_plan(tmp_pa
     stripped = {**on.json, "evidence_sections": {k: v for k, v in on.json["evidence_sections"].items()
                                                  if k != "reader_activity"}}
     assert json.dumps(stripped, sort_keys=True) == json.dumps(plain.json, sort_keys=True)
-    # digest.enabled off: the predecessor's card exactly (payload, hash, text).
+    # digest.enabled off: the card without a digest, exactly (payload, hash, text).
     append_config_toml(c1.paths.root, "[digest]\nenabled = false\n")
     off, _ = _card(c1, monkeypatch)
     assert off.payload() == plain.payload() and off.card_hash == plain.card_hash and off.text == plain.text
 
 
-# -- (iii) the narration's claim and C1's claims ----------------------------------------------------------
+# -- (iii) the narration's claim and the curriculum's claims ----------------------------------------------
 
 
 def test_iii_the_narration_claim_and_the_reading_path_claims_are_distinct_and_independent(tmp_path, monkeypatch):
@@ -163,8 +164,8 @@ def test_iii_the_narration_claim_and_the_reading_path_claims_are_distinct_and_in
 
     c1 = _c1(tmp_path, monkeypatch)
     _digest(c1)
-    # C1's deliverable judgments coalesce in process: the vault holds no claim of theirs, only
-    # RW7b's reading-path claims (if any were taken while C1's fixture judged its paths).
+    # The curriculum's deliverable judgments coalesce in process: the vault holds no claim of theirs, only
+    # the reading guide's reading-path claims (if any were taken while the fixture judged its paths).
     with c1.repository.connection() as connection:
         before = [dict(r) for r in connection.execute(
             "SELECT claim_key, task, state, lease_owner, lease_expires_at, lease_epoch FROM judgment_work_claims "
@@ -193,7 +194,7 @@ def test_iii_the_narration_claim_and_the_reading_path_claims_are_distinct_and_in
         # Neither renews or takes over the other: the narration still holds its own lease.
         with c1.repository.connection() as connection:
             assert claims._holds(connection, held)
-        # The C1 plan builds while the narration's claim is held; the Today build's own narration
+        # The curriculum plan builds while the narration's claim is held; the Today build's own narration
         # finds the claim held and sends nothing.
         fake = NarrativeFake()
         split = _today(c1, fake, monkeypatch)

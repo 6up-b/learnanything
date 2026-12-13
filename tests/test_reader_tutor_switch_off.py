@@ -1,13 +1,10 @@
-"""RW1c's kill switches restore today's Reader tutor byte for byte (spec §4.6, §12).
+"""The Reader tutor's kill switches restore the plain Reader tutor byte for byte.
 
-With ``reader_tutor.retrieval_enabled`` and ``reader_tutor.offers_enabled``
-both off, the Reader's Ask is the selection-and-neighbours tutor of before
-RW1c: the tutor's prompt, its result model, the ``reader.ask`` response, the
-stored question and exchange, ``reader.ask_history`` and the prompt contract
-are exactly what the base tree (``fab576ac1``) produced. The golden file was
-recorded on that tree, before any RW1c code existed
-(``RW1C_WRITE_GOLDEN=1 uv run pytest tests/test_reader_tutor_switch_off.py``
-wrote it there); ULIDs are replaced by their order of appearance.
+With ``reader_tutor.retrieval_enabled`` and ``reader_tutor.offers_enabled`` both off, the Reader's Ask is the
+selection-and-neighbours tutor: the tutor's prompt, its result model, the ``reader.ask`` response, the stored question
+and exchange, ``reader.ask_history`` and the prompt contract are exactly what the base tree (``fab576ac1``) produced.
+The golden file was recorded on that tree, before any retrieval or offer code existed (``RW1C_WRITE_GOLDEN=1 uv run
+pytest tests/test_reader_tutor_switch_off.py`` wrote it there); ULIDs are replaced by their order of appearance.
 """
 from __future__ import annotations
 
@@ -57,22 +54,22 @@ def _record(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, offers: bool = F
         # Learner-blindness relax (after this golden too): off, so the tutor's
         # context, the manifest and the contract are the base's.
         set_config(paths, "reader_tutor", learner_state_enabled=False)
-        # RW7a (landed after this golden was recorded): off, so its contract key
-        # and Orient's "what matters here?" are absent; these pins are RW1c's.
+        # Reading paths (newer than this golden): off, so their contract key
+        # and Orient's "what matters here?" are absent; these pins are the tutor's.
         set_config(paths, "reading_paths", enabled=False)
-        # Reader CA2 (landed after this golden was recorded): the one Ask
-        # panel makes the help style the Reader's answer mode (Q5); off, the
+        # One Ask (newer than this golden): the one Ask
+        # panel makes the help style the Reader's answer mode; off, the
         # launch default answers as the golden recorded.
         set_config(paths, "ask", panel_enabled=False)
-        # Reader CA3 (landed after this golden too): off, so its contract key
-        # and "how do my other books treat this?" are absent; these pins are RW1c's.
+        # Compare from anywhere (newer than this golden too): off, so its contract key
+        # and "how do my other books treat this?" are absent; these pins are the tutor's.
         set_config(paths, "reader_compare", scope_enabled=False)
-        # Reader CA4 (landed after this golden too): off, so its contract key is
-        # absent and the comparison is v1's, by book; these pins are RW1c's.
+        # The table by point (newer than this golden too): off, so its contract key is
+        # absent and the comparison is v1's, by book; these pins are the tutor's.
         set_config(paths, "reader_compare", by_point=False)
-        # Reader CA5a (after this golden too): off, so its contract key is absent.
+        # Find this section (newer than this golden too): off, so its contract key is absent.
         set_config(paths, "reader.correspondence", enabled=False)
-        # Reader CA6 (after this golden too): off, so its contract key is absent.
+        # Side by side (newer than this golden too): off, so its contract key is absent.
         set_config(paths, "reader.side_by_side", enabled=False)
     ctx = context(paths.root)
     tutor = tool_tutor(answer_md="The determinant vanishes there, so t is a root.")
@@ -92,22 +89,23 @@ def _record(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, offers: bool = F
     history = call(ctx, "reader.ask_history", {"extractionId": "ext_text"})
     contract = call(ctx, "reader.prompt_contract", {})
     if not WRITE:
-        # RW4b (landed onto main after this golden was recorded on the base
-        # tree) adds its own key at its defaults; these pins are about RW1c's
-        # switches, so everything else stays byte for byte (RW4b landing).
+        # The exercise finder (newer than this golden, recorded on the base
+        # tree) adds its own key at its defaults; these pins are about the tutor's
+        # switches, so everything else stays byte for byte.
         assert contract.pop("libraryExercises") == {"fallback": False}
-        # RW4d (after this golden too): its own key at its defaults (the tutor's comparison can be kept).
+        # The compare keep (newer than this golden too): its own key at its defaults (the tutor's comparison can be
+        # kept).
         assert contract.pop("compareKeep") == {"library": True, "tutor": True, "perspectives": True,
                                                "maxPerspectives": 4}
-        # RW5a (explorable figures, on by default) likewise adds its key and
-        # its one intent-box action; RW1c's pins are unchanged otherwise.
+        # Explorable figures (on by default) likewise add their key and
+        # their one intent-box action; the tutor's pins are unchanged otherwise.
         assert contract.pop("figures") == {"predictions": True, "region": True, "revisions": True, "offers": True,
                                            "showMe": True, "sketch": True,
-                                           # RW5d P3: figures in attempts (figures.help_kind_enabled, on).
+                                           # Figures in attempts (figures.help_kind_enabled, on).
                                            "help": True}
         for group in contract["intent"]["palette"]:
             group["actions"] = [action for action in group["actions"] if action["effect"] != {"kind": "figure"}]
-        # Curriculum C2b (the vault's own notes, in every vault since; pinned by tests/test_notes_linked.py).
+        # The vault's own notes (in every vault; pinned by tests/test_notes_linked.py).
         contract.pop("notes", None)
     events = [
         {"kind": event["kind"], "payload": event.get("payload")}
@@ -120,8 +118,8 @@ def _record(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, offers: bool = F
         for row in repository.question_events(context="reader")
     ]
     for row in questions:
-        # Reader CA2 (§7.5) adds the question type's receipt (model, prompt
-        # version, run) to every answer's source context; RW1c's pins are
+        # One Ask adds the question type's receipt (model, prompt
+        # version, run) to every answer's source context; the tutor's pins are
         # unchanged otherwise.
         receipt = (row.get("source_context") or {}).pop("receipt", None)
         assert receipt is None or {"model", "prompt_version", "agent_run_id"} <= set(receipt)

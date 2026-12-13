@@ -1,7 +1,7 @@
-"""Reader workbench RW2b + hints H3: the Codex review's findings, reproduced (fix round 1).
+"""Workbench help: counting, placement, switches, leak checks, the symbolic check, the bridge and the ledger.
 
-Each test reproduces one finding of ``docs/reviews/reader-rw2b-h3-codex-review.md``
-and pins its fix. Fakes only: no model is reached.
+Each test reproduces one hazard and pins its guard (record:
+``docs/reviews/reader-rw2b-h3-codex-review.md``). Fakes only: no model is reached.
 """
 
 from __future__ import annotations
@@ -47,7 +47,7 @@ def _during_grading(monkeypatch, action):
     return done
 
 
-# -- F1: help written after the admission and shown during grading is counted -------------------
+# -- help written after the admission and shown during grading is counted -----------------------
 
 
 def test_f1_a_workbench_hint_written_and_shown_during_grading_counts_in_the_workbench_attempt(
@@ -93,7 +93,7 @@ def test_f1_no_help_leaves_the_submit_as_it_was(tmp_path, grader, monkeypatch):
     assert (row["hints_used"], row["primed"], row["attempt_type"]) == (0, 0, "independent_attempt")
 
 
-# -- F15: workbench hints never start outcome placement ---------------------------------------
+# -- workbench hints never start outcome placement --------------------------------------------
 
 
 def test_f15_a_partly_correct_workbench_attempt_with_a_mapped_hint_starts_no_outcome_call(
@@ -122,7 +122,7 @@ def test_f15_a_partly_correct_workbench_attempt_with_a_mapped_hint_starts_no_out
     assert fake.calls == 0
 
 
-# -- F13: the help switch stops delivery of a pending job ------------------------------------
+# -- the help switch stops delivery of a pending job -----------------------------------------
 
 
 def _pending(ctx, name, params):
@@ -186,9 +186,9 @@ def test_f13_a_bridge_waiting_when_its_switch_goes_off_is_never_shown(tmp_path, 
     assert not [row for row in help_rows(paths, wb) if row["assist_kind"] == "bridge" and row["shown"]]
 
 
-# -- F11: every key RW2b added has a rule in the parameter registry --------------------------
+# -- every workbench help key has a rule in the parameter registry ---------------------------
 
-#: The keys RW2b added (``[workbench]`` and the check's route), booleans included.
+#: The workbench help's keys (``[workbench]`` and the check's route), booleans included.
 RW2B_KEYS = (
     "workbench.help_enabled", "workbench.symbolic_checks_enabled", "workbench.discriminate_enabled",
     "workbench.error_kind_enabled", "workbench.bridge_enabled", "workbench.max_calls_per_session",
@@ -200,20 +200,20 @@ def test_f11_every_key_rw2b_added_is_classified():
     from learnloop.config.schema import WorkbenchConfig
     from learnloop.params import parameter_registry as registry
 
-    # The set is complete: every [workbench] field except RW2a's two.
+    # The set is complete: every [workbench] field except the workbench's own two.
     added = {f"workbench.{name}" for name in WorkbenchConfig.model_fields} - {
         "workbench.enabled", "workbench.open_session_days"} - {
-        # Reader RW2c's four switches (classified in tests/test_rw2c_switch_off.py).
+        # The four help switches (classified in tests/test_rw2c_switch_off.py).
         "workbench.help_outcomes_enabled", "workbench.examples_enabled", "workbench.compare_methods_enabled",
         "workbench.passage_draw_enabled"} - {
-        # Reader RW2d's successor switch (classified in tests/test_field_workbench_signals.py).
+        # The field signals' successor switch (classified in tests/test_field_workbench_signals.py).
         "workbench.field_signals_enabled"}
     assert added == {key for key in RW2B_KEYS if key.startswith("workbench.")}
     unclassified = [key for key in RW2B_KEYS if registry.classify_config_path(key) is None]
     assert unclassified == []
 
 
-# -- F4: the check's assumptions are leak-checked like its reasons ----------------------------
+# -- the check's assumptions are leak-checked like its reasons --------------------------------
 
 
 def test_f4_an_assumption_that_states_the_answer_is_never_shown(tmp_path):
@@ -239,7 +239,7 @@ def test_f4_an_assumption_that_states_the_answer_is_never_shown(tmp_path):
     assert {"assumptions_gives_answer:0", "assumption_gives_answer:1"} <= dropped
 
 
-# -- F2: "checked" only for what sympy decides exactly, never a domain-dependent identity -------
+# -- "checked" only for what sympy decides exactly, never a domain-dependent identity -----------
 
 
 def _needs_bwrap():
@@ -255,7 +255,7 @@ def test_f2_false_or_domain_dependent_identities_are_never_checked_as_holding():
     from learnloop.workbench.symbolic import CHECKED, MODEL, SymbolicClaim, run_checks
 
     _needs_bwrap()
-    # Fix round 3: each is the learner's own LaTeX, parsed by code.
+    # Each is the learner's own LaTeX, parsed by code.
     outcomes, problem = run_checks([
         SymbolicClaim(1, "equivalence", "Abs(x)", "x", text="|x| = x"),
         SymbolicClaim(2, "equivalence", "sqrt(x**2)", "x", text=r"\sqrt{x^2} = x"),
@@ -284,7 +284,7 @@ def test_f2_exact_identities_and_decimals_keep_their_labels():
         (CHECKED, True), (CHECKED_NUMERICALLY, True), (CHECKED_NUMERICALLY, False), (CHECKED, False)]
 
 
-# -- F3: a transformation speaks for its step only when it is the learner's ----------------
+# -- a transformation speaks for its step only when it is the learner's --------------------
 
 
 def _arithmetic_check(transformation):
@@ -319,7 +319,7 @@ def test_f3_an_unrelated_checked_expression_never_validates_the_learners_step(tm
     [row] = [row for row in help_rows(paths, wb) if row["assist_kind"] == "check"]
     assert "transformation_not_in_step:1" in json.loads(row["contract_failures_json"])["dropped"]
     [recorded] = json.loads(row["placement_json"])["symbolic"]
-    # Fix round 3: a declaration that disagrees with the parse is never checked at all.
+    # A declaration that disagrees with the parse is never checked at all.
     assert recorded["bound"] is False and recorded["holds"] is None
 
 
@@ -334,11 +334,11 @@ def test_f3_the_learners_own_expression_is_checked_and_decides_the_step(tmp_path
     assert (verdict["verdict"], verdict["method"], verdict["mark"]) == ("questionable", "checked", "≠")
 
 
-# -- F9: the bridge is held to the workbench's call cap and daily envelope -------------------
+# -- the bridge is held to the workbench's call cap and daily envelope -----------------------
 
 
 class _BridgeProbe:
-    """T6's provider stand-in: records each search and the envelopes active
+    """The source-retrieval provider's stand-in: records each search and the envelopes active
     while it runs; finds nothing unless given spans."""
 
     def __init__(self, spans=None):
@@ -378,7 +378,7 @@ def test_f9_the_search_takes_its_place_before_it_runs_so_a_second_one_is_refused
     import learnloop_sidecar.handlers.workbench_help as handler
     from learnloop.workbench.bridge import bridge_for_hint
 
-    # Reader RW2c: the bridge is stubbed and run by hand here, so RW2c's
+    # The bridge is stubbed and run by hand here, so the help switches'
     # sibling example (which waits for the bridge job) is switched off; its own
     # ordering is pinned in tests/test_workbench_route_example.py.
     _paths, ctx, _session = sidecar(tmp_path, "[workbench]\nexamples_enabled = false\n")
@@ -416,7 +416,7 @@ def test_f9_the_search_runs_inside_the_workbench_envelope_and_a_spent_day_refuse
     assert probe2.envelopes == []
 
 
-# -- F10: the check's verdicts reach judgment_ledger -----------------------------------------
+# -- the check's verdicts reach judgment_ledger ----------------------------------------------
 
 
 def test_f10_a_check_appends_the_models_and_the_verifiers_verdicts_with_the_row(tmp_path):
@@ -434,7 +434,7 @@ def test_f10_a_check_appends_the_models_and_the_verifiers_verdicts_with_the_row(
         return payload
 
     paths, ctx, _session = sidecar(tmp_path, prompt=FUNCTION_FREE_PROMPT, symbolic=True, check=CheckFake([answer]))
-    # Fix round 3: the verifier checks the step as written, so step 1 is in LaTeX.
+    # The verifier checks the step as written, so step 1 is in LaTeX.
     assert STEP_1.endswith("on [0, 1]")
     wb, chains = open_problem(ctx, steps=(r"\int 2x  dx = x^2", "so P(X <= 1/2) = F(1/2) + 1"))
     result = run_job(ctx, call(ctx, "workbench.check", {"sessionId": wb}))
@@ -462,7 +462,7 @@ def test_f10_an_unavailable_check_appends_nothing(tmp_path):
     assert _rows(paths, "SELECT * FROM judgment_ledger WHERE task LIKE 'workbench_check%'") == []
 
 
-# -- F14: a hint's own claims are verified before it is shown -------------------------------
+# -- a hint's own claims are verified before it is shown ------------------------------------
 
 
 def _claim(step, statement, **values):
@@ -480,12 +480,12 @@ def _with_claims(*claims):
     return answer
 
 
-# Fix round 3: a claim is checked only when its own statement parses (LaTeX,
+# A claim is checked only when its own statement parses (LaTeX,
 # one relation) and holds; its declaration must agree with that parse.
 TRUE_CLAIM = _claim(1, r"\int 2x  dx = x^2", kind="integration", expression="2*x", result="x**2", variable="x")
 FALSE_CLAIM = _claim(2, r"\frac{d}{dx}\left(x^2\right) = 2x + 1", kind="differentiation", expression="x^2",
                      result="2*x + 1", variable="x")
-# Fix round 8: no function notation in the steps (it would disable every check).
+# No function notation in the steps (it would disable every check).
 FALSE_STEPS = ("x^2 = x^2", "2x = 2x")
 TRUE_STEPS = FALSE_STEPS
 
@@ -551,9 +551,9 @@ def test_f14_an_uncheckable_claim_is_shown_as_the_models_reading(tmp_path):
         ("model", "model's reading, not checked")]
 
 
-# == Re-review (Codex, job 20261018-172852-5htI4v) ============================================
+# == whole assertions, names, level-aware leak checks =========================================
 
-# -- F3 (reopened): a transformation binds to the learner's whole assertion --------------------
+# -- a transformation binds to the learner's whole assertion -----------------------------------
 
 
 def _wb_step(number, body):
@@ -563,8 +563,8 @@ def _wb_step(number, body):
 
 
 def _checks(steps, transformation, *, problem=""):
-    """How the last of ``steps`` is checked against ``transformation`` (fix
-    round 3: the step's own LaTeX parsed in the real sandbox)."""
+    """How the last of ``steps`` is checked against ``transformation`` (the
+    step's own LaTeX parsed in the real sandbox)."""
 
     from learnloop.workbench.check import Transformation, _claim as claim_of
     from learnloop.workbench.symbolic import run_checks
@@ -600,7 +600,7 @@ def test_f3r_the_whole_written_relation_is_what_is_checked():
     equivalence = {"kind": "equivalence", "expression": "x+x", "result": "2*x"}
     assert _checks(["x + x = 2x"], equivalence) == ("checked", True)
     assert _checks(["$x + x = 2x$"], equivalence) == ("checked", True)
-    # Words, another side, a chain, a continuation or a bare expression: not checked (fix round 3).
+    # Words, another side, a chain, a continuation or a bare expression: not checked.
     assert _checks(["Combining like terms: $x + x = 2x$."], equivalence) == ("model", None)
     assert _checks(["x + x = 2*x + 1"], equivalence) == ("model", None)
     assert _checks(["y + x + x = 2x"], equivalence) == ("model", None)
@@ -618,7 +618,7 @@ def test_f3r_an_operator_is_checked_on_its_written_operand_and_names_on_their_de
     assert _checks([r"\frac{d}{dx}\left(x^3\right) = 3x^2"], derivative) == ("checked", True)
     assert _checks(["d/dx (x^3) = 3x^2"], derivative) == ("model", None)
     assert _checks([r"\frac{d}{dx}\left(x^3 + x\right) = 3x^2"], derivative) == ("model", None)
-    # Fix round 6: a name is never resolved, even one the learner defined.
+    # A name is never resolved, even one the learner defined.
     assert _checks(["f(x) = x^3", "f'(x) = 3x^2"], derivative) == ("model", None)
     assert _checks(["f(x) = x^3 + x", "f'(x) = 3x^2"], derivative) == ("model", None)
     integral = {"kind": "integration", "expression": "2*x", "result": "x**2", "variable": "x"}
@@ -662,7 +662,7 @@ def test_f3r_a_hints_claim_about_part_of_a_side_is_the_models_reading():
         ("model", None), ("model", None)]
 
 
-# -- F16: a hint's claims go through the level-aware leak checks --------------------------------
+# -- a hint's claims go through the level-aware leak checks -------------------------------------
 
 
 def test_f16_a_claim_that_states_the_answer_withholds_the_hint_and_is_never_stored(tmp_path):

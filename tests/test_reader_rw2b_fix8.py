@@ -1,6 +1,5 @@
-"""Reader workbench RW2b + hints H3, fix round 8: function notation disables the problem; strict step text.
-
-``docs/reviews/reader-rw2b-h3-codex-review.md``, "Fix round 8 (orchestrator)":
+"""Workbench help: function notation disables the problem; strict step text
+(record: ``docs/reviews/reader-rw2b-h3-codex-review.md``):
 
 1. the problem's full text (prose included) and every earlier step are
    normalised (whitespace, spacing commands, ``~``, braces, formatting
@@ -13,7 +12,7 @@
 3. a solve is checked only against the immediately preceding LEARNER step: a
    first step that solves is the model's reading.
 
-The real PF-b sandbox (skipped without bubblewrap); fakes only, no model.
+The real sandbox (``pf_sandbox``; skipped without bubblewrap); fakes only, no model.
 """
 
 from __future__ import annotations
@@ -40,7 +39,7 @@ def _derivative_of(name, *, earlier=(), problem=""):
                          earlier=tuple(earlier), problem=problem)
 
 
-# -- Rule 1: the verify's reproductions (Codex job 20261018-201040-6YibdJ) ------------------------
+# -- Rule 1: function notation anywhere disables the problem --------------------------------------
 
 
 @pytest.mark.parametrize("definition", [r"f\!(x)=x", r"f\,(x)=x", r"f\;(x)=x", "{f}(x)=x", r"f\left.(x)=x"])

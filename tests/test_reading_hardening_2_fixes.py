@@ -1,17 +1,15 @@
-"""Fail-first tests for Codex's review of reading-hardening's verify follow-up
-(``~/.cache/codex-agent/jobs/20261013-200341-MF4nxL``;
-docs/reviews/reading-hardening-2-codex-review.md).
+"""Fail-first tests: a committed build runs without another learner action
+(record: docs/reviews/reading-hardening-2-codex-review.md).
 
-* F1: the verify follow-up settles a reading request in the transaction that
-  queues its build, and starts the worker only after the commit. If starting
-  the worker failed, or the process ended first, the build stayed queued and
-  nothing durable was left to start it: the request was settled, so neither
-  the start's reconciliation nor the sweep acted on anything, and ``bind()``
-  only recovers leases. A book's queued preparation that the worker can run
-  is now recovered on its own, independently of reading requests: at the
-  start, and on every pass of the sweep.
+A reading request is settled in the transaction that queues its build, and
+the worker starts only after the commit. Were starting the worker to fail, or
+the process to end first, the build would stay queued with nothing durable left
+to start it: the request is settled, so neither the start's reconciliation nor
+the sweep would act on anything, and ``bind()`` only recovers leases. So a
+book's queued preparation that the worker can run is recovered on its own,
+independently of reading requests: at the start, and on every pass of the sweep.
 
-The F2 tests (a video seek's delayed landing) are component tests in
+The tests of a video seek's delayed landing are component tests in
 ``apps/learnloop-tauri/src/screens/desks/source/ScopedSource.checkOffer.test.tsx``.
 Every model call is a house fake.
 """
@@ -48,16 +46,16 @@ def _status(ctx, job_id: str) -> str:
 
 
 # ---------------------------------------------------------------------------
-# F1: a committed build is run without another learner action
+# A committed build is run without another learner action
 # ---------------------------------------------------------------------------
 
 
 def test_f1_a_build_whose_worker_failed_to_start_is_run_by_the_sweep(tmp_path, fast_sweep, stopped):
-    """Codex's scenario in the running sidecar: the learner reads Ch. 2, so
-    the act queues Ch. 3's planner and settles the request in one commit;
-    then starting the worker fails. Before, the sweep found no pending request
-    and nothing else ran the planner until the learner did something else. Now
-    the sweep's own pass finds the queued work and starts the worker."""
+    """In the running sidecar: the learner reads Ch. 2, so the act queues
+    Ch. 3's planner and settles the request in one commit; then starting the
+    worker fails. The sweep finds no pending request, so without its own pass
+    nothing would run the planner until the learner did something else; that
+    pass finds the queued work and starts the worker."""
 
     root, ctx, source_id, extraction_id = _added_book(tmp_path)
     jobs = _background(ctx, root, stopped, clock=ScriptedClock(_later()))

@@ -1,8 +1,9 @@
-"""Reader workbench RW3b, fix round 5 (docs/reviews/reader-rw3b-codex-review.md).
+"""Discovered cues: the source's daily cap, and a tap's impression
+(record: docs/reviews/reader-rw3b-codex-review.md).
 
-F16: a source's discovery judge calls in any rolling 24 hours stay within
+A source's discovery judge calls in any rolling 24 hours stay within
 ``cues.max_calls_per_source_per_day``, counted from the durable receipts, so
-new open ids, a reload and a restart cannot exceed it; F17: a tap that must
+new open ids, a reload and a restart cannot exceed it; a tap that must
 create the visit's impression takes the plan the cue was first seen on, never
 the current plan, and an unknown plan refuses only the impression part.
 Fakes for every model.
@@ -36,7 +37,7 @@ def _discover(ctx, open_id: str) -> dict:
     return snake(call(ctx, "reader.cue_discovery", {"extraction_id": "ext_text", "source_open_id": open_id}))
 
 
-# -- F16: the source's daily cap, from durable rows -------------------------------------------------
+# -- the source's daily cap, from durable rows ------------------------------------------------------
 
 
 def test_new_open_ids_a_reload_and_a_restart_never_exceed_the_sources_daily_calls(tmp_path):
@@ -119,7 +120,7 @@ def test_the_dry_run_names_the_daily_cap(tmp_path):
     assert caps["max_calls_per_source_per_day"] == 36 and caps["source_calls_last_24h"] == 0
 
 
-# -- F17: a tap creates an impression only from the plan the cue was seen on -----------------------
+# -- a tap creates an impression only from the plan the cue was seen on ----------------------------
 
 
 RATE = 0.123456789
