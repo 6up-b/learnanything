@@ -1,5 +1,5 @@
-"""P4 step 4 -- dispersion + stage-aware interleaving as feasible-set constraints
-(spec_p4 §9.1/§9.2, §16.4). They shape the feasible set; they never rank.
+"""Dispersion + stage-aware interleaving as feasible-set constraints. They shape
+the feasible set; they never rank.
 
 Covers: no back-to-back same-facet/near-kin fresh evidence; lapse-retry exemption earns
 no independent evidence; non-fresh blocks are not dispersed; acquisition stays coherent
@@ -33,7 +33,7 @@ def _block(action, *, stage=None, commitment_id=None, neighborhood=None):
     )
 
 
-# --- dispersion (§9.1) -----------------------------------------------------------
+# --- dispersion ------------------------------------------------------------------
 
 def test_same_facet_fresh_evidence_not_back_to_back():
     cand = cs.Candidate(candidate_ref="c", surface_hash="H1", purpose="diagnostic",
@@ -82,7 +82,7 @@ def test_practice_block_is_not_dispersed():
     assert ce.evaluate(cand, snap, _block("practice")).eligible
 
 
-# --- interleaving (§9.2) ---------------------------------------------------------
+# --- interleaving ----------------------------------------------------------------
 
 def test_acquisition_stays_coherent():
     same = cs.Candidate(candidate_ref="same", purpose="practice", neighborhood_id="nb1")

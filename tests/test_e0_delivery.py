@@ -1,4 +1,4 @@
-"""E0 delivery arms D0-D3 (spec §5.3): D0/D1 reproduce the production tutor."""
+"""E0 delivery arms D0-D3: D0/D1 reproduce the production tutor."""
 from __future__ import annotations
 
 import pytest
@@ -14,7 +14,7 @@ from tests.tutor_delivery_fixes_helpers import THEOREM, _span_of, _vault
 
 from tests.e0_fakes import verified_prices  # noqa: F401 - the fixture below
 
-#: Every metered pin priced as verified (E0 admission refuses unverified prices; fix round 4).
+#: Every metered pin priced as verified (E0 admission refuses unverified prices).
 pytestmark = pytest.mark.usefixtures("verified_prices")
 
 

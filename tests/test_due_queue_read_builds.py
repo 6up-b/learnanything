@@ -1,10 +1,10 @@
 """A read build of the due queue writes nothing, whoever calls it and whatever session it names.
 
 A build that does not serve (a chart, the staged comparator's shadow, the simulator, the plan's prefetch on its
-read-only attach) used to record the session's contrast-pair serving and end the session's committed probe
+read-only attach) must not record the session's contrast-pair serving or end the session's committed probe
 presentation: the first can stand for a serving the learner never got (serving rows are first-write-wins per item
-and session), and the second fails a read-only attach, so the prefetch found nothing to start. Only the serving
-build writes them.
+and session), and the second fails a read-only attach, so the prefetch would find nothing to start. Only the
+serving build writes them.
 """
 
 from __future__ import annotations

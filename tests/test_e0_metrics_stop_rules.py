@@ -1,4 +1,4 @@
-"""E0 metrics (spec §5.2) and stop rules S1-S4 (spec §7), computed by code."""
+"""E0 metrics and stop rules S1-S4, computed by code."""
 from __future__ import annotations
 
 import pytest
@@ -9,7 +9,7 @@ from learnloop.experiments.contextual_embeddings.report import assert_aggregate,
 
 from tests.e0_fakes import verified_prices  # noqa: F401 - the fixture below
 
-#: Every metered pin priced as verified (E0 admission refuses unverified prices; fix round 4).
+#: Every metered pin priced as verified (E0 admission refuses unverified prices).
 pytestmark = pytest.mark.usefixtures("verified_prices")
 
 

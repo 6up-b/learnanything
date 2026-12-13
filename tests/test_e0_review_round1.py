@@ -1,6 +1,6 @@
-"""Regressions for the Codex review of the E0 harness (F1-F18), fakes only.
+"""Regressions for the E0 harness, fakes only.
 
-Each test names its finding. Every one runs offline: hash-vector embeddings,
+Each test names its case. Every one runs offline: hash-vector embeddings,
 fake role clients, the fake ``openai`` module; a socket guard refuses any
 connection. The CLI test runs the paid command from a directory outside any
 vault, with the live factories replaced by fakes."""
@@ -50,7 +50,7 @@ from tests.e0_fakes import (
 
 from tests.e0_fakes import verified_prices  # noqa: F401 - the fixture below
 
-#: Every metered pin priced as verified (E0 admission refuses unverified prices; fix round 4).
+#: Every metered pin priced as verified (E0 admission refuses unverified prices).
 pytestmark = pytest.mark.usefixtures("verified_prices")
 
 
@@ -88,7 +88,7 @@ class RejectingQwen(BagOfWordsEmbedder):
         return super().embed(inputs, task_prefix)
 
 
-# -- F1 -------------------------------------------------------------------------------------
+# -- protected text never reaches a service copy or a batch ---------------------------------
 
 
 def test_f1_service_copy_preparation_never_sends_protected_text(tmp_path):
@@ -125,12 +125,12 @@ def test_f1_the_guard_refuses_a_batch_carrying_protected_text(tmp_path):
     assert len(inner.calls) == 1
 
 
-# -- F2 -------------------------------------------------------------------------------------
+# -- a metered request is sent and reserved at its output budget ----------------------------
 
 
 def test_f2_a_metered_request_is_sent_and_reserved_at_the_output_budget_policy(tmp_path, monkeypatch):
-    # Since the re-plan (2026-10-22) the adjudicator is Claude Opus 5.5 on the
-    # Messages API: its pin's hard max_tokens is what is sent and reserved.
+    # The adjudicator is Claude Opus 5.5 on the Messages API: its pin's hard
+    # max_tokens is what is sent and reserved.
     from learnloop.experiments.contextual_embeddings.adapters import HttpResponse
 
     sent = []
@@ -156,14 +156,14 @@ def test_f2_a_metered_request_is_sent_and_reserved_at_the_output_budget_policy(t
     assert entry["estimated_tokens"] >= bound  # reserved at the bound actually sent
 
 
-# -- F3 -------------------------------------------------------------------------------------
+# -- a client that differs from its pin; a changed identity ---------------------------------
 
 
 def test_f3_a_resolved_client_that_differs_from_its_pin_is_refused_before_any_request(tmp_path):
     paths, _repository = build_e0_vault(tmp_path)
     handle = C.open_copy(paths.root)
     ledger = E0Ledger(tmp_path / "ledger")
-    # The roles are Messages API pins since the re-plan (2026-10-22).
+    # The roles are Messages API pins.
     cases = [FakeRoleClient("e0_anthropic_sonnet", provider_type="codex_sdk"),  # another transport (Codex)
              FakeRoleClient("e0_anthropic_sonnet", model="claude-haiku-5-5"),  # another model
              FakeRoleClient("e0_anthropic_opus", base_url="https://example.invalid/v1")]  # another endpoint
@@ -193,7 +193,7 @@ def test_f3_a_changed_identity_never_reuses_a_checkpoint():
     assert len({one, two, three}) == 3
 
 
-# -- F4 and F11: the paid CLI, from outside any vault, twice ---------------------------------
+# -- the paid CLI, from outside any vault, twice ---------------------------------------------
 
 
 def test_f4_f11_the_paid_cli_keeps_receipts_in_its_own_repository_and_resumes(tmp_path, monkeypatch):
@@ -251,7 +251,7 @@ def test_f4_f11_the_paid_cli_keeps_receipts_in_its_own_repository_and_resumes(tm
     assert again["records"]["judgments"] == outcome["records"]["judgments"]  # appended once
 
 
-# -- F5 -------------------------------------------------------------------------------------
+# -- the frozen split, or a refusal ---------------------------------------------------------
 
 
 def test_f5_the_paid_run_executes_the_frozen_split_or_refuses(tmp_path):
@@ -270,7 +270,7 @@ def test_f5_the_paid_run_executes_the_frozen_split_or_refuses(tmp_path):
         rebuild_frozen([paths.root], {key: value for key, value in plan.items() if key != "reserve_share"})
 
 
-# -- F6 -------------------------------------------------------------------------------------
+# -- deictic questions and quotes over withheld spans ---------------------------------------
 
 
 def test_f6_deictic_questions_carry_their_own_selection_to_every_role(tmp_path):
@@ -310,7 +310,7 @@ def test_f6_a_quote_over_withheld_spans_falls_back_to_the_selected_block(tmp_pat
     assert "Solution" not in question.selected_passage
 
 
-# -- F7 -------------------------------------------------------------------------------------
+# -- a malformed adjudication ---------------------------------------------------------------
 
 
 def _labels(pool):
@@ -344,7 +344,7 @@ def test_f7_a_malformed_adjudication_leaves_sufficiency_unresolved(tmp_path, set
     assert B.evidence_sets_from_labels(result, snapshot) == []
 
 
-# -- F8 -------------------------------------------------------------------------------------
+# -- a bounded fallback keeps its name ------------------------------------------------------
 
 
 def test_f8_a_bounded_fallback_keeps_its_name_and_never_enters_the_whole_context_pairs(tmp_path, monkeypatch):
@@ -363,7 +363,7 @@ def test_f8_a_bounded_fallback_keeps_its_name_and_never_enters_the_whole_context
     assert "does_not_fit" in render(result)
 
 
-# -- F9 -------------------------------------------------------------------------------------
+# -- latency: the deadline, the incumbent, a fresh query ------------------------------------
 
 
 def _answer(query_id, arm, latency):
@@ -397,7 +397,7 @@ def test_f9_finalist_latency_includes_a_fresh_online_query_and_the_search(tmp_pa
     assert check["incumbent"] == f"{one_model}:D1" and check["paired"] > 0
 
 
-# -- F10 ------------------------------------------------------------------------------------
+# -- verdicts enter the judgment ledger once ------------------------------------------------
 
 
 def test_f10_verdicts_enter_judgment_ledger_once(tmp_path):
@@ -423,7 +423,7 @@ def test_f10_verdicts_enter_judgment_ledger_once(tmp_path):
     assert all("spans" in json.loads(row["rationale"]) for row in rows)
 
 
-# -- F11 ------------------------------------------------------------------------------------
+# -- an interrupted service copy ------------------------------------------------------------
 
 
 def test_f11_an_interrupted_service_copy_is_set_aside_and_prepared_again(tmp_path):
@@ -444,7 +444,7 @@ def test_f11_an_interrupted_service_copy_is_set_aside_and_prepared_again(tmp_pat
     assert any(path.name.startswith(".qwen.stale-") for path in service.iterdir())
 
 
-# -- F12 ------------------------------------------------------------------------------------
+# -- system arms use find_sources; incomplete coverage blocks the Qwen arms -----------------
 
 
 def test_f12_system_arms_use_find_sources_and_an_unverified_intent_is_no_ranking(tmp_path):
@@ -481,7 +481,7 @@ def test_f12_an_incompletely_covered_service_copy_blocks_the_qwen_system_arms(tm
     assert result["status"] == "incomplete"
 
 
-# -- F13 ------------------------------------------------------------------------------------
+# -- a conjunction split across batches -----------------------------------------------------
 
 
 def test_f13_a_conjunction_split_across_batches_is_found_by_the_joint_review(tmp_path):
@@ -506,7 +506,7 @@ def test_f13_a_conjunction_split_across_batches_is_found_by_the_joint_review(tmp
     assert labels.pass_answerable == [True, True]
 
 
-# -- F14 ------------------------------------------------------------------------------------
+# -- a run past its wall time ---------------------------------------------------------------
 
 
 def test_f14_a_run_past_its_wall_time_stops_cleanly_and_reports_incomplete(tmp_path):
@@ -522,7 +522,7 @@ def test_f14_a_run_past_its_wall_time_stops_cleanly_and_reports_incomplete(tmp_p
     assert result["decisions"]["S1"]["decision"] == "stop_verdicts"
 
 
-# -- F15 ------------------------------------------------------------------------------------
+# -- provider limits ------------------------------------------------------------------------
 
 
 def test_f15_provider_limits_use_a_guaranteed_upper_bound(tmp_path):
@@ -550,7 +550,7 @@ def test_f15_provider_limits_use_a_guaranteed_upper_bound(tmp_path):
     assert len(C.whole_segment_windows(units, limit_tokens=bound)) == 1
 
 
-# -- F16 ------------------------------------------------------------------------------------
+# -- finalists from the primary development slice -------------------------------------------
 
 
 def test_f16_finalists_come_from_the_primary_development_slice_only():
@@ -570,7 +570,7 @@ def test_f16_finalists_come_from_the_primary_development_slice_only():
     assert set(slices["by_stratum"]) == {"reader_deictic", "logged_reader", "direct_lookup"}
 
 
-# -- F17 ------------------------------------------------------------------------------------
+# -- the planned denominator survives an omitting writer and an answer stop -----------------
 
 
 def test_f17_a_writer_that_omits_seeds_makes_the_run_incomplete_with_its_denominator(tmp_path):
@@ -609,7 +609,7 @@ def test_f17_an_answer_stop_keeps_the_planned_denominator(tmp_path):
     assert all(entry["missing"] == entry["planned"] for entry in result["answers"].values() if "planned" in entry)
 
 
-# -- F18 ------------------------------------------------------------------------------------
+# -- vector stores: torn appends, cached queries, concurrent writers ------------------------
 
 
 def test_f18_a_torn_vector_append_is_recovered_and_raw_output_is_kept(tmp_path):

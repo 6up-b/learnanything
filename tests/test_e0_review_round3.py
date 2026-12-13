@@ -1,11 +1,11 @@
-"""Regressions for the Codex final verify of the E0 harness (F20 reopened, F21), fakes only.
+"""E0 harness regressions: a missing usage report and a keyword fallback, fakes only.
 
-F21: a missing usage report never settles a metered reservation to $0. Every
+A missing usage report never settles a metered reservation to $0. Every
 E0 settle path reconciles only on an explicit cost or a reported input-token
 count; otherwise the whole reservation stays as ``unknown_billing`` and
 counts against the cap.
 
-F20: a keyword fallback is not a dense ranking. A Qwen arm's delegated
+A keyword fallback is not a dense ranking. A Qwen arm's delegated
 comparison is dense only when the comparison's per-source production
 searches actually ranked by meaning over a complete index.
 
@@ -35,7 +35,7 @@ from tests.openai_fakes import install_fake_openai
 
 from tests.e0_fakes import verified_prices  # noqa: F401 - the fixture below
 
-#: Every metered pin priced as verified (E0 admission refuses unverified prices; fix round 4).
+#: Every metered pin priced as verified (E0 admission refuses unverified prices).
 pytestmark = pytest.mark.usefixtures("verified_prices")
 
 
@@ -60,7 +60,7 @@ def _no_usage_response():
     return SimpleNamespace(data=[SimpleNamespace(index=0, embedding=[3.0, 4.0])])
 
 
-# -- F21 ---------------------------------------------------------------------------------------
+# -- a missing usage report keeps the reservation ----------------------------------------------
 
 
 def test_f21_omitted_embedding_usage_keeps_the_reservation_through_the_real_wrapper(tmp_path, monkeypatch):
@@ -133,7 +133,7 @@ def test_f21_reported_input_tokens_or_an_explicit_cost_still_reconcile(tmp_path)
     gate.settle(gate.admit(metered, purpose="verify", prompt="x" * 400, budget=200),
                 {"cost": 0.0, "output_tokens": 0})
     actual = [float(entry["actual_usd"]) for entry in _entries(ledger)]
-    # Priced by the verified metered role pin for the route's model (fix round 4).
+    # Priced by the verified metered role pin for the route's model.
     pin = pins.ROLE_PINS["adjudicator"]
     assert actual == pytest.approx([role_cost(pin, 50, 200), role_cost(pin, 50, 10), 0.0])
     # An embedding with its input tokens reported reconciles at the Qwen bound.
@@ -206,7 +206,7 @@ def test_f21_the_ledger_envelope_keeps_a_zero_dollar_reconciliation_reserved(tmp
     assert ledger.report()["committed_usd"] == pytest.approx(0.0014)
 
 
-# -- F20 ---------------------------------------------------------------------------------------
+# -- a keyword fallback is not a dense ranking -------------------------------------------------
 
 
 def _snapshot(tmp_path):
@@ -269,7 +269,7 @@ def _run_compare(tmp_path, *, dense):
 
 
 def test_f20_a_keyword_only_comparison_is_missing_for_a_qwen_arm(tmp_path):
-    """The verify's scenario through production compare and search:
+    """The scenario through production compare and search:
     ``embedding.enabled = true``, ``source_retrieval.dense = false``, a
     successful query embedding and a verified keyword match. Every source
     search is keyword only, so the Qwen arm has no ranking for the query."""
@@ -300,7 +300,7 @@ def test_f20_the_comparison_outcome_needs_every_counted_source_search_dense():
     empty = {"lists": [], "dense": {"status": "empty"}, "hits": 0}
     assert _comparison_outcome(result, [dense])[2] is True
     assert _comparison_outcome(result, [dense, empty])[2] is True  # nothing embeddable, nothing found
-    assert _comparison_outcome(result, [keyword])[2] is False      # the verify's case
+    assert _comparison_outcome(result, [keyword])[2] is False      # the keyword-only case
     assert _comparison_outcome(result, [dense, keyword])[2] is False
     assert _comparison_outcome(result, [partial])[2] is False      # incomplete coverage
     assert _comparison_outcome(result, [])[2] is False             # no search observed

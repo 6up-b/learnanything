@@ -1,9 +1,9 @@
-"""Paid run 2 (plan e0_a47534fecc49ded5, INCOMPLETE): its three failures, fakes only.
+"""A paid run's three failures (plan e0_a47534fecc49ded5, INCOMPLETE), fakes only.
 
 * Labels ``invalid_output``: label A (Haiku) answered valid JSON with an
   extra, misspelled top-level key (``validation ?:extra_forbidden``);
   label B (Sonnet) answered two different valid objects with prose
-  between them (``json Extra data``). The parse now takes the ONE valid
+  between them (``json Extra data``). The parse takes the ONE valid
   object, and an unusable answer gets ONE admitted repair; a question that
   still fails is skipped and counted, the step goes on.
 * R3 ``truncated``: a 40-ref window's context request stopped at
@@ -13,7 +13,7 @@
   refs; the same truncated request is never re-sent at the same bound.
 * The probability Qwen backfill: a paid 200 whose vectors failed the
   production client's contract check (``ValueError``); the batch was not
-  saved. The reason is now reported (allowlisted fixed messages), and one
+  saved. The reason is reported (allowlisted fixed messages), and one
   more pass re-sends the missing batch.
 * Every failure is diagnosable from the run directory: a failed role call's
   ``.failed.json`` holds its classification, safe reason and details.
@@ -386,5 +386,5 @@ def test_this_round_keeps_the_plan_id():
 
     artifact = json.loads((Path(__file__).resolve().parents[1] / "docs" / "reviews" / "artifacts" / "experiments-e0"
                            / "dry-run-plan.json").read_text())
-    # The relabel round (2026-10-23) made a new plan on purpose (label pins, rubric).
+    # The relabel round made a new plan on purpose (label pins, rubric).
     assert artifact["run_id"] == "e0_e6a077cd391c5421" and pins.pins_fingerprint() == artifact["pins_fingerprint"]

@@ -1,4 +1,4 @@
-"""E0 question bank, labels and adjudication with fakes (spec §5.1, §5.2)."""
+"""E0 question bank, labels and adjudication with fakes."""
 from __future__ import annotations
 
 from learnloop.experiments.contextual_embeddings import bank as B
@@ -12,7 +12,7 @@ from tests.e0_fakes import build_e0_vault, fake_respond
 import pytest
 from tests.e0_fakes import verified_prices  # noqa: F401 - the fixture below
 
-#: Every metered pin priced as verified (E0 admission refuses unverified prices; fix round 4).
+#: Every metered pin priced as verified (E0 admission refuses unverified prices).
 pytestmark = pytest.mark.usefixtures("verified_prices")
 
 
@@ -67,7 +67,7 @@ def test_the_writer_pipeline_with_a_fake_and_its_admission(tmp_path):
     assert not next(question for question in questions if question.stratum == "no_support").answerable
     assert all(question.selection is not None for question in questions if question.stratum == "reader_deictic")
     assert ledger.report()["requests"] == stats["calls"]
-    # The writer is metered since the re-plan (2026-10-22: Claude Sonnet 5.5 on the Messages API).
+    # The writer is metered (Claude Sonnet 5.5 on the Messages API).
     assert ledger.report()["committed_usd"] > 0 and ledger.report()["subscription_requests"] == 0
     prompt = caller.calls[0][1]
     assert "Solution: apply linearity" not in prompt and "Exam question" not in prompt

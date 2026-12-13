@@ -1,7 +1,6 @@
-"""§5.6 durable-promotion arms (c) and (d) — the late-evidence path.
+"""Durable-promotion arms (c) and (d) — the late-evidence path.
 
-``spec_causal_attribution_v1.md`` §5.6 names four promotion conditions.
-``misconceptions._promotion_reason`` implements (a) probe-signature reproduction
+There are four promotion conditions. ``misconceptions._promotion_reason`` implements (a) probe-signature reproduction
 and (b) independent-surface recurrence. This file covers the two that arrive
 *after* the attempt has been normalized, and therefore could not be branches
 there:
@@ -9,12 +8,12 @@ there:
   (c) deterministic proof the response necessarily instantiates the rule
       + learner confirmation — CONJUNCTIVELY, and about the same belief;
   (d) human adjudication — and its converse, which is the first real producer of
-      an A6 withdrawal (`spec_diagnostic_augmentation_v1.md` §2 A6).
+      a surfaced belief's withdrawal.
 
 Nothing here hand-builds a receipt, a cause set, or a verification result. Every
 input goes through `apply_attempt`, `record_unresolved_cause_self_report`, or
-`append_diagnosis_adjudication` — hand-built dicts are exactly how the original
-dead code in this area passed review, and a test that authors its own receipt
+`append_diagnosis_adjudication` — hand-built dicts are exactly how dead code in
+this area can pass review, and a test that authors its own receipt
 cannot tell a wired arm from an inert one.
 
 All deterministic under FrozenClock.
@@ -264,7 +263,7 @@ def test_an_ambiguous_cause_set_promotes_nothing(tmp_path):
 
 
 def test_the_trace_consistency_veto_outranks_a_human_verdict(tmp_path):
-    """§5.6 calls the deterministic postdictive veto hard, and it stays hard.
+    """The deterministic postdictive veto is hard, and it stays hard.
 
     A verdict is a judgement; a contradicted deterministic claim is a fact about
     the persisted grade ledger. If the hypothesis asserted "if H, this criterion
@@ -297,7 +296,7 @@ def test_the_trace_consistency_veto_outranks_a_human_verdict(tmp_path):
     assert "trace_consistency_veto" in effect.declined
 
 
-# ── Arm (d)'s converse: the first real producer of an A6 withdrawal ────────
+# ── Arm (d)'s converse: the first real producer of a surfaced belief's withdrawal
 
 
 @pytest.mark.parametrize("verdict", ["wrong_anchor", "should_have_abstained"])
@@ -309,8 +308,8 @@ def test_an_overturning_verdict_withdraws_a_surfaced_belief_once(tmp_path, verdi
     )
     belief = _durable(repository)[0]
 
-    # The learner is actually shown the claim — otherwise A6's scope guard makes
-    # the retraction housekeeping rather than a correction.
+    # The learner is actually shown the claim — otherwise the surfaced-belief scope
+    # guard makes the retraction housekeeping rather than a correction.
     mark_belief_surfaced(
         repository,
         belief_id=belief.id,
@@ -358,7 +357,7 @@ def test_an_overturning_verdict_withdraws_a_surfaced_belief_once(tmp_path, verdi
 def test_an_overturned_belief_the_learner_never_saw_is_retracted_but_not_narrated(
     tmp_path,
 ):
-    """A6's scope guard: the disposition is the lifecycle fact, the entry is not.
+    """The surfaced-belief scope guard: the disposition is the lifecycle fact, the entry is not.
 
     Recording the retraction is unconditional — it is what removes the belief
     from the standing set. Narrating it would be noise for a claim nobody read.
@@ -395,7 +394,7 @@ def test_a_withdrawn_belief_is_not_quietly_re_promoted(tmp_path):
 
     Re-promoting a statement the system has already apologised for would restore
     the retracted claim with no second correction to explain it — the "quietly
-    re-state it" failure A6 forbids. Re-asserting has to be a conscious act with
+    re-state it" failure a correction must never commit. Re-asserting has to be a conscious act with
     its own evidence, not a side effect of a re-drive.
     """
 
@@ -476,9 +475,8 @@ def test_proof_plus_confirmation_promotes(tmp_path):
 
 
 def test_confirmation_without_a_deterministic_proof_does_not_promote(tmp_path):
-    """Half of arm (c) is not arm (c). A self-report is a §2 confirmation
-    channel, never an override — §5.6 is explicit that it is "evidence toward
-    resolution, never an override"."""
+    """Half of arm (c) is not arm (c). A self-report is a confirmation channel:
+    evidence toward resolution, never an override."""
 
     vault, repository, _paths = _vault(tmp_path)
     _failure(
@@ -696,7 +694,7 @@ def test_replay_reproduces_the_same_belief_state(tmp_path):
 def test_a_promoted_belief_is_not_resolved_away_by_the_next_posterior_pass(tmp_path):
     """The late arms do not back-link error events, and that must be harmless.
 
-    `normalize_and_resolve_attempt` runs the sweep and THEN the §7 posterior
+    `normalize_and_resolve_attempt` runs the sweep and THEN the posterior
     resolver. A promoted belief whose source events carry no `misconception_id`
     registers no "fire" — so if the posterior counted absence as evidence against
     it, arm (c)/(d) would promote a belief and resolve it in the same breath. It

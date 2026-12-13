@@ -1,13 +1,13 @@
-"""P4 §14.2 step 3 -- dual-authority ownership exclusion across EVERY administration
-surface (audit H1). A staged-owned P2 commitment is the staged policy's to administer;
+"""Dual-authority ownership exclusion across EVERY administration surface. A
+staged-owned P2 commitment is the staged policy's to administer;
 no legacy administration surface (legacy queue, sidecar probe path, held-out exam) may
 serve its items. The legacy-queue seam is covered by test_controller_ownership; these
-tests close the probe and exam surfaces the audit found unguarded.
+tests cover the probe and exam surfaces.
 
-Each test demonstrates the pre-fix failure in its docstring: before the fix the probe
-selector filtered by learning_object only (a staged-owned item still surfaced) and the
-exam pool iterated practice_items with no ownership check (a staged-owned item was
-reservable into a held-out pool).
+Each test names in its docstring the failure it guards: a probe selector that filtered
+by learning_object only would still surface a staged-owned item, and an exam pool that
+iterated practice_items with no ownership check would reserve a staged-owned item into
+a held-out pool.
 """
 
 from __future__ import annotations
@@ -81,7 +81,7 @@ def _p2_commitment(repo, *, target_kind: str, target_ref: str, goal_id: str = "g
     return commitment.id
 
 
-# --- Probe path (audit H1) ---------------------------------------------------------
+# --- Probe path --------------------------------------------------------------------
 
 
 def _probe_env(tmp_path):
@@ -96,8 +96,8 @@ def _probe_env(tmp_path):
 
 def test_staged_owned_item_never_surfaces_in_probe_slate(tmp_path):
     """A staged-owned item (legacy_practice_item target) must be dropped from the probe
-    eligible slate. Pre-fix eligible_instruments filtered by learning_object only, so the
-    owned item still surfaced as an administrable probe candidate."""
+    eligible slate. Were eligible_instruments to filter by learning_object only, the owned
+    item would still surface as an administrable probe candidate."""
 
     vault, repo = _probe_env(tmp_path)
     episode = enter_episode(vault, repo, LO_ID, clock=CLOCK)
@@ -121,7 +121,7 @@ def test_staged_owned_item_never_surfaces_in_probe_slate(tmp_path):
 def test_wholly_staged_owned_lo_refuses_probe_administration(tmp_path):
     """When the whole learning object is staged-owned (learning_object target), the probe
     selector refuses outright with a typed error -- no legacy probe episode may be
-    administered on it. Pre-fix it silently returned a slate."""
+    administered on it, not a silently returned slate."""
 
     vault, repo = _probe_env(tmp_path)
     episode = enter_episode(vault, repo, LO_ID, clock=CLOCK)
@@ -145,7 +145,7 @@ def test_unowned_probe_slate_is_byte_identical(tmp_path):
     assert ITEM_ID in slate and "pi_svd_define_002" in slate
 
 
-# --- Exam path (audit H1) ----------------------------------------------------------
+# --- Exam path ---------------------------------------------------------------------
 
 
 def _exam_add_item(root, item_id, *, facets, difficulty=0.5, surface_family=None):
@@ -188,8 +188,8 @@ def _exam_env(tmp_path):
 
 
 def test_staged_owned_item_not_reservable_into_exam_pool(tmp_path):
-    """A staged-owned item must be excluded from a held-out exam reservation. Pre-fix
-    _candidates iterated practice_items with no ownership check, so the item was
+    """A staged-owned item must be excluded from a held-out exam reservation. Were
+    _candidates to iterate practice_items with no ownership check, the item would be
     reservable into the pool -- two controllers over the same item."""
 
     vault, repo = _exam_env(tmp_path)

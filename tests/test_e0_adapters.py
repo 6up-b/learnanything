@@ -1,4 +1,4 @@
-"""E0 hosted adapters with fakes (spec §4.3): ordering, methods, spaces, validation, resume."""
+"""E0 hosted adapters with fakes: ordering, methods, spaces, validation, resume."""
 from __future__ import annotations
 
 import base64
@@ -15,7 +15,7 @@ from tests.e0_fakes import FAKE_KEYS, FakeEmbeddingTransport, FakeQwenClient, ha
 
 from tests.e0_fakes import verified_prices  # noqa: F401 - the fixture below
 
-#: Every metered pin priced as verified (E0 admission refuses unverified prices; fix round 4).
+#: Every metered pin priced as verified (E0 admission refuses unverified prices).
 pytestmark = pytest.mark.usefixtures("verified_prices")
 
 

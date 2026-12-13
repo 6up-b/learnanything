@@ -107,8 +107,9 @@ def test_every_caller_reads_no_label(monkeypatch, case, caller):
 
 
 def test_the_terminal_practice_line_shows_no_difficulty_scalar():
-    """H1-1: the scalar bar fell back from the absent item label to FSRS D (1-10) ahead of the LO's 0-1 prior.
-    The bar is gone with the label: neither the prior (0.2) nor FSRS D (9) is shown as a difficulty."""
+    """A scalar bar would fall back from the absent item label to FSRS D (1-10) ahead of the LO's 0-1 prior
+    (docs/reviews/refactor-h1.md). The bar is gone with the label: neither the prior (0.2) nor FSRS D (9) is shown
+    as a difficulty."""
     pytest.importorskip("textual")
     from learnloop.tui.screens.practice import PracticeScreen
 

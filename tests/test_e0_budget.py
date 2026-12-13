@@ -1,4 +1,4 @@
-"""The one E0 spend admission (spec §6): $25 across every paid call, reserved first."""
+"""The one E0 spend admission: one cap across every paid call, reserved first."""
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
@@ -15,12 +15,12 @@ from learnloop.experiments.contextual_embeddings.callers import E0RequestGate
 
 from tests.e0_fakes import verified_prices  # noqa: F401 - the fixture below
 
-#: Every metered pin priced as verified (E0 admission refuses unverified prices; fix round 4).
+#: Every metered pin priced as verified (E0 admission refuses unverified prices).
 pytestmark = pytest.mark.usefixtures("verified_prices")
 
 
 #: The mechanics below are checked against a fixed $25 envelope with a $2.00
-#: embeddings category (the pre-2026-10-22 allocation), independent of the pins.
+#: embeddings category, independent of the pinned allocation.
 MECHANICS = {"cap_usd": 25.0, "allocation": {"embeddings": 2.0, "drafting_context": 5.0, "labels_audits": 10.0,
                                              "answers_verification": 8.0}}
 
@@ -36,7 +36,7 @@ def _request(usd, category="embeddings", billing="metered", **extra):
 
 def test_the_cap_and_allocations_are_the_specs(tmp_path):
     ledger = E0Ledger(tmp_path)
-    assert ledger.report()["cap_usd"] == 40.0  # owner raised the cap, 2026-10-22
+    assert ledger.report()["cap_usd"] == 40.0  # the pinned cap, above the $25 envelope
     assert {key: value["allocation_usd"] for key, value in ledger.report()["by_category"].items()} == \
         pins.ALLOCATION_USD
     with pytest.raises(ValueError):
@@ -76,8 +76,8 @@ def test_the_global_cap_binds_across_categories(tmp_path):
 
 
 def test_subscription_requests_are_admitted_at_zero_and_never_hit_the_request_cap(tmp_path):
-    # Codex review F14: the owner exempted subscription transports from any
-    # physical-request bound (2026-10-12); they are tallied, never limited.
+    # Subscription transports are exempt from any physical-request bound: they
+    # are tallied, never limited.
     ledger = E0Ledger(tmp_path, max_requests=3)
     for _ in range(10):
         reservation = ledger.reserve(_request(5.0, category="labels_audits", billing="subscription"))
