@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/copy/lessonReplies.ts](../../../../../../apps/learnloop-tauri/src/copy/lessonReplies.ts) |
-| Source lines | 57 |
+| Source lines | 58 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/copy/_area|TypeScript/copy]] |
 | Refactor status | `ACTIVE` |
@@ -61,10 +61,10 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `export function lessonNewReplyOnDesktopLine(title: string): string` — function, line 25
 - `export const READ_IT = "Read it"` — const, line 30
 - `export const LESSON_REPLY_PRACTICE_LINE = "A new lesson reply covers this, so this answer will count as practice."` — const, line 34
-- `export const PRACTICE_CONSEQUENCE_ONLY = "Practice: this one isn't your check on your own. Your check comes back later."` — const, line 39
-- `export const WITHDRAWN_CONSEQUENCE_ONLY = "Practice: this question no longer counts as a check."` — const, line 43
-- `export const LESSON_REPLY_FEEDBACK_LINE = "A new lesson reply covered this answer, so it counts as practice."` — const, line 46
-- `export const LESSON_REPLY_SENTENCES: readonly string[] = [ lessonNewReplyLine("Dot product"), lessonNewReplyOnDesktopLine("Dot product"), READ_IT, LESSON_REPLY_PRACTICE_LINE, PRACTICE_CONSEQUENCE_ONLY, WITHDRAWN_CONSEQUENCE_ONLY, LESSON_REPLY_FEEDBACK_LINE ]` — const, line 49
+- `export const PRACTICE_CONSEQUENCE_ONLY = "Practice: this one isn't your check on your own."` — const, line 40
+- `export const WITHDRAWN_CONSEQUENCE_ONLY = "Practice: this question no longer counts as a check."` — const, line 44
+- `export const LESSON_REPLY_FEEDBACK_LINE = "A new lesson reply covered this answer, so it counts as practice."` — const, line 47
+- `export const LESSON_REPLY_SENTENCES: readonly string[] = [ lessonNewReplyLine("Dot product"), lessonNewReplyOnDesktopLine("Dot product"), READ_IT, LESSON_REPLY_PRACTICE_LINE, PRACTICE_CONSEQUENCE_ONLY, WITHDRAWN_CONSEQUENCE_ONLY, LESSON_REPLY_FEEDBACK_LINE ]` — const, line 50
 
 ## Internal implementation anchors
 

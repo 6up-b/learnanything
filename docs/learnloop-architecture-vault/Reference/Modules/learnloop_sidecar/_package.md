@@ -112,7 +112,7 @@ For system intent, use [[Architecture Overview]].
 - [[Reference/Modules/learnloop/_package|learnloop]] — 20 static module edges
 - [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] — 14 static module edges
 - [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 12 static module edges
-- [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] — 10 static module edges
+- [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] — 11 static module edges
 - [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] — 10 static module edges
 - [[Reference/Modules/learnloop/followup_serve/_package|learnloop.followup_serve]] — 9 static module edges
 - [[Reference/Modules/learnloop/reader/_package|learnloop.reader]] — 9 static module edges
@@ -173,7 +173,7 @@ flowchart LR
     center -->|20| n_learnloop
     center -->|14| n_learnloop_ai
     center -->|12| n_learnloop_db
-    center -->|10| n_learnloop_daily_plan
+    center -->|11| n_learnloop_daily_plan
     center -->|10| n_learnloop_vault
     center -->|9| n_learnloop_followup_serve
     center -->|9| n_learnloop_reader

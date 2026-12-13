@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/app/lessonReplyView.ts](../../../../../../apps/learnloop-tauri/src/app/lessonReplyView.ts) |
-| Source lines | 53 |
+| Source lines | 61 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/app/_area|TypeScript/app]] |
 | Refactor status | `ACTIVE` |
@@ -54,17 +54,18 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export interface LessonReplyReading` — interface, line 14
-- `export interface ServedCheckView` — interface, line 20
-- `export function lessonReplyView(input:` — function, line 26
+- `export interface LessonReplyReading` — interface, line 15
+- `export interface ServedCheckView` — interface, line 21
+- `export function lessonReplyView(input:` — function, line 27
 
 ## Internal implementation anchors
 
-- `const knownLine = reading ? reading.line : servedLine` — const, line 41
-- `const practiceMade = servedCheck !== null && Boolean(servedCheck.banner) && !servedCheck.cold && !servedCheck.beingAnsweredIn` — const, line 44
-- `let banner: string | null = null` — let, line 45
-- `const latest = reading?.practiceBanner ?? servedCheck.banner ?? null` — const, line 47
-- `const namesReply = reading?.practiceBanner != null ? reading.line : servedLine` — const, line 49
+- `const knownLine = reading ? reading.line : servedLine` — const, line 42
+- `const practiceMade = servedCheck !== null && Boolean(servedCheck.banner) && !servedCheck.cold && !servedCheck.beingAnsweredIn` — const, line 45
+- `let banner: string | null = null` — let, line 46
+- `const latest = reading?.practiceBanner ?? servedCheck.banner ?? null` — const, line 52
+- `const namesReply = reading ? reading.line : servedLine` — const, line 54
+- `const bannerSaysIt = bannerOnScreen && banner !== PRACTICE_CONSEQUENCE_ONLY` — const, line 59
 
 ## Who imports or calls it
 

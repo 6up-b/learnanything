@@ -391,6 +391,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop_sidecar/handlers/practice|learnloop_sidecar.handlers.practice]] — imports `PlanEnv`, `open_randomized_check`; statically calls `PlanEnv`, `open_randomized_check`
 - [[Reference/Modules/learnloop_sidecar/handlers/queue|learnloop_sidecar.handlers.queue]] — imports `plan_active`; statically calls `plan_active`
 - [[Reference/Modules/learnloop_sidecar/handlers/reader|learnloop_sidecar.handlers.reader]] — imports `PlanEnv`, `note_reading_progress`; statically calls `PlanEnv`, `note_reading_progress`
+- [[Reference/Modules/learnloop_sidecar/lesson_reply_line|learnloop_sidecar.lesson_reply_line]] — imports `PlanEnv`, `open_randomized_check`; statically calls `PlanEnv`, `open_randomized_check`
 - [[Reference/Modules/learnloop_sidecar/phone_reader|learnloop_sidecar.phone_reader]] — imports `PlanEnv`, `open_randomized_check`; statically calls `PlanEnv`, `open_randomized_check`
 
 ## Dependencies
@@ -477,7 +478,7 @@ Use this module in context through:
 - [[Initialize a Vault]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/cli/plan|learnloop.cli.plan]], [[Reference/Modules/learnloop/daily_plan/learner_action|learnloop.daily_plan.learner_action]], [[Reference/Modules/learnloop/daily_plan/lesson_suggestion|learnloop.daily_plan.lesson_suggestion]], [[Reference/Modules/learnloop/daily_plan/next_practice|learnloop.daily_plan.next_practice]], [[Reference/Modules/learnloop/daily_plan/policy|learnloop.daily_plan.policy]] and 15 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/cli/plan|learnloop.cli.plan]], [[Reference/Modules/learnloop/daily_plan/learner_action|learnloop.daily_plan.learner_action]], [[Reference/Modules/learnloop/daily_plan/lesson_suggestion|learnloop.daily_plan.lesson_suggestion]], [[Reference/Modules/learnloop/daily_plan/next_practice|learnloop.daily_plan.next_practice]], [[Reference/Modules/learnloop/daily_plan/policy|learnloop.daily_plan.policy]] and 16 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -899,6 +900,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_delivery_carries_the_exact_decision_of_the_block_that_served_it`
 - [tests/test_lesson_reply_phone_host.py](../../../../../../tests/test_lesson_reply_phone_host.py) — direct import
   - `test_the_question_screens_reread_through_the_phone_host_is_read_only_and_protected`
+- [tests/test_lesson_reply_priming.py](../../../../../../tests/test_lesson_reply_priming.py) — direct import
 - [tests/test_lessons_teach_me_and_reason.py](../../../../../../tests/test_lessons_teach_me_and_reason.py) — direct import
   - `test_teach_me_this_opens_the_lesson_and_writes_no_router_row`
 - [tests/test_mcp_c1a_narrow.py](../../../../../../tests/test_mcp_c1a_narrow.py) — direct import

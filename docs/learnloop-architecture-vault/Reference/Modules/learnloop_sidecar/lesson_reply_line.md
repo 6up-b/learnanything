@@ -50,7 +50,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop_sidecar/lesson_reply_line.py](../../../../../src/learnloop_sidecar/lesson_reply_line.py) |
-| Source lines | 156 |
+| Source lines | 180 |
 | Owning package | [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
@@ -58,10 +58,12 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Public API
 
 - `a_check_is_open(repository: Any) -> bool` ([source](../../../../../src/learnloop_sidecar/lesson_reply_line.py), line 42) — Whether an inline check is being taken now.
-- `covered_by_new_replies(vault: Any, repository: Any, practice_item_id: str, *, session_id: str | None, at: str | None=None) -> bool` ([source](../../../../../src/learnloop_sidecar/lesson_reply_line.py), line 75) — Whether unopened lesson replies alone make an answer on the item practice now, with no check open that could hold their lesson.
-- `excluded(item: Any, *, assessment_hold: Any, intent_check: Mapping[str, Any] | None, cold_followup: bool, no_help: bool, diagnostic: bool) -> bool` ([source](../../../../../src/learnloop_sidecar/lesson_reply_line.py), line 92) — Whether this screen is not one the line belongs on (module docstring).
-- `diagnostic_presentation(vault: Any, repository: Any, item: Any, *, session_id: str | None) -> bool` ([source](../../../../../src/learnloop_sidecar/lesson_reply_line.py), line 101) — Whether opening this item now serves it, or may serve it, as a diagnostic short check.
-- `worded(line: bool, *, intent_check: Mapping[str, Any] | None, eligibility: Mapping[str, Any] | None) -> tuple[Mapping[str, Any] | None, Mapping[str, Any] | None]` ([source](../../../../../src/learnloop_sidecar/lesson_reply_line.py), line 138) — The serve's two sentences that can name a new lesson reply, worded for ``line``: the Check once made practice banner and the withdrawn cold follow-up's message.
+- `covered_now(vault: Any, repository: Any, practice_item_id: str, *, session_id: str | None, at: str | None=None) -> bool | None` ([source](../../../../../src/learnloop_sidecar/lesson_reply_line.py), line 75) — Whether unopened lesson replies alone make an answer on the item practice now: True or False when that was established, None when it cannot be said (an inline check is open, so the goal lens may hold the reply's lesson, and nothing about the reply may be said either way).
+- `covered_by_new_replies(vault: Any, repository: Any, practice_item_id: str, *, session_id: str | None, at: str | None=None) -> bool` ([source](../../../../../src/learnloop_sidecar/lesson_reply_line.py), line 90) — :func:`covered_now` for the serve, where anything short of an established yes says no: the line is optional and must never cost the serve that carries it, and the serve's own sentences then stand as the decision gave them.
+- `randomized_check(vault: Any, repository: Any, practice_item_id: str, *, presentation_id: str | None) -> bool` ([source](../../../../../src/learnloop_sidecar/lesson_reply_line.py), line 102) — Whether the item is the day's randomized check.
+- `excluded(item: Any, *, assessment_hold: Any, intent_check: Mapping[str, Any] | None, cold_followup: bool, no_help: bool, diagnostic: bool) -> bool` ([source](../../../../../src/learnloop_sidecar/lesson_reply_line.py), line 115) — Whether this screen is not one the line belongs on (module docstring).
+- `diagnostic_presentation(vault: Any, repository: Any, item: Any, *, session_id: str | None) -> bool` ([source](../../../../../src/learnloop_sidecar/lesson_reply_line.py), line 124) — Whether opening this item now serves it, or may serve it, as a diagnostic short check.
+- `worded(line: bool, *, intent_check: Mapping[str, Any] | None, eligibility: Mapping[str, Any] | None) -> tuple[Mapping[str, Any] | None, Mapping[str, Any] | None]` ([source](../../../../../src/learnloop_sidecar/lesson_reply_line.py), line 161) — The serve's two sentences that can name a new lesson reply, worded for ``line``: the Check once made practice banner and the withdrawn cold follow-up's message.
 
 ### Module constants
 
@@ -75,8 +77,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `LESSON_REPLY_WITHDRAWN_MESSAGE`
 - `a_check_is_open`
 - `covered_by_new_replies`
+- `covered_now`
 - `diagnostic_presentation`
 - `excluded`
+- `randomized_check`
 - `worded`
 
 ## Internal implementation anchors
@@ -89,7 +93,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 > [!note] Static evidence boundary
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
-- [[Reference/Modules/learnloop_sidecar/handlers/practice|learnloop_sidecar.handlers.practice]] — imports `module`; statically calls `covered_by_new_replies`, `diagnostic_presentation`, `excluded`, `worded`
+- [[Reference/Modules/learnloop_sidecar/handlers/practice|learnloop_sidecar.handlers.practice]] — imports `module`; statically calls `covered_by_new_replies`, `covered_now`, `diagnostic_presentation`, `excluded`, `randomized_check`, `worded`
 - [[Reference/Modules/learnloop_sidecar/handlers/serializers|learnloop_sidecar.handlers.serializers]] — imports `a_check_is_open`; statically calls `a_check_is_open`
 
 ## Dependencies
@@ -99,6 +103,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/attempts/lesson_priming|learnloop.attempts.lesson_priming]] — imports `module`; calls `sufficient_alone`
 - [[Reference/Modules/learnloop/attempts/reveal_ledger|learnloop.attempts.reveal_ledger]] — imports `serving_draft`; calls `serving_draft`
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `utc_now_iso`; calls `utc_now_iso`
+- [[Reference/Modules/learnloop/daily_plan/engine|learnloop.daily_plan.engine]] — imports `PlanEnv`, `open_randomized_check`; calls `PlanEnv`, `open_randomized_check`
 - [[Reference/Modules/learnloop/db/stores/check_administrations|learnloop.db.stores.check_administrations]] — imports `module`; calls `open_commitments`
 - [[Reference/Modules/learnloop/diagnosis/probe_episodes|learnloop.diagnosis.probe_episodes]] — imports `router_selected_episode`; calls `router_selected_episode`
 - [[Reference/Modules/learnloop/diagnosis/probe_presentations|learnloop.diagnosis.probe_presentations]] — imports `OTHER_SESSION`, `committed_presentation_for_open`, `probe_eligibility`; calls `committed_presentation_for_open`, `probe_eligibility`
