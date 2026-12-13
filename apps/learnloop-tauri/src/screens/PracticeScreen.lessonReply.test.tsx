@@ -229,6 +229,18 @@ it("a banner that was reworded and is no longer a Check once loses its cause whe
   await waitFor(() => expect(screen.getByTestId("intent-check-banner").textContent).toBe(PRACTICE_CONSEQUENCE_ONLY));
 });
 
+it("a Check once answered or ended elsewhere keeps only that this one is practice, promising no later check", async () => {
+  setAlgoConfig({ ui: { practiceFeedback: "simple" } });
+  api.getPracticeItem.mockResolvedValue(item({ lessonReplyLine: false, intentCheck: checkOnce(TODAYS_BANNER) }));
+  render(<PracticeScreen {...props()} />);
+  await shown();
+  expect(screen.getByTestId("intent-check-banner").textContent).toBe(TODAYS_BANNER);
+  api.practiceLessonReplyLine.mockResolvedValueOnce(reading(false, null));
+  await act(async () => { window.dispatchEvent(new Event("focus")); });
+  await waitFor(() => expect(screen.getByTestId("intent-check-banner").textContent).toBe(PRACTICE_CONSEQUENCE_ONLY));
+  expect(PRACTICE_CONSEQUENCE_ONLY).not.toMatch(/later/);
+});
+
 it("until a read succeeds nothing affirmative is said: no line, and the banner keeps only its consequence", async () => {
   setAlgoConfig({ ui: { practiceFeedback: "simple" } });
   api.getPracticeItem.mockResolvedValue(item());

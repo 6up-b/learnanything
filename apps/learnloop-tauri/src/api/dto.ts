@@ -10793,7 +10793,8 @@ export interface LessonReplyLineDto {
   practiceBanner?: string | null;
   /** What a cold follow-up withdrawn because its answer was shown says now (used only where the serve said so). */
   withdrawnMessage?: string | null;
-  /** The server could not read it: not an answer. */
+  /** No answer was established (a read failed, an inline check is open so the reply's lesson may be held, or the
+   *  item is not one the line belongs on now): not an answer, and no sentence comes with it. */
   readFailed?: boolean;
 }
 

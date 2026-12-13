@@ -34,9 +34,10 @@ export const READ_IT = "Read it";
 export const LESSON_REPLY_PRACTICE_LINE = "A new lesson reply covers this, so this answer will count as practice.";
 
 /** The Check once made practice banner's consequence alone, said while it is not known whether a new lesson reply is
- *  still its cause (from a return until a read succeeds, or after one fails): the cause the server gave may no longer
- *  hold, and the consequence does. */
-export const PRACTICE_CONSEQUENCE_ONLY = "Practice: this one isn't your check on your own. Your check comes back later.";
+ *  still its cause (from a return until a read succeeds, or after one fails), and when a read finds the item is no
+ *  longer a Check once (answered or ended elsewhere): the cause the server gave may no longer hold, and this question
+ *  is still practice. It promises nothing about a later check, which may no longer exist. */
+export const PRACTICE_CONSEQUENCE_ONLY = "Practice: this one isn't your check on your own.";
 
 /** The withdrawn check's message reduced to its consequence, said on the phone (the one screen that shows that
  *  message) while it is not known whether a new lesson reply is still its cause, for the same reason as above. */
