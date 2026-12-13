@@ -64,6 +64,19 @@ def test_stamps_are_compared_as_instants_not_as_text():
     assert LR.opened_through([_fg(ms(10.2), ms(10.6))], iso(10)) == LR.instant(ms(10.6))
 
 
+def test_a_whole_second_moment_ends_before_the_next_second_and_a_precise_one_at_itself():
+    # Asked as of 12:00:10 (a whole second): an interval starting at exactly 12:00:11.000 is not within it, nor is a
+    # display stamped 12:00:11.
+    assert LR.opened_through([_fg(ms(11), ms(20))], iso(10)) is None
+    assert not LR.not_opened(iso(11), None, iso(10))
+    # 12:00:10.999 is within it.
+    assert LR.opened_through([_fg(ms(10.999), ms(20))], iso(10)) is not None
+    # A stamp written with its fraction is that exact instant: 12:00:10.000 includes itself and nothing after.
+    assert LR.opened_through([_fg(ms(10), ms(20))], ms(10)) == LR.instant(ms(10))
+    assert LR.opened_through([_fg(ms(10.5), ms(20))], ms(10)) is None
+    assert LR.not_opened(iso(10), None, ms(10))
+
+
 # -- which lessons are judged -----------------------------------------------------------------------------------------
 
 
@@ -147,6 +160,23 @@ def test_a_held_lesson_never_reports_a_new_reply_to_the_desktop_or_the_phone(tmp
     assert {"title": None, "held": True, "newReply": False} in phone
     assert sorted(row["newReply"] for row in phone if not row["held"]) == [False, True]
     assert all(set(row) == {"title", "held", "newReply"} for row in phone)
+
+
+def test_a_failing_new_reply_read_leaves_todays_cards(tmp_path, monkeypatch):
+    from learnloop_sidecar.handlers.lesson import LessonOpenLessonsInput, lesson_open_lessons
+
+    env = basic(tmp_path)
+    lesson(env.repository, "les_a")
+    turn(env.repository, "les_a", "teacher_turn", 10)
+
+    def broken(*args, **kwargs):
+        raise RuntimeError("the intervals could not be read")
+
+    monkeypatch.setattr(LR, "new_reply", broken)
+    [card] = lesson_open_lessons(_ctx(env), LessonOpenLessonsInput())["lessons"]
+    assert card["lessonId"] == "les_a" and card["newReply"] is None
+    [line] = lesson_open_lessons(_ctx(env, origin="phone"), LessonOpenLessonsInput())["lessons"]
+    assert line["newReply"] is False
 
 
 # -- which turns are displays -----------------------------------------------------------------------------------------

@@ -11,7 +11,7 @@ with input, from the intervals that screen records (``lesson_activity_intervals`
   stamps are whole seconds (``…:05Z``), which do not sort together as text. A display stamped in a whole second is read
   as the start of that second, so an interval that ended anywhere in that second counts as opened although the display
   may have committed later in it: the read errs toward "opened". For the same reason a whole-second instant asked about
-  is read as the end of its second.
+  covers its whole second (up to, not including, the next); a stamp with a fraction is that exact instant.
 * Only the desktop lesson screen records intervals, and only for a lesson whose capabilities include ``episodes``. Any
   other lesson is **not judged**: nothing can be known about it, and every reader says so rather than guessing.
 
@@ -102,30 +102,47 @@ def _display_moment(stamp: Any) -> datetime | None:
     return None if moment is None else moment.replace(microsecond=0)
 
 
-def _asked_moment(at: Any) -> datetime | None:
+@dataclass(frozen=True)
+class _Asked:
+    """The instant a read is asked about, with whether a stamp at ``until`` itself is inside it."""
+
+    until: datetime
+    inclusive: bool
+
+    def covers(self, moment: datetime) -> bool:
+        return moment <= self.until if self.inclusive else moment < self.until
+
+
+def _asked(at: Any) -> _Asked | None:
+    """A stamp written with a fraction of a second (``…:10.000Z``) is that exact instant, included. A whole-second
+    stamp (``…:10Z``, the clock's truncated form) stands for any moment in its second: it covers that whole second and
+    nothing of the next, so its boundary is the start of the next second, excluded. Reading the whole second errs
+    toward "opened" (an interval begun within the decision's own second counts)."""
+
     moment = instant(at)
     if moment is None:
         return None
-    # A whole-second instant may stand for any moment in its second: read as the end of it, toward "opened".
-    return moment + _SECOND if moment.microsecond == 0 else moment
+    text = str(at)
+    precise = "." in text.split("T", 1)[-1]
+    return _Asked(moment, True) if precise else _Asked(moment.replace(microsecond=0) + _SECOND, False)
 
 
 def opened_through(intervals: Iterable[Mapping[str, Any]], at: Any) -> datetime | None:
     """The latest moment up to ``at`` at which the lesson screen was in the foreground with input: over the foreground
-    intervals that started by ``at``, the latest of their ends (each cut at ``at``); None when there is none. An
-    interval whose stamps cannot be read proves nothing."""
+    intervals that started within ``at`` (:func:`_asked`), the latest of their ends (each cut at ``at``'s boundary);
+    None when there is none. An interval whose stamps cannot be read proves nothing."""
 
-    until = _asked_moment(at)
-    if until is None:
+    asked = _asked(at)
+    if asked is None:
         return None
     latest: datetime | None = None
     for interval in intervals:
         if not interval.get("foreground"):
             continue
         started, ended = instant(interval.get("started_at")), instant(interval.get("ended_at"))
-        if started is None or ended is None or started > until:
+        if started is None or ended is None or not asked.covers(started):
             continue
-        reached = min(ended, until)
+        reached = min(ended, asked.until)
         if latest is None or reached > latest:
             latest = reached
     return latest
@@ -136,8 +153,8 @@ def not_opened(stamp: Any, opened: datetime | None, at: Any) -> bool:
     :func:`opened_through` at ``at``), as of ``at``. A display after ``at``, or one whose stamp cannot be read, is not
     called unopened."""
 
-    shown, until = _display_moment(stamp), _asked_moment(at)
-    if shown is None or until is None or shown > until:
+    shown, asked = _display_moment(stamp), _asked(at)
+    if shown is None or asked is None or not asked.covers(shown):
         return False
     return opened is None or opened < shown
 

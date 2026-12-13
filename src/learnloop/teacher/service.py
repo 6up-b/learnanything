@@ -4656,6 +4656,14 @@ def partial_receipts_at(vault: Any, repository: Any, *, boundary: str, origin: s
                           spawn=spawn)
 
 
+def _new_reply_or_none(connection: Any, lesson_id: str, now: str) -> bool | None:
+    try:
+        return LR.new_reply(connection, lesson_id, now)
+    except Exception:  # noqa: BLE001 - see open_lessons: the label is optional, the card is not
+        logging.getLogger(__name__).warning("new reply not read for lesson %s", lesson_id, exc_info=True)
+        return None
+
+
 def open_lessons(vault: Any, repository: Any) -> list[dict[str, Any]]:
     """Today's *Continue your lesson on X*, newest first: every open lesson with its topic in
     plain words. Nothing closes a lesson on a timer. Listed with lessons off too: an open lesson can still be
@@ -4669,8 +4677,9 @@ def open_lessons(vault: Any, repository: Any) -> list[dict[str, Any]]:
         rows = connection.execute("SELECT id FROM lessons WHERE closed_at IS NULL ORDER BY opened_at DESC, id DESC"
                                   ).fetchall()
         lessons = [store.lesson(connection, str(row[0])) for row in rows]
-        # A reply saved since the lesson was last in front of the learner (None: its screen records no intervals).
-        replies = {str(lesson["id"]): LR.new_reply(connection, str(lesson["id"]), now)
+        # A reply saved since the lesson was last in front of the learner (None: its screen records no intervals, or
+        # the read failed: an optional label never costs Today its cards).
+        replies = {str(lesson["id"]): _new_reply_or_none(connection, str(lesson["id"]), now)
                    for lesson in lessons if lesson is not None}
     reserved = G.reserved_book(vault, repository) if lessons else None
     # The lesson a step is running on says so (Today's line); read once, nothing written.
