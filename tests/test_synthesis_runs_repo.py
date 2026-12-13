@@ -43,7 +43,7 @@ def test_synthesis_run_lifecycle(tmp_path):
 
 
 def test_synthesis_run_introducing_entity_lineage(tmp_path):
-    """patch -> agent run -> manifest lineage resolves for a created entity (§9.2)."""
+    """patch -> agent run -> manifest lineage resolves for a created entity."""
 
     paths = create_vault_registering_application(tmp_path / "vault")
     repository = Repository(paths.sqlite_path)

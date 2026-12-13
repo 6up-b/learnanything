@@ -1,4 +1,4 @@
-"""Teacher TE1b landing ruling R2 (codex verify F8, docs/reviews/teacher-te1b-router-suggestions.md).
+"""Lesson suggestions: a Start whose lesson never opened (docs/reviews/teacher-te1b-router-suggestions.md).
 
 A Start whose lesson never opened is a reservation: the card keeps offering that lesson. Before it is
 offered again it is checked against the current vault (its LO still there, the exam material readable,
@@ -35,7 +35,7 @@ def _all_responses(repository, decision_id):
 
 
 def test_an_overnight_reservation_whose_lo_is_gone_is_set_aside_and_the_day_draws(tmp_path, shown, no_network):
-    """F8's reproduction: Start on day 0, the app stops, the LO leaves the vault. Day 1 neither returns the
+    """The reproduction: Start on day 0, the app stops, the LO leaves the vault. Day 1 neither returns the
     reservation nor stays blocked: an ``expired`` row records it (the Start kept), and day 1 draws its own
     card; a month later the reservation is still gone."""
 

@@ -1,5 +1,5 @@
-"""Teacher TE1: the Codex review's findings, each reproduced first (spec_teacher_v1 §7, §9.3, §12.1, §12.2,
-§13, §17; docs/reviews/teacher-te1-first-lesson-codex-review.md). Every model is a fake; no network.
+"""The teacher's first lesson: defects, each reproduced first (docs/reviews/teacher-te1-first-lesson-codex-review.md).
+Every model is a fake; no network.
 """
 
 from __future__ import annotations
@@ -37,7 +37,7 @@ def _open(tmp_path, turns, *, fake: TeacherFake | None = None, **kwargs):
     return paths, repository, fake, view
 
 
-# --- F1: the per-lesson cap bounds every metered request ----------------------------------------------
+# --- the per-lesson cap bounds every metered request --------------------------------------------------
 
 
 def test_f1_a_second_request_in_one_action_is_refused_when_it_would_pass_the_cap(tmp_path):
@@ -74,7 +74,7 @@ def test_f1_a_graded_check_spends_from_the_lesson_envelope(tmp_path):
     assert "grading" in {row["purpose"] for row in _spend(repository)}
 
 
-# --- F3: plan statements and recaps pass the guards and are accounted ----------------------------------
+# --- plan statements and recaps pass the guards and are accounted --------------------------------------
 
 
 def test_f3_a_key_in_a_plan_statement_or_a_recap_is_withheld(tmp_path):
@@ -98,12 +98,12 @@ def test_f3_every_displayed_field_writes_reveal_rows(tmp_path):
     assert ("pi_det_1", "tutor_answer") in rows
 
 
-# --- F4: resumed lessons never resend material that became protected ----------------------------------
-# Closed structurally in round 3 (R1): a lesson whose protection state changed since its brief was built
+# --- resumed lessons never resend material that became protected --------------------------------------
+# Closed structurally: a lesson whose protection state changed since its brief was built
 # ends with ``protection_changed`` (the ``test_r3_f4_*`` tests below); no saved-context redaction is tried.
 
 
-# --- F7: delayed checks never reuse the lesson's material ---------------------------------------------
+# --- delayed checks never reuse the lesson's material -------------------------------------------------
 
 
 def _close_after_check(tmp_path, *, question: str, family: dict[str, str] | None = None):
@@ -143,7 +143,7 @@ def test_f7_a_sibling_of_a_shown_item_is_never_the_cold_check(tmp_path):
     assert not picked & {"pi_eig_1", "pi_eig_2"}
 
 
-# --- F8: transfer only where the relation is established ----------------------------------------------
+# --- transfer only where the relation is established --------------------------------------------------
 
 
 def test_f8_a_downstream_edge_alone_is_not_transfer(tmp_path):
@@ -177,7 +177,7 @@ def test_f8_a_downstream_item_whose_rubric_measures_a_taught_facet_is_transfer(t
     assert transfer["item_id"] == "pi_eig_3"
 
 
-# --- F9: accepted turns recover across an interruption ------------------------------------------------
+# --- accepted turns recover across an interruption ----------------------------------------------------
 
 
 def test_f9_an_accepted_check_turn_interrupted_before_its_effects_recovers_on_reload(tmp_path, monkeypatch):
@@ -249,7 +249,7 @@ def test_f9_closing_is_one_transaction_and_an_interrupted_close_recovers(tmp_pat
     assert _rows(repository, "SELECT COUNT(*) FROM lesson_receipts") == [(1,)]
 
 
-# --- F10: deferred results survive an outage ----------------------------------------------------------
+# --- deferred results survive an outage ---------------------------------------------------------------
 
 
 def test_f10_deferred_read_results_are_kept_until_a_turn_consumes_them(tmp_path):
@@ -277,7 +277,7 @@ def test_f10_deferred_read_results_are_kept_until_a_turn_consumes_them(tmp_path)
     assert "roots of the characteristic equation" in json.dumps(fake.contexts[-1]["transcript"])
 
 
-# --- F11: an opening failure leaves a resumable lesson ------------------------------------------------
+# --- an opening failure leaves a resumable lesson -----------------------------------------------------
 
 
 def test_f11_an_opening_failure_carries_the_saved_lesson_and_resume_runs_it(tmp_path):
@@ -309,7 +309,7 @@ def test_f11_the_sidecar_error_carries_the_lesson_id():
     assert error.retryable and error.details == {"lesson_id": "les_1"}
 
 
-# --- F12: provider schema failures are contract refusals ----------------------------------------------
+# --- provider schema failures are contract refusals ---------------------------------------------------
 
 
 def test_f12_three_provider_invalid_outputs_close_the_lesson_as_a_contract_failure(tmp_path):
@@ -324,7 +324,7 @@ def test_f12_three_provider_invalid_outputs_close_the_lesson_as_a_contract_failu
         ("invalid",)] * 3
 
 
-# --- F2: held grades never train the weight, the pool or the recalibration -----------------------------
+# --- held grades never train the weight, the pool or the recalibration ---------------------------------
 
 
 def test_f2_a_held_cold_grade_resolves_nothing_until_released(tmp_path):
@@ -351,7 +351,7 @@ def test_f2_a_held_cold_grade_resolves_nothing_until_released(tmp_path):
     assert released.updates == 1 and sum(released.pool_updates.values()) == 1
 
 
-# --- F5: the pool compares both predictors on the same cold item and horizon ---------------------------
+# --- the pool compares both predictors on the same cold item and horizon -------------------------------
 
 
 def test_f5_the_pool_inverts_on_the_committed_cold_item_not_the_check(tmp_path, monkeypatch):
@@ -371,14 +371,14 @@ def test_f5_the_pool_inverts_on_the_committed_cold_item_not_the_check(tmp_path, 
     p_ref = LW.predicted_success(mu, var, a=reference["a"], b=reference["b"], drift=config.sigma2_drift,
                                  days=reference["days"])
     assert p_ref == pytest.approx(pool["target"], abs=1e-6)
-    # At λ = 0 the pool would apply exactly §12.1's mass: p_A is computed for the same item and horizon.
+    # At λ = 0 the pool would apply exactly the check's mass: p_A is computed for the same item and horizon.
     mu_l, var_l = LW.posterior_after(sensitivity, inputs["mass_learned"], config)
     assert pool["p_a"] == pytest.approx(LW.predicted_success(mu_l, var_l, a=reference["a"], b=reference["b"],
                                                              drift=config.sigma2_drift, days=reference["days"]))
 
 
 def test_f5_a_forecast_agreeing_with_the_cold_prediction_leaves_the_mass_near_the_learned_one(tmp_path):
-    """The review's probe: an easy check item and a harder cold item. A teacher forecast equal to the
+    """The probe: an easy check item and a harder cold item. A teacher forecast equal to the
     mastery prediction for the cold item must not drive the mass to the search bound."""
 
     from learnloop.config.schema import MasteryConfig
@@ -396,11 +396,11 @@ def test_f5_a_forecast_agreeing_with_the_cold_prediction_leaves_the_mass_near_th
     assert mass == pytest.approx(learned, abs=1e-6)
 
 
-# --- F6: the likelihood recomputes the LO's recorded trajectory ----------------------------------------
+# --- the likelihood recomputes the LO's recorded trajectory --------------------------------------------
 
 
 def _measured_difficulty_rows(repository, item_id: str) -> int:
-    """Rows of the retired empirical-Bayes difficulty for an item (the table stays until arc J drops it)."""
+    """Rows of the retired empirical-Bayes difficulty for an item (the table is still in the schema)."""
 
     with repository.connection() as connection:
         return connection.execute("SELECT COUNT(*) FROM item_parameter_state WHERE practice_item_id = ?",
@@ -463,7 +463,7 @@ def test_f6_the_trajectory_at_the_recorded_mass_reproduces_the_outcomes_recorded
     assert LW._state_rows(LW.replay_state(vault, repository)) == live
 
 
-# --- F13: check-correctness forecasts resolve on the check's attempt -----------------------------------
+# --- check-correctness forecasts resolve on the check's attempt ----------------------------------------
 
 
 def test_f13_lesson_forecasts_have_resolvers(tmp_path):
@@ -495,7 +495,7 @@ def test_f13_a_withdrawn_check_censors_its_forecast(tmp_path):
     assert rows and rows[0]["state"] == "censored" and rows[0]["reason"] == "check_withdrawn"
 
 
-# --- Re-review (docs/reviews/teacher-te1-first-lesson-codex-review.md, "Re-review") ----------------------
+# --- more reproductions (docs/reviews/teacher-te1-first-lesson-codex-review.md, "Re-review") -------------
 
 PASSAGE = "The eigenvalues of A are the roots of the characteristic equation det(A - tI) = 0."
 PASSAGE_WORDS = "roots of the characteristic equation"
@@ -593,7 +593,7 @@ def test_rr_f15_resume_keeps_the_pending_help_mode(tmp_path):
         == ("ok",)
 
 
-# --- Round 3 (re-review 2): F3 strict reveal writes, F4 the protection state -----------------------------
+# --- strict reveal writes; the protection state ----------------------------------------------------------
 
 
 def _count(repository, sql, params=()):

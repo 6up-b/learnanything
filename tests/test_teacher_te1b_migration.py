@@ -1,10 +1,10 @@
-"""Teacher TE1b: migration 236 (spec_teacher_v1 §15.1, §18.1; renumbered at landing if 236 is taken).
+"""Lesson suggestions: migration 236.
 
 ``router_suggestion_responses`` (RAW_LEDGER, append-only, one response per decision) and
 ``router_decisions`` rebuilt so its ``decision_kind`` CHECK admits ``lesson_suggestion``, every row
-and id kept. The head fixture is at 236 in rollback mode with an empty response table. The earlier
+and id kept. The head fixture is past 236, in rollback mode with an empty response table. The earlier
 migrations' "nothing else changed" diffs on the way to head read ``TE1_AND_TE1B_ADDED_OBJECTS`` and
-``TE1_AND_TE1B_ALTERED_TABLES`` (TE1's 234 and this 236).
+``TE1_AND_TE1B_ALTERED_TABLES`` (the lessons' 234 and this 236).
 """
 
 from __future__ import annotations
@@ -69,7 +69,7 @@ def _check(database: Path) -> None:
         connection.execute(insert, ("r1", "d1", "accepted", "lesson:lo_a", "les_1"))
         with pytest.raises(sqlite3.IntegrityError):  # one response per decision
             connection.execute(insert, ("r2", "d1", "declined", "lesson:lo_a", None))
-        # Landing ruling R2: the reservation is let go by one more row (released or expired), at most one.
+        # The reservation is let go by one more row (released or expired), at most one.
         connection.execute(insert, ("r1b", "d1", "released", "lesson:lo_a", None))
         with pytest.raises(sqlite3.IntegrityError):
             connection.execute(insert, ("r1c", "d1", "expired", "lesson:lo_a", None))

@@ -1,6 +1,6 @@
-"""Curriculum C4, folded into teacher TE1 (spec_deliverable_curriculum_v1 §8.2, §12 C4): the brief's goal
-and sources from the deliverable and its path, the learner's linked notes as headers with ``read_note``,
-behind ``teacher.brief.use_deliverable``. The synthetic vault notes (C2b: Reader notes and captures), every model a fake.
+"""The deliverable curriculum in the teacher's brief: the brief's goal and sources from the deliverable and its
+path, the learner's linked notes as headers with ``read_note``, behind ``teacher.brief.use_deliverable``. The
+synthetic vault notes (Reader notes and captures), every model a fake.
 """
 
 from __future__ import annotations

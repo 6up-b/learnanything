@@ -1,18 +1,18 @@
-"""Teacher TE3b (spec_teacher_v1 rev 5 §15.1a, §24's TE3b row): lesson offers as candidates of the router objective.
+"""Lesson offers as candidates of the router objective.
 
-Fakes only (the router's models are ``tests.router_model_fakes``; no network). TE1b's candidates are pinned where a
-test needs one (``build_candidates``), so the serving path, the logged mix and the responses are what is tested:
+Fakes only (the router's models are ``tests.router_model_fakes``; no network). The suggestions' candidates are pinned
+where a test needs one (``build_candidates``), so the serving path, the logged mix and the responses are what is tested:
 
 * the offer joins the objective's support at a reversible ``plan_block`` boundary (one offer, beside staged's
   top-k, before stop), its sensors on the decision; below the tag, or with ``in_objective`` off, the predecessor's
   decision exactly (byte-identical rows and blocks, the seed pinned);
-* G3: ``μ`` recomputes from the logged values with the offer in the support, on every failure path;
+* ``μ`` recomputes from the logged values with the offer in the support, on every failure path;
 * a drawn offer is a plan block of its own (no items), its step the card; the learner's one response is recorded on
   the ``plan_block`` decision and ends the block; moving on without an answer is ``ignored`` at the next boundary;
 * the ceiling binds across the day's offers and is logged; no offer beside forced items (a follow-up, a request, a
   randomized check) and so never inside a cold check, a probe or a randomized-check block;
 * the LLM policy sees the offer as one more option of its existing request (no new request);
-* TE1b's Today-open card is drawn only where the objective does not serve.
+* the lesson suggestions' Today-open card is drawn only where the objective does not serve.
 """
 
 from __future__ import annotations
@@ -70,7 +70,7 @@ def test_g3_mu_recomputes_with_an_offer_in_the_support_on_every_path(tmp_path, o
         assert sum(recomputed.values()) == pytest.approx(1.0)
         served = recomputed
         if mixture.get("stop_coin"):
-            # RO5's stop coin: the served distribution is the coin's over the mix's (the mix's own μ beside it).
+            # The stop coin: the served distribution is the coin's over the mix's (the mix's own μ beside it).
             from learnloop.router_objective import stop_coin as SC
 
             assert mixture["mix_pi"] == pytest.approx(recomputed)
@@ -159,7 +159,7 @@ def test_moving_on_without_an_answer_is_ignored_at_the_next_boundary(tmp_path, o
 
 
 def test_a_phone_step_holds_a_drawn_offer_for_the_desktop(tmp_path, offerable, offer_drawn):
-    """Phone V2 (mobile v2 §2.2) before V6: a phone's Next never serves a lesson offer. An offer drawn at a boundary
+    """A phone's Next never serves a lesson offer. An offer drawn at a boundary
     the phone crossed waits for the desktop like a reading block (the held step counts it), unshown and unanswered;
     the desktop's Next then shows its card on the same decision."""
 
@@ -219,4 +219,4 @@ def test_te1bs_daily_card_is_drawn_only_where_the_objective_does_not_serve(tmp_p
         assert suggestions.decisions(connection) == []  # no Today-open draw
     off = mixture_env(tmp_path / "off", fake_runtime(), version=TAG,
                       toml="[router_objective]\nenabled = false\n")
-    assert SG.suggestions_active(off.vault)  # the objective does not serve: TE1b exactly
+    assert SG.suggestions_active(off.vault)  # the objective does not serve: the suggestions exactly

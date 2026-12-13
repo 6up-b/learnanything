@@ -1,16 +1,16 @@
-"""Teacher TE3b, Codex review (docs/reviews/router-te3b-codex-review.md): reproduce-first tests for F1-F3 (F4's are in
-``test_te3b_value.py`` and ``test_te3b_clock.py``, on the receipt columns of migration 247).
+"""Lesson offers: reproduce-first tests for three defects (docs/reviews/router-te3b-codex-review.md; the receipt
+columns' tests, on migration 247, are in ``test_te3b_value.py`` and ``test_te3b_clock.py``).
 
-* F1: a generated probe FG1 makes ready after a lesson offer was drawn (the feedback prefetch) is never placed inside
-  the offer's block: the offer is taken back unanswered (``withdrawn``, an ``expired`` row: never the learner's
-  ``ignored``), and the probe is served next, whether the learner then presses Next, answers the card, or had the card
-  shown;
-* F2: once lesson offers stop (here lessons switched off), a drawn, unanswered offer is taken back (the objective's
+* a generated probe the follow-up workflow makes ready after a lesson offer was drawn (the feedback prefetch) is never
+  placed inside the offer's block: the offer is taken back unanswered (``withdrawn``, an ``expired`` row: never the
+  learner's ``ignored``), and the probe is served next, whether the learner then presses Next, answers the card, or had
+  the card shown;
+* once lesson offers stop (here lessons switched off), a drawn, unanswered offer is taken back (the objective's
   boundary without offers decides) and its card is neither shown nor answerable;
-* F3: where the objective stops serving the plan (``router_objective.enabled`` off), TE1b's daily draw reads TE1b's
-  own decisions only (no offer response trains it).
+* where the objective stops serving the plan (``router_objective.enabled`` off), the lesson suggestions' daily draw
+  reads their own decisions only (no offer response trains it).
 
-Fakes only (``tests.router_model_fakes``); FG1's workflow is stood in by its one read (``session_rows``).
+Fakes only (``tests.router_model_fakes``); the follow-up workflow is stood in by its one read (``session_rows``).
 """
 
 from __future__ import annotations
@@ -38,8 +38,8 @@ pytestmark = pytest.mark.usefixtures("offerable", "offer_drawn")
 
 
 def _env(tmp_path, *, version=TAG):
-    """The TE3b mixture env with RO5's stop coin off (``stop_coin = 0``): the coin could otherwise serve ``stop`` at the
-    first objective boundary, by its seeded draw, where these tests need the drawn offer."""
+    """The lesson-offer mixture env with the stop coin off (``stop_coin = 0``): the coin could otherwise serve ``stop``
+    at the first objective boundary, by its seeded draw, where these tests need the drawn offer."""
 
     return mixture_env(tmp_path, fake_runtime(), version=version, toml="[router_objective]\nstop_coin = 0.0\n")
 
@@ -62,8 +62,8 @@ def _prefetched_offer(env) -> tuple[Any, dict[str, Any]]:
 
 
 def _probe_ready(env, record, monkeypatch) -> str:
-    """FG1's generation finishes while the offer waits: a ready probe on a new item of the session (its decision made
-    on the generation slot), as ``followup_serve.workflow.session_rows`` reads it."""
+    """The follow-up workflow's generation finishes while the offer waits: a ready probe on a new item of the session
+    (its decision made on the generation slot), as ``followup_serve.workflow.session_rows`` reads it."""
 
     from learnloop.followup_serve import gates
     from learnloop.followup_serve import workflow
@@ -93,7 +93,7 @@ def _assert_probe_served(env, step, probe: str, offer_block_id: str) -> None:
     assert ended.finished and ended.items == []  # the offer's block never held the probe
 
 
-# --- F1 -----------------------------------------------------------------------------------------------------------
+# --- a probe made ready takes the drawn offer back ----------------------------------------------------------------
 
 
 def test_f1_a_probe_ready_after_the_prefetched_offer_is_served_next_and_the_offer_withdrawn(tmp_path, monkeypatch):
@@ -159,7 +159,7 @@ def test_f1_a_shown_card_with_a_probe_ready_is_withdrawn_not_ignored(tmp_path, m
     assert response is None and withdrawal is not None
 
 
-# --- F2 -----------------------------------------------------------------------------------------------------------
+# --- once offers stop, a drawn offer is taken back ----------------------------------------------------------------
 
 
 def _switch_off(env) -> None:
@@ -183,7 +183,7 @@ def test_f2_switching_off_takes_back_a_prefetched_offer_and_its_card(tmp_path):
 
     assert row()["lesson_offer"]["decision_id"] == decision_id  # on: the waiting card is on its row
     _switch_off(env)
-    # Off: the view no longer shows the waiting card, and it cannot be answered.
+    # Off: the view does not show the waiting card, and it cannot be answered.
     assert "lesson_offer" not in row()
     with pytest.raises(SG.SuggestionError):
         SG.respond(env.vault, env.repository, decision_id=decision_id, response="accepted", clock=env.clock)
@@ -202,7 +202,7 @@ def test_f2_switching_off_takes_back_a_prefetched_offer_and_its_card(tmp_path):
         assert "lesson_offers" not in decision["detail_json"]
 
 
-# --- F3 -----------------------------------------------------------------------------------------------------------
+# --- objective off: the daily draw reads its own decisions --------------------------------------------------------
 
 
 def test_f3_with_the_switch_off_the_daily_draw_never_learns_from_offer_responses(tmp_path):
@@ -217,7 +217,8 @@ def test_f3_with_the_switch_off_the_daily_draw_never_learns_from_offer_responses
     daily = rows(env, kind="lesson_suggestion")
     assert len(daily) == 1
     detail = daily[0]["detail_json"]
-    # The predecessor's draw: TE1b's own ledger (empty), so the priors' model, no "since last" and nothing shown today.
+    # The predecessor's draw: the suggestions' own ledger (empty), so the priors' model, no "since last" and nothing
+    # shown today.
     assert detail["model"] == LS.replay([]).summary()
     assert detail["context"]["days_since_last"] is None
     assert detail["ceiling"]["shown_today"] == 0
@@ -234,7 +235,7 @@ def test_f3_with_the_switch_off_the_daily_draw_never_learns_from_offer_responses
 
 def _offer_then_switch_off_draw(tmp_path, response: str) -> dict[str, Any]:
     """An offer answered ``response`` (``declined``, or a Start whose lesson never opened then "Not now" on its pending
-    card: ``released``), the switch turned off, then a later day's TE1b draw; returns its decision row."""
+    card: ``released``), the switch turned off, then a later day's suggestion draw; returns its decision row."""
 
     env = _env(tmp_path)
     _record, step = _prefetched_offer(env)
@@ -246,7 +247,8 @@ def _offer_then_switch_off_draw(tmp_path, response: str) -> dict[str, Any]:
         SG.respond(env.vault, env.repository, decision_id=decision_id, response="accepted", clock=env.clock)
         SG.respond(env.vault, env.repository, decision_id=decision_id, response="released", clock=env.clock)
     with env.repository.connection() as connection:
-        # The offer's "Not now" is on the ledger: the switch-on draw (every decision) reads it, TE1b's own do not.
+        # The offer's "Not now" is on the ledger: the switch-on draw (every decision) reads it, the suggestions' own do
+        # not.
         ledger = [*suggestions.responses(connection), *suggestions.releases(connection)]
         every = {str(d["id"]): d["detail"] for d in suggestions.all_decisions(connection)}
         daily_only = {str(d["id"]): d["detail"] for d in suggestions.decisions(connection)}
@@ -264,7 +266,7 @@ def _offer_then_switch_off_draw(tmp_path, response: str) -> dict[str, Any]:
 
 @pytest.mark.parametrize("response", ["declined", "released"])
 def test_f3_reopened_switch_off_decline_recovery_never_reads_an_offer_response(tmp_path, response):
-    """Codex re-review F3: the switch-off draw's decline ages are TE1b's own (no TE1b decline here: none), so each
+    """The switch-off draw's decline ages are the suggestions' own (none here), so each
     logged acceptance is the priors' without a decline term, as the predecessor logs it."""
 
     daily = _offer_then_switch_off_draw(tmp_path, response)

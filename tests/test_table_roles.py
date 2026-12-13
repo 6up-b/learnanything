@@ -69,7 +69,7 @@ def test_mixed_authoritative_artifacts_are_not_claimed_as_rebuildable():
 
 
 def test_the_role_consumers_treat_compat_and_workflow_alike():
-    """J1 moved ``practice_item_state`` from COMPAT to WORKFLOW without changing behaviour.
+    """Moving ``practice_item_state`` from COMPAT to WORKFLOW changes no behaviour.
 
     Three readers of the registry act on a role: rebuild clears and replays only DERIVED tables, and dataset export
     and adjudication evidence take only RAW_LEDGER and RECEIPT tables (export adds a fixed workflow list). Neither

@@ -1,12 +1,12 @@
-"""Teacher TE3a: AD's lesson opportunity and the objective's lesson interface (spec_teacher_v1 rev 5 §14.2, §24).
+"""The teacher: AD's lesson opportunity and the objective's lesson interface.
 
-The §24 TE3a row's tests:
+What these tests hold:
 
 * the AD guard refuses unclassified and raw reads of the lesson tables and fails closed (no lesson opportunity
-  while the held-out predicate is unavailable; a lesson whose goal names a withheld reading is absent: Option B);
+  while the held-out predicate is unavailable; a lesson whose goal names a withheld reading is absent);
 * replay equivalence: the live snapshot, a fresh replay of the recorded receipts and the rebuild agree;
-* switch off (or below the tag) is AD's predecessor exactly, and RO4's placeholder exactly;
-* at the seeded prior the objective's lesson ``Q̄`` equals RO4's placeholder within float tolerance;
+* switch off (or below the tag) is AD's predecessor exactly, and the objective's lesson placeholder exactly;
+* at the seeded prior the objective's lesson ``Q̄`` equals that placeholder within float tolerance;
 * AD never writes evidence or mastery (the import-linter contract, and the evidence tables byte-identical);
 * the report's ``lesson`` row.
 
@@ -152,7 +152,7 @@ def _vault(tmp_path, *, version: str = TAG, ad: str = "") -> Any:
 
 def _lesson(paths: Any, lesson_id: str, nodes: list[dict[str, Any]], *, closed_at: str = CLOSED,
             goal: dict[str, Any] | None = None, exposure: dict[str, Any] | None = None) -> None:
-    """A closed lesson and its receipt, as TE1's close writes them (ids, statuses and LOs; no text AD reads)."""
+    """A closed lesson and its receipt, as the teacher's close writes them (ids, statuses and LOs; no text AD reads)."""
 
     with closing(sqlite3.connect(paths.sqlite_path)) as connection:
         connection.execute(
@@ -216,7 +216,7 @@ def test_switch_off_or_below_the_tag_records_nothing(tmp_path, setting):
 
 
 def test_a_lesson_naming_a_withheld_reading_is_absent_and_an_unavailable_predicate_reads_none(tmp_path, monkeypatch):
-    """Option B (§14.3): the receipt of a lesson whose goal names a reading the withheld material touches is withheld
+    """The receipt of a lesson whose goal names a reading the withheld material touches is withheld
     by the rules, so no opportunity is recorded from it; with the predicate unavailable nothing is (fail closed)."""
 
     from learnloop.adaptive_difficulty import material_view as MV
@@ -248,7 +248,7 @@ def _exposure(*, shown: tuple[str, ...] = (), revealed: tuple[str, ...] = (),
               readings: list[dict[str, Any]] | None = None, passages: tuple[str, ...] = (),
               identities: list[dict[str, Any]] | None = None) -> dict[str, Any]:
     """A receipt's exposure; ``identities`` defaults to each exposed item's frozen identity with no sources (the fake
-    items cite none), as the teacher's close records them since the re-review."""
+    items cite none), as the teacher's close records them."""
 
     out: dict[str, Any] = {"reveals": [{"item_id": item, "kind": "tutor_answer", "amount": 1.0} for item in revealed],
                            "passages": list(passages), "shown_items": list(shown)}
@@ -260,7 +260,7 @@ def _exposure(*, shown: tuple[str, ...] = (), revealed: tuple[str, ...] = (),
 
 
 def test_codex_f1_a_lesson_whose_shown_items_or_passages_are_withheld_now_is_absent(tmp_path, monkeypatch):
-    """Codex review F1: a closed lesson's receipt is judged against today's protection by what it showed (its shown and
+    """A closed lesson's receipt is judged against the current protection by what it showed (its shown and
     revealed items) and by the readings of the passages it delivered (``exposure.readings``); a receipt that names
     passages without their readings cannot be judged (withheld). An opportunity recorded before an item became
     protected is withheld from the replay afterwards (the receipt is resolved again by its rule)."""
@@ -298,10 +298,10 @@ def test_codex_f1_a_lesson_whose_shown_items_or_passages_are_withheld_now_is_abs
 
 def test_codex_rereview_f1_a_lesson_is_judged_by_the_revision_it_showed_not_the_items_current_one(tmp_path,
                                                                                                     monkeypatch):
-    """Codex re-review F1: a lesson showed an item's revision made from ``ext_old`` block b1; the item has since a
+    """A lesson showed an item's revision made from ``ext_old`` block b1; the item has since a
     public replacement (its current revision cites nothing protected) and b1 became protected. The receipt's frozen
     identity of the shown revision (``exposure.identities``, the AD serve's ``source_identity`` shape) is judged
-    against today's protection, so the lesson is withheld though the item's current id is not; a receipt naming an
+    against the current protection, so the lesson is withheld though the item's current id is not; a receipt naming an
     exposed item without its identity cannot be judged (withheld, fail closed). The replay re-resolves it too."""
 
     from learnloop.adaptive_difficulty.protection import protection
@@ -336,7 +336,7 @@ def test_codex_rereview_f1_a_lesson_is_judged_by_the_revision_it_showed_not_the_
 
 def test_landing_r1_an_item_replaced_before_the_close_is_judged_by_the_revision_the_lesson_revealed(tmp_path,
                                                                                                    monkeypatch):
-    """Landing ruling R1 (Codex final verify, F1 reopened): the lesson reveals ``pi_eig_1`` while its revision cites
+    """The lesson reveals ``pi_eig_1`` while its revision cites
     ``ext_old`` block b1; the item is replaced by a public revision BEFORE the lesson closes; the lesson closes; then
     b1 becomes protected. The identity is frozen when the lesson reveals the item (on the turn's record), so the
     receipt's ``exposure.identities`` holds the revealed revision's, and AD's guarded reader withholds the lesson
@@ -395,7 +395,7 @@ def test_landing_r1_an_item_replaced_before_the_close_is_judged_by_the_revision_
 
 
 def test_landing_r1_a_probe_lesson_freezes_every_display_and_its_receipt_is_judged_not_failed_closed(tmp_path):
-    """Landing ruling R1 with TE2 (merged at TE3a's landing): every displayed record of a lesson with a probe carries
+    """With lesson probes: every displayed record of a lesson with a probe carries
     its frozen identities, the served probe's ``probe_served`` included (its question is shown), so the receipt has
     ``identities`` (it does not fail closed on every probe lesson) and holds the served question's identity; AD's guard
     admits the lesson while nothing it exposed is protected and withholds it once the probe's item is."""
@@ -424,7 +424,7 @@ def test_landing_r1_a_probe_lesson_freezes_every_display_and_its_receipt_is_judg
     assert len(served) == 1
     probe_identity = S._exposed_identities(vault, [probe.item_id])[0]
     # Beside its own item's identity, from the open-lessons tag, those of the items its question revealed (each reveal
-    # linked to the probe's attempt, teacher TE8a).
+    # linked to the probe's attempt).
     linked = sorted({row[0] for row in lesson.rows("SELECT practice_item_id FROM reveal_events WHERE attempt_id = ?",
                                                    (probe.attempt_id,))})
     assert served[0]["payload"][S.EXPOSURE_KEY] == sorted(
@@ -444,7 +444,7 @@ def test_landing_r1_a_probe_lesson_freezes_every_display_and_its_receipt_is_judg
 
 
 def test_landing_r1_the_receipt_unions_frozen_identities_and_a_display_without_them_fails_closed():
-    """Landing ruling R1: the receipt's identities are the union of each displayed record's frozen ones and the
+    """The receipt's identities are the union of each displayed record's frozen ones and the
     close's, deduplicated, in id order; a displayed record without frozen identities (shown before the rule) leaves
     the receipt without ``identities``, so AD reads every exposed item as unidentified (withheld)."""
 
@@ -465,7 +465,7 @@ def test_landing_r1_the_receipt_unions_frozen_identities_and_a_display_without_t
     assert S._receipt_identities(vault, state, ["pi_a"]) == {"identities": [other, old, new]}
     legacy = [*turns, {"action": "teacher_turn", "validation": "ok", "payload": {"turn": {}}}]
     assert S._receipt_identities(vault, SimpleNamespace(turns=legacy, lesson={}), ["pi_a"]) == {}
-    # TE2's served probe is a displayed record too: frozen, it joins the union; without, the receipt fails closed.
+    # A lesson's served probe is a displayed record too: frozen, it joins the union; without, the receipt fails closed.
     probe = {"action": "probe_served", "validation": "ok", "payload": {"probe_ref": "p1", S.EXPOSURE_KEY: [other]}}
     assert S._receipt_identities(vault, SimpleNamespace(turns=[*turns, probe], lesson={}), ["pi_a"]) == {
         "identities": [other, old, new]}
@@ -478,7 +478,7 @@ def test_landing_r1_the_receipt_unions_frozen_identities_and_a_display_without_t
 
 
 def test_codex_f1_the_teachers_close_records_each_delivered_passages_reading(tmp_path):
-    """Codex review F1: ``exposure.readings`` names each delivered passage's extraction and block (ids, no text), one
+    """``exposure.readings`` names each delivered passage's extraction and block (ids, no text), one
     per alias in ``exposure.passages``."""
 
     from learnloop.teacher import service as S
@@ -501,7 +501,7 @@ def test_codex_f1_the_teachers_close_records_each_delivered_passages_reading(tmp
     assert [entry["alias"] for entry in exposure["readings"]] == exposure["passages"]
     assert all(entry["extraction_id"] and entry["span_id"] and set(entry) == {"alias", "extraction_id", "span_id"}
                for entry in exposure["readings"])
-    # Codex re-review F1: each exposed item's frozen revision identity, as AD's serve records one.
+    # Each exposed item's frozen revision identity, as AD's serve records one.
     from learnloop.adaptive_difficulty.outside import source_identity
 
     vault = load_vault(paths.root)
@@ -634,7 +634,7 @@ def test_a_lesson_raises_the_prediction_and_never_evidence_or_mastery(tmp_path):
 
 
 def test_the_import_linter_contract_keeps_ad_off_evidence_writers():
-    """§24: AD never writes evidence or mastery: the import-linter contract forbids the AD package (the lesson
+    """AD never writes evidence or mastery: the import-linter contract forbids the AD package (the lesson
     sweep included) importing the evidence writers, and the lesson module imports nothing of the teacher."""
 
     import ast
@@ -646,7 +646,7 @@ def test_the_import_linter_contract_keeps_ad_off_evidence_writers():
     contract = next(c for c in contracts if c.get("id") == "adaptive-difficulty-never-writes-evidence")
     assert contract["type"] == "forbidden" and contract["source_modules"] == ["learnloop.adaptive_difficulty"]
     assert {"learnloop.attempts", "learnloop.substrate", "learnloop.goals"} <= set(contract["forbidden_modules"])
-    # TE3a adds no exception: the firewall's two carve-outs and the depth envelope's, as before.
+    # The lesson opportunity adds no exception: the firewall's two carve-outs and the depth envelope's, nothing else.
     assert not any("lesson" in ignored for ignored in contract.get("ignore_imports") or [])
     tree = ast.parse((root / "src/learnloop/adaptive_difficulty/lessons.py").read_text(encoding="utf-8"))
     imported = {node.module for node in ast.walk(tree) if isinstance(node, ast.ImportFrom) and node.module}
@@ -657,8 +657,8 @@ def test_the_import_linter_contract_keeps_ad_off_evidence_writers():
 # -- the objective's lesson interface --------------------------------------------------------------------------------
 
 
-#: The router follow-up batch's switches as the objective's inputs see them (landing at TE3a's merge): R9's AD link
-#: with R10's latent posterior, R6's monotone combiner prior, and the merged sessions and consistent review draw.
+#: The router follow-up batch's switches as the objective's inputs see them: the AD link with the latent posterior,
+#: the monotone combiner prior, and the merged sessions and consistent review draw.
 FOLLOWUPS: dict[str, bool] = {"off": False, "on": True}
 
 
@@ -703,17 +703,17 @@ def _lesson_q_at(learning: OT.Learning, *, followups: bool = False,
     return out["lesson"].q, out["lesson"].q_draws
 
 
-#: Router speed's ``held_ad_link`` (R9's link values held per role; landing at router speed's merge of TE3a): off,
-#: the follow-up batch's landing code (a quadrature per read); on, the held values. It acts only with the link.
+#: Router speed's ``held_ad_link`` (the AD link's values held per role): off, a quadrature per read; on, the held
+#: values. It acts only with the link.
 HELD: dict[str, bool] = {"held_off": False, "held_on": True}
 
 
 @pytest.mark.parametrize("held", HELD.values(), ids=HELD.keys())
 @pytest.mark.parametrize("followups", FOLLOWUPS.values(), ids=FOLLOWUPS.keys())
 def test_at_the_seeded_prior_the_lesson_q_bar_equals_ro4s_placeholder(followups, held):
-    """With every router follow-up switch off (TE3a's own read on ``logit p̄``) and on (the lesson curve read
-    through AD's link on AD's latent ``η``, the monotone combiner, merged sessions, the consistent review draw), with
-    router speed's held link off and on (at a fixed number of draws the same values, bit for bit)."""
+    """With every router follow-up switch off (the lesson opportunity's own read on ``logit p̄``) and on (the lesson
+    curve read through AD's link on AD's latent ``η``, the monotone combiner, merged sessions, the consistent review
+    draw), with router speed's held link off and on (at a fixed number of draws the same values, bit for bit)."""
 
     _lesson_q = functools.partial(_lesson_q_at, followups=followups, held=held)
     if held:
@@ -733,7 +733,7 @@ def test_at_the_seeded_prior_the_lesson_q_bar_equals_ro4s_placeholder(followups,
                          lesson=_prior_curve(mean=(0.6, 0.6), cov=((0.0, 0.0), (0.0, 0.0))))
     q_larger = _lesson_q(larger)[0]
     assert q_larger > q_placeholder
-    # At the prior a topic's place on its lesson window moves nothing (Codex review F2); off it, a topic further
+    # At the prior a topic's place on its lesson window moves nothing; off it, a topic further
     # along takes a smaller learned shift (AD's window).
     far = OT.Learning(gamma=(P.GAMMA_PRIOR[1], P.GAMMA_PRIOR[2]), lesson=_prior_curve({"lo_a": 3.0, "lo_b": 3.0}))
     assert np.array_equal(_lesson_q(far)[1], draws_placeholder)
@@ -743,8 +743,8 @@ def test_at_the_seeded_prior_the_lesson_q_bar_equals_ro4s_placeholder(followups,
 
 
 def test_a_probe_closes_the_lesson_window_on_the_held_link_too():
-    """Router speed's landing merge of TE3a: with the follow-up batch's AD link on, a probe's observation closes the
-    topic's lesson window (TE3a, Codex review F3) on the held link's path as on the landing code's, so a lesson, a
+    """With the follow-up batch's AD link on, a probe's observation closes the topic's lesson window on the held
+    link's path as on the quadrature path, so a lesson, a
     probe and a lesson on one topic value the same, bit for bit, with ``held_ad_link`` on and off. Off the prior, so
     the window's place moves the second lesson's learned shift."""
 
@@ -765,7 +765,7 @@ def test_a_probe_closes_the_lesson_window_on_the_held_link_too():
 
 
 def _f2_choice(learning: OT.Learning, *, mass: float) -> tuple[dict[str, OBJ.Valued], str]:
-    """Codex review F2's case: practised topics, equal one-minute lesson and practice actions on ``lo_a``."""
+    """The placeholder case: practised topics, equal one-minute lesson and practice actions on ``lo_a``."""
 
     inputs = _inputs(learning)
     inputs = replace(inputs, topics=tuple(replace(topic, practiced=True, stability=3.0, elapsed_days=1.0)
@@ -779,10 +779,10 @@ def _f2_choice(learning: OT.Learning, *, mass: float) -> tuple[dict[str, OBJ.Val
 @pytest.mark.parametrize("mass", [P.LESSON_CHECK_MASS_PRIOR, 0.8])
 @pytest.mark.parametrize("positions", [{}, {"lo_a": 1.0}])
 def test_codex_f2_with_fitted_practice_parameters_the_untouched_lesson_curve_moves_no_decision(mass, positions):
-    """Codex review F2: ordinary practice has fitted ``γ`` (moments (0.05, 0.01)) and no lesson has informed the
-    lesson curve (its coefficients at their seeded prior). The lesson's value is then RO4's placeholder at the fitted
-    ``γ`` and the lesson's learned mass, draw for draw, whatever the topic's place on its lesson window: no decision
-    moves. (Before the fix the curve stood in for the placeholder centred on ``γ``'s *prior*, and the lesson won.)"""
+    """Ordinary practice has fitted ``γ`` (moments (0.05, 0.01)) and no lesson has informed the lesson curve (its
+    coefficients at their seeded prior). The lesson's value is then the objective's placeholder at the fitted ``γ``
+    and the lesson's learned mass, draw for draw, whatever the topic's place on its lesson window: no decision moves.
+    (A curve standing in for the placeholder centred on ``γ``'s *prior* would make the lesson win.)"""
 
     fitted = (0.05, 0.01)
     placeholder, chose_placeholder = _f2_choice(OT.Learning(gamma=fitted), mass=mass)
@@ -839,10 +839,10 @@ def _objective_lesson_steps(sequence: str, learning: OT.Learning) -> tuple[list[
 
 @pytest.mark.parametrize("sequence", ["LL", "LPL", "LBL", "LLPL"])
 def test_codex_f3_rollouts_carry_the_lesson_window_as_ads_transition_does(sequence):
-    """Codex review F3: a rollout's lessons advance the topic's lesson window and a graded attempt (practice or probe)
+    """A rollout's lessons advance the topic's lesson window and a graded attempt (practice or probe)
     resets it, as AD's transition does. The learned part of each lesson step (the curve's shift from its seeded prior,
-    added to RO4's placeholder) equals AD's step with the learned coefficients minus AD's step with the prior ones,
-    lesson by lesson; at the seeded prior every step is the placeholder's (the spec's neutrality, §14.2)."""
+    added to the objective's placeholder) equals AD's step with the learned coefficients minus AD's step with the
+    prior ones, lesson by lesson; at the seeded prior every step is the placeholder's (neutral at the prior)."""
 
     gm = P.GAMMA_PRIOR[1]
     placeholder = gm * P.LESSON_CHECK_MASS_PRIOR
@@ -882,7 +882,7 @@ def test_the_objective_reads_the_curve_through_ads_entry_only_at_the_tag_with_th
         assert ("lesson_curve" in fields) is expected
         learning = _learning(fields, True, GAMMA_PRIOR, READING_PRIORS, DOSE_SCALES)
         if not expected:
-            assert learning.lesson is None  # RO4's placeholder
+            assert learning.lesson is None  # the objective's placeholder
             continue
         curve = fields["lesson_curve"]
         assert curve["source"] == "prior" and curve["version"] == P.LESSON_PRIORS_VERSION
@@ -890,7 +890,7 @@ def test_the_objective_reads_the_curve_through_ads_entry_only_at_the_tag_with_th
         assert learning.lesson is not None and learning.lesson.positions == {LO: 0.0}
         first = M.dose_increment(0.0, 1.0)
         assert first[0] * learning.lesson.mean[0] + first[1] * learning.lesson.mean[1] == pytest.approx(0.1, abs=1e-15)
-        # fitted_models off (RO4's priors): the placeholder, whatever the switch says.
+        # fitted_models off (the objective's priors): the placeholder, whatever the switch says.
         assert _learning(fields, False, GAMMA_PRIOR, READING_PRIORS, DOSE_SCALES).lesson is None
 
 

@@ -31,7 +31,7 @@ def _manifest(vault, **overrides):
 
 
 def test_manifest_idempotency_identical_inputs_same_hash(tmp_path):
-    """§14: identical complete manifest -> same hash; any input change -> new hash."""
+    """Identical complete manifest -> same hash; any input change -> new hash."""
 
     vault = load_vault(create_basic_vault(tmp_path / "vault").root)
 
@@ -39,7 +39,7 @@ def test_manifest_idempotency_identical_inputs_same_hash(tmp_path):
     second = _manifest(vault)
     assert first["manifest_hash"] == second["manifest_hash"]
 
-    # The completeness fields (§12.4) are populated and part of identity.
+    # The completeness fields are populated and part of identity.
     assert first["curriculum_snapshot_hash"]
     assert first["facet_registry_hash"]
     assert first["task_graph_hash"]

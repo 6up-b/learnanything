@@ -1,4 +1,4 @@
-"""Teacher TE3b (spec_teacher_v1 rev 5 §15.1a): the offer's value and its sensors. Pure numerics; fakes only.
+"""Lesson offers: the offer's value and its sensors. Pure numerics; fakes only.
 
 * the offer's branches against a hand-computed case for a lesson (``Q = p·Q_acc + (1 − p)·Q_dec`` per draw, the
   accepted branch the lesson action at its mass, ``κ0/(2m̄)·p(1−p)d²``); the eve-of-exam regression unchanged with a
@@ -88,14 +88,14 @@ def test_a_committed_delayed_check_enters_the_value_and_none_changes_nothing():
                         commitments=(("lo_a", 3.0),))
     out = ROL.evaluate(inputs, [plain, checked], draws=8, seed="commit").by_ref()
     assert out["plain"].q_draws != out["checked"].q_draws  # the check's practice and observation moved the path
-    # With no commitment the action is valued exactly as before (the stream exists but is never read).
+    # With no commitment the action is valued exactly as without the stream (it exists but is never read).
     again = ROL.evaluate(inputs, [plain], draws=8, seed="commit").by_ref()
     assert again["plain"].q_draws == out["plain"].q_draws
 
 
 @pytest.mark.parametrize("option", ["every_switch_on", "per_block_loop_ad_draw", "merged_ad_draw"])
 def test_the_offer_runs_on_the_held_link_with_it_on_and_on_the_landing_link_with_it_off(option, monkeypatch):
-    """Landing ruling R1 (after the router speed stage): with AD's link (``Inputs.ad_link``) the lesson offer's
+    """With AD's link (``Inputs.ad_link``) the lesson offer's
     branches (the accepted lesson with its committed delayed check, the declined tail) run on the held link with
     ``held_ad_link`` on and on the landing code's link with it off; the two give the same values bit for bit, and
     the held run equals the landing code put back (``tests/test_rospeed_ad_link``'s), every value and every term."""
@@ -157,7 +157,7 @@ def test_the_lessons_duration_starts_at_the_seed_and_learns_from_active_minutes(
 
 
 def test_the_duration_sensor_reads_only_intervals_received_by_its_decision(tmp_path):
-    """Codex review F4: a lesson closed before the decision whose intervals the app received after it is not read at
+    """A lesson closed before the decision whose intervals the app received after it is not read at
     the decision (the seed stands); once they are received, a later decision reads them."""
 
     connection = _lesson_db(tmp_path)

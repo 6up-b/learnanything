@@ -1,7 +1,6 @@
-"""Owner decision 2026-11-23, "carried questions: Teacher context only": a lesson's brief carries the learner's open
-carried questions (their words, since when, the passage beside them; let-go and fruitful ones out; a question beside
-protected material out whole); with none open the lesson's prompt is byte for byte what it was; the router never
-reads them."""
+"""Carried questions are Teacher context only: a lesson's brief carries the learner's open carried questions (their
+words, since when, the passage beside them; let-go and fruitful ones out; a question beside protected material out
+whole); with none open the lesson's prompt is byte for byte the prompt without them; the router never reads them."""
 
 from __future__ import annotations
 
