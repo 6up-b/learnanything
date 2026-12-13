@@ -381,7 +381,7 @@ def test_a_finished_sections_topics_are_claimed_once_each_and_written_with_the_s
     assert [row["proposal_ids"] for row in rows] == [[part["patch_id"]] for part in job["payload"]["question_parts"]]
     assert all(row["work_key"] and row["model_settings"] for row in rows)
     assert len({row["work_key"] for row in rows}) == 3
-    # The section job of before, on an identical vault, asks the same requests byte for byte.
+    # The whole section's job, on an identical vault, asks the same requests byte for byte.
     old_paths, old_repo = section(tmp_path / "section_job", 3)
     old = Writer()
     enqueue(jobs_for(old_paths, old_repo, old), 3)

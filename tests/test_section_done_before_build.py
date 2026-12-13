@@ -231,7 +231,7 @@ def test_a_section_no_topic_cites_settles_as_needing_none_once_the_build_applies
     assert questions["waiting"] == [] and questions["writing"] == [] and questions["count"] == 0
 
 
-# -- finished after the build applies: as before --------------------------------------------------
+# -- finished after the build applies: the usual path ---------------------------------------------
 
 
 def test_a_section_finished_after_the_build_applies_is_as_before(tmp_path):

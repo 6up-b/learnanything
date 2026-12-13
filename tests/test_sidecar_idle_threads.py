@@ -1,7 +1,6 @@
-"""An idle desktop sidecar's background threads sleep, and stop when it closes
-(test-thread-leak).
+"""An idle desktop sidecar's background threads sleep, and stop when it closes.
 
-In the landing full suite one xdist worker collected ~800 threads that tests
+In a full-suite run one xdist worker collected ~800 threads that tests
 had started and never stopped, some of them polling their vaults, until the
 machine's load average passed 400. These pin the production half of the fix:
 

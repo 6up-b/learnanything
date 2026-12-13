@@ -1,4 +1,4 @@
-"""P3 reader sidecar RPC contract (render/annotate/capture over serve())."""
+"""Reader sidecar RPC contract (render/annotate/capture over serve())."""
 
 from __future__ import annotations
 

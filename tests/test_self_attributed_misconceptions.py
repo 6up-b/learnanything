@@ -1,6 +1,6 @@
 """Tests for learner self-attributed misconceptions — probe-coverage extension.
 
-Covers the spec_irt_difficulty.md §12.8 (v1) test plan: the trust-weighted label
+Covers the trust-weighted label
 mixture (monotonicity + w=0/w=1 boundaries + soft `mastered` downweight), the
 density-modulated `c_eff` blend, the score-consistency gate, the locked-set split,
 durable-probe promotion, replay idempotence, and the candidate-ranking picker.
@@ -44,7 +44,7 @@ from learnloop.vault.yaml_io import write_yaml
 from tests.helpers import NOW, NOW_ISO, create_basic_vault
 
 
-# --- Concept-graph closeness (§12.3) ---------------------------------------
+# --- Concept-graph closeness -----------------------------------------------
 
 
 def test_concept_closeness_direct_one_hop_two_hop_and_disconnected():
@@ -57,7 +57,7 @@ def test_concept_closeness_direct_one_hop_two_hop_and_disconnected():
     assert _concept_closeness(adjacency, None, ["a"], 0.5) == 0.0  # missing source
 
 
-# --- self_tag_weight: density-modulated c_eff + consistency gate (§12.3) ----
+# --- self_tag_weight: density-modulated c_eff + consistency gate ------------
 
 
 def _graph_vault(
@@ -163,7 +163,7 @@ def test_resolve_self_tag_weight_only_fires_for_in_set_non_fatal_label():
     assert _resolve_self_tag_weight(vault, item, None, set_with, None, "low") is None  # no label
 
 
-# --- Trust-weighted label mixture (§12.2) ----------------------------------
+# --- Trust-weighted label mixture ------------------------------------------
 
 
 def _set() -> HypothesisSet:
@@ -334,7 +334,7 @@ def test_self_tag_on_non_probing_item_credits_misconception(tmp_path):
     posterior = probe_posterior(loaded, repository, "lo_svd_definition")
     assert posterior is not None
     # The mixture credits the self-tagged misconception even though the item's rubric
-    # does not probe it (the §11.3 coverage gap) — previously this read as unfamiliar.
+    # does not probe it (a coverage gap); without the mixture this would read as unfamiliar.
     assert posterior.posterior["misconception:conceptual_slip"] > posterior.prior["misconception:conceptual_slip"]
     assert posterior.posterior["mastered"] < posterior.prior["mastered"]
     assert sum(posterior.posterior.values()) == pytest.approx(1.0)
@@ -373,7 +373,7 @@ def test_brand_new_self_tag_does_not_touch_current_posterior_but_seeds_next_set(
     assert "misconception:conceptual_slip" in {h.label for h in next_set.hypotheses}
 
 
-# --- Durable-probe promotion (§12.4) ---------------------------------------
+# --- Durable-probe promotion -----------------------------------------------
 
 
 def test_repeated_self_tag_promotes_to_one_reviewed_fatal_error_proposal(tmp_path):
@@ -428,7 +428,7 @@ def test_no_promotion_when_label_already_rubric_fatal(tmp_path):
     assert [batch for batch in repository.proposal_batches() if batch["purpose"] == "self_tag_promotion"] == []
 
 
-# --- Candidate-ranking picker (§12.5) --------------------------------------
+# --- Candidate-ranking picker ----------------------------------------------
 
 
 def test_candidate_ranking_prefers_concept_relevant_misconception(tmp_path):

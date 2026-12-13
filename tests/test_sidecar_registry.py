@@ -1,4 +1,4 @@
-"""Sidecar contract for Registry review (spec_source_ingestion_v2 §5.7)."""
+"""Sidecar contract for Registry review."""
 
 from __future__ import annotations
 

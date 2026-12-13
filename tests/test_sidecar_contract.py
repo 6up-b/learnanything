@@ -29,11 +29,11 @@ from tests.http_provider_double import serve_structured
 from tests.owner_vaults import owner_vault, owner_vaults, require_owner_vault
 from tests.sidecar_contract_helpers import _rpc
 
-# The legacy Codex HTTP adapter is refused by the tool lockdown (hardening round 2,
-# H3); these tests drive an in-process HTTP server through it as a provider double.
+# The legacy Codex HTTP adapter is refused by the tool lockdown; these tests drive an
+# in-process HTTP server through it as a provider double.
 pytestmark = pytest.mark.usefixtures("legacy_codex_http_double")
 
-# A backup-API copy in the owner_vaults lane since S0 (tests/owner_vaults.py).
+# A backup-API copy in the owner_vaults lane (tests/owner_vaults.py).
 FIXTURE_VAULT = owner_vault("linear_algebra")
 
 
@@ -1150,7 +1150,7 @@ def test_sidecar_dont_know_retains_checkpoint_until_client_acknowledges(tmp_path
 
 
 def test_sidecar_submit_attempt_never_falls_back_to_codex_when_routed_ai_unavailable(tmp_path, monkeypatch):
-    # Plan-first transport T1 (owner, 2026-10-21): Codex is never a fallback.
+    # The plan-first transport: Codex is never a fallback.
     # A configured `fallback_provider = "codex"` is ignored: the
     # unavailable grading route asks the learner to grade and Codex gets nothing.
     from learnloop.ai import agent_harness
@@ -1550,7 +1550,7 @@ def test_sidecar_dialogue_microprobe_turn_flow(tmp_path):
 
     vault_root = tmp_path / "vault"
     paths = create_basic_vault(vault_root)
-    # D2a: the head opens no opening episode per new LO (mvp-0.11 placement); this test's
+    # The head opens no opening episode per new LO (mvp-0.11 placement); this test's
     # dialogue block needs the episode `initialize` cold-starts, so it keeps it with placement.initial_probes.
     append_config_toml(vault_root, "[placement]\ninitial_probes = true\n")
     repository = Repository(paths.sqlite_path)
@@ -1596,7 +1596,7 @@ def test_sidecar_dialogue_microprobe_turn_flow(tmp_path):
 def test_sidecar_feedback_exposes_probe_intervention_need(tmp_path):
     vault_root = tmp_path / "vault"
     create_basic_vault(vault_root)
-    # D2a: the head opens no opening episode per new LO (mvp-0.11 placement); this test's
+    # The head opens no opening episode per new LO (mvp-0.11 placement); this test's
     # intervention need (from the episode's unfamiliar posterior) needs the episode `initialize` cold-starts, so it keeps it with placement.initial_probes.
     append_config_toml(vault_root, "[placement]\ninitial_probes = true\n")
 
@@ -1646,8 +1646,8 @@ def test_sidecar_counts_queued_intervention_followups_in_session_summary(tmp_pat
     # An error-tagged miss (a self-graded zero tagged retrieval_failure, as the predecessors' "I don't know"
     # was tagged): a negative surprise that queues the intervention follow-up. From mvp-0.45 a miss's
     # follow-up is the follow-up workflow's (`followup.generate_and_serve`); from mvp-0.21 the follow-up
-    # must pay for its minutes (`voi_stopping.enabled`). Both off serve the predecessors exactly; goes
-    # with them in D7.
+    # must pay for its minutes (`voi_stopping.enabled`). Both off serve the predecessors exactly; this goes
+    # when those switches do.
     paths = create_basic_vault(vault_root)
     set_config_switch(vault_root, "followup.generate_and_serve", False)
     set_config_switch(vault_root, "voi_stopping.enabled", False)
@@ -2576,7 +2576,7 @@ def test_sidecar_get_facet_mastery_shape_on_fixture_vault(tmp_path):
             assert 0.0 <= lo["facetMastery"] <= 1.0
             seen_los.add(lo["id"])
         for item in facet["practiceItems"]:
-            # The difficulty label left the DTO (H6).
+            # The difficulty label left the DTO.
             assert set(item) == {"id", "title", "learningObjectId", "weight", "isProbe", "queued"}
             assert item["id"] in loaded.practice_items
             assert len(item["title"]) <= 80
@@ -2654,7 +2654,7 @@ def test_sidecar_get_knowledge_map_shape_on_fixture_vault(tmp_path):
         assert set(point["facets"]) <= set(item.evidence_facets)
         # Neighbors: true blended distances, ranked ascending, never self. The
         # fixture stores no item-text vectors, so every point keeps this basis
-        # (Slice 2 T7 cases live in test_knowledge_map_text_neighbors.py).
+        # (the text-neighbour cases live in test_knowledge_map_text_neighbors.py).
         assert point["neighborBasis"] == "facet_graph"
         neighbors = point["neighbors"]
         assert len(neighbors) == min(4, len(points) - 1)
@@ -2858,7 +2858,7 @@ def test_sidecar_set_grading_provider_switch_and_health(tmp_path):
     assert baseline["manualGrading"] is False
     assert baseline["gradingProviderOverride"] is None
     # Dropdown options ship with the health dto: configured providers + manual; never a Codex
-    # profile (plan-first transport T1, review F9; refused since refactor C4).
+    # profile (the plan-first transport refuses it).
     assert {"chatgpt", "deepseek_flash", "deepseek_pro", "manual"} <= set(baseline["availableGradingProviders"])
     assert not {"codex", "codex_low", "codex_medium"} & set(baseline["availableGradingProviders"])
     assert baseline["availableGradingProviders"][-1] == "manual"
@@ -2966,7 +2966,7 @@ def test_sidecar_set_grading_provider_rejects_unknown_provider(tmp_path):
 
 
 def test_sidecar_durable_ingest_batch_rpcs(tmp_path):
-    """The Source library + Batch progress RPCs (§6.3): registration, camelCase
+    """The Source library + Batch progress RPCs: registration, camelCase
     envelope, and the import batch/library round-trip."""
 
     vault_root = tmp_path / "vault"

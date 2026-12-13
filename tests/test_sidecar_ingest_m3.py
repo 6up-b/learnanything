@@ -1,5 +1,5 @@
-"""Sidecar contract for ING M3: outline, unit selection, acquisition preview,
-build plan, and consent-gated extraction repair (spec_source_ingestion_v2 §5.7)."""
+"""Sidecar contract for ingestion: outline, unit selection, acquisition preview,
+build plan, and consent-gated extraction repair."""
 
 from __future__ import annotations
 
@@ -145,7 +145,7 @@ def test_start_extraction_repair_requires_consent_over_sidecar(tmp_path):
 
 
 # --------------------------------------------------------------------------
-# ING M4: source-set CRUD + coverage over the sidecar (§4.3/§9.3)
+# Source-set CRUD + coverage over the sidecar
 # --------------------------------------------------------------------------
 
 

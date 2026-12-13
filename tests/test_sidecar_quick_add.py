@@ -1,4 +1,4 @@
-"""Sidecar contract for Quick add (spec_source_ingestion_v2 §1)."""
+"""Sidecar contract for Quick add."""
 
 from __future__ import annotations
 

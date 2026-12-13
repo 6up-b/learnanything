@@ -1,4 +1,4 @@
-"""The §3 B5 scoreboard (implementation_plan_v1.md items 4.1/4.3/4.4).
+"""The scoreboard.
 
 THE ONE RULE UNDER TEST. A metric with no data reports `unavailable`, never
 `0.0`. `harmful_write_rate`'s target IS ~0, so a rate over an empty denominator
@@ -74,7 +74,7 @@ def _belief(repository, belief_id: str, statement: str) -> str:
 
     `misconception_disposition_events` has an FK onto it, so a withdrawal cannot
     be recorded against an invented id — which is itself the scope guard working:
-    the A6 lifecycle only applies to beliefs the system actually holds.
+    the disposition lifecycle only applies to beliefs the system actually holds.
     """
 
     return repository.insert_misconception(
@@ -216,7 +216,7 @@ def test_board_is_the_frozen_b5_list_in_b5_order(tmp_path):
     report = scoreboard(vault, repository)
 
     assert [metric["name"] for metric in report["metrics"]] == list(B5_ORDER)
-    # B5's ordering argument: the two learner-denominated metrics lead, because a
+    # The ordering: the two learner-denominated metrics lead, because a
     # system can raise anchor accuracy while becoming slower and more
     # interrogative and every other row would report success.
     assert B5_ORDER[0] == "problems_to_first_unassisted_success"
@@ -234,8 +234,8 @@ def test_board_is_the_frozen_b5_list_in_b5_order(tmp_path):
     assert minutes["companion_of"] == "problems_to_first_unassisted_success"
 
 
-#: The one B5 metric that is a property of the ITEM POOL rather than of learner
-#: activity — §5.7: "independent dimensions the item pool can actually resolve,
+#: The one board metric that is a property of the ITEM POOL rather than of learner
+#: activity — "independent dimensions the item pool can actually resolve,
 #: vs facets declared". A vault with authored content but no attempts has a real
 #: measurement rank, so it is legitimately available on a fresh vault. Every
 #: other metric on the board is denominated in something the learner did.
@@ -394,8 +394,8 @@ def test_censored_learning_objects_are_reported_and_excluded_from_the_mean(tmp_p
 
     A learning object that never reaches a cold success is dropped from the mean
     — so the mean would IMPROVE as the system got worse unless the censored count
-    rides alongside it. This is precisely what B5 means by
-    `problems_to_first_unassisted_success` being "the only one that fails when the system gets
+    rides alongside it. This is precisely why
+    `problems_to_first_unassisted_success` is "the only one that fails when the system gets
     more accurate *and* more annoying": without the censored count it would not
     fail either.
     """
@@ -488,7 +488,7 @@ def test_self_reports_are_not_problems_served(tmp_path):
 def test_harmful_write_rate_counts_a_surfaced_then_withdrawn_belief(tmp_path):
     """The definition this module chose: the harm is in the TELLING.
 
-    B5: "Being told something false about your own mind, with confidence, is
+    "Being told something false about your own mind, with confidence, is
     worse than silence." So the numerator is beliefs the learner SAW and that
     were later withdrawn as false.
     """
@@ -551,9 +551,9 @@ def test_zero_over_empty_and_zero_over_two_are_different_findings(tmp_path):
 
 
 def test_supersession_is_not_harm_and_is_reported_separately(tmp_path):
-    """A6 defines `superseded` as "a better-supported diagnosis replaced it".
+    """The disposition lifecycle defines `superseded` as "a better-supported diagnosis replaced it".
 
-    Counting refinement as harm would penalise exactly the behaviour A6 exists to
+    Counting refinement as harm would penalise exactly the behaviour the lifecycle exists to
     encourage, so it is excluded from the numerator and published on its own.
     """
 
@@ -604,7 +604,7 @@ def test_a_belief_never_surfaced_is_not_a_harmful_write(tmp_path):
 
 
 def test_harmful_write_rate_reports_both_arms(tmp_path):
-    """B5's wording picks the surfaced arm; the adjudicated arm still rides along.
+    """The metric's definition picks the surfaced arm; the adjudicated arm still rides along.
 
     They answer different questions over different samples, and a single number
     would hide whichever was worse.
@@ -773,7 +773,7 @@ def test_cells_cleared_per_question_divides_by_questions_served(tmp_path, monkey
     assert metric.availability == "available"
     assert metric.detail["contract_cells"] == 2
     # `retrieval` accrued mass from the two attempts; nothing observes the facet
-    # at `coordination`, which is §5.8.2's unreachable-integration shape.
+    # at `coordination`, which is the unreachable-integration shape.
     assert metric.detail["cells_covered"] == 1
     assert metric.numerator == 1
     assert metric.denominator == 2
@@ -788,7 +788,7 @@ def test_cells_cleared_per_question_divides_by_questions_served(tmp_path, monkey
 def test_certification_metrics_require_an_explicit_replay(tmp_path):
     """Opt-in, and unavailable rather than approximated when not opted into.
 
-    §5.8.1: "Replaying a prefix of the attempts does not produce a prefix of the
+    "Replaying a prefix of the attempts does not produce a prefix of the
     state." There is no cheap faithful answer, so the default arm says so instead
     of substituting something that is not regret.
     """
@@ -1012,8 +1012,8 @@ def _link_grading_run(repository: Repository, attempt_id: str, run_id: str) -> N
 def test_probe_action_change_rate_says_no_probes_administered(tmp_path):
     """Not "probes never change anything", which is what a 0.0 would assert.
 
-    Migration 130's writer only became reachable when Stage 2.1 landed a
-    probe-candidate producer, so current vaults have no rows at all.
+    Migration 130's writer is reachable only through a probe-candidate
+    producer, so a vault can have no rows at all.
     """
 
     _vault_obj, repository, _paths = _vault(tmp_path)
@@ -1081,14 +1081,14 @@ def test_planted_side_absent_reports_no_producer_not_zero_overlap(tmp_path):
     assert metric.availability == "no_producer"
     assert metric.value is None
     assert metric.detail["planted_labels"] is None
-    # The adjudicated side is live and counted, so Stage 7 can see what it joins to.
+    # The adjudicated side is live and counted, so a planted-truth simulation can see what it joins to.
     assert metric.detail["adjudicated_labels"] == 1
 
 
 def test_agreement_is_computed_once_a_planted_side_exists(tmp_path, monkeypatch):
     """The scaffold is a real producer, not a stub that raises.
 
-    Stage 7 only has to fill `planted_ground_truth`; the comparison already works.
+    A planted-truth simulation only has to fill `planted_ground_truth`; the comparison already works.
     """
 
     from learnloop.diagnosis import scoreboard as board
@@ -1139,7 +1139,7 @@ def test_agreement_is_computed_once_a_planted_side_exists(tmp_path, monkeypatch)
 def test_false_certification_rate_is_composed_from_item_4_2(tmp_path):
     """Composed from `certification_cold_probe`, and never 0.0 over zero probes.
 
-    Meas §5.7 calls this "the only number that licenses any speed claim", so the
+    It is "the only number that licenses any speed claim", so the
     board must not grow a second definition of it — and on an unprobed vault it
     must refuse rather than reporting the strongest possible claim by accident.
     """
@@ -1253,7 +1253,7 @@ def test_adjudication_metrics_are_composed_not_recomputed(tmp_path, monkeypatch)
     assert by_name["repair_class_match_rate"]["value"] == round(3 / 6, 6)
     assert by_name["abstention_precision"]["value"] == round(2 / 3, 6)
     assert by_name["abstention_recall"]["value"] == round(2 / 3, 6)
-    # B5 requires the grading-prompt-version x grader-model slice, so the board
+    # The metric is defined per grading-prompt-version x grader-model slice, so the board
     # must ask for it rather than pooling.
     assert {"group_by": "version"} in calls
     assert by_name["first_divergence_anchor_accuracy"]["detail"]["groups"] == [
@@ -1324,7 +1324,7 @@ def test_measurement_rank_is_composed_from_identifiability(tmp_path, monkeypatch
     monkeypatch.setattr(identifiability, "measurement_rank", fake)
     metric = board.measurement_rank_metric(vault)
     assert seen, "the board did not call identifiability.measurement_rank"
-    # §5.8.2's published figure: 14 of 39 = 0.36.
+    # The reference figure: 14 of 39 = 0.36.
     assert metric.numerator == 14
     assert metric.denominator == 39
     assert metric.value == round(14 / 39, 6)

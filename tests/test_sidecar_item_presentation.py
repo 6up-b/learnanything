@@ -1,10 +1,8 @@
-"""The shared §3.A2/§3.A3 presentation payload, and its two consumers.
+"""The shared presentation payload of error hunts and laddered stems, and its two consumers.
 
-Spec: ``spec_measurement_efficiency_v1.md`` §3.A2/§3.A3, and the Stage 6
-adversarial review that found error hunts and laddered stems authored, gated,
-stored and audited — with no renderer, so
-``learnloop.substrate.instrument_serving`` had to
-keep them out of the queue entirely.
+Error hunts and laddered stems can be authored, gated, stored and audited —
+but with no renderer ``learnloop.substrate.instrument_serving`` has to keep
+them out of the queue entirely.
 
 What is tested here is not "the field exists". It is the three properties that,
 if any one of them slips, put the defect back:
@@ -100,7 +98,7 @@ def test_an_error_hunt_carries_the_worked_solution_it_asks_the_learner_to_repair
 
 
 def test_the_error_hunt_label_never_declares_that_there_is_an_error(ctx):
-    """§3.A3 forbids declaring the error count, and the CLEAN rotation is what
+    """An error hunt never declares its error count, and the CLEAN rotation is what
     kills the "there is always an error" strategy. A caption reading "find the
     mistakes" would leak both — over a clean solution it would also be false."""
 
@@ -251,7 +249,7 @@ def _to_camel(value):
 
 
 # ---------------------------------------------------------------------------
-# A1: the authored observation contract reaches the app
+# The authored observation contract reaches the app
 # ---------------------------------------------------------------------------
 
 

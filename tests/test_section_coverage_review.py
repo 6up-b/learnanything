@@ -1,5 +1,5 @@
-"""Curriculum C0a, Codex review (docs/reviews/curriculum-c0a-section-coverage-codex-review.md):
-the negative tests for F1-F7 and F9 (F8 is in test_section_coverage_rpcs.py).
+"""Section coverage: the negative tests for the defects recorded in
+docs/reviews/curriculum-c0a-section-coverage-codex-review.md (one more is in test_section_coverage_rpcs.py).
 
 Every model and embedder is a fake; no test reaches a network.
 """
@@ -64,7 +64,7 @@ class HookedJudge(CoverageJudgeFake):
         return answer
 
 
-# -- F1: protection that changes during a job -----------------------------------------------------
+# -- protection that changes during a job ---------------------------------------------------------
 
 
 def test_f1_protection_marked_during_the_call_keeps_nothing(vault_paths):
@@ -119,7 +119,7 @@ def test_f1_a_batch_reads_protection_again_before_each_lo(vault_paths, tmp_path)
     assert all(row["section_id"] != "lay_char" for row in _rows(repository, "lo_char"))
 
 
-# -- F2: query embeddings inside the command's caps ------------------------------------------------
+# -- query embeddings inside the command's caps ----------------------------------------------------
 
 
 def test_f2_query_embeddings_are_held_to_the_curriculum_caps(tmp_path):
@@ -149,7 +149,7 @@ def test_f2_the_dry_run_estimates_the_query_embeddings(tmp_path):
     assert embedder.calls == [] and table_counts(repository) == before
 
 
-# -- F3: a failed Qwen query keeps the deep search ---------------------------------------------------
+# -- a failed Qwen query keeps the deep search -------------------------------------------------------
 
 
 def test_f3_a_failed_qwen_query_still_searches_deep(tmp_path, monkeypatch):
@@ -177,7 +177,7 @@ def test_f3_a_failed_qwen_query_still_searches_deep(tmp_path, monkeypatch):
     assert len(embedder.calls) == 1  # one attempt for the LO, never one per source
 
 
-# -- F4: a state judged before is current again --------------------------------------------------------
+# -- a state judged before is current again ------------------------------------------------------------
 
 
 def test_f4_returning_to_a_judged_state_reads_its_rows_again(vault_paths):
@@ -196,7 +196,7 @@ def test_f4_returning_to_a_judged_state_reads_its_rows_again(vault_paths):
     assert rows and ("ext_book", BOOK_EIGEN) in rows
 
 
-# -- F5: the role proposals survive a crash ------------------------------------------------------------
+# -- the role proposals survive a crash ----------------------------------------------------------------
 
 
 def test_f5_a_crash_before_the_proposals_is_recovered_without_a_call(vault_paths, monkeypatch):
@@ -224,7 +224,7 @@ def test_f5_a_crash_before_the_proposals_is_recovered_without_a_call(vault_paths
     assert all(isinstance(entry.get("passages"), list) for entry in rationales)
 
 
-# -- F6: a kept relation names its own pair ----------------------------------------------------------
+# -- a kept relation names its own pair --------------------------------------------------------------
 
 
 def test_f6_kept_relations_join_only_their_own_endpoints(vault_paths, monkeypatch):
@@ -246,7 +246,7 @@ def test_f6_kept_relations_join_only_their_own_endpoints(vault_paths, monkeypatc
     assert kept[char.key][0]["relations"] == []  # kept together, but no relation joins it to the origin
 
 
-# -- F7: the read API stays read-only with embeddings on -------------------------------------------------
+# -- the read API stays read-only with embeddings on -----------------------------------------------------
 
 
 def test_f7_the_search_fallback_embeds_and_logs_nothing(tmp_path, monkeypatch):
@@ -263,7 +263,7 @@ def test_f7_the_search_fallback_embeds_and_logs_nothing(tmp_path, monkeypatch):
     assert embedder.calls == [] and table_counts(repository) == before
 
 
-# -- F9: a subscription run reports its token-based estimate ---------------------------------------------
+# -- a subscription run reports its token-based estimate -------------------------------------------------
 
 
 def test_f9_a_subscription_run_reports_tokens_and_estimated_dollars(tmp_path):
@@ -275,7 +275,7 @@ def test_f9_a_subscription_run_reports_tokens_and_estimated_dollars(tmp_path):
     assert usage["marginal_usd"] == 0.0
 
 
-# -- Re-review F1: source-set protection read afresh (the CLI) and generation-bound (the sidecar) ------
+# -- source-set protection read afresh (the CLI) and generation-bound (the sidecar) --------------------
 
 
 def _make_exam(paths, source_id="src_lay"):
@@ -390,7 +390,7 @@ def test_rr_f1_a_reload_published_during_the_protection_read_is_never_admitted(v
         assert judge.calls == 0  # nothing was sent under the replaced snapshot
 
 
-# -- Re-review F10: the role proposals and the rows commit together ----------------------------------------
+# -- the role proposals and the rows commit together -------------------------------------------------------
 
 
 def test_rr_f10_a_crash_after_the_proposals_is_recovered_from_the_ledger(vault_paths, monkeypatch):
@@ -414,7 +414,7 @@ def test_rr_f10_a_crash_after_the_proposals_is_recovered_from_the_ledger(vault_p
     assert _rows(repository) and {entry["judge"] for entry in _proposals(repository)} == {"section_coverage_judge"}
 
 
-# -- Landing F1 (final verify, reopened): a nonempty but invalid source_sets.yaml ------------------
+# -- a nonempty but invalid source_sets.yaml -------------------------------------------------------
 #
 # The loader turns a source-sets file it cannot parse or validate into a `yaml:invalid` issue and NO
 # source sets; such a load still "settles" (its files did not change under it). Exam protection lives

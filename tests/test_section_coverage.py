@@ -1,4 +1,4 @@
-"""Curriculum C0a: section coverage and reader.correspondents (spec_deliverable_curriculum_v1 §6, §9, §12.3).
+"""The curriculum's section coverage and reader.correspondents.
 
 Every model is a fake (``CoverageJudgeFake``); no test reaches a network.
 """
@@ -105,7 +105,7 @@ def test_one_listwise_judgment_writes_one_row_per_candidate_and_caches(vault_pat
 
 
 def test_no_exam_or_held_out_text_reaches_the_judge(vault_paths):
-    """G-C1: the exam source's question and the held-out unit's text are sentinels."""
+    """The exam source's question and the held-out unit's text are sentinels."""
 
     paths, repository = vault_paths
     vault = load_vault(paths.root)

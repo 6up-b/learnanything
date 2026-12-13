@@ -1,4 +1,4 @@
-"""Curriculum C0a's RPCs and CLI: reader.correspondents, curriculum.coverage_correct, the kill switch, and
+"""Section coverage's RPCs and CLI: reader.correspondents, curriculum.coverage_correct, the kill switch, and
 `learnloop curriculum cover`.
 
 Every model is a fake; nothing leaves 127.0.0.1.

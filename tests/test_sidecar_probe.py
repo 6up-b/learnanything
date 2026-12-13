@@ -1,4 +1,4 @@
-"""Sidecar probe-episode contract (spec_probe_eig_redesign.md §5.8/§12)."""
+"""Sidecar probe-episode contract."""
 
 from __future__ import annotations
 
@@ -43,11 +43,11 @@ def test_probe_contract_inactive_without_episode(tmp_path):
 
 
 def test_probe_contract_requires_grading_provider_and_parks_episode(tmp_path):
-    # §5.8: under a manual/self-grading provider no qualifying observation may
-    # be SERVED — the contract refuses and the episode parks (test 33, serve side).
+    # Under a manual/self-grading provider no qualifying observation may
+    # be SERVED — the contract refuses and the episode parks (the serve side).
     vault_root = tmp_path / "vault"
     paths = create_basic_vault(vault_root)
-    # D2a: the head opens no opening episode per new LO (mvp-0.11 placement) and ignores a pristine
+    # The head opens no opening episode per new LO (mvp-0.11 placement) and ignores a pristine
     # one; this test of an open episode's RPC keeps it with placement.initial_probes.
     append_config_toml(vault_root, "[placement]\ninitial_probes = true\n")
     repository = Repository(paths.sqlite_path)
@@ -103,11 +103,11 @@ def test_stop_probe_diagnosing_converts_episode(tmp_path):
 
 
 def test_get_next_probe_item_reflects_the_open_episode(tmp_path):
-    # §5.7 continuity: the peek the Tauri UI uses to jump between observations
+    # Continuity: the peek the Tauri UI uses to jump between observations
     # without a visible queue round-trip.
     vault_root = tmp_path / "vault"
     paths = create_basic_vault(vault_root)
-    # D2a: the head opens no opening episode per new LO (mvp-0.11 placement) and ignores a pristine
+    # The head opens no opening episode per new LO (mvp-0.11 placement) and ignores a pristine
     # one; this test of an open episode's RPC keeps it with placement.initial_probes.
     append_config_toml(vault_root, "[placement]\ninitial_probes = true\n")
     repository = Repository(paths.sqlite_path)
