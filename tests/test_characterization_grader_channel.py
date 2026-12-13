@@ -1,4 +1,5 @@
-"""Characterization tests (P0.0, spec_p0_measurement_correctness.md §2): pin current behavior; these tests document reality, not desired behavior. When P0.x intentionally changes behavior, update these tests in the same commit and note the change."""
+"""Characterization tests: pin current behavior; these tests document reality, not desired behavior. When a change
+intentionally changes behavior, update these tests in the same commit and note the change."""
 
 from __future__ import annotations
 
@@ -22,7 +23,7 @@ from learnloop.diagnosis.probe_families import (
 
 
 def test_ordinal_vocabulary_table_exact_values():
-    # §9.3 canonical ordinal table: the exact anchors compiled from authored
+    # The canonical ordinal table: the exact anchors compiled from authored
     # ordinal words before per-row normalization.
     assert ORDINAL_VOCABULARY == {
         "dominant": 0.60,
@@ -44,7 +45,7 @@ def test_default_conditional_pseudo_count_is_eight():
 
 
 def test_grader_channel_reliability_constants():
-    # §7.6 fixed symmetric grader channels: one reliability per policy.
+    # Fixed symmetric grader channels: one reliability per policy.
     assert GRADER_CHANNEL_RELIABILITY == {
         "diagnostic_microprobe_v1": 0.90,
         "diagnostic_longform_v1": 0.80,

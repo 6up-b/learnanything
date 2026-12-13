@@ -92,7 +92,7 @@ def workspace(tmp_path):
 
 def _client(server, **profile) -> ChatGPTPlanProviderClient:
     # Tools mode unless a test asks otherwise: most tests here exercise the
-    # function-call rounds (inline is the profile default since plan-first T1).
+    # function-call rounds (inline is the profile default).
     settings = {"model": "gpt-test-fast", "base_url": server.base_url, "timeout_seconds": 10,
                 "workspace_mode": "tools", **profile}
     return ChatGPTPlanProviderClient("chatgpt", ChatGPTPlanProviderConfig(**settings))
@@ -422,7 +422,7 @@ def test_inline_mode_sends_every_file_and_records_every_file(server, workspace):
 
 
 def test_inline_mode_serves_a_workspace_over_its_budget_in_tools_mode(server, workspace):
-    """Plan-first transport T1 (orchestrator decision): inline is the default; an
+    """Inline is the default; an
     export too large to inline is served by function calls, each round its own
     admitted request, instead of being refused."""
 
@@ -430,7 +430,7 @@ def test_inline_mode_serves_a_workspace_over_its_budget_in_tools_mode(server, wo
     server.replies.extend([Reply(events=tool_call_events([_read("INDEX.md")], response_id="r1")),
                            Reply(events=ANSWER)])
     # The default inline mode (workspace_mode not written): an explicit "inline" is
-    # honoured as written and refuses instead (plan-first transport T1, review F7).
+    # honoured as written and refuses instead.
     explicit = _client(server, workspace_mode="inline", max_workspace_chars=10_000)
     with pytest.raises(AIProviderUnavailable, match="max_workspace_chars"):
         _ask(explicit, workspace)
@@ -551,7 +551,7 @@ def test_the_plan_serves_a_workspace_and_takes_the_callers_deadline(server, tmp_
 
 
 def test_a_paused_plan_never_falls_back_to_codex(server, tmp_path, monkeypatch):
-    """Plan-first transport T1 (owner, 2026-10-21): Codex is never a fallback;
+    """Codex is never a fallback;
     a paused plan reports unavailable (and asks about OpenRouter when one is
     configured: tests/test_plan_first_transport.py)."""
 
@@ -604,7 +604,7 @@ def test_the_profile_validates_its_workspace_settings():
         ChatGPTPlanProviderConfig(model="m", max_tool_rounds=0)
     profile = ChatGPTPlanProviderConfig(model="m")
     assert (profile.workspace_mode, profile.max_tool_rounds, profile.max_entry_chars,
-            profile.max_workspace_chars) == ("inline", 16, 24_000, 400_000)  # inline since plan-first T1
+            profile.max_workspace_chars) == ("inline", 16, 24_000, 400_000)  # inline by default
 
 
 def test_the_workspace_never_reaches_outside_its_root(tmp_path):

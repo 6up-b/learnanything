@@ -1,9 +1,9 @@
-"""P3 slice 3 -- commitment arcs + depth authorization (spec §10, §15.6.1).
+"""Commitment arcs + depth authorization.
 
-Arcs compose the LANDED P1 commitment/depth substrate: they record achieved stages
+Arcs compose the commitment/depth substrate: they record achieved stages
 and request AT MOST ONE reviewed inside-envelope transition, never creating an edge,
 widening an envelope, or transferring scheduling state across a fork. hold/suggest
-never auto-activate; auto_within_envelope (U-018 gate on) activates exactly one edge.
+never auto-activate; auto_within_envelope (its gate on) activates exactly one edge.
 """
 
 from __future__ import annotations
@@ -61,7 +61,7 @@ def test_arc_pins_depth_and_maps_stages(repo):
 
 
 def test_project_arc_rebuilds_deterministically(repo):
-    # F7: a real §15.10 rebuild -- corrupt the durable arc log with spurious rows and
+    # A real rebuild -- corrupt the durable arc log with spurious rows and
     # assert the re-projection equals the pre-corruption head (not f(x) == f(x)).
     cid = _commitment(repo)
     arc = ARC.create_arc(repo, commitment_id=cid, source_id="src1", clock=CLOCK)
@@ -110,7 +110,7 @@ def test_auto_within_envelope_activates_exactly_one_edge_and_prior_stays_reached
     assert out["committed"] is True
     kinds = [e["kind"] for e in repo.commitment_arc_events(arc["arc_id"])]
     assert kinds.count("transition_committed") == 1  # exactly one
-    # Prior milestone stays visibly reached after progression (§15.6.1).
+    # Prior milestone stays visibly reached after progression.
     proj = ARC.project_arc(repo, arc_id=arc["arc_id"])
     assert "comprehend" in proj["reached_stages"]
     cevents = [e["kind"] for e in repo.commitment_events_for(cid)]
@@ -192,13 +192,13 @@ def test_advance_is_idempotent_on_decision_receipt(repo, live):
     events = repo.commitment_arc_events(arc["arc_id"])
     stage_events = [e for e in events if e["kind"] == "stage_reached"]
     assert len(stage_events) == 1  # replayed decision receipt is a no-op
-    # F5: the transition event is receipt-keyed too -- replay appends nothing new.
+    # The transition event is receipt-keyed too -- replay appends nothing new.
     transition_events = [e for e in events if e["kind"] in ("transition_committed", "transition_requested")]
     assert len(transition_events) == 1
 
 
 def test_shrink_envelope_rejects_widening(repo):
-    # F4 regression: a "shrink" that actually adds authorization on a dimension
+    # A "shrink" that actually adds authorization on a dimension
     # is rejected, naming the offending dimension. The _commitment helper
     # establishes {capability_additions: [procedure_execution]} via a confirmed
     # (allow_widen) successor; attempting to add a NEW capability through shrink
@@ -215,7 +215,7 @@ def test_shrink_envelope_rejects_widening(repo):
 
 
 def test_shrink_envelope_allows_genuine_contraction(repo):
-    # F4 regression (shrink direction): a real contraction still succeeds.
+    # The shrink direction: a real contraction still succeeds.
     cid = _commitment(repo)
     arc = ARC.create_arc(repo, commitment_id=cid, clock=CLOCK)
     out = ARC.shrink_envelope(

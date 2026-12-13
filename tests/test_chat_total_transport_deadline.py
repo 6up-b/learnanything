@@ -1,17 +1,15 @@
-"""Reader follow-ups (Nov 1), item 4: an enforced TOTAL transport deadline in the
-OpenAI-compatible chat adapter. Closes RW6b part 2's open item 1 (final verify F3,
-ruling R3: "an abortable total transport deadline is an open item for the AI
-transport layer"; ``docs/reviews/reader-rw6b-p2-digest-card.md``).
+"""An enforced TOTAL transport deadline in the OpenAI-compatible chat adapter
+(``docs/reviews/reader-rw6b-p2-digest-card.md`` records why the digest card needs one).
 
 The SDK's ``timeout`` is httpx's per network operation, so a server that dribbles
-bytes held a request open past it. Each physical request now has a total
+bytes could hold a request open past it. Each physical request has a total
 deadline enforced in the transport itself: every network operation (connect,
 TLS, upload, response headers and body) is bounded by the deadline's remaining
 time, in the calling thread. When the adapter raises, the request's transport
-work is over (Codex review F2: the earlier worker-thread design abandoned a
-request whose headers had not arrived, leaving it running while a retry or a
-successor could send again). reader_digest's narration lease is that enforced
-bound plus the claims' liveness margin.
+work is over (a worker-thread design would abandon a request whose headers had
+not arrived, leaving it running while a retry or a successor could send again).
+reader_digest's narration lease is that enforced bound plus the claims' liveness
+margin.
 
 Everything runs through the real adapter, the real ``openai`` SDK, httpx and
 httpcore's HTTP/1.1 over a fake socket (a network backend that honours each
@@ -255,9 +253,9 @@ def test_rw6b2_f3_a_dribbling_response_is_aborted_at_the_total_deadline(monkeypa
 
 
 def test_f2_delayed_response_headers_are_cancelled_at_the_deadline_not_abandoned(monkeypatch, fake_network):
-    """Codex review F2: headers dribbled within each read timeout but past the
-    total deadline. Before, the caller gave up while the request kept running
-    on its worker (no response stream had been registered to close)."""
+    """Headers dribbled within each read timeout but past the total deadline:
+    the request stops when the caller gives up, rather than running on in a
+    worker with no response stream registered to close."""
 
     body = _completion(Answer(text="ok").model_dump_json())
     head, _ = _http_response(body)
@@ -311,7 +309,7 @@ def test_f2_the_deadline_is_armed_on_the_sdks_own_http_client(monkeypatch):
     assert client._enforce_deadline
     pool = client._client._client._transport._pool
     assert isinstance(pool._network_backend, OC._DeadlineNetworkBackend)
-    # Codex re-review F2: the plain stream whose partial sends the deadline bounds one by one.
+    # The plain stream whose partial sends the deadline bounds one by one.
     import httpcore._backends.sync as sync_backend
 
     assert OC._SYNC_STREAM is sync_backend.SyncStream
@@ -350,7 +348,7 @@ def test_rw6b2_f3_a_dribbling_narration_request_ends_inside_its_lease_and_publis
     vault = load_vault(vault.root)
     body = _completion(json.dumps({"narrative": "You read.", "cited_event_ids": []}))
     head, _ = _http_response(body)
-    # Headers dribbled past the deadline (Codex review F2's case), each byte inside the read timeout.
+    # Headers dribbled past the deadline, each byte inside the read timeout.
     server = fake_network(FakeServer(body, head_every=5.0 / len(head)))
     client = _client(monkeypatch, timeout=600, name="deadline_digest")
     route = RN.NarrativeRoute(vault, repo, client=client, envelope=None)
@@ -371,7 +369,7 @@ def test_rw6b2_f3_a_dribbling_narration_request_ends_inside_its_lease_and_publis
         assert sock.closed_at - started < bound + SLACK < lease
 
 
-# -- Codex re-review F2: partial socket sends inside one httpcore write ------------------------------
+# -- partial socket sends inside one httpcore write --------------------------------------------------
 
 
 class PartialSendSocket:
@@ -482,10 +480,10 @@ def test_f2_rereview_a_prompt_upload_in_partial_sends_completes_unchanged(monkey
 
 
 def test_f2_rereview_partial_sends_inside_one_write_are_bounded_by_the_total_deadline(monkeypatch):
-    """Codex re-review F2: the deadline bounded a whole ``SyncStream.write``
+    """The defect: the deadline bounded a whole ``SyncStream.write``
     once, and httpcore set that same timeout before every partial send inside
     it, so a slow peer kept the upload going past the deadline (1 s deadline
-    returned after 2.21 s, 16 sends after expiry). Every partial send is now
+    returned after 2.21 s, 16 sends after expiry). Every partial send is
     bounded by the deadline's remaining time: none starts after it."""
 
     import httpcore._sync.connection_pool as pool_module
@@ -516,19 +514,19 @@ def test_f2_rereview_partial_sends_inside_one_write_are_bounded_by_the_total_dea
     assert len(sock.sends) == sent, "the upload kept running after the adapter returned"
 
 
-# -- Reader follow-ups Nov 1b, item 3: no environment proxy on the metered adapter ----------------
+# -- no environment proxy on the metered adapter --------------------------------------------------
 
 PROXY_VARIABLES = ("HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy", "ALL_PROXY", "all_proxy")
 
 
 @pytest.mark.parametrize("scheme, port", [("https", 443), ("http", 80)])
 def test_nov1_r1_an_environment_proxy_no_longer_routes_metered_calls(monkeypatch, fake_network, scheme, port):
-    """Reader follow-ups Nov 1, ruling R1 (F2 remainder): under an
-    environment HTTPS proxy the SDK's httpx client sent metered calls through
+    """Under an environment HTTPS proxy the SDK's httpx client would send
+    metered calls through
     the proxy, where a TLS-in-TLS read loops ``recv`` under one timeout
     (outside the total deadline's per-operation bound). The adapter's client
-    no longer trusts the environment (``trust_env=False``; LearnLoop has no
-    proxy setting of its own), so HTTPS_PROXY no longer routes metered calls:
+    does not trust the environment (``trust_env=False``; LearnLoop has no
+    proxy setting of its own), so HTTPS_PROXY does not route metered calls:
     they connect straight to the provider, under the deadline."""
 
     for name in ("NO_PROXY", "no_proxy"):

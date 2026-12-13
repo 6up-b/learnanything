@@ -1,8 +1,8 @@
-"""Refactor E2: the objective router's choice called with plain values, no vault, database or clock.
+"""The objective router's choice called with plain values, no vault, database or clock.
 
-``router_objective.choose.choose`` is the boundary's decision: the failed policies and where their share goes (IH5),
-the effective weights, the mix's draw, the stop coin on its own uniform after the mix's (RO5), the rule code and
-sentence of what is served, the rationale guard and the why; ``decision_record`` is the decision's own record (L6).
+``router_objective.choose.choose`` is the boundary's decision: the failed policies and where their share goes,
+the effective weights, the mix's draw, the stop coin on its own uniform after the mix's, the rule code and
+sentence of what is served, the rationale guard and the why; ``decision_record`` is the decision's own record.
 Each test builds ``ChoiceInputs`` from literals; a seed that lands a draw where a test needs it is found by trying seeds, never by
 patching the draw.
 """
@@ -88,7 +88,7 @@ def test_a_block_with_no_code_has_no_rule_and_the_staged_pick_keeps_the_plans_wh
     assert (choice.why, choice.why_kind) == ("The plan's own why.", "computed")
 
 
-# -- IH5's failure share ----------------------------------------------------------------------------------------
+# -- the failed policies' share ---------------------------------------------------------------------------------
 
 
 def test_a_failed_llm_policys_share_goes_to_the_numeric_policy_with_the_switch_on():
@@ -137,7 +137,7 @@ def test_a_one_hot_mix_is_served_with_propensity_one():
     assert choice.drawn.deterministic and choice.propensity == 1.0 and choice.served == "repair:a"
 
 
-# -- RO5's coin: the mix's draw, then the coin's own uniform ------------------------------------------------------
+# -- the stop coin: the mix's draw, then the coin's own uniform ---------------------------------------------------
 
 
 COIN = dict(stop_rate=0.45, session_minutes=12.0, availability=AVAILABILITY)

@@ -113,7 +113,7 @@ class TestSoftScoreLane:
         assert soft.logit_mean < hard.logit_mean  # softer outcome moves less
 
     def test_channel_doubt_never_inverts_direction_on_easy_items(self):
-        """P1 (mean-preserving lane): with y kept at the raw fraction and channel
+        """Mean-preserving lane: with y kept at the raw fraction and channel
         doubt entering only through interpretation_variance, a perfect score can
         never move mastery DOWN — not even on a very easy item where predicted
         correctness exceeds the old soft-y ceiling (the 0.75→0.74 regression)."""

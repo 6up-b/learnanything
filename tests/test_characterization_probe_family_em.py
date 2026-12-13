@@ -1,6 +1,6 @@
-"""Characterization tests (P0.0, spec_p0_measurement_correctness.md §2): pin current behavior;
-these tests document reality, not desired behavior. When P0.x intentionally changes behavior,
-update these tests in the same commit and note the change.
+"""Characterization tests: pin current behavior; these tests document reality, not desired
+behavior. When a change intentionally changes behavior, update these tests in the same commit
+and note the change.
 
 Target: probe-family real-learner calibration in
 ``learnloop.diagnosis.probe_families.record_real_observation_counts`` and its readers
@@ -167,7 +167,7 @@ def test_real_learner_write_does_not_promote_or_touch_synthetic_gate(tmp_path):
         clock=_clock(),
     )
 
-    # No synthetic_gate row is created by the real-learner path (§9.6 separation).
+    # No synthetic_gate row is created by the real-learner path (the two sources stay apart).
     assert (
         repository.probe_family_calibration(
             FAMILY, VERSION, evidence_source="synthetic_gate", grader_version=GRADER

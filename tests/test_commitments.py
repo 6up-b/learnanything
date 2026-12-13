@@ -1,4 +1,4 @@
-"""P1 step 1 -- durable commitments (spec_p1_shared_substrate §3.1, §3.2, §9.1)."""
+"""Durable commitments."""
 
 from __future__ import annotations
 
@@ -37,7 +37,7 @@ def _create(repo, action="select_exemplar", **over):
     return C.create_commitment(repo, **kwargs)
 
 
-# --- §9.1 invariant 4: passive action cannot commit --------------------------
+# --- passive action cannot commit --------------------------------------------
 
 @pytest.mark.parametrize("action", ["highlight", "read", "ask", "shown_proposal", "browse"])
 def test_passive_action_cannot_create_commitment(repo, action):
@@ -53,12 +53,12 @@ def test_each_commit_action_creates(repo, action):
     assert commitment.created is True
     assert commitment.created_action == action
     assert commitment.head.version == 1
-    # A depth policy/envelope is proposed at creation (§3.1).
+    # A depth policy/envelope is proposed at creation.
     assert commitment.head.depth_policy_version_id is not None
     assert commitment.head.depth_envelope_version_id is not None
 
 
-# --- idempotency + merge candidate (§3.1) ------------------------------------
+# --- idempotency + merge candidate -------------------------------------------
 
 def test_idempotent_on_client_key(repo):
     first = _create(repo, client_idempotency_key="k1")
@@ -68,9 +68,9 @@ def test_idempotent_on_client_key(repo):
 
 
 def test_idempotency_key_race_yields_one_commitment(repo):
-    # B6 regression. Pre-fix there was no DB backstop: two concurrent creates with the
-    # same client key could both pass the service-level SELECT (each sees no existing
-    # row) and INSERT two commitments. The migration-080 partial UNIQUE index + the
+    # Without a DB backstop, two concurrent creates with the same client key could
+    # both pass the service-level SELECT (each sees no existing row) and INSERT two
+    # commitments. The migration-080 partial UNIQUE index + the
     # IntegrityError->re-load-winner path collapse them to exactly one.
     import threading
 
@@ -181,8 +181,8 @@ def test_depth_envelope_change_forces_version_bump(repo):
 
 
 def test_noop_depth_policy_change_short_circuits(repo):
-    # B8 regression. Re-applying the SAME resolved policy version must not bump the
-    # version or fire a typed event (A.3 fires only on a real change to the active id).
+    # Re-applying the SAME resolved policy version must not bump the version or fire
+    # a typed event (it fires only on a real change to the active id).
     commitment = _create(repo, action="help_me_remember")
     body = {"policy": "auto_within_envelope", "note": "same"}
     C.change_depth_policy(repo, commitment_id=commitment.id, policy="auto_within_envelope",
@@ -198,7 +198,7 @@ def test_noop_depth_policy_change_short_circuits(repo):
 
 
 def test_noop_depth_envelope_change_short_circuits(repo):
-    # B8 regression: identical envelope bounds/edges -> same envelope id -> no-op.
+    # Identical envelope bounds/edges -> same envelope id -> no-op.
     commitment = _create(repo)
     C.change_depth_envelope(repo, commitment_id=commitment.id, bounds={"capabilities": ["retrieval"]},
                             allow_widen=True, clock=CLOCK)
@@ -224,12 +224,12 @@ def test_milestone_reached_does_not_bump_version(repo):
 # --- target removal appends successor, preserves mapped observations ---------
 
 
-# --- disposition projection incl. test_me_later -> satisfied (§3.1) ----------
+# --- disposition projection incl. test_me_later -> satisfied -----------------
 
 def test_test_me_later_starts_pending_then_satisfied(repo):
     commitment = _create(repo, action="test_me_later", depth_preset="keep_in_touch")
     assert commitment.disposition == "one_check_pending"
-    # A hold_at_target policy is the §10 launch default for test_me_later.
+    # A hold_at_target policy is the launch default for test_me_later.
     result = C.satisfy_single_check(repo, commitment_id=commitment.id, clock=CLOCK)
     assert result == "satisfied"
     assert C.resolve_disposition(repo, commitment.id) == "satisfied"

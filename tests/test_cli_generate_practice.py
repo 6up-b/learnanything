@@ -25,8 +25,8 @@ from tests.helpers import (
 import pytest
 from tests.cli_generate_practice_helpers import _ProposalServer, _complete_probe, _configure_codex
 
-# The legacy Codex HTTP adapter is refused by the tool lockdown (hardening round 2,
-# H3); these tests drive an in-process HTTP server through it as a provider double.
+# The legacy Codex HTTP adapter is refused by the tool lockdown; these tests drive an in-process
+# HTTP server through it as a provider double.
 pytestmark = pytest.mark.usefixtures("legacy_codex_http_double")
 
 
@@ -533,8 +533,8 @@ def _reserve_goal_exam_pool(vault_root, sqlite_path) -> list[str]:
 
 def test_populate_goal_dry_run_waives_probe_gate_and_ignores_reserved_supply(tmp_path):
     vault_root = tmp_path / "vault"
-    # With AD's generation contract (mvp-0.30) a goal whose only item is reserved has no scope (Codex
-    # verify F37, test_ad23_contract), so "reserved items are not supply" is the incumbent's path, which
+    # With AD's generation contract (mvp-0.30) a goal whose only item is reserved has no scope
+    # (test_ad23_contract), so "reserved items are not supply" is the incumbent's path, which
     # AD's master switch off serves.
     paths = create_basic_vault(vault_root)
     set_config_switch(vault_root, "adaptive_difficulty.enabled", False)
@@ -599,7 +599,7 @@ def test_populate_goal_stops_when_supply_and_contract_are_complete(tmp_path):
 def test_populate_goal_uses_a_15_minute_provider_timeout(tmp_path, monkeypatch):
     vault_root = tmp_path / "vault"
     create_basic_vault(vault_root)
-    # No exam pool is reserved: on the head (AD generation contract, Codex verify F37) a goal whose
+    # No exam pool is reserved: on the head (AD's generation contract) a goal whose
     # only item is held out has no scope at all, so populate-goal would refuse before this step.
     observed: dict[str, int | None] = {}
 
@@ -632,9 +632,9 @@ def test_populate_goal_uses_a_15_minute_provider_timeout(tmp_path, monkeypatch):
 def test_populate_goal_generates_and_auto_accepts(tmp_path):
     vault_root = tmp_path / "vault"
     paths = create_basic_vault(vault_root)
-    # No exam pool is reserved: on the head (AD generation contract, Codex verify F37) a goal whose
+    # No exam pool is reserved: on the head (AD's generation contract) a goal whose
     # only item is held out has no scope at all, so populate-goal would refuse before this step.
-    # The generated item names `explanation`; a head vault refuses an unregistered facet (KM2).
+    # The generated item names `explanation`; a head vault refuses an unregistered facet.
     write_facets(paths, [
         {"id": "recall", "kind": "definition", "claim": "Recall the SVD definition."},
         {"id": "explanation", "kind": "interpretation", "claim": "Explain SVD in your own words."},
@@ -669,9 +669,9 @@ def test_populate_goal_generates_and_auto_accepts(tmp_path):
 def test_populate_goal_review_flag_leaves_proposal_pending(tmp_path):
     vault_root = tmp_path / "vault"
     paths = create_basic_vault(vault_root)
-    # No exam pool is reserved: on the head (AD generation contract, Codex verify F37) a goal whose
+    # No exam pool is reserved: on the head (AD's generation contract) a goal whose
     # only item is held out has no scope at all, so populate-goal would refuse before this step.
-    # The generated item names `explanation`; a head vault refuses an unregistered facet (KM2).
+    # The generated item names `explanation`; a head vault refuses an unregistered facet.
     write_facets(paths, [
         {"id": "recall", "kind": "definition", "claim": "Recall the SVD definition."},
         {"id": "explanation", "kind": "interpretation", "claim": "Explain SVD in your own words."},

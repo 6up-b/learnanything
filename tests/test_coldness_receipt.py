@@ -143,8 +143,8 @@ def _cold_retry_task(repository, *, repair_class="rc_stub"):
         ).fetchone()
     task = dict(repository.followup_task(row["id"]))
     # The misconception scaffold carries no causal diagnosis, so give the chain
-    # the repair class a causal episode would have (same stub the §4.3 suite
-    # uses) — the receipts under test are about the coldness evidence.
+    # the repair class a causal episode would have (the same stub the cold-outcome
+    # tests use) — the receipts under test are about the coldness evidence.
     context = dict(task["context"])
     context["repair_class_id"] = repair_class
     task["context"] = context
@@ -158,7 +158,7 @@ def _statuses(receipt):
 
 
 def test_over_budget_episode_downgrades_the_repair_effect_claim(tmp_path):
-    """Slice 2 left the fact on the task; slice 3 makes the receipt say it.
+    """The fact is on the task, and the receipt says it.
 
     An episode that spent past ``EPISODE_REVEAL_BUDGET`` handed the learner most
     of the answer before the retry was even scheduled. The retry still runs and
@@ -1275,7 +1275,7 @@ def test_detail_serve_writes_one_snapshot_for_an_active_cold_task(tmp_path):
         clock=FrozenClock(NOW),
     )
 
-    # A serve opens the administration (UX Phase 4 round 6: a read never does).
+    # A serve opens the administration (a read never does).
     detail = practice_item_detail(vault, repository, treatment["cold_item_id"], administer=True)
     assert detail["activeFollowupKind"] == "cold_retry"
     first = repository.coldness_receipt_for_task_stage(str(live["id"]), "administration")
@@ -1370,7 +1370,7 @@ def test_coldness_receipts_are_append_only(tmp_path):
     assert again is not None and again["id"] == "cr_test"
 
 
-# -- Slice 1 M2 §10: cold-verification blinding with the blind grader ---------------
+# -- cold-verification blinding with the blind grader -------------------------------
 
 
 def test_blind_cold_grade_passes_context_blinding_and_reports_the_diagnoser_view(tmp_path):

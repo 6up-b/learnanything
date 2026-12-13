@@ -359,7 +359,7 @@ def test_a_pause_ends_by_itself_after_the_profile_window():
         assert "usage_limit" not in session.store.load_state()
 
 
-# -- Codex review (2026-10-12): lifecycle races, interrupted commits, durability --
+# -- lifecycle races, interrupted commits, durability -----------------------------
 
 
 def test_sign_out_during_an_in_flight_refresh_stays_signed_out():

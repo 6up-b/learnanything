@@ -1,6 +1,6 @@
 """Delayed cold probe per certified LO + `false_certification_rate`.
 
-`spec_measurement_efficiency_v1.md` §5.7, plan item 4.2. The probe is the only
+The probe is the only
 external validity check a single-learner vault has, and
 `false_certification_rate` is "the alpha actually being run at" — so the tests
 that matter are the ones pinning what the metric refuses to say: no probe before
@@ -329,7 +329,7 @@ def _add_diagnostic_cell_item(root, item_id="pi_diag_cert_probe"):
 
 
 def test_selection_never_picks_an_administered_diagnostic_surface(tmp_path):
-    """Single-use freshness at task-creation time (owner Task B).
+    """Single-use freshness at task-creation time.
 
     A ``diagnostic_probe`` surface that already carried its one administration
     must not be selected by the certification probe — the follow-up serving
@@ -414,13 +414,13 @@ def test_no_active_instrument_at_all_reports_no_candidate(tmp_path):
 
 
 def test_probe_prefers_the_whole_task_item_that_covers_integration(tmp_path):
-    """§5.8.3's revert criterion is stated on whole-task items specifically.
+    """The revert criterion is stated on whole-task items specifically.
 
-    "certified LOs failing the §5.7 delayed cold probe on whole-task items
+    "certified LOs failing the delayed cold probe on whole-task items
     specifically. That is the invariant integration exists to protect." So when
     the certificate carries an integration claim, the probe tests it in
     preference to a component-only item — integration is the coordination claim
-    and §5.3 forbids satisfying it by inference, which makes it the part of a
+    and may not be satisfied by inference, which makes it the part of a
     certificate most likely to be false.
     """
 
@@ -478,7 +478,7 @@ def test_withdrawn_certificate_schedules_nothing_and_cancels_a_queued_probe(tmp_
     schedule_certification_cold_probes(vault, repository, clock=FrozenClock(NOW))
     task_id = _tasks(repository)[0]["id"]
 
-    # Withdraw it the way §5.3 says a certificate is withdrawn: the contract now
+    # Withdraw it the way a certificate is withdrawn: the contract now
     # requires a cell the ledger does not demonstrate.
     _blueprint(paths, components=[(FACET, "coordination", "hard")])
     vault = load_vault(paths.root)
@@ -591,7 +591,7 @@ def test_probe_records_a_durable_versioned_label(
     assert outcome["held_out_basis"] == "distinct_surface_group"
 
     # Which certificate, which recipe, which cells, which surfaces were used:
-    # the §5.3 receipt travels on the row so it still means something after the
+    # the certificate's receipt travels on the row so it still means something after the
     # ledger moves (and `substitutions` is present-and-empty, not absent).
     assert outcome["certificate_id"] == certificate.certificate_id
     assert (outcome["blueprint_id"], outcome["recipe_id"]) == ("bp1", "r1")
@@ -699,7 +699,7 @@ def test_cold_outcome_labels_expose_the_causal_p4_shape(tmp_path):
     labels = cold_outcome_labels(repository)
     assert len(labels) == 1
     label = labels[0]
-    # Same key names as `causal_cold_verifications`, so P4 can union the channels.
+    # Same key names as `causal_cold_verifications`, so a reader can union the channels.
     assert label["cold_attempt_id"] == result.attempt_id
     assert label["cold_surface_family"] == "item:pi_svd_define_002"
     assert label["source_surface_families"] == ["item:pi_svd_define_001"]
@@ -747,12 +747,12 @@ def test_rate_over_zero_probes_is_unavailable_not_zero(tmp_path):
     payload = metric.as_dict()
     # The scoreboard entry must be readable by a consumer that only looks at
     # `value`: None, never 0.0. "No certificate has ever been false" and "no
-    # certificate has ever been checked" are different claims (§5.7).
+    # certificate has ever been checked" are different claims.
     assert payload["value"] is None
     assert payload["status"] == "unavailable"
     assert payload["denominator"] == 0
     assert payload["metric"] == "false_certification_rate"
-    # Dict-coercible for the B5 scoreboard seam, unavailable arm included: a
+    # Dict-coercible for the scoreboard seam, unavailable arm included: a
     # composer reading numerator/denominator gets 0/0, never 0.0-as-a-rate.
     assert dict(metric)["value"] is None
     assert (dict(metric)["numerator"], dict(metric)["denominator"]) == (0, 0)
@@ -817,7 +817,7 @@ def test_rate_is_correct_over_a_mix_of_held_and_failed_certificates(tmp_path):
     assert payload["value"] == pytest.approx(0.5)
     assert payload["denominator_definition"].startswith("certificates with a scored")
     assert payload["by_horizon_days"]["14"]["rate"] == pytest.approx(0.5)
-    # The §3 B5 scoreboard COMPOSES this producer rather than reimplementing it,
+    # The scoreboard COMPOSES this producer rather than reimplementing it,
     # and its contract is "a mapping carrying numerator/denominator". So the
     # result must survive dict() intact, including the unavailable arm.
     assert dict(metric) == payload

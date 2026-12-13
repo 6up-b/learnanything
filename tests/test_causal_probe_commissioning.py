@@ -1,10 +1,10 @@
-"""Stage 2.1: the probe-administration lane gets a producer.
+"""The probe-administration lane has a producer.
 
-Before this, `create_probe_candidate` / `transition_probe_candidate` /
-`generate_blind_prediction_bundle` had no production caller, so
-`causal_probe_candidates` was always empty, `instrument_available` was
-permanently False, and `causal_discriminating_observations` (migration 130) could
-never be written. These tests pin the producer and, just as importantly, the
+Without one, `create_probe_candidate` / `transition_probe_candidate` /
+`generate_blind_prediction_bundle` would have no production caller, so
+`causal_probe_candidates` would always be empty, `instrument_available`
+permanently False, and `causal_discriminating_observations` (migration 130)
+never written. These tests pin the producer and, just as importantly, the
 typed reasons it declines.
 """
 
@@ -322,7 +322,7 @@ def test_commissioning_makes_the_orchestrator_see_an_instrument(tmp_path):
 
 
 def test_pending_adversarial_review_is_a_state_not_a_failure(tmp_path):
-    """Causal §5.8 rule 2 / §7: the structural half ships without the
+    """The structural half ships without the
     adversarial half, and says so rather than minting an unaudited instrument."""
 
     paths = create_basic_vault(tmp_path / "vault")
@@ -474,7 +474,7 @@ def test_frame_generator_declares_targets_and_marks_the_complement(tmp_path):
     assert predictions["targeted_criteria"] == ["criterion_recall"]
     assert predictions["complement_criteria"] == ["criterion_method"]
     row = predictions["feature_rows"][0]
-    # §6.2 arm B: every in-frame criterion declares BOTH keys, so all
+    # Every in-frame criterion declares BOTH keys, so all
     # hypotheses in the frame share one key schema and the bundles partition.
     assert row["values"] == {
         "criterion:criterion_method:full_credit": True,
@@ -506,7 +506,7 @@ def test_target_mapping_never_falls_back_to_postdictive_claims():
 
 
 def test_measurement_contract_is_the_items_own(tmp_path):
-    """A1/§7: probe measurement targets are recompiled, never inherited."""
+    """Probe measurement targets are recompiled, never inherited."""
 
     paths = create_basic_vault(tmp_path / "vault")
     _write_probe_item(
@@ -601,7 +601,7 @@ def test_sweep_machine_checks_queues_the_instrument_debt(tmp_path):
 
 # ---------------------------------------------------------------------------
 # v3 multiplicity: one candidate per instrument CLASS, at most two per factor
-# (EVSI-1 -- v2's one-candidate cap made the 2+ ranking arm unreachable).
+# (a one-candidate cap would make the 2+ ranking arm unreachable).
 # ---------------------------------------------------------------------------
 
 

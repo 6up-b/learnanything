@@ -15,14 +15,14 @@ from tests.helpers import configure_codex_http, create_basic_vault
 
 import pytest
 
-# The legacy Codex HTTP adapter is refused by the tool lockdown (hardening round 2,
-# H3); these tests drive an in-process HTTP server through it as a provider double.
+# The legacy Codex HTTP adapter is refused by the tool lockdown; these tests drive an in-process
+# HTTP server through it as a provider double.
 pytestmark = pytest.mark.usefixtures("legacy_codex_http_double")
 
 
 def test_cli_propose_import_persists_and_accept_applies(tmp_path):
     vault_root = tmp_path / "vault"
-    # The imported item names `application`; a head vault refuses an unregistered facet (KM2).
+    # The imported item names `application`; a head vault refuses an unregistered facet.
     create_vault_registering_application(vault_root)
     proposal_file = tmp_path / "proposal.json"
     proposal_file.write_text(json.dumps(_proposal_payload()), encoding="utf-8")
@@ -55,7 +55,7 @@ def test_cli_propose_without_file_reports_codex_unavailable(tmp_path):
 
     assert result.exit_code == 1
     payload = json.loads(result.output)
-    # Plan-first transport T1: the default route is the ChatGPT plan, signed
+    # The default route is the ChatGPT plan, signed
     # out in tests, so the CLI reports its sign-in state.
     assert payload["error"] == "provider_auth_required"
 

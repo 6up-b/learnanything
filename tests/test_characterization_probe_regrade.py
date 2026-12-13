@@ -1,4 +1,5 @@
-"""Characterization tests (P0.0, spec_p0_measurement_correctness.md §2): pin current behavior; these tests document reality, not desired behavior. When P0.x intentionally changes behavior, update these tests in the same commit and note the change."""
+"""Characterization tests: pin current behavior; these tests document reality, not desired behavior. When a change
+intentionally changes behavior, update these tests in the same commit and note the change."""
 
 from __future__ import annotations
 
@@ -81,7 +82,7 @@ def _setup_probe_observation(tmp_path):
     return loaded, repository, episode, attempt_id
 
 
-# --- Regrade agreement recording (§7.6) --------------------------------------------
+# --- Regrade agreement recording ---------------------------------------------------
 
 
 def test_regrade_records_original_vs_regrade_grader_outputs(tmp_path):

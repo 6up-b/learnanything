@@ -1,4 +1,4 @@
-"""The P2 causal-repair RPC boundary the Tauri app actually consumes (§6).
+"""The causal-repair RPC boundary the Tauri app actually consumes.
 
 `tests/test_causal_orchestrator.py` proves the service decides correctly. This
 file guards the *wiring*: that the four learner-facing methods are reachable
@@ -126,9 +126,10 @@ def test_causal_repair_methods_are_registered_and_accept_the_client_payloads():
 def test_start_remediation_returns_the_typed_hold_instead_of_an_error(tmp_path):
     """The dead end this whole lane existed behind, closed.
 
-    Before: `start_remediation` raised, the sidecar answered `invalid_request`,
-    and the learner's only contact with P2 was an error toast. Now the hold is
-    an ordinary result carrying the §6 message and actions.
+    Were `start_remediation` to raise, the sidecar would answer
+    `invalid_request`, and the learner's only contact with causal repair would
+    be an error toast. The hold is an ordinary result carrying its message and
+    actions.
     """
 
     _vault_obj, repository, root = _vault(tmp_path)
@@ -403,7 +404,7 @@ def test_take_the_quick_check_over_rpc_pins_the_probe(tmp_path):
     """
 
     _vault_obj, repository, root = _vault(tmp_path, with_probe_item=True)
-    # D2a: the head opens no opening episode per new LO (mvp-0.11 placement), so this keeps
+    # The head opens no opening episode per new LO (mvp-0.11 placement), so this keeps
     # `initialize`'s cold-started episode with placement.initial_probes; every other rule is the head's.
     append_config_toml(root, "[placement]\ninitial_probes = true\n")
     factor_id, first_id, second_id = _seed_factor(repository)
@@ -450,7 +451,7 @@ def test_an_open_episode_with_observations_refuses_the_offer_with_a_typed_reason
     """
 
     vault, repository, root = _vault(tmp_path, with_probe_item=True)
-    # D2a: the head opens no opening episode per new LO (mvp-0.11 placement), so this keeps
+    # The head opens no opening episode per new LO (mvp-0.11 placement), so this keeps
     # `initialize`'s cold-started episode with placement.initial_probes; every other rule is the head's.
     append_config_toml(root, "[placement]\ninitial_probes = true\n")
     vault = load_vault(root)
@@ -472,7 +473,7 @@ def test_an_open_episode_with_observations_refuses_the_offer_with_a_typed_reason
     )
     presentation = commit_presentation(vault, repository, episode, eligible, clock=CLOCK)
     serve_presentation(repository, presentation.id, vault=vault, clock=CLOCK)
-    # §5.8: only an approved diagnostic grading source yields a qualifying
+    # Only an approved diagnostic grading source yields a qualifying
     # observation, so this goes through `apply_attempt` rather than a self-grade.
     apply_attempt(
         vault,
@@ -524,7 +525,7 @@ def test_an_open_episode_with_observations_refuses_the_offer_with_a_typed_reason
 
 
 def test_serving_the_pinned_probe_reuses_its_presentation(tmp_path, monkeypatch):
-    """The pin must survive being SERVED (§3.4).
+    """The pin must survive being SERVED.
 
     `get_probe_contract` looks a session's assignment up by joining
     `scheduler_slate_candidates`. A causal probe has no scheduler candidate — it
@@ -548,7 +549,7 @@ def test_serving_the_pinned_probe_reuses_its_presentation(tmp_path, monkeypatch)
     pinned_bundles = set(offer["blindBundleIds"])
     assert pinned_bundles == set(minted["candidate"]["blind_bundle_ids"])
 
-    # §5.8 gates serving on an approved diagnostic grading provider; stub the
+    # Serving is gated on an approved diagnostic grading provider; stub the
     # transport only — every decision below it is the real one.
     monkeypatch.setattr(
         practice_handlers,

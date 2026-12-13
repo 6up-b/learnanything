@@ -173,7 +173,7 @@ def test_discriminated_target_ref_still_round_trips_after_sanitizing():
 #
 # Every entry below is an ALREADY-BROKEN field, recorded rather than hidden. The
 # `dict[str, X]` arm of the detector was clean; widening it to bare `dict`
-# fields (`additionalProperties: true`) exposed these, which are the same F2
+# fields (`additionalProperties: true`) exposed these, which are the same
 # defect -- a field the model is structurally unable to fill, failing closed
 # toward "empty" with no error from either side:
 #
@@ -183,7 +183,7 @@ def test_discriminated_target_ref_still_round_trips_after_sanitizing():
 #     deterministic gates in ``learnloop.curriculum.depth_edge_authoring`` can
 #     only ever see a
 #     bare edge_id/milestone/rationale skeleton.
-#   * AppendRestructure.payload -- the whole body of a §10.2 restructure item.
+#   * AppendRestructure.payload -- the whole body of a restructure item.
 #   * PracticeItemPatchPayload.hint_policy, and the `dict` arm of
 #     expected_answer (its `str` arm still works, so a structured expected
 #     answer is unreachable while a prose one is not).

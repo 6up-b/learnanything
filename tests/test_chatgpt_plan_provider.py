@@ -134,7 +134,7 @@ def test_output_budget_rides_in_the_prompt_never_as_max_output_tokens(server):
 
 
 def test_a_json_repair_is_sent_with_the_budget_of_the_request_it_repairs(server):
-    """Final verification F9: the repair states the same budget once and its
+    """The repair states the same budget once and its
     receipt records it, like the request it repairs; no wire cap on either."""
 
     from learnloop.ai.execution import generation_limit
@@ -249,7 +249,7 @@ def test_usage_limit_mid_stream_pauses_the_plan_and_routes_fall_back(server, tmp
     report = check_ai_runtime(vault, load_config(vault / "learnloop.toml"), provider_name="chatgpt")
     assert report.status == "provider_unavailable" and "usage exhausted" in report.message
     config = load_config(vault / "learnloop.toml")
-    # Plan-first transport T1 (review F1): a configured metered fallback_provider is never
+    # A configured metered fallback_provider is never
     # used silently for a plan route; the plan's offer asks, and only the learner's grant routes there.
     from learnloop.ai import plan_fallback
 
@@ -335,7 +335,7 @@ def test_the_deadline_shuts_a_stalled_stream(server):
         _ask(client)
 
 
-# -- Codex review (2026-10-12): credential acquisition honours interrupts and deadlines --
+# -- credential acquisition honours interrupts and deadlines -----------------------------
 
 
 @pytest.fixture
@@ -433,7 +433,7 @@ def test_an_expired_deadline_is_never_extended_into_a_send(server, monkeypatch):
     assert len(server.requests) == before
 
 
-# -- Codex review (2026-10-12): an overlapping success never erases a newer pause --
+# -- an overlapping success never erases a newer pause -----------------------------
 
 
 def test_a_success_that_overlaps_a_usage_limit_keeps_the_pause(server):

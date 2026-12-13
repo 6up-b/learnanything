@@ -112,7 +112,7 @@ def test_status_models_resume_and_signout(server, monkeypatch, tmp_path):
     vault = _vault(tmp_path, server, {"source_query_rewrite": "chatgpt", "source_rerank": "chatgpt"})
     status = json.loads(runner.invoke(app, ["ai", "status", "chatgpt", "--vault", str(vault), "--json"]).stdout)
     assert status["state"] == "ready" and status["email"] == "learner@example.com"
-    # Plan-first transport T1: the code-default tiers are plan profiles too.
+    # The code-default tiers are plan profiles too.
     profile = next(entry for entry in status["profiles"] if entry["name"] == "chatgpt")
     assert profile["ready"]
     assert profile["routes"] == ["source_query_rewrite", "source_rerank"]
@@ -161,7 +161,7 @@ def test_latency_dry_run_then_a_timed_run(server, tmp_path):
 
 def test_doctor_warns_when_a_route_uses_a_plan_this_machine_cannot_serve(server, tmp_path):
     vault = _vault(tmp_path, server, {"source_query_rewrite": "chatgpt"})
-    # Plan-first transport T1: every vault uses the plan, so the machine's
+    # Every vault uses the plan, so the machine's
     # sign-in is checked under `doctor --ai` (not reported for every vault).
     assert "ai:chatgpt_plan_signed_out" not in {issue.code for issue in run_doctor(vault).issues}
     codes = {issue.code for issue in run_doctor(vault, ai=True).issues}
@@ -184,7 +184,7 @@ def test_doctor_ignores_an_unrouted_plan_profile(server, tmp_path):
     assert not {code for code in codes if code.startswith("ai:chatgpt_plan")}
 
 
-# -- Codex review (2026-10-12): one dollar cap across every metered provider --
+# -- one dollar cap across every metered provider -----------------------------
 
 
 class _MeteredProbe:
@@ -228,8 +228,8 @@ def _two_metered(tmp_path, server, monkeypatch, extra=("openrouter_b",)):
     vault = _vault(tmp_path, server, {})
     path = vault / "learnloop.toml"
     document = tomlkit.parse(path.read_text(encoding="utf-8"))
-    # The probe asks for each profile's output budget under the shared policy
-    # (T6 follow-up merge); a 64-token profile maximum keeps 464 tokens a call.
+    # The probe asks for each profile's output budget under the shared policy;
+    # a 64-token profile maximum keeps 464 tokens a call.
     document["ai"]["providers"]["openrouter"]["max_tokens"] = 64
     for name in extra:
         profile = tomlkit.table()
@@ -297,8 +297,8 @@ def test_latency_stops_a_later_metered_provider_once_the_shared_cap_is_spent(ser
 
 
 def test_latency_admits_a_metered_plan_exactly_at_the_shared_cap(server, tmp_path, monkeypatch):
-    # Review F8: three metered providers at $0.464 each total exactly $1.392.
-    # A float sum gives 1.3920000000000001 and refused the plan; the shared
+    # Three metered providers at $0.464 each total exactly $1.392.
+    # A float sum gives 1.3920000000000001 and would refuse the plan; the shared
     # SpendBudget sums in decimal and admits the same three calls.
     vault, clients = _two_metered(tmp_path, server, monkeypatch, extra=("openrouter_b", "openrouter_c"))
     args = ["ai", "latency", "--vault", str(vault), "--provider", "openrouter", "--provider", "openrouter_b",

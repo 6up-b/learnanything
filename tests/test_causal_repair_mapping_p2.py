@@ -1,12 +1,11 @@
-"""P2 repair-class mapping: the second inert lane (contract §10b).
+"""Repair-class mapping: the second inert lane.
 
 ``repair_class_id`` is the ONLY vocabulary allowed to say that two plausible
-causes need different help — facets are the vocabulary under indictment (§5.3,
-principle 8). With the facet fallback removed from ``probe_targeting``, a
-cause-set discrimination probe can only ever fire if something actually fills
-that field, so these tests run the whole path through ``apply_attempt`` rather
-than hand-built dicts: hand-built dicts are precisely how the dead code passed
-review the first time.
+causes need different help — facets are the vocabulary under indictment. With
+the facet fallback removed from ``probe_targeting``, a cause-set discrimination
+probe can only ever fire if something actually fills that field, so these tests
+run the whole path through ``apply_attempt`` rather than hand-built dicts:
+hand-built dicts are precisely how dead code passes review.
 
 What they pin:
 
@@ -331,7 +330,7 @@ def test_repair_declared_by_criterion_maps_to_a_facet_targeted_cause(tmp_path):
 
 
 def test_self_graded_attempt_records_no_repair_authored_not_a_silent_null(tmp_path):
-    """The real mvp-0.7 golden path A5 measured.
+    """The real mvp-0.7 golden path.
 
     A self-graded attempt produces NO repair suggestion, so there is nothing to
     map to. That is a genuine authoring gap, not a dropped mapping: the honest
@@ -468,7 +467,7 @@ def test_two_repairs_on_one_target_are_ambiguous_rather_than_a_guess(tmp_path):
     assert targeting.probe_worthy is False
 
 
-# --- near clone on a cold verification (contract §4.3) -------------------
+# --- near clone on a cold verification -----------------------------------
 
 
 def test_cold_verification_records_its_near_clone_basis(tmp_path):
@@ -534,7 +533,7 @@ def test_cold_verification_records_its_near_clone_basis(tmp_path):
     assert current["eligible_for_certification"] is True
 
 
-# --- the two open-set namespaces (contract §10b) -------------------------
+# --- the two open-set namespaces -----------------------------------------
 
 
 def test_open_set_cause_id_and_probe_label_are_distinct_namespaces(tmp_path):
@@ -552,7 +551,7 @@ def test_open_set_cause_id_and_probe_label_are_distinct_namespaces(tmp_path):
     factor = _open_factor(repository)
     arms = [c for c in factor["candidate_causes"] if c.get("open_set")]
     assert len(arms) == 1
-    # After P1 materialization the arm carries a ULID, never the probe label.
+    # After materialization the arm carries a ULID, never the probe label.
     assert arms[0]["hypothesis_id"] != H_OTHER
 
     # A hand-authored, never-materialized factor still resolves through the id.
