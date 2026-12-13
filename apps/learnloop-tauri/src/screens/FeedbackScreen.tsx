@@ -31,6 +31,7 @@ import { CardControls, ProbeRemintAction } from "../components/CardControls";
 import { modePillColor } from "../components/term";
 import { Waiting } from "../components/Waiting";
 import { WAITING_COPY } from "../copy/waiting";
+import { LESSON_REPLY_FEEDBACK_LINE } from "../copy/lessonReplies";
 import { AttemptTraceView, UnresolvedCauseCard } from "../components/KnowledgeModel";
 import { ClaimSurface, mintVisitId } from "../components/ClaimSurface";
 import { RepairTraceBlocks } from "../components/RepairTrace";
@@ -287,6 +288,29 @@ function AutoPrimedNote({ f }: { f: FeedbackBundle }) {
           <Faint>({(f.autoPrimedRevealTotal * 100).toFixed(0)}% of the answer already shown)</Faint>
         </span>
       ) : null}
+    </div>
+  );
+}
+
+// ── LessonReplyNote ──────────────────────────────────────────────────────────
+// In place of AutoPrimedNote, whole, when a lesson reply the learner had not had on screen is what made this answer
+// practice (the fact recorded when it was counted): AutoPrimedNote's "already shown" share and its promise of a later
+// check would say the learner was shown something they may never have had in front of them.
+function LessonReplyNote() {
+  return (
+    <div
+      data-testid="lesson-reply-note"
+      style={{
+        marginTop: 14,
+        padding: "9px 12px",
+        background: C.bgElev,
+        borderLeft: `3px solid ${C.amber}`,
+        fontSize: 12,
+        lineHeight: 1.6,
+        color: C.text,
+      }}
+    >
+      {LESSON_REPLY_FEEDBACK_LINE}
     </div>
   );
 }
@@ -2761,7 +2785,7 @@ export function FeedbackScreen({
                 ) : null}
               </div>
               {f.coldCheckResult ? <ColdCheckBanner result={f.coldCheckResult} /> : null}
-              {f.autoPrimed ? <AutoPrimedNote f={f} /> : null}
+              {f.lessonReplyPrimed ? <LessonReplyNote /> : f.autoPrimed ? <AutoPrimedNote f={f} /> : null}
               {traceEvidence?.reward ? (
                 <div style={{
                   marginTop: 14, padding: "9px 12px",
@@ -3343,7 +3367,7 @@ export function FeedbackScreen({
           {f.coldCheckResult ? <ColdCheckBanner result={f.coldCheckResult} /> : null}
 
           {/* Auto-priming transparency: sits next to the grade it qualifies. */}
-          {f.autoPrimed ? <AutoPrimedNote f={f} /> : null}
+          {f.lessonReplyPrimed ? <LessonReplyNote /> : f.autoPrimed ? <AutoPrimedNote f={f} /> : null}
 
           {/* The visible half of "voluntary and visibly rewarded":
               what the extra line actually bought, named facet by facet. Absent

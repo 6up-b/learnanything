@@ -14,6 +14,10 @@
 // Display only: nothing here is read by grading, scheduling, evidence or replay. Plain words: no "rubric", no
 // "verdict", no internal names.
 import type { FeedbackBundle, HelpRevealDto, HelpRevealStatus } from "../api/dto";
+import { LESSON_REPLY_FEEDBACK_LINE } from "../copy/lessonReplies";
+
+// Feedback's lesson-reply line sits with the lines it replaces; its words live with the other lesson-reply copy.
+export { LESSON_REPLY_FEEDBACK_LINE };
 
 /** One line about what a reply showed: the lead words, and the reply's own words (`quote`) when there are some. */
 export interface HelpLine {
@@ -163,12 +167,17 @@ export function helpRevealView(
 }
 
 /** The lines that say how help counted toward this answer, for the top of feedback: practice with help (by the check
- *  or by the word count), and what a check that came after the submit means. */
+ *  or by the word count), and what a check that came after the submit means. When a lesson reply the learner had not
+ *  had on screen is what made it practice (recorded when the answer was counted), that is said instead of the tutor
+ *  line or the help line: those would say the tutor "showed" something the learner may never have had in front of
+ *  them. It is said whether or not the reveal count made it practice, since a later check's own reading can too. */
 export function helpCountLines(
-  f: Pick<FeedbackBundle, "autoPrimed" | "primed" | "revealPrimedBy" | "helpReveals">
+  f: Pick<FeedbackBundle, "autoPrimed" | "primed" | "revealPrimedBy" | "helpReveals" | "lessonReplyPrimed">
 ): string[] {
   const lines: string[] = [];
-  if (f.autoPrimed) {
+  if (f.lessonReplyPrimed) {
+    lines.push(LESSON_REPLY_FEEDBACK_LINE);
+  } else if (f.autoPrimed) {
     lines.push(f.revealPrimedBy === "verdict" ? COUNTED_BY_CHECK_LINE : COUNTED_BY_WORDS_LINE);
   } else if (f.primed) {
     lines.push(PRACTICE_WITH_HELP_LINE);

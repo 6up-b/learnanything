@@ -7,7 +7,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { FeedbackBundle, HelpRevealDto } from "../api/dto";
 import { clear } from "../api/queryCache";
-import { COUNTED_BY_CHECK_LINE, COUNTED_BY_WORDS_LINE, FOUND_AFTER_LINE, shownAt } from "../app/helpReveals";
+import { COUNTED_BY_CHECK_LINE, COUNTED_BY_WORDS_LINE, FOUND_AFTER_LINE, LESSON_REPLY_FEEDBACK_LINE, shownAt } from "../app/helpReveals";
 import { findJargon } from "../copy/denyList";
 
 const { invoke } = vi.hoisted(() => ({ invoke: vi.fn() }));
@@ -243,5 +243,20 @@ describe("feedback says what tutor help showed", () => {
     await show({ autoPrimed: true, primed: true, autoPrimedRevealTotal: 0.5, revealPrimedBy: "count", helpReveals: [] });
     await act(async () => { fireEvent.keyDown(window, { key: "." }); });
     expect((await screen.findByTestId("feedback-details")).textContent).toContain("(50% of the answer already shown)");
+  });
+
+  it.each([true, false])("a new lesson reply that made it practice replaces the tutor note whole (autoPrimed=%s)", async (autoPrimed) => {
+    const surface = await show({ autoPrimed, primed: true, autoPrimedRevealTotal: autoPrimed ? 0.5 : null,
+                                 revealPrimedBy: "count", helpReveals: [], lessonReplyPrimed: true });
+    expect(surface.textContent).toContain(LESSON_REPLY_FEEDBACK_LINE);
+    expect(surface.textContent).not.toContain(COUNTED_BY_WORDS_LINE);
+    expect(surface.textContent).not.toContain("Practice with help.");
+    await act(async () => { fireEvent.keyDown(window, { key: "." }); });
+    const details = await screen.findByTestId("feedback-details");
+    expect(within(details).getByTestId("lesson-reply-note").textContent).toBe(LESSON_REPLY_FEEDBACK_LINE);
+    // Neither the share "already shown" nor the promise of a later check.
+    expect(details.textContent).not.toMatch(/already shown|Counted as assisted|unassisted check will confirm/);
+    plain(surface.textContent ?? "");
+    plain(details.textContent ?? "");
   });
 });
