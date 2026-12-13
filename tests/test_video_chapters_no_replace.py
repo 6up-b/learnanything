@@ -1,7 +1,7 @@
 """Migration 268's once-only chapter decision holds only while no write replaces a row: ``INSERT OR REPLACE`` (or
 ``REPLACE INTO``, or an ``ON CONFLICT ... REPLACE``) deletes a decided chapter without firing
 ``video_chapters_keep_decided`` (recursive triggers are off). Until the schema guard joins the next migration
-(docs/reviews/reader-rd10.md, its fix round), no code may write to ``video_chapters`` that way."""
+(docs/reviews/reader-rd10.md), no code may write to ``video_chapters`` that way."""
 from __future__ import annotations
 
 import re

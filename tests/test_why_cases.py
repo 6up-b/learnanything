@@ -1,4 +1,4 @@
-"""Refactor B9 (strategy §3.6, test 1): the owner's four cases, staged with fakes, answered from ``why --json`` alone.
+"""Four real cases, staged with fakes, answered from ``why --json`` alone.
 
 Each case is staged through the code path that made the real one, on a synthetic vault, with every model a fake:
 
@@ -10,7 +10,7 @@ Each case is staged through the code path that made the real one, on a synthetic
    ``rule=forced_items``, its parent the offer's ``plan_block``, the forced items with their workflow and source
    attempt, and the next ``plan_block`` naming it as its parent.
 3. **Nov 8, figure stored failed:** one ``figure_author`` per attempt with typed problem codes, the prompt version
-   and the model, the ``interactive_figures`` row as detail; a bad prediction now drops only itself
+   and the model, the ``interactive_figures`` row as detail; a bad prediction drops only itself
    (``prediction_dropped``).
 4. **Pre-builds after a run of skips:** ``why --kind figure_prebuild --first-build`` names the last skip
    (``no_measured_latency``), the first build (``sampled_eu_positive``), the measurement that changed between them
@@ -18,9 +18,9 @@ Each case is staged through the code path that made the real one, on a synthetic
 
 Every assertion reads the ``why --json`` output, never the tables.
 
-Refactor rule L6: each pure core returns its record with its result, and one case per rule code it can return is
-staged here: the objective's choice (E2), the grade application's grade and hold (I1's core, L6a) and the due queue's
-slate (``rank_due``, L6a). The codes are enumerated from the code, so a new one fails until a case stages it.
+Each pure core returns its record with its result, and one case per rule code it can return is staged here: the
+objective's choice, the grade application's grade and hold and the due queue's slate (``rank_due``). The codes are
+enumerated from the code, so a new one fails until a case stages it.
 """
 
 from __future__ import annotations
@@ -188,7 +188,7 @@ def test_case_3_since_the_drop_a_bad_prediction_drops_only_itself(tmp_path):
     assert "If lam grows" not in json.dumps(only)
 
 
-# -- why didn't Show me work? (K10.11) ----------------------------------------------------------------------------
+# -- why didn't Show me work? -------------------------------------------------------------------------------------
 
 
 def test_why_didnt_show_me_work_names_the_refusal_and_the_menu(tmp_path, monkeypatch):
@@ -243,7 +243,7 @@ def test_case_4_first_build_names_the_last_skip_the_first_build_and_the_measurem
     assert built["by_trigger_kind"]["offer"]["skips_before_first_non_skip"] == len(skips)
 
 
-# -- the objective's choice: one case per rule code its core returns (refactor rule L6) ---------------------------
+# -- the objective's choice: one case per rule code its core returns ----------------------------------------------
 
 
 @pytest.mark.parametrize(("prefer", "code"), RULE_CASES, ids=[code for _prefer, code in RULE_CASES])
@@ -262,7 +262,7 @@ def test_the_objective_choice_names_its_rule_code(tmp_path, draw, request, prefe
         assert any(alt["lost_by"] == "not_drawn" and alt["p"] is not None for alt in block["alternatives"])
 
 
-# -- the grade application's records: one case per rule code its core returns (refactor rule L6) ---------------------
+# -- the grade application's records: one case per rule code its core returns ----------------------------------------
 
 
 @pytest.mark.parametrize(("code", "kind"), GRADE_RULE_CASES, ids=[code for code, _kind in GRADE_RULE_CASES])
@@ -281,7 +281,7 @@ def test_the_grade_application_names_its_rule_code(tmp_path, code, kind):
         assert grade["inputs"]["held"] is True and hold["inputs"]["unverified_criteria"] == ["result", "setup"]
 
 
-# -- the due queue's slate record: one case per rule code ``rank_due`` returns (refactor rule L6) -------------------
+# -- the due queue's slate record: one case per rule code ``rank_due`` returns --------------------------------------
 
 
 @pytest.mark.parametrize("code", SLATE_RULE_CASES)

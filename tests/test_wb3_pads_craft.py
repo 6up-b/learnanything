@@ -1,4 +1,4 @@
-"""Workstream 3 (WB3 WC1–WC6) backend tests: accumulating scratchpads & workbench craft."""
+"""WB3 backend tests: accumulating scratchpads & workbench craft."""
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
@@ -32,7 +32,7 @@ class StepClock:
         return self.current
 
 
-# -- WC1: Living compare_table, anchor sync, veiling, emission firewall --------------------------------------
+# -- Living compare_table, anchor sync, veiling, emission firewall -------------------------------------------
 
 
 def test_compare_table_crud_anchor_sync_and_veiling(tmp_path):
@@ -202,7 +202,7 @@ def test_compare_table_emission_firewall_only_emits_learner_you_and_prompts(tmp_
     assert t_sources_only["block_id"] == "ct_src"
 
 
-# -- WC3: Spoken explain-back transcription, emission & explicit teach-back exit -----------------------------
+# -- Spoken explain-back transcription, emission & explicit teach-back exit ----------------------------------
 
 
 def test_spoken_transcription_emission_and_teach_back_submission(tmp_path):
@@ -270,7 +270,7 @@ def test_spoken_transcription_emission_and_teach_back_submission(tmp_path):
     assert len(handed) == 1
 
 
-# -- WC2: Marimo-style stale upstream detection --------------------------------------------------------------
+# -- Marimo-style stale upstream detection -------------------------------------------------------------------
 
 
 def test_depends_on_block_ids_stale_detection_and_acknowledgement(tmp_path):
@@ -319,7 +319,7 @@ def test_depends_on_block_ids_stale_detection_and_acknowledgement(tmp_path):
     assert blocks["b_down"]["stale_upstream"] == []
 
 
-# -- WC5: Atomic Turn Into (TransformBlock) & Cross-desk pad_block_syncs -------------------------------------
+# -- Atomic Turn Into (TransformBlock) & Cross-desk pad_block_syncs ------------------------------------------
 
 
 def test_transform_block_preserves_lineage_and_anchors(tmp_path):
@@ -409,7 +409,7 @@ def test_pad_block_syncs_edit_routing_keep_both_and_unlink(tmp_path):
     assert pad_view(repository, "pad_b")["blocks"][0]["kind"] == "text"
 
 
-# -- WC6: Built-in lenses, custom save & ThinkFlow zero-LLM pattern extraction -------------------------------
+# -- Built-in lenses, custom save & ThinkFlow zero-LLM pattern extraction ------------------------------------
 
 
 def test_lenses_and_thinkflow_pattern_detection(tmp_path):
@@ -448,7 +448,7 @@ def test_lenses_and_thinkflow_pattern_detection(tmp_path):
     assert lenses.detect_repeated_patterns(repository, min_pads=3, min_length=3) == []
 
 
-# -- WC1: Distilled Markdown / Org export with learnloop:// deep links ---------------------------------------
+# -- Distilled Markdown / Org export with learnloop:// deep links --------------------------------------------
 
 
 def test_distilled_export_strips_noise_and_emits_deep_links(tmp_path):
@@ -481,7 +481,7 @@ def test_distilled_export_strips_noise_and_emits_deep_links(tmp_path):
     assert "[[learnloop://source/ext_lin/s42]" in org["content"]
 
 
-# -- WC4: Zero-typing Salience Clicker (*) pre-funnel --------------------------------------------------------
+# -- Zero-typing Salience Clicker (*) pre-funnel -------------------------------------------------------------
 
 
 def test_salience_clicker_drop_list_and_promotions(tmp_path):
@@ -528,7 +528,7 @@ def test_salience_clicker_drop_list_and_promotions(tmp_path):
     assert salience.list_session_salience_marks(repository, desk_id="d1", session_id="sess_1") == []
 
 
-# -- WC6: Ephemeral sandbox eval & sidecar handler registration ----------------------------------------------
+# -- Ephemeral sandbox eval & sidecar handler registration ---------------------------------------------------
 
 
 def test_sandbox_eval_and_rpc_exports():

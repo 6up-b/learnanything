@@ -1,4 +1,4 @@
-"""Refactor B9 (strategy §3.6, test 2): the owner's four real cases, read by ``why`` from a backup taken after Nov 8.
+"""Four real cases, read by ``why`` from a backup taken after Nov 8.
 
 The four events happened before their decision records existed, so on such a backup ``why`` answers from the rows
 they left, through the reader labelled ``reconstructed`` (``learnloop.why.reconstructed``). Each case is found by its
@@ -10,7 +10,7 @@ date and shape on ``arxiv_v2`` and read back through ``learnloop why --json`` al
    labelled inferred;
 3. a Nov 8 ``interactive_figures`` row with ``verification = 'failed'``: its typed reason and its call rows;
 4. the pre-build decisions: the skips before the first non-skip, per trigger kind, and the first measured latency.
-   The test reports whether the count is 12 and whether the measurement falls between (the strategy's hypothesis);
+   The test reports whether the count is 12 and whether the measurement falls between (the hypothesis);
    it does not fail on either, because the answer is for the owner.
 
 A later backup, taken after these boundaries have written native records, finds those instead, and each case then

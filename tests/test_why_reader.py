@@ -1,17 +1,17 @@
-"""Refactor B9 (ADR-017): the one reader behind ``learnloop why``, ``why.get``, ``router trace`` and ``trace-evidence``.
+"""The one reader behind ``learnloop why``, ``why.get``, ``router trace`` and ``trace-evidence`` (ADR-017).
 
 * **Old rows answer, labelled.** Each of the four cases is staged as in ``tests/test_why_cases.py``, then the vault is
   aged to what a vault below migration 253 holds (no ``decision_records``, no ``trace_id`` on receipts). ``why``
   then answers from the rows themselves, every answer labelled ``reconstructed`` and its time-ordered fields named
-  ``inferred``. Fail-first: before B9 a router decision id, an offer, a figure or ``--first-build`` on such a vault
-  answered ``not_found`` (or had no option).
-* **``why item:<id>`` degrades** instead of raising when a cold follow-up's stored context is malformed (B3's finding,
-  main too): it names the bad row, never its content.
+  ``inferred``. Without that, a router decision id, an offer, a figure or ``--first-build`` on such a vault would
+  answer ``not_found`` (or have no option).
+* **``why item:<id>`` degrades** instead of raising when a cold follow-up's stored context is malformed: it names the
+  bad row, never its content.
 * **``why.get``** is registered, returns ids, numbers and codes only, never a payload, and is not on the phone's
   allowlist.
 * **The views:** ``router trace`` and ``why`` name the same objective trace; ``trace-evidence`` and ``why attempt:``
   read the same observations.
-* **The follow-up gate's late answers** are listed as discarded (B5's open item).
+* **The follow-up gate's late answers** are listed as discarded.
 """
 
 from __future__ import annotations
@@ -221,7 +221,7 @@ def test_an_unknown_target_is_still_not_found(tmp_path):
 
 
 def test_why_item_names_a_malformed_follow_up_row_instead_of_raising(tmp_path):
-    """Fail-first: on main ``why item:<id>`` exits 1 with ``JSONDecodeError`` (B3's finding)."""
+    """The defect: ``why item:<id>`` exited 1 with ``JSONDecodeError``."""
 
     from tests.ad23_fakes import cold_followup
 
@@ -369,11 +369,11 @@ def test_trace_evidence_and_why_attempt_read_the_same_observations(tmp_path):
     assert PLANTED not in json.dumps(evidence)
 
 
-# -- B5's open item: the follow-up gate's late answers --------------------------------------------------------------
+# -- the follow-up gate's late answers ------------------------------------------------------------------------------
 
 
 def test_a_follow_up_gate_call_that_answered_after_the_gate_is_discarded(tmp_path):
-    """Fail-first: before B9 only ``plan_block`` was a late-answer kind, so the gate's late call was not listed."""
+    """With ``plan_block`` the only late-answer kind, the gate's late call would not be listed."""
 
     paths = create_basic_vault(tmp_path / "vault")
     with connect(paths.sqlite_path) as connection:
@@ -425,15 +425,15 @@ def test_why_is_still_a_pure_read_with_the_new_options(tmp_path, monkeypatch):
     assert digest() == before
 
 
-# -- B8's subjects: goals and lessons ------------------------------------------------------------------------------
+# -- goals and lessons as subjects ---------------------------------------------------------------------------------
 
 
 @pytest.mark.parametrize(("subject_kind", "kind"), [("goal", "curriculum_path_refresh"),
                                                     ("lesson", "spend_admission"),
                                                     ("figure_request", "figure_request")])
 def test_why_resolves_goal_and_lesson_subjects(tmp_path, subject_kind, kind):
-    """Fail-first: before ``goal`` and ``lesson`` were subject kinds, ``why goal:<id>`` was read as a trace id and
-    answered ``not_found`` (B8 writes records about both)."""
+    """Without ``goal`` and ``lesson`` as subject kinds, ``why goal:<id>`` would be read as a trace id and answer
+    ``not_found`` (decision records are written about both)."""
 
     paths = create_basic_vault(tmp_path / "vault")
     with connect(paths.sqlite_path) as connection:

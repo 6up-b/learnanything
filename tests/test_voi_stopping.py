@@ -142,7 +142,7 @@ def test_where_routes_differ_robust_evsi_and_rank_feasibles_stop_rule_decide():
     assert value.method == voi.METHOD_ROBUST_EVSI and value.continues
     assert value.reason == voi.REASON_EVSI_CLEARS and spread.rank["verdict"] == "measure"
     # A near-sure belief: the decision is still at stake across the whole
-    # posterior (review F6), and the observation is unlikely to change the
+    # posterior, and the observation is unlikely to change the
     # repair, so robust EVSI stops it rather than the EIG objective.
     sure = voi.value_candidates(
         ctx, voi.SITE_PROBE_EPISODE, [_candidate("q", INFORMATIVE, 0.5)],
@@ -159,8 +159,8 @@ def test_where_routes_differ_robust_evsi_and_rank_feasibles_stop_rule_decide():
 
 
 def test_greater_certainty_never_restarts_an_unprofitable_measurement():
-    """Review F6: crossing the plausibility cutoff used to switch a near-sure
-    belief from robust EVSI (0.06 min, stop) to the EIG objective (8.04 min,
+    """Crossing the plausibility cutoff must not switch a near-sure belief
+    from robust EVSI (0.06 min, stop) to the EIG objective (8.04 min,
     continue). With a complete loss table EVSI decides across the posterior,
     so more certainty only shrinks the decision value."""
 
@@ -385,7 +385,7 @@ def _first(loaded, repository, result, **kwargs):
 
 
 def test_the_first_follow_up_in_a_session_is_valued_too(tmp_path, monkeypatch):
-    """Review F7: the former per-LO cap is neither a cap nor a floor. The first
+    """The former per-LO cap is neither a cap nor a floor. The first
     follow-up is valued like any other, and stops where value does not pay."""
 
     loaded, repository, result = _followup_setup(tmp_path, "mvp-0.21")
@@ -403,7 +403,7 @@ def test_the_first_follow_up_in_a_session_is_valued_too(tmp_path, monkeypatch):
 
 
 def test_a_cheaper_follow_up_that_pays_is_queued_when_the_old_winner_does_not(tmp_path, monkeypatch):
-    """Review F4: the whole eligible slate is valued. The slate ranking's pick
+    """The whole eligible slate is valued. The slate ranking's pick
     costs too much; a comparable half-minute alternative pays and is queued."""
 
     loaded, repository, result = _followup_setup(tmp_path, "mvp-0.21")
@@ -453,7 +453,7 @@ def _rebuild_and_replay(loaded, repository, learning_object_id):
 
 
 def test_each_follow_up_decision_keeps_its_own_receipt_through_rebuilds(tmp_path, monkeypatch):
-    """Review F1: the decision-time forecast lives on an immutable receipt of
+    """The decision-time forecast lives on an immutable receipt of
     its own (``followup_value_decisions``, one row per decision with its
     source-attempt link), which neither a rebuild nor a regrade's LO replay
     clears, and which a later decision on the same attempt never overwrites."""
@@ -489,7 +489,7 @@ def test_each_follow_up_decision_keeps_its_own_receipt_through_rebuilds(tmp_path
 
 
 def test_a_need_then_a_queue_on_one_attempt_keeps_both_decisions(tmp_path, monkeypatch):
-    """Review F1 reopened: a generation need is recorded (no candidate), a
+    """A generation need is recorded (no candidate), a
     candidate becomes available, the follow-up is queued. The queue's forecast
     is durable across rebuilds, beside the need's receipt."""
 
@@ -521,10 +521,10 @@ def test_a_need_then_a_queue_on_one_attempt_keeps_both_decisions(tmp_path, monke
 
 
 def test_an_automatic_suppression_then_a_manual_follow_up_keeps_both_decisions(tmp_path, monkeypatch):
-    """Review F1 reopened: value suppresses the automatic follow-up, then the
+    """Value suppresses the automatic follow-up, then the
     learner asks for one. Both decisions keep their receipts across rebuilds,
-    and the manual one's features row is written (the suppression no longer
-    takes the attempt's one decision_features slot)."""
+    and the manual one's features row is written (the suppression does not
+    take the attempt's one decision_features slot)."""
 
     loaded, repository, result = _followup_setup(tmp_path, "mvp-0.21")
     _minutes(monkeypatch, 10_000.0)
@@ -569,7 +569,7 @@ def test_with_the_switches_off_no_follow_up_receipt_carries_a_value_decision(tmp
 
 
 def test_value_suppressions_never_label_the_trigger(tmp_path, monkeypatch):
-    """Review F9: a trigger that fired and was then outvalued says nothing
+    """A trigger that fired and was then outvalued says nothing
     about trigger quality: neither a silent negative nor, under a manual
     override, a gate false negative."""
 
@@ -636,9 +636,9 @@ def test_teach_backs_stay_while_their_conditional_value_pays(tmp_path, monkeypat
 
 
 def test_a_second_teach_back_that_tells_the_same_thing_is_not_admitted(tmp_path, monkeypatch):
-    """Review F2: two teach-backs on the same uncertainty each clear their
-    minutes alone; once the first is admitted the second adds too little, so
-    it is not (the greedy conditional rule, reader spec §9.3 item 3)."""
+    """Two teach-backs on the same uncertainty each clear their minutes
+    alone; once the first is admitted the second adds too little, so it is
+    not (the greedy conditional rule)."""
 
     vault, repository = _teach_back_vault(tmp_path, "mvp-0.21")
     _minutes(monkeypatch, 0.01)
@@ -662,7 +662,7 @@ def test_a_second_teach_back_that_tells_the_same_thing_is_not_admitted(tmp_path,
 
 
 def test_a_teach_back_whose_value_does_not_pay_is_dropped_the_first_included(tmp_path, monkeypatch):
-    """Review F7: the former cap is not a floor."""
+    """The former cap is not a floor."""
 
     vault, repository = _teach_back_vault(tmp_path, "mvp-0.21")
     _minutes(monkeypatch, 10_000.0)
@@ -676,8 +676,8 @@ def test_a_teach_back_whose_value_does_not_pay_is_dropped_the_first_included(tmp
 
 
 def test_a_sole_teach_back_is_valued_and_receipted(tmp_path, monkeypatch):
-    """Review F7: a sole teach-back used to survive under the cap with no
-    receipt; now it is valued like any other."""
+    """A sole teach-back is valued like any other, not kept under a cap
+    with no receipt."""
 
     from tests.teach_back_helpers import _seed_lo_evidence, _setup
 
@@ -741,7 +741,7 @@ def test_a_project_probe_whose_value_does_not_pay_stays_later():
 
 
 def test_a_project_probe_that_duplicates_an_admitted_one_is_not_admitted():
-    """Review F2: two probes on the same uncertainty each clear their minutes
+    """Two probes on the same uncertainty each clear their minutes
     alone; given the first, the second adds too little and is not admitted,
     while an independent probe still is."""
 
@@ -793,7 +793,7 @@ def _bit_terms(likelihood, *, term=None, lo="lo_bits"):
 
 
 def test_hypothesis_information_is_valued_over_the_expected_posterior_branches():
-    """Review F2 reopened: four equally likely hypotheses; two checks that
+    """Four equally likely hypotheses; two checks that
     reveal independent bits each keep ln 2 after the other; a check repeating
     an earlier one adds nothing; a noisy earlier check leaves the expected
     residual entropy of its bit."""
@@ -882,7 +882,7 @@ def test_greedy_admission_keeps_independent_checks_and_drops_a_repeat():
 
 
 def test_the_plan_values_probes_on_one_episode_over_its_hypotheses():
-    """Review F2 reopened, through the plan's admission: two project probes on
+    """Through the plan's admission: two project probes on
     one open episode revealing independent bits are both admitted; one that
     repeats an admitted probe's bit is not (each alone pays)."""
 
@@ -924,7 +924,7 @@ def test_the_scheduler_hands_an_in_episode_probe_its_likelihood_rows(tmp_path):
 
 
 def test_a_probe_the_plan_cannot_fit_neither_takes_a_slot_nor_discounts_another():
-    """Review F10: five minutes to spend. Probe A (twelve minutes) is worth
+    """Five minutes to spend. Probe A (twelve minutes) is worth
     more per minute but cannot fit; B (five minutes) pays alone but adds little
     after A. Feasibility is part of the greedy selection, so A is not admitted
     (labelled), B is valued without A, and the plan has its five-minute block."""
@@ -961,7 +961,7 @@ def test_a_probe_the_plan_cannot_fit_neither_takes_a_slot_nor_discounts_another(
 
 
 def test_the_block_chooser_plans_the_best_probe_per_minute_first():
-    """Review F5: two five-minute probes worth 12 and 60 minutes, five minutes
+    """Two five-minute probes worth 12 and 60 minutes, five minutes
     to spend. The scheduler ranked the 12-minute one first; the plan's block
     score and the chooser must follow the value order, re-entry included."""
 
@@ -1001,7 +1001,7 @@ def test_the_plan_values_project_probes_and_counts_them_with_the_switches_off(tm
     assert not any("voi_decisions" in detail for detail in before_details + off_details)
     logged = [d for detail in after_details for d in detail.get("voi_decisions", [])]
     assert logged and {d["site"] for d in logged} == {voi.SITE_PROJECT_PROBE}
-    # Review F10: the plan's own minutes bound the admission.
+    # The plan's own minutes bound the admission.
     assert {d["context"]["minutes_budget"] for d in logged} == {40.0}
 
 
@@ -1162,7 +1162,7 @@ def test_while_the_next_observation_pays_the_episode_keeps_asking(tmp_path, monk
 
 
 def test_value_carries_one_episode_past_its_former_maximum(tmp_path, monkeypatch):
-    """Review F3: ``probe.episode.maximum_observations`` (4) is lifted with the
+    """``probe.episode.maximum_observations`` (4) is lifted with the
     session cap. A real fifth observation is served and recorded within the
     same episode while its value pays; the receipt keeps the count's
     counterfactual."""
@@ -1217,7 +1217,7 @@ def test_the_probe_contract_says_value_decides_only_with_the_switch_on(tmp_path,
 
 
 def test_an_explored_probe_carries_its_own_forecast(tmp_path, monkeypatch):
-    """Review F8: router R1's seeded exploration serves a probe other than
+    """Router R1's seeded exploration serves a probe other than
     value's pick. The committed presentation names both, and carries the
     SERVED probe's complete forecast with the exploration propensity."""
 
@@ -1259,7 +1259,7 @@ def test_an_explored_probe_carries_its_own_forecast(tmp_path, monkeypatch):
 
 
 def test_a_served_probe_records_its_probability_over_the_composed_queue(tmp_path, monkeypatch):
-    """Review F11: exploration off, a teach-back heads the greedy order (draw
+    """Exploration off, a teach-back heads the greedy order (draw
     probability one) and the probe follows (zero). Value drops the teach-back,
     so the probe is served deterministically: its receipt records probability
     one over the composed outcomes, and keeps the draw's zero apart."""

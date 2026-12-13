@@ -214,7 +214,7 @@ def _staged_rows(repository):
 
 
 def test_staged_forecast_is_the_committed_selection_with_its_decision(tmp_path):
-    # Review F3: the receipt describes what was administered AFTER the
+    # The receipt describes what was administered AFTER the
     # near-tie randomization, names the decision, the practice item and the
     # assignment, and keeps the nominal ranking's forecast identifiable.
     vault, repository, session = _staged_world(tmp_path)
@@ -256,7 +256,7 @@ def test_staged_forecast_is_the_committed_selection_with_its_decision(tmp_path):
 
 
 def test_staged_forecast_obeys_the_kill_switch(tmp_path):
-    # Review F4: the staged caller threads the vault, so `forecast_logging = false`
+    # The staged caller threads the vault, so `forecast_logging = false`
     # stops it like every other site.
     vault, repository, session = _staged_world(tmp_path, logging=False)
     result = _staged_decide(vault, repository, session, ["pi_svd_define_001"])
@@ -353,7 +353,7 @@ _TRUTH_FORECAST = {"created_at": "2026-05-19T12:00:00Z", "forecast": {
 
 
 def test_repair_outcomes_are_not_diagnostic_truth(tmp_path):
-    # Review F1: a cold check succeeding (or failing) on a repair class says the
+    # A cold check succeeding (or failing) on a repair class says the
     # repair worked (or not), not which cause was true; and a verification that
     # names other hypotheses (another episode) is not about this forecast at all.
     _vault_obj, repository = _vault(tmp_path)
@@ -400,7 +400,7 @@ def test_cold_verification_with_independent_diagnostic_support_is_truth(tmp_path
 
 
 def test_cold_verification_support_counts_only_its_resolved_admitted_observation(tmp_path):
-    # Re-review F1: an admitted basis and a non-empty observation id are claims,
+    # An admitted basis and a non-empty observation id are claims,
     # not evidence. The cited observation must exist, be admitted with the
     # basis's authority, be independent (not the forecast's own answer, not
     # produced after a reveal), and match one of the verification's own
@@ -459,7 +459,7 @@ def test_cold_verification_support_counts_only_its_resolved_admitted_observation
 
 
 def test_one_cold_verification_is_one_repair_outcome(tmp_path):
-    # Re-review F10: a cold verification that also closes the forecast's factor
+    # A cold verification that also closes the forecast's factor
     # (`repair_confirmed`, citing it by id) is one repair outcome, not two.
     _vault_obj, repository = _vault(tmp_path)
     forecast = {**_TRUTH_FORECAST, "factor_id": "factor_x", "site": "probe_selection"}
@@ -508,7 +508,7 @@ def _discriminating_observation(connection, observation_id: str, *, probe_attemp
 
 
 def test_factor_resolution_by_repair_is_repair_effect_and_by_observation_is_truth(tmp_path):
-    # Review F1, factor adapter: `repair_confirmed` / `escalated_unrepaired` are
+    # The factor adapter: `repair_confirmed` / `escalated_unrepaired` are
     # repair outcomes. A factor closed by an admitted discriminating observation
     # is diagnostic evidence, unless that observation IS the forecast's own
     # realized answer (then it is not independent of the forecast).
@@ -668,7 +668,7 @@ def _slate_at(repository: Repository, at: str, offers: dict[str, bool]) -> dict[
 
 
 def test_followup_outcome_joins_only_the_attempt_that_took_the_followup(tmp_path):
-    # Review F6: the follow-up was taken only when the learner answered it through
+    # The follow-up was taken only when the learner answered it through
     # the follow-up lane (the attempt's offer is a slate candidate the scheduler
     # inserted as an intervention follow-up) and this decision was the queued one
     # that produced that offer. An unbound or ordinary later attempt on the item
@@ -697,7 +697,7 @@ def test_followup_outcome_joins_only_the_attempt_that_took_the_followup(tmp_path
 
 
 def test_followup_offer_belongs_to_the_decision_that_produced_it(tmp_path):
-    # Re-review F6: the lane flag says the answer came through A follow-up offer,
+    # The lane flag says the answer came through A follow-up offer,
     # not whose. Decision A queues the item, the slate offers it, decision B
     # queues it again, and the learner answers A's offer: A was taken, B was not
     # (its queue ended on an answer to an earlier offer). An offer the delayed
@@ -727,7 +727,7 @@ def test_followup_offer_belongs_to_the_decision_that_produced_it(tmp_path):
 
 
 def test_untimed_recurrence_is_not_a_measured_zero(tmp_path):
-    # Review F7 (decision-value invariant 7: missing observed time is not zero).
+    # Missing observed time is not zero.
     # A misconception recurs, but none of its attempts was timed and there is no
     # pooled latency to impute from: its cost is unmeasurable, so it must neither
     # count as a measured 0 minutes nor shrink the prior toward 0.
@@ -845,7 +845,7 @@ def _graded_attempt(connection, vault, item, attempt_id: str, points: dict[str, 
 
 
 def test_followup_outcome_is_the_target_facets_not_the_whole_items(tmp_path):
-    # Review F5: the forecast models the TARGET facet's outcome, so the realized
+    # The forecast models the TARGET facet's outcome, so the realized
     # answer is that facet's assessed outcome under the contract frozen when the
     # follow-up was chosen, never the aggregate rubric score and never today's rubric.
     vault, repository, forecast, item = _multi_facet_followup(tmp_path)
@@ -871,7 +871,7 @@ def test_followup_outcome_is_the_target_facets_not_the_whole_items(tmp_path):
 
 
 def test_followup_outcome_needs_the_frozen_facet_map(tmp_path):
-    # Re-review F9: the item and rubric hashes leave the criterion -> facet map
+    # The item and rubric hashes leave the criterion -> facet map
     # out. Swap the map after the forecast froze it (prompt and rubric
     # unchanged) and grade recall's old criterion right, method's wrong: under
     # the grading contract recall scored zero, so the answer is graded under

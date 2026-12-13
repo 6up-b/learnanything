@@ -1,11 +1,11 @@
-"""Reader workbench RW2b: the ``workbench_text`` learner-text adapter (spec_reader_workbench_v1 §5.6; G36, G62).
+"""The Reader workbench: the ``workbench_text`` learner-text adapter.
 
 Text the learner writes while working in steps is learner text: a stuck
 step (its newest version), a "this doesn't connect" reply with text, and an
 answer to a discriminating question; the adapter reads each with its item,
 step, anchors and role (``stuck`` | ``hint_feedback`` | ``discriminate_answer``),
 never the answer key or worked help. Reading one writes only gap rows, their
-jobs, ledger rows and receipts (W1 tier 2): no attempt, evidence, mastery,
+jobs, ledger rows and receipts: no attempt, evidence, mastery,
 FSRS state or probe observation. The kind is readable and non-serving; the
 practice screen's ``hint_feedback`` adapter never reads a workbench row; each
 box's *where this goes* names where its text goes. Every model is a fake.
@@ -32,7 +32,7 @@ from tests.workbench_help_fakes import call, open_problem, run_job, sidecar
 GAP_TABLES = {"learner_text_gaps", "learner_text_gap_jobs", "judgment_ledger", "model_call_receipts",
               "text_write_provenance", "interaction_events", "judgment_work_claims", "model_work_checkpoints"}
 # A receipt, never learner state: at the head the gap reader asks the tier-1 Decider (mvp-0.22 on), and its
-# exclusion while the Decider is not ready leaves a decision record (arc B, ``learnloop.provenance``).
+# exclusion while the Decider is not ready leaves a decision record (``learnloop.provenance``).
 GAP_TABLES = GAP_TABLES | {"decision_records"}
 # A derived display row, never learner state: a written gap's passages (the workbench problem's passages).
 GAP_TABLES = GAP_TABLES | {"learner_text_gap_spans"}
@@ -147,7 +147,7 @@ def test_an_empty_stuck_step_or_an_ordinary_step_is_no_source(tmp_path):
 
 
 def test_each_boxs_where_this_goes_matches_where_its_text_goes():
-    """G62's table-driven check over the boxes and the source kinds."""
+    """A table-driven check over the boxes and the source kinds."""
 
     model = Path(__file__).resolve().parents[1] / "apps/learnloop-tauri/src/screens/workbench/helpModel.ts"
     source = model.read_text(encoding="utf-8")

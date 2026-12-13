@@ -1,4 +1,4 @@
-"""The writer fence's round 4 (``docs/reviews/refactor-writer-fence.md``, "Round 4"; ledger R4-F1 to R4-F5): a host
+"""The writer fence's recovery (``docs/reviews/refactor-writer-fence.md``, "Round 4"; ledger R4-F1 to R4-F5): a host
 recovers from a refusal without a second one, and no host loop ends on a refusal; a same-vault reload hands new ingest
 claims to the successor; a vault with no database takes the upgrade path; a repeated completion of a Reader section
 is no fenced write.
@@ -67,10 +67,10 @@ def _stale_write(ctx, _params):
 
 
 def test_the_desktop_survives_a_restored_older_config_and_says_to_run_upgrade(tmp_path, monkeypatch):
-    """The review's scenario, through the stdio loop itself: the desktop loaded the predecessor; an upgrade elsewhere
-    moved the database on; ``learnloop.toml`` was restored from an older copy and a learning object without a mastery
-    row was added. The next write is refused; the recovery's reload used to sync the new object (a second fenced
-    write), the refusal escaped the handler and ``serve`` closed. Now the reload compares the config's tag with the
+    """The scenario, through the stdio loop itself: the desktop loaded the predecessor; an upgrade elsewhere moved the
+    database on; ``learnloop.toml`` was restored from an older copy and a learning object without a mastery row was
+    added. The next write is refused; a recovery reload that synced the new object would make a second fenced write,
+    the refusal would escape the handler and ``serve`` would close. So the reload compares the config's tag with the
     database's before it writes anything, the answer says to run ``learnloop upgrade``, and the loop keeps serving:
     once the config is repaired, the same request succeeds."""
 
@@ -212,9 +212,9 @@ def _bound_repository(paths):
 
 
 def test_a_same_vault_reload_after_an_upgrade_gives_new_ingest_claims_the_successors_repository(tmp_path):
-    """The host's reload binds the ingest jobs again with the successor's repository. The runner used to stay the
-    predecessor's (kept for its interrupt handle), so every new claim wrote under the old tag and was refused (a
-    reread's carried-over completion, migration 276) until the host restarted. Now a new claim runs on a runner bound
+    """The host's reload binds the ingest jobs again with the successor's repository. A runner that stayed the
+    predecessor's (kept for its interrupt handle) would write every new claim under the old tag and have it refused (a
+    reread's carried-over completion, migration 276) until the host restarted. So a new claim runs on a runner bound
     to the successor; the predecessor's runner claims nothing more (it would only finish a claim it holds)."""
 
     from learnloop.content.pipeline.job_contracts import JobSpec
@@ -259,10 +259,10 @@ def test_a_same_tag_reload_keeps_the_ingest_runner(tmp_path):
     assert jobs._require_runner() is first
 
 
-# -- R4-F3: a vault with no database takes the upgrade path; the owner's tag walks to the head ------------------------
+# -- R4-F3: a vault with no database takes the upgrade path; a working vault's tag walks to the head ------------------
 
-#: The oldest tag the owner's live vaults can be at: the floor moves only once their report shows every one at or past
-#: it (ADR-019's second floor; they were at mvp-0.61 on 2026-11-25). Their upgrade must walk cleanly to the head.
+#: The oldest tag a working vault can be at: the floor moves only once the vault report shows every one at or past it
+#: (ADR-019's second floor). Their upgrade must walk cleanly to the head.
 OWNER_TAG = OLDEST_SUPPORTED
 
 
@@ -303,7 +303,7 @@ def test_an_existing_database_that_cannot_be_read_still_stops_the_upgrade(tmp_pa
 
 
 def test_the_owners_tag_walks_to_the_head_with_its_history(tmp_path):
-    """The walk the owner's vaults take, end to end on a vault with a database and graded history written at their
+    """The walk a working vault takes, end to end on a vault with a database and graded history written at their
     tag: every link from it activates, the database's tag and the config reach the head, and the history stays."""
 
     from learnloop.algorithm_versions import LATEST_ALGORITHM_VERSION

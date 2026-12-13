@@ -1,9 +1,9 @@
-"""Reader workbench RW2b: what a workbench attempt records (spec_reader_workbench_v1 §5.4; G5 all rows, G-H2, G-H3, G64).
+"""The Reader workbench: what a workbench attempt records.
 
 The workbench sends no client count: the server's fold at ``workbench.submit``
 counts the visible book once, one per shown check and per shown level 1-3
 hint, ``primed`` for a shown level 4-5 hint, and the answer box's shown hints
-by H2b's window; nothing is counted twice and no shown hint is lost. A
+by the adaptive hints' window; nothing is counted twice and no shown hint is lost. A
 cancelled or never-read hint counts nothing; a row delivered after the
 submission was admitted is never shown. A key overlap writes a
 ``tutor_answer`` reveal with basis ``workbench_hint:<kind>:L<n>`` (the item's
@@ -62,7 +62,7 @@ def _policy(row):
                                            hints_used=int(row["hints_used"]))
 
 
-# -- the rows of §5.4's table -----------------------------------------------------------------------
+# -- the rows of the assistance table ---------------------------------------------------------------
 
 
 def test_no_help_and_no_book_is_the_learners_own_attempt(tmp_path, grader):
@@ -208,7 +208,7 @@ def test_a_hint_delivered_before_the_admission_is_counted(tmp_path, grader):
 
 def test_a_workbench_hint_and_an_answer_box_hint_in_the_same_window_count_once_each(tmp_path, grader):
     paths, ctx, session = sidecar(tmp_path, chooser=ChooserFake(prefer("next_step@L3", 0.9)))
-    # The answer box's hint, under its own key (H2a), before the learner moves into steps.
+    # The answer box's hint, under its own key, before the learner moves into steps.
     box = call(ctx, "practice.request_hint", {"sessionId": session, "practiceItemId": ITEM, "submissionId": "k1",
                                              "answerMd": WORK})["result"]
     assert box["shown"] is True
@@ -233,7 +233,7 @@ def test_the_answer_box_submit_records_an_open_problems_help(tmp_path, grader):
     _check(ctx, wb)
     _take(ctx, wb, 4)
     # The learner goes back to the answer box and submits there: the open
-    # problem's check and worked help are held (RW2a's rule, RW2b's rows).
+    # problem's check and worked help are held.
     attempt = call(ctx, "submit_attempt", {"sessionId": session, "practiceItemId": ITEM, "answerMd": WORK,
                                            "attemptType": "independent_attempt", "hintsUsed": 0,
                                            "submissionId": "box"})

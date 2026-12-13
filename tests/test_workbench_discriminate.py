@@ -1,4 +1,4 @@
-"""Reader workbench RW2b: a question that tells explanations apart (spec_reader_workbench_v1 §5.2, §5.8; G37, G-H16).
+"""The Reader workbench: a question that tells explanations apart.
 
 With two or more rivals open on the questionable step (the check's own
 guesses among them), rung 1 is a ``discriminating`` question and level 1's

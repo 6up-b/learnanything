@@ -1,4 +1,4 @@
-"""Reader workbench RW2b: "Check my work" (spec_reader_workbench_v1 §5.2, §5.3, §5.8; G9, G12, G38).
+"""The Reader workbench: "Check my work".
 
 The check's verdicts per step, labelled by method: "checked" only when the
 sandbox's symbolic check ran and its controls behaved (and without
@@ -101,7 +101,7 @@ def test_editing_a_checked_step_marks_it_stale_and_a_new_check_runs(tmp_path):
 def test_a_checked_step_says_checked_only_when_the_sandbox_ran_and_its_controls_behaved(tmp_path):
     def answer(context):
         payload = check_answer(context)
-        # Each claim is the learner's own (fix round 1, F3): its input in the
+        # Each claim is the learner's own: its input in the
         # problem or an earlier step, its result in the step.
         payload["steps"][0]["transformation"] = _transformation(kind="integration", expression="2*x", result="x**2",
                                                                 variable="x")
@@ -117,7 +117,7 @@ def test_a_checked_step_says_checked_only_when_the_sandbox_ran_and_its_controls_
         payload = json.loads((__import__("pathlib").Path(command[-1]) / "input.json").read_text())
         calls.append(payload)
         # ``bound``: the harness parsed the learner's own step and the
-        # declaration agreed with it (fix round 3); nothing else is trusted.
+        # declaration agreed with it; nothing else is trusted.
         results = [{"index": 1, "method": "checked", "holds": True, "reason": "", "bound": True},
                    {"index": 2, "method": "checked", "holds": False, "reason": "", "bound": True}]
         out = ("@@PF-SANDBOX-RESULT@@" + json.dumps({"results": results})).encode()
@@ -138,7 +138,7 @@ def test_a_checked_step_says_checked_only_when_the_sandbox_ran_and_its_controls_
     assert (first["method"], first["mark"], first["label"]) == ("checked", "✓", "checked")
     assert (second["method"], second["mark"], second["verdict"]) == ("checked", "≠", "questionable")
     # Only the declared kinds went to the sandbox, as data, each with the
-    # learner's own step to parse and check (fix round 3).
+    # learner's own step to parse and check.
     assert [claim["kind"] for claim in calls[0]["claims"]] == ["integration", "substitution"]
     assert [claim["text"] for claim in calls[0]["claims"]] == [STEP_1, "so F(1/2) = 1/4 + 1"]
     assert calls[0]["claims"][1]["earlier"] == [STEP_1]
@@ -238,9 +238,8 @@ def test_unknown_steps_later_dependencies_and_foreign_quotes_are_dropped(tmp_pat
 
 
 def test_a_check_runs_on_codex_with_its_cost_estimated_from_tokens(tmp_path):
-    # Fix round 1, F12: the owner's decision (2026-10-12) lets Codex run every
-    # paid role on the subscription; no price is needed and the receipt is
-    # estimated_only.
+    # Codex runs every paid role on the subscription; no price is needed and the
+    # receipt is estimated_only.
     from tests.hint_fakes import receipts
 
     paths, ctx, _session = sidecar(tmp_path, check=CheckFake(provider_type="codex_sdk"))
@@ -297,7 +296,7 @@ def test_check_and_help_wait_for_setup_and_refuse_while_switched_off(tmp_path, m
 
     monkeypatch.setattr(handler, "_enqueue_import", lambda ctx, vault, repository, request: "batch_1")
     _paths, ctx, _session = sidecar(tmp_path)
-    # Reader CA6b fix round 5: the problem's reading exists, with its passage s1.
+    # The problem's reading exists, with its passage s1.
     from learnloop.db.repositories import Repository
     from tests.source_retrieval_fakes import seed_source
 

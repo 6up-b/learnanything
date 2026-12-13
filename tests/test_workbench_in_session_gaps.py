@@ -1,4 +1,4 @@
-"""Reader workbench RW2b: in-session updates (spec_reader_workbench_v1 §5.2 "in-session updates", restored row 74).
+"""The Reader workbench: in-session updates.
 
 Every ``workbench_text`` is queued when it is written or sent, not at the
 end of the session: a reply and a discriminating answer when their rows are

@@ -26,7 +26,7 @@ from learnloop.vault.yaml_io import (
 from tests.owner_vaults import OWNER_VAULT_NAMES, owner_vaults_root, tracked_fixture_files
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
-# The files git tracks under fixtures/ (the owner's vaults left the tip in S0),
+# The files git tracks under fixtures/ (working vaults live outside the tip),
 # plus the owner_vaults lane's copies when that lane is on.
 _OWNER_ROOT = owner_vaults_root()
 _OWNER_FILES = (
@@ -82,7 +82,7 @@ def _read_or_error(read, path: Path) -> Any:
 
 
 def test_fixture_corpus_is_not_empty() -> None:
-    # 33 tracked YAML files since S0 (the migration head and mvp017's vaults);
+    # 33 tracked YAML files (the migration head and mvp017's vaults);
     # over 100 more with the owner_vaults lane on.
     assert len(FIXTURE_YAML) > 20
     assert FIXTURE_MARKDOWN

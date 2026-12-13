@@ -1,15 +1,14 @@
-"""voi-v2: the value-of-information successor's last review findings and the
+"""voi-v2: the value-of-information successor's last rules and the
 multi-family EVSI study's robust changes (docs/reviews/voi-v2.md).
 
-Fixes (Codex final verify, ``voi-final-verify``):
+Rules:
 
-* F2: on the predictive objective the conditional valuation recomputes the
+* on the predictive objective the conditional valuation recomputes the
   predictive information on each expected posterior branch;
-* F10: the plan admits project probes against the minutes left after the
+* the plan admits project probes against the minutes left after the
   requested items and the lane constraints, on build and on every refresh;
-* F12: migration 201 (188 on the branch) backfills the legacy
-  ``decision_features`` follow-up receipts, which the reader then sees
-  exactly once.
+* migration 201 backfills the legacy ``decision_features`` follow-up
+  receipts, which the reader then sees exactly once.
 
 The study's ship list (``docs/reviews/evsi-multisim.md`` §6.1), each behind its
 own switch:
@@ -22,7 +21,7 @@ own switch:
   gate.
 
 At their restore values (true, 1, 0.10) the successor's decisions are the
-branch's before the study, exactly (``tests/voi_restore_golden.json``).
+ones it took before the study, exactly (``tests/voi_restore_golden.json``).
 """
 
 from __future__ import annotations
@@ -44,7 +43,7 @@ from tests.helpers import create_daily_plan_vault
 from tests.voi_stopping_helpers import _classify, _ctx, _probe
 
 
-# ── F2: the predictive objective, recomputed on each posterior branch ────────
+# ── the predictive objective, recomputed on each posterior branch ────────────
 
 #: Four equally likely hypotheses (X, Y).
 _XY = {"x0y0": 0.25, "x0y1": 0.25, "x1y0": 0.25, "x1y1": 0.25}
@@ -90,7 +89,7 @@ def _predictive_terms(likelihood, *, term=1.0, lo="lo_xy"):
 
 
 def test_after_a_check_reveals_x_one_revealing_x_and_y_adds_no_predictive_information():
-    """F2 reopened (the reviewer's reproduction): targets depend only on X. A
+    """The reproduction: targets depend only on X. A
     reveals X, B reveals (X, Y); each alone removes all the targets'
     predictive uncertainty (normalized term 1). After A, B adds none."""
 
@@ -109,7 +108,7 @@ def test_after_a_check_reveals_x_one_revealing_x_and_y_adds_no_predictive_inform
 
 
 def test_the_greedy_admission_does_not_admit_a_check_whose_targets_are_already_known():
-    """Through the plan's own admission (as the reviewer ran it): A (1 minute)
+    """Through the plan's own admission: A (1 minute)
     is admitted, B (2 minutes) is worth zero minutes given A, not 30."""
 
     def probe(item_id, likelihood):
@@ -127,7 +126,7 @@ def test_the_greedy_admission_does_not_admit_a_check_whose_targets_are_already_k
 
 def test_the_predictive_information_matches_the_probe_episodes_own_objective(tmp_path):
     """The channel's standalone predictive information is the probe episode's
-    own §7.4 predictive EIG (``instrument_predictive_information_gain``), for
+    own predictive EIG (``instrument_predictive_information_gain``), for
     every eligible instrument of the real probe vault, and the scheduler hands
     a predictive-objective probe its held-out targets."""
 
@@ -158,7 +157,7 @@ def test_the_predictive_information_matches_the_probe_episodes_own_objective(tmp
         assert terms is not None and terms.hypothesis_conditioning == "expected_posterior_branches:predictive_objective"
 
 
-# ── F10: admission against the minutes the plan can actually use ────────────
+# ── admission against the minutes the plan can actually use ─────────────────
 
 
 def _overlapping_probes():
@@ -198,8 +197,7 @@ def _plan_decisions(env):
 
 
 def test_project_probes_are_admitted_against_the_minutes_left_after_requests(tmp_path):
-    """F10 reopened (the reviewer's reproduction through the real admission,
-    split and chooser): the request takes fifteen of twenty minutes, so A
+    """Through the real admission, split and chooser: the request takes fifteen of twenty minutes, so A
     cannot be planned; B is valued without A and planned, not stop_for_today."""
 
     from tests.daily_plan_build_helpers import _run_to_end
@@ -282,7 +280,7 @@ def test_the_usable_minutes_are_what_the_requests_and_lanes_leave():
     assert _usable_probe_minutes(minutes=20.0, reserved=0.0, lanes_allowed=("repair", "new")) == 0.0
 
 
-# ── F12: legacy follow-up receipts after migration 201 (188 on the branch) ──
+# ── legacy follow-up receipts after migration 201 ───────────────────────────
 
 
 def _db_before_201(tmp_path):
@@ -308,7 +306,7 @@ def _legacy_body(attempt_id):
 
 
 def test_migration_201_backfills_a_legacy_follow_up_receipt_once(tmp_path, migration_upgrade_allowed):
-    """F12: a follow-up value decision recorded on its ``decision_features``
+    """A follow-up value decision recorded on its ``decision_features``
     row before migration 201 is read by ``followup_receipt`` afterwards, with
     a stable identity and its source-attempt link; it is counted once, and a
     later decision on the same attempt follows it."""
@@ -404,9 +402,9 @@ def test_at_their_restore_values_the_switches_reproduce_the_branchs_decisions_ex
     study (pinned at 1b094b73): every pure scenario and the real probe vault's
     builds, episodes and completions, the robust gate's included.
 
-    The integration half is re-pinned (review round 3, FR3-23): the scenario's
-    probe answers give criterion points without evidence rows, which the attempt
-    door now records as the grade's rows, so the answers take production's
+    The integration half is re-pinned (FR3-23): the scenario's probe answers
+    give criterion points without evidence rows, which the attempt door
+    records as the grade's rows, so the answers take production's
     evidence path (grading evidence, contract snapshot, facet evidence) and the
     robust channel's numbers and the build's best reference move. The pin at
     1b094b73 recorded the same scenario with answers that carried no evidence
@@ -808,7 +806,7 @@ def _minutes_patch(monkeypatch, minutes):
 
 def test_greedy_admission_never_runs_the_lookahead():
     """Teach-backs and project probes have no decision at stake: their greedy
-    conditional admission (the F2 path) is the EIG rule, never a batch."""
+    conditional admission is the EIG rule, never a batch."""
 
     entries = [
         voi.InformationEntry(
@@ -910,13 +908,13 @@ def test_no_count_cap_reappears(tmp_path, monkeypatch):
 LO_ID = "lo_svd_definition"
 
 
-# ── Codex review of voi-v2 (docs/reviews/voi-v2-codex-review.md) ────────────
+# ── batches, sites, refreshes and requests (docs/reviews/voi-v2-codex-review.md)
 #
-# F13: a lookahead batch must be administrable together (no two checks on one
-# canonical surface group); F15: the lookahead acts at probe episodes only
-# (study §6.2 waits for live calibration at the follow-up site); F10: skipped,
+# A lookahead batch must be administrable together (no two checks on one
+# canonical surface group); the lookahead acts at probe episodes only (the
+# study's §6.2 waits for live calibration at the follow-up site); skipped,
 # answered and out-of-universe probes never take part in a refresh's
-# admission; F14: requested probes and ordinary requests are one request rule.
+# admission; requested probes and ordinary requests are one request rule.
 
 
 def _share_stimuli(vault, repository, groups):
@@ -972,7 +970,7 @@ _ALL_PROBES = ("pi_svd_define_001", "pi_svd_define_002", *(f"pi_svd_define_{inde
 
 
 def test_a_lookahead_batch_never_holds_two_checks_on_one_surface(tmp_path, monkeypatch):
-    """F13: every eligible check is a fresh variant of one stimulus. Each is
+    """Every eligible check is a fresh variant of one stimulus. Each is
     individually eligible, but after any one is answered the others are
     excluded (one surface group), so no batch of two can be administered: the
     lookahead buys none and the episode stops on its single-check values."""
@@ -997,7 +995,7 @@ def test_a_lookahead_batch_never_holds_two_checks_on_one_surface(tmp_path, monke
 
 
 def test_a_lookahead_batch_is_built_from_distinct_surfaces(tmp_path, monkeypatch):
-    """F13: with two stimuli the batch takes the best-ranked checks on
+    """With two stimuli the batch takes the best-ranked checks on
     distinct surface groups (skipping a same-surface one), and its receipt
     names each member's group."""
 
@@ -1016,7 +1014,7 @@ def test_a_lookahead_batch_is_built_from_distinct_surfaces(tmp_path, monkeypatch
 
 
 def test_a_batch_skips_a_check_that_shares_a_surface_with_a_better_ranked_one():
-    """F13 at the pure level: two fresh variants of one stimulus never form a
+    """At the pure level: two fresh variants of one stimulus never form a
     batch; a third check on another surface pairs with the better one."""
 
     shared = [replace_group(_weak("variant_1"), "stim"), replace_group(_weak("variant_2"), "stim")]
@@ -1041,7 +1039,7 @@ def replace_group(candidate, group):
 
 
 def test_the_lookahead_acts_at_probe_episodes_only():
-    """F15: study §6.2 waits for live calibration before the lookahead acts at
+    """The study (``docs/reviews/evsi-multisim.md`` §6.2) waits for live calibration before the lookahead acts at
     the follow-up and teach-back sites. Two follow-up candidates with zero
     single-check value stop there at the defaults; the same pair continues
     in a probe episode."""
@@ -1087,7 +1085,7 @@ def _skip_plan(tmp_path):
 
 
 def test_a_skipped_probe_does_not_suppress_its_alternative_on_refresh(tmp_path):
-    """F10: the build plans A (B is worth nothing given A). The learner skips
+    """The build plans A (B is worth nothing given A). The learner skips
     A, and N leaves the list (answered from the full list), so the new lane
     releases its six minutes to maintain. The refresh values B without A (A
     is skipped: neither readmitted nor conditioned on) and B is planned."""
@@ -1117,7 +1115,7 @@ def test_a_skipped_probe_does_not_suppress_its_alternative_on_refresh(tmp_path):
 
 
 def test_a_probe_outside_the_plans_universe_does_not_suppress_one_inside(tmp_path):
-    """F10: a refresh sees a new due probe C (not in the plan's frozen
+    """A refresh sees a new due probe C (not in the plan's frozen
     universe) that would make B worthless. C cannot join this plan, so it
     takes no part in the admission: B is valued without it."""
 
@@ -1159,7 +1157,7 @@ def test_a_probe_outside_the_plans_universe_does_not_suppress_one_inside(tmp_pat
 
 
 def test_requested_probes_and_requests_share_one_request_rule(tmp_path):
-    """F14: a twenty-minute plan allows one request. The pool holds requested
+    """A twenty-minute plan allows one request. The pool holds requested
     project probe A (twelve minutes) and then requested item R (fifteen). A
     comes first, so A is the request, charged once (its minutes come off the
     probes' minutes and it is not valued again); R waits. mvp-0.20 makes the

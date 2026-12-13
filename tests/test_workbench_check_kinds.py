@@ -1,7 +1,6 @@
-"""Reader workbench RW2b: each supported kind, checked on the learner's own LaTeX (spec_reader_workbench_v1 §5.3, G9, G38).
+"""The Reader workbench: each supported kind, checked on the learner's own LaTeX.
 
-Fix round 3 (the orchestrator's ruling on F3): "checked" comes only from the
-learner's written step, parsed by code from its LaTeX (sympy's ``lark``
+"Checked" comes only from the learner's written step, parsed by code from its LaTeX (sympy's ``lark``
 backend). The declaration only picks the kind; its fields are compared with
 the parse. The fixed sympy harness runs in the real PF-b sandbox (skipped
 where bubblewrap is missing; that path is ``test_workbench_check.py``'s). For
@@ -69,7 +68,7 @@ def test_a_definite_integral_with_other_declared_bounds_is_never_checked():
 
 @needs_bwrap
 def test_substitution_and_a_primed_derivative_are_never_checked():
-    # Fix round 6: names are never resolved (they stay the model's reading kinds).
+    # Names are never resolved (they stay the model's reading kinds).
     outcomes, _problem = run_checks([
         SymbolicClaim(1, "substitution", "x^2 + 1", "5", "x", value="2", text="f(2) = 5",
                       problem="Let $f(x) = x^2 + 1$."),

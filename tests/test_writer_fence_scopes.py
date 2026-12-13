@@ -1,4 +1,4 @@
-"""The writer fence's review fix round (``docs/reviews/refactor-writer-fence.md``, "Review fix round"; ledger WF-R1 to
+"""The writer fence's scopes (``docs/reviews/refactor-writer-fence.md``, "Review fix round"; ledger WF-R1 to
 WF-R12): the binding belongs to the vault a write was computed from, a refusal is never swallowed, the database's
 tag never moves backwards, more stale writes that lose a fact are fenced, and the phone keeps a refusal retryable.
 
@@ -195,7 +195,7 @@ def test_an_upgrade_from_a_restored_older_config_never_moves_the_database_back(t
 
 
 def test_an_upgrade_to_the_restored_configs_own_tag_repairs_the_config(tmp_path):
-    """The refusal loop: the restored file names a tag whose activation committed; ``upgrade --to`` that tag used to
+    """The refusal loop: the restored file names a tag whose activation committed; ``upgrade --to`` that tag must not
     answer "already" and leave the file behind the database."""
 
     paths = _fenced_at_predecessor(tmp_path)
@@ -459,7 +459,7 @@ def test_no_handler_that_took_a_refusal_can_meet_a_second_one():
 
 
 def test_the_second_refusal_check_sees_the_recovery_reload_of_round_three():
-    """The check, on the recovery as round 3 left it: its reload ran inside ``except Exception`` only."""
+    """The check, on a recovery whose reload ran inside ``except Exception`` only."""
 
     sources = _sources()
     server = "src/learnloop_sidecar/server.py"
