@@ -1,11 +1,10 @@
-"""Reader CA2, the Astra batch review's Medium: the per-attempt metered Ask
-budget survives the answer box -> Work in Steps -> Reader handoff.
+"""The Reader's one Ask: the per-attempt metered Ask budget survives the answer box -> Work in Steps -> Reader handoff.
 
 The practice screen hands its answer box's draft (keyed by its
 ``submissionId``) to the steps; the Reader resumes that unfinished problem
-under the workbench's own key (``workbench:<id>``). Before the fix the
-Reader's thread and budget left the answer box's questions out (3/3 -> 0/3,
-more paid questions with no new attempt). Now the open records the draft's
+under the workbench's own key (``workbench:<id>``). Without the handoff the
+Reader's thread and budget would leave the answer box's questions out (3/3 ->
+0/3, more paid questions with no new attempt). The open records the draft's
 key on the problem (``workbench_draft_handed``, salience only) and every
 read resolves both identities to one attempt: the same thread, the same
 budget, in both directions. Raw question rows are unchanged; the plan route
@@ -44,7 +43,7 @@ def test_the_budget_spent_in_the_answer_box_stays_spent_in_the_reader(sidecar):
 
 
 def test_the_production_counting_functions_read_one_attempt_across_the_handoff(sidecar):
-    """Astra's probe, on the counting functions themselves: 3/3 before and after."""
+    """The probe on the counting functions themselves: 3/3 before and after."""
 
     _paths, ctx, session = _metered(sidecar)
     vault, repository = ctx.require_vault()

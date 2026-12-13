@@ -1,4 +1,4 @@
-"""Gate G1: hooks and sweeps always exit 0, whatever fails (spec P1)."""
+"""Hooks and sweeps always exit 0, whatever fails."""
 
 from __future__ import annotations
 

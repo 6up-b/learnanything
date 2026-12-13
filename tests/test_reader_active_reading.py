@@ -1,4 +1,4 @@
-"""RW1b's active reading (spec_reader_workbench_v1 §4.2, §4.3; gates G4, G36).
+"""The Reader's active reading.
 
 * Next step, why step, assumptions and reconstruct are selection-scoped rows
   of the quick-check producer: formative, keyed, and never an attempt.
@@ -33,7 +33,7 @@ from tests.reader_guidance_helpers import _setup
 from tests.reader_active_reading_helpers import ActiveClient, EVIDENCE_TABLES
 
 CLOCK = FrozenClock(NOW)
-#: Tables a formative act may write; every other table's count stays put (G36).
+#: Tables a formative act may write; every other table's count stays put.
 FORMATIVE_WRITES = {
     "reader_authored_questions", "judgment_ledger", "judgment_work_claims", "model_call_receipts",
     "interaction_events", "learner_text_gap_jobs", "learner_text_gaps",

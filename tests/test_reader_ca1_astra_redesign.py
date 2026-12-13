@@ -1,20 +1,18 @@
-"""Reader CA1, the Astra redesign: the free crop shows only the problem, by
-rules that are conservative by construction (owner 2026-10-26: "i would hope
-that crop excludes the solution").
+"""The Reader's problem as printed: the free crop shows only the problem, by
+rules that are conservative by construction, so it excludes the solution.
 
-The closed checklist of the reopened final verify (Codex job
-20261027-042324-138aCi):
+The rules:
 
-* F2 (High): a required input graph ("Estimate f(2) from the graph.") is the
+* A required input graph ("Estimate f(2) from the graph.") is the
   problem's stimulus because the import author said so in its structured
   output, so a check on your own shows it. No words of the statement decide.
-* F3 (Medium): statement coverage comes only from blocks that print; a
+* Statement coverage comes only from blocks that print; a
   dropped solution block holding part (b) never leaves part (a) printed alone.
-* F5 (High): an output diagram is not stimulus ("Draw the diagram ..." with
+* An output diagram is not stimulus ("Draw the diagram ..." with
   the completed diagram), and a figure whose number contradicts the
   statement's ("Use Figure 1" with only Figure 2 selected) is refused even
   when the author calls it stimulus.
-* F6 (High): crops are never merged, so an excluded sub-box of a kept figure
+* Crops are never merged, so an excluded sub-box of a kept figure
   (an answer inset) never comes back through a union rectangle.
 
 And the legacy rule (imports with no recorded figure role), the canonical
@@ -56,21 +54,21 @@ NOW_ISO = "2026-01-01T00:00:00Z"
 #: (span, type, page, bbox, colour, text). Red: a problem's text; green: an
 #: input figure; blue: an answer, a solution, or an answer figure.
 LAYOUT = (
-    # F2: a required input graph the statement names only as "the graph".
+    # A required input graph the statement names only as "the graph".
     ("q1", "Text", 0, [72.0, 100.0, 540.0, 140.0], RED, "Estimate f(2) from the graph."),
     ("g1", "Figure", 0, [72.0, 150.0, 300.0, 330.0], GREEN, "Axes and a curve."),
-    # F5 (1): an output instruction with the completed, unlabelled answer diagram.
+    # An output instruction with the completed, unlabelled answer diagram.
     ("d1", "Text", 0, [72.0, 350.0, 540.0, 390.0], RED,
      "Draw the diagram of the circuit with its equivalent resistance marked."),
     ("d2", "Figure", 0, [72.0, 400.0, 300.0, 580.0], BLUE, "A circuit with R = 6 ohm marked."),
-    # F5 (2): the statement names Figure 1; only Figure 2 (completed) is selected.
+    # The statement names Figure 1; only Figure 2 (completed) is selected.
     ("u1", "Text", 1, [72.0, 50.0, 540.0, 90.0], RED, "Use Figure 1 to sketch the transformed graph."),
     ("u2", "Figure", 1, [72.0, 100.0, 300.0, 280.0], BLUE, "Figure 2. Completed transformed graph."),
-    # F3: part (b) sits in a block the import's check names as solution.
+    # Part (b) sits in a block the import's check names as solution.
     ("a1", "Text", 1, [72.0, 300.0, 540.0, 330.0], RED, "(a) Compute 2+2."),
     ("b1", "Text", 1, [72.0, 340.0, 540.0, 370.0], BLUE, "(b) Compute 3+3."),
     ("s1", "Text", 1, [72.0, 380.0, 540.0, 410.0], BLUE, "We get 6."),
-    # F6: two figures the statement uses; Figure 1 holds an answer inset
+    # Two figures the statement uses; Figure 1 holds an answer inset
     # (no block of its own) outside the learner's selected sub-box.
     ("t6", "Text", 2, [0.0, 50.0, 540.0, 90.0], RED, "Compare Figure 1 with Figure 2."),
     ("h1", "Figure", 2, [0.0, 110.0, 100.0, 210.0], GREEN, "Figure 1. A line."),
@@ -91,7 +89,7 @@ LAYOUT = (
     ("fb", "Figure", 5, [80.0, 100.0, 180.0, 200.0], GREEN, "Figure 4. A parabola."),
     ("p8", "Text", 5, [72.0, 300.0, 540.0, 350.0], RED, "Exercise 8. Compute 5+5."),
     ("r8", "Text", 5, [72.0, 340.0, 540.0, 380.0], BLUE, "Solution. The sum is 10."),
-    # Sol verify ruling: Figure A's unselected rest covers a retained Figure B.
+    # The overlap rule: Figure A's unselected rest covers a retained Figure B.
     ("ta", "Text", 6, [0.0, 20.0, 300.0, 60.0], RED, "Compare Figure 5 with Figure 6."),
     ("fA", "Figure", 6, [0.0, 90.0, 240.0, 230.0], GREEN, "Figure 5. A line."),
     ("fB", "Figure", 6, [120.0, 100.0, 220.0, 200.0], GREEN, "Figure 6. A parabola."),
@@ -105,7 +103,7 @@ LAYOUT = (
     ("fs", "Figure", 13, [20.0, 100.0, 200.0, 250.0], GREEN, "Figure 7. A line."),
     ("fx", "Figure", 13, [150.0, 150.0, 230.0, 230.0], BLUE, "Figure 8. The completed sketch."),
 ) + tuple(
-    # Sol verify ruling: a problem's box inside an excluded box, once per
+    # The overlap rule: a problem's box inside an excluded box, once per
     # exclusion reason (pages 8-12): (P) the problem, (E) the enclosing box.
     entry for page, (number, kind, text) in enumerate([
         ("6", "Text", "The sum is twelve."),                     # a book-solution span
@@ -118,8 +116,8 @@ LAYOUT = (
                   (f"P{page}", "Text", page, [40.0, 60.0, 220.0, 130.0], RED,
                    f"Exercise {page}. Compute {number}+{number}."))
 )
-#: F6: the answer inset inside h1's block, and the learner's sub-box of h1
-#: leaving it out; Sol verify 3: the inset inside Figure 3 (fa) that its
+#: The answer inset inside h1's block, and the learner's sub-box of h1
+#: leaving it out; the inset inside Figure 3 (fa) that its
 #: sub-box leaves out and Figure 4's box (fb) overlaps.
 INSETS = ((2, [80.0, 180.0, 100.0, 210.0]), (5, [85.0, 105.0, 95.0, 120.0]),
           *((page, [200.0, 110.0, 215.0, 125.0]) for page in range(8, 13)))   # E's ink inside P's box
@@ -240,7 +238,7 @@ def _as_legacy(paths, item_id: str) -> None:
     write_yaml(path, payload)
 
 
-# -- F2: a required input graph is the problem's stimulus ------------------------------------------------
+# -- a required input graph is the problem's stimulus ----------------------------------------------------
 
 
 def test_f2_a_required_input_graph_is_shown_in_a_check_on_your_own(seeded, cold):
@@ -260,7 +258,7 @@ def test_f2_the_input_graph_prints_with_the_problem_outside_a_check(seeded, warm
     assert _crop_spans(_view(ctx, item_id)) == [["q1"], ["g1"]]
 
 
-# -- F3: coverage only from blocks that print -------------------------------------------------------------
+# -- coverage only from blocks that print -----------------------------------------------------------------
 
 
 def test_f3_a_partial_problem_gives_no_free_crop(seeded, warm):
@@ -291,7 +289,7 @@ def test_f3_the_whole_problem_in_printed_blocks_still_crops(seeded, warm):
     assert view["originalPage"]["outlineSpanIds"] == ["a1", "b1"]
 
 
-# -- F5: an output diagram, or a contradicting figure number, is never stimulus ---------------------------
+# -- an output diagram, or a contradicting figure number, is never stimulus -------------------------------
 
 
 @pytest.mark.parametrize("roles", [{"d2": "answer"}, {}], ids=["author_says_answer", "author_says_nothing"])
@@ -326,7 +324,7 @@ def test_f5_a_figure_whose_number_contradicts_the_statement_is_refused(seeded, c
     assert _view(ctx, item_id)["kind"] == "none"
 
 
-# -- F6: never a merged rectangle --------------------------------------------------------------------------
+# -- never a merged rectangle ------------------------------------------------------------------------------
 
 
 def _blue_free(view: dict) -> None:
@@ -392,8 +390,8 @@ def test_legacy_a_figure_after_the_solution_is_left_to_the_original_page(seeded,
 
 def test_legacy_a_check_on_your_own_keeps_mains_figures_less_solutions(seeded, cold):
     """The page cannot open during a check on your own, so an owned figure
-    shows unless it is a solution block (main's rule less solutions): the
-    problem stays answerable. The residual is an owner question."""
+    shows unless it is a solution block (the legacy rule less solutions): the
+    problem stays answerable. The residual is left open."""
 
     paths, ctx, repository = seeded
     item_id, _calls = _import(paths, repository, ["p7", "k6", "r7", "k7"], "Find the shaded area.", "2")
@@ -582,9 +580,9 @@ def test_a_solution_lead_is_a_heading_not_a_word_starting_a_sentence(text, kind)
 
 
 def test_an_overlapping_figure_box_over_another_figures_excluded_rest_gives_no_free_crop(seeded, warm):
-    """Sol verify 3 probe, under the ruling: Figure 4's box overlaps the rest
-    of Figure 3's box the learner's sub-box leaves out (the inset), so the
-    free crop is withheld and the page offered (rewritten: it pinned masks)."""
+    """Under the overlap rule: Figure 4's box overlaps the rest of Figure 3's
+    box the learner's sub-box leaves out (the inset), so the free crop is
+    withheld and the page offered."""
 
     paths, ctx, repository = seeded
     item_id, _calls = _import(paths, repository, ["t8", "fa", "fb"], "Compare Figure 3 with Figure 4.", "one curves",
@@ -594,7 +592,7 @@ def test_an_overlapping_figure_box_over_another_figures_excluded_rest_gives_no_f
 
 def test_in_a_check_on_your_own_both_figures_stay_whole(seeded, cold):
     """The problem stays answerable: each retained figure shows its own area
-    whole. The residual (the review's): the inset lies inside Figure 4's own
+    whole. The residual: the inset lies inside Figure 4's own
     box, so it shows in that figure's crop."""
 
     paths, ctx, repository = seeded
@@ -613,7 +611,7 @@ def test_a_box_overlapping_a_dropped_solution_block_gives_no_free_crop(seeded, w
     _no_free_crop(_view(ctx, item_id), "p8")
 
 
-# -- the Sol verify ruling: one rule for overlapping boxes ------------------------------------------------
+# -- one rule for overlapping boxes -----------------------------------------------------------------------
 
 
 def _enclosed(paths, repository, monkeypatch, page: int) -> str:

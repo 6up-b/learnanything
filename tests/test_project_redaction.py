@@ -1,4 +1,4 @@
-"""Secret filtering (spec §4, gate G2 at the capture layer)."""
+"""Secret filtering at the capture layer: secrets never reach a model."""
 
 from __future__ import annotations
 

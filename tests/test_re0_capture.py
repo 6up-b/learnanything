@@ -1,4 +1,4 @@
-"""Recognition and effort RE0 (docs/specs/spec_recognition_and_effort_v1.md §4): active seconds and the cue label.
+"""Recognition and effort: active seconds and the cue label.
 
 Capture only: nothing here serves, scores, schedules or projects, and nothing in ``adaptive_difficulty`` reads either.
 """
@@ -367,10 +367,10 @@ def test_the_warmth_window_is_the_outcome_contracts_retention_minimum_not_a_new_
     assert R.warmth_window_hours() == RETENTION_MIN_DELAY_SECONDS / 3600.0 == 24.0
 
 
-# -- review fixes ------------------------------------------------------------------------------------------------------
+# -- older hashes, unreadable cues and labels that never change --------------------------------------------------------
 
-#: Hashes of these requests as main's code (before RE0, ``6c8962ce95``) computed them: the validated model dumped and
-#: canonically hashed (``learnloop_mobile.adapter.canonical_hash``).
+#: Hashes of these requests as the code at ``6c8962ce95`` (before this capture) computed them: the validated model
+#: dumped and canonically hashed (``learnloop_mobile.adapter.canonical_hash``).
 _PRE_RE0_REQUEST = {"sessionId": "s1", "practiceItemId": "i1", "answerMd": "My answer", "attemptType": "independent_attempt",
                     "submissionId": "k1", "latencySeconds": 42, "schedulerCandidateId": "cand_i1",
                     "assessmentContractVersionId": "acv", "hintsUsed": 0, "authoredHints": 0, "bookCounted": False}
@@ -408,7 +408,7 @@ def test_an_unchanged_retry_accepted_before_re0_is_not_a_conflict(tmp_path):
     runtime = HostRuntime.__new__(HostRuntime)
     runtime.ensure_started = lambda: None
     validated = runtime.validate(ALLOWLIST["submit_attempt"], _PRE_RE0_REQUEST)
-    # The job as it was stored by a pre-RE0 host: the pre-RE0 hash.
+    # The job as a host before this capture stored it: the older hash.
     accept_job(repo, device_id="d1", request_id="k1", method="submit_attempt", params=validated,
                params_sha256=_PRE_RE0_HASHES["submit_attempt"], boot_id="b")
     job, enqueue = accept_job(repo, device_id="d1", request_id="k1", method="submit_attempt", params=validated,

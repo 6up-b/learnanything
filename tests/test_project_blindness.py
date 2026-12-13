@@ -1,4 +1,4 @@
-"""Gate G3: arm-blindness of the generator, closed-book and grader (spec P3)."""
+"""Arm-blindness of the generator, closed-book and grader."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""P3 slice 3 -- learner Q+A authoring, coach, and in-review maintenance (§9, §15.5)."""
+"""Learner Q+A authoring, coach, and in-review maintenance."""
 
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ def test_qa_persists_verbatim_before_ai_and_pins_under_commitment(repo):
     assert contract["prompt"] == "Why do symmetric matrices have real eigenvalues?"
     assert contract["expected_answer"] == "Because A = A^T makes the quadratic form real."
     assert contract["authorship"] == "learner"
-    # A durable commitment + genesis lineage exist (composed P1 substrate).
+    # A durable commitment + genesis lineage exist (the composed substrate).
     assert result["commitment_id"] and result["lineage_id"]
     assert repo.commitment(result["commitment_id"]) is not None  # commitment durably persisted
 
@@ -87,7 +87,7 @@ def test_ai_sibling_never_impersonates_learner_authorship(repo):
     assert _contract_of(repo, authored["card_version_id"])["authorship"] == "learner"
 
 
-# ── fluid maintenance (§9.3) ──────────────────────────────────────────────────
+# ── fluid maintenance ─────────────────────────────────────────────────────────
 
 def _cv(repo, contract, title):
     fam = repo.ensure_activity_family(purpose="practice", legacy_kind=None, title=title, clock=CLOCK)

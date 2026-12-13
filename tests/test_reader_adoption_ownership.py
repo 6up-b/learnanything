@@ -1,8 +1,8 @@
-"""Review F2: a reader question's practice card belongs to its own commitment.
+"""A reader question's practice card belongs to its own commitment.
 
-Crash-safe adoption used to reuse ANY active human card with the same words
-under the LO. A second identical reader question, or a card the learner wrote
-independently, was then shared, and retiring one question retired practice
+The defect: crash-safe adoption reused ANY active human card with the same
+words under the LO. A second identical reader question, or a card the learner
+wrote independently, was then shared, and retiring one question retired practice
 another commitment still requested.
 """
 

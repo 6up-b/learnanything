@@ -1,4 +1,4 @@
-"""Delayed probes (spec §5.2, §10 test_project_probes; gate G5 at the API)."""
+"""Delayed probes (sealed at the API)."""
 
 from __future__ import annotations
 
@@ -428,7 +428,7 @@ def _adr_line(bundle, text):
 
 
 def test_a_plain_markdown_adr_paragraph_states_its_reason(adr_bundle):
-    # P4 allows an ADR as a rationale span: prose in a prose document is not code.
+    # An ADR is allowed as a rationale span: prose in a prose document is not code.
     cited = _adr_line(adr_bundle, ADR_REASON)
     result = _why(adr_bundle, cited, ADR_REASON)
     assert result.status == "valid" and result.rationale_label == "agent_stated", result.detail

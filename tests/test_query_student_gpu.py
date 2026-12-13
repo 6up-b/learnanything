@@ -1,6 +1,6 @@
-"""Local retrieval P2: a GPU smoke test of the query-student trainer with a TINY random-initialised
+"""Local retrieval: a GPU smoke test of the query-student trainer with a TINY random-initialised
 model (no download, no real base, no book text). Skipped unless LEARNLOOP_GPU_SMOKE=1, and even then
-only when the exclusive GPU lock is free and the student's memory floors hold (spec §7.2): the
+only when the exclusive GPU lock is free and the student's memory floors hold: the
 lock is taken non-blocking and held for the run, never broken."""
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Quick add (spec_source_ingestion_v2 §1, §14).
+"""Quick add.
 
 Service-level: one URL through the Quick-add batch machinery with canned codex
 reaches a study-map proposal with EXACTLY ONE consent/confirmation checkpoint in
@@ -59,7 +59,7 @@ def _setup(tmp_path: Path):
 
 
 # --------------------------------------------------------------------------
-# Deterministic ToC-guided selection (§1)
+# Deterministic ToC-guided selection
 # --------------------------------------------------------------------------
 
 
@@ -93,7 +93,7 @@ def test_select_relevant_units_keyword_subset_under_cap():
 
 
 # --------------------------------------------------------------------------
-# §14 named row: one URL -> one confirmation -> study map
+# One URL -> one confirmation -> study map
 # --------------------------------------------------------------------------
 
 
@@ -219,7 +219,7 @@ def test_narrow_adjunct_preset_uses_reference_role_and_small_upfront_brief(tmp_p
 
 
 # --------------------------------------------------------------------------
-# §14 named row: Quick-add batches take queue priority over bulk batches
+# Quick-add batches take queue priority over bulk batches
 # --------------------------------------------------------------------------
 
 

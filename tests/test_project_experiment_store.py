@@ -1,4 +1,4 @@
-"""The standalone store (spec §6.1) and gate G6: M1 writes nothing to state.sqlite."""
+"""The standalone store: M1 writes nothing to state.sqlite."""
 
 from __future__ import annotations
 
@@ -88,7 +88,7 @@ def test_responses_are_practice_only(tmp_path):
 
 
 def test_replay_and_rebuild_make_no_git_model_or_subprocess_calls(isolated_git, project_fake, tmp_path, monkeypatch):
-    """Gate G7: rebuild reads persisted state only, even with a populated project store."""
+    """Rebuild reads persisted state only, even with a populated project store."""
 
     import subprocess
 

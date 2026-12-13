@@ -1,12 +1,11 @@
-"""Reader CA1, the Astra batch review's High and the CA1 polish (owner, 2026-10-26).
+"""The Reader's problem as printed: the crop excludes the solution, and the header's polish.
 
-The owner: "viewing the original exam page picture ocr is fine to make sure
-theres no latex errors in the exam question, but i would hope that crop
-excludes the solution." So:
+Viewing the original page is fine, to check the transcription for errors, but
+the crop must exclude the solution. So:
 
 * a single-exercise import owns the blocks its anchored statement covers,
   never every block selected: a selection of a problem and its separate
-  solution block crops only the problem (the Astra scenario);
+  solution block crops only the problem (the reported scenario);
 * at read time a stored mark is never trusted over a solution: an import
   marked by the old rule (every block owned) crops only the problem too, and
   so does one whose import check found the book's solution blocks;
@@ -117,7 +116,7 @@ def _view(ctx, item_id: str) -> dict:
     return _call(ctx, "practice.as_printed", {"practiceItemId": item_id, "render": True})
 
 
-# -- (A) the Astra scenario: a single-item import of a problem and its separate solution -------------
+# -- (A) a single-item import of a problem and its separate solution ---------------------------------
 
 
 def test_a_single_item_import_owns_only_its_statements_block_and_crops_only_the_problem(solved, warm):
@@ -229,10 +228,9 @@ def test_a_split_selection_still_crops_each_items_own_block(solved, warm):
 def test_a_selection_level_edit_of_the_whole_passage_never_crops_the_solution(solved, warm):
     """The capture editor's OCR fix: one item whose statement is the whole
     edited passage owns the whole selection, but its solution block is never
-    printed, and (the Astra redesign, F3) a dropped block supplies no part of
-    the statement: a prompt holding the book's solution gets no free crop,
-    the charged page only. Rewritten: this test pinned the old exception
-    that counted a dropped block wholly inside the statement."""
+    printed, and a dropped block supplies no part of the statement, not even
+    one wholly inside it: a prompt holding the book's solution gets no free
+    crop, the charged page only."""
 
     from learnloop.content.authoring import exercise_authoring as EX
     from learnloop.content.authoring.ai_contracts import ExerciseAuthoring
@@ -273,7 +271,7 @@ def test_a_canonical_exercise_never_crops_a_solution_block_it_names(solved, warm
     assert [crop["spanIds"] for crop in view["crops"]] == [["p1"]]
 
 
-# -- (C) CA1 polish: the book's learner title, and an empty exercise label ----------------------------
+# -- (C) the book's learner title, and an empty exercise label ----------------------------------------
 
 
 def test_a_book_without_a_display_title_is_named_by_its_learner_title(book, warm):

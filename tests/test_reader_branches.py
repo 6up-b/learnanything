@@ -188,7 +188,7 @@ def test_branch_rpc_roundtrip_uses_parent_id_and_persists_on_reinitialize(tmp_pa
     assert error["data"]["code"] == "validation_error"
 
 
-# -- RW1a (G51): one interaction model on every source kind the Reader opens ----
+# -- one interaction model on every source kind the Reader opens ----------------
 
 @pytest.mark.parametrize("kind", ["transcript", "notes"])
 def test_branches_work_on_a_transcript_and_on_text_notes(tmp_path, kind):
@@ -209,14 +209,14 @@ def test_branches_work_on_a_transcript_and_on_text_notes(tmp_path, kind):
 
 
 def test_an_edited_capture_keeps_the_sources_wording_apart_from_the_learners(tmp_path):
-    """Codex review F12: an edited capture is the learner's wording; the
+    """An edited capture is the learner's wording; the
     source's own quotation is kept beside it and inherited by follow-ups, so
     history never attributes the learner's words to the book."""
     vault, repo = _setup(tmp_path)
     client = RD.StubReaderClient()
     root = _ask(vault, repo, client, "Root", selection_span_ids=["s1"],
                 selection_quote_md="A^T = A (my fix of the OCR)", selection_source_quote_md="A^T = A")
-    # The tutor reads the learner's corrected wording, as before.
+    # The tutor reads the learner's corrected wording.
     assert client.contexts[-1].source_spans[0]["text"] == "A^T = A (my fix of the OCR)"
     child = _ask(vault, repo, client, "Follow-up", root["reader_answer_event_id"])
     plain = _ask(vault, repo, client, "Unedited", selection_span_ids=["s1"], selection_quote_md="A^T = A")

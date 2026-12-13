@@ -1,4 +1,4 @@
-"""Contextual question-event telemetry and the §13.4 channel split (Checkpoint 4.6)."""
+"""Contextual question-event telemetry and the channel split."""
 
 from __future__ import annotations
 
@@ -91,7 +91,7 @@ def test_direct_explanation_request_forces_preference_channel(tmp_path):
 
 
 def test_preference_channel_gets_damped_mastery_likelihood():
-    """§13.4: a preference question moves the facet marginal less than an
+    """A preference question moves the facet marginal less than an
     epistemic one; damping 0 removes the mastery effect entirely."""
 
     marginal = {"facet_solid:recall": 0.5, "facet_absent:recall": 0.5}

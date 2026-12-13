@@ -93,8 +93,7 @@ def test_reader_question_exposes_exact_dialogue_and_source_context(repo: Reposit
 
 
 def test_a_passage_named_by_its_file_address_is_named_by_the_file(repo: Repository) -> None:
-    # UX journey audit part 4, UX-166 (retainer-r4 #33, lesson-r4-base #46): Today's "Pick up a thread" showed a
-    # file:/// address on the owner's machine as a question's place.
+    # Ledger UX-166: Today's "Pick up a thread" showed a local file:/// address as a question's place.
     repo.insert_question_event(
         {
             "id": "q_file",
@@ -117,8 +116,8 @@ def test_a_passage_named_by_its_file_address_is_named_by_the_file(repo: Reposito
 
 
 def test_a_passage_named_by_its_source_id_is_named_by_the_source(repo: Repository) -> None:
-    # UX journey audit part 4, UX-166 (returner-r4 #5, retainer-r4 #4): a question asked on practice or feedback is
-    # placed by the tutor's grounding passages, whose label is "<relation>:<source id>", which became its name.
+    # Ledger UX-166: a question asked on practice or feedback is placed by the tutor's grounding passages, whose
+    # label is "<relation>:<source id>", which became its name.
     repo.upsert_source_artifact(id="src_book", acquisition_kind="local_file", display_title="Linear Algebra Done Right")
     for event_id, label in (("q_named", "primary:src_book"), ("q_gone", "support:src_missing")):
         repo.insert_question_event(

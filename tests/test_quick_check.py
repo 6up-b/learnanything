@@ -1,4 +1,4 @@
-"""The optional quick check, "Check what I already know" (field §5.2, D4).
+"""The optional quick check, "Check what I already know".
 
 A calibration session that is never prompted, serves at most k = 4 adaptive
 ordinary items within 8 minutes, stops early once every LO is decided,
@@ -161,12 +161,12 @@ def test_an_abandoned_quick_check_still_feeds_the_split_after_its_budget(tmp_pat
     assert len(_decisions(paths)) == 1
 
 
-# ── Codex review fixes (slice-a-phase-6): exclusions, window, atomic start ───
+# ── exclusions, window, atomic start ─────────────────────────────────────────
 
 
 @pytest.mark.parametrize("kind", ["reserved", "held", "owned"])
 def test_quick_check_never_presents_an_item_routine_serving_excludes(tmp_path, monkeypatch, kind):
-    """F4: exam reservations, pending-variant holds and staged-controller
+    """Exam reservations, pending-variant holds and staged-controller
     ownership exclude an item from the quick check as from Today."""
 
     from learnloop.scheduling import controller_ownership
@@ -205,8 +205,8 @@ def _iso(value):
 
 @pytest.mark.parametrize("kind", ["cold_reserved", "revealed", "adoption_off"])
 def test_quick_check_skips_what_find_practice_skips_outside_the_schedulers_timing(tmp_path, monkeypatch, kind):
-    """Merge with main: the check picks outside the scheduler's timing, like a
-    Phase 5b ``find_practice`` proposal, so it reads the same shared
+    """The check picks outside the scheduler's timing, like a
+    ``find_practice`` proposal, so it reads the same shared
     exclusions: an open cold follow-up's reserved item (a single-use
     measurement), an item revealed within the cold retrieval delay, and a
     reference-adopted card while ``tutor_qa.adopt_reference_questions`` is off."""
@@ -253,7 +253,7 @@ def test_quick_check_skips_what_find_practice_skips_outside_the_schedulers_timin
 
 
 def test_an_abandoned_check_ignores_later_practice_in_the_same_session(tmp_path):
-    """F5: answers after the check's budget boundary are ordinary practice."""
+    """Answers after the check's budget boundary are ordinary practice."""
 
     from learnloop.placement.decisions import finalize_stale_quick_checks, quick_check_record
 
@@ -297,7 +297,7 @@ def test_only_presented_answers_count_and_k_is_enforced_server_side(tmp_path):
 
 
 def test_interrupted_creation_leaves_no_orphan_and_a_retry_recovers_the_check(tmp_path, monkeypatch):
-    """F7: the calibration session and the quick-check row commit together, and
+    """The calibration session and the quick-check row commit together, and
     a retried start with the same request id returns the same check."""
 
     from learnloop.diagnosis import quick_check as quick_check_module

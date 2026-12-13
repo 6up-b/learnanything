@@ -1,15 +1,15 @@
-"""Reader CA2, one Ask: the Codex re-review's findings (docs/reviews/reader-ca2-one-ask-codex-review.md, re-review).
+"""The Reader's one Ask (record: docs/reviews/reader-ca2-one-ask-codex-review.md, re-review).
 
 Each scenario runs on real state (the draft checkpoint, a real workbench
 opened, submitted and graded through the one submit, real practice sessions
 ended and started), never a mocked predicate; every model is a fake.
 
-* F1: an earlier attempt's help opened on the answer box moves onto the
+* An earlier attempt's help opened on the answer box moves onto the
   unfinished workbench when the draft moves into steps, so later drafts of
   other items never lose it, and it counts once.
-* F12 (and F2's bypass): a withheld worked answer is stored as its take step;
+* A withheld worked answer is stored as its take step;
   no read, note, promotion or queue exposes its text.
-* F13: a workbench-bound question counts for the workbench's submit whatever
+* A workbench-bound question counts for the workbench's submit whatever
   practice session it was asked in, as its thread is restored.
 """
 from __future__ import annotations
@@ -41,7 +41,7 @@ OTHER_ITEM = "pi_svd_define_001"  # another item of the same vault (create_basic
 
 def _carried(paths, workbench_id: str) -> int:
     """The problem's carried help: its authored reveals plus the earlier
-    opening, which the orchestrator's fix round (F15, F1) keeps as its own
+    opening, which is kept as its own
     component (``earlier_opened_at``, migration 221)."""
 
     with closing(sqlite3.connect(paths.sqlite_path)) as connection:
@@ -53,7 +53,7 @@ def _carried(paths, workbench_id: str) -> int:
 def _into_steps(ctx, session, *, carried: int = 0, name_session: bool = True) -> str:
     """The practice screen hands its draft to the steps (``name_session``:
     it names its practice session; else the server takes the most recent
-    open one, as for a client before the re-review)."""
+    open one, as for an older client)."""
 
     view = _call(ctx, "workbench.open", {"origin": "practice", "entry": "practice_screen", "practiceItemId": CDF_ITEM,
                                          "stemMd": "Find P(X <= 1/2).", "carriedHints": carried,
@@ -75,7 +75,7 @@ def _reader_problem(ctx) -> str:
     return view["sessionId"]
 
 
-# -- F1: the opening moves onto the unfinished workbench ---------------------------------------------
+# -- the opening moves onto the unfinished workbench -------------------------------------------------
 
 
 def test_f1_an_opening_carried_into_steps_survives_another_items_draft_and_counts_once(tmp_path, grader):
@@ -111,7 +111,7 @@ def test_f1_after_steps_the_answer_box_submit_counts_the_carried_opening_once(tm
     _draft(ctx, session, CDF_ITEM, "kA", earlierOpened=True)
     _into_steps(ctx, session)
     # Back on the answer box the screen's count gets only its authored
-    # reveals back (none; orchestrator fix F15); the open problem's opening is
+    # reveals back (none); the open problem's opening is
     # the server's to add, once, and the draft no longer adds it.
     attempt = _call(ctx, "submit_attempt", {
         "sessionId": session, "practiceItemId": CDF_ITEM, "answerMd": WORK, "attemptType": "independent_attempt",
@@ -132,7 +132,7 @@ def test_f1_a_reader_open_never_takes_the_answer_boxs_opening(tmp_path, grader):
     assert _attempt(paths, attempt["attemptId"])["hints_used"] == 1
 
 
-# -- F12: a withheld answer's text is never stored for a learner-facing path -------------------------
+# -- a withheld answer's text is never stored for a learner-facing path ------------------------------
 
 
 def test_f12_a_withheld_answer_is_never_stored_saved_promoted_or_queued(sidecar):
@@ -168,7 +168,7 @@ def test_f12_an_ordinary_answer_still_saves_as_a_note(sidecar):
     assert saved["noteId"]
 
 
-# -- F13: a workbench-bound question counts across the practice sessions it was worked in ----------
+# -- a workbench-bound question counts across the practice sessions it was worked in ---------------
 
 
 def test_f13_a_sessionless_reader_question_counts_after_its_session_ends_and_the_problem_resumes(

@@ -1,4 +1,4 @@
-"""Local retrieval P2, the query student: pins (0.6B, owner 2026-10-26), the decision core, the
+"""Local retrieval, the query student: pins (0.6B), the decision core, the
 synthetic questions and their leakage guards, the teacher targets, the trainer on a tiny
 random-initialised model, the schedule, evaluation and adoption by expected utility, the query
 process and its client, the resolver's cold-start rule, the teacher replay and the kill switches.
@@ -68,8 +68,8 @@ def _serving(service, socket_path, **kwargs):
 
     Readiness is the server's own ``ready`` callback, which it calls after ``listen()`` (the real
     query process writes its ``ready`` status there). The socket file exists from ``bind()``, one
-    step earlier, so polling for the file let a client connect before the listen and be refused
-    (follow-ups batch 6 (A)). On exit a thread still serving is asked to shut down and joined, so
+    step earlier, so polling for the file would let a client connect before the listen and be
+    refused. On exit a thread still serving is asked to shut down and joined, so
     a failed assertion never leaves it running (tests/thread_guard.py)."""
 
     import threading
@@ -375,7 +375,7 @@ def test_every_recipe_trains_measures_and_writes_a_pinned_checkpoint(torch_prese
     manifest = json.loads((Path(output["checkpoint_dir"]) / "student.json").read_text())
     assert manifest["frozen_base"] is (recipe == "projection_only") and "cpu" in manifest["canaries"]
     assert manifest["dataset_fingerprint"] == camp["fingerprint"]
-    assert manifest["training_families"] == Q.run_training_families(camp, 50_000)  # F19: pinned with the checkpoint
+    assert manifest["training_families"] == Q.run_training_families(camp, 50_000)  # pinned with the checkpoint
     assert manifest["training_families_provenance"] == Q.TRAINING_FAMILIES_PROVENANCE
     sha = Q.install_checkpoint(output, root=root, space=space)
     assert (E.checkpoint_dir(root, space, sha) / "student.safetensors").is_file()
@@ -449,8 +449,8 @@ def test_a_failed_run_blocks_the_schedule_with_its_reason(tmp_path):
 def _trained(tmp_path):
     """Generate (default bank), then targets, the whole schedule and evaluation against ONE bank:
     the teacher's own top blocks as evidence, a twin of a training question (dropped by the
-    teacher-cosine guard, so the schedule runs with leakage drops: Codex review F7) and a
-    question about another vault's book (out of scope for every arm, F4)."""
+    teacher-cosine guard, so the schedule runs with leakage drops) and a question about another
+    vault's book (out of scope for every arm)."""
 
     paths, repository, root, model, space, _default = _generated(tmp_path)
     vault = loaded(paths)
@@ -496,7 +496,7 @@ def _judgments(paths):
 
 def test_the_scheduled_candidate_is_recommended_adopted_and_a_lost_reevaluation_recommends_withdrawal(
         torch_present, tmp_path):
-    """Codex review F4, F5, F7, F13, F14, F15 and the re-review's F4/F5: every arm on the same
+    """Every arm on the same
     in-scope questions (measured alternatives naming the comparison); the rule recommends, never
     changes the serving state; the owner's adopt is a judgment_ledger verdict and a lambda
     observation; re-evaluating the adopted checkpoint against better measured alternatives
@@ -507,7 +507,7 @@ def test_the_scheduled_candidate_is_recommended_adopted_and_a_lost_reevaluation_
     sha = trained["step"]["checkpoint_sha256"]
     factory = lambda _sha: _TeacherEncoder(model)  # noqa: E731
     dry = Q.evaluate(vault, repository, bank_path=bank, encoder_factory=factory, dry_run=True)
-    assert dry["status"] == "dry_run" and dry["candidate_basis"] == "schedule"  # F7: train's "evaluate" is evaluate's
+    assert dry["status"] == "dry_run" and dry["candidate_basis"] == "schedule"  # train's "evaluate" is evaluate's
     comparison = dry["comparison_fingerprint"]
     scoped = [q["query_id"] for q in D.load_bank(bank) if q["query_id"].startswith("bank_") and
               q["query_id"] not in ("bank_twin", "bank_elsewhere")]
@@ -520,8 +520,8 @@ def test_the_scheduled_candidate_is_recommended_adopted_and_a_lost_reevaluation_
                                                                                                 "voyage"}
     assert result["authority"]["comparable_alternatives"] is True and result["prior_alternatives"] == {}
     assert result["strata"]["all"]["p_student_ge_teacher"] > 0.3
-    assert result["training_families"]["basis"] == "checkpoint_manifest"  # F19: run_next pinned them
-    assert E.read_adoption(root, space) is None  # the rule recommends; the owner adopts (F5)
+    assert result["training_families"]["basis"] == "checkpoint_manifest"  # run_next pinned them
+    assert E.read_adoption(root, space) is None  # the rule recommends; the owner adopts
     record = Q.read_ledger(SP.space_home(root, space))["decisions"][-1]
     assert record["scope"]["questions"] == 4 and record["scope"]["outside"] == {"no_evidence_set": 1,
                                                                                 "another_corpus": 1}
@@ -531,13 +531,13 @@ def test_the_scheduled_candidate_is_recommended_adopted_and_a_lost_reevaluation_
     assert adopted["status"] == "adopted" and E.read_adoption(root, space)["checkpoint_sha256"] == sha
     assert E.read_adoption(root, space)["judgment_id"] == adopted["judgment_id"]
     lam, _nu = Q.exchange_rates(SP.space_home(root, space), 0.8)
-    assert len(lam.observations) == 1 and lam.observations[0]["accepted"] is True  # F14
+    assert len(lam.observations) == 1 and lam.observations[0]["accepted"] is True
     # (No query receipts here, so that choice cost nothing and says nothing about lambda; a costed one moves it.)
     Q.record_owner_choice(SP.space_home(root, space), rate="lambda", dq=0.05, cost=2.0, s=0.02, accepted=False,
                           what="declined a $2 option worth 5 points")
     moved, _nu = Q.exchange_rates(SP.space_home(root, space), 0.8)
     assert moved.mean() > SD.seeded_lambda().mean()  # declining it says a dollar costs more quality
-    # Better measured alternatives on the same questions: withdrawal is RECOMMENDED (F13, re-review F5).
+    # Better measured alternatives on the same questions: withdrawal is RECOMMENDED.
     arms = {name: _arm(tmp_path / f"{name}.json", comparison, {qid: 1.0 for qid in scoped})
             for name in ("qwen", "voyage")}
     again = Q.evaluate(vault, repository, bank_path=bank, encoder_factory=factory, arms=arms)
@@ -547,14 +547,14 @@ def test_the_scheduled_candidate_is_recommended_adopted_and_a_lost_reevaluation_
     assert Q.owner_choice(vault, repository, accept=False)["withdrawn"] and E.read_adoption(root, space) is None
     assert [verdict for _judge, verdict, _left in _judgments(paths)] == [
         "recommend_adopt", "adopt", "recommend_keep_alternatives", "recommend_withdraw", "reject", "withdrawn"]
-    # An alternative that does not cover the same questions is refused, never compared (F4).
+    # An alternative that does not cover the same questions is refused, never compared.
     arms["qwen"] = _arm(tmp_path / "qwen-partial.json", comparison, {scoped[0]: 1.0})
     partial = Q.evaluate(vault, repository, bank_path=bank, encoder_factory=factory, arms=arms)
     assert partial["status"] == "refused" and "same questions" in partial["reason"]
 
 
 def test_the_owner_revoke_is_a_judgment_ledger_verdict(tmp_path):
-    """Codex review F15."""
+    """The owner's revoke is a verdict in the judgment ledger."""
 
     paths, repository, root, _model, _report = student_vault(tmp_path)
     space = _space(paths)
@@ -601,7 +601,7 @@ def test_the_adopted_student_starts_lazily_serves_and_queues_the_teacher_replay(
     paths, repository, root, model, report = student_vault(tmp_path)
     vault = loaded(paths)
     space = _space(paths)
-    assert E.adopted_encoder(vault) is None  # nothing adopted: P1's behaviour
+    assert E.adopted_encoder(vault) is None  # nothing adopted: the base encoder serves
     sha = _adopt(root, space)
     encoder = E.adopted_encoder(vault)
     assert encoder is not None and encoder.sha == sha
@@ -682,7 +682,7 @@ def test_the_resolver_serves_the_adopted_student_and_never_waits_for_a_zero_weig
 
 
 def test_a_student_that_never_becomes_ready_is_late_within_the_time_box_never_a_hang(tmp_path, monkeypatch):
-    """Batch landing (2026-10-26): a search with no deadline waited for a starting student
+    """The defect: a search with no deadline waited for a starting student
     forever (``_await_ready(None)``; a full-suite run hung there under load). Without a
     deadline the start wait is bounded by the query process's own time box
     (``SOCKET_TIMEOUT_S``, the registered `keep` guardrail), and the resolver reports the
@@ -785,9 +785,9 @@ def test_a_student_that_misses_the_time_box_is_late_and_the_others_serve(tmp_pat
     assert "qwen" in selection["contributing"]  # the extractions the late student held are reassigned
 
 
-# -- Codex review fixes (stage retrieval-lr-p2-query-student) -------------------------------------------------
+# -- training, screening, the base, the process and families --------------------------------------------------
 def test_the_default_base_loader_is_called_with_its_keyword_only_device(torch_present, tmp_path, monkeypatch):
-    """F1: production training reaches ``load_base`` (device keyword-only); only the Hugging Face
+    """Production training reaches ``load_base`` (device keyword-only); only the Hugging Face
     loaders are replaced, by the tiny model and tokenizer."""
 
     import transformers
@@ -821,7 +821,7 @@ def test_the_default_base_loader_is_called_with_its_keyword_only_device(torch_pr
 
 
 def test_a_targets_run_interrupted_before_the_bank_shards_admits_no_question(tmp_path):
-    """F2: the query shards finished, the bank's did not: nothing is screened, nothing trains, and
+    """The query shards finished, the bank's did not: nothing is screened, nothing trains, and
     the twin of a bank question is dropped once the complete bank is screened."""
 
     paths, repository, root, model, space, bank = _generated(tmp_path)
@@ -858,7 +858,7 @@ def test_a_targets_run_interrupted_before_the_bank_shards_admits_no_question(tmp
 
 
 def test_training_candidates_hold_training_families_only_and_no_bank_tainted_window(tmp_path):
-    """F3: the KD top-k and the hard negatives come from an explicit manifest: no held-out family,
+    """The KD top-k and the hard negatives come from an explicit manifest: no held-out family,
     no block whose contextual window holds a bank support, negatives from the query's own source."""
 
     from learnloop.source_retrieval.windows import windows_by_extraction
@@ -888,7 +888,7 @@ def test_training_candidates_hold_training_families_only_and_no_bank_tainted_win
 
 
 def test_unjudged_retrieved_material_is_latent_never_a_miss():
-    """F5 (and re-review F5): a top 10 that completes no evidence set but holds a block the
+    """A top 10 that completes no evidence set but holds a block the
     protocol never judged is unknown (imputed by the posterior, listed for labelling); with every
     retrieved block judged it is a miss. A bank without judged lists judged only its evidence, so
     its other retrieved blocks stay latent, never a failure."""
@@ -908,7 +908,7 @@ def test_unjudged_retrieved_material_is_latent_never_a_miss():
 
 
 def test_the_query_process_never_runs_a_changed_base(tmp_path, monkeypatch):
-    """F6: the base's pinned files are checked before ``load_base`` (trust_remote_code) runs any of
+    """The base's pinned files are checked before ``load_base`` (trust_remote_code) runs any of
     them: a ``modeling.py`` changed after setup refuses the start, and the loader is never reached."""
 
     from learnloop.local_embeddings import student_server, student_trainer
@@ -941,12 +941,12 @@ def test_the_query_process_never_runs_a_changed_base(tmp_path, monkeypatch):
 
 
 def test_a_client_that_gives_up_never_stops_the_query_process(_fresh, monkeypatch):
-    """F12: the first client times out and closes its socket before the reply; the process keeps
+    """The first client times out and closes its socket before the reply; the process keeps
     serving and the second client is answered.
 
-    Follow-ups batch 6 (A): the first client connects only after the server listens (its ``ready``
-    callback), not once the socket file exists; the bind-to-listen window is widened here so the
-    old wait is refused every run, and the thread is stopped whatever fails."""
+    The first client connects only after the server listens (its ``ready`` callback), not once the
+    socket file exists; the bind-to-listen window is widened here so a wait on the file would be
+    refused every run, and the thread is stopped whatever fails."""
 
     import socket as socket_module
 
@@ -972,7 +972,7 @@ def test_a_client_that_gives_up_never_stops_the_query_process(_fresh, monkeypatc
 
 
 def test_a_resident_gpu_student_yields_before_an_index_batch(tmp_path, _fresh, monkeypatch):
-    """F11: a student serving on the GPU is asked to exit before the 9B's start checks; the index
+    """A student serving on the GPU is asked to exit before the 9B's start checks; the index
     batch then runs. A CPU student is not a GPU workload and is left alone."""
 
     paths, repository, root, model, _report = student_vault(tmp_path)
@@ -1010,7 +1010,7 @@ def test_a_resident_gpu_student_yields_before_an_index_batch(tmp_path, _fresh, m
 
 
 def test_a_due_replay_is_scheduled_for_a_fully_indexed_library(tmp_path):
-    """F10: indexing is complete and the adopted student's queries wait; the host's sweep queues one
+    """Indexing is complete and the adopted student's queries wait; the host's sweep queues one
     replay-only index batch (once), and nothing while a batch ran within the cadence."""
 
     import threading
@@ -1052,7 +1052,7 @@ def test_a_due_replay_is_scheduled_for_a_fully_indexed_library(tmp_path):
 
 
 def test_families_group_editions_and_bank_questions_by_their_evidence(tmp_path):
-    """F8: one persisted family mapping: alternate editions share a family (splits by family), and a
+    """One persisted family mapping: alternate editions share a family (splits by family), and a
     bank question's family is its evidence's, whatever alias the bank's own tool gave it."""
 
     from tests.query_student_fakes import PROBABILITY
@@ -1075,7 +1075,7 @@ def test_families_group_editions_and_bank_questions_by_their_evidence(tmp_path):
 
 
 def test_a_run_is_reused_only_on_the_dataset_it_learned(tmp_path):
-    """F9: the schedule's completed runs carry their dataset fingerprint; another vault, bank or
+    """The schedule's completed runs carry their dataset fingerprint; another vault, bank or
     candidate set starts the schedule again."""
 
     teacher_q = np.full(64, 0.8)
@@ -1098,7 +1098,7 @@ def test_a_run_is_reused_only_on_the_dataset_it_learned(tmp_path):
     assert first["fingerprint"] != second["fingerprint"] and second["rows"] == []  # not screened by bank2 yet
 
 
-# -- Codex re-review (F4, F5, F16, F17, F18): evaluation without the trainer --------------------------------
+# -- evaluation without the trainer -------------------------------------------------------------------------
 def _fake_run(root, space, *, sha="b" * 64, dataset="", run_id="run_fake"):
     """One completed run's checkpoint in the ledger (no trainer: these tests run without torch)."""
 
@@ -1135,7 +1135,7 @@ def _arm(path, comparison, outcomes):
 
 
 def test_priors_never_decide_and_no_evaluation_changes_serving_by_itself(tmp_path):
-    """Re-review F4, F5: E1's aggregates are reported as priors, never actions in the decision; a
+    """E1's aggregates are reported as priors, never actions in the decision; a
     supplied arm must carry this comparison's fingerprint (bank labels, candidate units,
     questions); a losing re-evaluation RECOMMENDS withdrawal (a verifier verdict), the owner's
     reject withdraws."""
@@ -1183,7 +1183,7 @@ def test_priors_never_decide_and_no_evaluation_changes_serving_by_itself(tmp_pat
 
 
 def test_consecutive_owner_decisions_resolve_to_their_evaluation(tmp_path):
-    """Re-review F16: adopt then reject (and reject then adopt) the same evaluated checkpoint with
+    """Adopt then reject (and reject then adopt) the same evaluated checkpoint with
     no evaluation in between, with and without --checkpoint."""
 
     paths, repository, root, _model, _report = student_vault(tmp_path)
@@ -1207,7 +1207,7 @@ def test_consecutive_owner_decisions_resolve_to_their_evaluation(tmp_path):
 
 
 def test_the_serving_checkpoint_is_reevaluated_on_corrected_labels(tmp_path):
-    """Re-review F17: corrected evidence makes a new campaign (training reuse stops), but the
+    """Corrected evidence makes a new campaign (training reuse stops), but the
     serving checkpoint (or any completed one, by --checkpoint) is still evaluated on the new bank."""
 
     paths, repository, root, model, space, bank, sha = _evaluable(tmp_path)
@@ -1233,7 +1233,7 @@ def test_the_serving_checkpoint_is_reevaluated_on_corrected_labels(tmp_path):
 
 
 def test_dry_runs_never_write_the_family_mapping(tmp_path):
-    """Re-review F18: `student train --dry-run` and `student evaluate --dry-run` read the persisted
+    """`student train --dry-run` and `student evaluate --dry-run` read the persisted
     family mapping and compute additions in memory; neither creates nor rewrites families.json."""
 
     paths, repository, root, model, space, bank, sha = _evaluable(tmp_path)
@@ -1254,7 +1254,7 @@ def test_dry_runs_never_write_the_family_mapping(tmp_path):
     assert dry["fingerprint"] == real
 
 
-# -- Codex final verify (F19): evaluation strata from the checkpoint's own training families ------------------
+# -- evaluation strata from the checkpoint's own training families --------------------------------------------
 def _pinned_run(root, space, *, families, dataset, run_id, provenance="current"):
     """A completed run whose checkpoint manifest is pinned (its SHA is the manifest's digest) and,
     unless ``families`` is None, records the families it trained on (no trainer: no torch), under
@@ -1280,7 +1280,7 @@ def _pinned_run(root, space, *, families, dataset, run_id, provenance="current")
 
 
 def test_reevaluation_strata_come_from_the_checkpoint_training_families(tmp_path, monkeypatch):
-    """F19: a checkpoint trained on family A, re-evaluated against a newly screened campaign with
+    """A checkpoint trained on family A, re-evaluated against a newly screened campaign with
     no eligible A row, never reports A's bank questions as an unseen family: the strata come from
     the families pinned in the checkpoint's manifest. A checkpoint without recoverable provenance
     puts those questions under ``unknown_family``, never seen or unseen."""
@@ -1340,8 +1340,8 @@ def test_reevaluation_strata_come_from_the_checkpoint_training_families(tmp_path
 
 
 def test_the_trainer_job_and_manifest_pin_the_training_families():
-    """F19: the job carries the run's training families, and the checkpoint digest covers them when
-    recorded (a manifest without them, made before F19, keeps its digest)."""
+    """The job carries the run's training families, and the checkpoint digest covers them when
+    recorded (an older manifest without them keeps its digest)."""
 
     from learnloop.local_embeddings import student_trainer
 
@@ -1361,7 +1361,7 @@ def test_the_trainer_job_and_manifest_pin_the_training_families():
         student_trainer.checkpoint_digest(pinned)
 
 
-# -- F19 reopened (scoped verify 20261026-151935-zeVlcA): the families a run consumed; the hold-out rule ----------
+# -- the families a run consumed; the hold-out rule ---------------------------------------------------------------
 def _stale_splits(tmp_path):
     """Targets for a vault whose stored rows carry splits from before the current hold-out: the
     held-out family's rows were stored as training rows (generated while it was the only family),
@@ -1382,7 +1382,7 @@ def _stale_splits(tmp_path):
 
 
 def test_a_newly_held_out_familys_older_rows_leave_training(tmp_path):
-    """Spec §7 (splits by source family: a held-out family is NEVER trained on): a row's split is
+    """Splits by source family (a held-out family is NEVER trained on): a row's split is
     re-derived from the vault's current hold-out when a dataset is built, so rows stored as
     training rows before their family was held out leave training (and the development split),
     and rows of a family no longer held out take their passage's split."""
@@ -1407,7 +1407,7 @@ def test_a_newly_held_out_familys_older_rows_leave_training(tmp_path):
 
 
 def test_the_pinned_families_are_every_family_the_run_consumed(tmp_path):
-    """F19 reopened: the checkpoint pins the families of the queries the trainer consumed (its
+    """The checkpoint pins the families of the queries the trainer consumed (its
     nested training budget and development split) and of the candidate blocks its top-k, positives
     and hard negatives come from; the current-dataset fallback derives the same set."""
 
@@ -1433,10 +1433,10 @@ def test_the_pinned_families_are_every_family_the_run_consumed(tmp_path):
     assert basis == "current_dataset" and fallback == set(job["training_families"])
 
 
-# -- F19 residual and F20 (scoped verify 20261026-153448-dFvUTA) -------------------------------------------------
+# -- older pinned lists, and the generation budget's splits ------------------------------------------------------
 def test_only_the_current_producers_pinned_families_are_provenance(tmp_path):
-    """F19 residual: a pinned list without the current producer's provenance version (the first
-    F19 round pinned candidate families only, which could omit consumed ones) is not trusted: the
+    """A pinned list without the current producer's provenance version (an older producer pinned
+    candidate families only, which could omit consumed ones) is not trusted: the
     evaluation falls back to the current dataset, else to ``unknown_family``."""
 
     from learnloop.local_embeddings import student_trainer
@@ -1469,7 +1469,7 @@ def test_only_the_current_producers_pinned_families_are_provenance(tmp_path):
 
 
 def test_generation_counts_its_budget_by_the_current_splits(tmp_path):
-    """F20: generation's progress and remaining budget count the rows' CURRENT splits (the same
+    """Generation's progress and remaining budget count the rows' CURRENT splits (the same
     hold-out every dataset build uses): a family's stale training rows, held out since, never fill
     the budget, so owed training passages of the other families are still planned."""
 

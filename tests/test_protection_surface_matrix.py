@@ -1433,7 +1433,7 @@ def test_the_phones_media_lift_admits_no_measurement(probe: Probe) -> None:
 
 
 # --- defects: the desired answer, failing first ---------------------------------------------------------------
-# Each pinned cell above keeps today's answer; the test below states the answer the ledger row's fix gives, as a
+# Each pinned cell above keeps the current answer; the test below states the answer the ledger row's fix gives, as a
 # strict xfail, so the fix turns exactly it green (and must flip the pinned cell in the same commit).
 
 
