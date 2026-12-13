@@ -440,11 +440,6 @@ def revalidate_cold_check(vault, repository, practice_item_id: str, *, draft=Non
     return None if decision.verdict == serve_eligibility.SERVE else decision
 
 
-#: The withdrawn cold follow-up's message when lesson replies the learner has not had on screen are, on their own,
-#: what made its answer shown: the cause reworded (nothing says the learner saw it), the consequence kept. Reworded by
-#: the serve's shell (``practice._say_lesson_reply``), never in the decision, whose record holds no message.
-LESSON_REPLY_WITHDRAWN_MESSAGE = "Practice: a new lesson reply covers this, so this question no longer counts as a check."
-
 
 def eligibility_dto(decision) -> dict[str, Any] | None:
     """The served item's honest label, when its cold check could not be taken."""

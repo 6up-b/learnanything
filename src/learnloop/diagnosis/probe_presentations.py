@@ -685,3 +685,40 @@ def validate_presentation_for_submission(
             repository.end_probe_presentation(presentation.id, end_reason="expired", clock=clock)
             return PresentationValidation(False, "expired", presentation, episode)
     return PresentationValidation(True, None, presentation, episode)
+
+
+#: Sentinel for a durable assignment that another session's slate owns.
+OTHER_SESSION = object()
+
+
+def committed_presentation_for_open(repository: Repository, episode: Any, session_id: str | None) -> Any:
+    """The durable presentation this open of the item should consume.
+
+    Routine probes are precommitted alongside a `scheduler_slate_candidates`
+    row, so `active_probe_presentation_for_session` finds them by joining the
+    session's slate. A CAUSAL probe (`probe_offer.accept_probe_offer`)
+    has no scheduler candidate at all — it is minted by a learner action, not
+    by the planner — so that join misses it. Committing a SECOND presentation
+    for the same item would drop the `causal_probe` selection component pinning
+    the candidate and blind-bundle ids, which is exactly the replay pin that
+    exists to protect: classification would fall back to whatever bundles
+    existed at answer time.
+
+    A presentation with no `scheduler_candidate_id` is owned by no session's
+    slate, so any session opening its item may consume it. One with a scheduler
+    candidate that this session's slate does not contain still belongs to the
+    other session (:data:`OTHER_SESSION`). Read only: the probe contract consumes what this returns, and the
+    practice screen's lesson-reply line reads it to tell a short check apart without consuming anything.
+    """
+
+    if session_id is not None:
+        active = repository.active_probe_presentation_for_session(session_id)
+        if active is not None:
+            return active
+        other = repository.active_probe_presentation(episode.id)
+        if other is None:
+            return None
+        if other.scheduler_candidate_id is not None:
+            return OTHER_SESSION
+        return other
+    return repository.active_probe_presentation(episode.id)

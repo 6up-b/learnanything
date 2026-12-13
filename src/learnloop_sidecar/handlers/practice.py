@@ -57,7 +57,9 @@ from learnloop.diagnosis.probe_presentations import (
     LearnerRefusedPin,
     ProtectedInstrument,
     RoutineDisplayCovered,
+    OTHER_SESSION as _OTHER_SESSION,
     commit_item_presentation,
+    committed_presentation_for_open as _committed_presentation,
     probe_serving_block_reason,
     probe_value_block_reason,
     routine_display_covers_item,
@@ -593,42 +595,10 @@ class ProbeContractInput(ParamsModel):
     session_id: str | None = None
 
 
-#: Sentinel for a durable assignment that no session's slate owns.
-_OTHER_SESSION = object()
 #: Why a router-owned episode's item is not a probe now: the router has not decided its next observation.
 ROUTER_DECISION_PENDING = "router_decision_pending"
 
 
-def _committed_presentation(repository, episode, session_id: str | None):
-    """The durable presentation this open of the item should consume.
-
-    Routine probes are precommitted alongside a `scheduler_slate_candidates`
-    row, so `active_probe_presentation_for_session` finds them by joining the
-    session's slate. A CAUSAL probe (`probe_offer.accept_probe_offer`)
-    has no scheduler candidate at all — it is minted by a learner action, not
-    by the planner — so that join misses it. Committing a SECOND presentation
-    for the same item would drop the `causal_probe` selection component pinning
-    the candidate and blind-bundle ids, which is exactly the replay pin that
-    exists to protect: classification would fall back to whatever bundles
-    existed at answer time.
-
-    A presentation with no `scheduler_candidate_id` is owned by no session's
-    slate, so any session opening its item may consume it. One with a scheduler
-    candidate that this session's slate does not contain still belongs to the
-    other session (`_OTHER_SESSION`).
-    """
-
-    if session_id is not None:
-        active = repository.active_probe_presentation_for_session(session_id)
-        if active is not None:
-            return active
-        other = repository.active_probe_presentation(episode.id)
-        if other is None:
-            return None
-        if other.scheduler_candidate_id is not None:
-            return _OTHER_SESSION
-        return other
-    return repository.active_probe_presentation(episode.id)
 
 
 @method("get_probe_contract", ProbeContractInput)

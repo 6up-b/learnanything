@@ -33,6 +33,11 @@ from learnloop.clock import utc_now_iso
 
 LOG = logging.getLogger(__name__)
 
+#: The withdrawn cold follow-up's message when lesson replies the learner has not had on screen are, on their own,
+#: what made its answer shown: the cause reworded (nothing says the learner saw it), the consequence kept. Worded by
+#: :func:`worded` for the serve's shell and the re-read, never in the decision, whose record holds no message.
+LESSON_REPLY_WITHDRAWN_MESSAGE = "Practice: a new lesson reply covers this, so this question no longer counts as a check."
+
 
 def a_check_is_open(repository: Any) -> bool:
     """Whether an inline check is being taken now. The goal lens holds a lesson only for the topic of a check whose
@@ -114,15 +119,14 @@ def diagnostic_presentation(vault: Any, repository: Any, item: Any, *, session_i
     that decision ever stops counting lesson replies."""
 
     from learnloop.diagnosis.probe_episodes import router_selected_episode
-    from learnloop.diagnosis.probe_presentations import probe_eligibility
+    from learnloop.diagnosis.probe_presentations import OTHER_SESSION, committed_presentation_for_open, probe_eligibility
     from learnloop.placement.state import episode_ignored
-    from learnloop_sidecar.handlers.practice import _OTHER_SESSION, _committed_presentation
 
     episode = repository.open_probe_episode(item.learning_object_id)
     if episode is None or episode.status != "in_progress" or episode_ignored(vault, repository, episode):
         return False
-    active = _committed_presentation(repository, episode, session_id)
-    if active is _OTHER_SESSION:
+    active = committed_presentation_for_open(repository, episode, session_id)
+    if active is OTHER_SESSION:
         return False
     if active is not None and active.practice_item_id != item.id:
         return False
@@ -140,7 +144,6 @@ def worded(line: bool, *, intent_check: Mapping[str, Any] | None, eligibility: M
 
     from learnloop import serve_eligibility
     from learnloop.intent.checks import LESSON_REPLY_PRACTICE_BANNER, PRACTICE_BANNER
-    from learnloop_sidecar.handlers.queue import LESSON_REPLY_WITHDRAWN_MESSAGE
 
     if intent_check is not None and intent_check.get("banner") in (PRACTICE_BANNER, LESSON_REPLY_PRACTICE_BANNER):
         intent_check = {**intent_check, "banner": LESSON_REPLY_PRACTICE_BANNER if line else PRACTICE_BANNER}
@@ -150,4 +153,4 @@ def worded(line: bool, *, intent_check: Mapping[str, Any] | None, eligibility: M
     return intent_check, eligibility
 
 
-__all__ = ["a_check_is_open", "covered_by_new_replies", "diagnostic_presentation", "excluded", "worded"]
+__all__ = ["LESSON_REPLY_WITHDRAWN_MESSAGE", "a_check_is_open", "covered_by_new_replies", "diagnostic_presentation", "excluded", "worded"]

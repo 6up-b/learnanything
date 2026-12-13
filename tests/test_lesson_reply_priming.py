@@ -10,7 +10,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from learnloop import lesson_replies as LR
+from learnloop.db import lesson_replies as LR
 from learnloop import serve_eligibility as SE
 from learnloop.attempts import attempts as A
 from learnloop.attempts import cold_outcomes as CO
@@ -870,7 +870,7 @@ def test_the_re_read_words_the_check_once_banner_for_its_answer_now_both_ways(tm
     from learnloop.intent.control import Scope, apply_choice
     from learnloop.intent.checks import LESSON_REPLY_PRACTICE_BANNER, PRACTICE_BANNER
     from learnloop_sidecar.context import SidecarContext
-    from learnloop_sidecar.handlers.queue import LESSON_REPLY_WITHDRAWN_MESSAGE
+    from learnloop_sidecar.lesson_reply_line import LESSON_REPLY_WITHDRAWN_MESSAGE
 
     env = basic(tmp_path)
     apply_choice(env.vault, env.repository, Scope("practice_item", ITEM), "check_once",
@@ -900,7 +900,7 @@ def test_the_re_read_words_the_check_once_banner_for_its_answer_now_both_ways(tm
 def test_the_shared_wording_goes_both_ways_and_leaves_other_sentences_alone():
     from learnloop.intent.checks import COLD_BANNER, LESSON_REPLY_PRACTICE_BANNER, PRACTICE_BANNER
     from learnloop_sidecar import lesson_reply_line as LRL
-    from learnloop_sidecar.handlers.queue import LESSON_REPLY_WITHDRAWN_MESSAGE
+    from learnloop_sidecar.lesson_reply_line import LESSON_REPLY_WITHDRAWN_MESSAGE
 
     shown = {"reason": SE.COLD_CHECK_ANSWER_SHOWN, "message": SE.COLD_CHECK_ANSWER_SHOWN_MESSAGE}
     check, withdrawal = LRL.worded(True, intent_check={"banner": PRACTICE_BANNER}, eligibility=shown)
@@ -973,7 +973,7 @@ def test_the_check_once_banner_and_the_withdrawal_message_name_a_lesson_reply_on
     from learnloop.intent.checks import LESSON_REPLY_PRACTICE_BANNER, PRACTICE_BANNER
     from learnloop_sidecar.context import SidecarContext
     from learnloop_sidecar.handlers.practice import _say_lesson_reply
-    from learnloop_sidecar.handlers.queue import LESSON_REPLY_WITHDRAWN_MESSAGE
+    from learnloop_sidecar.lesson_reply_line import LESSON_REPLY_WITHDRAWN_MESSAGE
 
     # A due cold follow-up whose answer an unopened lesson reply alone has shown: withdrawn at the serve, its message
     # names the reply.

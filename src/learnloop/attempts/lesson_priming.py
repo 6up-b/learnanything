@@ -1,6 +1,6 @@
 """Whether lesson replies the learner had not opened decided an answer's priming: recorded when it happens.
 
-A lesson reply counts as exposure from the moment it is committed, opened or not (``learnloop.lesson_replies``). So a
+A lesson reply counts as exposure from the moment it is committed, opened or not (``learnloop.db.lesson_replies``). So a
 reply the learner never had on screen can make their next answer on its topic count as practice. To tell them so
 honestly, and to count how often it happens, the decision is asked a second question at the moment it is taken: would
 it still have primed without the rows of lesson replies not opened as of that moment? History is never rebuilt for
@@ -34,7 +34,7 @@ from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, replace
 from typing import Any
 
-from learnloop import lesson_replies as LR
+from learnloop.db import lesson_replies as LR
 from learnloop import serve_eligibility
 
 LOG = logging.getLogger(__name__)

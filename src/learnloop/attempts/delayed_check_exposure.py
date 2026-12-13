@@ -339,7 +339,7 @@ def answer_lesson_priming(repository: Any, item_id: str, *, at: str,
     stays exposed without the unopened rows but a lesson that does not record its screen's intervals has a row or a
     check in a branch that holds, those might have been unopened too: ``unknown``."""
 
-    from learnloop import lesson_replies as LR
+    from learnloop.db import lesson_replies as LR
     from learnloop.attempts import lesson_priming as LP
     from learnloop.serve_eligibility import repository_knowledge, verdict_rows
 

@@ -6,7 +6,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import Field, ValidationInfo, model_validator
 
-from learnloop import lesson_replies
+from learnloop.db import lesson_replies
 from learnloop.ai.schemas import WireModel
 
 from .legacy_turns import (

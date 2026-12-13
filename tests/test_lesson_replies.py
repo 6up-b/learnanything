@@ -1,4 +1,4 @@
-"""Whether the learner has had a lesson's reply in front of them (``learnloop.lesson_replies``): the opened-through read,
+"""Whether the learner has had a lesson's reply in front of them (``learnloop.db.lesson_replies``): the opened-through read,
 its precision, which lessons are judged, Today's new-reply flag on the desktop and the phone, and the list of the turns
 that are displays. Fakes only; no model call."""
 
@@ -10,7 +10,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from learnloop import lesson_replies as LR
+from learnloop.db import lesson_replies as LR
 from tests.lesson_replies_helpers import basic, interval, iso, lesson, ms, turn
 
 SRC = Path(__file__).resolve().parents[1] / "src" / "learnloop"

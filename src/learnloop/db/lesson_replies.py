@@ -19,8 +19,9 @@ It shows that the screen was in front of the learner after the reply was saved, 
 left on screen unread counts as opened, and one read only in a finished lesson's review, on a device whose intervals
 never reach this database, or just before the app closed with its last interval unsent counts as not opened.
 
-A top-level module because the attempt's door reads it (to record what primed an answer) as well as the teacher and
-the sidecar; it imports nothing above the lesson store, so the attempts package can read it without a cycle.
+It sits with the database's other derived reads because the attempt's door reads it (to record what primed an
+answer) as well as the teacher and the sidecar: it imports nothing above the lesson store and the clock, so every one of
+them can read it without a cycle.
 """
 
 from __future__ import annotations

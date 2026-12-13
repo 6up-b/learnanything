@@ -73,7 +73,7 @@ from learnloop.db import writer_fence
 from learnloop.db.stores import lessons as store
 from learnloop.db.stores.model_calls import delete_checkpoint
 from learnloop.ids import new_ulid
-from learnloop import lesson_replies as LR
+from learnloop.db import lesson_replies as LR
 from learnloop.teacher import carried as CQ
 from learnloop.teacher import checks as CK
 from learnloop.teacher import compaction as C
