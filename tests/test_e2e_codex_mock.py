@@ -47,7 +47,7 @@ def _ready_runtime() -> AIRuntimeReport:
 def test_codex_mocked_end_to_end(tmp_path):
     vault_root = tmp_path / "vault"
     paths = create_basic_vault(vault_root)
-    # From mvp-0.7 (KM2) an authored item may name only registered facets: the
+    # From mvp-0.7 an authored item may name only registered facets: the
     # proposal's item names `application`, so the vault registers it.
     write_facets(paths, [
         {"id": "recall", "kind": "definition", "claim": "Recall the SVD definition."},

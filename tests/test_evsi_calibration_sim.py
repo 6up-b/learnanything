@@ -154,10 +154,10 @@ def _episode_state(scenario, belief, *, observations, identical: bool):
 
 
 def test_the_incumbent_arm_includes_the_robust_completion_gate(eedi):
-    # Review F8: after the minimum independent observations, an unstable
-    # posterior whose remaining instruments the robust selector cannot tell
-    # apart ends the live episode under the predecessor gate (mvp-0.58,
-    # probe_completion._robust_gate_verdict without the fixes). The incumbent arm
+    # After the minimum independent observations, an unstable posterior whose
+    # remaining instruments the robust selector cannot tell apart ends the live
+    # episode under the predecessor gate (mvp-0.58,
+    # probe_completion._robust_gate_verdict without robust_gate_fixes). The incumbent arm
     # with that gate does the same; the cap-only comparator keeps checking.
     scenario = build_scenarios(eedi["bank"], eedi["fit"])[0]
     belief = {h: 1.0 / len(scenario.hypotheses) for h in scenario.hypotheses}  # unstable, not action-equivalent
@@ -167,8 +167,8 @@ def test_the_incumbent_arm_includes_the_robust_completion_gate(eedi):
     incumbent = P.decide("incumbent", gated, settings)
     assert (incumbent.action, incumbent.reason) == ("stop", "couldnt_reliably_distinguish")
     assert P.decide("caps_only", gated, settings).action == "measure"
-    # Today's gate (the default) counts the identical instruments as one, so
-    # they no longer make the pick fragile, and the next probe pays: it goes on.
+    # The default gate counts the identical instruments as one, so they do not
+    # make the pick fragile, and the next probe pays: it goes on.
     assert P.decide("incumbent", gated, P.PolicySettings(draw_count=8)).action == "measure"
     # Before the minimum the gate does not run, exactly as in serving.
     early = _episode_state(scenario, belief, observations=minimum - 1, identical=True)
@@ -241,7 +241,7 @@ def test_the_predecessor_gate_stops_on_a_fragile_pick():
 
 
 def test_each_response_world_simulates_histories_generated_in_that_world(eedi, monkeypatch):
-    # Review F2: a stronger instrument changes how learners answered BEFORE the
+    # A stronger instrument changes how learners answered BEFORE the
     # episode too; reusing histories drawn under the fitted world misstates the
     # starting belief. Every simulated world runs on its own histories (same
     # seeds, so the learners and their uniforms stay common across worlds).
@@ -304,7 +304,7 @@ def test_cli_simulate_quick_writes_a_report(eedi, tmp_path):
     report = json.loads((tmp_path / "out" / "simulation_report.json").read_text())
     assert {"main", "regimes", "sensitivity", "part_c", "recommendations", "hand_set_implied"} <= set(report)
     assert set(report["main"]) == {"hand_set", "eedi_fitted"}
-    # No count bound unless one is asked for (stage evsi-single-family-unbounded).
+    # No count bound unless one is asked for.
     assert report["settings"]["safety_bound"] is None and payload["safety_bound"] is None
 
 

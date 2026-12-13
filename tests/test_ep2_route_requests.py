@@ -1,6 +1,6 @@
-"""Evidence packets EP2: the router's request builders send exactly what they sent before their inventories were added.
+"""Evidence packets: the router's request builders send exactly what they send without their inventories.
 
-Written and run against the builders before they reported any counts: each route's stored payloads and cards (both
+Pinned on the builders before they reported any counts: each route's stored payloads and cards (both
 models' requests and raw answers, the card), under a frozen clock and counting id streams, pinned as a sha256 (minted
 ids by order of appearance)."""
 
@@ -16,12 +16,13 @@ from tests.packet_route_helpers import ROUTES, packets, payload_digest, request_
 # The objective routes run at the newest algorithm version, which each stored card records in
 # ``decision.algorithm_version``, so their digests move with every tag; the R2 routes run at a pinned version. Re-pinned
 # at mvp-0.86 (reveal adjudication): that field is the only byte that moved, the models' requests and answers are
-# unchanged, and main without the packet code produces these same digests. Re-pinned at mvp-0.87 (teacher TE8a's open
-# lessons): the routes' normalized payloads dumped from this test on main a60fd8ead7 and on the merge are equal once
-# that field's "mvp-0.87" (once in objective_block, twice in objective_interrupt) reads "mvp-0.86"; nothing else moved.
+# unchanged, and the tree without the packet code produces these same digests. Re-pinned at mvp-0.87 (open lessons):
+# the routes' normalized payloads dumped from this test on a60fd8ead7 and on the tree with the packet code are equal
+# once that field's "mvp-0.87" (once in objective_block, twice in objective_interrupt) reads "mvp-0.86"; nothing else
+# moved.
 # The R2 routes' pinned version predates the difficulty label's retirement, and no vault is opened there any longer:
 # their digests were re-pinned when the label's code left. Only the predicted-success values of the two topics with
-# authored labels moved (in both models' requests and the stored cards); main's code with the label not read sends
+# authored labels moved (in both models' requests and the stored cards); the code with the label not read sends
 # these same bytes, so the builders are unchanged. The objective routes, at the newest version, did not move.
 DIGESTS = {
     "objective_block": "6707c64b6de60a77a431d21fac3fa2eda23849c0904970d13036da6a6e8c6d19",

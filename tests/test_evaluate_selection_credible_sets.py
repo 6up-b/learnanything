@@ -1,4 +1,4 @@
-"""S2a (§8.3.4): the credible-set selector over unequal member counts, and the shape guard."""
+"""The credible-set selector over unequal member counts, and the shape guard."""
 from __future__ import annotations
 
 import pytest

@@ -1,11 +1,11 @@
-"""A book's first build that comes back with no topic is not a finished build (UX-43).
+"""A book's first build that comes back with no topic is not a finished build.
 
-On the live route a first build's synthesis once answered with concepts and a facet but no topic (no learning
-object, no blueprint), though its prompt says to author them in every mode. Every check passed it, the build read
-"Completed", the section the learner had finished was settled as needing no questions, and Today told the learner
-to finish a section the Reader showed as finished.
+A first build's synthesis can answer with concepts and a facet but no topic (no learning object, no blueprint),
+though its prompt says to author them in every mode; it has on the live route. Taken as finished, every check passes
+it, the build reads "Completed", the section the learner had finished is settled as needing no questions, and Today
+tells the learner to finish a section the Reader shows as finished.
 
-Now a first build (a bootstrap whose subject has no topic yet, not the narrow adjunct, with a source that may teach)
+So a first build (a bootstrap whose subject has no topic yet, not the narrow adjunct, with a source that may teach)
 whose answer holds no topic with a usable blueprint asks once more, fresh, and takes the second answer as it is.
 Still empty, the build says so (the card's line, its facts, Today), offers Try again, and a later build that finds
 topics writes the questions owed to the sections finished meanwhile. Every model call is a house fake.

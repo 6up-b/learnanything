@@ -1,4 +1,4 @@
-"""EPp-c: future logging changes only; synthetic vaults, frozen time, no model calls."""
+"""Evidence packets' receipt repairs: future logging changes only; synthetic vaults, frozen time, no model calls."""
 
 from dataclasses import replace
 import json

@@ -1,17 +1,16 @@
-"""The facet-authority chokepoint, after its second Codex re-review (job ``20261013-095625-XzqNgm``).
+"""The facet-authority chokepoint: covering a recorded span, and Library saves as intents.
 
-The re-review of ``dd4e41af..ddf941d5`` confirmed F1, F3, F4, F5 and F6 fixed
-and found two remaining defects:
-
-* F2 (reopened): a write's ``meaning_support`` covered a recorded span by its
-  ``(extraction_id, span_id)`` before the declared citation was validated. A
-  declaration citing the exam span under the wrong unit fails resolution, yet
-  it still kept the write's own exam ref from being judged, and the new facet
-  compiled as ``new_unsupported``.
-* F7: a Library save tracked its write-ahead state only through its reword
-  rows, so a save with no reword (a new facet, a worked-example edit) killed
-  between its committed verdicts and its registry write left those ``granted``
-  verdicts standing for wording the registry never showed.
+* Only a declared citation that resolves covers a recorded span. Were a
+  write's ``meaning_support`` to cover a recorded span by its
+  ``(extraction_id, span_id)`` before the declared citation was validated, a
+  declaration citing the exam span under the wrong unit would fail resolution
+  yet still keep the write's own exam ref from being judged, and the new facet
+  would compile as ``new_unsupported``.
+* Every Library save with verdicts is a recoverable intent. Tracked only
+  through its reword rows, a save with no reword (a new facet, a
+  worked-example edit) killed between its committed verdicts and its registry
+  write would leave those ``granted`` verdicts standing for wording the
+  registry never showed.
 """
 
 from __future__ import annotations
@@ -36,7 +35,7 @@ EXAM_HALF_REF = _block_ref("ext_split", "s2", source_id="src_split", revision_id
 THEORY_HALF_REF = _block_ref("ext_split", "s1", source_id="src_split", revision_id="rev_split")
 
 
-# --- F2 (reopened): only a declared citation that resolves covers a recorded span ---------
+# --- only a declared citation that resolves covers a recorded span ------------------------
 
 
 @pytest.mark.parametrize("declared_unit", ["chapter#Theory", "chapter#Nowhere"])
@@ -101,7 +100,7 @@ def test_a_write_declaring_both_halves_of_a_split_unit_under_their_own_units_app
     assert load_vault(root).evidence_facets["facet_split_corroborated"].claim == NEW_CLAIM
 
 
-# --- F7: every Library save with verdicts is a recoverable intent --------------------------
+# --- every Library save with verdicts is a recoverable intent ------------------------------
 
 
 class _Killed(BaseException):

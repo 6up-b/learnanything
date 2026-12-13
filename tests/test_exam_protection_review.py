@@ -1,29 +1,28 @@
-"""Exam protection: the Codex review's findings (2026-10-13).
+"""Exam protection at its edges.
 
-* F1: an item made from material marked held out after its import stays out of
+* An item made from material marked held out after its import stays out of
   routine practice (Today's queue, the quick check, ``find_practice``), and a
   pick or a session serve of it is refused.
-* F2: held-out marks are source-level: no extraction of a marked source is
-  released. Since the protection redesign (re-read safety, 2026-10-15) a mark
-  never carries to another extraction by label or content: an extraction with
+* Held-out marks are source-level: no extraction of a marked source is
+  released. A mark never carries to another extraction by label or content: an extraction with
   marks of its own is held by them exactly, one with none is withheld whole
   until the owner marks it, and a mark that resolves nowhere withholds its
   extraction whole.
-* F3: one held-out partition (held-out units plus exam units' held-out
+* One held-out partition (held-out units plus exam units' held-out
   assessment signals) for the Reader's model contexts, imports and the leakage
   gate alike.
-* F4: PF never forwards a parent quote that lies in exam or held-out material,
+* PF never forwards a parent quote that lies in exam or held-out material,
   whether its location is a span id, a namespaced span id or a locator, and
   drops a quote it cannot place inside a partly protected extraction.
-* F5: an exam item the learner was shown after its reservation is withdrawn
+* An exam item the learner was shown after its reservation is withdrawn
   (its reservation released, its history kept) before the exam starts; one
   shown while the exam is in progress is set aside at every door of the
-  sitting (resume, answer acceptance, finish), its history kept (re-review).
-* F6: the serving rules' kill switch, ``goals.held_out_selection``: off, each
+  sitting (resume, answer acceptance, finish), its history kept.
+* The serving rules' kill switch, ``goals.held_out_selection``: off, each
   selection is the predecessor's; replay never reads it.
 
-Each F1-F5 test failed on ``883b8da11`` (the stage as reviewed), and each
-re-review F5 test on ``bfdf35d21`` (the fixes as re-reviewed), recorded in
+Each test of the first five cases fails on ``883b8da11``, and each test of an
+item exposed during its exam on ``bfdf35d21``, as recorded in
 ``docs/reviews/exam-protection-codex-review.md``.
 """
 from __future__ import annotations
@@ -86,7 +85,7 @@ def _reveal(repository, item_id: str) -> None:
         connection.commit()
 
 
-# --- F1: held-out material stays out of routine practice -----------------------------------------
+# --- held-out material stays out of routine practice ---------------------------------------------
 
 
 def _due_pool(tmp_path):
@@ -177,7 +176,7 @@ def test_a_session_serve_of_an_item_marked_held_out_is_refused(tmp_path, monkeyp
     assert _call(context, "get_practice_item", {"practiceItemId": "pi_extra_1"})
 
 
-# --- F2: held-out marks reach every extraction of the source -------------------------------------
+# --- held-out marks reach every extraction of the source -----------------------------------------
 
 
 def _second_text_extraction(repository, *, labels=("Chapter 5 Eigenvalues", "Worked examples", "Exercises",
@@ -300,7 +299,7 @@ def test_a_second_extraction_marked_by_the_owner_is_held_by_its_own_marks_only(t
     assert not material.covers("ext_three", "s2") and not material.covers("ext_three_b", "s3")
 
 
-# --- F3: one held-out partition -----------------------------------------------------------------
+# --- one held-out partition ---------------------------------------------------------------------
 
 
 def _held_out_signal(repository, span_id: str) -> None:
@@ -348,7 +347,7 @@ def test_a_reader_import_of_a_held_out_signal_is_refused(textbook, monkeypatch):
     paths, repository, _spans = textbook
     question = _exam_question_span(repository)
     # A Reader selection over the blocks, made by hand: the one statement
-    # reader (RW4b fix round 5) would refuse to read exam material at all.
+    # reader would refuse to read exam material at all.
     selection = {"nodes": [{"span_id": question, "start": 0, "end": 1}]}
     _held_out_signal(repository, question)
     llm = FakeServiceLLM()
@@ -365,7 +364,7 @@ def test_a_reader_import_of_a_held_out_signal_is_refused(textbook, monkeypatch):
     assert raised.value.code == "exam_material" and llm.calls == []
 
 
-# --- F4: PF's parent quotes ---------------------------------------------------------------------
+# --- PF's parent quotes -------------------------------------------------------------------------
 
 
 def _pf_passages(vault, repository, parent):
@@ -398,7 +397,7 @@ def test_pf_never_forwards_a_held_out_parent_quote(textbook, shape):
     assert "Eigenvalues are the roots of the characteristic polynomial." in texts
 
 
-# --- F5: an exam item exposed after its reservation ---------------------------------------------
+# --- an exam item exposed after its reservation -------------------------------------------------
 
 
 def test_an_exam_item_exposed_after_its_reservation_is_withdrawn_before_the_exam_starts(tmp_path):
@@ -439,7 +438,7 @@ def test_a_pool_every_item_of_which_was_exposed_is_reserved_afresh(tmp_path):
     assert {entry["practice_item_id"] for entry in report.withdrawn} == first
 
 
-# --- F6: the kill switch ------------------------------------------------------------------------
+# --- the kill switch ----------------------------------------------------------------------------
 
 
 def test_with_the_switch_off_routine_practice_serves_held_out_material_as_before(tmp_path, monkeypatch):
@@ -469,7 +468,7 @@ def test_with_the_switch_off_picks_and_session_serves_are_not_refused(tmp_path, 
 
 def test_with_the_switch_off_shown_material_is_selected_as_before(tmp_path):
     """The exam pool, the certification cold probe and the cold retry each
-    choose what the stage's predecessor chose."""
+    choose what the predecessor chose."""
 
     from learnloop.goals.certification_cold_probe import select_held_out_probe_item
     from learnloop.goals.exam_pool import reserve_exam_pool
@@ -585,7 +584,7 @@ def test_replay_never_reads_the_switch(tmp_path):
     assert snapshot() == switched_on
 
 
-# --- re-review F5: an exam item exposed while its exam is in progress ----------------------------
+# --- an exam item exposed while its exam is in progress ------------------------------------------
 
 
 def _started_exam(tmp_path):
@@ -600,7 +599,7 @@ def _started_exam(tmp_path):
 
 
 def test_an_exam_item_exposed_during_the_exam_is_withdrawn_on_resume_and_its_answer_refused(tmp_path):
-    """Codex re-review F5: reserve, start, read an unanswered item's exercise
+    """Reserve, start, read an unanswered item's exercise
     in the Reader, resume. The item is no longer served, its answer is refused
     at both doors, its history (frozen order, prediction, reservation) is kept,
     and the report names it without scoring it."""
@@ -755,7 +754,7 @@ def test_a_sitting_every_unanswered_item_of_which_was_exposed_is_closed_and_its_
 
 
 def test_the_report_of_an_automatically_closed_sitting_is_its_closure_report(tmp_path):
-    """Codex final verify F7: ``exam_report`` of a sitting closed because every
+    """``exam_report`` of a sitting closed because every
     item was set aside returns the persisted closure report (why it closed,
     which items were set aside and why), never a rebuilt progress view that
     claims nothing was withdrawn."""

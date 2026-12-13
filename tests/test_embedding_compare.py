@@ -58,13 +58,13 @@ def test_metric_helpers():
     cutoff = blocking_cutoff([0.9, 0.7, 0.5, 0.6, 0.2], [True, True, True, False, False], 0.95)
     assert cutoff["cutoff"] == 0.5 and cutoff["recall"] == 1.0 and cutoff["judge_load"] == 0.5
     assert binary_metrics([True, False], [True, True])["recall"] == 0.5
-    # Codex re-review F16: an abstention is never a true negative and counts against accuracy.
+    # An abstention is never a true negative and counts against accuracy.
     abstaining = binary_metrics([None, False, None], [False, False, True])
     assert (abstaining["tn"], abstaining["fn"], abstaining["abstained"]) == (1, 0, 2)
     assert abstaining["accuracy"] == round(1 / 3, 6) and abstaining["recall"] == 0.0
     assert abstaining["coverage"] == round(1 / 3, 6)
-    # Phase 5a's own suites; consumers (Slice 2 T6's source_retrieval and b4,
-    # T1's B1/B3) join at the CLI composition root through register_suites.
+    # The harness's own suites; consumers (source_retrieval and b4, B1/B3) join
+    # at the CLI composition root through register_suites.
     assert {"b2", "valid_alternative"} <= set(SUITES)
 
 
@@ -197,7 +197,7 @@ def test_cli_compare_dry_run(tmp_path):
 
 @needs_bwrap
 def test_valid_alternative_suite_rejects_a_degenerate_equivalence_check(tmp_path):
-    """Codex review F10: an always-true check confirms nothing, so no trace is verified."""
+    """An always-true check confirms nothing, so no trace is verified."""
     from tests.pf_fakes import ALWAYS_TRUE_CHECK
 
     vault, repository, _ = seed_pf_vault(tmp_path / "vault")
@@ -230,7 +230,7 @@ class WidthEmbedder(FakeEmbedder):
 
 
 def test_a_larger_dimension_sweep_never_reuses_narrower_cached_vectors(tmp_path):
-    """Codex review F8: the cache is keyed by the requested width and embedding config."""
+    """The cache is keyed by the requested width and embedding config."""
     from learnloop.ops.embedding_compare import centered_cosines
 
     vault, _, paths = seed_pf_vault(tmp_path / "vault")
@@ -260,7 +260,7 @@ def test_a_larger_dimension_sweep_never_reuses_narrower_cached_vectors(tmp_path)
         centered_cosines([(np.ones(16, dtype=np.float32), np.ones(16, dtype=np.float32))], 64)
 
 
-# -- Codex review F9: compare dry runs estimate tokens and dollars and admit the whole plan --
+# -- compare dry runs estimate tokens and dollars and admit the whole plan --
 
 
 def test_compare_dry_runs_estimate_cost_and_admit_the_whole_plan(tmp_path):

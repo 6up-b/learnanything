@@ -1,18 +1,18 @@
-"""Router R2a: a staged forecast joins its bound attempt through the exact receipt.
+"""A staged forecast joins its bound attempt through the exact receipt.
 
-EVSI calibration's staged adapter (``live_report.LedgerOutcomeAdapter.
-_staged_attempt``) reported every committed live staged diagnostic forecast as
-``no_attempt_binding``: nothing linked a staged decision to the attempt that
-answered it. R2a's chain does (plan §5.3, owner Q10, exact receipts only): the
-forecast's ``decision_ref`` (a ``controller_decisions`` id) -> the
+With nothing linking a staged decision to the attempt that answered it, EVSI
+calibration's staged adapter (``live_report.LedgerOutcomeAdapter.
+_staged_attempt``) would report every committed live staged diagnostic forecast
+as ``no_attempt_binding``. The router's chain links them, by exact receipts
+only: the forecast's ``decision_ref`` (a ``controller_decisions`` id) -> the
 ``plan_block`` router decision carrying that ``controller_decision_id`` -> its
 block -> the ``plan_presentations`` row for the forecast's chosen item -> the
 attempt bound to it. The session rule is never used for a forecast.
 
-No production caller passes a ``DiagnosticSelector`` (owner Q2: VOI v2 stays the
-only authority on diagnostic checks), so the chain is proven with a fake one and
-a chooser that names the staged decision, as a staged frame that persists one
-would. Fail-first: plan §9 R2a, item 1.
+No production caller passes a ``DiagnosticSelector`` (VOI v2 stays the only
+authority on diagnostic checks), so the chain is proven with a fake one and a
+chooser that names the staged decision, as a staged frame that persists one
+would. Fail-first.
 """
 
 from __future__ import annotations
@@ -144,7 +144,7 @@ def test_a_committed_staged_forecast_joins_the_attempt_bound_to_its_presentation
 
 
 def test_an_unbound_attempt_on_the_chosen_item_is_never_the_forecasts_outcome(tmp_path):
-    """No session rule for forecasts (Q10, option a): an attempt on the item
+    """No session rule for forecasts: an attempt on the item
     that answered no presentation leaves the forecast right-censored."""
 
     from learnloop.daily_plan.policy import policy_for

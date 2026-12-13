@@ -1,12 +1,12 @@
 """Pinned embedding content hashes: a stored vector is keyed by its recipe's hash.
 
 A recipe whose hash moves for unchanged input re-buys every stored vector of
-that kind, so the pins below are literal digests of fixed sample inputs. All
-pins except the two Slice 2 T5 recipes were computed on main before the T5
-merge (f948926d), when T5 moved the facet/definition text composition into
-``facet_definition_text`` and ``EmbeddingRecipe.record``; the merge must match
-them exactly. Phase 5a's ``item/skeleton`` was pinned at its merge from the
-branch's own hash composition. A deliberate recipe change bumps that recipe's
+that kind, so the pins below are literal digests of fixed sample inputs. Most
+were computed on the tree before f948926d, which moved the facet/definition
+text composition into ``facet_definition_text`` and ``EmbeddingRecipe.record``;
+the moved composition must match them exactly. The concept-definition and
+repair recipes, ``item/skeleton`` and the source block were first pinned from
+their own compositions. A deliberate recipe change bumps that recipe's
 version (and thereby its hash) and updates its pins here, never silently.
 """
 from __future__ import annotations
@@ -123,7 +123,7 @@ def test_dossier_recipe_hashes_are_pinned(name):
 
 
 def test_database_backed_recipe_hashes_are_pinned():
-    # Slice 1 M2's kinds hash outside EmbeddingRecipe; reuse must not move them.
+    # The diagnosis split's kinds hash outside EmbeddingRecipe; reuse must not move them.
     hypothesis = split_embeddings.hypothesis_text(
         {"statement": "Confuses rows with columns", "operation": "transpose_swap"},
     )
@@ -145,7 +145,7 @@ def test_contamination_recipe_hashes_are_pinned():
 
 
 def test_slice_2_t5_recipe_hashes_are_pinned():
-    # First pinned at the T5 merge, from T5's own implementation.
+    # First pinned from the two recipes' own implementation.
     concept = SimpleNamespace(
         title="Symmetric matrix", type="definition",
         description="A square matrix equal to its transpose.", aliases=["self-adjoint", " "],
@@ -159,8 +159,8 @@ def test_slice_2_t5_recipe_hashes_are_pinned():
 
 
 def test_phase_5a_item_skeleton_recipe_hashes_are_pinned():
-    # First pinned at the Phase 5a merge: sha256 of ["item", "skeleton", 1, text],
-    # the composition the branch's own recipe used.
+    # First pinned from the recipe's own composition: sha256 of
+    # ["item", "skeleton", 1, text].
     recipe = EMBEDDING_RECIPES["item/skeleton"]
     pins = (
         "b4e0996060f5c883df2d5d26578f7d34aac2f3db8a13e28ee7daebc8de51072b",
@@ -171,7 +171,7 @@ def test_phase_5a_item_skeleton_recipe_hashes_are_pinned():
 
 
 def test_slice_2_t6_source_block_recipe_hashes_are_pinned():
-    # First pinned at Slice 2 T6, from T6's own composition: sha256 of
+    # First pinned from the source retrieval's own composition: sha256 of
     # ["source_block", "text", 1, text], where text is "Section: <header text
     # path>\n<whitespace-collapsed block text>" (header refs resolved).
     from learnloop.db.stores.source_block_fts import BlockRow

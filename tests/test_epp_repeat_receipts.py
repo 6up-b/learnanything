@@ -1,5 +1,4 @@
-"""Evidence packets EPp, second part: the predecessor's prediction on a repeat presentation (spec §7.7.3 item 1,
-§7.7.5, §10).
+"""Evidence packets: the predecessor's prediction on a repeat presentation.
 
 At an ordinary plan presentation of an item the learner attempted before, AD's serve hook writes two
 evaluation-only receipts, ``ad_threshold_repeat@subject`` and ``@lo``, with the three category probabilities and
@@ -395,7 +394,7 @@ def test_a_guard_refusal_is_never_bypassed(tmp_path, monkeypatch):
 
 
 def test_a_protected_item_gets_no_repeat_receipt(tmp_path, monkeypatch):
-    """An item the serve's material view withholds gets no receipt of any kind, as before; a receipt written
+    """An item the serve's material view withholds gets no receipt of any kind; a receipt written
     earlier is withheld by the view once its revision is."""
 
     real_withheld = MaterialView.withheld

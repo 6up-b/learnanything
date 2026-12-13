@@ -1,9 +1,9 @@
-"""The evidence reading fixes, mvp-0.61 (refactor bug ledger G3-1, ER-2, K5-3, K5-11, K5-12;
+"""The evidence reading changes of mvp-0.61 (ledger G3-1, ER-2, K5-3, K5-11, K5-12;
 ``docs/reviews/algorithm-mvp-0.61.md``).
 
-Each fix is on at mvp-0.61 and later and exactly mvp-0.60's below it, and each has a test that runs the same stored
-history at both tags: the mvp-0.61 arm is the fix (it failed before the fix), the mvp-0.60 arm pins today's result.
-ER-2's pair is in ``tests/test_causal_trace_consistency_p2.py`` beside the strict xfail it replaces. The upgrade test
+Each change is on at mvp-0.61 and later and exactly mvp-0.60's below it, and each has a test that runs the same stored
+history at both tags: the mvp-0.61 arm is the change (it fails on code without it), the mvp-0.60 arm pins the
+predecessor's result. ER-2's pair is in ``tests/test_causal_trace_consistency_p2.py``. The upgrade test
 at the end builds one vault holding every case at mvp-0.60, upgrades it and rebuilds it again. Fakes only; no model
 call.
 """
@@ -176,8 +176,8 @@ def test_k5_12_a_zero_confidence_survives_a_rebuild(tmp_path, tag):
         assert stored == 0.0
         assert confidences == [0.0]
     else:
-        # mvp-0.60, today: replay read 0.0 as missing and wrote 1.0 back to the attempt; its first rebuild took the
-        # changed confidence for a regrade and appended a raw grade event at 1.0 (ledger K5-12).
+        # mvp-0.60: replay reads 0.0 as missing and writes 1.0 back to the attempt; its first rebuild takes the
+        # changed confidence for a regrade and appends a raw grade event at 1.0 (ledger K5-12).
         assert stored == 1.0
         assert confidences == [0.0, 1.0]
 
@@ -262,7 +262,7 @@ class _Runs:
 ], ids=["one_grading_run", "missing_run", "run_of_another_purpose", "two_candidate_runs"])
 def test_r4_a_replacements_source_is_never_invented(monkeypatch, runs, rows, expected):
     """Only one existing grading run on the current rows names a replaced self-grade's source; a missing, unrelated
-    or ambiguous run keeps the recorded one (the review's T61-4)."""
+    or ambiguous run keeps the recorded one."""
 
     from learnloop.attempts import replay_reading
 
@@ -273,9 +273,9 @@ def test_r4_a_replacements_source_is_never_invented(monkeypatch, runs, rows, exp
 
 @BOTH_TAGS
 def test_r4_a_regrade_whose_run_is_gone_replays_under_its_recorded_source(tmp_path, tag):
-    """The review's pruned history: a self-grade regraded by a model below the tag (its channel ``self, self``), the
-    regrade's run no longer on record. Read at ``tag``, nothing says which provider graded the replacement, so the
-    recorded source stands and nothing is appended (before, the missing run read as ``ai``)."""
+    """A pruned history: a self-grade regraded by a model below the tag (its channel ``self, self``), the regrade's
+    run no longer on record. Read at ``tag``, nothing says which provider graded the replacement, so the recorded
+    source stands and nothing is appended (the missing run never reads as ``ai``)."""
 
     paths, vault, repository = _vault(tmp_path, BELOW)
     attempt_id = _self_graded(vault, repository).attempt_id
@@ -366,7 +366,7 @@ def test_k5_11_a_regraded_exam_answer_reaches_the_exam_channel(tmp_path, tag):
     _rebuild(paths)
     _rebuild(paths)
 
-    # mvp-0.60, today: an exam answer's channel is written by the exam path alone, so its replacement never reached
+    # mvp-0.60: an exam answer's channel is written by the exam path alone, so its replacement never reaches
     # one. From mvp-0.61 the replacement is written on the exam channel's (assessment-purpose) administration, once.
     expected = [("assessment", "ai", 4)] if tag == TAG else []
     assert live == _exam_channel(paths, attempt_id) == expected
@@ -383,7 +383,7 @@ def test_r5_a_same_second_legacy_regrade_of_an_exam_answer_reaches_the_exam_chan
     _rebuild(paths)
     _rebuild(paths)
 
-    # Review round 3, FR3-6 (owner decision b): a rebuild, an upgrade's included, derives and never writes the grade
+    # A rebuild, an upgrade's included, derives and never writes the grade
     # record a live write did not (the regrade, below the tag, wrote none). At the tag the answer is the channel's, so
     # `learnloop doctor` reports it and its explicit repair records the replacement on the exam channel, once.
     assert _exam_channel(paths, attempt_id) == []
@@ -399,8 +399,8 @@ def test_r5_a_same_second_legacy_regrade_of_an_exam_answer_reaches_the_exam_chan
 
 
 def _unassessed_answer(vault, repository, item_id, *, clock, attempt_id="att_unassessed_probe"):
-    """A full-marks answer whose every criterion the valid-alternative gate left unassessed (PF-c's verified answer:
-    correctness 1.0 for scheduling, no measurement)."""
+    """A full-marks answer whose every criterion the valid-alternative gate left unassessed (the final-answer check's
+    verified answer: correctness 1.0 for scheduling, no measurement)."""
 
     rubric = vault.rubric_for_item(vault.practice_items[item_id])
     points = {criterion.id: float(criterion.points) for criterion in rubric.criteria}
@@ -446,7 +446,7 @@ def test_k5_3_a_probe_answer_with_every_criterion_unassessed_abstains(tmp_path, 
         assert recorded == ("indeterminate", "grade_unavailable", None, None, "certification_cold_probe_policy_v2")
         assert false_certification_rate(repository).denominator == 0
     else:
-        # mvp-0.60, today: the scheduling stand-in scored as a held certificate (ledger K5-3).
+        # mvp-0.60: the scheduling stand-in scores as a held certificate (ledger K5-3).
         assert recorded == ("held", None, True, 1.0, "certification_cold_probe_policy_v1")
         assert false_certification_rate(repository).denominator == 1
 
@@ -612,7 +612,7 @@ def test_g3_1_an_exposed_probe_answer_updates_no_belief_in_its_episode(tmp_path,
         assert stored.realized_information_gain == 0.0
         assert qualifying == 0
     else:
-        # mvp-0.60, today: the same answer counted at full weight and qualified (ledger G3-1).
+        # mvp-0.60: the same answer counts at full weight and qualifies (ledger G3-1).
         for observation in (stored, effective):
             assert observation.contamination is None
             assert observation.independent_evidence_discount == 1.0
@@ -637,7 +637,7 @@ def test_g3_1_a_hinted_answer_that_was_also_exposed_is_exposed(tmp_path, monkeyp
             assert (observation.independent_evidence_discount, observation.updates_belief) == (0.0, False)
         assert stored.posterior_after == stored.posterior_before
     else:
-        # mvp-0.60, today: a hinted answer, damped to the contaminated weight.
+        # mvp-0.60: a hinted answer, damped to the contaminated weight.
         weight = vault.config.probe.episode.contaminated_evidence_weight
         for observation in (stored, effective):
             assert observation.contamination == {"hints_used": 1}
@@ -692,7 +692,7 @@ def test_g3_1_an_exposed_answer_recorded_below_the_tag_updates_no_belief_after_t
     assert after == pytest.approx(before)
 
 
-# -- R1 (the tag's review): a stored answer's exposure is a function of persisted rows only -------------------------
+# -- a stored answer's exposure is a function of persisted rows only ------------------------------------------------
 
 
 def _feedback_display(repository, *, attempt_id, item_id, clock):
@@ -780,7 +780,7 @@ def test_r1_causes_shown_in_the_answers_own_second_expose_it(tmp_path, monkeypat
     assert (effective.updates_belief, qualifying) == (False, 0)
 
 
-# -- R2 (the tag's review): the router reads an episode's effective posterior, not the stored full-weight one -------
+# -- the router reads an episode's effective posterior, not the stored full-weight one ------------------------------
 
 
 def _router_readings(vault, repository, row, now_iso):
@@ -851,7 +851,7 @@ def _by_class(repository, posterior):
     return {name: value / total for name, value in totals.items()}
 
 
-# -- R3 (the tag's review): the remaining readers of the stored flags read the effective view ----------------------
+# -- the remaining readers of the stored flags read the effective view ---------------------------------------------
 
 
 def _exposed_below_then(tmp_path, monkeypatch, tag):
@@ -978,7 +978,7 @@ def test_k5_8_a_variant_request_is_no_review_of_its_source_item(tmp_path, monkey
         assert (reviews, state) == without_live
         assert [elapsed for _memory, _rating, elapsed in reviews] == [0.0, 7.0]
     else:
-        # mvp-0.60, today: the request is a review of the source item (a soft failure on day 4), so day 7 reads 3
+        # mvp-0.60: the request is a review of the source item (a soft failure on day 4), so day 7 reads 3
         # days from the request and the request's memory, and the due date follows (ledger K5-8).
         assert [elapsed for _memory, _rating, elapsed in reviews] == [0.0, 4.0, 3.0]
         assert state != without_live[1]
@@ -995,7 +995,7 @@ def test_k5_8_an_ordinary_self_report_is_still_a_review(tmp_path, monkeypatch, t
 
 @BOTH_TAGS
 def test_k5_8_a_quarantined_answer_kept_its_review_live_and_keeps_it_on_replay(tmp_path, monkeypatch, tag):
-    """Case B of the inventory, checked rather than changed: no stored fact says such an answer got no review live.
+    """Checked rather than changed: no stored fact says such an answer got no review live.
 
     The attempt path applies its review from fixed practice inputs, so every answer's observation is written
     ``practice``-eligible (none carries a before-response condition), and a quarantine is appended later, to the

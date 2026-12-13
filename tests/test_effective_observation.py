@@ -1,5 +1,5 @@
-"""P0.3 (spec §4.3, §9.2): reliability-aware EffectiveObservation. Lower calibrated
-certainty -> less certification mass; uniform -> zero mass; deterministic/adjudicated
+"""Reliability-aware EffectiveObservation. Lower calibrated certainty -> less
+certification mass; uniform -> zero mass; deterministic/adjudicated
 -> certainty 1; quarantined -> zero."""
 
 from __future__ import annotations
@@ -35,17 +35,17 @@ def _env(tmp_path):
     return vault, repo
 
 
-# --- pure core (§9.2 bullets 1-2) ------------------------------------------
+# --- pure core ---------------------------------------------------------------
 
 
 def test_uniform_posterior_yields_zero_certification_mass():
-    """M2 (§4.3, §9.2): a symmetric uniform joint_alpha, fed through the REAL
+    """A symmetric uniform joint_alpha, fed through the REAL
     robust ``certainty_lcb`` (not a hardcoded 0.0), yields a certainty LCB of ~0 and
     thus zero effective/positive/negative certification mass end-to-end.
 
-    Before the fix ``certainty_lcb`` only averaged Dirichlet DRAWS, which always
-    break the uniform symmetry and report spurious positive certainty, so a uniform
-    interpretation leaked positive certification mass."""
+    Were ``certainty_lcb`` to average only Dirichlet DRAWS, which always break the
+    uniform symmetry and report spurious positive certainty, a uniform
+    interpretation would leak positive certification mass."""
 
     from learnloop.diagnosis import robust_composition as rc
 
@@ -91,7 +91,7 @@ def test_point_posterior_has_certainty_one_and_full_split():
 
 
 def test_reliability_never_creates_mass_and_discounts_multiply():
-    """P4.2: the mass discount is the epistemic factor ``lcb / certainty`` — the
+    """The mass discount is the epistemic factor ``lcb / certainty`` — the
     aleatoric spread is priced once, through the positive/negative split, not a
     second time through the raw LCB multiplier."""
 
@@ -144,7 +144,7 @@ def test_quarantined_and_unassessable_contribute_zero():
     assert u.effective_mass == 0.0
 
 
-# --- from a real P0.2 interpretation (§9.2 bullet 1) -----------------------
+# --- from a real interpretation --------------------------------------------
 
 
 def _interp(repo, vault, *, attempt_id, confidence):
@@ -159,7 +159,7 @@ def _interp(repo, vault, *, attempt_id, confidence):
 def test_adjudicated_grade_has_higher_certainty_than_heuristic(tmp_path):
     """A deterministic-key adjudication (point class) yields certainty 1 and thus
     at least as much mass as the wide heuristic interpretation of the same grade
-    (§9.2 bullet 1: deterministic/adjudicated >= heuristic)."""
+    (deterministic/adjudicated >= heuristic)."""
 
     vault, repo = _env(tmp_path)
     heuristic_interp, res = _interp(repo, vault, attempt_id="att_h", confidence=0.7)
@@ -187,14 +187,14 @@ def test_adjudicated_grade_has_higher_certainty_than_heuristic(tmp_path):
 
 
 def test_shared_certainty_lcb_agrees_across_mastery_and_certification(tmp_path):
-    """H1 (§4.3 final ¶): with a scoped child model present (pooled != leaf), the
+    """With a scoped child model present (pooled != leaf), the
     certainty the certification path consumes (EffectiveObservation) must equal the
     certainty the mastery path consumes (response_certainty_lcb) EXACTLY.
 
-    Before the fix the certification path drew the LEAF model's alphas seeded on
+    Were the certification path to draw the LEAF model's alphas seeded on
     (observation_id, interpretation_id) while mastery drew the POOLED joint alpha
-    seeded on (None, item.id): different alphas AND different seed, so the two
-    values diverged whenever any descendant model existed. Now both route through
+    seeded on (None, item.id) — different alphas AND different seed — the two
+    values would diverge whenever any descendant model existed. Both route through
     the one persisted shared_certainty_lcb / shared helper."""
 
     from learnloop.attempts.grade_resolution import (

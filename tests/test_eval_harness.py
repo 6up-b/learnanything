@@ -166,7 +166,7 @@ def _rich_stream(n=90, seed=11):
     return rows
 
 
-#: What the offline answer-signal arms (owner 2026-10-13) add to a report: the
+#: What the offline answer-signal arms add to a report: the
 #: arms themselves, the Brier split on every metric block, two split
 #: dimensions, four counts and one limitation block. Everything else is
 #: unchanged.
@@ -216,11 +216,11 @@ def _without_answer_signals(report):
 def test_the_cluster_option_leaves_every_other_report_byte_identical():
     # Digests and the interval recorded on the pre-change harness (d154f85e):
     # the item-cluster bootstrap is additive and only T8 passes clusters. The
-    # answer-signal arms (owner 2026-10-13) are additive too: stripped of what
-    # they add, every report still hashes to the digest recorded before them.
-    # Arc C step C3 deleted MasteryIRTConfig's unread discrimination_min/max;
-    # each arm still hashes them as recorded before (config/retired.py), so
-    # these digests stay the ones recorded on the pre-change harness.
+    # answer-signal arms are additive too: stripped of what they add, every
+    # report still hashes to the digest recorded before them. MasteryIRTConfig's
+    # unread discrimination_min/max are retired; each arm still hashes them as
+    # recorded (config/retired.py), so these digests stay the ones recorded on
+    # the pre-change harness.
     rows = _rich_stream()
     default = evaluate(rows, bootstrap_samples=50, seed=3)
     assert report_digest(_without_answer_signals(default)) == (
@@ -257,7 +257,7 @@ def test_cluster_bootstrap_is_at_least_as_wide_as_the_attempt_bootstrap_on_clust
 
 
 def test_cluster_bootstrap_reports_no_interval_only_when_every_draw_is_the_same():
-    # Review F2: no minimum cluster count. Only genuinely degenerate inputs
+    # No minimum cluster count. Only genuinely degenerate inputs
     # (no attempts, one cluster, equal cluster means) have no interval.
     one = paired_bootstrap([.1, .3, .2], samples=50, clusters=["i", "i", "i"])
     assert (one["clusters"], one["ci95"]) == (1, None)
@@ -374,7 +374,7 @@ def _rotating_items(n=24, items=4):
 
 
 def test_the_item_unit_resamples_items_in_every_interval_and_the_manifest_says_so():
-    # Review F1: a report run with bootstrap_unit="item" (the T8 report) has no
+    # A report run with bootstrap_unit="item" (the T8 report) has no
     # attempt-resampled interval left: report 1 metrics and splits, the
     # incumbent comparisons and report 2's miss rates all draw whole items.
     rows = _rotating_items()
@@ -446,7 +446,7 @@ def test_confusion_blocks_but_curiosity_does_not():
     SignalRow("s", "lo", "2025-12-31T00:00:00Z", "other", leak_suspected=True),
 ])
 def test_report2_shares_the_confusion_blocking_predicate(signal):
-    """Review F6: the harness and confusion_blocks_fast_track agree on every signal."""
+    """The harness and confusion_blocks_fast_track agree on every signal."""
     from learnloop.field.signals import confusion_blocks_fast_track
 
     assert confusion_blocks_fast_track([signal], lo_id="lo", as_of="2026-01-03T00:00:00Z")
@@ -510,7 +510,7 @@ def test_llm_off_by_default_and_sweeps_available():
 
 
 def test_phase2_numeric_llm_probability_arm_is_retired():
-    """Owner decision 2026-10-12: the V1-V3 arms replace Phase 2's numeric arm."""
+    """The V1-V3 arms replace the numeric LLM-probability arm."""
     import importlib
 
     for module in ("learnloop.field.offline_llm", "learnloop.cli.field_llm"):

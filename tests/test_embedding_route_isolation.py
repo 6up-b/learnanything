@@ -1,7 +1,6 @@
 """Embedding-only profiles and generation routes never serve each other.
 
-Regression tests for the Phase 1 audit (M1-M3): an opt-in, disabled embedding
-route must not change what generation routing, health or settings report.
+An opt-in, disabled embedding route must not change what generation routing, health or settings report.
 """
 from __future__ import annotations
 
@@ -22,7 +21,7 @@ EMBEDDING_PROFILE = "openrouter_embedding"
 
 @pytest.fixture
 def codex_ready(monkeypatch):
-    # Plan-first transport T1: the default routes name the plan; a ready learner is signed in.
+    # The default routes name the plan; a ready learner is signed in.
     patch_plan_ready(monkeypatch)
     monkeypatch.delenv("LEARNLOOP_AI_PROVIDER", raising=False)
     monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
@@ -39,7 +38,7 @@ def vault(tmp_path, monkeypatch):
 
 
 def test_disabled_embedding_route_does_not_fail_settings_health(vault, codex_ready, monkeypatch):
-    # A plan-only learner (T1 default) without an OpenRouter key: a fresh template vault is healthy.
+    # A plan-only learner (the default) without an OpenRouter key: a fresh template vault is healthy.
     assert not vault.config.embedding.enabled
     assert _settings_ready(vault)
     # Opting in makes the embedding route count, and its key is then required.
@@ -60,7 +59,7 @@ def test_settings_health_checks_each_route_under_its_own_task(vault, codex_ready
 
 
 def test_settings_health_checks_each_profile_of_a_pf_list_route(vault, codex_ready, monkeypatch):
-    # Phase 5a's list routes (ensemble proposers, solver panel) are checked
+    # The list routes (ensemble proposers, solver panel) are checked
     # profile by profile; a list must not break the health payload.
     vault.config.ai.routing.pf_proposers = ["chatgpt", "openrouter"]
     vault.config.ai.routing.pf_solver_panel = ["chatgpt_low"]

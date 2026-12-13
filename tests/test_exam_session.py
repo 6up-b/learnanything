@@ -167,15 +167,15 @@ def test_availability_in_window_near_due_date(tmp_path):
 
 
 def test_exam_answers_certify_facet_evidence_on_canonical_vault(tmp_path):
-    """A passed exam must leave real certification credit behind (regression).
+    """A passed exam must leave real certification credit behind.
 
-    The P0.2 grade interpretation used to be dual-written under a synthetic
+    The canonical projection joins grade interpretations to attempts by attempt
+    id. Were the interpretation dual-written under a synthetic
     ``exam::<session>::<item>`` attempt id while the answer was applied under a
-    fresh ULID. The canonical projection joins interpretations to attempts by
-    that id, so it found none, ``build_effective_observation`` fell to its
-    missing-interpretation branch (``effective_mass`` 0.0), and a 100% exam
-    produced zero facet mass and zero certification credit — every scope facet
-    stayed ``unexamined`` no matter how well the learner did.
+    fresh ULID, the projection would find none, ``build_effective_observation``
+    would fall to its missing-interpretation branch (``effective_mass`` 0.0), and
+    a 100% exam would produce zero facet mass and zero certification credit —
+    every scope facet would stay ``unexamined`` no matter how well the learner did.
     """
 
     from learnloop.db.repositories import Repository
@@ -226,7 +226,7 @@ def test_exam_answers_certify_facet_evidence_on_canonical_vault(tmp_path):
 
 
 def test_an_exam_answer_is_stamped_with_its_graders_calibration_identity(tmp_path):
-    """Review F11: exam answers are graded blind (F2), so the raw grade written
+    """Exam answers are graded blind, so the raw grade written
     at finish carries the blind calibration identity and never pools with the
     joint grader's."""
 

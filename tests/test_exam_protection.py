@@ -1,22 +1,22 @@
-"""Exam protection (2026-10-13): one exam predicate, the five gaps, four sources bugs.
+"""Exam protection: one exam predicate, five gaps it closes, four sources bugs.
 
-Owner rule: exams and problem sets are assessment material. They may seed
+Exams and problem sets are assessment material. They may seed
 question kinds and rigor, but held-out exam material is never taught, never
 shown to a model as teaching or explanation, never leaked into practice, and
 never reused as an independent check once the learner has seen it.
 
-* The one predicate (``content.sources.exam_material``) is what main's corpus
+* The one predicate (``content.sources.exam_material``) is what the corpus
   predicates, the facet-meaning resolver and the leakage inventory read: exam
   material in ANY revision of an exam source, held-out units whatever their
   role (in a source set or not), unresolvable units failing closed.
-* The gaps the sources merge listed: (a) ``post_attempt`` reopened whole exam
-  extractions; (b) ``cold_administration_open`` ignored exam-reserved items;
-  (c) a picked practice proposal skipped the exam-reservation check; (d) an
-  import trusted a stale proposal; (e) an exposed import could still become an
-  exam item or a cold check.
-* The sources bugs: ``action_disagreement`` was never set; migration 193's
-  comment misdescribed ``router_decision_id``; the daily envelope ignored the
-  injected clock; harvest's dry run priced the rerank at the wrong setting.
+* The gaps: (a) ``post_attempt`` must not reopen whole exam extractions; (b)
+  ``cold_administration_open`` must honour exam-reserved items; (c) a picked
+  practice proposal must pass the exam-reservation check; (d) an import must
+  not trust a stale proposal; (e) an exposed import must not become an exam
+  item or a cold check.
+* The sources bugs: ``action_disagreement`` is set; migration 193's comment
+  describes ``router_decision_id`` as it is; the daily envelope reads the
+  injected clock; harvest's dry run prices the rerank at its own setting.
 
 Each test failed on the base commit (``e8d261405``), recorded in
 ``docs/reviews/exam-protection.md``.
@@ -427,8 +427,8 @@ def test_a_reader_import_of_held_out_material_is_refused_before_any_model_call(t
     from learnloop.content.pipeline.runner import IngestRunnerError, JobContext, RunnerServices
 
     paths, repository, spans = build_textbook_vault(tmp_path / "vault")
-    # The selection made while it was still practice (RW4b fix round 5: the
-    # one statement reader refuses to read it once it is held out).
+    # The selection made while it was still practice (the one statement
+    # reader refuses to read it once it is held out).
     selection = selection_for_region(repository, "ext_text", [spans["exercises"][1]], vault=load_vault(paths.root))
     save_unit_selection(repository, "ext_text", list(spans), exam_use_modes={"exercises": "held_out_evaluation"})
     with pytest.raises(Exception, match="cannot be read"):
@@ -526,7 +526,7 @@ def _held_out_exercises(textbook):
 
 
 def test_a_reader_question_about_held_out_material_is_refused_before_anything_is_sent(textbook):
-    """Reader Ask (and RW1a's dialogue, which asks through it): a question
+    """Reader Ask (and the inquiry dialogue, which asks through it): a question
     about a held-out passage is refused with the reason before anything is
     written or sent; a question beside it never carries a held-out neighbour."""
 
@@ -546,7 +546,7 @@ def test_a_reader_question_about_held_out_material_is_refused_before_anything_is
                      extraction_id="ext_text", span_id=spans["exercises"][1],
                      selection_span_ids=[spans["exercises"][1], spans["worked"][1]], clock=clock)
     assert tutor.contexts == [] and repository.question_events(context="reader") == []
-    # RW1a's dialogue refuses it before any signal (answer mode, "asked") lands.
+    # The dialogue refuses it before any signal (answer mode, "asked") lands.
     from learnloop.reader import reader_dialogue as RD
 
     with closing(connect(repository.sqlite_path, read_only=True)) as connection:

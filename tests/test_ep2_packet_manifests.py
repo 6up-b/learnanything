@@ -1,4 +1,4 @@
-"""Evidence packets §7.3, step EP2 (the audit's P1): a manifest of what each routed model call was shown and what
+"""Evidence packets: a manifest of what each routed model call was shown and what
 reached its transport, over the payload stores LearnLoop already keeps, read back with each payload's state; the
 router trace's per-option forecasts read as prediction snapshots linked to it; the diagnoser's forecasts naming its
 frozen input. Router journeys with fake models (no model is called)."""

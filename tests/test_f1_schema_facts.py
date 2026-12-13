@@ -1,6 +1,6 @@
-"""Schema facts the code states as constants (refactor step F1).
+"""Schema facts the code states as constants.
 
-A reader that used to ask the database whether a column exists now names it. What stays a stated fact (which of the
+A reader names a column rather than asking the database whether it exists. What stays a stated fact (which of the
 history card's tables carry ``received_at``) is pinned to the migrated schema here, so a migration that changes it
 fails this test instead of silently changing a read.
 """
