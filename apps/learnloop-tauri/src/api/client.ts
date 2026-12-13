@@ -1523,6 +1523,10 @@ export const api = {
   readerProblemCrops: (input: { extractionId: string; spanIds: string[]; render?: boolean; region?: PrintRegionDto | null }) =>
     call<PrintedCropsDto>("reader_block_original_region", { input }),
   /** An item as printed; the server applies the cold rule. */
+  // The practice screen's "a new lesson reply covers this" line read again (back from a lesson, back to the window):
+  // the serve's answer re-read, serving nothing.
+  practiceLessonReplyLine: (input: { practiceItemId: string; sessionId?: string | null }) =>
+    call<{ lessonReplyLine: boolean }>("practice_lesson_reply_line", { input }),
   practiceAsPrinted: (input: { practiceItemId: string; render?: boolean }) =>
     call<AsPrintedViewDto>("practice_as_printed", { input }),
   /** "the transcription doesn't match the page" (a maintenance notice). */

@@ -1500,6 +1500,7 @@ sidecar_passthrough!(reader_block_original_region, "reader.block_original_region
 // Reader (the problem as printed): the item's crop view (the phone asks the host for
 // it too) and the transcription report.
 sidecar_passthrough!(practice_as_printed, "practice.as_printed");
+sidecar_passthrough!(practice_lesson_reply_line, "practice.lesson_reply_line");
 sidecar_passthrough!(practice_report_transcription, "practice.report_transcription");
 sidecar_passthrough!(reader_capture, "reader.capture");
 sidecar_passthrough!(reader_edit_annotation, "reader.edit_annotation");

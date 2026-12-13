@@ -714,6 +714,7 @@ fn main() {
                 adaptive_difficulty_why_item,
                 reader_block_original_region,
                 practice_as_printed,
+                practice_lesson_reply_line,
                 practice_report_transcription,
                 reader_capture,
                 reader_edit_annotation,

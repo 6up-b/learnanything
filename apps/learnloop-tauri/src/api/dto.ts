@@ -1070,6 +1070,10 @@ export interface PracticeItemDetail {
   intentCheck?: IntentCheckDto;
   /** What "Not right now" does for this serve (session serves only). */
   notRightNow?: NotRightNowDto;
+  /** Session serves only: lesson replies the learner has not had on screen are, on their own, enough to make an answer
+   *  here count as practice. Where the server's banner already says so (a Check once made practice) the screen adds
+   *  nothing; elsewhere it shows one quiet line. Read again with `practice.lesson_reply_line`. */
+  lessonReplyLine?: boolean;
 }
 
 /** "Not right now" for one serve: offered by the server's own predicate (a probe or a teach-back keeps its own way
@@ -1678,6 +1682,10 @@ export interface FeedbackBundle {
    *  absent, never zero, when the ledger did not force it. */
   autoPrimed?: boolean;
   autoPrimedRevealTotal?: number | null;
+  /** Lesson replies the learner had not had on screen are what made this answer practice, as recorded when it was
+   *  counted (every recorded route says so). Feedback says that in place of the tutor or help line. Absent from an
+   *  older sidecar, and not said while an inline check is open or for a held answer. */
+  lessonReplyPrimed?: boolean;
   /** Non-null only when this attempt CONSUMED a cold check — the single
    *  unassisted measurement an earlier assisted repair scheduled. Announced
    *  after the grade; nothing about it is shown before the attempt. */
@@ -10773,6 +10781,9 @@ export interface OpenLessonDto {
   held?: boolean;
   /** A lesson step is running on this lesson now (absent from an older sidecar). */
   working?: boolean;
+  /** The lesson answered after the learner last had it on screen (its screen's activity intervals); false when
+   *  held, null when its screen records no intervals (nothing can be known), absent from an older sidecar. */
+  newReply?: boolean | null;
 }
 
 /** The phone's open-lesson line: only what it shows. A held lesson names nothing (title null). */

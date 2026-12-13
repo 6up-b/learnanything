@@ -11,6 +11,7 @@ import { ConnectAISheet } from "../components/ConnectAI";
 import { PreparingView } from "../screens/reader/PreparingView";
 import { DENY_TERMS, findJargon } from "./denyList";
 import { WAITING_COPY } from "./waiting";
+import { LESSON_REPLY_SENTENCES } from "./lessonReplies";
 import {
   CONSENT_ACTION,
   GOAL_NOT_UP_TODAY,
@@ -538,6 +539,12 @@ describe("Phase 1 learner surfaces use plain words", () => {
 
   // Waiting you can see (docs/reviews/ux-waiting.md): every line the shared waiting indicator says.
   it.each(Object.values(WAITING_COPY))("the waiting line: %s", (sentence) => {
+    expectPlain(sentence);
+  });
+
+  // A lesson reply the learner has not had on screen: Today's row and button, the practice line, feedback's line.
+  it.each(LESSON_REPLY_SENTENCES)("the new lesson reply sentence: %s", (sentence) => {
+    expect(sentence).not.toBe("");
     expectPlain(sentence);
   });
 
