@@ -1,6 +1,6 @@
-"""Plan-first transport T1, landing onto main: opening Today never asks about OpenRouter.
+"""Plan-first transport: opening Today never asks about OpenRouter.
 
-Owner rule: LearnLoop asks "Use OpenRouter instead" only when a feature the
+LearnLoop asks "Use OpenRouter instead" only when a feature the
 learner USED could not run. Today (the queue and the daily plan) runs two
 readiness probes while it builds: the teach-back filter
 (``teach_back_offerable``: teach-back items are dropped while their AI is
@@ -9,7 +9,7 @@ generation needs are queued only while authoring is ready). Neither is a
 feature the learner used, so neither makes an offer:
 
 * the teach-back filter is a status read of the teach-back action
-  (``status_as("start_teach_back")``, redesign D): once the learner said yes to
+  (``status_as("start_teach_back")``): once the learner said yes to
   the teach-back's own offer, Today offers teach-back items again, served there;
 * the probe-pool sweep queues background generation, so it honours no grant
   (``quiet()``; a grant never serves background work).

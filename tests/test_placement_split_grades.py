@@ -1,4 +1,4 @@
-"""Placement (mvp-0.11) reads grades as the Slice 1 split records them.
+"""Placement (mvp-0.11) reads grades as the blind split records them.
 
 mvp-0.11 is mvp-0.10's split plus placement, so every answer placement reads in
 a split vault is blind-graded. The merge pins three readings:
@@ -9,12 +9,12 @@ a split vault is blind-graded. The merge pins three readings:
   read live: the check follows the regraded grade;
 - PF-c's unverified criteria are no failure evidence: an answer whose only
   shortfall is an unverified criterion keeps the topic in maintenance at the
-  check (reason ``unassessed``, owner decision 2026-10-12), is not a lapse in
+  check (reason ``unassessed``), is not a lapse in
   maintenance, and neither counts toward nor blocks fast-track. A located
   error on the same item is decided by its diagnosis (a knowledge gap returns
   the LO to learning; while the diagnosis is pending the decision waits).
 
-Since the PF-c unassessed rule (owner decision 2026-10-12) the attempt row
+Under the PF-c unassessed rule the attempt row
 reads full marks for such an answer (the grade is over the assessed criteria)
 and its review reason is a non-blocking log that may name another concern or
 be cleared, so placement reads PF-c from its own records: the stamp on the
@@ -126,7 +126,7 @@ def test_a_clean_blind_grade_passes_the_check(tmp_path):
 
 
 def test_an_unverified_pfc_grade_on_the_check_keeps_the_topic_in_maintenance(tmp_path):
-    """Owner decision 2026-10-12: an unassessed (PF-c) criterion is no failure
+    """An unassessed (PF-c) criterion is no failure
     evidence, so it keeps the topic: assumed before the check, in maintenance
     at the check, with the reason on the receipt."""
 
@@ -250,7 +250,7 @@ class _LocatedSetupUnlocatedResult(ReviewFakeClient):
 class _UnverifiedWithAConcern(_ZeroWithoutAttribution):
     """PF-c (``result`` unverified, ``setup`` full) on a grade that also
     carries a review concern of its own, so the attempt's review reason is
-    that concern, not PF-c's (PF-c review F7)."""
+    that concern, not PF-c's."""
 
     def _blind_grading(self, request, context):
         result = super()._blind_grading(request, context)
@@ -269,8 +269,8 @@ def test_a_pfc_grade_with_another_review_reason_is_still_unassessed(tmp_path):
     with repository.connection() as connection:
         assert unsure.attempt_id in pfc_unverified_attempt_ids(connection)
     assumption, intent = _state(vault, repository)
-    # Owner decision (2026-10-12): an unassessed answer at the first review
-    # keeps the topic, moving it to maintenance with the reason "unassessed".
+    # An unassessed answer at the first review keeps the topic, moving it to
+    # maintenance with the reason "unassessed".
     assert (assumption.status, intent) == ("passed", "maintenance")
     assert assumption.resolution_reason == "unassessed"
 
@@ -295,8 +295,8 @@ def test_a_pfc_grade_whose_review_was_cleared_is_still_unassessed(tmp_path):
     with repository.connection() as connection:
         assert unverified.attempt_id in pfc_unverified_attempt_ids(connection)
     assumption, intent = _state(vault, repository)
-    # Owner decision (2026-10-12): an unassessed answer at the first review
-    # keeps the topic, moving it to maintenance with the reason "unassessed".
+    # An unassessed answer at the first review keeps the topic, moving it to
+    # maintenance with the reason "unassessed".
     assert (assumption.status, intent) == ("passed", "maintenance")
     assert assumption.resolution_reason == "unassessed"
 
@@ -314,7 +314,7 @@ def test_an_assessed_shortfall_beside_an_unverified_criterion_is_a_miss_the_diag
     with repository.connection() as connection:
         assert mixed.attempt_id not in pfc_unverified_attempt_ids(connection)
     assumption, intent = _state(vault, repository)
-    # Owner decision (2026-10-12): a real miss is decided by the diagnosis. Its
+    # A real miss is decided by the diagnosis. Its
     # diagnose job is queued, so the decision waits on it; the PF-c marker still
     # makes it a miss (not unassessed), which is what queues the diagnosis.
     assert (assumption.status, intent) == ("open", "assumed")
@@ -339,8 +339,8 @@ def test_a_record_written_before_the_rule_keeps_m2s_reading(tmp_path, monkeypatc
     with repository.connection() as connection:
         assert base.attempt_id in pfc_unverified_attempt_ids(connection)
     assumption, intent = _state(vault, repository)
-    # Owner decision (2026-10-12): an unassessed answer at the first review
-    # keeps the topic, moving it to maintenance with the reason "unassessed".
+    # An unassessed answer at the first review keeps the topic, moving it to
+    # maintenance with the reason "unassessed".
     assert (assumption.status, intent) == ("passed", "maintenance")
     assert assumption.resolution_reason == "unassessed"
 
@@ -373,7 +373,7 @@ def test_rules_read_an_unverified_grade_as_unassessed():
     assert fast_track_verdict([_facts("a4"), _facts("a6", correctness=0.5), _facts("a5")], **kwargs).reason == (
         "non_clean_answer"
     )
-    # A replayed receipt (G8) reads the flag back; old receipts default to verified.
+    # A replayed receipt reads the flag back; old receipts default to verified.
     assert AnswerFacts.from_dict(unverified.as_dict()) == unverified
     legacy = {key: value for key, value in _facts("a7").as_dict().items() if key != "grade_unverified"}
     assert AnswerFacts.from_dict(legacy).grade_unverified is False

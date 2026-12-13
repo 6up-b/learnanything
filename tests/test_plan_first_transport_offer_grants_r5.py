@@ -1,4 +1,4 @@
-"""Plan-first transport T1, redesign D, verify of ad6dad0c4 (Codex 20261024-093024-2xxRr8): four edge fixes.
+"""Plan-first transport, the offer as the grant: four edge cases.
 
 1. A relayed offer is minted from the unit's own vault and epoch (recorded when
    the job or batch was created / ran), never the session's: a relay whose

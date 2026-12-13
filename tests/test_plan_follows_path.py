@@ -1,7 +1,7 @@
-"""Reader workbench RW7b: the plan follows the reading path (spec_reader_workbench_v1 §10.2; G47).
+"""Reader workbench: the plan follows the reading path.
 
-* **What changes.** With the Guide's paths on (RW7b's own kill switch went
-  once every vault was past its tag), DL1's reading block opens the next unfinished
+* **What changes.** With the Guide's paths on (the feature has no switch of
+  its own: every vault is past its tag), DL1's reading block opens the next unfinished
   **core** or **prerequisite** section of the source's path instead of the
   next section in the predecessor's order; enrichment, already shown,
   assumed and a "skip it" are never planned; "read it anyway" makes a section
@@ -10,7 +10,7 @@
   order; a withheld (exam) reading plans nothing through its path.
 * **Receipts.** ``split_json["reading_path"]`` records the section the
   predecessor's order would have chosen, who chose and each path consulted.
-* **G47 parity.** Off (the switch, the Guide's paths, or below the tag) every
+* **Parity.** Off (the switch, the Guide's paths, or below the tag) every
   plan build is the predecessor's exactly, on path vaults and on fixture
   copies; a rebuild shows zero projection deltas and never reads a path.
 * **AD compose.** The path is read once, when the plan is built; serving,
@@ -56,14 +56,14 @@ from tests.plan_follows_path_helpers import (
     _vault,
 )
 
-#: The predecessor as the upgrade names it (one constant; the landing renumbers).
+#: The predecessor as the upgrade names it (one constant).
 PREDECESSOR = SUCCESSOR_CHAIN[SUCCESSOR_CHAIN.index(READING_PATH_PLAN_ALGORITHM_VERSION) - 1]
-#: DL1's exact selection: book order, no exam filter (identity review F6).
+#: DL1's exact selection: book order, no exam filter.
 DL1_ORDER = "[plan]\nreading_from_furthest = false\n[goals]\nheld_out_selection = false\n"
 
 
 def _step(paths, repository, *, from_furthest=True, exam=None):
-    """RW7b's reading step and receipt, as the plan's build computes them."""
+    """The path's reading step and receipt, as the plan's build computes them."""
 
     env = E.PlanEnv(load_vault(paths.root), repository)
     return E._reading_on_path(env, extraction_ids=None, from_furthest=from_furthest, exam=exam)
@@ -79,7 +79,8 @@ def _complete(repository, *sections):
 
 def test_the_successor_is_one_constant_after_rw2d():
 
-    # LP-min (a)'s claim fixes (mvp-0.33) and rebuild equivalence (mvp-0.34) and Reader CA2 (mvp-0.35) and the kept replaced claims (mvp-0.36) and mobile PR-4 (mvp-0.37, the latest) landed after it and keep it.
+    # The later tags keep it: the claim fixes (mvp-0.33), rebuild equivalence (mvp-0.34), the Reader's one ask
+    # (mvp-0.35), the kept replaced claims (mvp-0.36), the attempt-content successor (mvp-0.37) and every tag after.
     assert READING_PATH_PLAN_ALGORITHM_VERSION == SUCCESSOR_CHAIN[SUCCESSOR_CHAIN.index(PREDECESSOR) + 1]
     assert LATEST_ALGORITHM_VERSION == SUCCESSOR_CHAIN[-1] == "mvp-0.87"
     assert PREDECESSOR == WORKBENCH_FIELD_SIGNALS_ALGORITHM_VERSION
@@ -113,7 +114,7 @@ def test_the_reading_block_opens_the_next_core_or_prerequisite_section_and_the_r
     assert receipt["version"] == E.READING_PATH_RECEIPT_VERSION
     assert [(p["extraction_id"], p["status"], p["depth"], p["fresh"]) for p in receipt["paths"]] == [
         (EXT, "path", "learn_to_use_it", True)]
-    # The block names the section the path chose and why (UX §4.11).
+    # The block names the section the path chose and why.
     projected = [row for row in plan["plan"]["projected"] if row.get("readingTitle")]
     assert projected and projected[0]["readingTitle"] == "2 The spectral theorem"
     assert projected[0]["why"].endswith("prerequisite on your reading path")
@@ -163,7 +164,7 @@ def test_read_it_anyway_makes_a_section_core_and_skip_it_leaves_one_out(tmp_path
 
 
 def test_a_stored_already_shown_that_no_longer_holds_leaves_the_stale_path_to_the_order(tmp_path, monkeypatch):
-    """Codex review F2: the evidence behind "already shown" no longer holds,
+    """The evidence behind "already shown" no longer holds,
     so the learner state (and the path's key) moved: the stored judgment is
     stale and the plan keeps the predecessor's order there (recorded), which
     opens the section; it never re-judges."""
@@ -267,7 +268,7 @@ def test_a_reading_target_is_stored_as_the_predecessors_unless_the_path_chose_it
     assert chosen.as_dict()["path_label"] == "core"
 
 
-# -- G47: with the Guide's paths off no plan build follows one -------------------------------------------
+# -- with the Guide's paths off no plan build follows one ------------------------------------------------
 
 
 _LABELS = {"sec_eigen": "enrichment", "sec_spectral": "prerequisite"}
@@ -347,7 +348,7 @@ def test_the_path_is_read_only_when_the_plan_is_built_and_ad_slot_facts_read_the
     assert _split(repository)["reading"]["section_id"] == "sec_spectral"
 
 
-# -- G47 on fixture copies -----------------------------------------------------------------------------
+# -- parity on fixture copies --------------------------------------------------------------------------
 
 FROZEN = datetime(2026, 10, 12, 9, 30, tzinfo=UTC)
 

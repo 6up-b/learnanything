@@ -1,5 +1,4 @@
-"""Owner decision 2026-10-12 (Slice A Phase 6 open question 1): under placement,
-an opening episode an earlier version opened and nobody answered is ignored for
+"""Under placement, an opening episode an earlier version opened and nobody answered is ignored for
 serving, feedback routing and instrument generation. Nothing rewrites or closes
 it until the learner or an error acts on its LO (a door that opens an episode
 adopts it), so ``placement.enabled = false`` (and ``placement.initial_probes =
@@ -44,7 +43,7 @@ def _at(minutes: float) -> FrozenClock:
 
 def _upgraded(tmp_path, name="vault", *, placement_toml=None, empty_lo=False, before_upgrade=None):
     """A vault whose opening episodes were opened at mvp-0.10, then moved to
-    mvp-0.11 (as the owner's upgrade does: nothing is rewritten).
+    mvp-0.11 (as an upgrade does: nothing is rewritten).
     ``before_upgrade(paths, vault, repository)`` runs at mvp-0.10. Its opening
     episodes are opened with placement's switch off, whose off-branch is
     mvp-0.10's state sync (a vault below placement's tag no longer opens)."""
@@ -171,7 +170,7 @@ def test_an_in_progress_opening_episode_serves_no_probe_and_is_not_parked(tmp_pa
     assert repository.probe_episode(episode.id).status == "in_progress"
 
     # With the kill switch the predecessor's door acts on it again (here: no
-    # approved grading provider, so it parks the episode, as before).
+    # approved grading provider, so it parks the episode, as the predecessor does).
     set_config_switch(paths.root, "placement.enabled", False)
     ctx.load(paths.root)
     ctx.grading_provider_override = "manual"
@@ -191,7 +190,7 @@ def test_an_ignored_opening_episode_commissions_no_instrument_generation(tmp_pat
     assert repository.probe_generation_needs() == needs_before
     assert not repository.maintenance_notices(include_hidden=True)
 
-    # The owner's generation command skips it too.
+    # The generation command skips it too.
     result = CliRunner().invoke(app, ["probe-instances", "--vault", str(paths.root), "--no-llm", "--json"])
     assert result.exit_code == 0, result.output
     assert json.loads(result.output)["episodes"] == []
@@ -210,7 +209,7 @@ def test_an_ignored_opening_episode_commissions_no_instrument_generation(tmp_pat
     assert [c.learning_object_id for c in conditions] == ["lo_empty"]
 
 
-# -- Codex review fixes (2026-10-12): every door that acted on the episode ----
+# -- every door that acted on the episode -------------------------------------
 
 
 def _sidecar(paths):
@@ -241,7 +240,7 @@ def _in_progress_lo_diag(paths, vault, repository):
 
 @pytest.mark.parametrize("placement_toml", [None, "[placement]\nenabled = false\n"], ids=["placement", "kill-switch"])
 def test_an_answer_on_an_ignored_episode_is_not_held_back_for_it(tmp_path, monkeypatch, placement_toml):
-    """F1: the completion route, the applied-episode record, the attempt
+    """The completion route, the applied-episode record, the attempt
     result and the next-probe peek treat the ignored episode as absent; the
     kill switch defers feedback to it exactly as the predecessor did."""
 
@@ -282,7 +281,7 @@ def test_an_answer_on_an_ignored_episode_is_not_held_back_for_it(tmp_path, monke
 
 
 def test_the_overconfidence_list_adopts_an_ignored_episode(tmp_path):
-    """F2, door 1: "probe me" on an LO whose only open episode is ignored is
+    """A door that acts on the LO: "probe me" on an LO whose only open episode is ignored is
     served: the episode is adopted (origin stamped), so it stops being ignored."""
 
     from tests.graph_editor_reads_helpers import _call
@@ -311,9 +310,9 @@ def test_the_overconfidence_list_adopts_an_ignored_episode(tmp_path):
 
 
 def test_an_error_driven_reprobe_adopts_an_ignored_episode(tmp_path):
-    """F2, door 3: a high-severity misconception on the LO is not blocked by
-    the ignored episode (field §5.2: a diagnostic episode still opens when a
-    wrong answer leaves a real choice of repair)."""
+    """A high-severity misconception on the LO is not blocked by the ignored
+    episode (a diagnostic episode still opens when a wrong answer leaves a real
+    choice of repair)."""
 
     from learnloop.diagnosis.probe_episodes import maybe_reprobe_for_misconception
 
@@ -325,12 +324,12 @@ def test_an_error_driven_reprobe_adopts_an_ignored_episode(tmp_path):
     assert reprobed.target_decision["requested_trigger"] == "misconception"
     assert reprobed.origin is None
     assert not episode_ignored(vault, repository, reprobed)
-    # Now a real episode owns the LO: a second re-probe is refused as before.
+    # Now a real episode owns the LO: a second re-probe is refused.
     assert maybe_reprobe_for_misconception(vault, repository, "lo_diag", severity=0.9, clock=_at(4)) is None
 
 
 def test_an_adopted_reprobe_is_held_to_the_reprobe_contract(tmp_path):
-    """Re-review F1: an error-driven re-probe that adopts the opening episode
+    """An error-driven re-probe that adopts the opening episode
     keeps the two-observation breadth contract of a diagnostic re-entry, not
     the opening episode's one-observation placement minimum, and is pinned to
     the calibration channel and algorithm version of now, not of the version
@@ -382,10 +381,10 @@ def test_an_adopted_reprobe_is_held_to_the_reprobe_contract(tmp_path):
 
 
 def test_an_adopted_episode_that_completes_without_a_gap_opens_no_tutor(tmp_path):
-    """Re-review F2: the adoption stamp is provenance, not a §12.1 typed
-    transition. An adopted episode that completes without a gap (the block end
-    writes no decision) neither opens the tutor nor reaches its context; a
-    typed decision the block end writes still does."""
+    """The adoption stamp is provenance, not a typed transition. An adopted
+    episode that completes without a gap (the block end writes no decision)
+    neither opens the tutor nor reaches its context; a typed decision the block
+    end writes still does."""
 
     from learnloop.diagnosis.probe_episodes import maybe_reprobe_for_misconception
     from learnloop.diagnosis.probe_completion import set_target_decision
@@ -423,12 +422,12 @@ def test_a_named_calibration_adopts_an_ignored_episode(tmp_path):
     assert adopted.id == before.id
     assert adopted.target_decision["requested_trigger"] == "manual"
     assert not episode_ignored(vault, repository, adopted)
-    # A named calibration keeps the breadth contract (re-review F1).
+    # A named calibration keeps the breadth contract.
     assert adopted.minimum_independent_observations == vault.config.probe.episode.minimum_independent_observations == 2
 
 
 def test_the_causal_quick_check_stops_the_episode_being_ignored(tmp_path):
-    """F2, door 2: "Take the quick check" relocks the unmeasured opening
+    """"Take the quick check" relocks the unmeasured opening
     episode onto the cause set and stamps its origin; it is then served."""
 
     from learnloop.diagnosis.probe_offer import accept_probe_offer
@@ -466,7 +465,7 @@ def test_the_causal_quick_check_stops_the_episode_being_ignored(tmp_path):
 
 
 def test_an_ignored_episode_feeds_no_reader_that_scores_it(tmp_path, monkeypatch):
-    """F6: the intervention trigger and tutor Q&A read the ignored episode as absent."""
+    """The intervention trigger and tutor Q&A read the ignored episode as absent."""
 
     from types import SimpleNamespace
 
@@ -496,7 +495,7 @@ def test_an_ignored_episode_feeds_no_reader_that_scores_it(tmp_path, monkeypatch
 
 
 def test_a_notice_raised_before_placement_is_held_not_resolved(tmp_path):
-    """F7: a probe-pool-empty notice the predecessor raised for a starved
+    """A probe-pool-empty notice the predecessor raised for a starved
     opening episode is neither resolved by the sweep nor by the feed's aging;
     the kill switch finds it as it was."""
 
@@ -526,7 +525,7 @@ def test_a_notice_raised_before_placement_is_held_not_resolved(tmp_path):
 
 
 def test_probe_instances_reaches_an_ignored_episode_when_the_lo_is_named(tmp_path):
-    """F12: ``--lo`` names the LO, as naming it in a calibration does."""
+    """``--lo`` names the LO, as naming it in a calibration does."""
 
     paths, _vault, repository = _upgraded(tmp_path, empty_lo=True)
     episode = repository.open_probe_episode("lo_empty")

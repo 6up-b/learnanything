@@ -1,12 +1,12 @@
-"""Plan-first transport T1 (owner decisions 2026-10-21): properties by construction.
+"""Plan-first transport: properties by construction.
 
 Every serving route uses LearnLoop's own tool-free ChatGPT-plan client (one
 ``POST /v1/responses`` per admitted request, ``store: false``, no tools); a
 Codex agent-harness profile an old config still names is refused for serving
-(its transport is gone since refactor C4, and so is the old opt-in) and is
+(its transport is gone, and so is the old opt-in) and is
 never a fallback; an unavailable plan reports "unavailable" and ASKS
-about OpenRouter. The numbered sections follow the stage's T1 test list
-(docs/reviews/ai-plan-first-transport-t1.md). No test leaves 127.0.0.1.
+about OpenRouter. The numbered sections follow the test list in
+docs/reviews/ai-plan-first-transport-t1.md. No test leaves 127.0.0.1.
 """
 from __future__ import annotations
 
@@ -57,7 +57,7 @@ SRC = ROOT / "src"
 TASKS: tuple[str, ...] = get_args(AITask)
 #: Tasks whose client is not a chat/structured generation transport.
 NON_GENERATION = frozenset({"embedding", "transcription", "video_generation"}) | DECIDER_TASKS
-#: The keys a plain plan request may carry (proposal §1.1).
+#: The keys a plain plan request may carry.
 PLAIN_KEYS = frozenset({"model", "instructions", "input", "store", "stream", "text", "reasoning"})
 CODEX_NAMES = ("codex", "codex_low", "codex_medium", "codex_luna")
 
@@ -116,7 +116,7 @@ def _vault(tmp_path: Path, *, old_opt_in: bool = False, extra: dict[str, Any] | 
     path = root / "learnloop.toml"
     document = tomlkit.parse(path.read_text(encoding="utf-8"))
     if old_opt_in:
-        # The retired Codex opt-in (removed in refactor C4): an old config may still set it.
+        # The retired Codex opt-in: an old config may still set it.
         document["ai"]["agent_harness_opt_in"] = True
     for dotted, value in (extra or {}).items():
         table = document
@@ -199,7 +199,7 @@ def test_every_task_under_code_defaults_resolves_tool_free_and_never_codex(tmp_p
             if state != "signed_in" and resolved.provider_name in CHATGPT_PLAN_PROVIDER_NAMES:
                 # Unavailable, reported through the degrade path; asked, never sent.
                 assert not resolved.ready, task
-                # Offered only when OpenRouter could do the work as configured (review F2).
+                # Offered only when OpenRouter could do the work as configured.
                 blocked = plan_fallback.offer_blocker(config, task) is not None
                 expected = "openrouter" if openrouter and not blocked else None
                 assert resolved.runtime.fallback_available == expected, task
@@ -268,7 +268,7 @@ def test_every_fallback_provider_and_env_override_never_resolves_to_codex(tmp_pa
 
 
 def test_an_old_opt_in_still_loads_and_admits_nothing(tmp_path, no_subprocess):
-    """Refactor C4: ``ai.agent_harness_opt_in`` is gone. A config that still sets it, with a route
+    """``ai.agent_harness_opt_in`` is gone. A config that still sets it, with a route
     pinned to Codex and Codex as its fallback, loads; the pinned route reads the clear refusal and
     builds nothing, and Codex is still never a fallback."""
 
@@ -288,7 +288,7 @@ def test_an_old_opt_in_still_loads_and_admits_nothing(tmp_path, no_subprocess):
 
 
 def test_doctor_only_checks_provider_health_when_explicitly_requested(tmp_path):
-    """Moved from the Codex runtime's tests: an old vault still on Codex reads the refusal under `doctor --ai`."""
+    """An old vault still on Codex reads the refusal under `doctor --ai`."""
 
     from learnloop.ops.doctor import run_doctor
     from learnloop.vault.loader import init_vault
@@ -504,9 +504,9 @@ def test_responses_stream_is_built_and_sent_only_inside_send_once_under_model_ca
     assert getattr(sends[0].func.value, "id", None) == "stream"
 
 
-#: Every module that imports an HTTP client, audited (plan-first T1). The
-#: model-inference ones are the plan and the OpenAI-compatible/OpenRouter
-#: family (the Codex modules left in refactor C4); the rest fetch
+#: Every module that imports an HTTP client, audited. The model-inference
+#: ones are the plan and the OpenAI-compatible/OpenRouter family (no Codex
+#: module is left); the rest fetch
 #: sources, run OCR, or talk to local services and send no route's prompt.
 HTTP_MODULES = {
     # model inference
@@ -518,7 +518,7 @@ HTTP_MODULES = {
     "learnloop/ai/providers/decider.py": "the Decider on OpenRouter",
     "learnloop/ai/providers/openai_embedding.py": "embeddings on OpenRouter",
     "learnloop/ingest/transcription.py": "OpenRouter/OpenAI transcription",
-    # Local contextual retrieval P1b: the Voyage fallback space's embeddings
+    # Local contextual retrieval: the Voyage fallback space's embeddings
     # (an opt-in profile no AI task can route to; inside model_call; redirects refused).
     "learnloop/ai/providers/voyage_contextual.py": "Voyage contextual embeddings (source fallback space only)",
     # E0's metered harness (experiments; owner-run, dry-run first, spend-capped).
@@ -628,7 +628,7 @@ print(loaded)
 
 
 def test_no_module_starts_a_codex_process():
-    """No process launch names Codex (the provider that did left in refactor C4)."""
+    """No process launch names Codex (the provider that did is gone)."""
 
     launchers = {"Popen", "run", "check_output", "check_call", "call", "create_subprocess_exec",
                  "create_subprocess_shell", "spawn", "execv", "execvp", "execve", "posix_spawn"}
@@ -800,7 +800,7 @@ def test_a_background_jobs_offer_reaches_the_read_that_finds_it_done(tmp_path, m
     from learnloop_sidecar.handlers import hints as hint_rpcs, library_ask as library_rpcs
 
     monkeypatch.setenv("OPENROUTER_API_KEY", "test-key-never-sent")
-    # The hint writer refuses a metered route until its price is set, so it is offered only then (F2).
+    # The hint writer refuses a metered route until its price is set, so it is offered only then.
     vault = _vault(tmp_path, extra={"hints.price_per_million": 1.0})
     ctx = SidecarContext()
     ctx.load(vault)
@@ -823,13 +823,13 @@ def test_a_background_jobs_offer_reaches_the_read_that_finds_it_done(tmp_path, m
     with plan_fallback.collecting() as offers:
         with pytest.raises(SidecarError):
             library_rpcs._job_payload(library_job)
-    # Relayed as the job's own offer (its action, vault and epoch: round 5), what the dispatch mints.
+    # Relayed as the job's own offer (its action, vault and epoch), what the dispatch mints.
     assert plan_fallback.take_offer(offers, vault)[0]["fallback_tasks"] == ["tutor_qa"]
     with plan_fallback.collecting() as offers:
         with pytest.raises(SidecarError):
             hint_rpcs._job_payload(ctx, hint_job)
     assert plan_fallback.take_offer(offers, vault)[0]["fallback_tasks"] == ["hint_writer"]
-    # Relayed once (review F8): a later read of the same failed job brings no banner back.
+    # Relayed once: a later read of the same failed job brings no banner back.
     with plan_fallback.collecting() as offers:
         with pytest.raises(SidecarError):
             library_rpcs._job_payload(library_job)
@@ -839,7 +839,7 @@ def test_a_background_jobs_offer_reaches_the_read_that_finds_it_done(tmp_path, m
     if True:
         quiet_job = library_rpcs.LibraryJobs().start(ctx, "ask", None, unavailable("tutor_qa"))
     assert quiet_job.done.wait(10) and quiet_job.fallback_offer is None
-    # A job no press started (opening margin notes, a suggestion) asks nothing either (round 2).
+    # A job no press started (opening margin notes, a suggestion) asks nothing either.
     monkeypatch.setenv("OPENROUTER_API_KEY", "test-key-never-sent")
     with plan_fallback.quiet():  # started by automatic work: it belongs to no action
         unpressed = library_rpcs.LibraryJobs().start(ctx, "ask", None, unavailable("tutor_qa"))
@@ -949,10 +949,9 @@ def test_doctor_names_a_configured_slug_the_account_does_not_list(tmp_path):
 
 
 def test_the_stage_changes_transport_selection_only():
-    """The served model changes (owner-approved); the prompt each route builds does not.
+    """The served model changes; the prompt each route builds does not.
 
-    The plan's instructions and body are the provider's own (unchanged since
-    the peer stage); here the same operation's prompt reaches the plan's wire
+    The plan's instructions and body are the provider's own; here the same operation's prompt reaches the plan's wire
     verbatim, so a route's prompt builder and parser are what they were.
     """
 
@@ -967,11 +966,11 @@ def test_the_stage_changes_transport_selection_only():
         assert content.startswith(prompt)
 
 
-# -- (9) Codex review fixes (docs/reviews/ai-plan-first-transport-t1-codex-review.md) -------------
+# -- (9) fallbacks, offers, grants and caps (docs/reviews/ai-plan-first-transport-t1-codex-review.md) -------------
 
 
 def test_f1_a_configured_metered_fallback_provider_is_never_used_silently_for_a_plan_route(tmp_path, monkeypatch):
-    """Review F1: `fallback_provider = "openrouter"` once served every unavailable plan route, unasked."""
+    """The defect: `fallback_provider = "openrouter"` served every unavailable plan route, unasked."""
 
     from learnloop.ai.routing import configured_fallback
     from learnloop.content.pipeline.add_source import authoring_route_for
@@ -1012,7 +1011,7 @@ def test_f1_a_configured_metered_fallback_provider_is_never_used_silently_for_a_
 
 
 def test_f2_openrouter_is_offered_only_when_the_feature_could_use_it(tmp_path, monkeypatch):
-    """Review F2: a feature that refuses an unpriced metered route makes no offer; it says what to set."""
+    """A feature that refuses an unpriced metered route makes no offer; it says what to set."""
 
     from learnloop.config.schema import LearnLoopConfig as Config
 
@@ -1047,7 +1046,7 @@ def test_f2_openrouter_is_offered_only_when_the_feature_could_use_it(tmp_path, m
 
 
 def test_f3_the_question_build_asks_and_a_grant_serves_it_priced_as_metered(tmp_path, monkeypatch):
-    """Review F3: the add-source build's route goes through the offer, and a grant routes and prices it."""
+    """The add-source build's route goes through the offer, and a grant routes and prices it."""
 
     from learnloop.content.pipeline.add_source import authoring_route_for, is_subscription_route
 
@@ -1068,7 +1067,7 @@ def test_f3_the_question_build_asks_and_a_grant_serves_it_priced_as_metered(tmp_
 
 
 def test_f4_grants_are_per_vault_per_offer_and_the_env_grant_is_the_cli_commands_only(tmp_path, monkeypatch):
-    """Review F4: the env variable grants nothing outside the CLI's command context; grants are per vault."""
+    """The env variable grants nothing outside the CLI's command context; grants are per vault."""
 
     import contextvars
 
@@ -1107,7 +1106,7 @@ def test_f4_grants_are_per_vault_per_offer_and_the_env_grant_is_the_cli_commands
 
 
 def test_f5_doctor_fix_keeps_the_tier_of_a_legacy_codex_route_value(tmp_path):
-    """Review F5: `routing.<task> = "codex"` meant that task's Codex tier (medium for ingest)."""
+    """`routing.<task> = "codex"` meant that task's Codex tier (medium for ingest)."""
 
     from learnloop.ops.plan_transport import codex_pins
 
@@ -1121,7 +1120,7 @@ def test_f5_doctor_fix_keeps_the_tier_of_a_legacy_codex_route_value(tmp_path):
 
 
 def test_f6_codex_is_never_a_fallback_through_the_direct_readers(tmp_path):
-    """Review F6: the question build's route and the method-phrasing writer apply the same rule."""
+    """The question build's route and the method-phrasing writer apply the same rule."""
 
     from learnloop.ai.routing import configured_fallback
     from learnloop.content.pipeline.add_source import authoring_route_for
@@ -1137,7 +1136,7 @@ def test_f6_codex_is_never_a_fallback_through_the_direct_readers(tmp_path):
 
 
 def test_f7_an_explicit_inline_never_sends_tools_and_a_tools_turn_caps_its_resent_input(tmp_path):
-    """Review F7: inline as written refuses an oversized export; a tools turn stops at its input cap."""
+    """Inline as written refuses an oversized export; a tools turn stops at its input cap."""
 
     from learnloop.ai.errors import AIInvalidOutput, AIProviderUnavailable
     from learnloop.ai.providers.chatgpt_plan import TURN_INPUT_FACTOR
@@ -1208,12 +1207,12 @@ def test_f9_refused_codex_profiles_are_not_offered_as_grading_providers(tmp_path
 
 
 # ---------------------------------------------------------------------------
-# Re-review (2026-10-23)
+# Status reads, priced canonical ingest and the stop control
 # ---------------------------------------------------------------------------
 
 
 def test_rr_f1_the_connection_status_never_offers_and_shows_a_granted_build(tmp_path, monkeypatch):
-    """Re-review F1: `get_ai_connection` runs on every vault load; it is a status read, not a feature use."""
+    """`get_ai_connection` runs on every vault load; it is a status read, not a feature use."""
 
     from learnloop_sidecar import handlers  # noqa: F401 - populates the registry
     from learnloop_sidecar.context import SidecarContext
@@ -1247,7 +1246,7 @@ def test_rr_f1_the_connection_status_never_offers_and_shows_a_granted_build(tmp_
 
 
 def test_rr_f2_a_feature_that_needs_its_own_price_is_not_served_by_another_features_grant(tmp_path, monkeypatch):
-    """Re-review F2: passage checks and exercise imports ride `canonical_ingest` but refuse an unpriced metered route."""
+    """Passage checks and exercise imports ride `canonical_ingest` but refuse an unpriced metered route."""
 
     from types import SimpleNamespace
 
@@ -1283,7 +1282,7 @@ def test_rr_f2_a_feature_that_needs_its_own_price_is_not_served_by_another_featu
 
 
 def test_rr_f3_the_plan_status_lists_the_sessions_grants_for_a_lasting_stop(tmp_path, monkeypatch):
-    """Re-review F3: Settings shows "Stop using OpenRouter" while any grant exists, not only after granting."""
+    """Settings shows "Stop using OpenRouter" while any grant exists, not only after granting."""
 
     from learnloop_sidecar.context import SidecarContext
     from learnloop_sidecar.dto import EmptyParams

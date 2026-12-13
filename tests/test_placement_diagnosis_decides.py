@@ -1,20 +1,18 @@
-"""Owner decision 2026-10-12 (Slice A Phase 6 open question 3): the 14-day
-first-review check, and lapses in maintenance, are decided by the diagnosis,
-not by full marks.
+"""The 14-day first-review check, and lapses in maintenance, are decided by
+the diagnosis, not by full marks.
 
 - A miss returns the topic to learning only when the diagnosis attributes it to
-  a knowledge gap (Slice 1 M2: ``causal_class = learner_state`` on a
+  a knowledge gap (the M2 split's ``causal_class = learner_state`` on a
   ``valid_measurement`` attribution).
 - A slip, an item-contract (or grader-interpretation) problem, the
   interaction rather than knowledge, or an unassessed PF-c criterion keeps the
   topic (assumed before the check, in maintenance at and after it), with the
-  reason on the receipt. A diagnosis that attributes no cause does not (Codex
-  review F5).
+  reason on the receipt. A diagnosis that attributes no cause does not.
 - While the asynchronous diagnosis is pending the decision waits, at most
-  DIAGNOSIS_WAIT_DAYS (F3); if no diagnosis can arrive (split off, the
+  DIAGNOSIS_WAIT_DAYS; if no diagnosis can arrive (split off, the
   diagnoser failed, budget-skipped, a joint grade) today's rule applies and
-  the receipt says so. A miss is decided once (F4); learner-side help does not
-  wait on an earlier miss (F8).
+  the receipt says so. A miss is decided once; learner-side help does not
+  wait on an earlier miss.
 - Report 3 counts outcomes by reason, and keeps the raw full-marks miss rate.
 
 Real grading door and job drain with the M1/M2 fakes; no network.
@@ -288,7 +286,7 @@ def test_the_diagnosis_reading_is_the_m2_vocabulary():
     assert diagnosis_reason({0: "valid_measurement"}, {0: "unknown"}) == "no_gap_attributed"
     assert diagnosis_reason({0: "unknown"}, {0: "learner_state"}) == "no_gap_attributed"
     assert diagnosis_reason({}, {}) == "no_gap_attributed"
-    # Re-review F4: the topic is kept only when every attribution reads non-gap.
+    # The topic is kept only when every attribution reads non-gap.
     assert diagnosis_reason(
         {0: "valid_measurement", 1: "grader_interpretation"}, {0: "unknown", 1: "unknown"},
     ) == "no_gap_attributed"
@@ -393,7 +391,7 @@ def test_report3_counts_first_review_outcomes_by_reason(tmp_path):
     assert report["maintenance"]["lapses_by_reason"] == {}
 
 
-# ── Codex review fixes (2026-10-12) ──────────────────────────────────────────
+# ── a wait with a deadline, decided once ─────────────────────────────────────
 
 
 def _dont_know(vault, repository, *, item="pi_svd_compute_002", hours):
@@ -408,7 +406,7 @@ def _dont_know(vault, repository, *, item="pi_svd_compute_002", hours):
 
 
 def test_a_diagnosis_that_never_lands_stops_holding_the_check(tmp_path):
-    """F3: the provider is never ready (released ``provider_not_ready``, attempt
+    """The provider is never ready (released ``provider_not_ready``, attempt
     refunded, queued forever). The decision waits at most DIAGNOSIS_WAIT_DAYS
     from the miss's diagnose job, then today's rule applies, decided at the
     deadline; a diagnosis that lands later does not change it."""
@@ -449,7 +447,7 @@ def test_a_diagnosis_that_never_lands_stops_holding_the_check(tmp_path):
 
 
 def test_a_decided_miss_is_not_reopened_by_a_retry(tmp_path):
-    """F4: ``diagnose retry`` after the miss was decided re-queues the
+    """``diagnose retry`` after the miss was decided re-queues the
     diagnosis; the assumption does not go back to waiting, and the new
     diagnosis does not change the decision (decided once)."""
 
@@ -476,7 +474,7 @@ def test_a_decided_miss_is_not_reopened_by_a_retry(tmp_path):
 
 
 def test_a_decided_miss_is_not_reopened_by_a_regrade(tmp_path):
-    """F4: a regrade that leaves the answer a miss re-queues its diagnosis; the
+    """A regrade that leaves the answer a miss re-queues its diagnosis; the
     kept topic stays in maintenance (its learning items stay withheld) and the
     re-diagnosis does not flip it."""
 
@@ -503,7 +501,7 @@ def test_a_decided_miss_is_not_reopened_by_a_regrade(tmp_path):
 
 
 def test_a_held_miss_stays_decided_at_its_hold(tmp_path):
-    """F4, re-review F3: the kill switch held the miss's queued diagnosis
+    """The kill switch held the miss's queued diagnosis
     (``payload.split_held_at``, write-once: stored history, the switch is gone):
     today's rule, decided at the hold. The next drain releasing the job
     ``provider_not_ready``, and the diagnosis landing as a slip afterwards,
@@ -540,7 +538,7 @@ def test_a_held_miss_stays_decided_at_its_hold(tmp_path):
 
 
 def test_a_miss_decided_before_the_hold_keeps_its_diagnosis(tmp_path):
-    """Re-review F3: the hold decides only a miss nothing decided before it. A
+    """The hold decides only a miss nothing decided before it. A
     slip that landed before a later re-diagnosis was held (stored history: the
     switch that held it is gone) stays kept."""
 
@@ -562,7 +560,7 @@ def test_a_miss_decided_before_the_hold_keeps_its_diagnosis(tmp_path):
     ids=["diagnoser-abstains", "validity-unknown"],
 )
 def test_no_gap_attributed_is_not_a_pass(tmp_path, validity, causal):
-    """F5: a diagnosis that attributes no cause did not decide the miss, so
+    """A diagnosis that attributes no cause did not decide the miss, so
     today's rule returns the LO to learning (fail closed)."""
 
     _paths, vault, repository = _assumed(tmp_path)
@@ -631,7 +629,7 @@ def _with_fatal_error(paths, fatal_id="wrong_factor_order"):
     ids=["abstain-plus-grader-interpretation", "slip-plus-abstain", "slip-plus-grader-interpretation"],
 )
 def test_a_mixed_reading_keeps_the_topic_only_when_every_part_reads_non_gap(tmp_path, client, reason):
-    """Re-review F4: an abstention on one attribution is not outweighed by a
+    """An abstention on one attribution is not outweighed by a
     non-gap reading on another."""
 
     _paths, vault, repository = _assumed(tmp_path)
@@ -649,7 +647,7 @@ def test_a_mixed_reading_keeps_the_topic_only_when_every_part_reads_non_gap(tmp_
     ids=["unread-fatal-error", "fatal-error-named-by-an-attribution"],
 )
 def test_a_fatal_error_the_diagnosis_never_read_returns_the_topic(tmp_path, error_type, kept):
-    """Re-review F4: the diagnosis reads the grade's attributions only, so a
+    """The diagnosis reads the grade's attributions only, so a
     fatal error no attribution names was never read: today's rule. One an
     attribution names is read through that attribution's reading."""
 
@@ -671,8 +669,8 @@ def test_a_fatal_error_the_diagnosis_never_read_returns_the_topic(tmp_path, erro
 
 
 def test_report3_keeps_the_raw_full_marks_miss_rate(tmp_path):
-    """F5: report 3 keeps the rate before the diagnosis decides beside the
-    returns-to-learning rate the learned q is fitted to (field §11)."""
+    """Report 3 keeps the rate before the diagnosis decides beside the
+    returns-to-learning rate the learned q is fitted to."""
 
     _paths, vault, repository = _assumed(tmp_path, los=(LO, "lo_transpose"))
     _miss(vault, repository, _Diagnosed(causal_class="transient_execution"))  # kept: slip
@@ -686,7 +684,7 @@ def test_report3_keeps_the_raw_full_marks_miss_rate(tmp_path):
 
 
 def test_learner_side_help_does_not_wait_on_an_earlier_pending_miss(tmp_path):
-    """F8: a later "don't know" answer on the LO returns it while the check
+    """A later "don't know" answer on the LO returns it while the check
     miss's diagnosis is pending, and stays the decision when that diagnosis
     lands (it landed after the help)."""
 
@@ -720,7 +718,7 @@ def test_learner_side_help_in_maintenance_does_not_wait_on_a_pending_lapse(tmp_p
 
 
 def test_the_state_loader_requires_the_time(tmp_path):
-    """F9: a caller (DL1, or any new one) cannot silently default to waiting
+    """A caller (DL1, or any new one) cannot silently default to waiting
     forever."""
 
     from learnloop.placement.state import load_placement_state_from_connection

@@ -1,13 +1,13 @@
 """The post-miss mixed choice (``ObjectiveRestraintGate._mixed``) over a grid of its inputs, pinned case by case.
 
 Every shape of support the choice is called with (the restraint's two arms; the restraint with a lesson, with and
-without room to wait; FG1's three arms; FG1 with a lesson, with and without room), every readiness of the two models
-and each answer they can give (answered, invalid, of the wrong type, failed, timed out, not asked), the numeric
-policy's answer (its first or last arm, an arm outside the support, timed out, failed), the failure rule both ways,
-two weights and three seeds (two pinned, one derived from the boundary key and the decision id). The numeric policy,
-the weight and the decision id are fixed per case; the rest is the real chooser: the mix, the draw, the trace, the
-record and the why. Each case's whole outcome (served arm, propensity, record, why, and the numeric policy's call) is
-hashed, and ``tests/goldens/post_miss_choice.json`` holds the hashes the predecessor's code gave.
+without room to wait; the follow-up workflow's three arms, and with a lesson, with and without room), every readiness of
+the two models and each answer they can give (answered, invalid, of the wrong type, failed, timed out, not asked), the
+numeric policy's answer (its first or last arm, an arm outside the support, timed out, failed), the failure rule both
+ways, two weights and three seeds (two pinned, one derived from the boundary key and the decision id). The numeric
+policy, the weight and the decision id are fixed per case; the rest is the real chooser: the mix, the draw, the trace,
+the record and the why. Each case's whole outcome (served arm, propensity, record, why, and the numeric policy's call)
+is hashed, and ``tests/goldens/post_miss_choice.json`` holds the hashes the predecessor's code gave.
 
 Regenerate only for a deliberate change to what the choice serves or records:
 ``POST_MISS_CHOICE_WRITE_GOLDEN=1 pytest tests/test_post_miss_choice.py``, the reason in the commit.

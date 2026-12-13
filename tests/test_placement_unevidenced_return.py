@@ -1,4 +1,4 @@
-"""mvp-0.56, the placement hole (owner decision 2026-11-09; docs/reviews/placement-stranded.md).
+"""mvp-0.56, the placement hole (docs/reviews/placement-stranded.md).
 
 Under placement an answered item with no due time, on an LO with no evidence, reached neither new material nor the
 routine queue. The successor starts it as learning, under the holds of a selector outside the scheduler's timing. Below
@@ -158,7 +158,7 @@ def test_a_primed_first_answer_on_an_only_item_is_lost_below_the_tag_and_starts_
 
 
 def test_a_replay_held_self_report_returns_the_same_way(tmp_path):
-    """The owner's own case: replay held a self_report whose contract was unrecorded, so it left an answered item with
+    """A real vault's case: replay held a self_report whose contract was unrecorded, so it left an answered item with
     no due time and no evidence. The state alone is the shape, whatever wrote it."""
 
     paths, vault, repository = _vault(tmp_path)
@@ -263,7 +263,7 @@ def test_the_switch_and_the_old_tag_serve_the_predecessor_exactly_and_on_only_ad
 
 
 def test_a_returned_prerequisite_moves_its_dependents_one_layer_later(tmp_path):
-    """The one knock-on on other rows (Codex F1, accepted): new material is ordered prerequisites first, and a returned
+    """The one knock-on on other rows: new material is ordered prerequisites first, and a returned
     LO is new material, so an LO that names it as a prerequisite is placed one layer after it."""
 
     results = {}
@@ -299,7 +299,7 @@ def _pool(paths, repository, minutes=2):
 
 
 def test_the_plans_pool_with_the_switch_off_is_the_predecessors(tmp_path):
-    """Real scheduler output through the plan's classification (Codex F4): the switched-off successor's pool and
+    """Real scheduler output through the plan's classification: the switched-off successor's pool and
     new-material candidates are the predecessor's exactly; with the switch on the returned item joins both."""
 
     paths, vault, repository = _with_primed_answer(tmp_path)
@@ -339,7 +339,7 @@ def test_the_plan_admits_it_as_new_material(tmp_path):
 
 
 def test_an_open_problem_on_it_stays_the_repair_lanes_and_it_is_still_unacquired(tmp_path):
-    """Codex F2 (ruled): an open diagnosed problem's repair comes first, as for any attempted item (the LO is served
+    """An open diagnosed problem's repair comes first, as for any attempted item (the LO is served
     either way); the item still reads as a return, so no signal (staged frame's target_acquired) counts it acquired."""
 
     paths, vault, repository = _with_primed_answer(tmp_path)

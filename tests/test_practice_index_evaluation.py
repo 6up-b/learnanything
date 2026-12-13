@@ -206,7 +206,7 @@ def test_caps_are_checked_against_the_whole_plan_first(indexed):
 
 
 def test_paid_labels_and_queries_survive_a_failed_write(indexed, monkeypatch):
-    """F8: written queries and label passes are checkpointed before their rows commit."""
+    """Written queries and label passes are checkpointed before their rows commit."""
     import sqlite3
 
     from learnloop.practice_index import evaluation as evaluation_module
@@ -257,7 +257,7 @@ def test_paid_labels_and_queries_survive_a_failed_write(indexed, monkeypatch):
 
 
 def test_paid_labels_and_queries_whose_checkpoint_failed_are_recovered_from_receipts(indexed, monkeypatch):
-    """F8 (re-review): a query-writer batch and a label pass whose completed
+    """A query-writer batch and a label pass whose completed
     receipts committed but whose checkpoints failed are recovered, not paid again."""
     import sqlite3
 
@@ -308,7 +308,7 @@ def test_paid_labels_and_queries_whose_checkpoint_failed_are_recovered_from_rece
 
 
 def test_duplicate_queries_cannot_manufacture_a_winning_evaluation(indexed, monkeypatch):
-    """F5: one request written by ten seeds is one observation, not ten."""
+    """One request written by ten seeds is one observation, not ten."""
     from learnloop.db.stores.practice_index import insert_eval_query
     from learnloop.practice_index import evaluation as evaluation_module
 

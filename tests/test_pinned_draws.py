@@ -1,9 +1,9 @@
-"""The suite's default for the router's seeded draws (``tests/pinned_draws.py``; refactor step T3).
+"""The suite's default for the router's seeded draws (``tests/pinned_draws.py``).
 
 A test without ``real_draws`` draws on seeds fixed by its node id and the order of its distinct boundaries, and the
 numeric policy runs one batch of draws; with the marker, production's seeds (fresh ids) and refinement come back.
 The journey here is the objective path at the head with no model set up (the sidecar's runtime), where the numeric
-policy holds the whole mix: the case the D-21 sweep found drawing a stop or an offer at random.
+policy holds the whole mix: the case ledger row D-21 found drawing a stop or an offer at random.
 """
 
 from __future__ import annotations

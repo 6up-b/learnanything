@@ -1,4 +1,4 @@
-"""S4 (§10.3): "Explain this with my work" pins the learner's chosen spans."""
+""""Explain this with my work" pins the learner's chosen spans."""
 from __future__ import annotations
 
 from learnloop.source_retrieval.tutor import PinnedSpanProvider

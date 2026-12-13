@@ -221,7 +221,7 @@ def test_rebuild_preserves_dossiers_and_calls_no_model(practice, monkeypatch):
 
 
 def test_a_paid_answer_survives_a_failed_write_and_is_not_paid_again(practice, monkeypatch):
-    """F8: the response is checkpointed before insert_dossier; a rerun recovers it."""
+    """The response is checkpointed before insert_dossier; a rerun recovers it."""
     import sqlite3
 
     from learnloop.practice_index import dossiers as dossiers_module
@@ -268,7 +268,7 @@ def _span_checkpoints(paths) -> int:
 
 
 def test_a_paid_answer_whose_checkpoint_failed_is_recovered_from_its_receipt(practice, monkeypatch):
-    """F8 (re-review): the completed receipt commits before the checkpoint. If the
+    """The completed receipt commits before the checkpoint. If the
     checkpoint write fails, the rerun recovers the answer from the receipt (full
     request identity, validated) instead of paying for it again."""
     import sqlite3
@@ -306,7 +306,7 @@ def test_a_paid_answer_whose_checkpoint_failed_is_recovered_from_its_receipt(pra
 
 
 def test_a_receipt_for_another_request_or_an_invalid_answer_is_not_recovered(practice, monkeypatch):
-    """F8 (re-review): only a completed receipt with the same request identity
+    """Only a completed receipt with the same request identity
     and an answer that still validates replaces a paid request."""
     import sqlite3
 
@@ -378,7 +378,7 @@ class _ItemAware(FakePracticeLLM):
 
 
 def test_reverting_sources_selects_the_matching_earlier_dossier(practice):
-    """F4: selection uses the current source hash, so a revert reuses revision A."""
+    """Selection uses the current source hash, so a revert reuses revision A."""
     from learnloop.practice_index.retrieval import load_snapshot
 
     paths = practice

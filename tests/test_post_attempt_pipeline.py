@@ -1,10 +1,10 @@
-"""One post-attempt pipeline, every door (exam-remediation package items 2+3).
+"""One post-attempt pipeline, every door.
 
 Covers: ``finish_exam`` running the shared pipeline (needs/causal hooks/cold
 probes minted from exam failures, feedback deferred to the report), the
 per-sitting insertion cap with its typed suppression, and the lossless
 ``exam_answers.grade_json`` round-trip that lets exam error events carry the
-P0b causal axes ``_hypothesis_specs`` reads.
+causal axes ``_hypothesis_specs`` reads.
 """
 
 from __future__ import annotations
@@ -274,7 +274,7 @@ class _StubResult:
 
 
 class _Completions:
-    """The stored completions the sitting's pipeline reads (FR3-13): none, unless named completed with the
+    """The stored completions the sitting's pipeline reads (ledger FR3-13): none, unless named completed with the
     follow-up gate's record."""
 
     def __init__(self, completed: dict[str, list[str]] | None = None):
@@ -355,7 +355,7 @@ def test_exam_sitting_pipeline_survives_a_failing_attempt(monkeypatch):
 
 
 def test_a_retried_sitting_counts_the_slots_its_earlier_try_used(monkeypatch):
-    """Review round 3, FR3-13: a finish that stopped after one attempt's completion inserted a follow-up is retried;
+    """Ledger FR3-13: a finish that stopped after one attempt's completion inserted a follow-up is retried;
     that attempt returns no insertion of its own (already completed), and the retry still counts its slot from the
     durable gate record (failed before: the count restarted at zero and the retry inserted past the cap)."""
 

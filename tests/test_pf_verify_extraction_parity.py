@@ -1,4 +1,4 @@
-"""S1 (G6): extracting PF-b's verification to ops.pf_verify changes none of PF's decisions."""
+"""Extracting PF-b's verification to ops.pf_verify changes none of PF's decisions."""
 from __future__ import annotations
 
 import hashlib

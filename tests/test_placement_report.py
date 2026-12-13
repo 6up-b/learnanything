@@ -1,4 +1,4 @@
-"""Report 3: first-review miss rate by source (field §7.3), read-only and aggregate-only."""
+"""Report 3: first-review miss rate by source, read-only and aggregate-only."""
 
 from __future__ import annotations
 
@@ -96,7 +96,7 @@ def test_placement_status_lists_open_assumptions(tmp_path):
 
 
 def test_report3_counts_each_learning_obligation_once(tmp_path):
-    """F9: toggling "I know this" / "I don't know this" defers, it does not
+    """Toggling "I know this" / "I don't know this" defers, it does not
     save; savings are unique untouched items on LOs still assumed or kept in
     maintenance, and practised items are never savings."""
 
@@ -135,7 +135,7 @@ def test_report3_counts_each_learning_obligation_once(tmp_path):
 
 
 def test_report3_orders_same_second_practice_after_the_decision(tmp_path):
-    """F11: report 3 reads the same durable (created_at, id) order as the
+    """Report 3 reads the same durable (created_at, id) order as the
     placement state, so an item first practised in the same second as, but
     after, the LO's first decision is still a learning obligation."""
 

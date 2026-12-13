@@ -1,4 +1,4 @@
-"""Slice 1 M2 §11 C5: the lease-fenced queue and the sidecar's worker thread."""
+"""The lease-fenced queue and the sidecar's worker thread."""
 
 from __future__ import annotations
 
@@ -130,7 +130,7 @@ def test_notify_never_starts_threads_when_autostart_is_off(tmp_path):
 
 
 def test_an_older_job_queued_during_a_live_lease_is_never_leased_concurrently(tmp_path):
-    """Review F6: one diagnose lease at a time, whatever the queue order.
+    """One diagnose lease at a time, whatever the queue order.
 
     The sidecar holds attempt B's live lease; a regrade or retry then queues
     an earlier attempt A ahead of it. A second worker that looked only at the
@@ -178,7 +178,7 @@ def _canonical_rows(repository):
 
 @pytest.mark.durability
 def test_a_submission_committed_while_the_worker_projects_is_never_overwritten(tmp_path, monkeypatch):
-    """Review F3: the worker pauses right after its projection snapshot while
+    """The worker pauses right after its projection snapshot while
     the sidecar commits another attempt and that attempt's projection. The
     worker's publication must not replace the cache with its older snapshot."""
 
@@ -242,9 +242,10 @@ def test_a_submission_committed_while_the_worker_projects_is_never_overwritten(t
 
 
 def test_a_slot_backing_off_a_busy_database_stops_at_shutdown():
-    """FR3-25: a slot retrying a locked database slept its whole backoff (up to 15.5 s over five retries) whatever
-    shutdown said, so it outlived ``shutdown``'s join and the context that owned it. The backoff waits on the stop: a
-    stop during it abandons the retry (nothing was written; the queued job is reclaimed by the next start)."""
+    """The defect (ledger FR3-25): a slot retrying a locked database slept its whole backoff (up to 15.5 s over five
+    retries) whatever shutdown said, so it outlived ``shutdown``'s join and the context that owned it. The backoff waits
+    on the stop: a stop during it abandons the retry (nothing was written; the queued job is reclaimed by the next
+    start)."""
 
     import sqlite3
     import threading

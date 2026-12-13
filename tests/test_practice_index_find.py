@@ -249,7 +249,7 @@ class _ItemAwareLLM(FakePracticeLLM):
 
 
 def test_changed_index_content_voids_an_earlier_evaluation_approval(indexed):
-    """F3: approval binds to the evaluated item text, facet mapping and dossier revisions."""
+    """Approval binds to the evaluated item text, facet mapping and dossier revisions."""
     from learnloop.vault.yaml_io import read_yaml, write_yaml
 
     paths, vault, repository, llm, embedder = indexed
@@ -287,7 +287,7 @@ class _OtherModelEmbedder(HashingEmbedder):
 
 
 def test_an_alternative_embedding_model_takes_an_explicit_price(tmp_path):
-    """F6: an owner price reaches query-embedding planning and execution; unknown stays closed."""
+    """An owner price reaches query-embedding planning and execution; unknown stays closed."""
     from learnloop.practice_index.evaluation import run_retrieval_evaluation
 
     paths = build_practice_vault(tmp_path / "vault")
@@ -328,7 +328,7 @@ def test_an_alternative_embedding_model_takes_an_explicit_price(tmp_path):
 
 
 def test_find_dry_run_plans_embedding_and_rerank_without_clients_or_writes(indexed, monkeypatch):
-    """F7: a read-only plan of find_practice's paid steps, cache hits and effective caps."""
+    """A read-only plan of find_practice's paid steps, cache hits and effective caps."""
     from typer.testing import CliRunner
 
     from learnloop.cli import app
@@ -407,7 +407,7 @@ def _live_rerank_prompt(repository):
     "eigenvalues zqxv wplk",     # partial overlap: BM25 finds only a few items
 ])
 def test_find_dry_run_bounds_the_rerank_pool_the_query_vector_will_fill(indexed, query):
-    """F9: before the query is embedded, the keyword-only pool says nothing about
+    """Before the query is embedded, the keyword-only pool says nothing about
     the rerank pool; the plan bounds it by the admissible corpus and candidate_pool."""
     from learnloop.practice_index.contracts import PracticeRerank
     from learnloop.practice_index.paid import estimated_call_tokens
@@ -439,7 +439,7 @@ def test_find_dry_run_bounds_the_rerank_pool_the_query_vector_will_fill(indexed,
 
 
 def test_find_dry_run_keeps_the_keyword_pool_when_no_query_embedding_will_run(indexed, monkeypatch):
-    """F9: when the query embedding is skipped, keyword search alone is the live pool."""
+    """When the query embedding is skipped, keyword search alone is the live pool."""
     from learnloop.practice_index.retrieval import plan_find_practice
 
     _paths, vault, repository, llm, embedder = indexed
@@ -452,7 +452,7 @@ def test_find_dry_run_keeps_the_keyword_pool_when_no_query_embedding_will_run(in
 
 
 def test_a_rerank_whose_checkpoint_failed_is_recovered_from_its_receipt(indexed, monkeypatch):
-    """F8 (re-review): a completed rerank receipt whose checkpoint never committed
+    """A completed rerank receipt whose checkpoint never committed
     is recovered (same request identity, validated), not paid for again."""
     import sqlite3
 
@@ -499,7 +499,7 @@ def _store_skeletons(repository, vault, item_ids):
 
 
 def test_item_skeleton_vectors_rank_items_only_once_they_cover_every_item(indexed):
-    """Phase 5a merge: PF-b skeletons exist only for the items it generated or
+    """PF-b skeletons exist only for the items it generated or
     judged, so a partial item/skeleton index never displaces item-text vectors."""
     paths, vault, repository, llm, embedder = indexed
     assert load_snapshot(vault, repository, embedder=embedder).item_recipe == "item/stem"

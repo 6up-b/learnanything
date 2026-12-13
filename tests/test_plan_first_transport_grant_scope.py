@@ -1,6 +1,6 @@
-"""Plan-first transport T1, landing review: a grant serves only what the learner asked for.
+"""Plan-first transport: a grant serves only what the learner asked for.
 
-Owner decision 2026-10-21: "Use OpenRouter instead" serves that one request
+"Use OpenRouter instead" serves that one request
 (or that feature for the session), and a grant never serves background work.
 By construction (``learnloop.ai.plan_fallback``):
 
