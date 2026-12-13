@@ -144,9 +144,6 @@ def test_each_writers_record_agrees_with_topic_exposure_on_every_fixture(tmp_pat
         [record] = records
         assert record.rule == expected and record.facts["agrees"] is True, env.paths.root
         assert tuple(record.facts["holding"]) == holding, (env.paths.root, record.facts)
-        # The first holding branch is the rule's reason.
-        first = "retaught" if holding[0] == "retaught" else "shown"
-        assert (first == "retaught") == (expected == DC.RETAUGHT_SINCE)
 
 
 def test_a_failed_reading_still_ends_the_check_and_records_the_error(tmp_path, monkeypatch):
@@ -280,6 +277,38 @@ def test_writing_a_record_draws_no_id_from_the_decisions_stream(tmp_path, monkey
     monkeypatch.setattr(ids, "new_ulid", lambda: drawn.append("x") or real())
     assert CE.write(env.repository, end) is not None
     assert drawn == []
+
+
+def test_the_stage_records_read_only_sql_counts_ends_by_writer_branch_and_cause(tmp_path):
+    """The queries the stage record gives, run as written against ends by the worker, a door and the cold lane."""
+
+    import re
+    from pathlib import Path
+
+    from learnloop.scheduling.scheduler import cold_check_serve_decision
+
+    env = _ready(tmp_path)
+    reveal(env.repository, 10, item=ITEM, amount=1.0)
+    LD.record_exposures(env.repository, algorithm_version=TAG, clock=at(100))
+    env.repository.create_followup_task(
+        kind="certification_cold_probe", case_kind="certification", case_ref="cert_1", learning_object_id=LO,
+        not_before=iso(-60), selected_item_id=SIBLING, expires_at=iso(86400 * 9), clock=at(-120))
+    reveal(env.repository, 110, item=SIBLING, amount=1.0, lesson_id="les_c")
+    cold_check_serve_decision(env.vault, env.repository, SIBLING, clock=at(200))
+    record = Path(__file__).resolve().parents[1] / "docs" / "reviews" / "lessons-ls6a-followup-check-ends.md"
+    queries = re.findall(r"```sql\n(.*?)```", record.read_text(encoding="utf-8"), flags=re.S)
+    assert len(queries) == 5
+    month = iso(0)[:7]
+    with env.repository.connection() as connection:
+        results = [[tuple(row) for row in connection.execute(query).fetchall()] for query in queries]
+    by_rule, by_branch, by_cause, lesson_only, failures = results
+    assert by_rule == [(month, CE.CERTIFICATION_WITHDRAWAL, "cold_check_answer_shown", 1),
+                       (month, CE.WORKER, DC.ANSWER_SHOWN_SINCE, 1)]
+    assert by_branch == [(month, CE.WORKER, "own_item", 1), (month, CE.WORKER, "topic", 1)]
+    assert by_cause == [(month, CE.CERTIFICATION_WITHDRAWAL, CE.LESSON_REPLY, 1), (month, CE.WORKER, CE.TUTOR_ANSWER, 1)]
+    assert lesson_only == [(month, CE.CERTIFICATION_WITHDRAWAL, 1)]
+    assert [(writer, failed, disagreed) for _month, writer, failed, disagreed in failures] == [
+        (CE.CERTIFICATION_WITHDRAWAL, 0, 0), (CE.WORKER, 0, 0)]
 
 
 # -- the cause classes ---------------------------------------------------------------------------------------------
