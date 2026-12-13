@@ -1,16 +1,15 @@
-"""Method-explicit items, the round-3 re-review (stage method-explicit-3,
-Codex job 20261014-210320-dJqoCB) on ``5392d7c3c..grading/method-explicit-items``.
+"""Method-explicit items: legacy key identities, and the resume's judgment bound.
 
-* F1 (reopened): a contract or a key check recorded before the key named the
-  required method (round 3, before review F1) used the legacy identity:
-  statement, expected answer and rubric only. Clearing the method recreates
-  exactly that hash, so the cleared question read as verified by a check of
-  the method question, and a dispute of the cleared question reached an
-  answer graded under the method. Checks now record the identity they were
-  computed under, and the legacy records are read through explicit
-  compatibility rules;
-* F9: the resume budgeted the unjudged survivors chosen by character count,
-  while a judgment's estimate grows with the UTF-8 bytes of its stem.
+* A contract or a key check recorded before the key named the required method
+  used the legacy identity: statement, expected answer and rubric only.
+  Clearing the method recreates exactly that hash, so the cleared question
+  could read as verified by a check of the method question, and a dispute of
+  the cleared question reach an answer graded under the method. Checks record
+  the identity they were computed under, and the legacy records are read
+  through explicit compatibility rules;
+* A resume that budgeted the unjudged survivors chosen by character count
+  would undercount, since a judgment's estimate grows with the UTF-8 bytes of
+  its stem.
 
 Fakes only; no network.
 """
@@ -31,13 +30,13 @@ from tests.required_method_round3_rereview_helpers import (  # noqa: F401 - fixt
     pre_fix,
 )
 
-# -- F1 (reopened): legacy identities never meet the cleared question -------------------------------
+# -- legacy identities never meet the cleared question ----------------------------------------------
 
 
 def test_f1_a_cleared_method_is_never_verified_by_a_check_of_the_method_question(pre_fix):
-    """The re-review's first reproduction: the cleared question's hash is the
-    legacy hash the pre-fix checks of the induction question carry. They no
-    longer verify it; a check of the cleared question does."""
+    """The cleared question's hash is the legacy hash the older checks of the
+    induction question carry. They do not verify it; a check of the cleared
+    question does."""
 
     from learnloop.db.stores.source_service import (
         effective_key_status, reference_content_hash, reference_status_for_item,
@@ -56,7 +55,7 @@ def test_f1_a_cleared_method_is_never_verified_by_a_check_of_the_method_question
 
 
 def test_f1_a_dispute_of_the_cleared_question_never_reaches_the_answer_graded_under_the_method(pre_fix):
-    """The re-review's second reproduction: the cleared revision is disputed
+    """The cleared revision is disputed
     (same hash as the legacy contract recorded); the regrade of the
     induction answer keeps the binding it had."""
 
@@ -72,8 +71,8 @@ def test_f1_a_dispute_of_the_cleared_question_never_reaches_the_answer_graded_un
 
 
 def test_f1_the_legacy_contract_keeps_its_checks_and_meets_its_own_question_under_the_new_identity(pre_fix):
-    """Explicit compatibility: the legacy contract still binds the pre-fix
-    checks (verified), and a dispute of the induction question recorded
+    """Explicit compatibility: the legacy contract still binds the older
+    checks (``pre_fix``'s, verified), and a dispute of the induction question recorded
     under the method-aware identity reaches it."""
 
     from learnloop.db.stores.source_service import reference_content_hash
@@ -93,8 +92,8 @@ def test_f1_the_legacy_contract_keeps_its_checks_and_meets_its_own_question_unde
 
 
 def test_f1_a_historical_method_contract_keeps_its_legacy_checks(pre_fix):
-    """A method contract frozen before contracts recorded the hash (round 2,
-    F19) is rebuilt under the method-aware identity; the checks of its
+    """A method contract frozen before contracts recorded the hash is rebuilt
+    under the method-aware identity; the checks of its
     revision under the legacy identity still bind it."""
 
     from tests.reference_gate_imports_helpers import _bindings, _regrade, _status
@@ -110,7 +109,7 @@ def test_f1_a_historical_method_contract_keeps_its_legacy_checks(pre_fix):
 def test_f1_checks_record_their_identity_and_an_item_without_a_method_keeps_its_checks(tmp_path):
     """A check written now records the identity it was computed under; an
     item that never had a method reads every check of its hash, with or
-    without one (every check on main has none)."""
+    without one (no check written before identities were recorded has one)."""
 
     from learnloop.db.stores.source_service import key_checks_for_item, reference_status_for_item
     from tests.source_service_fakes import build_textbook_vault, loaded
@@ -125,7 +124,7 @@ def test_f1_checks_record_their_identity_and_an_item_without_a_method_keeps_its_
         assert check["verification"].get("key_identity") == "method-aware"
         with connection:
             # The import's own check stays; a later dispute written before
-            # identities were recorded (as on main) is still this item's.
+            # identities were recorded is still this item's.
             connection.execute(
                 "INSERT INTO reference_key_checks (id,practice_item_id,import_id,content_hash,key_status,rung,"
                 "verification_json,ledger_ids_json,trigger,started_at,created_at) VALUES "
@@ -169,7 +168,7 @@ def test_f1_a_ladder_result_committed_later_keeps_the_identity_it_was_computed_u
     assert ("key_identity" in check["verification"]) is (persisted == "since")
 
 
-# -- F9: the resume's judgment bound is the largest estimates -----------------------------------------
+# -- the resume's judgment bound is the largest estimates ---------------------------------------------
 
 
 def test_f9_the_resume_budgets_the_largest_judgment_estimates_not_the_longest_stems(tmp_path):

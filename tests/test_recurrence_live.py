@@ -1,4 +1,4 @@
-"""Slice 2 T1 §3.2 and §3.7: the live same-cause judge, the K=3 escalation, the card."""
+"""Recurrence groups live: the same-cause judge, the K=3 escalation, the card."""
 
 from __future__ import annotations
 
@@ -76,7 +76,7 @@ def test_the_judge_merges_reworded_recurrences_and_the_third_escalates(tmp_path)
 
 
 def test_identical_repairs_three_times_obtain_a_different_one_at_escalation(tmp_path):
-    """Review F9 / §3.7: every diagnosis suggests ``elicit_rule``; the third
+    """Every diagnosis suggests ``elicit_rule``; the third
     answer's escalation ASKS for a different operator and representation,
     given what was shown, and shows it."""
 
@@ -294,7 +294,7 @@ def test_a_citation_of_an_existing_hypothesis_resolves_through_prior_hypothesis_
     assert not repository.recurrence_review("exact_key_conflict")
 
 
-# -- the enclosing command's spend controls (review F1) ------------------------------------
+# -- the enclosing command's spend controls ------------------------------------------------
 
 
 def _third_queued(tmp_path, **fake):
@@ -396,7 +396,7 @@ def test_a_cancelled_command_stops_the_judge(tmp_path):
     assert len(client.judged) == before, "cancellation reaches the recurrence step"
 
 
-# -- second review: what the K=3 count counts, and what a hidden card pays for ------------
+# -- what the K=3 count counts, and what a hidden card pays for ---------------------------
 
 
 def _answer(vault, repository, client, embedder, offset, answer):
@@ -420,7 +420,7 @@ def _with_status(repository, head, status):
 
 @pytest.mark.parametrize("status", ["retired", "demoted"])
 def test_a_refuted_earlier_cause_does_not_count_toward_the_escalation(tmp_path, status):
-    """Second review F8: an earlier answer whose cause was rejected (its head
+    """An earlier answer whose cause was rejected (its head
     retired or demoted) is not a recurrence of it."""
 
     _paths, vault, repository = _vault(tmp_path)
@@ -434,7 +434,7 @@ def test_a_refuted_earlier_cause_does_not_count_toward_the_escalation(tmp_path, 
 
 
 def test_a_content_scoped_cause_in_the_group_does_not_count_toward_the_escalation(tmp_path):
-    """Second review F8: only learner-state heads count. An item-defect cause
+    """Only learner-state heads count. An item-defect cause
     of an earlier answer, even with the same statement, is not a recurrence
     of the learner's belief."""
 
@@ -456,7 +456,7 @@ def test_a_content_scoped_cause_in_the_group_does_not_count_toward_the_escalatio
 
 
 def test_a_hidden_escalation_card_pays_for_no_escalated_repair(tmp_path):
-    """Second review F9: with the card switched off nobody sees the repair,
+    """With the card switched off nobody sees the repair,
     so none is requested; the receipt still records the recurrence."""
 
     _paths, vault, repository = _vault(tmp_path, config="[recurrence]\nescalation_card_enabled = false")
@@ -480,7 +480,7 @@ def test_a_hidden_escalation_card_plans_no_escalated_repair(tmp_path):
     assert plan["recurrence"]["by_part"]["escalation_repair"]["calls"] == 0
 
 
-# -- second review F7: T1 work never outlives the diagnose job's lease --------------------
+# -- same-cause work never outlives the diagnose job's lease ------------------------------
 
 
 class _MovingClock:
@@ -583,7 +583,7 @@ def test_a_lost_lease_stops_the_t1_calls_of_the_old_worker(tmp_path):
     assert repository.recurrence_escalation(diagnosis["id"]) is None, "the new lease holder writes the receipt"
 
 
-# -- second review F4: a generated escalated repair is a real, usable repair ---------------
+# -- a generated escalated repair is a real, usable repair ---------------------------------
 
 
 def test_a_generated_escalated_repair_is_validated_shown_like_any_repair_and_debited_once(tmp_path):
@@ -682,7 +682,7 @@ def test_the_generated_repair_aims_at_the_recurring_causes_target(tmp_path):
     assert fallback["target_refs"] == [target]
 
 
-# -- second review F5: a late verdict and the rebuild ---------------------------------------
+# -- a late verdict and the rebuild ---------------------------------------------------------
 
 
 def test_a_verdict_after_a_promotion_moves_only_the_group_projection_and_rebuild_matches_live(tmp_path):

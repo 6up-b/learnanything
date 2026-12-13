@@ -1,4 +1,4 @@
-"""S1 (G19, D20): a key check verifies the content it checked, never a later edit."""
+"""A key check verifies the content it checked, never a later edit."""
 from __future__ import annotations
 
 import time

@@ -1,4 +1,4 @@
-"""Slice 1 §7.6: the recurrence-key seam, and the group map Slice 2 T1 feeds it."""
+"""The recurrence-key seam, and the group map recurrence groups feed it."""
 
 from __future__ import annotations
 
@@ -40,7 +40,7 @@ def test_candidate_projection_groups_through_the_seam(seeded, monkeypatch):
     exact = repository._projected_causal_candidates(lo)
     # Behaviour-neutral: the same statements, the same groups.
     assert {row["statement_normalized"] for row in exact}
-    # Swapping the seam (what T1 will do) regroups every caller at once.
+    # Swapping the seam (as recurrence groups do) regroups every caller at once.
     monkeypatch.setattr("learnloop.db.repositories.recurrence_key", lambda _row, _groups=None: "one-group")
     merged = repository._projected_causal_candidates(lo)
     assert len(merged) == 1

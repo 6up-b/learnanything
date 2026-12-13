@@ -1,11 +1,11 @@
-"""Refactor B8 (ADR-017, "B8: boundaries with no record, and why not"): the remaining boundaries that had no stored
-answer now leave a decision record, read back through ``learnloop why --json`` or ``provenance.read``.
+"""Boundaries that would otherwise keep no stored answer leave a decision record (ADR-017), read back through
+``learnloop why --json`` or ``provenance.read``.
 
-Each was silent before B8:
+Without a record each was silent:
 
-* **a plan decision logger that raised** (S13's other half, ``engine._log_plan_decision`` and ``_log_interrupt``):
-  a warning line, and a block with no ``router_decisions`` row. Now ``router_decision_row``/``failed``/
-  ``logger_error`` on the block, with the exception's class and frame;
+* **a plan decision logger that raised** (the architecture map's S13, its other half:
+  ``engine._log_plan_decision`` and ``_log_interrupt``): a warning line, and a block with no ``router_decisions``
+  row. Now ``router_decision_row``/``failed``/``logger_error`` on the block, with the exception's class and frame;
 * **a shared daily cap's refusal** (``SharedDailyEnvelope.reserve``: the source service, hints, figures, the Reader's
   follow-ups, reading paths, deliverables, ...): each caller turned it into its own status, and the exception named
   no rule or numbers. Now ``spend_admission``/``envelope_cap`` with the cap, the day's total and the estimate;
@@ -68,11 +68,11 @@ def _all(path: Path, kind: str) -> list[provenance.DecisionRecord]:
                 for record in provenance.read(connection, trace, kind=kind)]
 
 
-# -- a plan decision logger that raised (S13's other half) ----------------------------------------------------------
+# -- a plan decision logger that raised (the map's S13, its other half) ---------------------------------------------
 
 
 def test_a_plan_logger_that_raises_leaves_a_record_on_the_block_and_serves_the_same(tmp_path, monkeypatch):
-    """Fail-first: before B8 the failure was a warning line and the block simply had no ledger row."""
+    """Fail-first: without the record the failure was a warning line and the block simply had no ledger row."""
 
     from learnloop.daily_plan import engine
     from learnloop.daily_plan.engine import advance, build_plan
@@ -88,8 +88,8 @@ def test_a_plan_logger_that_raises_leaves_a_record_on_the_block_and_serves_the_s
     with provenance.trace_scope("TRACE_LOGGER"):
         record = build_plan(env, kind="normal", budget=25.0, remembered=25, minutes_source="chip")
         _record, step = advance(env, serve=True)
-    # The plan serves on, as it did before B8 (the draw's seed follows the decision's id, so which item is drawn
-    # varies run to run; the P-draw shows the record changes no draw).
+    # The plan serves on, as it would without the record (the draw's seed follows the decision's id, so which item is
+    # drawn varies run to run; the P-draw shows the record changes no draw).
     assert step is not None and step["kind"] == "item"
     block_id = record.blocks[0].id
     failures = _by_kind(_why(env.vault.root, "TRACE_LOGGER"), refusal_records.ROUTER_DECISION_ROW)
@@ -143,7 +143,7 @@ def _envelope(tmp_path, **kwargs):
 
 
 def test_a_shared_daily_caps_refusal_names_its_cap_and_leaves_a_record(tmp_path):
-    """Fail-first: before B8 the refusal named no rule or numbers, and no row said the cap refused."""
+    """Fail-first: without the record the refusal named no rule or numbers, and no row said the cap refused."""
 
     paths, _repository, envelope = _envelope(tmp_path)
     with provenance.trace_scope("TRACE_CAP"), pytest.raises(SpendLimitExceeded) as caught:
@@ -189,7 +189,7 @@ def test_a_cap_record_that_cannot_be_built_still_refuses(tmp_path, monkeypatch, 
 
 
 def test_a_lesson_closed_with_budget_names_the_request_and_the_limit(tmp_path):
-    """Fail-first: before B8 the close receipt said ``budget`` and the gate's refusal was kept nowhere."""
+    """Fail-first: without the record the close receipt said ``budget`` and the gate's refusal was kept nowhere."""
 
     from tests.teacher_te1_review_fixes_helpers import _metered, _turn
 
@@ -211,7 +211,7 @@ def test_a_lesson_closed_with_budget_names_the_request_and_the_limit(tmp_path):
 
 
 def test_the_daily_re_judgment_records_what_it_decided_and_nothing_for_none_or_fresh(tmp_path, monkeypatch):
-    """Fail-first: before B8 an unavailable or coalesced re-judgment lived only in the sidecar's memory."""
+    """Fail-first: without the record an unavailable or coalesced re-judgment lived only in the sidecar's memory."""
 
     from learnloop.source_retrieval import deliverable_path as DP
 
@@ -252,7 +252,7 @@ def test_the_daily_re_judgment_records_what_it_decided_and_nothing_for_none_or_f
 @pytest.mark.parametrize("staged,rule", [("closed", "commission_closed"), ("unavailable", "view_unavailable"),
                                          ("denied", "guard_denied")])
 def test_a_commission_job_that_generated_nothing_says_why(tmp_path, monkeypatch, staged, rule):
-    """Fail-first: before B8 all three were "commission no longer open" in the job's result, and nothing else."""
+    """Fail-first: without the record all three were "commission no longer open" in the job's result, nothing else."""
 
     from learnloop.adaptive_difficulty.operation import GuardDenied
     from learnloop.content.authoring import jobs
@@ -284,7 +284,7 @@ def test_a_commission_job_that_generated_nothing_says_why(tmp_path, monkeypatch,
 
 
 def test_the_gap_readings_figure_gate_records_its_refusal_in_the_jobs_trace(tmp_path):
-    """Fail-first (B5's open item): the job's gate got no repository, so its refusal wrote no record."""
+    """Fail-first: were the job's gate given no repository, its refusal would write no record."""
 
     from learnloop.diagnosis.text_gaps.jobs import process_next_gap_job
     from tests.figures_scope_redesign_helpers import _Counter, _gap_clients, _gap_job
@@ -303,7 +303,7 @@ def test_the_gap_readings_figure_gate_records_its_refusal_in_the_jobs_trace(tmp_
 
 
 def test_the_grade_record_carries_the_fsrs_review_it_applied(tmp_path):
-    """Fail-first: before B8 the record named the rating only; elapsed days, the state before and after, the interval
+    """Fail-first: without it the record named the rating only; elapsed days, the state before and after, the interval
     and the due time were overwritten by the next review and the elapsed time was never stored."""
 
     from learnloop.attempts import grade_records

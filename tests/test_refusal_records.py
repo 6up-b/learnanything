@@ -1,4 +1,4 @@
-"""Refactor B5: Decider and spend refusals, and the follow-up gate's decision, leave decision records (ADR-017).
+"""Decider and spend refusals, and the follow-up gate's decision, leave decision records (ADR-017).
 
 Each failure is staged with fakes and read back through ``learnloop why --json`` (or ``provenance.read``): the rule
 that refused, the limit it refused at, and never the exception's message or any learner text.
@@ -193,15 +193,15 @@ def test_a_record_that_cannot_be_built_changes_no_judgment(basic, monkeypatch, c
     ("manual", "no_decider_routed", True), ("", None, True), ("", "models_off", False),
 ])
 def test_past_bug_b2_no_decider_routed_now_leaves_a_record(tmp_path, monkeypatch, route, rule, models_on):
-    """Fail-first: the owner's 2026-10-25 capture (B2), "choosing a help style changed nothing", was rooted in no
-    Decider being routed, which left no row naming it; ``why item:<id>`` now answers with the rule. An empty route
+    """Fail-first: "choosing a help style changed nothing" (the architecture map's B2) was rooted in no Decider being
+    routed, which left no row naming it; ``why item:<id>`` answers with the rule. An empty route
     names the code-default Decider profile, which a vault without its key has but cannot use."""
 
     from learnloop_sidecar.context import SidecarContext
     from tests.hint_fakes import ITEM, WriterFake, hint_vault
     from tests.owner_capture_1025_helpers import _call, _press
 
-    # The suite turns the hint models off (conftest); the owner's vault has them on and simply routes no Decider.
+    # The suite turns the hint models off (conftest); a real vault has them on and simply routes no Decider.
     if models_on:
         monkeypatch.delenv("LEARNLOOP_HINT_MODELS", raising=False)
     paths = hint_vault(tmp_path, config="[hints]\nchooser_enabled = true\n")
@@ -362,7 +362,7 @@ def test_the_figure_gate_records_its_first_refusal_once(basic):
     assert (record["status"], record["rule"], record["facts"]) == ("refused", "figures_off", {"purpose": "figure_author"})
 
 
-# -- the follow-up gate's decision (B2's open item) and its value checks (S14) ------------------------------------
+# -- the follow-up gate's decision and its value checks (S14) -----------------------------------------------------
 
 
 def test_the_follow_up_gates_decision_names_its_rule_arms_and_components(tmp_path):

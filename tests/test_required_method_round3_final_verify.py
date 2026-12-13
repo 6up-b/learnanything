@@ -1,17 +1,16 @@
-"""Method-explicit items, the final verify of the round-3 re-review (Codex job
-20261015-010744-fq1jgd) on ``c391dd8b8..grading/method-explicit-items`` at
-``bcff06523``. It reopened F1 (High) in two historical cases:
+"""Method-explicit items: two historical cases where a key identity cannot be
+established.
 
 * **An unrecoverable rubric.** A contract frozen under the induction method
-  recorded its hash before review F1 (the legacy identity, no method). The
-  method is cleared and that revision disputed; the live rubric changes and
-  no snapshot kept the one graded. The binding fell back to the recorded
-  hash, which is also the cleared question's, so the dispute lowered the
-  answer graded under induction;
+  recorded its hash under the legacy identity (no method). The method is
+  cleared and that revision disputed; the live rubric changes and no snapshot
+  kept the one graded. A binding that fell back to the recorded hash, which is
+  also the cleared question's, would let the dispute lower the answer graded
+  under induction;
 * **A contract without a recorded hash.** A method contract frozen before
-  contracts recorded one was invisible to the collision rule, so a check
-  made while the item required induction still verified the question with
-  its method cleared, with no fresh check.
+  contracts recorded one is invisible to the collision rule, so a check made
+  while the item required induction would still verify the question with its
+  method cleared, with no fresh check.
 
 One fail-closed rule: a method contract binds its answer key only where that
 binding is established exactly, by a hash recorded with its key identity
@@ -20,8 +19,8 @@ rubric the item is known to have had. Otherwise the binding is AMBIGUOUS:
 no check of any revision verifies or disputes it, no question without a
 method takes credit from a check it may own, and it needs a fresh check.
 
-Fakes only; no network. Every case exists only in a vault that ran this
-unmerged branch: main has no ``required_method``.
+Fakes only; no network. Every case exists only in a vault that froze method
+contracts before they recorded their key identity.
 """
 
 from __future__ import annotations
@@ -67,14 +66,14 @@ def _rewrite_contract(repository, attempt_id: str, **changes) -> None:
                                (json.dumps(contract, sort_keys=True), version_id))
 
 
-# -- the verify's first case: the rubric graded cannot be rebuilt ------------------------------------
+# -- the first case: the rubric graded cannot be rebuilt ---------------------------------------------
 
 
 @pytest.mark.parametrize("cleared", ["disputed", "verified", "unchecked"])
 @pytest.mark.parametrize("contract", ["recorded", "historical"])
 def test_an_unrebuildable_method_binding_needs_a_fresh_check_whatever_another_revision_says(
         pre_fix, contract, cleared):
-    """The verify's reproduction (``recorded``: the legacy hash) and its
+    """The first case (``recorded``: the legacy hash) and its
     historical twin (no hash recorded). The method is cleared and the cleared
     question is disputed, verified or left alone by a check written now; the
     rubric graded is then lost. No check of another revision decides the
@@ -105,12 +104,12 @@ def test_an_unrebuildable_method_binding_needs_a_fresh_check_whatever_another_re
     assert "graded_revision=ambiguous_method" in binding["rationale"]
 
 
-# -- the verify's second case: a method contract without a recorded hash ----------------------------
+# -- the second case: a method contract without a recorded hash -------------------------------------
 
 
 def test_a_contract_without_a_recorded_hash_leaves_the_cleared_question_needing_a_fresh_check(
         pre_fix):
-    """The verify's reproduction: a legacy check of the induction question and
+    """A legacy check of the induction question and
     a method contract frozen before contracts recorded a hash. Clearing the
     method recreates the legacy hash; the cleared question needs a fresh
     check, and only a check written now verifies it. The contract itself is
@@ -136,7 +135,7 @@ def test_a_contract_without_a_recorded_hash_leaves_the_cleared_question_needing_
         assert reference_status_for_item(connection, cleared) == "verified"
 
 
-# -- the rule's boundary: contracts frozen from now on, and this branch's since review F1 ------------
+# -- the rule's boundary: contracts that record their identity, and those that recorded only the hash ---
 
 
 def test_a_contract_frozen_now_records_its_key_identity_and_binds_exactly_without_its_rubric(
@@ -172,11 +171,10 @@ def test_a_contract_frozen_now_records_its_key_identity_and_binds_exactly_withou
 @pytest.mark.parametrize("rubric", ["rebuilt", "lost"])
 def test_a_branch_contract_recorded_since_review_f1_binds_exactly_only_when_it_is_rebuilt(
         gated_successor, rubric):
-    """A contract this branch froze between review F1 and this fix recorded
-    the method-aware hash but not its identity, so nothing tells it from a
-    legacy hash except a rebuild. Rebuilt: it binds exactly and stays
-    verified on its revision's check. Lost: it is ambiguous and needs a fresh
-    check, although that check verified it (fail closed; this branch only)."""
+    """A contract that recorded the method-aware hash but not its identity
+    cannot be told from a legacy hash except by a rebuild. Rebuilt: it binds
+    exactly and stays verified on its revision's check. Lost: it is ambiguous
+    and needs a fresh check, although that check verified it (fail closed)."""
 
     from learnloop.db.stores.source_service import KEY_IDENTITY_FIELD, reference_content_hash
     from tests.source_service_fakes import loaded

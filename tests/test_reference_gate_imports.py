@@ -1,4 +1,4 @@
-"""S1 (G19): certification follows the answer key (C3, mvp-0.18)."""
+"""Certification follows the answer key (mvp-0.18)."""
 from __future__ import annotations
 
 from contextlib import closing
@@ -202,7 +202,7 @@ def test_the_projection_reads_the_recorded_status_on_replay(gated_at_tag, monkey
     assert _status(repository, attempt.attempt_id) == "unverified"
 
 
-# -- A replacement grade is bound to the content it graded (spec-stage review F13) --------
+# -- A replacement grade is bound to the content it graded ---------------------------------
 #
 # A regrade reads the item as it is now. After an edit, that is content no check
 # has verified, so the new grade must not certify. The attempt's status may be

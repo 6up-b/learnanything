@@ -1,4 +1,4 @@
-"""Method-explicit items (owner rule 2026-10-13): the item contract, validation,
+"""Method-explicit items: the item contract, validation,
 doctor and the generation writers.
 
 Rubric criteria name the fact a step establishes, not the method; an item
@@ -81,7 +81,7 @@ def test_an_item_without_a_required_method_serializes_and_hashes_as_before():
 
 def test_the_explicit_instruction():
     assert required_method_instruction("cofactor  expansion") == "Use cofactor expansion in your answer."
-    # Round 3: the instruction is rendered from the field after the statement,
+    # The instruction is rendered from the field after the statement,
     # whatever the statement says; the statement is never read or edited.
     method = {"name": "cofactor expansion", "criterion_ids": ["method"]}
     assert presented_prompt("Compute det(A).", method) == "Compute det(A).\n\nUse cofactor expansion in your answer."
@@ -90,9 +90,9 @@ def test_the_explicit_instruction():
     assert presented_prompt("Compute det(A).", None) == "Compute det(A)."
 
 
-# Review F2's statements, now read only by the ADVISORY flag (redesign
-# 2026-10-14): a statement the old reader read as contradicting the method is
-# flagged (negated or optional); none of these changes grading or a writer.
+# Statements read only by the ADVISORY flag: one a text reader would read as
+# contradicting the method is flagged (negated or optional); none of these
+# changes grading or a writer.
 METHOD_STATEMENTS = [
     ("Compute det(A). Use cofactor expansion in your answer.", "required"),
     ("Compute det(A) by cofactor expansion along the first row.", "required"),
@@ -129,8 +129,8 @@ def test_the_advisory_flag_reads_negations_and_options_only(prompt, expected):
 
 
 def test_the_writers_keep_the_field_and_never_touch_the_prompt(vault_paths):
-    """A generated prompt is stored as generated, whatever it says (round 3:
-    the instruction is rendered from the field); a source statement keeps a
+    """A generated prompt is stored as generated, whatever it says (the
+    instruction is rendered from the field); a source statement keeps a
     requirement only by the one-time judgment (none here: dropped,
     unjudged)."""
 
@@ -171,7 +171,7 @@ def test_validation_reads_no_sentence_and_flags_a_contradiction():
     method = {"name": "cofactor expansion", "criterion_ids": ["method"]}
     codes = lambda prompt: [p.code for p in required_method_problems(  # noqa: E731
         _item(prompt=prompt, required_method=method), rubric)]
-    # Round 3: the instruction is rendered from the field, so the statement is
+    # The instruction is rendered from the field, so the statement is
     # never checked for it; only the advisory flag reads the statement.
     assert codes("You may use cofactor expansion or any other method.") == [
         "required_method:statement_may_disagree"]
@@ -325,7 +325,7 @@ def test_doctor_reports_method_phrased_criteria_and_malformed_required_methods(v
                 required_method={"name": "cofactor expansion", "criterion_ids": ["method", "ghost"]})
     _write_item(vault_paths, "pi_wrong_target", "lo_determinant", "Compute det(A).",
                 det, required_method={"name": "cofactor expansion", "criterion_ids": ["method"]})
-    # Round 3: the statement is never checked for the instruction (it is
+    # The statement is never checked for the instruction (it is
     # rendered from the field), so a statement that says nothing is good.
     _write_item(vault_paths, "pi_good", "lo_cofactor", "Compute det(A).",
                 det, required_method={"name": "cofactor expansion", "criterion_ids": ["method"]})
@@ -402,9 +402,8 @@ def test_authoring_prompts_carry_the_rule_and_moved_their_versions():
                                    generation_seed="0"),
                    source_anchored_prompt(passages=[], parent=parent, family={}, count=2, generation_seed="0")):
         assert REQUIRED_METHOD_VARIANT_GUIDANCE in prompt
-    # The second re-review (F14 reopened) moved every prompt carrying the shared
-    # guidance again (``-v2``: LearnLoop appends the sentence); teach-back has
-    # its own clause and kept its version.
+    # Every prompt carrying the shared guidance has its ``-v2`` version (LearnLoop
+    # appends the sentence); teach-back has its own clause and keeps its version.
     versions = (
         AUTHORING_PROMPT_VERSION, DIAGNOSTIC_AUTHORING_PROMPT_VERSION, PRACTICE_GENERATION_PROMPT_VERSION,
         CANONICAL_INGEST_PROMPT_VERSION, EXERCISE_AUTHORING_PROMPT_VERSION, SOURCE_SET_SYNTHESIS_PROMPT_VERSION,
@@ -455,7 +454,7 @@ def test_an_authoring_proposal_keeps_a_required_method_only_on_a_method_target(v
     if kept:
         assert payload["required_method"] == {"name": "cofactor expansion", "criterion_ids": ["method"],
                                               "learning_object_id": "lo_cofactor", "concept_id": "cofactor_expansion"}
-        # Round 3: stored as generated; the instruction is rendered from the field.
+        # Stored as generated; the instruction is rendered from the field.
         assert payload["prompt"] == "Compute det(A)."
     else:
         assert "required_method" not in payload and payload["prompt"] == "Compute det(A)."
@@ -516,7 +515,7 @@ REQUIRING_STATEMENT = "Using singular value decomposition, write A as U Sigma V 
 
 def _setup_requiring_statement(tmp_path):
     """``tests.test_reader_guidance._setup`` with a source statement that
-    REQUIRES the method (review F2: a statement that only names it does not)."""
+    REQUIRES the method (a statement that only names it does not)."""
 
     from learnloop.ingest.ir import DocumentBlock, DocumentIR, DocumentUnit, ExtractionHealth
 
@@ -547,7 +546,7 @@ def test_an_imported_exercise_keeps_a_required_method_only_by_its_one_time_judgm
         tmp_path, name, judged, kept, note):
     """Source exercise authoring/imports: the book's statement is never
     rewritten, so whether it requires the method is decided once at import by
-    the judgment (redesign 2026-10-14), never by its wording, and only on a
+    the judgment, never by its wording, and only on a
     target that is that method (no judgment is asked otherwise)."""
 
     from learnloop.content.authoring import exercise_authoring as EX
@@ -588,8 +587,7 @@ def test_synthesis_publishes_a_required_method_presented_with_the_canonical_sent
     """The study-map writer end to end (normalization, gates, apply): on a
     method target, every item that sets a required method is published with
     the field, its prompt stored as generated and presented with the
-    canonical sentence (round 3); the prompt's phrasing decides nothing
-    (redesign 2026-10-14). One that may leave the method optional is only
+    canonical sentence; the prompt's phrasing decides nothing. One that may leave the method optional is only
     flagged for review by the advisory heuristic."""
 
     from learnloop.content.synthesis.ai_contracts import SynthRequiredMethod
@@ -632,11 +630,10 @@ def test_synthesis_publishes_a_required_method_presented_with_the_canonical_sent
                and "pi_select_spectral" in d["entity_refs"] for d in result.gate_diagnostics)
 
 
-# -- re-review (Codex 2026-10-13), now advisory only -----------------------------------------
+# -- statements the advisory flag reads -----------------------------------------------------
 
-# The re-review's statements (F2, F9). Redesign 2026-10-14: the statement
-# reader they pinned no longer decides anything; the advisory flag still
-# reads their negations and options (and nothing else), for doctor and the
+# The statement reader decides nothing; the advisory flag reads these
+# statements' negations and options (and nothing else), for doctor and the
 # repair report. Grading and the writers read the field
 # (``tests/test_required_method_authority.py``).
 RE_REVIEW_STATEMENTS = [

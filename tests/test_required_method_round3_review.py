@@ -1,23 +1,21 @@
-"""Method-explicit items, the round-3 review (stage method-explicit-3, Codex
-job 20261014-193301-X2dw9X): eight findings on ``e96075e94..5392d7c3c``.
+"""Method-explicit items with the instruction rendered from the field: what each reader must render.
 
-* F1: the answer key's identity (``reference_content_hash``) ignored the
-  required method once round 3 stopped storing the instruction in the
-  statement, so changing only the method kept a check of a different
-  question (and a dispute of the new method reached the old contract);
-* F2: the tutor's practice tool withheld a listed item on its stored stem
-  only, then rendered the instruction, which can carry the protected answer;
-* F3: exam review, adjudication and the diagnoser (its history and the
-  attempt diagnosed) rendered today's item, not the question the answer was
-  given;
-* F4: prompt-only readers (the offline review harness and its spot check,
-  the Inspector, the practice-index JSON, the source tutor's verifier,
-  teach-back authoring, judges and model contexts) showed the bare stem;
-* F5: a long stem clipped together with its instruction cut the instruction;
-* F6: resuming a job whose every verdict was ledgered still needed a judge;
-* F7: a resume estimated its unfinished work from the parent's stem;
-* F8: an unrelated later revision that inherited a default rubric
-  unverified a historical contract that reconstructs exactly.
+* The answer key's identity (``reference_content_hash``) names the required
+  method, since the statement no longer carries the instruction; otherwise
+  changing only the method would keep a check of a different question (and a
+  dispute of the new method reach the old contract);
+* The tutor's practice tool withholds a listed item on the rendered question,
+  not its stored stem only (the instruction can carry the protected answer);
+* Exam review, adjudication and the diagnoser (its history and the attempt
+  diagnosed) render the question the answer was given, not the current item;
+* Prompt-only readers (the offline review harness and its spot check, the
+  Inspector, the practice-index JSON, the source tutor's verifier, teach-back
+  authoring, judges and model contexts) render the instruction, not the bare stem;
+* A long stem clipped together with its instruction keeps the whole instruction;
+* Resuming a job whose every verdict was ledgered needs no judge;
+* A resume estimates its unfinished work from what is persisted, not the parent's stem;
+* An unrelated later revision that inherited a default rubric does not
+  unverify a historical contract that reconstructs exactly.
 
 Fakes only; no network.
 """
@@ -49,7 +47,7 @@ SENTENCE = "Use cofactor expansion in your answer."
 LONG_STEM = "Let A be the 4x4 matrix with entries a_ij = i + 2j. " * 30 + "Compute det(A)."
 
 
-# -- F1: the answer key names the required method ------------------------------------------------
+# -- the answer key names the required method ----------------------------------------------------
 
 
 def test_f1_the_reference_key_identity_carries_the_required_method(tmp_path):
@@ -88,7 +86,7 @@ def _override(paths, repository, item_id: str, name: str, criterion: str) -> Non
 
 
 def test_f1_changing_only_the_required_method_needs_a_fresh_check(gated_successor):
-    """The verify's scenario: a verified exercise requiring induction is
+    """A verified exercise requiring induction is
     changed to require generating functions, its statement, key and rubric
     untouched. The induction question's check never verifies the new one."""
 
@@ -134,7 +132,7 @@ def test_f1_a_dispute_of_the_new_method_never_reaches_the_contract_frozen_under_
     assert _bindings(repository, attempt.attempt_id) == []
 
 
-# -- F2: withholding reads the rendered question --------------------------------------------------
+# -- withholding reads the rendered question ------------------------------------------------------
 
 
 def test_f2_an_answer_carried_only_by_the_required_method_is_withheld(tmp_path):
@@ -158,7 +156,7 @@ def test_f2_an_answer_carried_only_by_the_required_method_is_withheld(tmp_path):
     assert SENTENCE not in json.dumps(view)
 
 
-# -- F3: readers of a recorded answer render the question it was given ----------------------------
+# -- readers of a recorded answer render the question it was given --------------------------------
 
 #: (method when answered, method now): cleared since, renamed since, added since.
 HISTORY_CASES = {
@@ -235,14 +233,14 @@ def test_f3_exam_review_shows_the_question_the_answer_was_given(answered):
     assert "\n\n".join(rendered) == answered.given
 
 
-# -- F4: prompt-only readers render the instruction -----------------------------------------------
+# -- prompt-only readers render the instruction ---------------------------------------------------
 
 
 def test_f4_model_readers_and_review_exports_render_the_instruction(tmp_path):
     """The offline review harness's judge and planted-error writer, the
     practice-index result, teach-back authoring and the gap judge: the
     statement, then the instruction; an item without a method exactly as
-    before."""
+    stored."""
 
     from learnloop.diagnosis.offline_review.planted import _item_payload
     from learnloop.diagnosis.text_gaps.judges import needed_context
@@ -284,7 +282,7 @@ def test_f4_the_practice_index_result_presents_the_question(tmp_path):
     assert candidate["prompt"].endswith(SENTENCE) and len(candidate["prompt"]) <= retrieval.CANDIDATE_PROMPT_CHARS
 
 
-# -- F5: a long stem keeps the whole instruction --------------------------------------------------
+# -- a long stem keeps the whole instruction ------------------------------------------------------
 
 
 def test_f5_the_practice_tool_keeps_the_instruction_of_a_long_stem(tmp_path):
@@ -348,7 +346,7 @@ def test_f5_find_sources_keeps_the_instruction_of_a_long_stem(tmp_path):
     assert questions and all(question.endswith(SENTENCE) and len(question) <= 700 for question in questions)
 
 
-# -- F6/F7: resume needs no judge for recorded verdicts, and is estimated from what is persisted -----
+# -- resume needs no judge for recorded verdicts, and is estimated from what is persisted ------------
 
 
 def test_f6_a_job_whose_every_verdict_is_recorded_publishes_without_a_judge(tmp_path, monkeypatch):
@@ -454,7 +452,7 @@ def test_f7_a_selection_to_finish_is_estimated_from_its_survivors(tmp_path):
     fakes = clients(required_method_judge=StatementDecider(VARIANT_CONSISTENT))
     survivors = [row for row in _family_rows(repository) if row["status"] in ("selected", "not_selected")]
     [first, *rest] = survivors
-    # The partial state F22 resumes: one selection written without its marker.
+    # The partial state a rerun resumes: one selection written without its marker.
     with closing(connect(repository.sqlite_path)) as connection:
         with connection:
             selection = json.loads(first["selection_json"])
@@ -476,7 +474,7 @@ def test_f7_a_selection_to_finish_is_estimated_from_its_survivors(tmp_path):
     assert grown >= len(survivors) * 1000 // 4
 
 
-# -- F8: only a revision of the graded question can establish an inherited default ----------------
+# -- only a revision of the graded question can establish an inherited default --------------------
 
 
 def _write_default(paths, mode: str, rubric: dict) -> None:
@@ -517,7 +515,7 @@ def _historical_inline_attempt(gated_successor):
 
 
 def test_f8_an_unrelated_later_revision_never_unverifies_a_historical_inline_contract(gated_successor):
-    """The verify's reproduction: a later snapshot of the same item with a
+    """A later snapshot of the same item with a
     completely different question and an inherited rubric."""
 
     from tests.reference_gate_imports_helpers import _bindings, _regrade, _status

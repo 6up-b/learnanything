@@ -360,7 +360,7 @@ def _facet_fields(state) -> dict | None:
 
 def test_replay_error_attributions_preserve_misconception_fields(tmp_path):
     # Persisted error_events carry the structured belief; replay must reconstruct
-    # it losslessly onto the GradeAttribution (spec §2.1).
+    # it losslessly onto the GradeAttribution.
     vault_root = tmp_path / "vault"
     create_basic_vault(vault_root)
     vault = load_vault(vault_root)

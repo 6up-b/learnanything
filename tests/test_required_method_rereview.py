@@ -1,23 +1,18 @@
-"""Method-explicit items, the second re-review (Codex job 20261014-094127-Volan7).
+"""Method-explicit items: the generation guidance, the graded revision's own hash, and
+a rerun's resume point. (No instruction is stored in the statement at all:
+``tests/test_required_method_round3.py``.)
 
-The re-review reopened F14, F13 and F17 and raised three new defects. Its F14
-and F18 tests (the writer's block, legacy inline instructions) are retired by
-round 3, which stores no instruction in the statement at all
-(``tests/test_required_method_round3.py``); the guidance test stays. What
-stays here:
-
-* F19 (F13 reopened): a frozen regrade rebuilt the graded revision from the
-  first rubric representation whose contract matched, so an inherited
-  default rubric later written inline bound the wrong revision. A
-  method-explicit contract now records the revision's reference-content hash
-  and the regrade binds exactly that; a historical contract keeps every
-  matching representation (fail closed among the checked ones; round 3: an
-  inherited default that cannot be recovered binds unverified);
-* F20 (F17 reopened): a rerun after a partial PF judgment re-ran the whole
-  pipeline, and the variants published meanwhile changed its freshness and
-  selection requests, so checkpoints missed and paid work repeated. A job
-  whose selection already finished now resumes at the judgment and
-  publication step.
+* A frozen regrade that rebuilt the graded revision from the first rubric
+  representation whose contract matched would let an inherited default rubric
+  later written inline bind the wrong revision. So a method-explicit contract
+  records the revision's reference-content hash and the regrade binds exactly
+  that; a historical contract keeps every matching representation (fail closed
+  among the checked ones; an inherited default that cannot be recovered binds
+  unverified);
+* A rerun after a partial PF judgment that re-ran the whole pipeline would see
+  the variants published meanwhile change its freshness and selection
+  requests, so checkpoints would miss and paid work repeat. A job whose
+  selection already finished resumes at the judgment and publication step.
 
 Fakes only; no network.
 """
@@ -37,12 +32,12 @@ from tests.required_method_rereview_helpers import (
     _make_historical,
 )
 
-# -- F14 (re-review): the generation guidance leaves the sentence to LearnLoop -------------------
+# -- the generation guidance leaves the sentence to LearnLoop ------------------------------------
 
 
 def test_f14_the_generation_guidance_leaves_the_sentence_to_the_writer():
     """The model is never asked to write the sentence: LearnLoop shows it
-    after the statement (round 3: rendered from the field, never stored), so
+    after the statement (rendered from the field, never stored), so
     nothing the model writes is ever taken for it. Every prompt that carries
     the guidance moved its version."""
 
@@ -83,7 +78,7 @@ def test_f14_the_generation_guidance_leaves_the_sentence_to_the_writer():
     assert JUDGE_PROMPT_VERSION == "rubric-phrasing-judge-v2"
 
 
-# -- F19: the frozen regrade binds the revision's own reference-content hash ------------------
+# -- the frozen regrade binds the revision's own reference-content hash -----------------------
 
 
 def test_f19_a_method_contract_records_the_reference_content_hash():
@@ -101,7 +96,7 @@ def test_f19_a_method_contract_records_the_reference_content_hash():
 
 @pytest.mark.parametrize("historical", [False, True], ids=["recorded", "historical"])
 def test_f19_an_inherited_rubric_written_inline_later_never_unverifies_the_attempt(gated_successor, historical):
-    """The re-review's first consequence: the graded revision is the
+    """The graded revision is the
     inherited-rubric one, verified; the current inline rubric resolves the
     same contract but is another revision, never checked."""
 
@@ -121,7 +116,7 @@ def test_f19_an_inherited_rubric_written_inline_later_never_unverifies_the_attem
 
 @pytest.mark.parametrize("historical", [False, True], ids=["recorded", "historical"])
 def test_f19_a_dispute_of_the_graded_revision_lowers_despite_a_verified_inline_twin(gated_successor, historical):
-    """The re-review's second consequence: the inline twin of the graded
+    """The inline twin of the graded
     statement was checked verified; the revision actually graded (inherited
     rubric) is disputed later. The regrade is lowered."""
 
@@ -155,7 +150,7 @@ def gated_successor(tmp_path, monkeypatch):
     return paths, repository, spans
 
 
-# -- F20: a rerun resumes at the judgment and publication step ---------------------------------
+# -- a rerun resumes at the judgment and publication step --------------------------------------
 
 
 def test_f20_a_partial_judgment_resumes_without_any_paid_pipeline_work(tmp_path):

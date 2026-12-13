@@ -1,25 +1,20 @@
-"""Method-explicit items, the reopened verify (Codex job 20261014-013257-ASCzCS).
+"""Method-explicit items: ways the text, the ledger or the certification status
+could drift from the ``required_method`` field, the one authority.
 
-The redesign made the item's ``required_method`` field the one authority and
-had writers make the text agree with it. The verify found five ways the text,
-the ledger or the certification status could still drift from that field:
-
-* F14: a canonical sentence QUOTED inside generated text counted as the
-  instruction. Its tests are retired by round 3, which renders the
-  instruction from the field and stores none in the statement
-  (``tests/test_required_method_round3.py``);
-* F15: a generated update proposal could replace a source statement while
-  the item kept the judgment made on the OLD statement. Such an edit is now
-  refused (a judged statement is never rewritten through a proposal); a
-  generated item's new prompt is stored as generated;
-* F13: a frozen regrade of an edited item skipped verification binding, so a
-  later dispute of the revision it graded never lowered the attempt. The
-  regrade now binds the revision it graded;
-* F16: an accepted owner override reached the YAML but not
-  ``judgment_ledger``. Acceptance now appends the owner's verdict, write-ahead
-  and idempotently, superseding the prior verdict on the same question;
-* F17: a transient failure of the PF publication judgment marked the run's
-  mint request admitted, stranding paid, verified candidates. The request now
+* A canonical sentence QUOTED inside generated text must not count as the
+  instruction: the instruction is rendered from the field and none is stored
+  in the statement (``tests/test_required_method_round3.py``);
+* A generated update proposal must not replace a source statement while the
+  item keeps the judgment made on the OLD statement: such an edit is refused
+  (a judged statement is never rewritten through a proposal); a generated
+  item's new prompt is stored as generated;
+* A frozen regrade of an edited item binds the revision it graded, so a later
+  dispute of that revision lowers the attempt;
+* An accepted owner override reaches ``judgment_ledger`` as well as the YAML:
+  acceptance appends the owner's verdict, write-ahead and idempotently,
+  superseding the prior verdict on the same question;
+* A transient failure of the PF publication judgment must not mark the run's
+  mint request admitted and strand paid, verified candidates: the request
   stays retryable until every selected variant has a verdict, and a rerun of
   the round resumes from checkpoints without regenerating anything.
 
@@ -49,7 +44,7 @@ from tests.required_method_authority_helpers import (
 )
 from tests.required_method_reopened_helpers import FailingDecider, _mint_status
 
-# -- F15: a judged statement is never rewritten through a proposal ------------------------------
+# -- a judged statement is never rewritten through a proposal -----------------------------------
 
 
 def _update_proposal(tmp_path, repository, item_id: str, payload: dict) -> tuple[str, dict]:
@@ -83,7 +78,7 @@ def _judged_source_item(tmp_path):
 
 
 def test_f15_a_generated_update_that_rewrites_a_judged_source_statement_is_refused(tmp_path):
-    """The verify's reproduction: the update proposes a new statement and a new
+    """The update proposes a new statement and a new
     method. The method key was already dropped; the statement edit is now
     invalid, never merged with the old field and its judgment."""
 
@@ -139,7 +134,7 @@ def test_f15_a_whitespace_only_restatement_keeps_the_verbatim_statement_and_appl
 
 def test_f15_a_generated_items_new_prompt_is_stored_as_generated(tmp_path):
     """A generated (instruction) item: an update that rewrites the prompt is
-    stored exactly as generated (round 3: the instruction is rendered from
+    stored exactly as generated (the instruction is rendered from
     the field, never written into the statement), and the item keeps its
     field."""
 
@@ -185,7 +180,7 @@ def test_f15_a_generated_update_renaming_the_method_changes_only_the_field(tmp_p
     assert "required_method" not in row["payload"] and "prompt" not in row["payload"]
 
 
-# -- F13: a frozen regrade binds the revision it graded -----------------------------------------
+# -- a frozen regrade binds the revision it graded ----------------------------------------------
 
 
 def _dispute(repository, item, check_id: str) -> str:
@@ -201,7 +196,7 @@ def _dispute(repository, item, check_id: str) -> str:
 
 
 def test_f13_a_later_dispute_of_the_graded_revision_lowers_a_frozen_regrade(gated_successor):
-    """The verify's reproduction: graded verified, its revision disputed, the
+    """Graded verified, its revision disputed, the
     item edited; the frozen regrade binds the revision it graded, so the
     dispute lowers the attempt (and the binding names that revision)."""
 
@@ -245,8 +240,7 @@ def test_f13_a_dispute_of_the_edited_revision_never_lowers_the_frozen_regrade(ga
 def test_f13_when_the_graded_revision_cannot_be_rebuilt_it_needs_a_fresh_check(gated_successor, disputed):
     """The rubric changed too, so the graded revision's key hash cannot be
     rebuilt from a HISTORICAL frozen method contract (one frozen before
-    contracts recorded the hash, review F19). Its binding is ambiguous
-    (method-explicit-3 final verify): the checked revisions include the
+    contracts recorded the hash). Its binding is ambiguous: the checked revisions include the
     question before its method was set, so none of them decides it, verified
     or disputed. It needs a fresh check: the regrade is lowered either way."""
 
@@ -284,7 +278,7 @@ def gated_successor(tmp_path, monkeypatch):
     return paths, repository, spans
 
 
-# -- F16: an accepted owner override is the owner's verdict in judgment_ledger -------------------
+# -- an accepted owner override is the owner's verdict in judgment_ledger ------------------------
 
 
 def _owner_rows(repository):
@@ -357,7 +351,7 @@ def test_f16_a_generated_update_is_no_owner_verdict(tmp_path):
     assert _owner_rows(repository) == []
 
 
-# -- F17: a PF judgment failure leaves the job retryable -----------------------------------------
+# -- a PF judgment failure leaves the job retryable ----------------------------------------------
 
 
 @pytest.mark.parametrize("error", ["timeout", "spend"])

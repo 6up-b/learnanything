@@ -1,9 +1,9 @@
-"""Re-read safety landed onto main: the compositions (docs/reviews/reread-safety.md,
-"Landing onto main").
+"""Re-read safety composed with learner protection, prompt rendering and the original's
+bytes (record: docs/reviews/reread-safety.md, "Landing onto main").
 
 * **Protection reaches every model-visible path.** ``learner_protection`` (the
-  one protection authority for model-visible learner work, main's chat
-  frontend C1a) routes exam decisions through ``exam_material``, so rule 4
+  one protection authority for model-visible learner work, from the chat
+  frontend) routes exam decisions through ``exam_material``, so rule 4
   reaches the chat's ``find_sources`` and ``learning_context`` and router
   R2a's learner-state card: an unmarked reading of a protected book is held
   back whole from each of them, and an item made from it is withheld.
@@ -12,7 +12,7 @@
   margin cue's question renders with the method its contract froze
   (method-explicit items' ``answered_question``).
 * **The readers get the stored original's bytes.** A re-read hands Marker's
-  worker process (main's Marker pdfium worker) and GLM-OCR's transport the
+  worker process (its pdfium worker) and GLM-OCR's transport the
   bytes of the book's own revision from the originals store, never the
   git-LFS pointer at its ``canonical_uri``.
 
@@ -180,7 +180,7 @@ def _damage_the_path(card_book) -> dict:
 
     ctx, source_id = card_book["ctx"], card_book["source_id"]
     (revision,) = ctx.repository.source_revisions_for(source_id)
-    card_book["book"].write_bytes(LFS_POINTER)  # what the owner's checkout holds at canonical_uri
+    card_book["book"].write_bytes(LFS_POINTER)  # what a git checkout holds at canonical_uri
     return revision
 
 

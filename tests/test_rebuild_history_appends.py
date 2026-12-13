@@ -1,24 +1,24 @@
 """A rebuild replays history; it must not grow it (refactor bug ledger D-36, D-52, D-53).
 
-Replay re-applies every recorded practice attempt. Before the grade channel
-fixes (mvp-0.60; no kill switch) each application re-minted the
+Replay re-applies every recorded practice attempt. Below the grade channel
+fixes (mvp-0.60) each application re-mints the
 attempt's grade channel: one more ``activity_observations`` row,
 ``raw_grade_events`` row and ``grade_interpretations`` row and four
 ``measurement_events`` per graded answer, at every rebuild. Those four tables
-are history (``RAW_LEDGER``): a vault rebuilt N times held N+1 copies of each
+are history (``RAW_LEDGER``): a vault rebuilt N times holds N+1 copies of each
 answer's chain. The projection reads only each attempt's newest observation,
-so belief was equal after every rebuild, but two readers were not:
+so belief is equal after every rebuild, but two readers are not:
 
-- the review queue (``Repository.pending_grade_reviews``) listed every flagged
+- the review queue (``Repository.pending_grade_reviews``) lists every flagged
   head of every copy, one row per rebuild;
 - an owner adjudication sits on the observation it was made on, and the next
-  rebuild's fresh observation (unadjudicated) became the one the projection
-  read, so the adjudication's evidence was gone after one rebuild.
+  rebuild's fresh observation (unadjudicated) becomes the one the projection
+  reads, so the adjudication's evidence is gone after one rebuild.
 
-With the fixes replay keeps the observation and appends only what changed (a
+From the tag replay keeps the observation and appends only what changed (a
 regrade's grade, a re-reading under another calibration or projection version),
 never over a head a review wrote unless the grade changed. Below the tag (the
-floor mvp-0.58 and mvp-0.59), a rebuild re-mints the chain exactly as before; the readers
+floor mvp-0.58 and mvp-0.59), a rebuild re-mints the chain exactly as the predecessor does; the readers
 read each attempt's newest observation either way, so a vault already rebuilt
 that way lists a flagged grade once.
 """

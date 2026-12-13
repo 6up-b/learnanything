@@ -1,21 +1,20 @@
-"""B5 exactness invariant (spec §5.2): the facet evidence timeline's final
+"""The exactness invariant: the facet evidence timeline's final
 folded credit equals the banked canonical ledger credit EXACTLY, on every
 fixture vault with attempt history, at the oldest tag a vault opens at and at the head.
 
-This is the test that retires baseline fact 2 ("the drawer claimed exactness
-while the timeline omitted grouped caps") and unblocks the exact drawer copy.
-Each fixture is copied to a scratch dir, pinned to the parametrized algorithm
-version, and the canonical projection is re-banked from its real attempt
-history so the comparison is authoritative-fold vs timeline-fold over
-identical evidence.
+It holds the drawer's claim of exactness (a timeline that omitted grouped caps
+would break it), which the exact drawer copy rests on. Each fixture is copied to
+a scratch dir, pinned to the parametrized algorithm version, and the canonical
+projection is re-banked from its real attempt history so the comparison is
+authoritative-fold vs timeline-fold over identical evidence.
 
-The test once ran at mvp-0.7 and mvp-0.8 because an mvp-0.7-only pin hid a real
-divergence: the projection discounts evidence mass through the calibrated
-response channel (``p0_effective_evidence_mass``) while the timeline read the
-raw attempt-type mass, so the learner-facing Demonstrated curve over-reported
-the banked ledger — including banking nonzero credit for legacy attempts the
-projection banks at ZERO (no active interpretation). Since refactor D5 both
-folds take that channel at every tag; the arms are the tags a vault opens at.
+It runs at more than one tag because a pin at one tag can hide a divergence:
+the projection discounts evidence mass through the calibrated response channel
+(``p0_effective_evidence_mass``), and a timeline that read the raw attempt-type
+mass would make the learner-facing Demonstrated curve over-report the banked
+ledger — even banking nonzero credit for legacy attempts the projection banks
+at ZERO (no active interpretation). Both folds take that channel at every tag;
+the arms are the tags a vault opens at.
 """
 
 from __future__ import annotations
@@ -102,7 +101,7 @@ def test_timeline_final_credit_equals_banked_ledger_credit(
     if has_certifying_attempt:
         assert sum(banked.values()) > 0.0, "fixture with a certain, eligible attempt should bank some credit"
     # Assisted/primed attempts certify nothing, and an attempt that predates
-    # P0.2 interpretations banks ZERO reliable mass (no active interpretation ->
+    # grade interpretations banks ZERO reliable mass (no active interpretation ->
     # no silent full credit). The per-facet equality below remains the
     # divergence detector.
 
@@ -118,7 +117,7 @@ def test_timeline_final_credit_equals_banked_ledger_credit(
 
 @owner_vaults
 def test_from_scratch_fold_equals_incremental_fold_on_real_history(tmp_path):
-    """§16 replay invariant on real fixture data: folding every prefix of the
+    """The replay invariant on real fixture data: folding every prefix of the
     extracted observation events reproduces the full series byte-identically."""
 
     vault, repository = _loaded_fixture(tmp_path, owner_vault("linear_algebra"))

@@ -1,4 +1,4 @@
-"""R2/R3: one lossless umbrella over every rebuildable projection family."""
+"""One lossless umbrella over every rebuildable projection family."""
 
 from __future__ import annotations
 
@@ -338,7 +338,7 @@ def _inject_one_stale_row_per_derived_table(repository: Repository) -> None:
             "finding_count": 1,
             "checked_at": at,
         },
-        # Slice 2 T6: an index row whose block no longer exists.
+        # Source retrieval: an index row whose block no longer exists.
         "source_block_fts": {
             "rowid": 987654321,
             "text": "stale orphan block",
@@ -355,13 +355,13 @@ def _inject_one_stale_row_per_derived_table(repository: Repository) -> None:
             "s_alpha": 0.75,
             "detail_json": "{}",
         },
-        # Canonical sources S5: an outcome row whose intervention does not exist.
+        # Canonical sources: an outcome row whose intervention does not exist.
         "retrieval_intervention_outcomes": {
             "intervention_id": "stale_intervention",
             "cold_outcome_state": "right_censored_pending",
             "outcome_version": "stale",
         },
-        # Adaptive difficulty AD2+AD3: a view, a trace and a score of nothing.
+        # Adaptive difficulty: a view, a trace and a score of nothing.
         "ad_state": {
             "view": "lo:stale_lo",
             "part": "summary",
@@ -381,7 +381,7 @@ def _inject_one_stale_row_per_derived_table(repository: Repository) -> None:
             "status": "pending",
             "detail_json": "{}",
         },
-        # Local contextual retrieval P1: a posterior for a context no feedback names.
+        # Local contextual retrieval: a posterior for a context no feedback names.
         "retrieval_fusion_posteriors": {
             "context_key": "stale|context",
             "consumer": "stale",
@@ -399,7 +399,7 @@ def _inject_one_stale_row_per_derived_table(repository: Repository) -> None:
             "input_digest": "stale",
             "fitted_at": at,
         },
-        # Teacher TE1 (migration 230): the learned lesson-check weight's state and trace and the
+        # Teacher lessons (migration 234): the learned lesson-check weight's state and trace and the
         # tap/hedge recalibration, for a vault where no lesson check was ever recorded (cleared).
         "lesson_weight_state": {
             "family": "stale", "state_json": "{}", "updates": 0, "through_at": at, "priors_version": "stale",
@@ -515,7 +515,7 @@ def test_golden_projection_survives_one_umbrella_rebuild_exactly_and_stale_rows_
 
     with repository.connection() as connection:
         rebuild_outcome_view(connection, vault)
-    # Adaptive difficulty AD2+AD3's two replayers, through their direct APIs.
+    # Adaptive difficulty's two replayers, through their direct APIs.
     from learnloop.adaptive_difficulty.replay import rebuild as rebuild_ad_state
     from learnloop.adaptive_difficulty.scoring import rebuild as rebuild_ad_scores
 

@@ -1,14 +1,15 @@
-"""Codex review of the rebuild-equivalence fix (2026-10-25).
+"""Rebuild equivalence: direct replays publish late, the reconciliation completes,
+and same-second order.
 
-* **F1**: a direct per-LO replay (integration backfill, regrade's replay)
+* **Publishing late**: a direct per-LO replay (integration backfill, regrade's replay)
   publishes nothing until it has finished: no historical prefix of the
   vault-wide canonical cache, no reset LO, no reopened retired item is ever
   visible to another connection, and an interrupted replay leaves live state
   exactly as it was, so a retry starts from the right lifecycle.
-* **F3**: a rebuild completes the recurrence reconciliation its own learner
+* **The reconciliation**: a rebuild completes the recurrence reconciliation its own learner
   replay made necessary, so the rebuild right after it changes nothing.
-* **F2** (rejected for that stage): the same-second reverse-completion case,
-  pinned as a strict xfail until mvp-0.65 fixed it (the application order).
+* **Same-second order**: the reverse-completion case inside one second,
+  ordered from mvp-0.65 by the application order.
 """
 
 from __future__ import annotations
@@ -113,7 +114,7 @@ def _inject(monkeypatch, paths, *, fail_on: int):
 
 @pytest.mark.durability
 def test_an_interrupted_integration_backfill_replay_publishes_nothing(tmp_path, monkeypatch):
-    """F1 through a direct production caller: the backfill replays the LO
+    """Through a direct production caller: the backfill replays the LO
     outside any umbrella transaction."""
 
     from learnloop.curriculum.integration_backfill import (
@@ -143,7 +144,7 @@ def test_an_interrupted_integration_backfill_replay_publishes_nothing(tmp_path, 
 
 @pytest.mark.durability
 def test_a_retry_after_an_interrupted_direct_replay_keeps_the_lifecycle(tmp_path, monkeypatch):
-    """F1's second half: the inactive flags are read inside the replay's
+    """The second half: the inactive flags are read inside the replay's
     transaction, so an interruption cannot leave the retired item active
     for a retry to snapshot."""
 
@@ -178,7 +179,7 @@ def _answer_at(vault, repository, item_id, *, minutes, points, attempt_id):
 
 
 def test_two_same_second_attempts_committed_in_reverse_id_order_rebuild_to_live(tmp_path):
-    # Fixed at mvp-0.65 (the vault here is at the latest tag): the ledger's order breaks a tie inside one second by
+    # From mvp-0.65 (the vault here is at the latest tag) the ledger's order breaks a tie inside one second by
     # the application sequence apply_attempt reserved. tests/test_same_second_order.py holds the boundaries.
     from learnloop.substrate.rebuild_orchestrator import rebuild_all_derived_state
     from tests.rebuild_equivalence_helpers import _mastery, _vault
@@ -204,14 +205,13 @@ from learnloop.algorithm_versions import (  # noqa: E402
 )
 
 TAG = LATEST_ALGORITHM_VERSION
-# The landing chained the tag after LP-min (a)'s claim fixes (mvp-0.33).
+# The tag comes right after the LP claim fixes (mvp-0.33).
 PREDECESSOR = CLAIM_FIXES_ALGORITHM_VERSION
 
 
 def test_the_successor_is_one_constant_after_its_predecessor():
 
-    # Reader CA2's mvp-0.35 follows it, then the kept replaced claims' mvp-0.36, mobile PR-4's mvp-0.37, the
-    # cold-retry reschedule's mvp-0.38, Reader RW6b's mvp-0.39 and curriculum C1's mvp-0.40 as the latest (all keep it).
+    # Every later tag follows it, up to the latest (all keep it).
     assert REPLAY_LEDGER_ALGORITHM_VERSION == "mvp-0.34" == SUCCESSOR_CHAIN[-54] and SUCCESSOR_CHAIN[-1] == LATEST_ALGORITHM_VERSION == "mvp-0.87"
     assert PREDECESSOR == SUCCESSOR_CHAIN[SUCCESSOR_CHAIN.index(REPLAY_LEDGER_ALGORITHM_VERSION) - 1]
 

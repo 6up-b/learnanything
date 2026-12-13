@@ -1,11 +1,10 @@
-"""The regrade and replay contract mismatch (UX Phase 4 Codex review §8.4).
+"""The regrade and replay contract mismatch.
 
-Fail-first reproductions of the three cases the review recorded, in a split
-vault at the latest algorithm version: ``pi_svd_compute_001`` (``setup`` 2 +
-``result`` 2), its ``result`` criterion raised to 6 points (maximum 8) and
-later lowered. Below the regrade-contract successor an ordinary regrade cited
-no assessment contract and replay took the contract from the FIRST live row
-citing one, so:
+Fail-first reproductions of three cases, in a split vault at the latest
+algorithm version: ``pi_svd_compute_001`` (``setup`` 2 + ``result`` 2), its
+``result`` criterion raised to 6 points (maximum 8) and later lowered. Below
+the regrade-contract successor an ordinary regrade cited no assessment contract
+and replay took the contract from the FIRST live row citing one, so:
 
 1. a model-graded answer regraded above its original maximum could not be
    saved (replay computed correctness 6/4 = 1.5 and the CHECK rolled the

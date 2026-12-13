@@ -1,4 +1,4 @@
-"""Slice 2 T1 §3.3: B1 (Eedi 2024) and B3 (vault replay) on the harness contract."""
+"""The recurrence benchmarks: B1 (Eedi 2024) and B3 (vault replay) on the harness contract."""
 
 from __future__ import annotations
 
@@ -156,7 +156,7 @@ def test_b3_replays_the_vaults_labelled_pairs(tmp_path):
     assert model["recommended_top_k"] is not None
     # A handful of confirmed matches reports a cutoff but recommends none.
     assert model["recommendation_backed"] is False and model["config"][0].startswith("# ")
-    # Review F7: by default B3 measures the serving width (embedding.dimensions),
+    # By default B3 measures the serving width (embedding.dimensions),
     # the production recipe and prefix, and says so.
     assert report["results"]["dims"] == [vault.config.embedding.dimensions] == [16]
     assert model["serving_width"] is True
@@ -206,7 +206,7 @@ def _owner_labels(repository, verdicts=("same",)):
 
 
 def test_b3_measures_the_shortlist_only_on_labels_the_shortlist_did_not_select(tmp_path):
-    """Second review F3: the live and backlog judge only ever see pairs the
+    """The live and backlog judge only ever see pairs the
     shortlist nominated (top-k, above any cutoff), so their verdicts cannot
     measure the shortlist's recall, set its top_k or cutoff, or grade P6.
     They are reported apart; an owner verdict (independent) is measured."""
@@ -236,7 +236,7 @@ def test_b3_measures_the_shortlist_only_on_labels_the_shortlist_did_not_select(t
 
 
 def test_b3_recommends_only_at_the_serving_width_with_its_provenance(tmp_path, monkeypatch):
-    """Review F7: the recommendation is bound to model, width, recipe and
+    """The recommendation is bound to model, width, recipe and
     prefix; the shortlist applies it to matching vectors and refuses others."""
 
     import tomllib
@@ -267,7 +267,7 @@ def test_b3_recommends_only_at_the_serving_width_with_its_provenance(tmp_path, m
 
 
 def test_the_b1_dry_run_prices_a_metered_writer_with_its_tokens(tmp_path):
-    """Review F10: the writer's billing comes from its route; a metered writer's
+    """The writer's billing comes from its route; a metered writer's
     input and output tokens are admitted with the embeddings, and an unknown
     price fails closed."""
 
@@ -304,21 +304,20 @@ def test_suites_register_on_a_harness_registry():
     assert set(SUITES) == {"b1", "b3"}
 
 
-# -- Phase 5a's harness contract (review F6) -------------------------------------------------
+# -- the compare harness's contract -----------------------------------------------------------
 #
-# Phase 5a's ``learnloop embeddings compare`` (ops/embedding_compare.py on
-# slice-a/phase-5a) is not on this branch. ``_FiveACompareRequest`` copies its
-# CompareRequest field for field, and ``_five_a_compare`` follows its
-# run_compare: whole-plan billing looks every planned role up in the role
-# registry (KeyError when unregistered), the context exposes only ``role``,
-# ``caller.call`` and ``vectors``, and nothing has a ``k``. Once 5a merges, the
-# real harness test below runs instead of skipping.
+# ``_FiveACompareRequest`` copies the CompareRequest of ``learnloop embeddings
+# compare`` (ops/embedding_compare.py) field for field, and ``_five_a_compare``
+# follows its run_compare: whole-plan billing looks every planned role up in the
+# role registry (KeyError when unregistered), the context exposes only ``role``,
+# ``caller.call`` and ``vectors``, and nothing has a ``k``. The test after it runs
+# the real harness (and skips only where that module is missing).
 
 
 from dataclasses import dataclass  # noqa: E402
 from pathlib import Path  # noqa: E402
 
-#: slice-a/phase-5a ops/pf_calls.ROLE_TASKS (no diagnosis role of its own).
+#: ops/pf_calls.ROLE_TASKS as this contract copied it (no diagnosis role of its own).
 _FIVE_A_ROLE_TASKS = {
     "skeleton": "pf_generator", "program": "pf_generator", "single_shot": "pf_generator",
     "valid_alternative": "pf_generator", "source": "pf_generator", "closed_book": "pf_closed_book",
@@ -453,7 +452,7 @@ def test_b1_and_b3_run_through_the_real_phase_5a_harness_once_merged(tmp_path):
         assert report["status"] == "complete", report
 
 
-# -- owner batch 2 (2026-10-12): B1 fixes found in the owner's real run ----------------------
+# -- B1 on a real run: the writer's budget and route, blank and malformed output -------------
 
 
 import types  # noqa: E402
@@ -570,8 +569,8 @@ def test_b3_markdown_renders_its_table_on_the_harness(tmp_path):
 
 
 def test_b1_writer_output_budget_defaults_to_the_policy_budget_and_is_planned(tmp_path):
-    """2d: the writer's output budget is configurable, in the plan and the estimate;
-    its default is the shared output-budget policy's (T6 follow-up merge)."""
+    """The writer's output budget is configurable, in the plan and the estimate;
+    its default is the shared output-budget policy's."""
 
     from learnloop.diagnosis.recurrence.benchmarks import b1_prompt, load_eedi, writer_tokens
 
@@ -613,7 +612,7 @@ def test_a_truncated_writer_call_is_a_failed_case_not_a_failed_run(tmp_path):
 
 
 def test_the_openrouter_writer_carries_its_effort_and_budget_and_the_bill_is_the_headline(tmp_path, monkeypatch):
-    """2c and 2d on the owner's path: a configured OpenRouter writer gets the
+    """On the owner's path: a configured OpenRouter writer gets the
     profile's reasoning effort and the writer budget on the wire; the report
     leads with the provider-reported bill and keeps the reservation-based
     "charged" figure as cap accounting; the dry run sees the cache the run wrote."""
@@ -673,7 +672,7 @@ def _writer_checkpoints(repository):
 
 
 def test_a_blank_hypothesis_is_never_checkpointed_and_a_fresh_run_asks_again(tmp_path, monkeypatch):
-    """Codex review F1: a schema-valid but blank hypothesis is one failed case
+    """A schema-valid but blank hypothesis is one failed case
     and is never checkpointed, so a fresh caller (a new run into a new output
     directory, the same vault's checkpoint store) asks the writer again for that
     case only."""
@@ -701,8 +700,8 @@ def test_a_blank_hypothesis_is_never_checkpointed_and_a_fresh_run_asks_again(tmp
 
 
 def test_a_blank_checkpoint_from_earlier_code_is_discarded_and_asked_again(tmp_path, monkeypatch):
-    """Codex review F1: a blank hypothesis checkpointed before the fix no
-    longer validates, so it is discarded and the case is asked again."""
+    """A blank hypothesis already checkpointed does not validate, so it is
+    discarded and the case is asked again."""
 
     paths, _vault, repository = _bench_vault(tmp_path)
     vault = _openrouter_writer(paths, effort=None)
@@ -724,7 +723,7 @@ def test_a_blank_checkpoint_from_earlier_code_is_discarded_and_asked_again(tmp_p
 
 @pytest.mark.parametrize("cap", ["calls", "dollars"])
 def test_malformed_writer_json_is_one_failed_case_under_tight_caps(tmp_path, monkeypatch, cap):
-    """Codex review F2: malformed JSON with finish_reason "stop" is one failed
+    """Malformed JSON with finish_reason "stop" is one failed
     case. It is not retried, so it spends no reservation the plan did not
     admit, the cases after it are still written and the run completes."""
 
@@ -762,7 +761,7 @@ def test_malformed_writer_json_is_one_failed_case_under_tight_caps(tmp_path, mon
 
 
 def test_a_transport_failure_of_the_writer_is_still_retried(tmp_path):
-    """Codex review F2: only invalid output skips the retry; a provider outage
+    """Only invalid output skips the retry; a provider outage
     on one request is retried under the retry cap."""
 
     from learnloop.ai.errors import AIProviderUnavailable

@@ -1,12 +1,11 @@
-"""Re-read safety (docs/reviews/reread-safety.md).
+"""Re-read safety (record: docs/reviews/reread-safety.md).
 
-The GLM-OCR live check on backup copies of the owner's books found that the
-card's "Read it again with text recognition" broke a studied book, whatever
-the engine: E1, the re-read registered whatever sat at the book's path (a
-git-LFS pointer) as a new current revision and the book stopped opening; E2,
-with the right bytes, the new reading dropped or misplaced everything the
-learner had on the old one. Each test here is the report's proposed test for
-one of its "Code changes needed" items 1-5, written to fail before the fix.
+The card's "Read it again with text recognition" must not break a studied
+book, whatever the engine: a re-read that registered whatever sits at the
+book's path (a git-LFS pointer) as a new current revision would leave the book
+unable to open, and a new reading of the right bytes must not drop or misplace
+what the learner had on the old one. Each test was written to fail before the
+guard it holds.
 """
 
 from __future__ import annotations
@@ -69,7 +68,7 @@ from tests.reread_safety_helpers import (  # noqa: F401 - fixtures, used by para
 
 def _confirm_marking(vault, repository, source_id: str, *, clock=None):
     """The card's marking as the owner confirms it: the confirmation shown,
-    then the marking bound to the reading and proposal it showed (F13)."""
+    then the marking bound to the reading and proposal it showed."""
 
     from learnloop.content.pipeline import exam_marking
 
@@ -122,8 +121,8 @@ def test_section_progress_and_the_unit_selection_carry_to_the_new_reading(studie
 
     selection = repo.get_unit_selection("extB")
     assert selection["selected_unit_ids"] == ["h1", "h2", "h3"]
-    # Exam marks never move to another reading (protection redesign): the
-    # re-read is held back whole until the owner marks it.
+    # Exam marks never move to another reading: the re-read is held back
+    # whole until the owner marks it.
     assert selection["exam_use_modes"] == {}
 
 
@@ -135,8 +134,8 @@ def test_held_out_material_stays_withheld_on_the_new_reading(studied):
     exam = exam_material(studied["vault"], repo)
     # The reading the mark was made on: exactly as marked.
     assert exam.is_held_out("extA", "a7") and not exam.covers("extA", "a1")
-    # The re-read has no mark of its own (protection redesign): held back
-    # whole until the owner marks its exam material.
+    # The re-read has no mark of its own: held back whole until the owner
+    # marks its exam material.
     assert "extB" in exam.held_out.extractions and exam.is_held_out("extB", "b1")
     assert UNMARKED_READING in exam.verdict("extB", "b1").reasons
 
@@ -208,7 +207,7 @@ def test_the_guide_and_lo_highlights_survive_with_moved_passages_flagged(studied
 
 
 def test_a_margin_cue_marks_only_a_passage_whose_cited_words_are_there(studied):
-    """RW3a's margin cues come from the Guide's misunderstanding passages: a
+    """Margin cues come from the Guide's misunderstanding passages: a
     passage flagged as reworded (the same place, other words) gets no
     unflagged mark in the margin; the rail shows it flagged."""
 
@@ -223,7 +222,7 @@ def test_a_margin_cue_marks_only_a_passage_whose_cited_words_are_there(studied):
     rail = {p["span_id"]: p for s in plan["sections"] for p in s["suggested_passages"]}
     assert rail["b2"]["anchor"] == "needs_reanchor" and rail["b2"]["learner_signal"] == "recent_misunderstanding"
     # The book has a held-out mark on its first reading, so the re-read is
-    # held back whole until the owner marks it (protection redesign): no cue.
+    # held back whole until the owner marks it: no cue.
     candidates, _held = RCU.cue_candidates(vault, repo, extraction_id="extB", plan=plan)
     assert candidates == []
     _confirm_marking(vault, repo, "src1", clock=studied["clock"])
@@ -233,8 +232,8 @@ def test_a_margin_cue_marks_only_a_passage_whose_cited_words_are_there(studied):
 
 
 def _vault(studied):
-    """The vault as it stands now (RW4e: ``source_object_lists`` reads the
-    role switch and exam protection from it)."""
+    """The vault as it stands now (``source_object_lists`` reads the role
+    switch and exam protection from it)."""
 
     from learnloop.vault.loader import load_vault
 
@@ -313,9 +312,9 @@ def test_the_saved_reading_place_translates_through_the_aliases(studied):
 
 
 def test_source_conflicts_open_the_span_they_cite_never_another_block(studied):
-    """The conflict review's "open in source" read ``span:<id>`` on the
-    revision's latest reading: after a re-read, another block. Each side now
-    opens through the one alias authority."""
+    """The conflict review's "open in source" reading ``span:<id>`` on the
+    revision's latest reading would open another block after a re-read, so
+    each side opens through the one alias authority."""
 
     repo, clock = studied["repo"], studied["clock"]
     repo.insert_source_conflict(
@@ -431,10 +430,9 @@ def test_e1_the_reread_reads_the_stored_original_and_reuses_the_revision(card_bo
 
 
 def test_e1_the_reread_hands_the_import_the_stored_bytes_never_a_store_path(card_book):
-    """GLM-OCR live run (2026-10-14): the originals store's files have no
-    extension, so ``resolve_source`` refuses one as a path. A re-read of a
-    book whose recorded path is the store file (as the live run pointed the
-    copies' books) is handed the stored bytes, checked against the current
+    """The originals store's files have no extension, so ``resolve_source``
+    refuses one as a path. A re-read of a book whose recorded path is the
+    store file is handed the stored bytes, checked against the current
     revision's hash, and its path is never classified again."""
 
     from learnloop.ingest.resolution import UnsupportedSourceError, resolve_source
@@ -444,7 +442,7 @@ def test_e1_the_reread_hands_the_import_the_stored_bytes_never_a_store_path(card
     first = resolve_extraction_id(ctx.repository, source_id)
     store = stored_original_path(root, revision["asset_hash"])
     with pytest.raises(UnsupportedSourceError):
-        resolve_source(str(store))  # the live finding: a store path is no source
+        resolve_source(str(store))  # a store path is no source
     with ctx.repository.connection() as connection:
         connection.execute("UPDATE source_artifacts SET canonical_uri = ? WHERE id = ?", (str(store), source_id))
         connection.commit()
@@ -584,7 +582,7 @@ def test_the_reread_keeps_the_page_scope_and_carries_the_selection(card_book):
     assert selection["selected_unit_ids"] == ["h1", "h2", "h3"]
     assert [row["section_id"] for row in ctx.repository.reader_section_progress_for(new) if row["completed_at"]] == ["h1"]
 
-    # Protection redesign: the held-out mark stays on the reading it was made
+    # The held-out mark stays on the reading it was made
     # on and never moves; the confirmation said so, and the card now asks the
     # owner to mark the new reading, which is held back whole until then.
     from learnloop.content.pipeline.reread import HELD_BACK_PLAN_LINE
@@ -709,7 +707,7 @@ def test_a_glm_reread_of_a_sliced_book_sends_only_its_pages(card_book, monkeypat
     assert uploaded == 26
 
 
-# --- Codex review of the stage (2026-10-14): reproductions, written to fail first ------
+# --- unit ids, signals, citations, saved places, carry-overs: written to fail first ----
 
 
 def _persist_child(repo: Repository, ir: DocumentIR, *, revision_id: str, extraction_id: str, parent: str, clock,
@@ -732,7 +730,7 @@ def _persist_child(repo: Repository, ir: DocumentIR, *, revision_id: str, extrac
 
 
 def test_f1_reused_unit_ids_never_release_a_source_set_exam_scope(exam_book):
-    """F1: the scope's ``u1`` named reading A's Exam unit; the re-read B uses
+    """The scope's ``u1`` named reading A's Exam unit; the re-read B uses
     ``u1`` for Theory. The exam material stays withheld in both readings."""
 
     from learnloop.content.sources.exam_material import exam_material, role_material
@@ -750,7 +748,7 @@ def test_f1_reused_unit_ids_never_release_a_source_set_exam_scope(exam_book):
 
 
 def test_f2_held_out_signals_stay_on_the_passage_they_name_after_a_reread(exam_book):
-    """F2: an exam paper's inventory marks A's ``x1`` held out. After the
+    """An exam paper's inventory marks A's ``x1`` held out. After the
     re-read that passage is B's ``y3``: the held-out partition keeps (A, x1)
     and protects (B, y3), never "(B, x1)"."""
 
@@ -782,7 +780,7 @@ def test_f2_a_held_out_signal_that_matches_nowhere_withholds_the_reading(exam_bo
 
 
 def test_f3_reviewing_a_legacy_citation_after_a_reread_keeps_what_it_cites(studied):
-    """F3: a status-only review copies a citation with no block hash into a
+    """A status-only review copies a citation with no block hash into a
     new version with a new timestamp; it still names the reading it was made on."""
 
     from learnloop.reader import source_objects as SO
@@ -797,8 +795,8 @@ def test_f3_reviewing_a_legacy_citation_after_a_reread_keeps_what_it_cites(studi
     (citations,) = _codes(studied["root"])["source:citation_text_changed"]
     # Both versions' citations of the changed and the gone passage, never "current".
     assert citations.details["by_status"] == {"needs_reanchor": 2, "stale": 2}
-    # A copy a review made before this fix carries the review's time: it is
-    # still read from the first copy's time.
+    # An older review copy that carries the review's time is still read from
+    # the first copy's time.
     review_time = clock.now().strftime("%Y-%m-%dT%H:%M:%SZ")
     with repo.connection() as connection:
         connection.execute(
@@ -847,7 +845,7 @@ def test_f4_a_page_repair_never_becomes_the_next_rereads_scope(card_book):
 
 
 def test_f5_a_legacy_saved_place_with_an_unknown_reading_falls_back_to_the_history(studied):
-    """F5: a bare span id saved before places recorded their reading, on a
+    """A bare span id saved before places recorded their reading, on a
     book read again by an older build (no aliases recorded): its reading is
     unknown, so it is never declared a place on the current reading."""
 
@@ -1025,12 +1023,12 @@ def test_f7_doctor_fix_state_finishes_a_carry_over_left_owed(card_book, monkeypa
     assert reread.carry_owed(repo, source_id) is None
 
 
-# --- Codex re-review of the stage (2026-10-14): reproductions, written to fail first ---
+# --- moved questions, split and merged passages, the open reading: written to fail first ---
 
 
 def _exam_reading_split_units() -> DocumentIR:
     """The re-read reuses ``u1`` for Theory, keeps an "Exam" heading in ``u2``
-    and puts the exam question in a unit of its own (Codex re-review F1)."""
+    and puts the exam question in a unit of its own."""
 
     return _ir({"y0": ("SectionHeader", 2, ["Theory"], "Theory"), "y1": ("Text", 2, ["Theory"], _THEORY),
                 "y2": ("SectionHeader", 1, ["Exam"], "Exam"),
@@ -1042,7 +1040,7 @@ def _exam_reading_split_units() -> DocumentIR:
 
 
 def test_rereview_f1_a_reused_unit_id_with_the_question_moved_out_keeps_it_withheld(exam_book):
-    """F1 (re-review): A's ``u1`` is Exam. B reuses ``u1`` for Theory, keeps an
+    """A's ``u1`` is Exam. B reuses ``u1`` for Theory, keeps an
     "Exam" heading in ``u2`` and moves the question into a Questions unit. A
     matching label is not the same material: the question stays withheld in B."""
 
@@ -1062,8 +1060,7 @@ def test_rereview_f1_a_reused_unit_id_with_the_question_moved_out_keeps_it_withh
 def test_rereview_f1_a_held_out_mark_follows_its_question_not_its_label(exam_book, carried):
     """The same re-read against a held-out mark (rule 3): A marks ``u1`` (Exam)
     held out; B keeps an "Exam" heading and moves the question into a unit of
-    its own. The mark never moves to B, carried over or not (protection
-    redesign): B is held back whole until the owner marks it, and the
+    its own. The mark never moves to B, carried over or not: B is held back whole until the owner marks it, and the
     owner's marking, pre-filled, holds out the unit the question moved to
     while B's Theory becomes usable."""
 
@@ -1093,7 +1090,7 @@ def _paper(texts, extractor: str) -> DocumentIR:
 
 
 def test_rereview_f2_a_held_out_passage_split_in_two_protects_both_halves(paper_book):
-    """F2 (re-review): A's held-out ``x1`` holds two questions; B splits them
+    """A's held-out ``x1`` holds two questions; B splits them
     into ``y1`` and ``y2``. The alias names only ``y1`` (the same place, other
     words); both halves stay held out."""
 
@@ -1137,7 +1134,7 @@ def test_rereview_f2_a_half_moved_past_another_passage_withholds_the_reading(pap
 
 
 def test_rereview_f10_a_place_is_translated_onto_the_reading_the_reader_has_open(studied):
-    """F10 (re-review): the Reader opened B; a third reading C completes before
+    """The Reader opened B; a third reading C completes before
     it asks where a place from A lands. It names the reading it has open, and
     the place lands there, never on C's span ids applied to B."""
 
@@ -1183,9 +1180,9 @@ def test_rereview_f1_a_scope_whose_question_the_reread_reworded_withholds_the_re
 
 @pytest.mark.parametrize("carried", [True, False], ids=["carried", "not_carried"])
 def test_rereview_f2_a_held_out_unit_split_across_units_protects_both_halves(paper_book, carried):
-    """F2 (re-review), rule 3: A marks its unit held out; B splits the unit's
+    """Rule 3: A marks its unit held out; B splits the unit's
     two-question passage and puts the second question in a unit of its own.
-    The mark never moves (protection redesign): B is held back whole until
+    The mark never moves: B is held back whole until
     the owner marks it, and the pre-filled marking holds out both halves
     while B's appendix becomes usable."""
 
@@ -1246,7 +1243,7 @@ def test_rereview_f2_a_long_block_between_the_parts_of_a_split_withholds_the_rea
 def test_rereview_f2_a_held_out_passage_merged_with_its_neighbour_holds_out_the_merged_block(paper_book):
     """A merge: B joins A's held-out question and the unprotected line after
     it into one block. That block holds the question's words: held out, with
-    the rest of B, until the owner marks B (protection redesign)."""
+    the rest of B, until the owner marks B."""
 
     from learnloop.content.sources.exam_material import exam_material
 
@@ -1272,13 +1269,12 @@ def test_rereview_f2_a_held_out_passage_merged_with_its_neighbour_holds_out_the_
     assert not exam.is_held_out("extPA", "x4"), "A exactly as marked"
 
 
-# --- Protection redesign (2026-10-15): the final verify's reproductions, fail first -----
+# --- protection never carries to another reading: written to fail first ---------------
 #
 # Exam and held-out protection never carries to another reading by content,
-# alias or label matching. Each scenario below reproduces one of the final
-# Codex verify's findings (F1 reopened, F2 reopened, F11); on the carrier
-# design (``9b933cc21``) each left an unprotected copy of protected text.
-# Now every reading of a protected book with no protection marked on it is
+# alias or label matching. On a design that carried protection across readings
+# (``9b933cc21``) each scenario below left an unprotected copy of protected text.
+# Every reading of a protected book with no protection marked on it is
 # withheld whole, so no copy anywhere is left unprotected, and the reading
 # the protection was marked on stays protected exactly as marked. Only APIs
 # both designs have are used here, so the same tests ran against both.
@@ -1287,7 +1283,7 @@ def test_rereview_f2_a_held_out_passage_merged_with_its_neighbour_holds_out_the_
 def _r2_readings(repo: Repository, clock) -> None:
     """Revision R2 of the exam book: its first reading B1 keeps the question
     under "Exam"; its re-read B2 keeps the "Exam" heading and moves the
-    question into a "Questions" unit of its own (final verify, F1)."""
+    question into a "Questions" unit of its own."""
 
     _second_revision(repo)
     _persist(repo, _ir({"y0": ("SectionHeader", 1, ["Exam"], "Exam"), "y1": ("Text", 1, ["Exam"], _EXAM_Q),
@@ -1306,9 +1302,9 @@ def _r2_readings(repo: Repository, clock) -> None:
 
 
 def test_redesign_f1_a_moved_question_on_a_new_revisions_reread_is_never_unprotected(exam_book):
-    """Final verify F1 (source-set scope): the scope pins R1 and names A's
+    """Source-set scope: the scope pins R1 and names A's
     Exam unit. R2's B1 keeps the question under "Exam"; B2 moves it into a
-    Questions unit. The carrier protected B2's heading only. Now no copy of
+    Questions unit. A carrier would protect B2's heading only; no copy of
     the question is unprotected anywhere, and A is protected exactly as
     marked (its Theory stays usable)."""
 
@@ -1323,8 +1319,8 @@ def test_redesign_f1_a_moved_question_on_a_new_revisions_reread_is_never_unprote
 
 
 def test_redesign_f1_a_moved_question_under_a_held_out_mark_is_never_unprotected(exam_book):
-    """Final verify F1, the held-out variant: A marks its Exam unit held out.
-    The carrier held out B2's "Exam" heading only. Now no copy of the question
+    """The held-out variant: A marks its Exam unit held out.
+    A carrier would hold out B2's "Exam" heading only; no copy of the question
     is outside the held-out partition, and A's Theory is not held out."""
 
     from learnloop.content.sources.exam_material import exam_material, held_out_partition
@@ -1342,9 +1338,9 @@ def test_redesign_f1_a_moved_question_under_a_held_out_mark_is_never_unprotected
 
 @pytest.mark.parametrize("protection", ["held_out_mark", "exam_scope"])
 def test_redesign_f2_duplicate_and_fragment_copies_are_never_unprotected(paper_book, protection):
-    """Final verify F2: one exact alias (A's x1 to B's y1) counted as complete
-    protection, so the split copies y3 and y4 were released, under a held-out
-    mark and under a source-set exam scope alike. Now B is withheld whole."""
+    """Were one exact alias (A's x1 to B's y1) to count as complete
+    protection, the split copies y3 and y4 would be released, under a held-out
+    mark and under a source-set exam scope alike. B is withheld whole."""
 
     from learnloop.content.sources.exam_material import exam_material, held_out_partition
 
@@ -1371,12 +1367,12 @@ _NOTES = "Notes: show every step of your working, and state each rule you use."
 
 
 def test_redesign_f11_operators_are_never_erased_into_a_release(paper_book):
-    """Final verify F11: A holds out "Solve x+1=2. Solve x-1=2."; its "Solve
+    """A holds out "Solve x+1=2. Solve x-1=2."; its "Solve
     x*1=2." is not held out. B re-segments: "Solve x+1=2. Solve x*1=2.", the
-    unchanged notes, then "Solve x-1=2.". Both combined passages normalised
-    to the same letters and digits, so the carrier verified b1 and released
-    b3: the Reader's refusal predicate returned nothing for it and an item
-    made from it was not held out. Now B is withheld whole."""
+    unchanged notes, then "Solve x-1=2.". Both combined passages normalise
+    to the same letters and digits, so a carrier would verify b1 and release
+    b3 (the Reader's refusal predicate returning nothing for it, an item made
+    from it not held out). B is withheld whole."""
 
     from types import SimpleNamespace
 
