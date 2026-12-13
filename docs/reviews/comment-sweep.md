@@ -3957,3 +3957,254 @@ support"), then this record. No vault note was
 regenerated (the landing does that). The tooling (`commit.sh` with `BASE=1d282203cc`, `show.py`, `tally.py`,
 `strscan*.py`, `chk.sh`, `kept.py`, the edit scripts under `specs/`, `runseq.sh`, the run lists and logs) is in
 `~/.cache/learnloop-csweep/v/`.
+
+## Wave W
+
+Scope: the third batch of `test_*.py` files, at base `1d282203cc` (origin/main; the branch is stacked on wave V's
+record, `16f329e6ed`, and none of these files changed in between), in the order of
+`~/.cache/learnloop-csweep/w/order.list`: from `tests/test_ih6_workbench_open_item.py` to
+`tests/test_mobile_v4_codex_review.py` (221 files, every one read; 166 edited). The method, the proofs and the
+decisions are waves O's, P's, T's and V's (tooling copied to `~/.cache/learnloop-csweep/w/`, base `1d282203cc`): no
+name changed (files, functions, fixtures, classes, markers and parametrize ids keep their stage ids:
+`test_intent_fix_round4.py`, `test_mcp_c1a_review.py`, `test_lesson_steps_ls2.py`, `test_ls2_8_...`,
+`test_rr_f4_...`, `test_t1_...`, `test_r2_verify_f7_...`, `test_rw4b_defines_no_second_service_function`), and no
+string literal that is data changed.
+
+### What was checked before editing
+
+`show.py` flagged 35 of the 221 files for `__file__`, `getsource`, `__doc__`, `BaseModel` or `model_json_schema`.
+Every hit reads `src/`, `scripts/`, `migrations/`, `apps/learnloop-mobile/` (the phone contract, `retryPolicy.json`,
+`http.ts`), a golden under `tests/goldens/` or a review record under `docs/reviews/` (`test_lesson_weight_fit_*.py`
+read `algorithm-mvp-0.72.md`), never a test file's own text: the `getsource` calls in
+`test_ih_lesson_candidate_after_cold_miss.py`, `test_intent_orchestrator_rulings.py`,
+`test_learner_blindness_relax_codex_review.py`, `test_mcp_c1a_landing.py` and `test_mcp_c1a_narrow.py` read `src/`
+modules; `test_kill_switches.py` and `test_learner_read_model_pinning.py` walk config and read-model classes, and
+`test_mcp_c1a_narrow.py`'s `model_json_schema` is `ContextOut`'s (`src/`). Only `test_local_index.py` has a
+`__main__`-like word, and it is an import name in a list (`"argparse"`), not a main. Across `tests/` and `scripts/` the
+readers of test files are the ones waves T and V listed, plus one: `test_architecture.py`'s
+`test_legacy_codex_namespace_is_not_referenced` reads every line under `tests/` for the dotted names of the retired
+codex and services packages, so no rewrite may write them (none does). `test_notes_never_read.py` greps test files for
+the retired notes adapter's identifiers; no rewrite names one.
+
+### Files touched
+
+At the base, by the tally's rule (`tally.py` with `BASE=1d282203cc`):
+
+| Group (commit) | Files | Edited | Flagged blocks | Rewritten or deleted | Kept |
+|---|---|---|---|---|---|
+| `test_ih6_workbench_open_item` to `test_inventory_runner_mailbox` (`b2cef786f7`) | 59 | 40 | 233 | 182 | 51 |
+| `test_irt_difficulty` to `test_lesson_answer_turns` (`49c2a782a9`) | 51 | 39 | 253 | 201 | 52 |
+| `test_lesson_close_keeps_saved_answer` to `test_longform_trace` (`a01c130d7b`, and `e0e25f4805`) | 43 | 30 | 220 | 164 | 56 |
+| `test_lp_claim_fixes` to `test_missing_vocabulary_notes` (`e182301547`, and `e0e25f4805`) | 38 | 31 | 194 | 166 | 28 |
+| `test_mobile_allowlist` to `test_mobile_v4_codex_review` (`a125d6618c`) | 30 | 26 | 252 | 194 | 58 |
+| all | 221 | 166 | 1,152 | 907 | 245 |
+
+Of the 245 kept blocks, 71 are `# noqa` directives. One block was deleted outright: an orphan
+`#: The predecessor: the newest tag below the intent successor on this branch.` in `test_intent_codex_rereview.py`,
+which named no constant (none follows it). The bare-id banners (`# -- F1 ---`, `# -- R1 (F6) ---`, `# -- LS2-3: ...`,
+`# -- G3: the allowlist ---`, `# -- Codex review (2026-10-27): ... ---`) were given the name of what their section tests
+(`malformed protection metadata fails closed`, `a phone write revalidates the session it pinned`, `a view while another
+process holds the lock`, `the allowlist`). A banner keeps its original width; a few were 121 or 122 characters at the
+base and stay so. The 55 files read and not edited are listed in `~/.cache/learnloop-csweep/w/unedited.list`: 34 had no
+flagged block, and the rest hold only directives, bug-ledger rows (`K1-1`, `K1-3`, `K1-4`, `K1-6`, `K1-9`, `D-46`),
+the successor and predecessor, version tags, the vault's owner, "review" as an FSRS or registry review, and "Today's"
+as the screen.
+
+### Kinds of rewrite
+
+- The review-regression files (`test_intent_codex_review.py`, `test_intent_codex_rereview.py`, the four
+  `test_intent_fix_round*.py`, `test_intent_orchestrator_rulings.py`, `test_learner_text_gaps_review.py` and
+  `_rereview.py`, `test_lp_claim_fixes_review.py` and `_rereview.py`, `test_library_ask_review.py`,
+  `test_library_exercises.py`, `test_mcp_c1a_review.py` and `_narrow.py`, `test_manim_*`, the `test_mobile_v2_*` and
+  `test_mobile_v3_*` review files and `test_mobile_v4_codex_review.py`) lose the finding ids (`F1`-`F22`), the
+  orchestrator's ruling ids (`R1`-`R5`), the verify, review and landing labels, the Codex job ids, the fix rounds,
+  "Sol's reproduction" and "Codex's reproduction". Each docstring keeps the defect it guards against, introduced as
+  "The defect:" where the text was a past-tense account, and the rule that fixed it as "The rule:" where an
+  orchestrator ruling stated it. The module docstrings keep the pointer to the review record under `docs/reviews/`
+  (with its section name: "Re-review", "Final verify", "Open items", "Review fix round") and the commits the
+  reproductions ran against (`a220306fb`, `bbb0b05d3`, `8e0ca1875`, `1a8128254`, `1846cef39`, `b08eea05a`,
+  `32040fcbc`, `34527fa13`, `4493140a2`, `f6c6c73b8`, `223d27ef2`, `26dc3da33..e0fdfef36`).
+- Stage ids name the feature: IH0-IH7 (the instruct hand-off's prefetch, the lesson contest, the learner's options,
+  the open workbench, the diagnosis-led lesson sources), Daily-loop DL2 (intent), KM2-KM5 (the canonical facet state,
+  the blueprint projections, the mechanism taxonomy, the shadow gates), LP-min (a) (the claim fixes), RW1a-RW7a, RW5d
+  P1-P5, CA1-CA6 and RD3-RD10 (the Reader workbench's inquiry, cues, scratchpad, library ask, exercises, kept
+  comparisons, reading paths, figures, Show me, the desks), C0a-C5 (the deliverable curriculum, the learner's notes),
+  TE1-TE8a (the Teacher), LS1-LS4 (lesson steps in the background: the step lists in the module docstrings lose their
+  `LS2-1:` labels, which the test names keep), C1a and R2a/R2c (the chat frontend's read model, the router's card, the
+  teach-back summaries), Mobile M2a and "mobile v2 stage V1-V4" (the phone host), A1/B2/Meas §3.A2 (structural repair
+  selection, transition events, laddered stems), router R0/R1/RO5, Slice 2 T1/T6/T7 and Plan-first transport T1.
+- Spec sections (`§7.5`, `§10.2`, `§5.8.3`), gate ids (`G2`-`G61`, `G-SM26`, `G-H13`), decision, question and
+  journey ids (`D3`, `D20`, `Q12`-`Q16`, `J1`-`J16`), plan items ("plan item 6.4"), standing-constraint numbers, "owner
+  decision 2026-10-14", "Owner rule 2026-10-13", "owner principle 2026-11-01", "followups-nov1c C (C2 ruling R5)",
+  "Follow-ups Nov 2 (c)", the UX audit's walk references ("UX journey audit part 4, UX-135 (lesson-r4-base #114)")
+  and "(spec D20)" went.
+- Examples:
+  - `test_ih_lesson_candidate_after_cold_miss.py`: the module quoted the owner's decision verbatim ("cold_failing can
+    be from 1 severe bayesian surprise ... This is something for the action router/diagnosis/teacher ensemble to
+    decide"); it now says: "One cold retrieval failure with a severe surprise, two with a mild one, or none at all
+    when the failures were trivial arithmetic: which of these makes a topic need a lesson is for the router, the
+    diagnosis and the teacher to decide, not a fixed rule."
+  - `test_intent_fix_round4.py`: "F13 (High): an assisted reconstruction ... satisfied a "Check once". R1:
+    ``on_your_own`` is the activity policy's canonical assistance classification." is "An assisted reconstruction
+    ... satisfied a "Check once". The rule: ``on_your_own`` is the activity policy's canonical assistance
+    classification."
+  - `test_instrument_servability_journeys.py` and `test_instrument_serving.py`: "WHAT THESE USED TO ASSERT, AND WHY
+    THEY NOW ASSERT THE OPPOSITE ... The renderer landed" (with the Stage 6 review and plan item 6.4) is a present-tense
+    account: serving an error hunt or a laddered-stem part without its stimulus is a silent failure, the presentation
+    carries the stimulus, so the predicate has no arm for either class and every route must deliver them; "the
+    pairing the Stage 6 review found half-done" is "a refusal applied at some boundaries and not others lets the class
+    through the rest".
+  - `test_inventory_output_allowance.py`: "UX-1 ... Two persona walks added the sample chapter as a web page and got
+    ..." is "A sample chapter added as a web page could end in ...", and "The rule now ... Since UX-13 a window is
+    kept up to its ceiling" is "The rule: ... A window is kept up to its ceiling".
+  - `test_lesson_list_positions.py`: "The first version of the marker change stripped them from the choices too ...
+    "True [S8]" was saved, bound and graded as "True"" is "Stripping the markers from the choices too would change
+    answers ...: "True [S8]" would be saved, bound and graded as "True"".
+  - `test_judge_routes.py`: "Every judge (and a task from each writer) main had written through 174: M2's split, T4's
+    leak/reveal flags, T5's same_concept, 5a's PF roles, the Phase 3 families, T8's zero-data arm ..." is checked
+    against the tuple below it and reads "... written through migration 174: same_cause's diagnoser and learner card,
+    the leak and reveal flags, same_concept, the PF roles, the families, the zero-data probability arm, the practice
+    index and placement."
+  - `test_migrations.py`: "F6 regression: migration 092 rebuilt source_exposure_events ... but had omitted the two
+    indexes ...; 092 now recreates them and 097 backfills already-migrated vaults" is "Migration 092 rebuilds
+    source_exposure_events via temp-then-rename and recreates the two indexes 049/052/058 create; 097 backfills vaults
+    migrated through 092 before it recreated them" (`migrations/097_*.sql`'s header says so).
+  - `test_mobile_allowlist.py`: each group's banner comment ("Reader workbench RW4b (spec_reader_workbench_v1 §7.4):
+    ... (fix round 4, R1) ... R2"; "Reader CA1 ... (no phone RPC in v1, D20; showing the crop on the phone is CA7, an
+    owner decision)") names the feature and what it adds; the constants keep their names (`READER_RW4B_RPCS`,
+    `ROUTER_R0_SETTINGS_RPCS`), and a comment that pointed at another group by stage now names its constant ("pinned
+    in READER_RD7_RPCS below").
+- Comments naming the owner's vaults or machine say "a vault" or "a real vault": `test_intent_recall_targets.py`
+  ("arxiv_v2 at the floor"; "The owner's working vaults"), `test_mobile_v4_codex_review.py` ("Found by the landing's
+  smoke on the owner's arxiv_v2 copy"), `test_learner_read_model_pinning.py` ("since S0") and
+  `test_lp_claim_fixes.py` ("the landing's owner lane" is "as an owner vault's does").
+
+### Stale claims fixed
+
+- `test_intent_codex_rereview.py` (two chains), `test_learner_report_superseded.py`, `test_lp_claim_fixes.py`:
+  "(the latest)" beside mvp-0.37 and mvp-0.40, where each test asserts the latest is mvp-0.87, now say every later tag
+  up to the latest keeps it; `test_mobile_v3_successor.py`'s list up to mvp-0.57 likewise.
+- `test_learner_notes_vault_origin_migration.py`: "The head is teacher TE1's 234 (rebuilt from this 233 head with only
+  234 applied)" is "The head fixture is past 233 and holds it" (the test asserts 233 is applied, not the number).
+- `test_mcp_tools.py`: "R2a's LearnerStateCardV1 (not on main yet) can adopt this read model" (the card is
+  `daily_plan.router_card`'s) is "The router's LearnerStateCardV1 could adopt this read model".
+- `test_mcp_c1a_narrow.py`: "(the hook for the "diagnosis input provenance" stage; nothing records one yet)":
+  `learner_context.default_provenance` reads the recorded ones, so it is "(the hook through which recorded provenance
+  releases a text)".
+- `test_intent_fix_round5.py`: the module described its round's behaviour ("a refused check stays in the pool, so the
+  frame refuses it and names the refusal on the ``plan_block`` row"), which the next round replaced with the one check
+  gate before selection (the file's own later docstring says so); it now describes the gate and the
+  `refused_candidates` record the tests assert.
+- `test_lesson_steps_ls2_census.py`: "a writer whose hold a later stage adds, with that stage named" is "a writer in
+  ``LATER``, with what will add its hold" (`LATER` is empty).
+- `test_intent_recall_targets.py`: the pointer `docs/reviews/refactor-floor-2-design.md §8` keeps the record and drops
+  the section, which that record does not have (it ends at §6).
+- `test_kill_switches.py`: `refactor-floor-2-design.md §2.5, step F4` names the section ("Kill switches at or below the
+  new floor") and drops the step.
+
+### What was kept, and why
+
+- `# noqa` directives (71 blocks).
+- Ledger row pointers, checked against `docs/reviews/refactor-bug-ledger.md`: `D-15`, `D-17`, `D-46`, `MP-26`, `K5-8`,
+  `K1-1`, `K1-3`, `K1-4`, `K1-6`, `K1-9`, `K6-2`, `K6-5`, `FR3-4`, `FR3-17`, `FR3-22`, `FR3-23`, `R4-S1`, `R4-S8`,
+  `G2-R37`, `WF-R11`, `UX-122`, `UX-123`, `UX-124`, `UX-186`, and `L42-R5` to `L42-R26`; a docstring that began
+  "Review round 3, FR3-22 (class 4, atomic doors; ...)" keeps "ledger FR3-22".
+- Names the code uses: the phone allowlist's milestone labels `M2`, `V2`, `V3`, `V4`, `IH0`, `IH3`, `LF`, `WB3`
+  (`MobileMethod.milestone`; `test_mobile_rpc.py` asserts the set), `B1` and `B3` (the precheck's report lines),
+  `DL1` (`READING_RULE_DL1`, the `dl1_pair` policy), `Tier 1` (`DECIDER_TIER1_*`), `E1` (the
+  `experiments/contextual_embeddings/e1` package), `PF-a`, `A9` and `A19` (identity pin ids), the rung `H3`, the
+  `C4 history` (the joint grader's earlier answers, as `tests/joint_grading_helpers.py` names it), the constants
+  named after stages (`READER_RW4A_RPCS`, `*_ADDED_OBJECTS`, `TE1_ADDED_OBJECTS`, `M2A_ADDED_OBJECTS`), and the
+  "owner-copy procedure" (a section of `algorithm-mvp-0.72.md`).
+- Version tags and migration numbers, the predecessor and successor, record pointers under `docs/reviews/`, the
+  playbook's named "2026-10-17 rule" (`docs/algorithm-change-playbook.md`, "Recorded rule, 2026-10-17"), ADR-017 and
+  ADR-019, and the commits a reproduction stood at.
+- Dates that are a test's own data (`test_ih_lesson_candidate_after_cold_miss.py`'s "On Nov 8, a check on it wasn't
+  fully right." as the expected reason format).
+- The vault's owner (the owner's verdict, edit, switches, write), `owner_kind`, "Codex" as a provider, "review" as an
+  FSRS or registry review, "today's" as the current day or the screen, "no longer" for a state change inside a test,
+  and "exactly as" for an invariant.
+
+### Where I was unsure
+
+- `test_learner_blindness_relax_codex_review.py` (module, and line 231's trailing comment): "both RW1c switches off" is
+  "both Reader tutor switches off"; which two switches the helper leaves off was not traced.
+- `test_lessons_teach_me_and_reason.py`: "keeps IH3's shape" is "keeps its shape"; "or IH7 reads" is "or a lesson's
+  diagnosis-led sources read".
+- `test_integration_daily_loop_field.py`: "F1 changed the outcome view and the map's untested state" is "The outcome
+  view and the map's untested state show such a card without taking it as evidence" (read from the test's own comment
+  on the map, not from the outcome view's code).
+- `test_learner_text_gaps_composition.py`: "composed with what merged before them" is "composed with the features
+  around them".
+- `test_menu_elsewhere_and_proposals.py`: "the pad proposals RD4 deferred" is "the pad proposals beyond passage links".
+- `test_mcp_c1a_landing.py`: "R2c's summaries" is "the teach-back summaries" (the file imports the teach-back module and
+  its docstring describes a teach-back summary).
+- `test_minimal_repair_selection_a1.py`: "Before v2 the rank was ..." is "The v1 rank was ...", reading v1 and v2 as the
+  selection's own version labels.
+- `test_mobile_allowlist.py`: "the E1 line" and "the E1 repair" are "the line for a current revision with no completed
+  reading" and "the repair for" that state, from `docs/reviews/reread-safety.md`'s item 1.
+- `test_lp_claim_fixes.py`: "(the stage record runs them with the fixes forced off)" names the record,
+  `docs/reviews/lp-min-claim-fixes.md` (its "Fail-first run" paragraph says so).
+- `test_mobile_v2_landing_fixes.py`, `test_mobile_v2_review_fixes.py`, `test_mobile_v2_rereview_fixes.py`,
+  `test_mobile_v3_codex_review.py`, `test_mcp_c1a_review.py`: the bare-id banners' new names are taken from the
+  module docstrings' bullets for the same id, not from each section's tests one by one.
+
+### Data strings left for the follow-up
+
+- `test_ih6_workbench_open_item.py:605`, `test_ih7_lesson_sources_follow_diagnosis.py:726`: `"IH6"`, `"IH7"` asserted
+  in the parameter registry's rationale text (`src/`'s).
+- `test_kill_switches.py:28`, `:113`, `:121`: reasons in the kept-because table ("went in D7", "D7's removal batches
+  shrink this list", "retired with its gates in the floor's F4 step, after the owner's vault report").
+- `test_lesson_steps_ls2_census.py:55`-`57`, `:84`: the census tables' reasons ("§7.5", "§5.4", "LS6's census").
+- `test_intent_recall_targets.py`: the strict xfail's reason ("MP-26: at the floor the copies are re-derived under
+  K5-8, ..."; ledger ids, harmless).
+- The test names and file names that carry stage, finding and round ids (listed above): node ids, kept.
+
+### Proof and tests
+
+Proof (`python3 proof.py 1d282203cc` over every file changed since wave V's record, after the last group's commit and
+its follow-up):
+
+    proof: 166/166 files comment/docstring-only vs 1d282203cc
+
+The only files changed since `16f329e6ed` are those 166 `test_*.py` files, all from the order list; `ruff check` on
+each commit's files: "All checks passed!" (`commit.sh`). Each added line was checked for the 120-character limit and
+for a closing-quote line added or removed (`chk.sh`). The edits were exact replacements read back after each batch;
+the one paragraph helper (`specs/rw.py`, rewritten from wave V's `para.py`) pulled a module docstring's closing quotes
+onto its last text line on its first use (`test_lesson_steps_ls4.py`); `chk.sh` caught it, the quotes went back on
+their own line and the helper was changed to stop before a closing-quote line. A replacement that ended mid-line
+joined two docstring lines in `test_learner_report_superseded.py` and `test_learner_text_gaps_rereview.py`; both were
+caught by `chk.sh` and rewrapped before the commit. In `test_mobile_rpc.py` and `test_mobile_phone_contract.py` a
+first rewrite dropped the allowlist's milestone labels `LF`, `WB3` and `IH3`; they went back before the commit when the
+string scan showed them as the code's values.
+
+Tests: the edited files themselves, at most 20 per run, `-n 2`, `-m "not arc_close"`, in a 4 GB scope
+(`MemoryMax=4G`, `MemorySwapMax=1G`), one run at a time (`runseq.sh`), on committed code;
+`test_lesson_steps_ls2_census.py`, `test_architecture.py` and `test_identity_pins.py` alone.
+
+- group 1 (40 edited files, two runs): "379 passed in 92.50s"; "343 passed, 3 skipped in 69.78s";
+- group 2 (39): "241 passed in 28.59s"; "261 passed, 11 skipped, 2 warnings in 44.36s" (the warnings are
+  multiprocessing's fork-in-a-threaded-process notice);
+- group 3 (30, `test_lesson_steps_ls2_census.py` alone): "228 passed, 1 xfailed, 1 warning in 94.94s"; "191 passed in
+  177.37s"; the census alone: "9 passed in 24.21s";
+- group 4 (31): "275 passed, 3 skipped in 36.98s"; "243 passed, 2 skipped in 30.19s";
+- group 5 (26): "693 passed in 151.52s"; "110 passed in 159.55s";
+- the tests that read test files' text or imports (`test_test_layout.py`, `test_notes_never_read.py`,
+  `test_sqlite_file_copies.py`, `test_structure_ratchets.py`, `test_public_tip_guards.py`,
+  `test_affected_tests.py`): "42 passed in 43.31s"; `test_architecture.py` alone: "18 passed in 28.17s";
+  `test_identity_pins.py` alone: "376 passed in 17.88s";
+- after the follow-up commit, its four files again: "121 passed in 37.20s";
+- in all, 3,530 passed, 1 xfailed (strict, expected), 19 skipped, nothing failed.
+
+### Where wave W stopped
+
+All 221 files of `~/.cache/learnloop-csweep/w/order.list` are handled; the last is
+`tests/test_mobile_v4_codex_review.py`. Commits: `b2cef786f7`, `49c2a782a9`, `a01c130d7b`, `e182301547`,
+`a125d6618c`, `e0e25f4805` (a follow-up: a banner in `test_library_exercises.py` the third group missed,
+`test_mcp_c1a_review.py`'s "C4 history" restored after the fourth group had made it "a nested history", and the
+module titles of `test_learner_blindness_relax_codex_review.py` ("Codex review fixes") and
+`test_mobile_v2_landing_fixes.py` ("the last check before landing"), found by scanning the rewritten blocks that still
+matched the patterns), then this
+record. No vault note was regenerated (the landing does that). The tooling (`commit.sh` with `BASE=1d282203cc`,
+`show.py`, `tally.py`, `strscan*.py`, `chk.sh`, `kept.py`, the edit scripts under `specs/`, `runseq.sh`, the run lists
+and logs) is in `~/.cache/learnloop-csweep/w/`.
