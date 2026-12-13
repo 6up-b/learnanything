@@ -12,9 +12,12 @@ take the design's defaults; Q6 (recording what ended a check before its answer) 
 - **The debug payload's keys: yes, for the attempts in two goldens.** `tests/test_grade_application_golden.py`
   (`tests/goldens/grade_application/history.json`) records every field of every `AttemptApplication`, its
   `attempt_debug_payload` whole, live and after a rebuild; `tests/test_diagnosis_journey_golden.py`
-  (`tests/fixtures/diagnosis_journey_golden.json`) dumps attempts' debug payloads too. The shadow rebuild compares
-  `attempt_debug_payloads.payload_json` whole (`substrate/shadow_rebuild.py`, the `answer_details` projection), and the
-  replay rewrites that payload from the replayed draft (`substrate/replay.py`).
+  (`tests/fixtures/diagnosis_journey_golden.json`) dumps attempts' debug payloads too. The replay rewrites that payload
+  from the replayed draft (`substrate/replay.py`). `substrate/shadow_rebuild.py` has an `answer_details` projection
+  that compares `attempt_debug_payloads.payload_json` whole, but only in a snapshot taken with
+  `include_calibration_effects=True` (an atomic import's before/after report); a default shadow rebuild compares
+  mastery, facets and schedules only. (Corrected after Step 0: I first wrote that the shadow rebuild compares the
+  payload whole by default.)
 - **None of the attempts those goldens hold is primed by the door's rule.** Every one has
   `auto_primed_reveal_total: null` (88 in the grade-application golden, 48 in the diagnosis journey); the golden's
   "primed" attempt is primed by the learner. The new keys are written only where the door's rule primes, as
@@ -28,9 +31,9 @@ take the design's defaults; Q6 (recording what ended a check before its answer) 
   draft fields from those dumps has no object; nothing needed excluding.
 - **Decision (agreed with the orchestrator):** the recording stays on the attempt's debug payload. The fallback (facts
   only in the submit response) would have applied only if a golden, replay or rebuild-equivalence check moved; none
-  did. A test was added that would have caught a move: a door-primed attempt's new keys survive a rebuild verbatim and
-  the shadow rebuild's payload comparison finds no difference
-  (`test_replay_carries_the_recorded_priming_facts_verbatim`).
+  did. A test was added that would have caught a move: a door-primed attempt's payload, read through that
+  `answer_details` projection, is equal whole before and after a rebuild, with the new keys present
+  (`test_replay_carries_the_recorded_priming_facts_verbatim`; checked to fail with the replay carry removed).
 
 Baseline before any change: `test_grade_application_golden.py`, `test_diagnosis_journey_golden.py`,
 `test_rebuild_equivalence.py`, `test_replay.py`, `test_shadow_rebuild.py`, `test_reveal_verdicts.py`: 124 passed.
@@ -88,4 +91,151 @@ every production module there.
 
 ## Built
 
-(Filled in below as each part landed.)
+Against each item of §9 Stage 1:
+
+- **`learnloop/lesson_replies.py`** (new, top level). `opened_through` and `not_opened` hold the whole definition
+  (instants, milliseconds kept, a display's whole second read as its start so a tie in it is opened); `opening` is the
+  one reader (capability, then the lesson's foreground intervals); `new_reply` reads the latest display turn from the
+  end. `DISPLAY_ACTIONS` / `is_display` are the list above; `lesson_capabilities` holds the predicate the teacher's
+  contracts now call. One precision decision beyond §3.1: a whole-second instant *asked about* (the decision's `at`,
+  which the clock truncates) is read as the end of its second, so an interval begun within the decision's own second
+  counts; this errs toward "opened" like the display rule.
+- **`learnloop/attempts/lesson_priming.py`** (new). `decided_by`, `sufficient`, `unopened_rows`, `door_fact` (pure);
+  `at_door`, `refusal_decided`, `sufficient_alone` (read the openings; a failure gives `unknown`, keeps the words, or
+  shows nothing); `payload_facts` / `replayed_facts` / `recorded_lesson_reply_primed` for the record. One refinement
+  of §4.2's `unknown`: when removing the unopened rows of judged lessons already un-primes the answer it is `decided`
+  even if a lesson that records no intervals also has rows among the counted ones (removing more rows can only lower
+  the total); `unknown` only when it still primes and such a lesson is present.
+- **The recording in `auto_primed_draft`**: where the rule primes, the draft gets `auto_primed_reveal_ids` (the ids
+  of `exposure.counted`), `lesson_reply_priming` and `lesson_reply_read_at`; the debug payload gets them beside
+  `auto_primed_reveal_total`, only then (`{"outcome": …, "lessons": […]}` objects, so a later stage can add fields).
+  The door's record stands through the application (its second call returns at once on the primed draft).
+- **Beside `primed_if_exposed`**: when the answer's reads find its generated check exposed and the learner did not
+  prime the draft, the application records `delayed_priming` from `delayed_check_exposure.answer_lesson_priming`.
+- **Replay carry**: the replay draft reads the four keys back from the recorded payload (`replayed_facts`), as it reads
+  `auto_primed_reveal_total`.
+- **The event-free delayed evaluation**, shaped as the orchestrator asked: `exposure_reading` in
+  `attempts/delayed_check_exposure.py`, beside `answer_provenance`, one reading that returns every branch of the rule
+  (own item; topic sum with its total; after the close; another lesson checked the topic), each with what it counted,
+  every branch that holds, the other lessons' check ids, the verdict ids applied, and `at`/`since`/`lesson_end`, with
+  `leave_out` (rows) and `leave_out_checks` (checks). Its first holding branch is `topic_exposure`'s reason (tested on
+  seven fixtures). `topic_exposure` and `answer_provenance` are byte-for-byte unchanged. It is not wired into the
+  worker, a door, the serving build or a screen.
+- **`lesson.open_lessons.new_reply`**: computed in `teacher.service.open_lessons` (`newReply` on the wire, both
+  shapes, since `versioned` camel-cases); the handler forces it false for a held lesson after both protection layers;
+  null on the desktop when the lesson is not judged, false on the phone then.
+- **`get_practice_item.lessonReplyLine`** (session serves only) and **`practice.lesson_reply_line`** (read-only;
+  `practiceItemId`, optional `sessionId`), both through `learnloop_sidecar/lesson_reply_line.py`. Excluded screens:
+  an assessment hold (exam items, a lesson's delayed check), teach-back, the day's randomized check (`noHelp`), a cold
+  Check once, an open cold follow-up. Diagnostic short checks and a lesson's quick questions are served by other doors,
+  which carry no line.
+- **The reworded server sentences**: `intent.checks.LESSON_REPLY_PRACTICE_BANNER` replaces `PRACTICE_BANNER` on the
+  serve, and `queue.LESSON_REPLY_WITHDRAWN_MESSAGE` replaces the withdrawn cold follow-up's "you've seen this answer"
+  message, both chosen by the serve's shell (`practice._say_lesson_reply`) only when the line is true; `decide` is
+  untouched. When a sentence was reworded `lessonReplyLine` is still true: the client shows the quiet line only where no
+  reworded server sentence is on screen (the desktop shows the intent banner but not the eligibility message; the
+  phone shows both). That is Stage 2's and 3's to render.
+- **`feedback_bundle.lesson_reply_primed`** (`lessonReplyPrimed` on the wire), from the recorded facts: every recorded
+  route `decided`, at least one recorded. Kept in a held attempt's projection.
+- **The refusal words**: `cold_outcomes.LESSON_REPLY_REFUSAL`, said in place of a refusal before grading
+  (`cold_check_primed`, at the door) when `decided_by` holds on the refusal's own inputs; never on a resend of a
+  submission already admitted (`cold_outcomes.resent()`, a new flag on the tracker). Words only.
+
+## Tests
+
+`tests/test_lesson_replies.py` (13) and `tests/test_lesson_reply_priming.py` (29), helpers in
+`tests/lesson_replies_helpers.py`. Every test §9 names, all passing:
+
+| §9 test | |
+|---|---|
+| `test_an_interval_ending_inside_the_replys_second_counts_as_opened`, `…_just_before_the_replys_second_does_not` | pass |
+| `test_an_idle_or_hidden_interval_never_opens_a_lesson`, `test_an_interval_starting_after_the_moment_proves_nothing` | pass |
+| `test_stamps_are_compared_as_instants_not_as_text` | pass |
+| `test_an_older_lesson_is_judged_through_its_accepted_turns_capabilities`, `test_a_lesson_without_episodes_is_not_judged` | pass |
+| `test_priming_that_unopened_rows_alone_tipped_is_recorded_decided`, `test_priming_that_holds_without_them_is_recorded_not_decided` | pass |
+| `test_a_draft_the_learner_primed_records_nothing` | pass |
+| `test_the_door_records_the_counted_ids_and_the_application_keeps_them_when_the_door_primed` | pass |
+| `test_rows_arriving_during_grading_never_change_what_the_door_recorded` | pass |
+| `test_a_failed_opening_read_records_unknown_and_the_answer_is_still_recorded` | pass |
+| `test_a_delayed_answer_found_exposed_by_an_unopened_reply_on_a_sibling_item_is_recorded_decided` | pass |
+| `test_the_committing_lessons_display_on_the_checks_own_item_counts_and_its_topic_displays_do_not` | pass |
+| `test_an_answer_on_a_check_an_earlier_event_ended_records_unknown` | pass |
+| `test_answer_provenance_is_unchanged_for_every_existing_caller` | pass |
+| `test_replay_carries_the_recorded_priming_facts_verbatim` (and the rebuild-equivalence tests unchanged) | pass |
+| `test_a_held_lesson_never_reports_a_new_reply_to_the_desktop_or_the_phone` | pass |
+| `test_the_practice_line_needs_unopened_rows_sufficient_alone` | pass |
+| `test_a_pending_tutor_verdict_cannot_make_the_practice_line_appear` (lesson 0.2 + tutor 0.2: no line) | pass |
+| `test_no_practice_line_for_a_held_lesson_an_exam_a_short_check_or_the_randomized_check` | pass |
+| `test_the_line_read_serves_nothing` | pass |
+| `test_the_check_once_banner_and_the_withdrawal_message_name_a_lesson_reply_only_when_sufficient_alone` | pass |
+| `test_a_refusal_before_grading_decided_by_unopened_replies_says_so_and_its_decision_record_is_unchanged` | pass |
+| `test_a_resend_refused_at_its_door_keeps_the_doors_words` | pass |
+| `test_feedback_uses_the_recorded_fact_including_a_delayed_only_priming` | pass |
+
+Added beside them: the display-action census (`test_every_lesson_turn_action_is_classified_as_a_display_or_not`), the
+reading's first holding branch against `topic_exposure` on seven fixtures (the orchestrator's request), the reading's
+leave-out and branch list, re-teaching decided by another lesson's unopened check, an opened reply deciding nothing,
+an unjudged lesson's `unknown`, an unprimed answer's payload unchanged, both routes needed, and the counterfactual
+against a separately sufficient display and routine coverage.
+
+Existing tests changed, each for a deliberate shape change: `tests/test_lesson_list_positions.py` (the phone's line now
+carries `newReply`); `tests/test_lesson_steps_ls6b_census.py` (five new readers classified: the delayed reading
+`SHARED`, its priming `SUB`, `lesson_priming.primed` `SHARED`, the refusal's words `SUB`, the practice line `LIVE`).
+`src/learnloop_sidecar/check_door_open.py` lists the new read RPC as open. No pin, golden or snapshot was written.
+
+**No decision, admission or disposition changed**: the LS6a measurement, edges, census, drain, debts and exam-finish
+tests and the LS6b census, capture, inertness and order tests pass unchanged on the branch (they are the base's tests;
+the one LS6b census change only classifies the new readers). The only refusal whose words change is a refusal before
+grading decided by unopened lesson replies; its `EligibilityDecision` (reason, rows, message) and its admission are
+asserted unchanged.
+
+**Affected tests.** `scripts/affected_tests.py` against `origin/main` asks for the full suite (pyproject's import
+contracts changed); over the changed `src`/`tests` files alone it selects 1,316 files (the attempt module is imported
+nearly everywhere). Not the full suite: I ran 248 of them chosen by subject (reveal, priming, cold, delayed, lesson,
+teacher, practice, feedback, eligibility, serializers, mobile, registry, contracts, intent, replay, rebuild, goldens,
+identity, isolation, the public-tip and layout guards), in 13 chunks of 20 with `-m "not arc_close"`: 4,727 passed,
+8 skipped, 1 xfailed; the 3 failures (the phone shape, the LS6b census) were fixed and rerun with the census, check
+door, mobile allowlist, registry, isolation and layout tests (537 passed). Alone: `test_architecture.py` 18 passed,
+`test_identity_pins.py` 376 passed, `test_lesson_steps_ls2_census.py` 9 passed. `ruff check` and
+`lint-imports --no-cache` (56 kept) clean. The other ~1,070 affected files were not run here.
+
+## Not done, not verified
+
+- **Not in this stage**: Today's card, the practice screen's line and re-read, the feedback lines, the copy module and
+  the deny-list renders (Stage 2); the phone's line, question screen and contract, and the phone allowlist entry for
+  `practice.lesson_reply_line` (Stage 3: adding it to `learnloop_mobile.allowlist` regenerates `phoneMethods.ts` and
+  `retryPolicy.json`, which `tests/test_mobile_phone_contract.py` holds; the method is denied to phones until then);
+  the counters (Stage 4).
+- The TUI reads `intent/checks.py`'s views but not `lessonReplyLine`; whether it should show the reworded banner was
+  not checked (§12).
+- `exposure_reading`'s verdict ids are those the two ledger reads applied; the after-close branch's admissibility read
+  does not report the verdicts it applied.
+- How databases and clocks are shared across devices (§12) is still not established.
+- The practice line's "sufficient alone" uses the serving session's draft for the self-grade exemption, as submit
+  would; a client that re-reads without its session id gets the answer for a fresh draft (only a frozen self-grade's
+  own disclosure differs, and lesson rows are never that).
+
+## Where the design was wrong or underspecified
+
+- §4.2: "`AttemptDraft` is dumped whole by the offline review runner, the text-gaps pipeline and the practice-index
+  dossiers" is wrong: those dump other, pydantic draft types; nothing dumps `AttemptDraft`.
+- §4.2 / §7: "carried verbatim by replay … otherwise the rebuild-equivalence checks would differ": a default shadow
+  rebuild does not compare the payload; the goldens and the `answer_details` snapshot do.
+- §3.1 leaves the precision of the instant asked about open; the decision's `at` is a whole second, read here as the
+  end of that second (toward "opened").
+- §4.2's `unknown` for any unjudged lesson among the counted rows is stricter than needed; refined as above.
+- §5.1/§5.5: the desktop field is `newReply` on the wire, not `new_reply` (`versioned` camel-cases every reply).
+- §5.2 does not say how the client tells "reworded sentence on screen" from "show the quiet line"; recorded above for
+  Stages 2 and 3.
+
+## For Q6 (not built; what I learned about the end writers)
+
+- The `exposed` events' `detail_json` is an open JSON object (`insert_delayed_event` dumps whatever dict it is given);
+  today: the worker writes `{at: "worker"}`, the serving build `{at: "serve"}` (plus its reason), an answer
+  `{attempt_id, at: "answer"}`, and a door's `serve_refusal` writes no detail at all, so that writer would need a
+  detail added. Nothing here changed any of them.
+- `exposure_reading` is the reading such a record would store: per branch the counted rows (and the topic total), the
+  other lessons' checks, the verdict ids, `at`/`since`/`lesson_end`, and with `leave_out` the counterfactual. It needs
+  only the check's (lesson, item, learning object, commitment instant), which every one of those writers holds.
+- A screen's exposure would still need the fingerprint of its non-transcript inputs (§6.5); the reading does not
+  cover screens.
