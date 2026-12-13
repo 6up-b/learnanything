@@ -98,8 +98,9 @@ Against each item of §9 Stage 1:
   one reader (capability, then the lesson's foreground intervals); `new_reply` reads the latest display turn from the
   end. `DISPLAY_ACTIONS` / `is_display` are the list above; `lesson_capabilities` holds the predicate the teacher's
   contracts now call. One precision decision beyond §3.1: a whole-second instant *asked about* (the decision's `at`,
-  which the clock truncates) is read as the end of its second, so an interval begun within the decision's own second
-  counts; this errs toward "opened" like the display rule.
+  which the clock truncates) covers its whole second, up to and excluding the next second, so an interval begun
+  within the decision's own second counts (toward "opened", like the display rule); a stamp written with a fraction
+  (`…:10.000Z`) is that exact instant, included (after review: the first version included the next second).
 - **`learnloop/attempts/lesson_priming.py`** (new). `decided_by`, `sufficient`, `unopened_rows`, `door_fact` (pure);
   `at_door`, `refusal_decided`, `sufficient_alone` (read the openings; a failure gives `unknown`, keeps the words, or
   shows nothing); `payload_facts` / `replayed_facts` / `recorded_lesson_reply_primed` for the record. One refinement
@@ -127,8 +128,9 @@ Against each item of §9 Stage 1:
 - **`get_practice_item.lessonReplyLine`** (session serves only) and **`practice.lesson_reply_line`** (read-only;
   `practiceItemId`, optional `sessionId`), both through `learnloop_sidecar/lesson_reply_line.py`. Excluded screens:
   an assessment hold (exam items, a lesson's delayed check), teach-back, the day's randomized check (`noHelp`), a cold
-  Check once, an open cold follow-up. Diagnostic short checks and a lesson's quick questions are served by other doors,
-  which carry no line.
+  Check once, an open cold follow-up; and no line at all while an inline check is open (the goal lens may hold the
+  lesson; review finding 9). Diagnostic short checks and a lesson's quick questions are served by other doors, which
+  carry no line.
 - **The reworded server sentences**: `intent.checks.LESSON_REPLY_PRACTICE_BANNER` replaces `PRACTICE_BANNER` on the
   serve, and `queue.LESSON_REPLY_WITHDRAWN_MESSAGE` replaces the withdrawn cold follow-up's "you've seen this answer"
   message, both chosen by the serve's shell (`practice._say_lesson_reply`) only when the line is true; `decide` is
@@ -136,7 +138,8 @@ Against each item of §9 Stage 1:
   reworded server sentence is on screen (the desktop shows the intent banner but not the eligibility message; the
   phone shows both). That is Stage 2's and 3's to render.
 - **`feedback_bundle.lesson_reply_primed`** (`lessonReplyPrimed` on the wire), from the recorded facts: every recorded
-  route `decided`, at least one recorded. Kept in a held attempt's projection.
+  route `decided`, at least one recorded. Not said while an inline check is open, and blanked in a held attempt's
+  projection (after review).
 - **The refusal words**: `cold_outcomes.LESSON_REPLY_REFUSAL`, said in place of a refusal before grading
   (`cold_check_primed`, at the door) when `decided_by` holds on the refusal's own inputs; never on a resend of a
   submission already admitted (`cold_outcomes.resent()`, a new flag on the tracker). Words only.
@@ -208,8 +211,6 @@ door, mobile allowlist, registry, isolation and layout tests (537 passed). Alone
   the counters (Stage 4).
 - The TUI reads `intent/checks.py`'s views but not `lessonReplyLine`; whether it should show the reworded banner was
   not checked (§12).
-- `exposure_reading`'s verdict ids are those the two ledger reads applied; the after-close branch's admissibility read
-  does not report the verdicts it applied.
 - How databases and clocks are shared across devices (§12) is still not established.
 - The practice line's "sufficient alone" uses the serving session's draft for the self-grade exemption, as submit
   would; a client that re-reads without its session id gets the answer for a fresh draft (only a frozen self-grade's
@@ -227,6 +228,62 @@ door, mobile allowlist, registry, isolation and layout tests (537 passed). Alone
 - §5.1/§5.5: the desktop field is `newReply` on the wire, not `new_reply` (`versioned` camel-cases every reply).
 - §5.2 does not say how the client tells "reworded sentence on screen" from "show the quiet line"; recorded above for
   Stages 2 and 3.
+
+## What the adversarial review changed (one fix round)
+
+The review of `1d282203cc..13108791bc` gave eleven findings; each was checked in the code first and all were right.
+
+1. **The serve read the wrong DTO keys.** `practice_item_detail` is camel-cased; `_say_lesson_reply` read
+   `assessment_hold` and `active_followup_kind`, so neither ever excluded the line. It now reads `assessmentHold` and
+   `activeFollowupKind` (`_lesson_reply_line_from_dto`); the re-read takes the same facts from the same sources
+   (`held_item`, the two cold follow-up kinds, the intent views, the randomized check). Tested on actual serves: an
+   assessment hold gives no line on the serve and on the re-read.
+2. **Optional reads could fail Today or a serve.** `open_lessons` reads each new-reply flag under a guard (a failure is
+   `null`); the serve's whole enrichment and the re-read are guarded (a failure is no line, the serve's sentences as they
+   were). Tests inject a failing read at the first look, the open-check read, the gather and the openings, and at
+   Today's `new_reply`.
+3. **The delayed record re-read the clock.** `primed_if_exposed` and `for_live_answer` take an optional `observed` dict
+   and fill it with the instant they read (their decision is unchanged); the record evaluates at that instant, in the
+   same transaction, and the after-close reader's own clock is frozen to it (`read_at`). Tested with a clock that moves
+   at every read.
+4. **After-close failures could look decisive.** Inside the reading the after-close rows are read once, strictly
+   (`production_reveal_ids(strict=True)`), and both the branch's `holds` and its ids come from that one read; a failure
+   raises and the record is `unknown`. Tested by failing that lookup.
+5. **Protected feedback kept the flag.** `lessonReplyPrimed` is no longer a retained held-attempt field (a held exam
+   answer's feedback blanks it) and is not said while an inline check is open (below, 9). The stored fact is unchanged.
+6. **The whole second included the next one.** See "Built" above; tested at the boundary both ways.
+7. **Candidates came from raw window rows.** The record's candidates are now only the rows a branch counted (the
+   committing lesson's exempt displays are not), the lessons named are those of removed rows in a holding branch, and
+   `unknown` needs an unjudged lesson's row or check in a holding branch. Tested with an exempt display of a lesson
+   without intervals.
+8. **`verdict_ids` missed the after-close branch.** The reading now adds the verdicts that branch counted and every
+   admitted verdict on a display in its window.
+9. **Cost.** The line no longer calls `protection_now` (a forced rebuild of the serving view). The goal lens holds a
+   lesson only for the topic of a check whose inline administration is open; with none open nothing is held, so the
+   line reads one indexed row (`check_administrations` open) instead. **While a check is open, no line is said, and no
+   feedback flag** (working out which lessons it holds is the costly read). A serve whose item has no lesson display
+   since its last attempt reads one small query and nothing more (no extra gather). Not changed: Today's new-reply read
+   (about four indexed queries per open lesson that records intervals, one turn read for an older lesson without saved
+   capabilities, a scan of that lesson's foreground intervals), and the delayed record's second reading of the rule
+   (once per primed answer on a generated check).
+10. **Replay re-serialized the facts.** The replay draft now carries the recorded keys as JSON text, present ones only,
+    and writes them back as they were: a field a later writer adds survives, and nothing is synthesized for a record
+    without them.
+11. **Tests.** The counterfactual test uses a real verdict stand-in; the branch comparison asserts the expected reason
+    and holding branches for every fixture (it had skipped the `None` cases, which hid a wrong expectation of mine: a
+    sibling display after the close does expose); the replay test covers the door alone, the delayed route alone, both
+    routes, a later-added field and a record without the keys; the no-write read test runs the positive path and
+    compares every row of every table; added: a submission's own disclosure, the advancing clock, the after-close
+    failure, protected feedback, the next-second boundary, failing reads on the serve and at Today.
+
+After the fixes: the same subject selection plus the check-door census, mobile allowlist, registry and isolation
+tests (251 files, 13 chunks, `-m "not arc_close"`): 4,754 passed, 8 skipped, 1 xfailed, no failure;
+`tests/test_lesson_replies.py` 15 and `tests/test_lesson_reply_priming.py` 37 among them. Alone:
+`test_architecture.py` 18, `test_identity_pins.py` 376, `test_lesson_steps_ls2_census.py` 9. `ruff` and
+`lint-imports` clean. No pin, golden or snapshot written.
+
+Census: `_checks`, `_verdicts_applied` and the line's first look are classified. No decision, admission or disposition
+changed (`primed_if_exposed`'s decision is untouched; the optional `observed` argument only reports its instant).
 
 ## For Q6 (not built; what I learned about the end writers)
 
