@@ -1,7 +1,7 @@
-"""Saved diagnosis forecasts (owner go-ahead 2026-10-15): forecast receipts.
+"""Saved diagnosis forecasts: forecast receipts.
 
 A completed diagnosis and a scheduled repair cold check each write what they
-expect as a ``forecast_receipts`` row (migration 206; built as 230) in
+expect as a ``forecast_receipts`` row (migration 206) in
 the deciding transaction, before the outcome exists. ``learnloop diagnosis
 calibration`` resolves each at read time through its exact binding only:
 
@@ -14,12 +14,11 @@ calibration`` resolves each at read time through its exact binding only:
 
 A held grade resolves nothing until it is released; a regrade re-resolves
 (when it cites the contract it was read under); replay neither reads nor
-writes receipts. The Codex review's four findings (2026-10-15) each have a
-fail-first test: an error on another facet, or an unassessed target facet,
-is never a recurrence (F1); a grade that cites no contract is censored, never
-read against today's rubric (F2); the repair forecaster measures cold outcomes
-as their grades stand (F3); a reference that establishes no administration
-binds nothing (F4). Fakes only: no network, no paid call.
+writes receipts. Four edges each have a fail-first test: an error on another
+facet, or an unassessed target facet, is never a recurrence; a grade that
+cites no contract is censored, never read against today's rubric; the repair
+forecaster measures cold outcomes as their grades stand; a reference that
+establishes no administration binds nothing. Fakes only: no network, no paid call.
 """
 
 from __future__ import annotations
@@ -298,8 +297,8 @@ def test_a_held_grade_resolves_nothing_until_a_regrade_releases_it(tmp_path):
     # A regrade that validates the route releases it: no longer held. A
     # regrade written before regrade contracts (mvp-0.26) read the item as it
     # was then and cites no contract: what the grade was read under is not on
-    # record, and the forecast is censored (Codex review F2; a regrade that
-    # cites its contract resolves: test_a_regrade_re_resolves_the_forecast).
+    # record, and the forecast is censored (a regrade that cites its
+    # contract resolves: test_a_regrade_re_resolves_the_forecast).
     # No vault that opens writes one now, so it is built from today's regrade
     # (a held grade's regrade superseded tiers 1 and 3).
     regrade_attempt(vault, repository, repository.fetch_practice_attempt(held.attempt_id),
@@ -518,7 +517,7 @@ def test_the_report_reads_a_vault_without_receipts_as_empty(tmp_path):
     assert report["receipts_table"] is False and report["kinds"] == {}
 
 
-# -- Codex review (2026-10-15): F1-F4 ------------------------------------------------------------
+# -- another facet, no contract, cold outcomes, no administration --------------------------------
 
 
 class _CrossFacetSlipGrader(ReviewFakeClient):
@@ -660,11 +659,11 @@ def test_f2_a_grade_that_cites_no_contract_is_never_read_against_todays_rubric(t
 
 
 def test_f2_editing_todays_rubric_never_rewrites_a_regraded_self_grade(tmp_path):
-    """The review's scenario: a self-grade (it cites its presentation's
+    """The scenario: a self-grade (it cites its presentation's
     contract) is superseded by an AI regrade of an item without a frozen
     method, so no surviving row cites any contract. The forecast is censored,
-    and an edit of the item's rubric afterwards changes nothing (it used to
-    compile today's item: pass, then other_error after the edit)."""
+    and an edit of the item's rubric afterwards changes nothing (the defect:
+    it compiled today's item: pass, then other_error after the edit)."""
 
     from learnloop.attempts.attempts import SelfGradeInput, complete_self_graded_attempt
 

@@ -1,13 +1,13 @@
-"""Follow-ups batch 6, landing step 0: a candidate is decided once for its trigger.
+"""A candidate is decided once for its trigger.
 
-A decision's horizon closing took away the only thing that kept its candidate from being decided
+The defect: a decision's horizon closing took away the only thing that kept its candidate from being decided
 again (the open request key), while a plan trigger went on offering the plan's reading after the
 plan had ended. So every ``get_daily_plan`` read after the end decided each unbuilt candidate again:
 a new row and a fresh Thompson draw per read, and repeated draws until one builds, which makes the
 logged propensity understate the real chance of a build. The same held for a ``section`` trigger
 once the next section was marked read: every progress report on the earlier one decided again.
 
-Now an ended plan offers nothing (the same instant ``horizon_at`` closes its decisions on), and a
+An ended plan offers nothing (the same instant ``horizon_at`` closes its decisions on), and a
 candidate already decided for its trigger is not decided again. Fakes for the judge and the author;
 the real pass, its real model and real ``daily_plans`` and ``reader_section_progress`` rows.
 """
@@ -56,7 +56,7 @@ def _end_plan(repository: Any, status: str, *, plan_id: str = PLAN, hours: float
 
 
 def _reopen_plan(repository: Any, *, plan_id: str = PLAN, hours: float = 1.5) -> None:
-    """As the engine reopens one (a raised budget, RW7b's path reading): status open, no completion."""
+    """As the engine reopens one (a raised budget, a reading path's reading): status open, no completion."""
 
     with repository.connection() as connection:
         connection.execute("UPDATE daily_plans SET status = 'open', completed_at = NULL, stop_reason = NULL, "

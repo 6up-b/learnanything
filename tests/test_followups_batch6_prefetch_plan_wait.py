@@ -1,10 +1,10 @@
-"""Follow-ups batch 6 (D): the prefetch pass retries prebuilds' plan waits itself (RW5d P5 F17).
+"""The prefetch pass retries prebuilds' plan waits itself.
 
-A hidden rich-only prebuild that met the ChatGPT plan's limit was asked again only by the
-Reader's figure reads of its source. After a quick re-failure the per-job pacing
-(``rich.PLAN_WAIT_RETRY_SECONDS``) refused the next retry, the Reader stopped reading, and the
-background retry was lost (landing ruling R2, recorded open). Each prefetch pass now asks the
-plan again for every such job, bounded, paced the same way, under the background guards.
+Asked again only by the Reader's figure reads of its source, a hidden rich-only prebuild that met
+the ChatGPT plan's limit would lose its background retry: after a quick re-failure the per-job
+pacing (``rich.PLAN_WAIT_RETRY_SECONDS``) refuses the next retry, and the Reader may stop reading.
+Each prefetch pass asks the plan again for every such job, bounded, paced the same way, under the
+background guards.
 
 Fakes only: the judge, the authors, the renderer and the power reader are injected.
 """

@@ -1,4 +1,4 @@
-"""Follow-ups batch 6 (G2): ``learnloop router report``, teacher TE1b's split by randomized arm.
+"""``learnloop router report``: the lesson suggestions split by randomized arm.
 
 The lesson-suggestion decisions by randomized arm (card shown or not): offered,
 accepted, opened, completed, and R_cold on the drawn topic, weighted by the logged arm propensity,

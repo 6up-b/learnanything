@@ -32,7 +32,7 @@ def _evaluate(loaded, repository, result, *, available_minutes=30):
 
 
 def test_negative_surprise_inserts_followup_when_item_exists(tmp_path, monkeypatch):
-    # D2a: from mvp-0.21 (voi_stopping) a follow-up is queued only while its value pays for its
+    # From mvp-0.21 (voi_stopping) a follow-up is queued only while its value pays for its
     # minutes; pin the candidates' minutes low (as test_voi_stopping does) so it pays here.
     _minutes(monkeypatch, 0.01)
     vault_root = tmp_path / "vault"
@@ -60,7 +60,7 @@ def test_negative_surprise_inserts_followup_when_item_exists(tmp_path, monkeypat
 
 
 def test_negative_surprise_followup_stops_forcing_after_followup_attempt(tmp_path, monkeypatch):
-    # D2a: from mvp-0.21 (voi_stopping) a follow-up is queued only while its value pays for its
+    # From mvp-0.21 (voi_stopping) a follow-up is queued only while its value pays for its
     # minutes; pin the candidates' minutes low (as test_voi_stopping does) so it pays here.
     _minutes(monkeypatch, 0.01)
     vault_root = tmp_path / "vault"

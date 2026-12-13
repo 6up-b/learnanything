@@ -1,4 +1,4 @@
-"""FG1 §5: the router decides before the item exists: three arms, one logged mixture, a binding."""
+"""The follow-up router decides before the item exists: three arms, one logged mixture, a binding."""
 
 from __future__ import annotations
 

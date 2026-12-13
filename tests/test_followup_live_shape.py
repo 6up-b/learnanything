@@ -1,6 +1,6 @@
-"""FG1 on the shape real vaults have, which the joint fixture didn't: a blind vault with a live
+"""Follow-up generation on the shape real vaults have, which the joint fixture didn't: a blind vault with a live
 diagnosis job, whose factor opens through ``_open_repair_factor`` and whose items carry task features.
-Each test here failed on a real copy of the owner's vault before it failed here.
+Each test here failed on a copy of a real vault before it failed here.
 """
 
 from __future__ import annotations

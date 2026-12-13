@@ -1,6 +1,5 @@
-"""Follow-ups batch 5 (C, D, E): the lesson's unavailable-route copy, resume without a call, and a teacher
-visual's figures-budget refusal (spec_teacher_v1 §7, §17; spec_reader_show_me_figures_v1 §6.5). Every
-model is a fake; no network.
+"""The lesson's unavailable-route copy, resume without a call, and a teacher visual's figures-budget
+refusal. Every model is a fake; no network.
 """
 
 from __future__ import annotations
@@ -33,7 +32,7 @@ class _Ctx:
         self.reloads += 1
 
 
-# --- C: the unavailable route's copy is true to what was saved ------------------------------------------
+# --- the unavailable route's copy is true to what was saved ---------------------------------------------
 
 
 def _route_down(monkeypatch):
@@ -94,7 +93,7 @@ def test_c_an_opening_whose_teacher_call_fails_after_the_save_says_it_is_saved_a
     assert "nothing was saved" in route_unavailable_message("The ChatGPT plan", saved=False)
 
 
-# --- D: resume after a completed help action makes no call (TE1 F16, ruled Low at R3) --------------------
+# --- resume after a completed help action makes no call --------------------------------------------------
 
 SOLUTION = "the roots of det(A - tI) = 0"
 
@@ -149,7 +148,7 @@ def test_d_resume_after_a_help_action_with_a_read_follow_up_makes_no_call(tmp_pa
     assert "roots of the characteristic equation" in str(fake.contexts[-1]["results"])
 
 
-# --- E: a figures daily-budget refusal marks only the visual unavailable (P4b) ----------------------------
+# --- a figures daily-budget refusal marks only the visual unavailable -------------------------------------
 
 
 def _visual_lesson(tmp_path, author_answers):

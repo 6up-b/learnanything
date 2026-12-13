@@ -1,8 +1,8 @@
-"""``Reference/_generated.md`` vouches for each generator's notes only (arc A close, fix 4).
+"""``Reference/_generated.md`` vouches for each generator's notes only.
 
-One shared stamp written by every generator let one generator certify notes it never
-regenerated: commit a new function, run only ``db_generate_reference.py``, and the
-stamp moved although the module notes lacked the function. Each generator now records
+One shared stamp written by every generator would let one generator certify notes it
+never regenerated: commit a new function, run only ``db_generate_reference.py``, and the
+stamp would move although the module notes lacked the function. Each generator records
 its own commit, and rewrites only its own row.
 """
 

@@ -1,6 +1,6 @@
-"""The owner's ruling of Nov 4, 2026, replacing R3: only reserved questions stop a probe.
+"""Only reserved questions stop a probe.
 
-Past exam answers can inform causes, and an old record no longer blocks by itself. A machine check
+Past exam answers can inform causes, and an old record does not block by itself. A machine check
 compares each cause and each generated question against what is still reserved or withheld; a match
 sends that miss to the practice lane.
 """
@@ -125,7 +125,7 @@ def test_an_authored_question_echoing_a_reserved_one_is_refused_with_nothing_ser
     fake = Echoes()
     run_jobs(vault, repository, clients=author_clients(fake))
     row = wf.get(repository, outcome.workflow_id)
-    assert fake.calls == 2  # R10: its one retry, then the practice lane
+    assert fake.calls == 2  # its one retry, then the practice lane
     assert row["state"] == wf.SETTLED and row["lane"] == wf.LANE_PRACTICE and row["feedback_released_at"]
     assert _reasons(repository, outcome.workflow_id)[-1] == QUESTION_MATCHES_RESERVED
     assert not row["practice_item_id"] and not row["presentation_id"]
@@ -241,9 +241,9 @@ def test_the_retired_codes_are_gone():
 
 
 def test_an_exam_sittings_miss_reaches_the_probe_lane_after_the_sitting(tmp_path):
-    """§3.1 amended: nothing interrupts a sitting, since the pipeline runs at ``finish_exam``, and the
-    cap holds (``test_an_exam_sitting_records_eligibility_inside_its_cap``). Its own misses may
-    now get a question afterwards, and feedback isn't held, since the report shows it."""
+    """Nothing interrupts a sitting, since the pipeline runs at ``finish_exam``, and the cap holds
+    (``test_an_exam_sitting_records_eligibility_inside_its_cap``). Its own misses may get a
+    question afterwards, and feedback isn't held, since the report shows it."""
 
     from learnloop.attempts.post_attempt import run_exam_sitting_pipeline
     from tests.followup_serve_helpers import rival_causes_vault
@@ -309,7 +309,7 @@ def test_wording_an_ordinary_item_already_shows_is_no_match(tmp_path, monkeypatc
     assert reserved_findings("the reserved sentinel matrix over the given sentinel field", reserved)
 
 
-# -- R10 --------------------------------------------------------------------------------------------
+# -- a draft that echoes a reserved question gets one retry -----------------------------------------
 
 
 class _EchoesOnce(AuthorFake):
@@ -417,7 +417,7 @@ def test_r10_a_phrase_only_a_held_out_span_shows_still_matches(tmp_path, monkeyp
     assert reserved_findings(f"I read that {phrase} somewhere.", reserved_questions(vault, repository, withheld))
 
 
-# -- F20: the durable attempt limit comes before any authoring call ---------------------------------
+# -- the durable attempt limit comes before any authoring call --------------------------------------
 
 
 class _Died(BaseException):
@@ -570,7 +570,7 @@ def test_f20_a_need_job_has_the_same_limit(tmp_path, monkeypatch):
 
 def test_unreadable_reserved_questions_admit_nothing_and_log(tmp_path, monkeypatch, caplog):
     """The fail-closed branch: when the reserved questions can't be read, the generated question is
-    refused and a warning is logged. It used to raise NameError on an undefined logger instead."""
+    refused and a warning is logged (the defect: it raised NameError on an undefined logger)."""
 
     import learnloop.diagnosis.probe_instance_generation as generation
 

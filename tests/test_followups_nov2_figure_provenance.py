@@ -1,15 +1,12 @@
-"""Follow-ups Nov 2 (a): figure learner-state provenance on every row.
+"""Figure learner-state provenance on every row.
 
-Closes learner data-relax 2's ruling R1 remainder ("cached fuller delivery,
-pre-branch rich rows, revision inheritance ... Queued follow-up: record inputs
-on quick rows and reconstruct fuller views from current rows at delivery").
 Exam-material protection, not privacy: a figure whose author was told about the
 learner's work goes out only while nothing that state was read from is
 protected now.
 
 * A quick (grammar or sketch) figure keeps ``learner_state_inputs`` in its
-  report, as rich figures do since data-relax 2; no state sent, its report is
-  exactly as before.
+  report, as rich figures do; with no state sent, its report carries no such
+  record.
 * **Presentation-time recheck** (``row_withheld``, behind every listing and
   delivery): the figure and every figure it was made from (its earlier versions,
   a fuller version's quick figure and that figure's rich intent), read from the
@@ -84,8 +81,8 @@ def test_a_quick_figure_with_no_learner_state_keeps_its_report_as_before(tmp_pat
 # ---------------------------------------------------------------------------
 
 def test_a_quick_figure_whose_learner_inputs_became_protected_is_not_presented(tmp_path, monkeypatch):
-    """R1: "Stored quick figures were never rechecked": before the fix the
-    quick figure was still listed and delivered."""
+    """A stored quick figure is rechecked (the defect: it was still listed
+    and delivered)."""
 
     world, ctx, _author, job = _quick_world(tmp_path, monkeypatch)
     figure_id = job["result"]["figure"]["figureId"]
@@ -103,10 +100,10 @@ def test_a_quick_figure_whose_learner_inputs_became_protected_is_not_presented(t
 
 
 def test_a_revision_inherits_its_bases_learner_state_protection(tmp_path, monkeypatch):
-    """R1's revision inheritance: a "not right?" version built with the switch
-    off (no state of its own) is still made from its base's spec, which was
-    written from the learner's state; before the fix it was presented after
-    that state's inputs became protected."""
+    """Revision inheritance: a "not right?" version built with the switch off
+    (no state of its own) is still made from its base's spec, which was
+    written from the learner's state (the defect: it was presented after that
+    state's inputs became protected)."""
 
     world, ctx, author, job = _quick_world(tmp_path, monkeypatch)
     base = _quick_row(world.repository)
@@ -127,9 +124,9 @@ def test_a_revision_inherits_its_bases_learner_state_protection(tmp_path, monkey
 
 
 def test_a_fuller_version_with_no_record_of_its_own_is_checked_by_its_jobs_payload(tmp_path, monkeypatch):
-    """R1's pre-branch rich rows: a fuller version stored with no inputs record
-    (before rich rows kept one) is checked through its quick figure's rich
-    intent (the job's payload). Before the fix it went out unchecked."""
+    """Older rich rows: a fuller version stored with no inputs record (from
+    before rich rows kept one) is checked through its quick figure's rich
+    intent (the job's payload; the defect: it went out unchecked)."""
 
     rig = _rich_history_rig(tmp_path, monkeypatch)
     rig.build()
@@ -148,7 +145,7 @@ def test_a_fuller_version_with_no_record_of_its_own_is_checked_by_its_jobs_paylo
 # ---------------------------------------------------------------------------
 
 def test_a_kept_build_results_fuller_line_is_read_again_from_the_current_rows(tmp_path, monkeypatch):
-    """R1's cached fuller delivery: the job result kept since the build named
+    """Cached fuller delivery: the job result kept since the build named
     the fuller version as it was then (pending); delivered later it is read
     again (ready now)."""
 
@@ -190,7 +187,7 @@ def test_with_the_rich_tiers_off_a_kept_view_goes_out_exactly_as_kept(tmp_path, 
 
 
 # ---------------------------------------------------------------------------
-# Codex review F3: a marked row with no record fails closed
+# a marked row with no record fails closed
 # ---------------------------------------------------------------------------
 
 def _strip_record(repository, figure_id: str) -> None:
@@ -204,7 +201,7 @@ def _strip_record(repository, figure_id: str) -> None:
 
 
 def test_a_marked_quick_figure_with_no_record_is_withheld(tmp_path, monkeypatch):
-    """F3: before the fix a ``+learner-v1`` quick row with no record and no rich
+    """The defect: a ``+learner-v1`` quick row with no record and no rich
     intent was listed and delivered whatever its inputs had become."""
 
     world, ctx, _author, job = _quick_world(tmp_path, monkeypatch)
@@ -219,8 +216,8 @@ def test_a_marked_quick_figure_with_no_record_is_withheld(tmp_path, monkeypatch)
 
 
 def test_an_unmarked_quick_figure_with_no_record_keeps_the_no_learner_state_reading(tmp_path):
-    """F3: a row whose prompt version carries no ``+learner-v1`` was sent no
-    learner state; with no record it has nothing to check, as before."""
+    """A row whose prompt version carries no ``+learner-v1`` was sent no
+    learner state; with no record it has nothing to check."""
 
     paths, repository = _plain_vault(tmp_path, switch=False)
     ctx = context(paths.root, author=AuthorFake([flagship(kind="illustrative")]))
@@ -233,11 +230,11 @@ def test_an_unmarked_quick_figure_with_no_record_keeps_the_no_learner_state_read
 
 
 def test_a_press_of_the_same_input_never_backfills_the_marked_row_and_builds_afresh(tmp_path, monkeypatch):
-    """Codex re-review F5: the press's read of the learner state can hash the
-    same as the marked row's (the hash strips ``_inputs``) while being read from
-    different sources (an identical statement from another gap). Before the fix
-    the press recorded ITS sources on the old row, which then went out on
-    them. Now the old row is never given a record (it stays withheld); the
+    """The press's read of the learner state can hash the same as the marked
+    row's (the hash strips ``_inputs``) while being read from different
+    sources (an identical statement from another gap). The defect: the press
+    recorded ITS sources on the old row, which then went out on them. The old
+    row is never given a record (it stays withheld); the
     press builds a fresh figure with its own record, and the next press reuses
     that one with no call."""
 
@@ -281,13 +278,12 @@ def test_a_press_of_the_same_input_never_backfills_the_marked_row_and_builds_afr
 
 
 def test_a_fresh_figure_for_a_marked_row_is_reused_under_another_setting(tmp_path, monkeypatch):
-    """Codex final verify F6 (landing ruling R1): the fresh figure built for a
-    marked row with no record sits under the input's recorded-inputs key.
-    Before the fix the other-settings reuse lookup searched only the plain
-    keys (whose occupant, the marked row, is never reused), so another
-    setting (then the advanced panels' switch; here the sketch tier's
-    availability) paid the author once more for a figure still drawable. Now
-    the lookup also searches each other setting's recorded-inputs key: the
+    """The fresh figure built for a marked row with no record sits under the
+    input's recorded-inputs key. The defect: the other-settings reuse lookup
+    searched only the plain keys (whose occupant, the marked row, is never
+    reused), so another setting (the advanced panels' switch at the time;
+    here the sketch tier's availability) paid the author once more for a
+    figure still drawable. The lookup also searches each other setting's recorded-inputs key: the
     same figure, no call."""
 
     from learnloop.figures.sketch import sketch_ready
@@ -322,7 +318,7 @@ def test_a_fresh_figure_for_a_marked_row_is_reused_under_another_setting(tmp_pat
 
 
 # ---------------------------------------------------------------------------
-# Codex review F4: a queued rich revision checks what it inherits
+# a queued rich revision checks what it inherits
 # ---------------------------------------------------------------------------
 
 def _rich_revision_queued(tmp_path, monkeypatch):
@@ -348,7 +344,7 @@ def _rich_revision_queued(tmp_path, monkeypatch):
 
 
 def test_a_queued_rich_revision_never_sends_a_program_whose_learner_inputs_became_protected(tmp_path, monkeypatch):
-    """F4: before the fix the queued revision checked only its own (absent)
+    """The defect: the queued revision checked only its own (absent)
     learner state and sent the earlier program to the rich author."""
 
     rig = _rich_revision_queued(tmp_path, monkeypatch)
@@ -361,7 +357,7 @@ def test_a_queued_rich_revision_never_sends_a_program_whose_learner_inputs_becam
 
 
 def test_a_queued_rich_revision_stops_when_an_inherited_input_becomes_protected_while_it_runs(tmp_path, monkeypatch):
-    """F4: the inherited inputs are the gate's hold too (before the store)."""
+    """The inherited inputs are the gate's hold too (before the store)."""
 
     from tests import rich_fixtures as RF
 
@@ -385,8 +381,8 @@ def test_a_queued_rich_revision_stops_when_an_inherited_input_becomes_protected_
 
 
 def test_a_rich_revision_with_nothing_inherited_carries_no_record(tmp_path, monkeypatch):
-    """F4's switch-off pin: no earlier version was written from a learner state,
-    so the revision's payload is exactly as before (no key)."""
+    """The switch-off pin: no earlier version was written from a learner state,
+    so the revision's payload carries no such key."""
 
     from tests import rich_fixtures as RF
     from tests.figure_rich_job_helpers import WHY, _Rig
@@ -402,11 +398,11 @@ def test_a_rich_revision_with_nothing_inherited_carries_no_record(tmp_path, monk
 
 
 # ---------------------------------------------------------------------------
-# Landing onto main de9a03763d: RW5d P4b's lesson figures follow the same rules
+# Lesson figures follow the same rules
 # ---------------------------------------------------------------------------
 
 def test_a_lesson_figure_keeps_its_record_and_is_rechecked_by_its_learner_inputs(tmp_path, monkeypatch):
-    """RW5d P4b's teacher visuals are built by the figure service (``_build``) and
+    """The Teacher's visuals are built by the figure service (``_build``) and
     shown through ``figure_withheld`` (``row_withheld``), so a lesson figure keeps
     the learner-inputs record whenever its author was sent a learner state, and
     once that state's inputs are protected the lesson stops showing it, exactly

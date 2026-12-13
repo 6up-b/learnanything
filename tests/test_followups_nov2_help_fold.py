@@ -1,24 +1,22 @@
-"""Follow-ups Nov 2 (b): the help fold counts exactly the help rows that attach.
+"""The help fold counts exactly the help rows that attach.
 
-Closes the queued follow-up "the help fold counts exactly the help rows that
-attach (all help kinds; session rollover case)". Before it, a keyed submit's
-fold read only the rows of its key requested in the submit's own practice
-session, while H0's attach takes every row of the key, any session: a hint
+The defect: a keyed submit's fold read only the rows of its key requested in
+the submit's own practice session, while the hint telemetry's attach takes
+every row of the key, any session (all help kinds): a hint
 shown under the key in a session that then ended (the learner went on in a new
 session with the same draft) was attached to the attempt without being counted
 (``hints_used`` 0, certification eligible, beside an attached shown hint).
 
-Now the keyed fold reads by the key alone (H0's attach rule), and a keyed
+The keyed fold reads by the key alone (the telemetry's attach rule), and a keyed
 attempt takes the rows it counted in its own write transaction, through the
 fold's own row definition (``help_assists._fold_rows``), so whichever help
 kinds the fold counts are the kinds it attaches, and no other attempt can take
-a counted row between the commit and H0's attach.
+a counted row between the commit and the telemetry's attach.
 
 Replay re-applies the stored ``hints_used`` and never refolds
 (``attempts._refold_server_hints``); only new attempts change. It changes which
-new attempts are primed, so it is the successor mvp-0.42 (built as mvp-0.41; Codex review F1; the upgrade is
-pinned in ``tests/test_help_fold_attach_successor.py``): these tests run at the
-tag. Fakes only.
+new attempts are primed, so it is the successor mvp-0.42 (the upgrade is pinned in
+``tests/test_help_fold_attach_successor.py``): these tests run at the tag. Fakes only.
 """
 
 from __future__ import annotations
@@ -38,8 +36,8 @@ from tests.followups_nov2_help_fold_helpers import _hinted_session, _rollover, _
 @pytest.mark.parametrize("rpc", ["submit_attempt", "submit_dont_know"])
 def test_session_rollover_a_hint_shown_under_the_key_in_an_ended_session_is_counted_where_it_attaches(
         tmp_path, rpc):
-    """The follow-up's session rollover case: before the fix the attempt
-    recorded ``hints_used`` 0 while the shown hint was attached to it."""
+    """The session rollover case (the defect: the attempt recorded
+    ``hints_used`` 0 while the shown hint was attached to it)."""
 
     paths, ctx, first, second = _rollover(tmp_path)
     result = _submit(ctx, second, rpc=rpc)
@@ -60,8 +58,8 @@ def test_session_rollover_worked_help_primes_the_attempt_it_attaches_to(tmp_path
 
 
 def test_a_counted_row_is_attached_in_the_attempts_own_transaction(tmp_path, monkeypatch):
-    """No other attempt can take a counted row between the commit and H0's
-    attach: the keyed attempt has it before H0's attach runs at all."""
+    """No other attempt can take a counted row between the commit and the
+    telemetry's attach: the keyed attempt has it before that attach runs at all."""
 
     from learnloop_sidecar.handlers import practice as practice_handlers
 
@@ -125,8 +123,8 @@ KINDS = ("hint", "check", "discriminate_answer", "bridge", "example", "compare_m
 
 
 def test_every_help_kind_the_keyed_fold_counts_is_exactly_what_the_attempt_attaches(tmp_path):
-    """Whatever kinds ``_fold_rows`` counts (hints today; RW5d P3 adds its
-    figure rows to the same definition), the keyed attach takes exactly those
+    """Whatever kinds ``_fold_rows`` counts (the hint-equivalent kinds, one
+    definition), the keyed attach takes exactly those
     rows, in every session of the key, and nothing it does not count."""
 
     from learnloop.db.stores.help_assists import attach_keyed_fold, fold_row_count, server_fold
@@ -155,7 +153,7 @@ def test_every_help_kind_the_keyed_fold_counts_is_exactly_what_the_attempt_attac
 
 
 def test_the_keyless_window_still_reads_its_own_session_only(tmp_path):
-    """The window rule (H2a round 3, W1) is unchanged: a keyless submit folds
+    """The window rule holds: a keyless submit folds
     and attaches only its session's rows since the item's last attempt there."""
 
     from learnloop.attempts.hint_fold import read_fold

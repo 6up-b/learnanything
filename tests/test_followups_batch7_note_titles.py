@@ -1,11 +1,11 @@
-"""Follow-ups batch 7 (B): a Reader note is named by its source's title, never its ``file://`` URI.
+"""A Reader note is named by its source's title, never its ``file://`` URI.
 
 A source with no display title is titled by its URI in ``corpus.current_extractions`` (the title
-retrieval keys hash), and a Reader note took that as its title: stored in its snapshot, and shown in
-Settings' hidden notes, the Reader's marks, Compare's quoted take and the note search.
+retrieval keys hash), and a Reader note would take that as its title: stored in its snapshot, and shown
+in Settings' hidden notes, the Reader's marks, Compare's quoted take and the note search.
 
-Now new snapshots store the readable name, every view shows it, and a row stored with the URI is shown
-the same way and not rewritten. The note's content hash still reads the source's title as before, so no
+New snapshots store the readable name, every view shows it, and a row stored with the URI is shown the
+same way and not rewritten. The note's content hash still reads the source's title unchanged, so no
 note reads as changed: no new snapshot, no new judgment, no new embedding. Synthetic vault, fakes only.
 """
 

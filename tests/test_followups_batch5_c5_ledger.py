@@ -1,9 +1,9 @@
-"""Follow-ups batch 5 (H): the C5 audit. A note read as learner text writes its ``judgment_ledger`` verdicts
+"""A Reader note read as learner text writes its ``judgment_ledger`` verdicts
 through the same shared writers as every other learner text (``judges.log_reading`` for the reader's
 ``learner_gap_kind``, the Decider's kind verdict, ``matching.judge.judge_pairs`` for the pair tasks), so
 each row carries a verdict and a rationale in the same shape as an ordinary text's on the same task, and
-the learner-text-gaps report reads the note's gap and its pair verdicts. C5 added no ledger writer of its
-own (``git show`` of its commits: no new ``append_judgment`` call). Every model is a fake; synthetic vault.
+the learner-text-gaps report reads the note's gap and its pair verdicts. Reading a note as learner text has
+no ledger writer of its own. Every model is a fake; synthetic vault.
 """
 
 from __future__ import annotations

@@ -1,10 +1,10 @@
-"""``any_of`` and vacuous recipes in the certification authority (§9.2/§9.5).
+"""``any_of`` and vacuous recipes in the certification authority.
 
-``recipe_gaps`` is the single predicate both ``lo_certification`` and the §5.7
-cold probe run. It used to iterate ``all_of`` only, so a recipe whose
-requirements lived in ``any_of`` certified on *no* evidence at all and minted a
-certificate with zero cells — nothing for the probe to re-test, so nothing that
-could ever revoke it. These tests pin the three claims that closes: an
+``recipe_gaps`` is the single predicate both ``lo_certification`` and the cold
+probe run. Iterating ``all_of`` only, a recipe whose requirements live in
+``any_of`` would certify on *no* evidence at all and mint a certificate with
+zero cells — nothing for the probe to re-test, so nothing that could ever revoke
+it. These tests pin the three claims that rule this out: an
 alternative group is an obligation, satisfying one alternative discharges the
 whole group, and a recipe that declares no obligation certifies nothing.
 """

@@ -1,9 +1,9 @@
-"""Follow-ups batch 6 (E): the section trigger's next section follows RW7b's reading path.
+"""The section trigger's next section follows the reading path.
 
-RW5d P5's ``section`` trigger prebuilt for the next section in book order (deviation 7: RW7b's
-path was not consulted). With an active reading path for the reading (``reading_paths.plan_path``
-followed: judged for the learner's current state), the next section is the next one the path
-plans (core or prerequisite, not held out); otherwise book order, as before.
+The ``section`` trigger prebuilds for the next section. With an active reading path for the reading
+(``reading_paths.plan_path`` followed: judged for the learner's current state), the next section is
+the next one the path plans (core or prerequisite, not held out); otherwise it is the next in book
+order.
 
 The path itself is ``plan_path``'s (pinned by tests/test_plan_follows_path.py); here it is a
 constructed ``PlanPath`` so each state is exact. Fakes only: the judge and the author.

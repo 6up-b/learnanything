@@ -1,4 +1,4 @@
-"""Migration 241: FG1's additive tables, the head fixture holding them, and their roles.
+"""Migration 241: the follow-up generation's additive tables, the head fixture holding them, and their roles.
 
 Earlier migrations' additivity tests downgrade the head, so they read ``FOLLOWUP_ADDED_OBJECTS``.
 """

@@ -1,9 +1,9 @@
-"""Follow-ups batch 5 (A): an earlier lesson's recap enters a brief, or ``read_history``, only while what that
-lesson relied on is still teachable (TE1 post-land Codex verify, job 20261102-050349-DQNXMf, High).
+"""An earlier lesson's recap enters a brief, or ``read_history``, only while what that lesson relied on is
+still teachable.
 
-The repro: lesson 1 reads passage P (``ext_lay/lay_char``) and closes with a recap quoting it; P is then
-held out; "Start a fresh lesson" imported the recap through ``last_lessons``, and the fresh lesson records
-today's protection as its baseline, so ``protection_changed`` never fires and the first teacher prompt
+The defect: lesson 1 reads passage P (``ext_lay/lay_char``) and closes with a recap quoting it; P is then
+held out; "Start a fresh lesson" imported the recap through ``last_lessons``, and the fresh lesson recorded
+today's protection as its baseline, so ``protection_changed`` never fired and the first teacher prompt
 carried P. Real brief, protection, gate and prompt builders; synthetic vault; every model a fake.
 """
 
@@ -92,7 +92,7 @@ def test_an_item_the_earlier_lesson_was_shown_now_reserved_for_an_exam_drops_its
     from tests.teacher_te2_probes_helpers import as_opened_before_te2
 
     paths, repository, first = _first_lesson(tmp_path, read_lay=False)
-    # A lesson opened before TE2 listed vault probe items in its brief: those are the items it was shown.
+    # An older lesson listed vault probe items in its brief: those are the items it was shown.
     as_opened_before_te2(repository, first, probes={"lo_eigen": ["pi_det_1"]})
     opened = S.load_state(repository, first)
     probes = [probe["id"] for node in opened.brief["nodes"] for probe in node.get("probes") or []]
