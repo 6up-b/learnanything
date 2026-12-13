@@ -3746,3 +3746,214 @@ Commits: `4797b3fc2c`, `65734f4e34`, `b8671af831`, `8789080af5`, then this recor
 (the landing does that). The tooling (`commit.sh` with `BASE=1d282203cc`, `show.py`, `tally.py`, `strscan*.py`,
 `chk.sh`, the edit scripts under `specs/`, `runseq.sh`, the run lists and logs) is in
 `~/.cache/learnloop-csweep/t/`.
+
+## Wave V
+
+Scope: the second batch of `test_*.py` files, at base `1d282203cc` (origin/main; the branch is stacked on wave T's
+record, `14643ffff8`, and none of these files changed in between), in the order of
+`~/.cache/learnloop-csweep/v/order.list`: from `tests/test_facet_belief_successor_derivation.py` to
+`tests/test_ih5_successor.py` (224 files, every one read; 192 edited). The method, the proofs and the decisions are
+waves O's, P's and T's (tooling copied to `~/.cache/learnloop-csweep/v/`, base `1d282203cc`), with T's points for test
+files: no name changed (files, functions, fixtures, classes, markers and parametrize ids keep their stage ids:
+`test_followup_fg1c_codex_review.py`, `test_hint_h2a_review_round3.py`, `test_ih2_lessons_compete.py`,
+`test_r2_f1_...`, `test_cr_f3_...`, `test_f5_...`), and no string literal that is data changed.
+
+### What was checked before editing
+
+`show.py` flagged 26 of the 224 files for `__file__`, `getsource`, `__doc__`, `BaseModel` or `model_json_schema`.
+Every hit reads `src/`, `migrations/`, `apps/learnloop-tauri/src/api/dto.ts` or a golden under `tests/fixtures/` or
+`tests/goldens/` (`test_field_boundaries.py`, `test_figures_migration.py`, `test_figure_requests_migration.py` and
+`test_followup_fg1c_r1_exposure_independence.py` call `inspect.getsource` on `src/` modules;
+`test_first_questions_arrive.py` defines a one-field pydantic model with no docstring), never a test file's own text.
+`test_identity_pins.py` reads only `sys.argv` for its `--write` main, not `__doc__`. Across `tests/` and `scripts/`
+the readers of test files are the ones wave T listed (`test_notes_never_read.py` for two tokens no rewrite names,
+`test_test_layout.py` for imports, `test_sqlite_file_copies.py` for code lines, `scripts/affected_tests.py` for
+imports, conftest's "vault" guess); none reads a docstring or a comment as data.
+
+### Files touched
+
+At the base, by the tally's rule (`tally.py` with `BASE=1d282203cc`):
+
+| Group (commit) | Files | Edited | Flagged blocks | Rewritten or deleted | Kept |
+|---|---|---|---|---|---|
+| `test_facet_belief_successor_derivation` to `test_figure_rich_review_fixes` (`1b9f532c5f`) | 55 | 48 | 273 | 193 | 80 |
+| `test_figure_rich_rpc` to `test_followup_journey` (`4c6dc728af`) | 40 | 35 | 226 | 189 | 37 |
+| `test_followup_live_shape` to `test_goal_series` (`6d6d48c84c`) | 55 | 43 | 188 | 137 | 51 |
+| `test_golden_path_assessment` to `test_hint_evidence` (`507c9b2d1c`) | 36 | 31 | 221 | 173 | 48 |
+| `test_hint_feedback_texts` to `test_ih5_successor` (`0071fcece5`) | 38 | 35 | 250 | 180 | 70 |
+| all | 224 | 192 | 1,158 | 872 | 286 |
+
+Of the 286 kept blocks, 91 are `# noqa` directives. No block was deleted outright: the pure-id banners
+(`# --- F13 ---`, `# -- R10 ---`, `# --- §9.4 line 1 ---`, `# -- Codex review (2026-10-15): F1-F4 ---`) were given
+the name of what their section tests instead (`"different kind" is its own input`, `a draft that echoes a reserved
+question gets one retry`, `a draft cannot pin; confirm mints v1 once`, `another facet, no contract, cold outcomes, no
+administration`). A banner keeps its original width (the helper pads or trims the dashes); a few in the instruct
+hand-off files were 121 to 123 characters at the base and stay so. The 32 files read and not edited are listed in
+`~/.cache/learnloop-csweep/v/unedited.list`; their flagged blocks are directives, version tags, ledger rows, the
+predecessor and successor, "review" as registry review, and "today's" as the current day.
+
+### Kinds of rewrite
+
+- The review-regression files (the figure files `*_codex_review.py`, `*_fix_round*.py`, `*_review_fixes.py`,
+  `*_rereview_fixes.py`; the follow-up batch files; `test_hint_h2a_review*.py`, `test_hint_h2b_*.py`,
+  `test_hint_telemetry.py`'s later sections; `test_held_grade_evidence.py`; `test_ih2_offer_ceiling_and_unseen.py`;
+  `test_ih3_phone_host.py`) lose the finding ids (`F1`-`F18`, `V1`-`V4`, `W1`-`W5`, `M3`-`M6`, `R2-m4`, `S1`-`S6`), the
+  fix rounds, the verify job ids, the rulings and "Codex's reproduction". Each docstring keeps the defect it guards
+  against, introduced as "The defect:" where the text was a past-tense account of what went wrong ("F9: before the fix
+  the pending line vanished with no explanation" is "The defect: the pending line vanished with no explanation"). The
+  module docstrings name what the file pins and keep the pointer to the review record under `docs/reviews/`.
+- Stage ids name the feature: RW5a/RW5b/RW5d (the Reader's figures, offers and panels, Show me), P1/P2b/P3/P4b/P5 of
+  Show me (figure requests, the rich tiers, figures as help, the Teacher's visuals, the prefetch), RW1c (the Reader
+  tutor), RW4a/RW4d/RW7a/RW7b (the organizer, kept comparisons, reading paths), FG1/FG1c/FG1d (the follow-up
+  generation, the hypothesis marks), H0/H1/H2a/H2b (the hint telemetry, the approach maps, adaptive hints), IH2-IH7
+  (lessons compete, learner preferences, the failure share), TE1/TE1b (the Teacher, the lesson suggestions), Slice 2
+  T1/T5 (the matching package, graph nominations), Slice 1 M2 (blind grading with a separate diagnosis), C2b/C5 (the
+  vault's notes, note gaps), KM4 (the mechanism vocabulary), RO §8.1 (the router objective's probe interface), PR-7
+  (the host's queue revision). Migration numbers stay, without "landed as", "renumbered" or "at landing".
+- Spec sections (`§16`, `§9.4 line 3`, `§12.3.1`), gate ids (`G-SM1` to `G-SM30`, `G-H1` to `G-H17`, `G21`, `G41`),
+  decision and question ids (`D9`, `Q21`, `A.4`, `U-033`), "owner decision 2026-10-12" and the other dated owner
+  decisions, "P0.2"/"P0.4"/"P1 step 6"/"P2 step 3" headers, and "follow-ups batch 6 (C)"/"Nov 2 (b)" labels went.
+- Examples:
+  - `test_facet_identity_actions.py`: `"""Facet locks no longer block merges (owner, 2026-10-12).` is `"""Facet
+    locks do not block merges: there are none.`; "(two lock arms that refused this merge under the strict policy)" is
+    "(two arms a strict lock policy would refuse this merge on)".
+  - `test_facet_state_write_on_change.py`: "It used to DELETE both facet tables and re-INSERT every row, so a reload
+    with nothing new rewrote ``updated_at`` everywhere" is "Deleting both facet tables and re-inserting every row would
+    make a reload with nothing new rewrite ``updated_at`` everywhere".
+  - `test_figures_codex_review.py` and the three `test_figures_fix_round*.py`: the paragraph "The source-check (spec
+    §8.3 step 3) and admission tests these rounds added were removed with that machinery by the owner's scope decision
+    of 2026-10-21" is "The source-check and admission tests that stood here went with that machinery"; the finding
+    lists ("F1 a context neighbour held out after authoring ...") are bullet lists.
+  - `test_figure_wait_estimate.py`: "Found in refactor B4 (...step 0): the figure pre-builder meant to leave its own
+    background calls out of W ... Owner decision: "W from pressed builds with a prior; cost from foreground minutes
+    only"" is "The figure pre-builder must leave its own background calls out of W ... Filtering by ... removes
+    nothing, since no figure receipt's owner kind starts with ``prefetch`` (docs/reviews/refactor-b4.md). So: W from
+    pressed builds with a prior; cost from foreground minutes only."
+  - `test_first_questions_arrive.py`: "UX-13 ... The walks on the live route ... wrote answers a little over the size
+    ... Each was refused after it was paid for" is "On the live route ... a model writes answers a little over the
+    size ... Refusing each after it was paid for, with nothing retried on its own, would leave the book without
+    questions."
+  - `test_goal_contracts.py`: `"""M5 (§2.5): a plain successor ...  Before the fix the guard only fired ...` is
+    `"""A plain successor ... The defect: the guard only fired ...`.
+  - `test_ih2_lessons_compete.py`: "The owner's decision of Nov 8: "lessons should compete with follow ups whenever a
+    lesson is available"" and "Replays the Nov 7-8 trace's shape" are "a lesson offer and a follow-up compete in one
+    logged decision wherever a lesson is available" and "Replays a real trace's shape".
+- Comments naming the owner's vaults, books or machine say "a vault", "real books" or nothing:
+  `test_followup_live_shape.py` ("a real copy of the owner's vault"), `test_goal_decay_projection.py` (the working
+  vault's fixture path), `test_figure_author_predictions.py` ("arxiv_v2, Nov 8 2026"), `test_glm_ocr.py` ("the owner's
+  books (2026-10-14)", "Receipts 2026-10-14"), `test_grading_echo.py` (the audit walk's id), `test_grading_cli.py`
+  ("a RAM-backed tmpfs on the owner's machine"), `test_followups_batch5_recap_dependencies.py` (a textbook author's
+  name before the fixture's section id).
+
+### Stale claims fixed
+
+- `test_figure_prefetch_migration.py`: "The head fixture is at 240" is "The head fixture holds them" (the test reads
+  the objects, not the number; the head is 285).
+- `test_help_assist_work_md_migration.py`: "The head is 235 (... rebuilt from TE1's 234 head with only 235 applied)"
+  is "The head is past 233".
+- `test_help_fold_attach_successor.py` and `test_field_workbench_signals.py`: "(the latest)" beside mvp-0.43 and
+  mvp-0.37, where the test asserts the latest is mvp-0.87, now say the later tags keep the successor.
+- `test_host_queue_revision.py`: "The M2 host does not exist yet ... which the host will call" (the phone host exists;
+  `request_origin.host_mutation` is called from the shared handlers).
+- `test_help_assists_schema.py`: "so no later phase (H1-H5, RW2b, RW2c) rebuilds it": migrations 230 and 232 alter and
+  rebuild `help_assists` since; the rewrite says neither the hints nor the workbench has to rebuild it for its own
+  needs.
+- `test_ih5_successor.py`: "on the same unreleased tag" is "on the same tag".
+- `test_followups_batch5_c5_ledger.py`: "C5 added no ledger writer of its own (``git show`` of its commits ...)" was
+  first rewritten as "Notes have no ledger writer of their own", which `source_retrieval/note_links.py`'s
+  `append_judgment` contradicts; it reads "Reading a note as learner text has no ledger writer of its own".
+
+### What was kept, and why
+
+- `# noqa` directives (91 blocks).
+- Ledger row pointers, checked against `docs/reviews/refactor-bug-ledger.md`: `D-1`, `D-3`, `D-5`, `D-6`, `D-14`,
+  `D-52`, `K10-1`, `K10-3`, `FR3-23`, `G2-R25`, `SC-25`. (`FR3-6`, which is not a ledger row, went, as in wave T.)
+- Names the code uses: `PF-a` (the CLI's report title), `PF-b`, `PF-c`, the `D2` mint gate, `U-018` and `U-022 v2`
+  (the parameter registry's and the registry CLI's own wording), the author contract's `V1`/`V2`/`V3`, `own-route-v2`,
+  the `mvp-2.0` blind prompt, `P5_ADDED_OBJECTS`, `VERIFIED_RW5C`, `map2`, `s5` (help outcomes' module names, which
+  is also why "S5" stays in `test_help_outcomes.py`'s comments), the rung `H1` of `llm_history_v1`'s card.
+- Version tags and migration numbers, the predecessor and successor, record pointers under `docs/reviews/`
+  (with a section name where the record has one: "Fix round 2 (orchestrator)", "Owner scope decision and redesign"),
+  and the commits goldens were recorded on or a reproduction stood at (`e14b4e4ff`, `536963aa30`, `5b2efaf24`,
+  `2153658bc`, `1f23ee970`, `f528311a5`).
+- Dates inside a test's own fixture timeline (`test_help_outcomes.py`'s "Oct 19, 11:30").
+- The vault's owner (the owner's confirm, verdict, Library edit, server), `owner_kind`, "Codex" as a provider or
+  transport, "review" as registry review, and "today's" as the current day.
+
+### Where I was unsure
+
+- `test_figure_property.py`: "The SymPy comparison of fix rounds 3-5 went with the source check (...; RW5c brings it
+  back with its design)" is "A SymPy comparison is not part of it: that belongs to the source check."
+- `test_figures_scope_redesign.py`: Class A now says no code path stores or renders "verified" or "checked" "outside
+  code-owned constants", and the static test's docstring says the claim "exists only through an element's closed
+  role"; both read the old "(RW5c brought the claim back ...)" note, not the source check's code.
+- `test_host_queue_revision.py`: "which the phone's host runs": the shared handlers call `host_mutation`; that the
+  phone host reaches them was not traced.
+- `test_ih4_preferences_inform_router.py`: "Off, or below the tag, as IH3 left it" is "Off, or below the tag,
+  preferences inform none of this."
+- `test_identity_pins.py`: "(C3's numeric seed, C6's lesson seed)" is "(the numeric policy's seed, the lessons'
+  seed)".
+- `test_followup_contract_baseline.py`: "captured before the step 5 adoption" is "captured before it adopted the
+  structured contracts" (the file imports `checked_structured_call`).
+- `test_followups_batch6_power_probe_cache.py`: "30 process starts in the RW5d P5 landing smoke" is "30 process starts
+  in one short smoke run".
+- `test_figures_show_me.py`: "P3/P4 hosts are refused" is "attempt and lesson hosts are refused".
+- `test_figure_rich_contract.py`: "in the spec's order" is "in a fixed order".
+- `test_hint_outcome.py`: "H1's background registry" is "the approach maps' background registry" (wave T's reading
+  of H1).
+
+### Data strings left for the follow-up
+
+- `test_followups_batch6_router_report.py:115`: the expected CLI line "Lesson suggestions (teacher TE1b): 3
+  decisions" (`src/`'s output, matched here).
+- `test_ih2_lessons_compete.py:666`, `test_ih3_learner_preferences.py:381`, `test_ih4_preferences_inform_router.py:145`,
+  `test_ih5_successor.py:60`: `"IH2"` ... `"IH5"` asserted in the parameter registry's rationale text (`src/`'s).
+- `test_held_grade_evidence.py:786`, `:855`: the fixture ids `adj-review-f1`, `adj-review-f2` (harmless).
+- The test names that carry finding ids (`test_f1_...`, `test_r2_f5_...`, `test_r3_f10_...`, `test_cr_f1_...`,
+  `test_f7_verify_...`, `test_t5_...`) and the file names (`*_codex_review.py`, `*_fix_round*.py`,
+  `test_followups_nov2_*.py`, `test_followups_batch*_*.py`): node ids, kept.
+
+### Proof and tests
+
+Proof (`python3 proof.py 1d282203cc` over every file changed since wave T's record, after the fifth commit):
+
+    proof: 192/192 files comment/docstring-only vs 1d282203cc
+
+The only files changed since `14643ffff8` are those 192 `test_*.py` files, all from the order list; `ruff check` on
+each commit's files: "All checks passed!" (`commit.sh`). Each added line was checked for the 120-character limit and
+for a closing-quote line added or removed (`chk.sh`); the edits were exact replacements read back after each batch,
+and the one paragraph helper used (`specs/para.py`) reflowed a single docstring paragraph and was read after each run
+(it stopped at a line holding the opening quotes, which left two paragraphs to rewrap by hand). A first rewrite
+joined two docstring lines in `test_figure_author_predictions.py`, `test_ih2_one_open_offer.py`,
+`test_ih3_phone_host.py` and `test_ih4_preferences_inform_router.py` into one long line; each was caught by `chk.sh`
+and rewrapped before its commit, and `test_ih3_phone_host.py`'s record pointer, first written without its `.md`,
+was corrected.
+
+Tests: the edited files themselves, at most 18 per run, `-n 2`, `-m "not arc_close"`, in a 4 GB scope
+(`MemoryMax=4G`, `MemorySwapMax=1G`), one run at a time (`runseq.sh`), on committed code with no edit to a file
+while a run including it was going; `test_identity_pins.py` alone.
+
+- group 1 (48 edited files, three runs): "261 passed in 29.12s"; "475 passed, 3 skipped in 64.41s"; "205 passed in
+  54.41s";
+- group 2 (35): "267 passed in 69.06s"; "421 passed in 112.33s";
+- group 3 (43): "220 passed in 153.88s"; "158 passed in 51.71s"; "312 passed, 2 skipped in 23.00s";
+- groups 4 and 5 (65 without `test_identity_pins.py`): "225 passed, 5 skipped in 20.83s"; "205 passed in 25.23s";
+  "273 passed, 1 skipped in 69.14s"; "262 passed in 227.90s";
+- `test_identity_pins.py` alone: "376 passed in 17.36s";
+- the tests that read test files' text or imports (`test_test_layout.py`, `test_notes_never_read.py`,
+  `test_sqlite_file_copies.py`, `test_structure_ratchets.py`, `test_public_tip_guards.py`,
+  `test_affected_tests.py`): "42 passed in 41.53s";
+- after the follow-up commit `b82d24585a`, `test_facet_reword_confirm.py` again: "42 passed in 5.29s";
+- in all, 3,744 passed, 11 skipped, nothing failed. `test_architecture.py` and `test_lesson_steps_ls2_census.py` were
+  not run: neither is in this wave's files nor reads them.
+
+### Where wave V stopped
+
+All 224 files of `~/.cache/learnloop-csweep/v/order.list` are handled; the last is `tests/test_ih5_successor.py`.
+Commits: `1b9f532c5f`, `4c6dc728af`, `6d6d48c84c`, `507c9b2d1c`, `0071fcece5`, `b82d24585a` (a follow-up to the first
+group: `test_facet_reword_confirm.py`'s module docstring first said the chokepoint confirms a reword "when some source
+of it cites no explanatory span", more than the file's rule 1 says; it reads "a change that lacks explanatory
+support"), then this record. No vault note was
+regenerated (the landing does that). The tooling (`commit.sh` with `BASE=1d282203cc`, `show.py`, `tally.py`,
+`strscan*.py`, `chk.sh`, `kept.py`, the edit scripts under `specs/`, `runseq.sh`, the run lists and logs) is in
+`~/.cache/learnloop-csweep/v/`.
