@@ -1,8 +1,8 @@
 """A reword without explanatory support waits for the owner's one-tap confirm.
 
 The facet-authority chokepoint does not refuse a model-proposed change to a
-registered facet's meaning when some source of it cites no explanatory span
-(textbook, lecture, paper, reference, alternate explanation); it asks the
+registered facet's meaning that lacks explanatory support (a cited span of a
+textbook, lecture, paper, reference, alternate explanation); it asks the
 owner to confirm the reword instead:
 
 1. A change with no explanatory support (uncited, or supported only by notes,
