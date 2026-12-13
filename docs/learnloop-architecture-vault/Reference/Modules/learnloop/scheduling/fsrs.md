@@ -233,6 +233,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_review_right_after_a_review_is_almost_never_a_lapse_with_the_switch_on`
 - [tests/test_rofu_speed.py](../../../../../../tests/test_rofu_speed.py) — direct import
   - `test_the_fsrs_update_without_clip_equals_the_schedulers_scalar_formulas`
+- [tests/test_router_card_recall_weights.py](../../../../../../tests/test_router_card_recall_weights.py) — direct import
+  - `test_fitted_weights_set_the_cards_recall_and_the_prompts_bucket`
+  - `test_without_a_fitted_set_the_card_reads_the_default_curve`
 - [tests/test_router_coldness_covariates.py](../../../../../../tests/test_router_coldness_covariates.py) — direct import
   - `test_the_replayer_records_the_fsrs_predicted_retrievability`
 - [tests/test_sg_slip_vs_gap.py](../../../../../../tests/test_sg_slip_vs_gap.py) — direct import

@@ -183,6 +183,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_card_v3_renders_goal_dates_and_is_the_predecessors_card_below_the_tag`
 - [tests/test_router_card.py](../../../../../../tests/test_router_card.py) — direct import
   - `test_over_budget_older_successes_go_first_then_excerpts_then_attempts`
+- [tests/test_router_card_recall_weights.py](../../../../../../tests/test_router_card_recall_weights.py) — direct import
 - [tests/test_router_reader_activity.py](../../../../../../tests/test_router_reader_activity.py) — direct import
   - `test_narration_switched_off_after_a_narrative_was_saved_shows_it_nowhere`
   - `test_nothing_to_say_leaves_the_predecessor_card_byte_for_byte`

@@ -144,6 +144,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/test_router_card_recall_weights.py](../../../../../../tests/test_router_card_recall_weights.py) — direct import
+  - `test_fitted_weights_set_the_cards_recall_and_the_prompts_bucket`
+  - `test_without_a_fitted_set_the_card_reads_the_default_curve`
 - [tests/test_router_r2c_retrieval.py](../../../../../../tests/test_router_r2c_retrieval.py) — direct import
   - `test_only_matured_decisions_from_another_session_and_plan_are_similar`
   - `test_the_backfill_dry_runs_and_then_embeds_what_is_missing`
