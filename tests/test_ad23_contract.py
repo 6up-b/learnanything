@@ -1,15 +1,14 @@
-"""Adaptive difficulty's A8 contract: protected == absent, as one end-to-end smoke test (the AD23
-redesign; whole-pipeline since fix round 11 R2).
+"""Adaptive difficulty's contract: protected == absent, as one whole-pipeline end-to-end smoke test.
 
-Since the redesign (Option B: guarded AD operations) the contract is four small facts, each its own
-test: every read in an operation passes the guard (``test_ad_guard.py``), every protected table and
-column is classified (``test_ad_protected_tables.py``), the guarded inputs equal those of physically
-absent material (``test_ad_projection.py``) and every persisted artefact and cache is scoped to the
-protection epoch (``test_ad_epoch.py``). This file keeps ONE whole-pipeline differential in the
-owner's default configuration on a frozen clock (a failure here is a bug in one of those facts) and
-the per-reader regressions of fix rounds 8-14 that still apply. One vault is built and copied twice:
+With AD's operations guarded, the contract is four small facts, each its own test: every read in an
+operation passes the guard (``test_ad_guard.py``), every protected table and column is classified
+(``test_ad_protected_tables.py``), the guarded inputs equal those of physically absent material
+(``test_ad_projection.py``) and every persisted artefact and cache is scoped to the protection epoch
+(``test_ad_epoch.py``). This file keeps ONE whole-pipeline differential in the owner's default
+configuration on a frozen clock (a failure here is a bug in one of those facts) and the per-reader
+regressions that still apply. One vault is built and copied twice:
 
-* **A, protected**: the copy gets protected material of every class the verifies named (a held-out
+* **A, protected**: the copy gets protected material of every class (a held-out
   current item with sentinel stem, facet and family; a public item whose earlier answered revision is
   held out, with its snapshot, presentation, frozen serve inputs, attempt, reveal and tutor question;
   a public candidate whose only history is an answer to its held-out revision; protected plan
@@ -17,14 +16,15 @@ the per-reader regressions of fix rounds 8-14 that still apply. One vault is bui
   cell; reading receipts, Reader questions and dose offers on held-out spans; relatedness loadings
   onto the protected-only facet; a grounding link to a held-out span);
 * **B, absent**: that material does not exist at all (never written, so nothing derived from it),
-  and, since round 8 (Option B), the reading that held it is deleted with its reading events.
+  and the reading that held it is deleted with its reading events (a reading that holds withheld
+  blocks is absent for AD).
 
 AD's whole pipeline then runs on each copy, at one shared root path, under identical deterministic ids
 and one frozen clock. Asserted: every captured prompt, every new row of every table but the
 incumbent's own (``OUT_OF_SCOPE``), the DERIVED replay tables and every returned figure are identical
 (the protection epoch and the report's disclosure named by meaning), no sentinel appears in any
 captured request, and no request dispatched after a span was held out quotes it. Then the harness with
-the held-out predicate unavailable, and the no-protection parity case (F30).
+the held-out predicate unavailable, and the no-protection parity case.
 
 Fakes only: no network, no model call, no paid call.
 """
@@ -121,7 +121,7 @@ class _ReadingMap:
 
 
 def _normalized(out: dict[str, Any]) -> dict[str, Any]:
-    """Plain JSON data. No normalisation (fix round 12, F42): every id and stamp is made identical at
+    """Plain JSON data. No normalisation: every id and stamp is made identical at
     its source (``_deterministic``: the ULID and uuid4 counters, the frozen clocks, the model-call
     records' clock; both copies run at one root path)."""
 
@@ -133,7 +133,7 @@ def _sentinel_hits(texts: list[str]) -> list[str]:
             if re.search(rf"(?<![\w-]){re.escape(token)}(?![\w-])", text)]
 
 
-#: The two configurations the differential contract runs in (R2): the owner's default
+#: The two configurations the differential contract runs in: the owner's default
 #: (``learned_coupling`` off) and with learned coupling on.
 @pytest.fixture(params=["coupled"])
 def copies(request, tmp_path, monkeypatch):
@@ -163,17 +163,16 @@ def _diff(left: Any, right: Any, path: str = "") -> list[str]:
 
 @pytest.mark.parametrize("copies", ["default"], indirect=True)
 def test_protected_material_is_indistinguishable_from_absent_material(copies, monkeypatch):
-    """The A8 smoke test; its body is :func:`_contract`."""
+    """The smoke test; its body is :func:`_contract`."""
 
     _contract(copies, monkeypatch)
 
 
 def _contract(copies, monkeypatch) -> None:
-    """A8's contract (R7; whole-pipeline since fix round 11, R2): with every kind of protected
-    material present and protected (copy A), AD's whole pipeline produces exactly what it produces
-    with that material physically absent (copy B), in the owner's default configuration and with
-    learned coupling on; no captured model request quotes protected material, including one
-    dispatched after a span was held out mid-call.
+    """The contract: with every kind of protected material present and protected (copy A), AD's whole
+    pipeline produces exactly what it produces with that material physically absent (copy B), in the
+    owner's default configuration and with learned coupling on; no captured model request quotes
+    protected material, including one dispatched after a span was held out mid-call.
 
     Compared: every prompt the fakes captured, every new row of every table (the incumbent's own
     tables aside, ``OUT_OF_SCOPE``), the DERIVED replay tables whole, and every returned figure
@@ -192,7 +191,7 @@ def _contract(copies, monkeypatch) -> None:
     violations = [
         *_diff(seen, want),
         *_sentinel_hits(seen["prompts"]),
-        # F34: once the late span is held out, no request may quote it.
+        # Once the late span is held out, no request may quote it.
         *(f"a request dispatched after the late span was held out quotes it: {text[:80]!r}"
           for text in seen["after_late_protection"] if "SENTINEL_LATE_AX9" in text),
     ]
@@ -206,16 +205,16 @@ def _contract(copies, monkeypatch) -> None:
                 "readiness", "card", "dose", "dose_old_boundary", "delivery", "uptake", "preparation", "forecasts",
                 "worker", "queued", "sweep", "relatedness")}, sort_keys=True, default=str) + "\n")
     if os.environ.get("AD23_CONTRACT_DIFF"):
-        # Every violation, for counting (the review's fail-before figures); never set in a gate.
+        # Every violation, for counting; never set in a gate.
         with open(os.environ["AD23_CONTRACT_DIFF"], "a", encoding="utf-8") as handle:
             handle.write("".join(f"{line}\n" for line in violations))
-    # The pipeline ran every stage the comparison claims, with a successful, non-empty effect
-    # (fix round 12, F42): a stage that silently does nothing fails here, in both copies alike.
+    # The pipeline ran every stage the comparison claims, with a successful, non-empty effect:
+    # a stage that silently does nothing fails here, in both copies alike.
     assert all(seen["derived"][table] for table in AD_DERIVED), "the replay and the score rebuild persisted rows"
     # The serves' sweeps and the backfill: receipts written in the run (the serve's sweep records the
     # public events first, so the backfill may find nothing left).
     assert seen["writes"]["ad_reading_opportunities"], ("the reading sweeps wrote receipts", seen["sweep"])
-    # The public offer sits on the mixed reading: no delivery in either copy (Option B, round 8).
+    # The public offer sits on the mixed reading: no delivery in either copy (the mixed reading is absent for AD).
     assert seen["delivery"] is None
     if "learned_coupling = true" in (protected.root / "learnloop.toml").read_text(encoding="utf-8"):
         assert seen["relatedness"] == "ok" and seen["writes"]["ad_relatedness_runs"], "a relatedness run was recorded"
@@ -227,7 +226,7 @@ def _contract(copies, monkeypatch) -> None:
     assert "no active learning objects in scope" in seen.get("goal_protected_error", ""), seen.get("goal_protected_error")
     # D-7: the refusal names held-out exam material, the same in both copies (compared above).
     assert "(material held out for an exam does not count)" in seen["goal_protected_error"]
-    # Meaningful outcomes, pinned (fix round 13, F42): an emptied or degenerate stage fails here.
+    # Meaningful outcomes, pinned: an emptied or degenerate stage fails here.
     cells = {(cell["facet"], cell["capability"]): cell for cell in seen["readiness"]["cells"]}
     assert set(cells) == {("apply_pub", "retrieval"), ("recall", "retrieval")} and seen["readiness"]["predicted"]
     assert all(cell["kind"] == "prediction" and 0.05 < cell["p_bar_at_top"] < 0.6 for cell in cells.values())
@@ -236,7 +235,7 @@ def _contract(copies, monkeypatch) -> None:
     assert seen["card"]["p_bar_at_top"] == cells[("recall", "retrieval")]["p_bar_at_top"]
     assert [(d["eligible"], d["reason"]) for d in [*seen["dose"], seen["dose_old_boundary"]]] == [(True, None)] * 2
     assert (seen["dose_mixed"]["eligible"], seen["dose_mixed"]["reason"]) == (False, "protected_reading")
-    # The draws the operation under test persisted (fix round 14, F42), each pinned with its outcome:
+    # The draws the operation under test persisted, each pinned with its outcome:
     # the row written now, at its boundary, with its recorded propensities and chosen variant.
     draws = {row[0]: row for row in seen["writes"]["ad_dose_offers"] if row[1] == "draw"}
     for decision, key in ((seen["dose"][0], f"visit_new:{EXT_CLEAN}:clean_sec"), (seen["dose_old_boundary"], f"visit_old:{EXT_CLEAN}:clean_sec")):
@@ -262,7 +261,7 @@ def _contract(copies, monkeypatch) -> None:
 
 
 def test_with_the_predicate_unavailable_ad_does_nothing_and_the_incumbent_serves(copies, monkeypatch):
-    """R7, unavailable: the incumbent serves the planned items, no AD model request is built, and
+    """With the predicate unavailable: the incumbent serves the planned items, no AD model request is built, and
     no AD row is written."""
 
     protected, _absent = copies
@@ -280,8 +279,8 @@ def test_with_the_predicate_unavailable_ad_does_nothing_and_the_incumbent_serves
     assert seen["relatedness"] == "unavailable" and seen["dose"][0]["reason"] == "protection_unavailable"
     assert seen["sweep"]["written"] == 0
     assert seen["uptake"] == [None, None, None], "a late uptake callback writes nothing (F36)"
-    # Generation takes the predecessor's target: no commission. (Every generation prompt states AD's contract text
-    # since the label's retirement, so the text no longer tells the two apart.)
+    # Generation takes the predecessor's target: no commission. (Every generation prompt states AD's contract text,
+    # so the text does not tell the two apart.)
     assert seen["generation"] and all("ad_commission_id" not in prompt for prompt in seen["generation"])
     assert _sentinel_hits([seen["outside"], seen["relatedness_inputs"]]) == []
     assert seen["report"]["selection"] == {"suppressed": "held_out_predicate_unavailable"}
@@ -289,8 +288,8 @@ def test_with_the_predicate_unavailable_ad_does_nothing_and_the_incumbent_serves
 
 
 def test_with_no_protection_a_frozen_dose_on_an_absent_facet_stands(tmp_path):
-    """R7's no-protection parity (Codex verify F30): a reading receipt's dose on a facet that only a
-    since-deleted item named stands as recorded (round 7's behaviour); nothing is protected."""
+    """No-protection parity: a reading receipt's dose on a facet that only a since-deleted item
+    named stands as recorded; nothing is protected."""
 
     from learnloop.adaptive_difficulty import replay as RP
     from learnloop.db.stores import ad_receipts
@@ -314,11 +313,11 @@ def test_with_no_protection_a_frozen_dose_on_an_absent_facet_stands(tmp_path):
     assert opportunity.facet_doses == {"f_only_gone": 1.0}
 
 
-# -- fix round 10 (R8): protection that changes over time --------------------------------------------
+# -- protection that changes over time ---------------------------------------------------------------
 #
 # The scenarios above compare two copies at one moment. These pin what happens when protection
-# changes between two moments of one operation: a frozen history dispatched later (F33), a repair
-# requested after the first request (F34), and a late uptake callback (F36).
+# changes between two moments of one operation: a frozen history dispatched later, a repair
+# requested after the first request, and a late uptake callback.
 
 
 def _hold(monkeypatch, spans) -> None:
@@ -328,7 +327,7 @@ def _hold(monkeypatch, spans) -> None:
     monkeypatch.setattr(exam_material, "held_out_material", lambda *_args, **_kwargs: material)
 
 
-# -- F34 ---------------------------------------------------------------------------------------------
+# -- a repair requested after the first request ------------------------------------------------------
 
 
 def _flipping_client(monkeypatch, flip):
@@ -352,7 +351,7 @@ def _flipping_client(monkeypatch, flip):
 
 @pytest.mark.parametrize("change", ["held_out", "unavailable"])
 def test_a_commissioned_repair_after_protection_changed_mid_call_is_refused(tmp_path, monkeypatch, change):
-    """R5: the first commissioned request passes its guard; during it a context item becomes held
+    """The first commissioned request passes its guard; during it a context item becomes held
     out (or the predicate becomes unreadable), and its answer has an invalid item, so a repair is
     due. The repair goes through the one guarded dispatch with protection read afresh: refused,
     propagated as a refusal, and never sent (failed before: the repair was sent with the protected
@@ -388,7 +387,7 @@ def test_a_commissioned_repair_after_protection_changed_mid_call_is_refused(tmp_
 
 
 def test_request_authoring_proposal_is_called_from_the_guarded_dispatch_only():
-    """R5 (structural): the authoring model request is made in one function,
+    """Structural: the authoring model request is made in one function,
     ``dispatch_authoring_request``; every plan-based generator that can carry an AD commission
     passes AD's request options, and the only unguarded caller is the diagnostic authoring path
     (never commissioned)."""
@@ -417,12 +416,12 @@ def test_request_authoring_proposal_is_called_from_the_guarded_dispatch_only():
         assert "**_ad_request_options(plan" in body, generator
 
 
-# -- F36 ---------------------------------------------------------------------------------------------
+# -- a late uptake callback --------------------------------------------------------------------------
 
 
 @pytest.mark.parametrize("state", ["ad_off", "dose_off", "unavailable"])
 def test_a_late_uptake_callback_writes_nothing_when_ad_cannot_record_it(tmp_path, monkeypatch, state):
-    """R7: an offer exists; then AD is turned off, the dose arm is turned off, or the predicate
+    """An offer exists; then AD is turned off, the dose arm is turned off, or the predicate
     becomes unavailable. The callback writes no row and answers a no-op (failed before: it appended
     ``taken`` whatever the switches)."""
 
@@ -455,7 +454,7 @@ def test_a_late_uptake_callback_writes_nothing_when_ad_cannot_record_it(tmp_path
 
 
 def test_the_sidecar_uptake_callback_answers_a_no_op_with_ad_off(tmp_path):
-    """R7 at the RPC: ``reader.dose_offer_event`` for an existing offer after AD is turned off
+    """At the RPC: ``reader.dose_offer_event`` for an existing offer after AD is turned off
     records nothing and says so (``recorded: false``); with AD on it records (failed before: the
     handler wrote ``taken`` whatever the switches)."""
 
@@ -493,11 +492,11 @@ def test_the_sidecar_uptake_callback_answers_a_no_op_with_ad_off(tmp_path):
         assert [row["draw_id"] for row in ad_serving.dose_rows(connection) if row["row_kind"] == "taken"] == [draws[0]]
 
 
-# -- F28 (R3): a serve withheld with its presentation ---------------------------------------------------
+# -- a serve withheld with its presentation -------------------------------------------------------------
 
 
 def test_feedback_dwell_skips_a_serve_withheld_with_its_presentation(tmp_path, monkeypatch):
-    """R3: plan events name no presentation, so a serve of a PUBLIC item whose presentation froze a
+    """Plan events name no presentation, so a serve of a PUBLIC item whose presentation froze a
     held-out revision is found by its block and item. AD's dwell skips it, and the completion that
     follows it, as if neither were written: done(pi_p1) -> served(pi_p2) is one 4-minute pair, as on
     a copy without them; the incumbent's default reader still pairs every event (1 and 1 minute).
@@ -543,7 +542,7 @@ def test_feedback_dwell_skips_a_serve_withheld_with_its_presentation(tmp_path, m
     assert sorted(raw.feedback_dwell)[:2] == [1.0, 1.0] and len(raw.feedback_dwell) == 12
 
 
-# -- fix round 10's self-audit: readers that bypassed the view ------------------------------------------
+# -- readers that bypassed the view ---------------------------------------------------------------------
 
 
 def test_withheld_dose_offers_neither_spend_the_budget_nor_count_as_taken(tmp_path, monkeypatch):
@@ -601,7 +600,7 @@ def test_withheld_dose_offers_neither_spend_the_budget_nor_count_as_taken(tmp_pa
 
 
 def test_the_commissioned_generation_path_reads_no_incumbent_diagnosis_or_probe_counts(tmp_path, monkeypatch):
-    """Self-audit (R2's neighbours): under AD's view the rung selection skips the probe episode's
+    """Under AD's view the rung selection skips the probe episode's
     hypothesis (the incumbent's diagnosis, which can count withheld answers), a commissioned
     target's request carries no probe counts, and the post-generation gates compare against the
     vault AD sees. The predecessor's reads are unchanged (failed before: ``select_rung`` had no
@@ -635,11 +634,11 @@ def test_the_commissioned_generation_path_reads_no_incumbent_diagnosis_or_probe_
     assert _ad_gate_vault(SimpleNamespace(material_view=None), vault) is vault
 
 
-# -- fix round 12: the per-reader regressions beside the grown differential ----------------------------
+# -- per-reader regressions beside the grown differential ----------------------------------------------
 
 
 def test_goal_focus_follows_the_live_decision_view_with_promoted_predictor_off(tmp_path, monkeypatch):
-    """F41 (switch composition): with ``promoted_predictor`` off, live decisions read each LO's own
+    """Switch composition: with ``promoted_predictor`` off, live decisions read each LO's own
     view, so the goal focus does too. The LO view forecasts 0.2 and the subject view 0.9 against a
     0.85 target: the facet is in focus (failed before: the subject view was read, so it was not)."""
 
@@ -662,10 +661,9 @@ def test_goal_focus_follows_the_live_decision_view_with_promoted_predictor_off(t
 
 
 def test_a_saved_run_proposed_before_its_subject_was_protected_is_not_used(copies, monkeypatch):
-    """F38, under E2 (the AD23 redesign): the protected copy's later run was proposed before any
-    material was held out (it records that epoch). Its LO coupling and its public-to-public loading
-    are both out of use; the run proposed at the current epoch stands (failed before round 12: the
-    coupling and the 0.9 loading were in force)."""
+    """The protected copy's later run was proposed before any material was held out (it records that
+    epoch). Its LO coupling and its public-to-public loading are both out of use; the run proposed at
+    the current epoch stands (failed before: the coupling and the 0.9 loading were in force)."""
 
     from learnloop.adaptive_difficulty import relatedness as R
     from learnloop.adaptive_difficulty.feature_audit import item_revision
@@ -685,7 +683,7 @@ def test_a_saved_run_proposed_before_its_subject_was_protected_is_not_used(copie
 
 
 def test_a_held_out_sources_canonical_note_never_reaches_a_commissioned_request(copies, monkeypatch):
-    """F40: the held-out source's canonical note is left out of the vault AD's view hands the
+    """The held-out source's canonical note is left out of the vault AD's view hands the
     authoring context, and a request that names it is refused at dispatch (failed before: the note's
     excerpt was in the context, and the guard checked neither notes nor their sources)."""
 
@@ -701,7 +699,7 @@ def test_a_held_out_sources_canonical_note_never_reaches_a_commissioned_request(
 
 
 def test_an_empty_support_draw_of_a_protected_slot_leaves_the_report_cohort(copies, monkeypatch):
-    """F39: an empty-support draw records no choice and no cell, only its slot's item; with that item
+    """An empty-support draw records no choice and no cell, only its slot's item; with that item
     protected, the report's cohort leaves it out (failed before: only the choice and the cell were
     revalidated)."""
 
@@ -716,7 +714,7 @@ def test_an_empty_support_draw_of_a_protected_slot_leaves_the_report_cohort(copi
 
 
 def test_a_goal_over_a_facet_only_a_protected_item_measures_has_no_scope(copies, monkeypatch):
-    """F37: the goal names only the protected-only facet. Its scope is resolved on the vault AD's view
+    """The goal names only the protected-only facet. Its scope is resolved on the vault AD's view
     sees, before planning, so no LO enters the plan (failed before: the protected item's facet put
     the LO in scope and the plan generated for it). The refusal names held-out exam material as the
     rule that empties such a scope (refactor bug ledger D-7: it said only "no active learning objects
@@ -737,7 +735,7 @@ def test_a_goal_over_a_facet_only_a_protected_item_measures_has_no_scope(copies,
 
 
 def test_the_replay_cache_never_serves_a_snapshot_across_a_protection_change(copies, monkeypatch):
-    """F42 (round 13): the replay's snapshot cache is keyed by database, vault and settings and served
+    """The replay's snapshot cache is keyed by database, vault and settings and served
     only while the events loaded through the view are unchanged; withholding one more item changes
     them, so the cached snapshot is not served."""
 
@@ -756,11 +754,11 @@ def test_the_replay_cache_never_serves_a_snapshot_across_a_protection_change(cop
     assert {e.practice_item_id for e in narrower.events.attempts} < {e.practice_item_id for e in first.events.attempts}
 
 
-# -- fix round 13: the per-reader regressions ------------------------------------------------------------
+# -- per-reader regressions: replaced revisions, stale runs, notes and daily slots -----------------------
 
 
 def test_a_run_whose_quoted_revision_was_replaced_then_protected_is_not_used(copies, monkeypatch):
-    """F38 (round 13): the public run quoted pi_p2's revision citing sec2_span. pi_p2 is then
+    """The public run quoted pi_p2's revision citing sec2_span. pi_p2 is then
     replaced (it cites sec3_span) and sec2_span held out: the old revision is in no current item and
     no snapshot, only in the run's recorded prompt context, which is judged against the current
     protection. The run is out of use (failed before: its context was not recorded, so it stood)."""
@@ -782,7 +780,7 @@ def test_a_run_whose_quoted_revision_was_replaced_then_protected_is_not_used(cop
 
 
 def test_a_stale_run_never_answers_for_a_re_proposal(tmp_path, monkeypatch):
-    """F45: a proposal is made; then a saved historical revision of a subject item is held out while
+    """A proposal is made; then a saved historical revision of a subject item is held out while
     the prompt content stays the same. The re-proposal has the same prompt hash but a new protection
     identity, so the stale run does not satisfy the duplicate check: it is asked and recorded under a
     new key (failed before: the run key was the prompt hash alone, so the answer was "current")."""
@@ -818,7 +816,7 @@ def test_a_stale_run_never_answers_for_a_re_proposal(tmp_path, monkeypatch):
 
 
 def test_a_tutor_exchange_on_a_protected_canonical_note_enters_no_prediction(copies, monkeypatch):
-    """F43: an answered Reader question names the held-out source's canonical note. The sweep never
+    """An answered Reader question names the held-out source's canonical note. The sweep never
     records it (the note is checked before any fallback to an item), the production map maps the note
     to no LO, and a receipt recorded earlier is withheld on revalidation (failed before: the note's LOs
     were read from the raw vault and receipts checked spans and items only)."""
@@ -846,7 +844,7 @@ def test_a_tutor_exchange_on_a_protected_canonical_note_enters_no_prediction(cop
 
 
 def test_a_protected_receipt_occupies_no_daily_cap_slot(copies, monkeypatch):
-    """F44, under Option B (round 8): a passage-view receipt from a held-out span held the LO's one
+    """A passage-view receipt from a held-out span held the LO's one
     daily passage slot under the old key scheme. The reading that holds the held-out span is now
     absent for reading signals, so no passage view of it is admitted at all, the public one
     included: no slot is occupied by anything AD may not read."""
@@ -867,11 +865,11 @@ def test_a_protected_receipt_occupies_no_daily_cap_slot(copies, monkeypatch):
     assert extractions == [EXT_CLEAN]
 
 
-# -- fix round 14: the per-reader regressions ------------------------------------------------------------
+# -- per-reader regressions: recorded contexts, dose origins and the scheduler ---------------------------
 
 
 def test_a_tutor_exchange_whose_recorded_context_quotes_a_protected_span_enters_no_prediction(copies, monkeypatch):
-    """F46: the exchange's anchor is public, but its recorded source spans and citation quote a
+    """The exchange's anchor is public, but its recorded source spans and citation quote a
     held-out span. The one tutor-question reader judges the complete recorded context, at collection
     and at receipt revalidation (failed before: only the anchor and the item were read)."""
 
@@ -898,7 +896,7 @@ def test_a_tutor_exchange_whose_recorded_context_quotes_a_protected_span_enters_
 
 
 def test_a_dose_draw_at_a_protected_origin_is_a_draw_never_made(copies, monkeypatch):
-    """F47: a draw made at a held-out section with a public extra was delivered today. It is out of
+    """A draw made at a held-out section with a public extra was delivered today. It is out of
     the cohort and the budget (a public boundary may still be offered), out of uptake, and no draw is
     made at that section (failed before: only the extra was checked, so the draw spent the budget)."""
 
@@ -919,7 +917,7 @@ def test_a_dose_draw_at_a_protected_origin_is_a_draw_never_made(copies, monkeypa
 
 
 def test_the_background_scheduler_sees_a_run_whose_recorded_context_is_protected(tmp_path, monkeypatch):
-    """F45 (round 14): R1 proposes the whole subject; pi_p3 (never snapshotted) is replaced and R2
+    """R1 proposes the whole subject; pi_p3 (never snapshotted) is replaced and R2
     proposes only its new revision; then pi_p3's former source is held out. The subject fingerprint is
     unchanged, but R1's recorded context is protected now: the background scheduler finds the
     subject stale, exactly as propose_subject does (failed before: it counted R1 and found nothing)."""

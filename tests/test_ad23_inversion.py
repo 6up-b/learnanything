@@ -1,14 +1,14 @@
-"""AD2+AD3's final round: the inversion (owner decision 2026-10-24; Codex verify of round 3, job 20261024-000326-w2R4PR).
+"""Adaptive difficulty: the inversion.
 
 The plan computes its verdicts about a slot BEFORE AD runs, outside any AD operation (phase 2,
 ``daily_plan.slot_facts``), hands AD a JSON facts record (``daily_plan.slot_facts_schema``), and
 re-checks AD's choice before it serves (phase 4). There is no incumbent scope.
 
-* High 1 (exceptions carried protected content across the boundary): a malformed stored follow-up
+* Exceptions never carry protected content across the boundary: a malformed stored follow-up
   context quoting held-out text makes the plan's phase fail; nothing AD logs at the default level,
   and no exception logged there, carries the text (its graph is searched: args, attributes, causes,
   contexts, traceback frames' locals); AD's decision never runs; the planned item is served.
-* High 2 (any ``rules`` name granted reads): every name that is not a ``Scope`` member raises and
+* Only a ``Scope`` member grants reads: every name that is not a ``Scope`` member raises and
   poisons; a failure inside a scope leaves it as a ``ViewFailure`` with no cause, no context and no
   inner frame holding the text.
 * No incumbent privilege exists: the plan's own functions called inside an AD operation are refused.
@@ -16,7 +16,7 @@ re-checks AD's choice before it serves (phase 4). There is no incumbent scope.
   plants in an id, a code or an LO id never reaches AD; valid facts round-trip.
 * The plan serves only accepted choices: a buggy decider's pick outside the plan's facts is rolled
   back (no selection row, no substitution) and the planned item served.
-* The slot's own item passes the same membership rule (kept from round 3).
+* The slot's own item passes the same membership rule.
 
 Fakes only: no network, no model call.
 """
@@ -102,10 +102,10 @@ def _default_level_leak(records, needle: str) -> list[str]:
 @pytest.mark.parametrize("router", sorted(ROUTERS))
 def test_high1_a_malformed_stored_context_quoting_held_out_text_never_reaches_ad_or_the_log(
         tmp_path, monkeypatch, caplog, router):
-    """Codex's path: an open cold retry on a sibling whose stored context is malformed JSON quoting
+    """An open cold retry on a sibling whose stored context is malformed JSON quoting
     held-out text. The plan's own phase (its routine exclusions) fails on it; the failure is logged as
     its type and a code, the traceback only at DEBUG; AD's decision never runs; the planned item is
-    served. Failed before (32eee1da9): AD's ``AdUnavailable`` carried the decoder's error as its
+    served. Failed before: AD's ``AdUnavailable`` carried the decoder's error as its
     cause, logged with its traceback at WARNING, the text in ``__cause__.doc``."""
 
     from learnloop.daily_plan import ad_slot
@@ -150,7 +150,7 @@ def _operation_env(tmp_path):
 
 @pytest.mark.parametrize("name", ["view", "derive", "predicate", "typo", "incumbent", "", "VIEW"])
 def test_high2_a_rules_scope_by_any_name_but_a_scope_member_is_refused(tmp_path, name):
-    """Codex's second High: ``rules('derive')``, ``rules('view')`` or a typo opened a scope that read
+    """The defect: ``rules('derive')``, ``rules('view')`` or a typo opened a scope that read
     protected rows unchecked. A name that is not a ``Scope`` member raises ``TypeError`` and poisons
     the operation; the protected row is not read. Failed before: the scope opened and the row came back."""
 
@@ -229,7 +229,7 @@ def _incumbent_calls():
 
 @pytest.mark.parametrize("call", sorted(_incumbent_calls()))
 def test_no_incumbent_privilege_exists_inside_an_ad_operation(tmp_path, call):
-    """The plan's own functions (and Codex's ``recap._attempts`` probe), called inside an AD operation,
+    """The plan's own functions (and a ``recap._attempts`` probe), called inside an AD operation,
     have no privilege there: their reads of protected or denied tables are refused, the operation is
     poisoned, and nothing of the held-out row comes back."""
 
@@ -403,7 +403,7 @@ def test_property_a_buggy_deciders_pick_outside_the_facts_is_rolled_back(tmp_pat
     assert isinstance(SlotDecision, type)
 
 
-# -- the slot's own item: the same membership rule (round 3, kept) -------------------------------------------------
+# -- the slot's own item: the same membership rule -----------------------------------------------------------------
 
 
 def _serve_once(tmp_path, name, router, *, ad="", after_plan=None, queue=ITEMS):
@@ -452,7 +452,7 @@ def test_a_slot_whose_own_item_stays_in_the_pool_is_drawn(tmp_path, observed, ro
 
 
 def test_the_codes_vocabulary_covers_the_incumbents_reasons():
-    """Every reason the plan pool's predicate and DL2's intent gate can give, and every constraint key
+    """Every reason the plan pool's predicate and the intent gate can give, and every constraint key
     the constraint engine and the frame register, is in the schema's closed vocabulary (a new one
     fails here until it is named)."""
 

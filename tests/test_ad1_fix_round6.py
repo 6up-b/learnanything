@@ -1,12 +1,11 @@
-"""Adaptive difficulty AD1: the round-5 verify's remaining items, fix round 6
-(orchestrator) (docs/reviews/adaptive-difficulty-ad1-codex-review.md, "Fix
-round 6").
+"""Adaptive difficulty: admission reads one snapshot of the vault (the defects
+are recorded in docs/reviews/adaptive-difficulty-ad1-codex-review.md).
 
 The guarantee these pin: nothing is sent or recorded whose content was held
 out in the vault snapshot current at that request's or record's admission;
 reading the snapshot and admitting are one atomic step relative to reload.
-Each test failed on c6dd14a29 for the reason its docstring names. Fakes only:
-no network, no paid call.
+Each test's docstring names the defect it guards against. Fakes only: no
+network, no paid call.
 """
 
 from __future__ import annotations
@@ -26,7 +25,7 @@ from tests.ad1_fix_round4_helpers import EXAM_SET, _add_exam_scope, _builds, _bu
 from tests.ad1_fix_round6_helpers import _Moving
 
 
-# -- V1-a [High]: the vault and its generation are published as one snapshot ---------------------
+# -- the vault and its generation are published as one snapshot ----------------------------------
 
 
 def _publish_with_a_pause(ctx, vault, paused: threading.Event) -> None:
@@ -43,7 +42,7 @@ def _publish_with_a_pause(ctx, vault, paused: threading.Event) -> None:
 
 
 def test_a_publication_paused_between_assignment_and_bump_is_never_admitted(tmp_path, monkeypatch):
-    """V1-a: a worker judged the old vault; the reload assigned the vault that
+    """The defect: a worker judged the old vault; the reload assigned the vault that
     holds the revision out and paused before bumping the generation; the
     worker read the unchanged generation and passed both ``check()`` and
     ``confirm()``. The vault and its generation are now published and read
@@ -86,15 +85,15 @@ def test_a_publication_paused_between_assignment_and_bump_is_never_admitted(tmp_
         ctx.map_builds.close()
 
 
-# -- V1-b (rejected as out of scope): the last confirmation is at dispatch ------------------------
+# -- the last confirmation is at dispatch (a later reload is out of scope) ------------------------
 
 
 def test_the_last_confirmation_runs_after_the_outer_gate_and_the_receipt(tmp_path, monkeypatch):
-    """V1-b pin: a reload after the final confirmation is out of scope, but
-    the confirmation is as close to dispatch as the code allows: after the
-    outer request gate's admission and the request's start receipt, and
-    immediately before the transport sends. On c6dd14a29 the guard confirmed
-    before the outer gate, and nothing confirmed after the receipt."""
+    """Pinned: a reload after the final confirmation is out of scope, but the
+    confirmation is as close to dispatch as the code allows: after the outer
+    request gate's admission and the request's start receipt, and immediately
+    before the transport sends. A guard that confirmed before the outer gate,
+    with nothing confirming after the receipt, would miss a reload between."""
 
     import tests.ad_fakes as fakes
     from learnloop.adaptive_difficulty import claims, sending
@@ -151,14 +150,14 @@ def test_the_last_confirmation_runs_after_the_outer_gate_and_the_receipt(tmp_pat
     assert events[last_outer + 1:decider_send] == ["confirm", "receipt", "confirm"], events
 
 
-# -- V3 [Medium]: a transient refusal is stale, retried, never settled -----------------------------
+# -- a transient refusal is stale, retried, never settled ------------------------------------------
 
 
 AUDIT_ONLY = "[adaptive_difficulty]\noutside_forecasters = []\n"
 
 
 def test_a_harmless_reload_between_the_audits_check_and_its_record_is_retried(tmp_path, monkeypatch):
-    """V3 (the verify's case): an ordinary reload between the audit's record
+    """The defect: an ordinary reload between the audit's record
     check and its record admission refused the record as ``protected``; with
     the forecast off the revision counted as settled, was cached, and no
     later trigger prepared it. It is now ``stale``: kept queued and audited
@@ -202,7 +201,7 @@ def test_a_harmless_reload_between_the_audits_check_and_its_record_is_retried(tm
 
 
 def test_four_interrupted_checks_are_stale_and_retried(tmp_path):
-    """V3: when the vault kept being reloaded through every rebuild, the
+    """The defect: when the vault kept being reloaded through every rebuild, the
     exhausted check refused as ``protected`` and the revision was settled. It
     is now ``stale``; once the vault holds still, the next trigger audits it."""
 
@@ -254,7 +253,7 @@ def test_a_stale_refusal_reports_stale_and_held_out_content_reports_protected(tm
     assert held.status == "protected"
 
 
-# -- V4 [Medium]: a failing revision never starves the rest ----------------------------------------
+# -- a failing revision never starves the rest -----------------------------------------------------
 
 
 class _AlwaysRaising:
@@ -272,7 +271,7 @@ class _AlwaysRaising:
 
 
 def test_a_revision_that_keeps_raising_never_starves_the_rest(tmp_path, monkeypatch):
-    """V4: an exception while preparing A aborted the run before anything was
+    """The defect: an exception while preparing A aborted the run before anything was
     recorded, so A, B, C went back to the front unchanged and every trigger
     visited A alone: [A, A, A, A]. Each revision's exception is caught; A goes
     to the back as retryable, and B and C are prepared in the same run."""

@@ -1,9 +1,9 @@
-"""Adaptive difficulty AD2+AD3: the owner's decisions of 2026-10-19 and the final verify's F11
+"""Adaptive difficulty: commission retries and expiry, and the defaults
 (docs/reviews/adaptive-difficulty-ad23.md §3.4, docs/reviews/adaptive-difficulty-ad23-codex-review.md).
 
-* F11: an automatic retry of a commission that waited on models that were off never clears an
+* an automatic retry of a commission that waited on models that were off never clears an
   explicit cancellation;
-* F5: an unlanded commission expires 7 days after its job finished, so a fresh one can be drawn
+* an unlanded commission expires 7 days after its job finished, so a fresh one can be drawn
   for its cell; one in review stays open;
 * the defaults: ``calibrate_below = 0.25``, ``learned_coupling`` off, AD's own history fallback
   (``current_content``) with field's ``legacy_fallback`` unchanged.
@@ -85,11 +85,11 @@ def _job(repository, batch_id: str) -> dict[str, Any]:
     return job
 
 
-# -- F11: an automatic retry never clears an explicit cancellation ----------------------------------
+# -- an automatic retry never clears an explicit cancellation ---------------------------------------
 
 
 def test_a_cancelled_commission_stays_cancelled_when_models_come_back_on(tmp_path, monkeypatch):
-    """F11 (the final verify): the commission is queued with models on; the worker runs it with
+    """The commission is queued with models on; the worker runs it with
     ``LEARNLOOP_AD_MODELS=off`` (failed, ``ad_models_off``); the learner cancels its batch; models
     come back on and the ordinary schedule enqueues the commission again. The batch stays
     cancelled, the job stays failed and no client is resolved. Only the learner's explicit resume
@@ -152,7 +152,7 @@ def test_a_cancelled_commission_stays_cancelled_when_models_come_back_on(tmp_pat
     assert len(generator.contexts) == 1
 
 
-# -- F5: an unlanded commission expires 7 days after its job finished --------------------------------
+# -- an unlanded commission expires 7 days after its job finished ------------------------------------
 
 
 def _run_commission(paths, commission, monkeypatch) -> tuple[Any, Any, str]:
@@ -178,7 +178,7 @@ def _run_commission(paths, commission, monkeypatch) -> tuple[Any, Any, str]:
 
 
 def test_an_unlanded_commission_expires_seven_days_after_its_job_and_a_fresh_one_is_drawn(tmp_path, monkeypatch):
-    """F5 (owner decision 2026-10-19): the commission's generation finished without landing an
+    """The commission's generation finished without landing an
     item. It stays open (and suppresses further commissions for its cell) for 7 days after its
     job finished, then expires; a fresh commission is then drawn for the cell, and the old one
     stays closed (superseded) whatever time it is asked about. At most one is ever open per cell.
@@ -229,7 +229,7 @@ def _proposal(paths, patch_id: str, *, created_at: str, decision: str = "pending
 
 
 def test_a_commission_whose_item_is_in_review_stays_open_until_the_decision(tmp_path, monkeypatch):
-    """F5: an item written for the commission's LO since the draw, routed to review, keeps the
+    """An item written for the commission's LO since the draw, routed to review, keeps the
     commission open however long the review takes (an invalid row, which review cannot accept,
     does not). Once the reviewer rejects it, the commission expires 7 days after the decision."""
 
@@ -251,7 +251,7 @@ def test_a_commission_whose_item_is_in_review_stays_open_until_the_decision(tmp_
 
 
 def test_a_commission_waiting_on_models_stays_open_and_a_cancelled_one_expires(tmp_path, monkeypatch):
-    """F5 with F10/F11: a job waiting until the models are back on has not finished, so its
+    """A job waiting until the models are back on has not finished, so its
     commission stays open; once its batch is cancelled the generation has finished, and the
     commission expires 7 days after the job did."""
 
@@ -287,7 +287,7 @@ def test_a_commission_waiting_on_models_stays_open_and_a_cancelled_one_expires(t
 
 
 def test_the_owner_defaults_of_2026_10_19():
-    """``calibrate_below`` 0.25 (amendment A17), ``learned_coupling`` off until the owner adopts a
+    """``calibrate_below`` 0.25, ``learned_coupling`` off until the owner adopts a
     coupling version, and AD's own history fallback ``current_content`` beside field's unchanged
     ``legacy_fallback = "exclude"``; the new key is classified in the parameter registry."""
 

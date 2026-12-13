@@ -1,7 +1,9 @@
-"""Adaptive difficulty AD1: the Codex review's findings (docs/reviews/adaptive-difficulty-ad1-codex-review.md).
+"""Adaptive difficulty: the item audit's and the outside forecasts' guarantees on held-out revisions, frozen inputs,
+presentation records, tutor answer times, the vault fence, one purchase per revision, the metered price, the
+judgment ledger, the dry run and preparation after publication (the defects are recorded in
+docs/reviews/adaptive-difficulty-ad1-codex-review.md).
 
-Each test reproduces one finding and failed on b85acc8a0 (the stage tip the
-review read) for the reason its docstring names. Fakes only: no network, no
+Each test reproduces one defect, which its docstring names. Fakes only: no network, no
 paid call.
 """
 
@@ -49,7 +51,7 @@ def _forecast_judgments(paths):
     return rows(paths.sqlite_path, "SELECT * FROM judgment_ledger WHERE task = 'ad_item_forecast' ORDER BY rowid")
 
 
-# -- F1 [High]: historical revisions are judged on their own source --------------------------
+# -- historical revisions are judged on their own source -------------------------------------
 
 
 SENTINEL = "SENTINEL-HISTORICAL-HELD-OUT-41c9"
@@ -75,7 +77,7 @@ def _snapshot(paths, item) -> str:
 
 
 def test_historical_snapshots_of_held_out_material_are_never_audited(tmp_path):
-    """F1: a held-out revision kept in ``practice_item_snapshots`` (its item
+    """The defect: a held-out revision kept in ``practice_item_snapshots`` (its item
     since deleted, or the item's current revision made from other material)
     was audited, its held-out stem sent to the Decider and the LLM judge,
     because protection checked only the vault's current item ids. Each
@@ -138,7 +140,7 @@ def test_a_revision_is_protected_by_its_own_source_even_under_an_ordinary_id(tmp
     assert decider.calls == [] and llm.prompts == []
 
 
-# -- F2 [High]: outside forecasts send the inputs frozen at the serve -------------------------
+# -- outside forecasts send the inputs frozen at the serve ------------------------------------
 
 
 def _edit_prompt(paths, item_id: str, prompt: str) -> None:
@@ -151,7 +153,7 @@ def _edit_prompt(paths, item_id: str, prompt: str) -> None:
 
 
 def test_outside_forecasts_send_the_inputs_frozen_at_the_serve(tmp_path):
-    """F2: the background ``llm_v3`` job read the history and the item when it
+    """The defect: the background ``llm_v3`` job read the history and the item when it
     ran, so an attempt regraded after the serve (or an edited stem) reached
     a receipt stamped ``inputs_as_of`` = the serve. The serve now freezes
     the request inputs; the job sends exactly those."""
@@ -215,11 +217,11 @@ def test_a_presentation_without_frozen_inputs_is_never_forecast(tmp_path):
     assert llm.prompts == [] and decider.calls == [] and ad_receipts(paths.sqlite_path) == []
 
 
-# -- F3: a reopened presentation never fabricates historical records ---------------------------
+# -- a reopened presentation never fabricates historical records -------------------------------
 
 
 def test_reopening_a_presentation_served_while_ad_was_off_records_nothing(tmp_path):
-    """F3: a step served with receipts off and reopened after they were turned
+    """The defect: a step served with receipts off and reopened after they were turned
     on kept its original ``served_at``, so the hook froze today's item and
     incumbent under the original time. Only the serve that inserts the
     presentation records anything now."""
@@ -238,11 +240,11 @@ def test_reopening_a_presentation_served_while_ad_was_off_records_nothing(tmp_pa
     assert rows(paths.sqlite_path, "SELECT * FROM item_forecast_payloads") == []
 
 
-# -- F4: a delayed tutor answer is stamped when it completed -----------------------------------
+# -- a delayed tutor answer is stamped when it completed ---------------------------------------
 
 
 def test_a_pending_tutor_answer_is_stamped_when_it_completes(tmp_path):
-    """F4: a tutor question pending at a serve and answered afterwards was
+    """The defect: a tutor question pending at a serve and answered afterwards was
     recorded at its creation time, before the serve, and an answer delayed
     past the sweep's overlap was missed. The pending-to-answered update
     stamps ``answered_at`` once and the sweep reads it."""
@@ -309,7 +311,7 @@ def test_the_tutor_turn_stamps_its_answer_on_its_own_clock(tmp_path):
                                   (event,)).fetchone()[0] >= before
 
 
-# -- F5: the vault lifecycle fence stops background work ---------------------------------------
+# -- the vault lifecycle fence stops background work -------------------------------------------
 
 
 class _ClosingDecider(AuditDecider):
@@ -326,7 +328,7 @@ class _ClosingDecider(AuditDecider):
 
 
 def test_a_vault_switch_fences_the_feature_audit(tmp_path):
-    """F5: ``audit_revision`` got no fence: after a vault switch or a close it
+    """The defect: ``audit_revision`` got no fence: after a vault switch or a close it
     still appended judgments, wrote payloads and asked its LLM fallback. Now
     nothing more is asked or written, and the request already sent keeps
     its accounting."""
@@ -395,7 +397,7 @@ def test_a_vault_switch_fences_the_outside_forecasters(tmp_path):
     assert not [row for row in ad_receipts(paths.sqlite_path) if row["scope"] == "item"]
 
 
-# -- F6: one purchase per revision, across jobs and processes ----------------------------------
+# -- one purchase per revision, across jobs and processes --------------------------------------
 
 
 class _SlowDecider(AuditDecider):
@@ -405,7 +407,7 @@ class _SlowDecider(AuditDecider):
 
 
 def test_overlapping_preparations_audit_a_revision_once(tmp_path):
-    """F6: preparations of ``[A, B]`` and ``[B]`` (different in-flight keys),
+    """The defect: preparations of ``[A, B]`` and ``[B]`` (different in-flight keys),
     or a sidecar job and a CLI backfill, could both pay for B's audit before
     either wrote it. Each unit now takes a durable claim and re-checks what
     is persisted once it holds it."""
@@ -461,11 +463,11 @@ def test_a_claim_held_by_another_process_is_skipped(tmp_path):
     assert decider.calls == [] and llm.prompts == []
 
 
-# -- F7: the configured metered price is classified --------------------------------------------
+# -- the configured metered price is classified ------------------------------------------------
 
 
 def test_a_configured_ad_price_is_a_classified_config_leaf():
-    """F7: ``adaptive_difficulty.price_per_million`` is null by default, so the
+    """The defect: ``adaptive_difficulty.price_per_million`` is null by default, so the
     default-config audit never saw it; set (as a metered route needs), it was
     a numeric leaf ``classify_config_path`` returned None for."""
 
@@ -482,13 +484,13 @@ def test_a_configured_ad_price_is_a_classified_config_leaf():
     assert rule is not None and (rule.kind, rule.param_class) == ("structural", "operational")
 
 
-# -- F8: accepted outside verdicts reach judgment_ledger ---------------------------------------
+# -- accepted outside verdicts reach judgment_ledger -------------------------------------------
 
 
 def test_accepted_outside_forecasts_append_one_judgment_each(tmp_path):
-    """F8: an outside forecaster's probability reached its receipt and its
-    payloads but no ``judgment_ledger`` row (handoffs §0: every paid verdict
-    is ledgered). Each accepted forecast now appends one, in its receipt's
+    """The defect: an outside forecaster's probability reached its receipt and
+    its payloads but no ``judgment_ledger`` row (every paid verdict is
+    ledgered). Each accepted forecast now appends one, in its receipt's
     transaction; a refused one appends none, and a rerun writes nothing."""
 
     from learnloop.adaptive_difficulty.outside import Clients, forecast_item, forecast_presentation
@@ -532,7 +534,7 @@ def test_a_refused_forecast_appends_no_judgment(tmp_path):
     assert outcome.status == "refused_spend" and _forecast_judgments(paths) == []
 
 
-# -- F9: the dry run plans the spend it will charge --------------------------------------------
+# -- the dry run plans the spend it will charge ------------------------------------------------
 
 
 METERED = """
@@ -551,7 +553,7 @@ def _route_to_metered(paths) -> None:
 
 
 def test_the_backfill_dry_run_plans_routes_through_the_spend_framework(tmp_path):
-    """F9: the dry run printed input tokens only: no dollars, output allowance,
+    """The defect: the dry run printed input tokens only: no dollars, output allowance,
     billing label or cap check, and it listed Decider requests with the
     audit's Decider switch off. It now plans each resolved route."""
 
@@ -588,11 +590,11 @@ def test_the_backfill_dry_run_plans_routes_through_the_spend_framework(tmp_path)
     assert off["audit"]["decider"]["requests"] == 0 and off["audit"]["llm"]["role"] == "primary"
 
 
-# -- F10: new revisions are prepared after publication, not only from a plan --------------------
+# -- new revisions are prepared after publication, not only from a plan -------------------------
 
 
 def test_a_reload_prepares_the_revisions_published_since_the_last_load(tmp_path):
-    """F10: preparation was scheduled only from the daily plan's unresolved
+    """The defect: preparation was scheduled only from the daily plan's unresolved
     pool, so an imported or generated item outside it was never audited or
     forecast. A reload of the same vault (every publication and import ends
     in one) now prepares the new and edited revisions; a first open

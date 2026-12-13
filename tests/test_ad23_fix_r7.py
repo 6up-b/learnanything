@@ -1,11 +1,11 @@
-"""Adaptive difficulty AD2+AD3, fix round 7: the round-6 verify's F17 and F18
-(docs/reviews/adaptive-difficulty-ad23-codex-review.md, verify 20261019-212940-fdjMvO).
+"""Adaptive difficulty: landing reconciliation and protected material, and one feature mapping
+per landing (the defects are recorded in docs/reviews/adaptive-difficulty-ad23-codex-review.md).
 
-* F17 (A8): landing reconciliation never reads a protected item (held-out material, an exam
+* landing reconciliation never reads a protected item (held-out material, an exam
   reservation): no ownership, no forecast, no receipt, and the commission stays open; with the
   predicate unavailable nothing is reconciled. The same omission is closed in generation
   targeting and the readiness cells;
-* F18: ``features_match`` compares the one resolved (audited) mapping the receipt records and the
+* ``features_match`` compares the one resolved (audited) mapping the receipt records and the
   forecast reads, never the item's stamp.
 
 Fakes only: no network, no model call, no paid call.
@@ -90,11 +90,11 @@ def _forecast_inputs(monkeypatch) -> list[str]:
     return seen
 
 
-# -- F17: reconciliation never reads protected material --------------------------------------------
+# -- reconciliation never reads protected material -------------------------------------------------
 
 
 def test_a_protected_landing_never_closes_forecasts_or_receipts_a_commission(tmp_path, monkeypatch):
-    """F17 (the verify's case): A is open; an exam-protected item lands in A's cell; a later
+    """A is open; an exam-protected item lands in A's cell; a later
     reconciliation (an unrelated serve's) writes no receipt, asks no forecast of it, and A stays
     open. Failed before: the protected item was forecast, receipted to A and closed it."""
 
@@ -110,7 +110,7 @@ def test_a_protected_landing_never_closes_forecasts_or_receipts_a_commission(tmp
 
 
 def test_with_the_predicate_unavailable_nothing_is_reconciled(tmp_path, monkeypatch):
-    """F17, fail closed: when the held-out predicate cannot be computed, reconciliation reads no
+    """Fail closed: when the held-out predicate cannot be computed, reconciliation reads no
     item and writes nothing, even for an unprotected landing, and the commission stays open; once
     it can, the landing is receipted."""
 
@@ -135,7 +135,7 @@ def test_with_the_predicate_unavailable_nothing_is_reconciled(tmp_path, monkeypa
 
 
 def test_a_protected_item_never_steers_the_commissioned_cell_or_readiness(tmp_path, monkeypatch):
-    """F17's audit (A8): generation targeting (the LO's commissioned facet) and the readiness
+    """Generation targeting (the LO's commissioned facet) and the readiness
     cells read only unprotected items: a protected item weighing heavily on another facet moves
     neither."""
 
@@ -157,7 +157,7 @@ def test_a_protected_item_never_steers_the_commissioned_cell_or_readiness(tmp_pa
     assert ("f_open", capability) in {(f, c) for f, c, _s in RD._cells(view, LO)}  # noqa: SLF001
 
 
-# -- F18: one resolved feature mapping per landing -------------------------------------------------
+# -- one resolved feature mapping per landing ------------------------------------------------------
 
 
 def _audit(monkeypatch, item_id: str, complexity: int) -> Any:
@@ -188,7 +188,7 @@ def _flip(value: Any) -> int:
 
 @pytest.mark.parametrize("case", ["stamped_on_audited_off", "stamped_off_audited_on"])
 def test_features_match_reads_the_audited_features_the_receipt_records(tmp_path, monkeypatch, case):
-    """F18: A asks complexity c. Stamped c but audited otherwise: the receipt records the audited
+    """A asks complexity c. Stamped c but audited otherwise: the receipt records the audited
     value, ``features_match`` is 0 and the report counts one off-point landing. The inverse (stamped
     off the point, audited on it): ``features_match`` is 1. Failed before: the flag compared the
     stamp while the receipt recorded the audit."""

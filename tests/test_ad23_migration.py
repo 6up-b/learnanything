@@ -1,15 +1,15 @@
-"""Adaptive difficulty AD2+AD3's migration 214 (spec_adaptive_difficulty_v1 §11.2; docs/reviews/adaptive-difficulty-ad23.md).
+"""Adaptive difficulty's migration 214 (docs/reviews/adaptive-difficulty-ad23.md).
 
-The 213 -> 214 upgrade adds exactly §11.2's AD2/AD3 tables and alters only the two AD1 receipts it
-stamps with the protection epoch (the AD23 redesign, round 2: ``item_serve_inputs`` gains a column,
+The 213 -> 214 upgrade adds exactly AD's model, selection and subject-view tables and alters only the two
+receipts from 213 it stamps with the protection epoch (``item_serve_inputs`` gains a column,
 ``ad_reading_opportunities`` is rebuilt with its identity gaining the epoch; every row kept):
 ``ad_selections`` and ``ad_dose_offers`` (RAW_LEDGER, append-only by trigger),
 ``ad_commission_results``, ``ad_relatedness_runs`` and
 ``ad_coupling_versions`` (RECEIPT, append-only), ``ad_state`` and
 ``ad_attempt_trace`` (DERIVED, the AD replayer) and ``item_forecast_scores``
 (DERIVED, the forecast-score replayer). Every pre-existing row is unchanged.
-The head fixture (tests/helpers.py's MIGRATION_HEAD_FIXTURE) holds 214 with main's 215-220, in rollback mode; the durability lane runs the same
-upgrade under WAL; the FK check is clean.
+The head fixture (tests/helpers.py's MIGRATION_HEAD_FIXTURE) holds 214 among the later migrations, in
+rollback mode; the durability lane runs the same upgrade under WAL; the FK check is clean.
 """
 
 from __future__ import annotations
@@ -35,7 +35,7 @@ from tests.helpers import MIGRATION_HEAD_FIXTURE, migrations_from
 from tests.ad23_migration_helpers import AD23_ADDED_OBJECTS, NEW_TABLES
 
 HEAD = MIGRATION_HEAD_FIXTURE / "state.sqlite"
-#: The AD1 receipts 214 stamps with the protection epoch (the AD23 redesign, round 2).
+#: The receipts from 213 that 214 stamps with the protection epoch.
 EPOCH_STAMPED = {"item_serve_inputs", "ad_reading_opportunities"}
 ROLES = {
     "ad_selections": TableRole.RAW_LEDGER, "ad_dose_offers": TableRole.RAW_LEDGER,
@@ -92,7 +92,7 @@ def _upgrade(tmp_path: Path) -> Path:
     assert [migration.version for migration in applied] == [214]
     after = _schema(database)
     assert set(after) - set(before) == AD23_ADDED_OBJECTS
-    # The AD23 redesign's round 2: AD1's two receipts AD reads back gain their protection epoch
+    # The two receipts from 213 that AD reads back gain their protection epoch
     # (item_serve_inputs a column; ad_reading_opportunities rebuilt, its identity gaining the epoch).
     assert {name for name in before if before[name] != after.get(name)} - INPUT_CAPTURE_ALTERED_TABLES - EVIDENCE_ORDER_ALTERED_TABLES == EPOCH_STAMPED, \
         "214 alters only the AD1 receipts it stamps"
@@ -181,26 +181,26 @@ def test_head_fixture_at_head_with_214_in_rollback_mode() -> None:
 
 
 def test_a_vault_at_218_without_214_gets_it(tmp_path) -> None:
-    """The compose rounds: main's vaults reach 215-218 (T1's 218 last) before AD's 214; the set-based
-    runner applies 214 after them, adding exactly AD's objects and altering only what it alters on 213."""
+    """A vault that reached later migrations without 214: the set-based runner applies 214 after
+    them, adding exactly AD's objects and altering only what it alters on 213."""
 
     database = tmp_path / "state.sqlite"
     through = tmp_path / "without_214"
     through.mkdir()
-    # Teacher TE3a's 249 rebuilds 214's epoch-keyed reading receipt (its kind CHECK), so it needs 214 first: such a
+    # 249 rebuilds 214's epoch-keyed reading receipt (its kind CHECK), so it needs 214 first: such a
     # vault reached 248 at most without 214, and the runner applies 214 and then 249, in order.
     for migration in discover_migrations():
         if migration.version != 214 and migration.version < 249:
             (through / migration.path.name).write_text(migration.path.read_text(encoding="utf-8"), encoding="utf-8")
     apply_migrations(database, migrations_dir=through)
-    # Since curriculum C0a's 222 the head is 222: such a vault holds 215-222 without 214.
+    # Such a vault holds every migration through 248 but 214.
     assert 214 not in applied_versions(database) and max(applied_versions(database)) == 248
     before = _schema(database)
     with upgrade_allowance(UPGRADE_TEST_HELPER):
         applied = apply_migrations(database)
     assert [migration.version for migration in applied] == [214, *migrations_from(249)]
     after = _schema(database)
-    # Instruct hand-off IH3's 251 (its own table) follows on the way to head.
+    # 251 (its own table) follows on the way to head.
     from tests.ih3_migration_helpers import IH3_ADDED_OBJECTS
     from tests.decision_records_migration_helpers import B1_ADDED_OBJECTS
     from tests.reader_seen_spans_migration_helpers import SEEN_SPANS_ADDED_OBJECTS
@@ -221,15 +221,15 @@ def test_a_vault_at_218_without_214_gets_it(tmp_path) -> None:
     from tests.reader_rd7a_migration_helpers import RD7A_ADDED_OBJECTS
 
     assert set(after) - set(before) - IH3_ADDED_OBJECTS - B1_ADDED_OBJECTS - SEEN_SPANS_ADDED_OBJECTS - TOPIC_WORK_ADDED_OBJECTS - JOB_PROGRESS_ADDED_OBJECTS - APPLICATION_ORDER_ADDED_OBJECTS - LIFECYCLE_INPUTS_ADDED_OBJECTS - RD0_ADDED_OBJECTS - RD0_GUARDS_ADDED_OBJECTS - MASTERY_SEED_ADDED_OBJECTS - RD4_ADDED_OBJECTS - RD8A_ADDED_OBJECTS - RD10_ADDED_OBJECTS - RD7A_ADDED_OBJECTS - GRADE_CURVE_OBJECTS - WRITER_FENCE_OBJECTS - WB3_ADDED_OBJECTS - TE6_ADDED_OBJECTS - INPUT_CAPTURE_ADDED_OBJECTS - REVEAL_VERDICTS_ADDED_OBJECTS - PARTIAL_RECEIPTS_ADDED_OBJECTS - LESSON_INPUTS_ADDED_OBJECTS - DEBTS_AND_OUTCOMES_ADDED_OBJECTS - EVIDENCE_ORDER_ADDED_OBJECTS == AD23_ADDED_OBJECTS
-    # Phone V3's 250 (help_assists' surface CHECK) runs after them too.
+    # 250 (help_assists' surface CHECK) runs after them too.
     from tests.mobile_v3_migration_helpers import V3_ALTERED_TABLES
-    # RE0's 252 (practice_attempts.active_seconds) and refactor B1's 253 (model_call_receipts.trace_id) last.
+    # 252 (practice_attempts.active_seconds) and 253 (model_call_receipts.trace_id) last.
     from tests.re0_capture_helpers import RE0_ALTERED_TABLES
     from tests.decision_records_migration_helpers import B1_ALTERED_TABLES
     from tests.apply_intents_conflicted_migration_helpers import K35_ALTERED_TABLES
     from tests.reader_section_completion_migration_helpers import SECTION_END_ALTERED_TABLES
     from tests.probe_router_stop_migration_helpers import ROUTER_STOP_ALTERED_TABLES
-    # Refactor J2's 260 drops five dead tables, then the Reader workbench's 266 rebuilds three gap tables.
+    # 260 drops five dead tables, then the Reader workbench's 266 rebuilds three gap tables.
     from tests.drop_dead_table_remainder_migration_helpers import J3_DROPPED_OBJECTS
     from tests.drop_dead_tables_migration_helpers import J2_DROPPED_OBJECTS
     from tests.reader_rd4_migration_helpers import RD4_ALTERED_TABLES

@@ -1,10 +1,9 @@
-"""AD2+AD3's simulation gates (spec_adaptive_difficulty_v1 §14; pre-registration in
+"""Adaptive difficulty's simulation gates (pre-registered in
 docs/reviews/adaptive-difficulty-ad23.md §1.5-1.9).
 
 Each test runs its gate's pre-registered scenarios (``learnloop.sim.ad_gates``, the
 real model and selection rule on synthetic learners with known truth, fixed seeds)
-and asserts the pre-registered pass conditions. Each failed before AD2+AD3 because
-no model, selection rule or simulation existed.
+and asserts the pre-registered pass conditions.
 
 **Gates that fail as pre-registered are marked ``xfail(strict=True)``** with the
 reason: the review file reports them as failed gates for the owner (§3 there), and
@@ -21,14 +20,14 @@ import pytest
 from learnloop.adaptive_difficulty import priors as P
 from learnloop.sim import ad_gates as G
 
-# Full runs at the pre-registered n: the arc-close gate (refactor step A6), and so the slow lane too; landing gates
+# Full runs at the pre-registered n: the arc-close gate, and so the slow lane too; landing gates
 # leave them out. tests/test_ad23_sim_smoke.py runs each scenario small, in every landing gate.
 pytestmark = pytest.mark.arc_close
 
 FAILED_GATE = "pre-registered gate fails (docs/reviews/adaptive-difficulty-ad23.md §3): "
-#: Owner decision 2026-10-19 (the review's §3.4): the successor merges with these gates kept as
-#: monitors, their strict xfails staying with the figures; ``calibrate_below`` is 0.25 (amendment
-#: A17, after the results), and the G-AD2-18 reasons cite the re-run's figures beside §3.1's.
+#: These gates are kept as monitors (docs/reviews/adaptive-difficulty-ad23.md §3.4), their strict
+#: xfails staying with the figures; ``calibrate_below`` is 0.25 (set after the results), and the
+#: G-AD2-18 reasons cite the re-run's figures beside the first run's (§3.1 there).
 
 
 def _assert_pass(result: dict) -> None:
@@ -131,7 +130,7 @@ def test_unrelated_topics_not_dragged(proposal):
 
 def test_related_topics_after_reading():
     """G-AD3-7, 5 sections read on A (no answer there), correct proposal: the mates' first-attempt
-    log loss is lower (amendment A10: the band-mode criterion needs answers on A), and the
+    log loss is lower (the band-mode criterion needs answers on A), and the
     unrelated LO is not dragged."""
 
     _assert_pass(G.g_ad3_7("reading", "correct"))
@@ -223,7 +222,7 @@ def test_reading_downturn_found():
 def test_randomized_offers_unconfounded(floor):
     """G-AD3-11, confounding (no true effect, more reading after a failure): the randomized offer
     estimate's 95% interval covers 0 in 90-100% of seeds. Its other condition, no line labelled "tested by
-    randomized offers" in more than 5% (amendment A3), holds by construction since amendment A19 retired the label."""
+    randomized offers" in more than 5%, holds by construction: no line carries that label."""
 
     _assert_pass(G.g_ad3_11("confounding", floor=floor))
 

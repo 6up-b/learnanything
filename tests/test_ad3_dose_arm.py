@@ -1,7 +1,6 @@
-"""Adaptive difficulty AD3: the randomized dose arm and the dose-and-burden lines (spec §5.12, §10.4).
+"""Adaptive difficulty: the randomized dose arm and the dose-and-burden lines.
 
-G-AD3-12 (fail-first: no dose arm existed) and G-AD3-14. The Reader's mapping is
-AD1's fixed map (``tests.test_ad1_reading_opportunities.FakeMap``); fakes only.
+The Reader's mapping is a fixed map (``tests.ad1_reading_opportunities_helpers.FakeMap``); fakes only.
 """
 
 from __future__ import annotations
@@ -26,14 +25,10 @@ from tests.ad_fakes import rows
 from tests.ad1_reading_opportunities_helpers import FakeMap, _question, at
 from tests.ad3_dose_arm_helpers import _arm, _boundary, _draws, _mapping
 
-# -- G-AD3-12 -----------------------------------------------------------------------------------
-
-
 def test_dose_offer_propensities_exact(tmp_path):
     """Each draw's ``π`` recomputes exactly from its row (base, floor, feasible set); every feasible
     variant has ``π >= dose_floor`` and they sum to 1; the seed reproduces the draw; the row is
-    written before the offer is returned; the layer registers ``reading_dose``. Fails before AD3:
-    there was no dose arm."""
+    written before the offer is returned; the layer registers ``reading_dose``."""
 
     paths, vault, repo = _arm(tmp_path)
     _question(repo, "recall", 1, answer=False)
@@ -150,7 +145,7 @@ def test_switch_off_is_todays_reader_exactly(tmp_path):
 
 def test_a_taken_extra_becomes_a_reading_opportunity_with_the_offer_id(tmp_path):
     """A taken extra question, once answered, is an ordinary in-passage opportunity whose receipt
-    names the offer (§5.12 Uptake); a dismissal is never read as low ability (nothing else moves)."""
+    names the offer; a dismissal is never read as low ability (nothing else moves)."""
 
     from learnloop.adaptive_difficulty.reading import sweep
     from learnloop.reader import reader_quick_check as RQC
@@ -169,9 +164,6 @@ def test_a_taken_extra_becomes_a_reading_opportunity_with_the_offer_id(tmp_path)
     sweep(vault, repo, as_of="2026-10-12T09:05:00Z", sweep_kind="serve", reading_map=mapping, clock=at(5))
     (opportunity,) = rows(paths.sqlite_path, "SELECT * FROM ad_reading_opportunities WHERE source_id = ?", (question,))
     assert opportunity["dose_offer_id"] == decision.draw_id and opportunity["kind"] == "in_passage_question"
-
-
-# -- G-AD3-14 -----------------------------------------------------------------------------------
 
 
 def _fitted_view(curves: dict[str, tuple[float, float]], *, sd: float = 0.01, gamma: float = 0.2) -> View:
@@ -285,7 +277,7 @@ def test_helps_when_lines_only_when_the_moderated_contrast_excludes_zero():
 
 
 def test_no_line_is_labelled_tested_by_randomized_offers():
-    """Amendment A19 retired the label: with offers showing a large effect in every row and a curve agreeing in sign,
+    """The label is retired: with offers showing a large effect in every row and a curve agreeing in sign,
     every recommendation keeps the observational wording and the offers' estimate stays, with its fixed-n interval."""
 
     rows = [DR.OfferOutcome("extra_worked_example" if k % 5 == 0 else "none",
@@ -301,9 +293,9 @@ def test_no_line_is_labelled_tested_by_randomized_offers():
 
 
 def test_offer_estimates_say_they_are_descriptive_and_complete_case():
-    """The review of A19: every potential outcome 1 (a zero effect) but only the variant's draws matured gives an
-    effect of 10 with the interval [10, 10]. The estimate stays (owner-authorized), and it and every subgroup say what
-    they are: descriptive, complete-case, a fixed-n approximate interval."""
+    """Every potential outcome 1 (a zero effect) but only the variant's draws matured gives an effect of 10 with the
+    interval [10, 10]. The estimate stays, and it and every subgroup say what they are: descriptive, complete-case, a
+    fixed-n approximate interval."""
 
     propensities = {"none": 0.8, "extra_worked_example": 0.1, "extra_question": 0.1}
     rows = [DR.OfferOutcome("extra_worked_example", propensities, 1.0, level_band="50_80") for _ in range(20)]

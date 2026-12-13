@@ -1,9 +1,9 @@
-"""Adaptive difficulty AD2+AD3: the ``mvp-0.30`` successor (spec §11.1; docs/algorithm-change-playbook.md).
+"""Adaptive difficulty: the ``mvp-0.30`` successor (docs/algorithm-change-playbook.md).
 
 One successor, six switches, each restoring its part of ``mvp-0.29`` exactly and
-composing as §11.1 states; the dose arm outside it. With every switch false, or
+composing with the others; the dose arm outside it. With every switch false, or
 below the tag, what is served is the predecessor's (pinned on fixture copies).
-Fails before AD2+AD3: there was no ``mvp-0.30``. Fakes only; no model is called.
+Fakes only; no model is called.
 """
 
 from __future__ import annotations
@@ -30,17 +30,16 @@ from tests.ad23_fakes import COUPLED, ad23_vault, commit, selections
 from tests.helpers import append_config_toml, set_algorithm_version
 
 T0 = datetime(2026, 10, 12, 9, 0, tzinfo=UTC)
-# The owner's working vaults: backup-API copies in the owner_vaults lane (S0).
+# The owner's working vaults: backup-API copies in the owner_vaults lane.
 WORKING_FIXTURES = working_vault_params()
 ALL_OFF = "\n".join(f"{name} = false" for name in SC.SWITCHES) + "\n"
 
 
 def test_the_successor_is_the_next_link():
-    # Reader workbench RW2d's mvp-0.31, RW7b's mvp-0.32 and LP-min (a)'s mvp-0.33 landed after it and keep
-    # it, and rebuild equivalence's mvp-0.34, Reader CA2's mvp-0.35, the kept replaced claims' mvp-0.36 and mobile PR-4's mvp-0.37 (the latest) follow.
+    # The successors after it keep it, up to the latest tag.
     assert ADAPTIVE_DIFFICULTY_ALGORITHM_VERSION == "mvp-0.30" == SUCCESSOR_CHAIN[20]
     assert SUCCESSOR_CHAIN[-1] == LATEST_ALGORITHM_VERSION == "mvp-0.87"
-    # DL2 landed first: mvp-0.29 is the predecessor and mvp-0.28 is never used (the compose round).
+    # The intent control's mvp-0.29 is the predecessor; mvp-0.28 is no link of the chain.
     assert SUCCESSOR_CHAIN[19] == "mvp-0.29" and "mvp-0.28" not in SUCCESSOR_CHAIN
 
 
@@ -86,13 +85,13 @@ def test_promoted_predictor_off_makes_coupling_and_reading_moot_for_draws(tmp_pa
 
 def test_new_vaults_start_at_the_successor_with_every_switch_on(tmp_path):
     """Every switch but ``learned_coupling``, which is off until the owner has spot-checked the
-    relatedness proposal and adopted a coupling version (owner decision 2026-10-19)."""
+    relatedness proposal and adopted a coupling version."""
 
     from learnloop.bootstrap import init_vault
 
     init_vault(tmp_path / "fresh", clock=FrozenClock(T0))
     fresh = load_vault(tmp_path / "fresh")
-    # The latest successor (curriculum C1's mvp-0.40, after Reader RW6b's mvp-0.39) keeps AD's switches.
+    # The latest successor, which init writes, keeps AD's switches.
     assert fresh.config.algorithms.algorithm_version == "mvp-0.87"
     assert all(SC.switch_on(fresh.config, name) for name in SC.SWITCHES if name != "learned_coupling")
     assert not SC.switch_on(fresh.config, "learned_coupling") and SC.dose_offers_on(fresh.config)
@@ -163,8 +162,8 @@ QUIET_ROUTES = ("[adaptive_difficulty]\noutside_forecasters = []\nfeature_audit 
 @pytest.mark.parametrize("fixture", WORKING_FIXTURES)
 def test_every_switch_false_serves_the_predecessor_on_fixture_copies(tmp_path, monkeypatch, fixture):
     """At ``mvp-0.30`` with the six switches false, Today, the plan and every served step are
-    ``mvp-0.29``'s exactly (DL2's intent, with an active commitment on both copies so intent is not
-    inert: the compose fix round, L4), and no AD2+AD3 row is written (the pin of orchestrator note 4)."""
+    ``mvp-0.29``'s exactly (with the intent control, and an active commitment on both copies so
+    intent is not inert), and no AD row is written."""
 
     if not (owner_vault(fixture) / "state.sqlite").exists():
         pytest.skip(f"{fixture} fixture absent")

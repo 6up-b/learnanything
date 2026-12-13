@@ -1,8 +1,9 @@
-"""Adaptive difficulty AD1: the Codex re-review's findings F11-F13
-(docs/reviews/adaptive-difficulty-ad1-codex-review.md, "Re-review").
+"""Adaptive difficulty: the frozen history is revalidated against today's
+protection, an edit during a preparation keeps the new revision's job, and the
+worst case includes the permitted retry (the defects are recorded in
+docs/reviews/adaptive-difficulty-ad1-codex-review.md).
 
-Each test reproduces one finding and failed on f9429d94e (the fix-round tip
-the re-review read) for the reason its docstring names. Fakes only: no
+Each test reproduces one defect, which its docstring names. Fakes only: no
 network, no paid call.
 """
 
@@ -27,12 +28,12 @@ from tests.ad1_codex_rereview_fixes_helpers import (
     _set_fields,
 )
 
-# -- F11 [High]: the frozen history is revalidated against today's protection -----------------
+# -- the frozen history is revalidated against today's protection -----------------------------
 
 
 @pytest.mark.parametrize("edited_after", [False, True], ids=["still_current", "revision_since_replaced"])
 def test_frozen_history_marked_held_out_after_the_serve_is_never_sent(tmp_path, monkeypatch, edited_after):
-    """F11: the background job checked protection only for the target item and
+    """The defect: the background job checked protection only for the target item and
     sent the frozen history card unchanged, so a history item whose unit was
     marked held out after the serve reached the LLM and the Decider. Each
     included item's identity and own source references are now frozen with
@@ -53,7 +54,7 @@ def test_frozen_history_marked_held_out_after_the_serve_is_never_sent(tmp_path, 
 
 
 def test_a_target_revision_held_out_after_the_serve_is_never_sent(tmp_path, monkeypatch):
-    """F11: the target was judged by its *current* revision; a served revision
+    """The defect: the target was judged by its *current* revision; a served revision
     made from a span marked held out after the serve, since replaced by an
     ordinary revision, was still sent from the frozen state."""
 
@@ -67,8 +68,8 @@ def test_a_target_revision_held_out_after_the_serve_is_never_sent(tmp_path, monk
 
 
 def test_unprotected_frozen_inputs_are_still_sent_exactly(tmp_path, monkeypatch):
-    # With protection unchanged since the serve (the AD23 redesign, E2: an unrelated span held out
-    # since then now expires the frozen inputs, owner decision 2026-10-21; tests/test_ad_epoch.py).
+    # With protection unchanged since the serve (an unrelated span held out since then expires the
+    # frozen inputs too; tests/test_ad_epoch.py).
     paths, step = _served_with_history(tmp_path)
     outcomes, llm, decider = _forecast(paths, step)
     assert sorted(outcome.status for outcome in outcomes) == ["ok", "ok"]
@@ -96,7 +97,7 @@ def test_frozen_inputs_without_their_source_identities_are_never_sent(tmp_path):
     assert [row for row in ad_receipts(paths.sqlite_path) if row["forecaster"].startswith("llm_v3")] == []
 
 
-# -- F12 [Medium]: an edit during a preparation keeps the new revision's job ------------------
+# -- an edit during a preparation keeps the new revision's job --------------------------------
 
 
 class _GatedDecider(AuditDecider):
@@ -114,7 +115,7 @@ class _GatedDecider(AuditDecider):
 
 
 def test_an_edit_during_a_preparation_prepares_the_new_revision_too(tmp_path):
-    """F12: preparation jobs were keyed by item ids alone, so the job a reload
+    """The defect: preparation jobs were keyed by item ids alone, so the job a reload
     scheduled for revision A2 while A1's was still running was discarded as
     already in flight; the next unchanged reload saw nothing new, and A2 was
     never audited or forecast. The job's identity now names each revision."""
@@ -153,7 +154,7 @@ def _wait_idle(ctx, timeout: float = 30.0) -> None:
     assert not ctx.map_builds.running
 
 
-# -- F13 [Medium]: the worst case includes the permitted retry --------------------------------
+# -- the worst case includes the permitted retry ----------------------------------------------
 
 
 class _TruncatingMeteredLLM(ForecastLLM):
@@ -169,7 +170,7 @@ class _TruncatingMeteredLLM(ForecastLLM):
 
 
 def test_the_worst_case_plans_the_permitted_truncation_retry(tmp_path, monkeypatch):
-    """F13: the plan budgeted one request per prompt at the first output
+    """The defect: the plan budgeted one request per prompt at the first output
     allowance, while execution admits one truncation retry at twice it; a
     remaining cap between the two reported ``fits_today`` true. The plan now
     charges every permitted attempt at its own allowance, equal to what the
