@@ -153,7 +153,7 @@ def test_a_lesson_on_a_topic_a_begun_check_covers_names_nothing_on_the_phone_or_
     assert title.lower() not in json.dumps(desk).lower()
     ctx.request_origin = RequestOrigin(device_id="dev_phone")
     phone = H.lesson_open_lessons(ctx, H.LessonOpenLessonsInput())["lessons"]
-    assert phone == [{"title": None, "held": True}]
+    assert phone == [{"title": None, "held": True, "newReply": False}]
     ctx.close()
 
 
@@ -165,7 +165,10 @@ def test_the_phone_gets_only_the_title_of_a_lesson_nothing_holds(tmp_path):
     _open_with_check(paths, repository)
     ctx.request_origin = RequestOrigin(device_id="dev_phone")
     title = load_vault(paths.root).learning_objects["lo_eigen"].title
-    assert H.lesson_open_lessons(ctx, H.LessonOpenLessonsInput())["lessons"] == [{"title": title, "held": False}]
+    [line] = H.lesson_open_lessons(ctx, H.LessonOpenLessonsInput())["lessons"]
+    # The title, and whether a reply waits on the desktop: nothing else.
+    assert {key: value for key, value in line.items() if key != "newReply"} == {"title": title, "held": False}
+    assert isinstance(line["newReply"], bool)
 
 
 def _planned_state(*, checked: tuple[str, ...] = (), current: str | None = None, closed_turns=()) -> S.LessonState:

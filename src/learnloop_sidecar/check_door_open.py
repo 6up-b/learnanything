@@ -70,7 +70,7 @@ OPEN: frozenset[str] = frozenset({
     "passage.union_range", "path.complete_pass1", "path.dependency_trace", "path.pass_state", "placement_self_report",
     "plan_keep_going", "plan_learner_pick", "plan_more_new", "plan_prefetch", "plan_quick_add", "plan_reading_ended",
     "plan_something_else", "plan_something_else_options", "practice.answer_discriminating", "practice.as_printed",
-    "practice.cancel_hint", "practice.defer_not_now", "practice.hint_job", "practice.motivation_anchor",
+    "practice.cancel_hint", "practice.defer_not_now", "practice.hint_job", "practice.lesson_reply_line", "practice.motivation_anchor",
     "practice.record_hint_reveal", "practice.record_reaction", "practice.report_transcription", "practice.request_hint",
     "practice.set_help_style", "prescribe_remediation", "present_claims", "preview_blueprint_readiness",
     "preview_knowledge_map", "preview_source_deletion", "preview_tutor_opening", "promote_tutor_question",
