@@ -12,8 +12,8 @@ from tests.capture_desktop_helpers import _capture, _context
 from tests.sidecar_quick_add_helpers import _seed_extraction
 from tests.sidecar_tutor_qa_helpers import _TutorServer, _tutor_vault
 
-# The legacy Codex HTTP adapter is refused by the tool lockdown (hardening round 2,
-# H3); these tests drive an in-process HTTP server through it as a provider double.
+# The legacy Codex HTTP adapter is refused by the tool lockdown; these tests drive an in-process HTTP server
+# through it as a provider double.
 pytestmark = pytest.mark.usefixtures("legacy_codex_http_double")
 
 
@@ -377,7 +377,7 @@ def _capture_notes(root):
 
 @pytest.mark.parametrize("move_crash", [False, True])
 def test_replacement_tutor_request_moves_the_partial_note_to_its_subject(tmp_path, monkeypatch, move_crash):
-    """F7: the crashed send wrote its capture note under subject A, then the
+    """The crashed send wrote its capture note under subject A, then the
     learner re-sent under B; the question must not stay attached to A."""
     import json
 

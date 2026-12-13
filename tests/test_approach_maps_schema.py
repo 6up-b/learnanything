@@ -1,4 +1,4 @@
-"""Adaptive hints H1's migration 211: ``approach_maps`` (spec_adaptive_hints_v1 §9, G-H13).
+"""Adaptive hints' migration 211: ``approach_maps``.
 
 The 210 -> 211 upgrade adds the table, its two indexes and its two triggers
 and nothing else; rows are immutable (a new version is a new row) and never
@@ -44,7 +44,7 @@ from tests.help_assist_figures_migration_helpers import P3_ADDED_OBJECTS, P3_ALT
 from tests.reader_session_digests_migration_helpers import RW6B_ADDED_OBJECTS
 from tests.deliverable_curriculum_migration_helpers import C0B_ADDED_OBJECTS
 from tests.learner_notes_migration_helpers import C2_ADDED_OBJECTS
-# TE1's 234 and TE1b's 236 follow on the way to head (composed in tests/test_teacher_te1b_migration.py).
+# Migrations 234 and 236 follow on the way to head (composed in tests/test_teacher_te1b_migration.py).
 from tests.teacher_te1b_migration_helpers import TE1_AND_TE1B_ADDED_OBJECTS as TE1_ADDED_OBJECTS
 from tests.teacher_te1b_migration_helpers import TE1_AND_TE1B_ALTERED_TABLES as TE1_ALTERED_TABLES
 from tests.figure_prefetch_migration_helpers import P5_ADDED_OBJECTS
@@ -84,7 +84,7 @@ from tests.drop_dead_tables_migration_helpers import J2_DROPPED_OBJECTS
 
 HEAD = MIGRATION_HEAD_FIXTURE / "state.sqlite"
 NOW = "2026-10-18T09:00:00Z"
-#: §9's columns, plus the revision keys and the trigger H1 adds.
+#: The table's columns, plus the revision keys and the trigger 211 adds.
 SPEC_COLUMNS = {"id", "practice_item_id", "practice_item_hash", "family_id", "version", "map_json", "seeds_json",
                 "validation_json", "verified_goal", "model", "prompt_version", "input_hash", "created_at",
                 "supersedes_id"}
@@ -114,15 +114,15 @@ def _upgrade(tmp_path: Path) -> Path:
     before = _schema(database)
     with upgrade_allowance(UPGRADE_TEST_HELPER):
         applied = apply_migrations(database)
-    # Later migrations (adaptive hints H2b's 212) follow 211 on the way to head.
+    # Later migrations (212) follow 211 on the way to head.
     assert [migration.version for migration in applied][0] == 211
     after = _schema(database)
-    # Adaptive difficulty AD1's 213 (its receipts) follows on the way to head.
-    # ... and adaptive difficulty's 214, Reader RW3b's 215, RW5a's 216 and RW7a's 217 (their two tables each), RW2d's 219 and local retrieval P1's 220.
+    # 213 (adaptive difficulty's receipts) follows on the way to head.
+    # ... and 214 to 217 (their two tables each), 219 and 220.
     assert set(after) - set(before) - AD1_ADDED_OBJECTS - AD23_ADDED_OBJECTS - RW3B_ADDED_OBJECTS - RW5A_ADDED_OBJECTS - RW7A_ADDED_OBJECTS - RW2D_ADDED_OBJECTS - P1_ADDED_OBJECTS - C0A_ADDED_OBJECTS - RW5D_ADDED_OBJECTS - PR4_ADDED_OBJECTS - RW6B_ADDED_OBJECTS - C0B_ADDED_OBJECTS - C2_ADDED_OBJECTS - P3_ADDED_OBJECTS - TE1_ADDED_OBJECTS - P5_ADDED_OBJECTS - RW5C_ADDED_OBJECTS - M2A_ADDED_OBJECTS - DATA_CAPTURE_ADDED_OBJECTS - FOLLOWUP_ADDED_OBJECTS - MARKS_ADDED_OBJECTS - RO0_ADDED_OBJECTS - RO2_ADDED_OBJECTS - RO4_ADDED_OBJECTS - TE2LOG_ADDED_OBJECTS - IH3_ADDED_OBJECTS - B1_ADDED_OBJECTS - SEEN_SPANS_ADDED_OBJECTS - TOPIC_WORK_ADDED_OBJECTS - JOB_PROGRESS_ADDED_OBJECTS - APPLICATION_ORDER_ADDED_OBJECTS - LIFECYCLE_INPUTS_ADDED_OBJECTS - RD0_ADDED_OBJECTS - RD0_GUARDS_ADDED_OBJECTS - MASTERY_SEED_ADDED_OBJECTS - RD4_ADDED_OBJECTS - RD8A_ADDED_OBJECTS - RD10_ADDED_OBJECTS - RD7A_ADDED_OBJECTS - GRADE_CURVE_OBJECTS - WRITER_FENCE_OBJECTS - WB3_ADDED_OBJECTS - TE6_ADDED_OBJECTS - INPUT_CAPTURE_ADDED_OBJECTS - REVEAL_VERDICTS_ADDED_OBJECTS - PARTIAL_RECEIPTS_ADDED_OBJECTS - LESSON_INPUTS_ADDED_OBJECTS - DEBTS_AND_OUTCOMES_ADDED_OBJECTS - EVIDENCE_ORDER_ADDED_OBJECTS == {"approach_maps", "idx_approach_maps_item", "idx_approach_maps_family",
                                         "approach_maps_no_update", "approach_maps_no_delete"}
     # 212 rebuilds the two learner-text tables (their source_kind CHECK only).
-    # Adaptive difficulty AD1's 213 adds two practice_attempts columns on the way.
+    # 213 adds two practice_attempts columns on the way.
     assert {name: sql for name, sql in after.items()
             if name in before and not name.startswith("learner_text_gap") and name not in EVIDENCE_ORDER_ALTERED_TABLES | AD1_ALTERED_TABLES | T1_ALTERED_TABLES | (RW2D_ALTERED_TABLES | CLAIM_POINT_ALTERED_TABLES | PR4_ALTERED_TABLES | DR2_ALTERED_TABLES | P3_ALTERED_TABLES | (TE1_ALTERED_TABLES | (B1_ALTERED_TABLES | (K35_ALTERED_TABLES | SECTION_END_ALTERED_TABLES | ROUTER_STOP_ALTERED_TABLES | WB3_PRE_RD0_ALTERED_TABLES | INPUT_CAPTURE_ALTERED_TABLES)) | RO1_ALTERED_TABLES))} \
         == {name: sql for name, sql in before.items()

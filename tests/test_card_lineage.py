@@ -1,4 +1,4 @@
-"""P1 step 4 -- edit classification, card-lineage state, rebuild (§3.7, §3.8, §9.2, §9.5)."""
+"""Edit classification, card-lineage state, rebuild."""
 
 from __future__ import annotations
 
@@ -40,7 +40,7 @@ def _card_version(repo, *, family_title="fam", contract=None, purpose="practice"
     return family_id, card_id, version_id
 
 
-# --- §3.7 classification ------------------------------------------------------
+# --- classification -----------------------------------------------------------
 
 def test_wording_only_edit_is_surface_preserving():
     prev = {"target": "svd", "capability": "retrieval", "prompt": "What is the SVD?"}
@@ -88,8 +88,8 @@ def test_no_change_is_surface_preserving():
 
 @pytest.mark.parametrize("key", ["answer_key", "solution"])
 def test_answer_key_or_solution_change_forks(key):
-    # B8 regression. Pre-fix answer_key/solution were unknown keys -> parked for review;
-    # they are material contract components (what counts as correct) -> fork_required.
+    # answer_key/solution are material contract components (what counts as correct) -> fork_required, never
+    # unknown keys parked for review.
     prev = {"target": "svd", "capability": "retrieval"}
     new = dict(prev)
     new[key] = "changed"
@@ -99,9 +99,9 @@ def test_answer_key_or_solution_change_forks(key):
 
 
 def test_rubric_clarification_with_semantics_delta_is_parked():
-    # B8 regression. A cosmetic "clarification" cannot ride along with a real
-    # rubric_semantics delta; pre-fix rubric_semantics alone forked and the clarification
-    # was ignored, masking the ambiguity. The combination now parks for review.
+    # A cosmetic "clarification" cannot ride along with a real rubric_semantics
+    # delta: forking on rubric_semantics alone would ignore the clarification and
+    # mask the ambiguity, so the combination parks for review.
     prev = {"target": "svd", "capability": "retrieval",
             "rubric_semantics": "lenient", "rubric_clarification": "v1"}
     new = {"target": "svd", "capability": "retrieval",
@@ -172,7 +172,7 @@ def test_fork_starts_new_lineage_and_state_without_inherited_stability(repo):
     assert any(e["edge_kind"] == "semantic_fork" for e in edges)
 
 
-# --- §9.5 rebuild is independent of the legacy cache -------------------------
+# --- rebuild is independent of the legacy cache ------------------------------
 
 def test_rebuild_is_deterministic_and_independent_of_practice_item_cache(repo):
     family_id, card_id, v1 = _card_version(repo)
@@ -186,7 +186,7 @@ def test_rebuild_is_deterministic_and_independent_of_practice_item_cache(repo):
         repo, card_lineage_id=lineage_id, scheduler_algorithm_version=SCHED, review_events=events, clock=CLOCK,
     )
     # A corrupted legacy practice_item_state cache is irrelevant: the authoritative
-    # card-state rebuild replays from its own event stream (§9.5).
+    # card-state rebuild replays from its own event stream.
     repo.upsert_practice_item_state("pi-1", difficulty=999.0, stability=999.0, retrievability=0.0, clock=CLOCK)
     # A rebuild from the authoritative event stream is unaffected by the corruption.
     rebuilt_again = CL.rebuild_card_state(

@@ -1,8 +1,8 @@
-"""Blueprint likelihood projections (knowledge-model §9.2, §16 recipes/projection).
+"""Blueprint likelihood projections.
 
 Covers the normative launch defaults (noisy-AND, guess floor, max-over-recipes,
-integration conjunct, compensatory geometric mean) and the §16 acceptance rows
-deferred from KM2: a conjunctive bottleneck is not averaged away, alternative
+integration conjunct, compensatory geometric mean) and the acceptance rows: a
+conjunctive bottleneck is not averaged away, alternative
 method success does not credit a bypassed requirement, and a path-specific
 failure affects only the exercised path.
 """
@@ -57,7 +57,7 @@ def test_selected_response_adds_guess_floor():
 
 
 def test_conjunctive_bottleneck_not_averaged_away():
-    """§16: a weak conjunct keeps readiness low no matter how strong the rest."""
+    """A weak conjunct keeps readiness low no matter how strong the rest."""
 
     recipe = BlueprintRecipe(
         id="r",
@@ -73,7 +73,7 @@ def test_conjunctive_bottleneck_not_averaged_away():
 
 
 def test_alternative_recipe_success_does_not_credit_bypassed_requirement():
-    """§16: an easy alternative recipe lifts the blueprint, but the hard recipe's
+    """An easy alternative recipe lifts the blueprint, but the hard recipe's
     bottleneck is untouched — success via one method never credits the other's
     bypassed requirement."""
 
@@ -91,7 +91,7 @@ def test_alternative_recipe_success_does_not_credit_bypassed_requirement():
 
 
 def test_path_specific_failure_affects_only_the_exercised_path():
-    """§16: a path_specific requirement gates only its own recipe."""
+    """A path_specific requirement gates only its own recipe."""
 
     recipe_a = BlueprintRecipe(
         id="path_a",

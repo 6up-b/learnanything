@@ -1,10 +1,10 @@
-"""P2 §4: the causal activity policy is ONE authority with a pinned matrix.
+"""The causal activity policy is ONE authority with a pinned matrix.
 
 Every cell of the table in ``learnloop.diagnosis.causal_activity_policy``'s
 docstring is
-asserted here, including the deliberate divergence from spec §7 (a *pure*
-diagnostic feeds neither FSRS nor certification, which §7 only mandates for an
-*instructional* one). Changing a cell means editing this test and bumping
+asserted here, including a deliberate divergence from the causal spec (a *pure*
+diagnostic feeds neither FSRS nor certification, which the spec only requires
+of an *instructional* one). Changing a cell means editing this test and bumping
 ``CAUSAL_ACTIVITY_POLICY_VERSION`` — which is the point.
 """
 
@@ -69,7 +69,7 @@ def test_matrix_covers_every_class_exactly():
 
 
 def test_pure_diagnostic_is_stricter_than_spec_section_7():
-    """Documented divergence: §7 only bars the INSTRUCTIONAL diagnostic."""
+    """Documented divergence: the spec only bars the INSTRUCTIONAL diagnostic."""
 
     pure = policy_for_class("pure_diagnostic")
     assert pure.eligible_for_fsrs is False
@@ -119,13 +119,13 @@ def test_attempt_signals_pick_the_class(attempt_type, primed, hints, expected_cl
 
 
 def test_legacy_assisted_types_stay_assisted_without_losing_fsrs():
-    """A hinted practice review has always scheduled; P2 does not change that."""
+    """A hinted practice review schedules; the causal policy does not change that."""
 
     policy = classify_attempt_activity(attempt_type="hinted_attempt", hints_used=0)
     assert policy.contamination_class == "verification"
     assert policy.counts_as_assisted is True
     assert policy.eligible_for_fsrs is True
-    # Assisted attempts certify nothing (§5.4/§6).
+    # Assisted attempts certify nothing.
     assert policy.eligible_for_certification is False
 
 
@@ -192,7 +192,7 @@ def test_precedence_order_is_total_and_ranked():
 
 
 # ---------------------------------------------------------------------------
-# near_clone (§4.3)
+# near_clone
 # ---------------------------------------------------------------------------
 
 
@@ -264,7 +264,7 @@ def test_explicit_near_clone_declaration_wins(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# Append-only event log (§4.2)
+# Append-only event log
 # ---------------------------------------------------------------------------
 
 
@@ -446,7 +446,7 @@ def test_missing_attempt_has_no_classification(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# Projection version bump (§4.4 replay warning)
+# Projection version bump (the replay warning)
 # ---------------------------------------------------------------------------
 
 

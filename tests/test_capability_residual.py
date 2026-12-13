@@ -1,4 +1,4 @@
-"""KM5 §4.2 lazy capability-residual activation (DEFAULT OFF).
+"""Lazy capability-residual activation (DEFAULT OFF).
 
 A planted capability-divergent learner (strong retrieval, weak method_selection
 on ONE shared facet) drives real attempts. With the feature enabled the

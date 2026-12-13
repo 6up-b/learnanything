@@ -1,4 +1,4 @@
-"""build_study_map routing (spec_source_ingestion_v2 §1/§8/§10).
+"""build_study_map routing.
 
 The in-app "synthesize →" action must mirror the CLI's ``--mode auto`` decision:
 with no live study map for the subject it BOOTSTRAPS (inventory every member →

@@ -1,11 +1,9 @@
 """The startup refresh skips the canonical fold when nothing it reads changed
-(followups-nov1c B; fix 2 of the facet-table rewrite investigation in
-``docs/reviews/followups-oct31.md``, queued by ruling R2 of the substrate facet
-write-on-change landing).
+(the facet-table rewrite investigation is in ``docs/reviews/followups-oct31.md``).
 
 ``refresh_canonical_projection_on_startup`` runs on every ``SidecarContext.load``
-and ``reload``. It folded the whole observation ledger each time, even when the
-facet writers then wrote nothing. It now takes a fingerprint of every input the
+and ``reload``. Folding the whole observation ledger each time costs a full fold
+even when the facet writers then write nothing, so it takes a fingerprint of every input the
 fold reads (the database's commit version through a watcher connection, the
 loaded vault's fields the fold reads, the code's versions) before reading any of
 them, and skips the fold when a previous fold in this process that wrote nothing
