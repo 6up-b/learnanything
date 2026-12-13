@@ -57,13 +57,16 @@ def primed_by(draft: Any) -> str | None:
 
 
 def payload_reveal_facts(draft: Any) -> dict[str, Any]:
-    """The attempt's debug payload keys for what decided it, where verdicts were in force (none otherwise, so a
-    payload with no verdict is unchanged)."""
+    """The attempt's debug payload keys for what decided its priming: the verdicts, where verdicts were in force, then
+    whether lesson replies the learner had not opened decided it, where that was recorded
+    (``attempts.lesson_priming``). None of either otherwise, so such a payload is unchanged."""
 
-    if not draft.reveal_verdict_ids:
-        return {}
-    return {"reveal_verdict_ids": list(draft.reveal_verdict_ids), "reveal_primed_by": primed_by(draft),
-            "reveal_given": bool(draft.reveal_given), "reveal_watermark": draft.reveal_watermark}
+    from learnloop.attempts import lesson_priming
+
+    verdicts = {} if not draft.reveal_verdict_ids else {
+        "reveal_verdict_ids": list(draft.reveal_verdict_ids), "reveal_primed_by": primed_by(draft),
+        "reveal_given": bool(draft.reveal_given), "reveal_watermark": draft.reveal_watermark}
+    return {**verdicts, **lesson_priming.payload_facts(draft)}
 
 
 def recorded_primed_by(payload: Mapping[str, Any]) -> str | None:
@@ -77,11 +80,14 @@ def recorded_primed_by(payload: Mapping[str, Any]) -> str | None:
 
 
 def replayed_reveal_facts(payload: Mapping[str, Any]) -> dict[str, Any]:
-    """The replay draft's reveal facts, read back from the recorded payload (never re-derived)."""
+    """The replay draft's reveal facts and lesson-reply priming record, read back from the recorded payload (never
+    re-derived)."""
+
+    from learnloop.attempts import lesson_priming
 
     return {"reveal_verdict_ids": tuple(str(value) for value in payload.get("reveal_verdict_ids") or ()),
             "reveal_given": bool(payload.get("reveal_given")),
-            "reveal_watermark": payload.get("reveal_watermark")}
+            "reveal_watermark": payload.get("reveal_watermark"), **lesson_priming.replayed_facts(payload)}
 
 
 __all__ = [

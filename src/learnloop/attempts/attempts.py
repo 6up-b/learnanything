@@ -8,7 +8,7 @@ from dataclasses import dataclass, field, fields as dataclass_fields, replace
 from datetime import UTC, datetime, timedelta
 from typing import Any, Callable, Iterable, Mapping, Sequence
 
-from learnloop.attempts import grading_support, input_capture, paid_grades, paid_results
+from learnloop.attempts import grading_support, input_capture, lesson_priming, paid_grades, paid_results
 from learnloop.attempt_types import NON_RECORDING_ATTEMPT_TYPES, SUPPORTED_ATTEMPT_TYPES, unsupported_attempt_types
 from learnloop.ai.client import AIProviderClient
 from learnloop.ai.runtime import AIRuntimeReport, legacy_codex_status
@@ -23,8 +23,6 @@ from learnloop.attempts.given_points import given_points_as_evidence
 from learnloop.attempts.lifecycle_inputs import application_required_facets, recorded_for_replay
 from learnloop.attempts.reveal_decisions import decision_knowledge, payload_reveal_facts, record_attempt_knowledge
 from learnloop.attempts.reveal_decisions import replayed_reveal_facts, stamp_watermark
-from learnloop.attempts import lesson_priming
-from learnloop.attempts.lesson_priming import PrimingFact
 from learnloop.db.attempt_lifecycle_inputs import LifecycleInputs
 from learnloop.db.mastery_seed_inputs import MasterySeedInputs
 from learnloop.learner.mastery_seed import attempt_seed_capture
@@ -250,15 +248,8 @@ class AttemptDraft:
     reveal_verdict_ids: tuple[str, ...] = ()
     reveal_given: bool = False
     reveal_watermark: int | None = None
-    # Where submit's rule primed the draft: the ids of the rows it counted, whether lesson replies the learner had not
-    # opened decided it, and the instant whose openings were read (``attempts.lesson_priming``). Where a delayed
-    # check's exposure primed it, the same fact for that route. Audit facts only: nothing that decides reads them.
-    auto_primed_reveal_ids: tuple[str, ...] = ()
-    lesson_reply_priming: PrimingFact | None = None
-    lesson_reply_read_at: str | None = None
-    delayed_priming: PrimingFact | None = None
-    # A replayed attempt's recorded priming keys, as JSON text, written back exactly (``lesson_priming.replayed_facts``).
-    recorded_priming_json: tuple[tuple[str, str], ...] = ()
+    # What decided a priming by submit's rule or a delayed check, recorded when it was decided (audit facts only).
+    lesson_reply_record: lesson_priming.LessonReplyRecord | None = None
     # The answer-key gate (mvp-0.18): the served item's answer-key status
     # when the attempt was made (``practice_attempts.reference_status``). None
     # derives it at attempt time from the item's effective key status; replay
@@ -1445,7 +1436,6 @@ def replay_existing_attempt(
             else None
         ),
         **replayed_reveal_facts(repository.attempt_debug_payload(attempt["id"]) or {}),
-        **lesson_priming.replayed_facts(repository.attempt_debug_payload(attempt["id"]) or {}),
     )
     error_type = attempt.get("error_type")
     blind_record = repository.latest_blind_grade_record(attempt["id"])
@@ -2614,22 +2604,8 @@ def auto_primed_draft(
         draft = replace(draft, reveal_verdict_ids=exposure.verdict_ids, reveal_given=exposure.given)
     if not exposure.given and total < AUTO_PRIME_REVEAL_THRESHOLD:
         return draft, total
-    # What decided it, recorded now: the counted rows and the openings move on after this instant.
     return replace(draft, primed=True, auto_primed_reveal_total=total,
-                   auto_primed_reveal_ids=tuple(row.id for row in exposure.counted),
-                   lesson_reply_priming=lesson_priming.at_door(repository, inputs, exposure),
-                   lesson_reply_read_at=at), total
-
-
-def _delayed_priming(repository: Repository, draft: AttemptDraft, *, at: str) -> PrimingFact:
-    """``delayed_check_exposure.answer_lesson_priming`` for this answer, at ``at`` (the instant its exposure was read),
-    with the verdicts its draft decides by; ``unknown`` when it cannot be evaluated (it never fails the answer)."""
-
-    return lesson_priming.evaluate_quietly(
-        lambda: delayed_check_exposure.answer_lesson_priming(
-            repository, draft.practice_item_id, at=at, submission=(draft.submission_id, draft.learner_answer_md),
-            knowledge=decision_knowledge(repository, draft)) or lesson_priming.UNKNOWN_FACT,
-        what=draft.practice_item_id)
+                   lesson_reply_record=lesson_priming.door_record(repository, inputs, exposure, at=at)), total
 
 
 def submit_decision(repository: Repository, draft: AttemptDraft, **kwargs: Any) -> serve_eligibility.EligibilityDecision:
@@ -2796,11 +2772,6 @@ def _resolve_attempt_target(
         # The record of a cold submission (no decision changes): a live door's first decision, then each later one.
         words, stage = cold_outcomes.decide(repository, draft, inputs, decision, at_application=at_application,
                                             clock=clock)
-        if (decision.verdict == serve_eligibility.REFUSE and decision.reason == serve_eligibility.COLD_CHECK_PRIMED
-                and stage == "door" and words is None and not cold_outcomes.resent()
-                and lesson_priming.refusal_decided(repository, inputs)):
-            # Words only: the decision, its record and the admission are as they were.
-            words = cold_outcomes.LESSON_REPLY_REFUSAL
         if decision.verdict == serve_eligibility.REFUSE:
             serve_eligibility.log_decision(decision, path="submit")
             raise EligibilityRefused(words or decision.message or serve_eligibility.COLD_CHECK_REFUSAL,
@@ -3223,15 +3194,7 @@ def _apply_attempt_in_transaction(
         if normalized_draft is not attempt.draft:
             attempt = replace(attempt, draft=normalized_draft)
     # Asked in the answer's own transaction: a delayed check whose topic was shown since its commitment is primed.
-    chosen = attempt.draft.primed and attempt.draft.auto_primed_reveal_total is None
-    observed: dict[str, Any] = {}
-    attempt, delayed_exposure = delayed_check_exposure.primed_if_exposed(vault, repository, attempt, clock=clock,
-                                                                         observed=observed)
-    if delayed_exposure is not None and not chosen and observed.get("at"):
-        # Whether lesson replies the learner had not opened decided that exposure, at the instant it was read and in
-        # the same transaction (a priming the learner chose is never a lesson's).
-        attempt = replace(attempt, draft=replace(attempt.draft, delayed_priming=_delayed_priming(
-            repository, attempt.draft, at=str(observed["at"]))))
+    attempt, delayed_exposure = delayed_check_exposure.primed_and_recorded(vault, repository, attempt, clock=clock)
 
     # Rebuild equivalence: replay recomputes this attempt with the
     # whole ledger on disk, so the canonical belief cache is first brought to
@@ -5396,11 +5359,8 @@ def _debug_payload(
         # this item since its last attempt. This is the audit trail for "why is
         # an attempt the learner submitted as unassisted recorded as primed?".
         "auto_primed_reveal_total": draft.auto_primed_reveal_total,
-        # What decided it where reveal verdicts were in force (carried verbatim by a replay).
+        # What decided it: the reveal verdicts in force, and whether unopened lesson replies did (carried by a replay).
         **payload_reveal_facts(draft),
-        # Whether lesson replies the learner had not opened decided it, where submit's rule or a delayed check's
-        # exposure primed it (carried verbatim by a replay).
-        **lesson_priming.payload_facts(draft),
         "priming_b_offset": config.mastery.irt.priming_b_offset if draft.primed else None,
         "fsrs_weights_fitted": fsrs_weights_fitted,
         # What this attempt was derived under, for doctor: off, the payload is the predecessor's.

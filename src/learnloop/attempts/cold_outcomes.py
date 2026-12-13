@@ -183,8 +183,9 @@ def decide(repository: Any, draft: Any, inputs: serve_eligibility.EligibilityInp
            clock: Clock | None = None) -> tuple[str | None, str]:
     """A submit decision of the tracked submission, recorded: the first one (never the application's) writes the
     admission when the submission is cold; every later one is compared with it. Returns the refusal's words when they
-    differ from the decision's own (None otherwise) and the refusal's stage (``door``: the first decision;
-    ``application``: any decision after admission)."""
+    differ from the decision's own (None otherwise; at the door, :func:`lesson_reply_words` names unopened lesson
+    replies that decided a refusal) and the refusal's stage (``door``: the first decision; ``application``: any decision
+    after admission)."""
 
     tracker = _ACTIVE.get()
     if tracker is None or not tracker.decided:
@@ -192,8 +193,9 @@ def decide(repository: Any, draft: Any, inputs: serve_eligibility.EligibilityInp
             tracker.decided = True
             if not at_application:
                 _admit(tracker, repository, draft, inputs, decision, clock)
-        return late_refusal_words(tracker.refusal if tracker is not None else None), (
-            "application" if at_application else "door")
+        stage = "application" if at_application else "door"
+        words = late_refusal_words(tracker.refusal if tracker is not None else None)
+        return lesson_reply_words(repository, inputs, decision, words=words, stage=stage), stage
     if tracker.admission is None:
         return None, "application"
     observation = _observe(tracker, repository, draft, inputs, decision, disposition=REFUSED_AT_APPLICATION)
@@ -289,6 +291,20 @@ def late_refusal_words(observation: _Observation | None) -> str | None:
     return LATE_LESSON_REFUSAL
 
 
+def lesson_reply_words(repository: Any, inputs: serve_eligibility.EligibilityInputs,
+                       decision: serve_eligibility.EligibilityDecision, *, words: str | None, stage: str) -> str | None:
+    """The refusal's words, naming unopened lesson replies when they decided a refusal before grading at its first
+    door (:data:`LESSON_REPLY_REFUSAL`). Words only: the decision, its record and the admission are as they were. A
+    resend refused at its door keeps the door's words, and any other refusal keeps ``words``."""
+
+    from learnloop.attempts.lesson_priming import refusal_decided
+
+    if (decision.verdict == serve_eligibility.REFUSE and decision.reason == serve_eligibility.COLD_CHECK_PRIMED
+            and stage == "door" and words is None and not resent() and refusal_decided(repository, inputs)):
+        return LESSON_REPLY_REFUSAL
+    return words
+
+
 def resent() -> bool:
     """Whether the tracked submission's door found its admission already written (the same words sent again): a
     refusal there keeps the door's own words, since what decided it may have come long after the first sending."""
@@ -349,7 +365,7 @@ def _reveal_bases(connection: Any, ids: set[str]) -> Mapping[str, str]:
     return found
 
 
-__all__ = ["ADMISSIONS", "ADMITTED", "ATTEMPT_RECORDED", "DISPOSITIONS", "LATE_LESSON_REFUSAL", "LESSON_REPLY_REFUSAL",
+__all__ = ["ADMISSIONS", "ADMITTED", "ATTEMPT_RECORDED", "DISPOSITIONS", "LATE_LESSON_REFUSAL", "LESSON_REPLY_REFUSAL", "lesson_reply_words",
            "REFUSED_AT_APPLICATION", "REFUSED_BEFORE_GRADING", "REFUSED_ON_RESEND", "decide", "late_refusal_words",
            "lesson_names",
            "first_live_decision", "measurement_key", "record_applied", "resent", "track", "tracked"]

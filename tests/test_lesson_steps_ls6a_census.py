@@ -123,9 +123,15 @@ def test_every_new_attempt_is_written_by_the_one_application_step_with_its_expos
     lines = {getattr(call.func, "id", getattr(call.func, "attr", None)): call.lineno
              for call in ast.walk(step) if isinstance(call, ast.Call)}
     # The exposure reads (auto-prime, the delayed check's exposure, and the eligibility decision inside the
-    # computation) all come before the persisted rows.
-    assert lines["auto_primed_draft"] < lines["primed_if_exposed"] < lines["compute_attempt_application"] \
+    # computation) all come before the persisted rows. The delayed check's exposure is read through the wrapper that
+    # also records whether unopened lesson replies decided it; the wrapper reads the exposure itself.
+    assert lines["auto_primed_draft"] < lines["primed_and_recorded"] < lines["compute_attempt_application"] \
         < lines["_persist_attempt_application"]
+    exposure_module = ast.parse((SRC / "learnloop/attempts/delayed_check_exposure.py").read_text(encoding="utf-8"))
+    wrapper = next(node for node in exposure_module.body if isinstance(node, ast.FunctionDef)
+                   and node.name == "primed_and_recorded")
+    assert "primed_if_exposed" in {getattr(call.func, "id", None) for call in ast.walk(wrapper)
+                                   if isinstance(call, ast.Call)}
 
 
 def test_no_module_on_an_answers_way_takes_the_lesson_lock():

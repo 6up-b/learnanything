@@ -213,22 +213,52 @@ def sufficient_alone(repository: Any, inputs: serve_eligibility.EligibilityInput
 PAYLOAD_KEYS = (COUNTED_IDS_KEY, DOOR_KEY, READ_AT_KEY, DELAYED_KEY)
 
 
+@dataclass(frozen=True)
+class LessonReplyRecord:
+    """What decided an answer's priming, carried on its draft from the decision to the debug payload. Where submit's
+    rule primed it: the ids of the rows it counted, whether lesson replies the learner had not opened decided it, and the
+    instant whose openings were read. Where a delayed check's exposure primed it, the same fact for that route. A
+    replayed attempt carries its recorded keys instead, as JSON text, written back exactly. Audit facts only: nothing
+    that decides reads them."""
+
+    counted_ids: tuple[str, ...] = ()
+    door: PrimingFact | None = None
+    read_at: str | None = None
+    delayed: PrimingFact | None = None
+    recorded_json: tuple[tuple[str, str], ...] = ()
+
+
+def door_record(repository: Any, inputs: serve_eligibility.EligibilityInputs,
+                exposure: serve_eligibility.SubmitExposure, *, at: str) -> LessonReplyRecord:
+    """The record where submit's rule primed the draft, taken at the decision: the counted rows and the openings move
+    on after this instant."""
+
+    return LessonReplyRecord(counted_ids=tuple(row.id for row in exposure.counted),
+                             door=at_door(repository, inputs, exposure), read_at=at)
+
+
+def with_delayed(record: LessonReplyRecord | None, fact: PrimingFact) -> LessonReplyRecord:
+    """``record`` with the delayed route's fact added (a draft the door did not prime has no record yet)."""
+
+    return replace(record or LessonReplyRecord(), delayed=fact)
+
+
 def payload_facts(draft: Any) -> dict[str, Any]:
     """The attempt's debug payload keys for what primed it (none where nothing was recorded, so every other payload is
     unchanged). A replayed draft carries the recorded keys themselves, written back exactly as they were."""
 
-    recorded = getattr(draft, "recorded_priming_json", ())
-    if recorded:
-        return {key: json.loads(value) for key, value in recorded}
+    record = getattr(draft, "lesson_reply_record", None)
+    if record is None:
+        return {}
+    if record.recorded_json:
+        return {key: json.loads(value) for key, value in record.recorded_json}
     out: dict[str, Any] = {}
-    door = getattr(draft, "lesson_reply_priming", None)
-    if door is not None:
-        out[COUNTED_IDS_KEY] = list(draft.auto_primed_reveal_ids)
-        out[DOOR_KEY] = door.payload()
-        out[READ_AT_KEY] = draft.lesson_reply_read_at
-    delayed = getattr(draft, "delayed_priming", None)
-    if delayed is not None:
-        out[DELAYED_KEY] = delayed.payload()
+    if record.door is not None:
+        out[COUNTED_IDS_KEY] = list(record.counted_ids)
+        out[DOOR_KEY] = record.door.payload()
+        out[READ_AT_KEY] = record.read_at
+    if record.delayed is not None:
+        out[DELAYED_KEY] = record.delayed.payload()
     return out
 
 
@@ -237,8 +267,8 @@ def replayed_facts(payload: Mapping[str, Any]) -> dict[str, Any]:
     field a later writer adds survives and nothing is synthesized (never re-derived: the window and the openings have
     moved on by then)."""
 
-    return {"recorded_priming_json": tuple((key, json.dumps(payload[key]))
-                                           for key in PAYLOAD_KEYS if key in payload)}
+    recorded = tuple((key, json.dumps(payload[key])) for key in PAYLOAD_KEYS if key in payload)
+    return {"lesson_reply_record": LessonReplyRecord(recorded_json=recorded)} if recorded else {}
 
 
 def recorded_lesson_reply_primed(payload: Mapping[str, Any]) -> bool:
@@ -261,9 +291,10 @@ def evaluate_quietly(read: Callable[[], PrimingFact], *, what: str) -> PrimingFa
 
 
 __all__ = [
-    "COUNTED_IDS_KEY", "DECIDED", "DELAYED_KEY", "DOOR_KEY", "NOT_DECIDED", "OUTCOMES", "PAYLOAD_KEYS", "PrimingFact",
-    "READ_AT_KEY",
-    "UNKNOWN", "UNKNOWN_FACT", "Unopened", "at_door", "decided_by", "door_fact", "evaluate_quietly", "lessons_in",
+    "COUNTED_IDS_KEY", "DECIDED", "DELAYED_KEY", "DOOR_KEY", "LessonReplyRecord", "NOT_DECIDED", "OUTCOMES",
+    "PAYLOAD_KEYS", "PrimingFact", "READ_AT_KEY",
+    "UNKNOWN", "UNKNOWN_FACT", "Unopened", "at_door", "decided_by", "door_fact", "door_record", "evaluate_quietly",
+    "lessons_in",
     "payload_facts", "primed", "read_openings", "recorded_lesson_reply_primed", "refusal_decided", "replayed_facts",
-    "sufficient", "sufficient_alone", "unopened_rows", "without",
+    "sufficient", "sufficient_alone", "unopened_rows", "with_delayed", "without",
 ]

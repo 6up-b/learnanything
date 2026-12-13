@@ -95,6 +95,8 @@ READERS: dict[str, tuple[str, str]] = {
         SHARED, "the verdicts a delayed-check reading's after-close branch applied"),
     "learnloop.attempts.delayed_check_exposure:answer_provenance": (REC, "the cold-submission record's delayed-check provenance"),
     "learnloop.attempts.delayed_check_exposure:for_live_answer": (SUB, "a delayed check's answer exposure"),
+    "learnloop.attempts.delayed_check_exposure:primed_and_recorded": (
+        SUB, "a delayed check's answer exposure, with whether unopened lesson replies decided it (its record only)"),
     "learnloop.attempts.delayed_check_exposure:record_answer_exposure": (LIFECYCLE, "a delayed check exposed with the answer"),
     "learnloop.attempts.delayed_check_exposure:topic_exposure": (SUB, "a delayed check's answer exposure"),
     "learnloop.attempts.facts:<module>": (HIST, "an attempt's reported help and assistance class"),

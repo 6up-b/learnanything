@@ -451,6 +451,31 @@ def primed_if_exposed(vault: Any, repository: Any, attempt: Any, *, clock: Clock
     return attempt, exposure
 
 
+def primed_and_recorded(vault: Any, repository: Any, attempt: Any, *,
+                        clock: Clock | None = None) -> tuple[Any, dict[str, Any] | None]:
+    """:func:`primed_if_exposed`, and where that exposure primed an answer the learner did not prime themselves, whether
+    lesson replies the learner had not opened decided it (on the draft's ``lesson_reply_record``), evaluated at the
+    instant the exposure was read and in the same transaction. A priming the learner chose is never a lesson's; a fact
+    that cannot be evaluated is ``unknown`` and never fails the answer. The decision itself is unchanged."""
+
+    from learnloop.attempts import lesson_priming as LP
+    from learnloop.attempts.reveal_decisions import decision_knowledge
+
+    chosen = attempt.draft.primed and attempt.draft.auto_primed_reveal_total is None
+    observed: dict[str, Any] = {}
+    attempt, exposure = primed_if_exposed(vault, repository, attempt, clock=clock, observed=observed)
+    if exposure is None or chosen or not observed.get("at"):
+        return attempt, exposure
+    draft, at = attempt.draft, str(observed["at"])
+    fact = LP.evaluate_quietly(
+        lambda: answer_lesson_priming(
+            repository, draft.practice_item_id, at=at, submission=(draft.submission_id, draft.learner_answer_md),
+            knowledge=decision_knowledge(repository, draft)) or LP.UNKNOWN_FACT,
+        what=draft.practice_item_id)
+    record = LP.with_delayed(draft.lesson_reply_record, fact)
+    return replace(attempt, draft=replace(draft, lesson_reply_record=record)), exposure
+
+
 def record(vault: Any, repository: Any, exposure: dict[str, Any], attempt_id: str, *,
            clock: Clock | None = None) -> bool:
     return record_answer_exposure(repository, exposure, attempt_id=attempt_id,
@@ -458,4 +483,4 @@ def record(vault: Any, repository: Any, exposure: dict[str, Any], attempt_id: st
 
 
 __all__ = ["ANSWER_SHOWN_SINCE", "RETAUGHT_SINCE", "Branch", "ExposureReading", "answer_exposure",
-           "answer_lesson_priming", "answer_provenance", "exposure_reading", "for_live_answer", "primed_if_exposed", "record", "record_answer_exposure", "topic_exposure"]
+           "answer_lesson_priming", "answer_provenance", "exposure_reading", "for_live_answer", "primed_and_recorded", "primed_if_exposed", "record", "record_answer_exposure", "topic_exposure"]
