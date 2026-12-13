@@ -510,6 +510,13 @@ class CardGatherer:
         except Exception:  # noqa: BLE001 - named as unknown
             unknowns.append("the learner predictor is unavailable: no predicted success is shown")
         states = self.repository.practice_item_states()
+        # The vault's fitted forgetting curve when it has one, as the queue, the knowledge map and the
+        # decision receipt read it: with the defaults here instead, the recall the router is shown would
+        # disagree with the recall the rest of the plan decides on.
+        from learnloop.params.fitted_params import resolve_fsrs_weights
+        from learnloop.scheduling.fsrs import retrievability
+
+        weights = resolve_fsrs_weights(self.repository)
         now = parse_utc(now_iso)
         out: dict[str, dict[str, Any]] = {}
         for lo in los:
@@ -542,10 +549,8 @@ class CardGatherer:
                 stability = getattr(state, "stability", None)
                 last_at = parse_utc(getattr(state, "last_attempt_at", None)) if state is not None else None
                 if stability and last_at is not None and now is not None:
-                    from learnloop.scheduling.fsrs import retrievability
-
                     elapsed = max((now - last_at).total_seconds() / 86400.0, 0.0)
-                    recalls.append(retrievability(float(stability), elapsed))
+                    recalls.append(retrievability(float(stability), elapsed, weights))
             if recalls:
                 row["recall_now"] = round(sum(recalls) / len(recalls), 4)
             ad_fields = self._adaptive_difficulty(lo, unknowns)
