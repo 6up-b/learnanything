@@ -135,6 +135,9 @@ COLD_CHECK_REVEALED_SINCE_SCHEDULED = "cold_check_revealed_since_scheduled"
 #: taken cold on it, so the item is served as ordinary practice and they are
 #: withdrawn.
 COLD_CHECK_ANSWER_SHOWN = "cold_check_answer_shown"
+#: What a :data:`COLD_CHECK_ANSWER_SHOWN` withdrawal says. Named so the practice screen's re-read can give it back when
+#: the lesson-reply rewording no longer applies (``learnloop_sidecar.lesson_reply_line``).
+COLD_CHECK_ANSWER_SHOWN_MESSAGE = "Practice: you've seen this answer, so this question no longer counts as a check."
 #: The item was attempted after its cold check was scheduled, and that attempt
 #: did not answer it: the coldness receipt reads the attempt as a hard
 #: exposure of the cold item, so the check is withdrawn and the item served as
@@ -1328,7 +1331,7 @@ def _decide_cold_check(inputs: EligibilityInputs, exposure: SubmitExposure, base
             reveal_event_ids=_ids(exposure.counted) if standing else (),
             task_ids=tuple(task_id for task_id, _reason in withdrawals), withdrawals=tuple(withdrawals),
             message=(
-                "Practice: you've seen this answer, so this question no longer counts as a check."
+                COLD_CHECK_ANSWER_SHOWN_MESSAGE
                 if standing else
                 "Practice: you've answered this question since its check was set, so it no longer counts as a check."
             ),
@@ -1611,6 +1614,7 @@ __all__ = [
     "CHECK_ONCE_ANSWER_SHOWN",
     "COLD_CHECK",
     "COLD_CHECK_ANSWER_SHOWN",
+    "COLD_CHECK_ANSWER_SHOWN_MESSAGE",
     "COLD_CHECK_AUTO_PRIMED",
     "COLD_CHECK_HELP_TAKEN",
     "COLD_CHECK_PRACTISED_SINCE_SCHEDULED",

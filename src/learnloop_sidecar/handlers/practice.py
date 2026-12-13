@@ -487,16 +487,13 @@ def _say_lesson_reply(vault, repository, item, detail: dict[str, Any], *, sessio
     detail["lessonReplyLine"] = line
     if not line:
         return
-    from learnloop import serve_eligibility
-    from learnloop.intent.checks import LESSON_REPLY_PRACTICE_BANNER, PRACTICE_BANNER
-    from learnloop_sidecar.handlers.queue import LESSON_REPLY_WITHDRAWN_MESSAGE
+    from learnloop_sidecar import lesson_reply_line as LRL
 
-    check = detail.get("intentCheck")
-    if check is not None and check.get("banner") == PRACTICE_BANNER:
-        detail["intentCheck"] = {**check, "banner": LESSON_REPLY_PRACTICE_BANNER}
-    eligibility = detail.get("eligibility")
-    if eligibility is not None and eligibility.get("reason") == serve_eligibility.COLD_CHECK_ANSWER_SHOWN:
-        detail["eligibility"] = {**eligibility, "message": LESSON_REPLY_WITHDRAWN_MESSAGE}
+    check, eligibility = LRL.worded(True, intent_check=detail.get("intentCheck"), eligibility=detail.get("eligibility"))
+    if check is not None:
+        detail["intentCheck"] = check
+    if eligibility is not None:
+        detail["eligibility"] = eligibility
 
 
 def _lesson_reply_line_from_dto(vault, repository, item, detail: dict[str, Any], *, session_id: str) -> bool:
@@ -507,8 +504,9 @@ def _lesson_reply_line_from_dto(vault, repository, item, detail: dict[str, Any],
 
     return not LRL.excluded(item, assessment_hold=detail.get("assessmentHold"), intent_check=detail.get("intentCheck"),
                             cold_followup=detail.get("activeFollowupKind") is not None,
-                            no_help=bool(detail.get("noHelp"))) and LRL.covered_by_new_replies(
-        vault, repository, item.id, session_id=session_id)
+                            no_help=bool(detail.get("noHelp")),
+                            diagnostic=LRL.diagnostic_presentation(vault, repository, item, session_id=session_id),
+                            ) and LRL.covered_by_new_replies(vault, repository, item.id, session_id=session_id)
 
 
 class LessonReplyLineInput(ParamsModel):
@@ -519,7 +517,11 @@ class LessonReplyLineInput(ParamsModel):
 @method("practice.lesson_reply_line", LessonReplyLineInput)
 def practice_lesson_reply_line(ctx: SidecarContext, params: LessonReplyLineInput) -> dict[str, Any]:
     """The practice screen's re-read of ``lessonReplyLine`` (on returning from the lesson, or to the window): the same
-    answer the serve gave, read again, serving nothing (no claim, no administration, no served record)."""
+    answer the serve gave, read again, serving nothing (no claim, no administration, no served record), with the
+    serve's sentences that can name the reply worded for that answer now, so the screen changes them together:
+    ``practiceBanner`` (when the item is a Check once made practice now; null otherwise) and ``withdrawnMessage`` (what
+    a cold follow-up withdrawn because its answer was shown says; the screen uses it only where its serve said so).
+    Each says only what the decisions already say; the re-read decides nothing about the follow-up itself."""
 
     from learnloop.clock import SystemClock
     from learnloop.content.sources.exam_material import held_item
@@ -541,11 +543,26 @@ def practice_lesson_reply_line(ctx: SidecarContext, params: LessonReplyLineInput
             cold_followup=any(repository.active_followup_task_for_item(item.id, kind=kind) is not None
                               for kind in ("cold_retry", "certification_cold_probe")),
             no_help=_randomized_check(ctx, vault, repository, item.id, params.session_id),
+            diagnostic=LRL.diagnostic_presentation(vault, repository, item, session_id=params.session_id),
         ) and LRL.covered_by_new_replies(vault, repository, item.id, session_id=params.session_id)
     except Exception:  # noqa: BLE001 - an optional label: no line rather than an error on the practice screen
+        # Said as ``readFailed``, not as an answer: the screen then keeps saying nothing about a new reply until a
+        # read succeeds, rather than taking "no line" as news that the reply is no longer new.
         log_event("lesson_reply_line_failed", practice_item_id=item.id)
-        line = False
-    return versioned({"lessonReplyLine": line})
+        return versioned({"lessonReplyLine": False, "practiceBanner": None, "withdrawnMessage": None,
+                          "readFailed": True})
+    from learnloop import serve_eligibility
+    from learnloop.intent.checks import LESSON_REPLY_PRACTICE_BANNER, PRACTICE_BANNER
+
+    practice_check = check if check is not None and check.get("banner") in (
+        PRACTICE_BANNER, LESSON_REPLY_PRACTICE_BANNER) else None
+    worded_check, worded_withdrawal = LRL.worded(
+        line, intent_check=practice_check,
+        eligibility={"reason": serve_eligibility.COLD_CHECK_ANSWER_SHOWN})
+    return versioned({"lessonReplyLine": line,
+                      "practiceBanner": worded_check["banner"] if worded_check is not None else None,
+                      "withdrawnMessage": worded_withdrawal["message"] if worded_withdrawal is not None else None,
+                      "readFailed": False})
 
 
 def _randomized_check(ctx: SidecarContext, vault, repository, practice_item_id: str, session_id: str | None) -> bool:

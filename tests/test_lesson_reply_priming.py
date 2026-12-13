@@ -727,7 +727,9 @@ def test_the_practice_line_needs_unopened_rows_sufficient_alone(ctx):
     detail, session_id = _serve(ctx)
     assert detail["lessonReplyLine"] is True
     assert _call(ctx, "practice.lesson_reply_line", {"practiceItemId": ITEM, "sessionId": session_id}) == {
-        "version": 1, "lessonReplyLine": True}
+        "version": 1, "lessonReplyLine": True, "practiceBanner": None,
+        "withdrawnMessage": "Practice: a new lesson reply covers this, so this question no longer counts as a check.",
+        "readFailed": False}
     # Read again after the lesson was opened: the line goes.
     _open_now(repository, "les_a")
     assert _call(ctx, "practice.lesson_reply_line", {"practiceItemId": ITEM})["lessonReplyLine"] is False
@@ -772,19 +774,142 @@ def test_no_practice_line_for_a_held_lesson_an_exam_a_short_check_or_the_randomi
     assert detail["lessonReplyLine"] is False
     assert _call(ctx, "practice.lesson_reply_line", {"practiceItemId": ITEM})["lessonReplyLine"] is False
     item = SimpleNamespace(practice_mode="free_text")
-    ordinary = {"assessment_hold": None, "intent_check": None, "cold_followup": False, "no_help": False}
+    ordinary = {"assessment_hold": None, "intent_check": None, "cold_followup": False, "no_help": False,
+                "diagnostic": False}
     assert not LRL.excluded(item, **ordinary)
     assert LRL.excluded(item, **{**ordinary, "no_help": True})  # the day's randomized check
     assert LRL.excluded(item, **{**ordinary, "intent_check": {"cold": True}})  # a check on your own, still cold
     assert LRL.excluded(item, **{**ordinary, "cold_followup": True})
+    assert LRL.excluded(item, **{**ordinary, "diagnostic": True})  # a short check (on an actual serve below)
     assert LRL.excluded(SimpleNamespace(practice_mode="teach_back"), **ordinary)
-    # A diagnostic short check and a lesson's quick question are served by their own doors, which carry no line.
-    import inspect
 
-    from learnloop_sidecar.handlers import practice
 
-    for door in (practice.get_probe_contract, practice.get_next_probe_item):
-        assert "lessonReplyLine" not in inspect.getsource(door)
+def test_a_short_check_served_through_the_desktops_item_serve_gets_no_line_and_no_reworded_banner(tmp_path, monkeypatch):
+    """The desktop serves a diagnostic short check through ``get_practice_item`` (with its session) beside
+    ``get_probe_contract``, so the line's own reads must tell one apart, read only (the re-read never asks the probe
+    contract, which commits and serves). A probe is served only where the eligibility decision admits one, and a
+    lesson reply that alone makes the answer practice forbids it: such an item stays ordinary practice and keeps its
+    line. An item that is a short check gets no line, on the serve or the re-read, whatever else would say it."""
+
+    from types import SimpleNamespace
+
+    import learnloop_sidecar.handlers  # noqa: F401
+    from learnloop.clock import FrozenClock
+    from learnloop.diagnosis.probe_episodes import enter_episode
+    from learnloop.intent.checks import LESSON_REPLY_PRACTICE_BANNER
+    from learnloop.intent.control import Scope, apply_choice
+    from learnloop_sidecar import lesson_reply_line as LRL
+    from learnloop_sidecar.context import SidecarContext
+    from learnloop_sidecar.handlers import practice as practice_handlers
+    from tests.helpers import admit_probe_instrument_card
+
+    monkeypatch.setattr(practice_handlers, "ready_grading_provider",
+                        lambda _vault, override=None: ("test", SimpleNamespace(ready=True), object()))
+    contract_calls: list[str] = []
+    real_contract = practice_handlers._probe_contract
+
+    def counted_contract(*args, **kwargs):
+        contract_calls.append("probe contract")
+        return real_contract(*args, **kwargs)
+
+    monkeypatch.setattr(practice_handlers, "_probe_contract", counted_contract)
+
+    # A Check once made practice by an unopened lesson reply alone, on a topic whose diagnosis is in progress (after a
+    # mix-up: placement leaves an opening diagnosis unserved), nothing committed yet.
+    env = basic(tmp_path / "covered")
+    admit_probe_instrument_card(env.repository)
+    apply_choice(env.vault, env.repository, Scope("practice_item", ITEM), "check_once",
+                 clock=FrozenClock(datetime.now(UTC) - timedelta(days=8)))
+    lesson(env.repository, "les_a")
+    _now_reveal(env, lesson_id="les_a", amount=0.4)
+    assert enter_episode(env.vault, env.repository, LO, trigger="misconception").status == "in_progress"
+    context = SidecarContext()
+    context.load(env.paths.root)
+    detail, session_id = _serve(context)
+    reread = _call(context, "practice.lesson_reply_line", {"practiceItemId": ITEM, "sessionId": session_id})
+    assert contract_calls == []
+    # The desktop's probe contract call, after the serve: refused, the reply covers the answer. Ordinary practice.
+    contract = _call(context, "get_probe_contract", {"practiceItemId": ITEM, "sessionId": session_id})
+    assert contract["active"] is False and contract["reason"] == "probe_item_answer_shown"
+    assert detail["lessonReplyLine"] is True and detail["intentCheck"]["banner"] == LESSON_REPLY_PRACTICE_BANNER
+    assert reread["lessonReplyLine"] is True and reread["practiceBanner"] == LESSON_REPLY_PRACTICE_BANNER
+
+    # An item the probe contract has committed and served as a short check: no line on the serve or the re-read, even
+    # were the replies alone to make it practice (as if the eligibility decision stopped counting them).
+    env = basic(tmp_path / "short_check")
+    admit_probe_instrument_card(env.repository)
+    enter_episode(env.vault, env.repository, LO, trigger="misconception")
+    context = SidecarContext()
+    context.load(env.paths.root)
+    session = _call(context, "start_session", {"availableMinutes": 20})["sessionId"]
+    assert _call(context, "get_probe_contract", {"practiceItemId": ITEM, "sessionId": session})["active"] is True
+    item = context.vault.practice_items[ITEM]
+    assert LRL.diagnostic_presentation(context.vault, context.repository, item, session_id=session)
+    assert LRL.diagnostic_presentation(context.vault, context.repository, item, session_id=None)
+    monkeypatch.setattr(LRL, "covered_by_new_replies", lambda *args, **kwargs: True)
+    contract_calls.clear()
+    detail = _call(context, "get_practice_item", {"practiceItemId": ITEM, "sessionId": session})
+    assert detail["lessonReplyLine"] is False
+    for reread_session in (session, None):
+        assert _call(context, "practice.lesson_reply_line", {"practiceItemId": ITEM, "sessionId": reread_session})[
+            "lessonReplyLine"] is False
+    assert contract_calls == []
+    # Without the diagnosis the same forced answer would say the line: the short check is what took it away.
+    monkeypatch.setattr(LRL, "diagnostic_presentation", lambda *args, **kwargs: False)
+    assert _call(context, "practice.lesson_reply_line", {"practiceItemId": ITEM, "sessionId": session})[
+        "lessonReplyLine"] is True
+
+
+def test_the_re_read_words_the_check_once_banner_for_its_answer_now_both_ways(tmp_path):
+    """The re-read gives back the Check once banner worded for its answer now: a reply that is no longer new takes back
+    "a new lesson reply covers this", and a reply that became new rewords "you've seen this answer". The consequence
+    stays; only the cause changes. Nothing is written."""
+
+    import learnloop_sidecar.handlers  # noqa: F401
+    from learnloop.clock import FrozenClock
+    from learnloop.intent.control import Scope, apply_choice
+    from learnloop.intent.checks import LESSON_REPLY_PRACTICE_BANNER, PRACTICE_BANNER
+    from learnloop_sidecar.context import SidecarContext
+    from learnloop_sidecar.handlers.queue import LESSON_REPLY_WITHDRAWN_MESSAGE
+
+    env = basic(tmp_path)
+    apply_choice(env.vault, env.repository, Scope("practice_item", ITEM), "check_once",
+                 clock=FrozenClock(datetime.now(UTC) - timedelta(days=8)))
+    lesson(env.repository, "les_a")
+    _now_reveal(env, lesson_id="les_a", amount=0.4)
+    context = SidecarContext()
+    context.load(env.paths.root)
+    detail, session_id = _serve(context)
+    assert detail["intentCheck"]["banner"] == LESSON_REPLY_PRACTICE_BANNER
+    before = _database_contents(context.repository)
+    reread = _call(context, "practice.lesson_reply_line", {"practiceItemId": ITEM, "sessionId": session_id})
+    assert (reread["lessonReplyLine"], reread["practiceBanner"]) == (True, LESSON_REPLY_PRACTICE_BANNER)
+    assert reread["withdrawnMessage"] == LESSON_REPLY_WITHDRAWN_MESSAGE
+    # The learner has the lesson on screen: the reply is no longer new, the explanation goes back to today's.
+    _open_now(context.repository, "les_a")
+    reread = _call(context, "practice.lesson_reply_line", {"practiceItemId": ITEM, "sessionId": session_id})
+    assert (reread["lessonReplyLine"], reread["practiceBanner"]) == (False, PRACTICE_BANNER)
+    assert reread["withdrawnMessage"] == SE.COLD_CHECK_ANSWER_SHOWN_MESSAGE
+    assert reread["readFailed"] is False
+    # Words only: the Check once and everything else stand as they were.
+    after = _database_contents(context.repository)
+    assert {name: rows for name, rows in after.items() if name != "lesson_activity_intervals"} == {
+        name: rows for name, rows in before.items() if name != "lesson_activity_intervals"}
+
+
+def test_the_shared_wording_goes_both_ways_and_leaves_other_sentences_alone():
+    from learnloop.intent.checks import COLD_BANNER, LESSON_REPLY_PRACTICE_BANNER, PRACTICE_BANNER
+    from learnloop_sidecar import lesson_reply_line as LRL
+    from learnloop_sidecar.handlers.queue import LESSON_REPLY_WITHDRAWN_MESSAGE
+
+    shown = {"reason": SE.COLD_CHECK_ANSWER_SHOWN, "message": SE.COLD_CHECK_ANSWER_SHOWN_MESSAGE}
+    check, withdrawal = LRL.worded(True, intent_check={"banner": PRACTICE_BANNER}, eligibility=shown)
+    assert check == {"banner": LESSON_REPLY_PRACTICE_BANNER} and withdrawal["message"] == LESSON_REPLY_WITHDRAWN_MESSAGE
+    check, withdrawal = LRL.worded(False, intent_check=check, eligibility=withdrawal)
+    assert check == {"banner": PRACTICE_BANNER} and withdrawal == shown
+    other = {"reason": SE.COLD_CHECK_PRACTISED_SINCE_SCHEDULED, "message": "kept"}
+    assert LRL.worded(True, intent_check={"banner": COLD_BANNER}, eligibility=other) == ({"banner": COLD_BANNER}, other)
+    assert LRL.worded(True, intent_check=None, eligibility=None) == (None, None)
 
 
 def test_a_failing_read_never_fails_the_serve_or_the_re_read(ctx, monkeypatch):
