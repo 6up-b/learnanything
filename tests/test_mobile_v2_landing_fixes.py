@@ -1,5 +1,5 @@
-"""The phone's V2 rows: defects reproduced from the last check before landing
-(docs/reviews/phone-v2-codex-review.md, "Final verify"), with the rules that fix them:
+"""The phone's V2 rows: defects reproduced from the final check (docs/reviews/phone-v2-codex-review.md,
+"Final verify"), with the rules that fix them:
 
 * A phone write's ownership check revalidates the session and generation it pinned when
   it started, independently of the current-session lookup: a session that disappeared, ended or

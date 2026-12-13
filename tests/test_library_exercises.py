@@ -507,7 +507,7 @@ def test_rw4b_defines_no_second_service_function():
     assert {path.name: _defined_names(path) & owned for path in files} == {path.name: set() for path in files}
 
 
-# -- Codex review round 1: the pick's record, exposure at the pick, the complete stem -------------------
+# -- the pick's record, exposure at the pick, the complete stem -----------------------------------------
 
 
 def _bind(paths, repository, ctx, imports, session: dict[str, Any]) -> dict[str, Any]:

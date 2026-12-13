@@ -956,7 +956,7 @@ def test_text_a_model_wrote_on_a_generated_topic_is_held_back(world):
 @pytest.mark.parametrize("shown", ["failure", "success", "history", "citation", "named", "own"])
 def test_a_diagnosis_shown_an_answer_whose_grading_saw_the_unpinned_one_is_held_back(world, shown):
     """A pinned answer whose joint grader was shown
-    ``att_legacy`` (a nested history), shown to a diagnosis in each list of its
+    ``att_legacy`` (its C4 history), shown to a diagnosis in each list of its
     receipt, named in its text, or the diagnosed answer itself."""
 
     legacy_answer(world)

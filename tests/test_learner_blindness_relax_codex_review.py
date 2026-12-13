@@ -1,4 +1,4 @@
-"""Learner-blindness relax, Codex review fixes (docs/reviews/learner-blindness-relax-codex-review.md).
+"""Learner-blindness relax: regressions from its review (docs/reviews/learner-blindness-relax-codex-review.md).
 
 Closed structurally: the Reader tutor's learner state never re-shows stored
 tutor answer text, so no provenance chain can carry exam-derived text into it;
