@@ -62,6 +62,23 @@ export interface HeldLessonActivity {
 // interval in progress).
 const heldAfterStop: HeldLessonActivity[] = [];
 
+// The rounds of sends that carry closed screens' last intervals, while they are on their way. A screen that reads
+// what these intervals decide (Today's "new reply", the practice screen's line) waits for them after a lesson screen
+// closes: otherwise it could read before the close's last intervals arrive and keep saying "new" of a reply the
+// learner just had on screen. Only closed screens' rounds: a screen still open sends again later anyway, and its
+// pending send must not hold up a read for a lesson that closed.
+const closingRounds = new Set<Promise<void>>();
+
+/**
+ * Settles once no closed lesson screen's last intervals are on their way (delivered or failed: a failed round ends,
+ * its intervals held for a later screen), or null when none is now. A close issues its last intervals at once, or
+ * queues them behind the send already pending in the same round, so called after a close it covers that screen.
+ */
+export function lessonActivityInFlight(): Promise<void> | null {
+  if (closingRounds.size === 0) return null;
+  return Promise.all([...closingRounds]).then(() => undefined);
+}
+
 function newSessionId(): string {
   try {
     return crypto.randomUUID();
@@ -87,6 +104,8 @@ export function createLessonActivity(options: {
   let seq = 0;
   let stopped = false;
   let sendingOwn = false;
+  // This screen's round of sends now on its way (the last one started), so its close can say when it ends.
+  let ownRound: Promise<void> = Promise.resolve();
   let sendingCarried = false;
   let pending: LessonActivityIntervalDto[] = [];
   // Other screens' leftovers this tracker took over: each is its own request (its own lesson and session).
@@ -191,7 +210,7 @@ export function createLessonActivity(options: {
     // This screen's own request first, so it is never issued after a leftover's.
     if (!sendingOwn && pending.length > 0) {
       sendingOwn = true;
-      void drainOwn();
+      ownRound = drainOwn();
     }
     // A lane already running sends whatever is queued now before it ends (unless its send failed in this round).
     adopt();
@@ -244,6 +263,14 @@ export function createLessonActivity(options: {
       adopt();
       stopped = true;
       send();
+      // The round now on its way carries the last intervals (started here, or already running and sending what was
+      // queued before it ends); readers waiting on the close wait for it.
+      if (sendingOwn) {
+        const round = ownRound;
+        closingRounds.add(round);
+        const done = () => { closingRounds.delete(round); };
+        void round.then(done, done);
+      }
     },
   };
 }

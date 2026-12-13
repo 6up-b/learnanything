@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { noteActiveVault } from "../app/vaultTransition";
 import type { HeldLessonActivity, LessonActivityBatch } from "./lessonActivity";
-import { createLessonActivity } from "./lessonActivity";
+import { createLessonActivity, lessonActivityInFlight } from "./lessonActivity";
 import { VISIT_IDLE_MS } from "./reader/useReaderVisit";
 
 const T0 = Date.parse("2026-11-05T15:00:00.000Z");
@@ -332,6 +332,40 @@ describe("the lesson screen's activity intervals", () => {
     await sidecar.settled();
     expect(sidecar.calls).toHaveLength(0);
     expect(sidecar.held).toEqual([]);
+    expect(lessonActivityInFlight()).toBeNull();
+  });
+
+  it("tells a reader when a closed screen's last intervals are no longer on their way", async () => {
+    const sidecar = controlledSidecar();
+    expect(lessonActivityInFlight()).toBeNull();
+    const t = sidecar.tracker("les1", "s1");
+    sidecar.advance(1_000);
+    t.flush();
+    sidecar.advance(1_000);
+    // Closed while the earlier send is pending: its last interval goes when that one completes.
+    t.stop();
+    let done = false;
+    void lessonActivityInFlight()?.then(() => { done = true; });
+    sidecar.answer(0, "accept");
+    await vi.waitFor(() => expect(sidecar.calls).toHaveLength(2));
+    await sidecar.settled();
+    expect(done).toBe(false);
+    sidecar.answer(1, "accept");
+    await vi.waitFor(() => expect(done).toBe(true));
+    expect(sidecar.accepted().map((i) => i.seq)).toEqual([1, 2]);
+    expect(lessonActivityInFlight()).toBeNull();
+  });
+
+  it("ends the wait when the last send fails too, its intervals held for a later screen", async () => {
+    const sidecar = controlledSidecar();
+    const t = sidecar.tracker("les1", "s1");
+    sidecar.advance(1_000);
+    t.stop();
+    let done = false;
+    void lessonActivityInFlight()?.then(() => { done = true; });
+    sidecar.answer(0, "fail");
+    await vi.waitFor(() => expect(done).toBe(true));
+    expect(sidecar.held.map((h) => h.intervals.map((i) => i.seq))).toEqual([[1]]);
   });
 });
 
