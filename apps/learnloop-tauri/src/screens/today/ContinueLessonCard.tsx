@@ -8,7 +8,9 @@
 // is the learner's choice to make. Never for a lesson a begun check holds (the server says no, and its title is
 // neutral then): a prompt to read it could turn that check into practice. The list is read again when a lesson over
 // Today closes, after that lesson screen's last activity is delivered, and when the window comes back, so the row
-// goes once the reply has been on screen (app/useReadAgainOnReturn.ts). Below, a quiet
+// goes once the reply has been on screen (app/useReadAgainOnReturn.ts). From a return until a read succeeds (and
+// after a failed one) the rows stay as they were but say only Continue: whether the reply is still new, and whether
+// a check begun meanwhile holds the lesson, is not known then. Below, a quiet
 // "Learn something new" opens the lesson start, where the learner types what they want to learn. Rendered only
 // while the sidecar serves `teacher.te2`, so with the switch off Today shows none of it.
 //
@@ -48,10 +50,12 @@ export function ContinueLessonCard({
   const [busy, setBusy] = useState(false);
   const [readAgain, setReadAgain] = useState(0);
 
-  // Optional: a failed read shows no card and never blocks Today.
+  // Optional: a first read that fails shows no rows and never blocks Today; a later one that fails keeps the rows
+  // and holds back "new reply" until a read succeeds.
   const readLessons = useCallback(() => api.lessonOpenLessons(), []);
   const showLessons = useCallback((result: { lessons: OpenLessonDto[] }) => setLessons(result.lessons ?? []), []);
-  useReadAgainOnReturn(readLessons, showLessons, { lessonOpen, onMount: true });
+  const { unknown } = useReadAgainOnReturn(readLessons, showLessons, { lessonOpen, onMount: true });
+  const newReply = (lesson: OpenLessonDto) => !unknown && saysNewReply(lesson);
 
   useEffect(() => {
     let cancelled = false;
@@ -104,7 +108,7 @@ export function ContinueLessonCard({
       {lessons.map((lesson) => (
         <div key={lesson.lessonId} data-testid="continue-lesson" style={{ display: "flex", flexWrap: "wrap", gap: 8,
                                                                          alignItems: "center", marginBottom: 6 }}>
-          {saysNewReply(lesson) ? (
+          {newReply(lesson) ? (
             <span style={{ color: COLOR.text }} data-new-reply="true">
               {NEW_REPLY_LEAD} <strong>{lesson.title}</strong> {NEW_REPLY_TAIL}
             </span>
@@ -112,7 +116,7 @@ export function ContinueLessonCard({
             <span style={{ color: COLOR.text }}>Continue your lesson on <strong>{lesson.title}</strong></span>
           )}
           <button type="button" disabled={busy} onClick={() => onStartLesson({ kind: "resume", lessonId: lesson.lessonId })}>
-            {saysNewReply(lesson) ? READ_IT : "Continue"}
+            {newReply(lesson) ? READ_IT : "Continue"}
           </button>
           <button type="button" disabled={busy} onClick={() => void closeLesson(lesson)}>Close it</button>
         </div>

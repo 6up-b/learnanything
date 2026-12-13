@@ -3,6 +3,7 @@
 // read again when the lesson over Today closes (after that lesson screen's last activity is delivered) and when the
 // window comes back, so the label goes once the reply has been on screen.
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { useEffect } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import type { OpenLessonDto } from "../../api/dto";
 import { findJargon } from "../../copy/denyList";
@@ -71,46 +72,77 @@ it("a lesson nothing can be known about keeps Continue", async () => {
   expect(screen.queryByRole("button", { name: READ_IT })).toBeNull();
 });
 
+/** The lesson screen's activity as LessonView keeps it: a tracker made on mount and stopped in its effect cleanup. */
+function LessonScreenStandIn({ send }: { send: (batch: { intervals: unknown[] }) => Promise<unknown> }) {
+  useEffect(() => {
+    let clock = Date.parse("2026-12-13T10:00:00.000Z");
+    const tracker = createLessonActivity({ lessonId: "les1", send, now: () => (clock += 10_000), screenSession: "s1",
+                                           held: [] });
+    tracker.flush();
+    return () => tracker.stop();
+  }, [send]);
+  return null;
+}
+
 it("closing the lesson overlay reads the lessons again and the label goes", async () => {
   api.lessonOpenLessons.mockResolvedValueOnce(lessons(lesson({ newReply: true })));
   const props = { onStartLesson: vi.fn(), onError: vi.fn() };
-  const view = render(<ContinueLessonCard {...props} />);
-  await screen.findByRole("button", { name: READ_IT });
-  // The lesson opens over Today: nothing is read meanwhile.
-  view.rerender(<ContinueLessonCard {...props} lessonOpen />);
-  expect(api.lessonOpenLessons).toHaveBeenCalledTimes(1);
-  // The lesson screen closes with its last intervals still on their way (its close issued them behind a send
-  // already pending).
-  let releaseEarlier!: () => void;
-  let releaseLast!: () => void;
-  const sends: string[] = [];
+  const answers: (() => void)[] = [];
   const send = vi.fn((batch: { intervals: unknown[] }) => new Promise<void>((resolve) => {
-    sends.push(`batch of ${batch.intervals.length}`);
-    if (!releaseEarlier) releaseEarlier = resolve;
-    else releaseLast = resolve;
+    expect(batch.intervals).toHaveLength(1);
+    answers.push(resolve);
   }));
-  let clock = Date.parse("2026-12-13T10:00:00.000Z");
-  const tracker = createLessonActivity({ lessonId: "les1", send, now: () => clock, screenSession: "s1", held: [] });
-  clock += 20_000;
-  tracker.flush();
-  clock += 5_000;
-  tracker.stop();
-  expect(send).toHaveBeenCalledTimes(1);
-  api.lessonOpenLessons.mockResolvedValueOnce(lessons(lesson({ newReply: false })));
-  view.rerender(<ContinueLessonCard {...props} lessonOpen={false} />);
-  await act(async () => { await Promise.resolve(); });
-  // Not read while the screen's intervals are still on their way: the sidecar would not yet know the lesson was on
-  // screen, and the label would linger.
+  // Today with the lesson over it, as App renders them: the card and the lesson screen in one tree.
+  const tree = (open: boolean) => (
+    <>
+      <ContinueLessonCard {...props} lessonOpen={open} />
+      {open ? <LessonScreenStandIn send={send} /> : null}
+    </>
+  );
+  const view = render(tree(false));
+  await screen.findByRole("button", { name: READ_IT });
+  view.rerender(tree(true));
+  expect(send).toHaveBeenCalledTimes(1);  // the screen's first intervals, still on their way
+  // While the lesson is over Today nothing is read, and nothing new is claimed.
   expect(api.lessonOpenLessons).toHaveBeenCalledTimes(1);
-  await act(async () => { releaseEarlier(); await Promise.resolve(); });
+  expect(screen.queryByRole("button", { name: READ_IT })).toBeNull();
+  // The lesson closes: its screen unmounts, and its own cleanup stops its tracker, queueing its last intervals.
+  api.lessonOpenLessons.mockResolvedValueOnce(lessons(lesson({ newReply: false })));
+  view.rerender(tree(false));
+  await act(async () => { await Promise.resolve(); await Promise.resolve(); });
+  // Not read while those intervals are on their way: the sidecar would not yet know the lesson was on screen.
+  expect(api.lessonOpenLessons).toHaveBeenCalledTimes(1);
+  expect(screen.queryByRole("button", { name: READ_IT })).toBeNull();
+  await act(async () => { answers[0](); });
   await waitFor(() => expect(send).toHaveBeenCalledTimes(2));
   expect(api.lessonOpenLessons).toHaveBeenCalledTimes(1);
-  await act(async () => { releaseLast(); });
+  await act(async () => { answers[1](); });
   await waitFor(() => expect(api.lessonOpenLessons).toHaveBeenCalledTimes(2));
-  expect(sends).toEqual(["batch of 1", "batch of 1"]);
   await waitFor(() => expect(screen.getByRole("button", { name: "Continue" })).toBeTruthy());
   expect(screen.queryByRole("button", { name: READ_IT })).toBeNull();
   expect(screen.getByTestId("continue-lesson").textContent).toContain("Continue your lesson on Eigenvalues");
+});
+
+it("from a return until a read succeeds, the row says only Continue; a failed read keeps it so", async () => {
+  api.lessonOpenLessons.mockResolvedValueOnce(lessons(lesson({ newReply: true })));
+  await act(async () => { render(<ContinueLessonCard onStartLesson={vi.fn()} onError={vi.fn()} />); });
+  expect(screen.getByRole("button", { name: READ_IT })).toBeTruthy();
+  // Back to the window: the read is on its way; whether a check begun meanwhile holds the lesson is not known.
+  let fail!: (error: Error) => void;
+  api.lessonOpenLessons.mockImplementationOnce(() => new Promise((_resolve, reject) => { fail = reject; }));
+  await act(async () => { window.dispatchEvent(new Event("focus")); });
+  await waitFor(() => expect(api.lessonOpenLessons).toHaveBeenCalledTimes(2));
+  expect(screen.getByTestId("continue-lesson").textContent).toContain("Continue your lesson on Eigenvalues");
+  expect(screen.queryByRole("button", { name: READ_IT })).toBeNull();
+  // It fails: the row stays (Continue, Close it), the claim stays held back.
+  await act(async () => { fail(new Error("sidecar busy")); });
+  expect(screen.getByRole("button", { name: "Continue" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Close it" })).toBeTruthy();
+  expect(screen.queryByRole("button", { name: READ_IT })).toBeNull();
+  // A later read that succeeds says it again.
+  api.lessonOpenLessons.mockResolvedValueOnce(lessons(lesson({ newReply: true })));
+  await act(async () => { window.dispatchEvent(new Event("focus")); });
+  await screen.findByRole("button", { name: READ_IT });
 });
 
 it("closing a lesson with nothing on its way reads again at once", async () => {
@@ -151,18 +183,19 @@ it("a window coming back while a lesson is open over Today reads nothing", async
   expect(api.lessonOpenLessons).toHaveBeenCalledTimes(1);
 });
 
-it("only the latest read is shown", async () => {
+it("a return while a read is on its way is read once more after it, and the later answer is shown", async () => {
   api.lessonOpenLessons.mockResolvedValueOnce(lessons(lesson({ newReply: true })));
   await act(async () => { render(<ContinueLessonCard onStartLesson={vi.fn()} onError={vi.fn()} />); });
   let slow!: (value: unknown) => void;
   api.lessonOpenLessons.mockImplementationOnce(() => new Promise((resolve) => { slow = resolve; }));
-  await act(async () => { window.dispatchEvent(new Event("focus")); });
+  await act(async () => { window.dispatchEvent(new Event("focus")); document.dispatchEvent(new Event("visibilitychange")); });
+  await waitFor(() => expect(api.lessonOpenLessons).toHaveBeenCalledTimes(2));
+  // Another return while that read is on its way: one more read after it, not one per signal.
   api.lessonOpenLessons.mockResolvedValueOnce(lessons(lesson({ newReply: false })));
-  await act(async () => { window.dispatchEvent(new Event("focus")); });
-  await screen.findByRole("button", { name: "Continue" });
-  // The earlier, slower answer arrives last and changes nothing.
+  await act(async () => { window.dispatchEvent(new Event("focus")); window.dispatchEvent(new Event("focus")); });
   await act(async () => { slow(lessons(lesson({ newReply: true }))); });
-  expect(screen.getByRole("button", { name: "Continue" })).toBeTruthy();
+  await waitFor(() => expect(api.lessonOpenLessons).toHaveBeenCalledTimes(3));
+  await screen.findByRole("button", { name: "Continue" });
   expect(screen.queryByRole("button", { name: READ_IT })).toBeNull();
 });
 

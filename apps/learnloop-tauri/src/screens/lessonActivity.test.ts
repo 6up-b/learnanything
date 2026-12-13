@@ -356,6 +356,26 @@ describe("the lesson screen's activity intervals", () => {
     expect(lessonActivityInFlight()).toBeNull();
   });
 
+  it("ends the wait when another vault is loaded, though the last send never answers", async () => {
+    noteActiveVault("/vaults/a");
+    const sidecar = controlledSidecar();
+    const t = sidecar.tracker("les1", "s1");
+    sidecar.advance(1_000);
+    t.stop();
+    let done = false;
+    void lessonActivityInFlight()?.then(() => { done = true; });
+    noteActiveVault("/vaults/a");  // the same vault loaded again: still waiting
+    await sidecar.settled();
+    expect(done).toBe(false);
+    noteActiveVault("/vaults/b");
+    await vi.waitFor(() => expect(done).toBe(true));
+    expect(sidecar.calls).toHaveLength(1);
+    // Answered at last, so the round ends and no later test waits on it.
+    sidecar.answer(0, "accept");
+    await sidecar.settled();
+    expect(lessonActivityInFlight()).toBeNull();
+  });
+
   it("ends the wait when the last send fails too, its intervals held for a later screen", async () => {
     const sidecar = controlledSidecar();
     const t = sidecar.tracker("les1", "s1");

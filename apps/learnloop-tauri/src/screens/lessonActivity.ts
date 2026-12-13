@@ -28,7 +28,7 @@
 // changed first) stays missing on the server, never filled in.
 import { VISIT_IDLE_MS } from "./reader/useReaderVisit";
 import type { LessonActivityIntervalDto } from "../api/dto";
-import { vaultKey } from "../app/vaultTransition";
+import { onVaultActive, vaultKey } from "../app/vaultTransition";
 
 export interface LessonActivityBatch {
   lessonId: string;
@@ -73,10 +73,19 @@ const closingRounds = new Set<Promise<void>>();
  * Settles once no closed lesson screen's last intervals are on their way (delivered or failed: a failed round ends,
  * its intervals held for a later screen), or null when none is now. A close issues its last intervals at once, or
  * queues them behind the send already pending in the same round, so called after a close it covers that screen.
+ * It also settles when another vault is loaded: those intervals are never sent there, and whatever waits on them
+ * belongs to the vault left. There is no other bound: a send that never answers is bounded by the desktop's own
+ * request timeout, and a reader meanwhile only goes on holding back its label.
  */
 export function lessonActivityInFlight(): Promise<void> | null {
   if (closingRounds.size === 0) return null;
-  return Promise.all([...closingRounds]).then(() => undefined);
+  const here = vaultKey();
+  let stopListening = () => {};
+  const left = new Promise<void>((resolve) => {
+    stopListening = onVaultActive((key) => { if (key !== here) resolve(); });
+  });
+  const delivered = Promise.all([...closingRounds]).then(() => undefined);
+  return Promise.race([delivered, left]).finally(() => stopListening());
 }
 
 function newSessionId(): string {

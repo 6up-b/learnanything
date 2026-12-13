@@ -1507,26 +1507,29 @@ function CauseLine({
 
 /** A lesson the learner left open waits here with its one action, Continue (its stop is inside the lesson). Read
  *  when Today opens and again each time a lesson over Today closes: Close keeps a lesson open, and without this line
- *  nothing in this shell led back to it. A failed read shows nothing and never blocks Today. A lesson that answered
- *  after the learner last had it on screen says so, with "Read it" (Continue under a name that says why; never for a
- *  held lesson). The read after a close waits for that lesson screen's last activity, and the window coming back reads
- *  again too, so the line goes once the reply has been on screen (app/useReadAgainOnReturn.ts). */
+ *  nothing in this shell led back to it. A first read that fails shows nothing and never blocks Today. A lesson that
+ *  answered after the learner last had it on screen says so, with "Read it" (Continue under a name that says why;
+ *  never for a held lesson). The read after a close waits for that lesson screen's last activity, and the window
+ *  coming back reads again too, so the line goes once the reply has been on screen (app/useReadAgainOnReturn.ts).
+ *  From a return until a read succeeds (and after a failed one) the lines stay but say only Continue: whether the
+ *  reply is still new, and whether a check begun meanwhile holds the lesson, is not known then. */
 function OpenLessons({ lessonOpen, onStartLesson }: { lessonOpen: boolean; onStartLesson: (entry: LessonEntry) => void }) {
   const [lessons, setLessons] = useState<OpenLessonDto[]>([]);
   const readLessons = useCallback(() => api.lessonOpenLessons(), []);
   const showLessons = useCallback((result: { lessons: OpenLessonDto[] }) => setLessons(result.lessons ?? []), []);
-  useReadAgainOnReturn(readLessons, showLessons, { lessonOpen, onMount: true });
+  const { unknown } = useReadAgainOnReturn(readLessons, showLessons, { lessonOpen, onMount: true });
+  const newReply = (lesson: OpenLessonDto) => !unknown && saysNewReply(lesson);
   if (lessons.length === 0) return null;
   return (
     <section aria-label="Your lessons" style={{ display: "flex", flexDirection: "column", gap: 4 }}>
       {lessons.map((lesson) => (
         <div key={lesson.lessonId} data-testid="today-open-lesson" style={{ fontSize: 13, color: COLOR.text }}
-             {...(saysNewReply(lesson) ? { "data-new-reply": "true" } : {})}>
-          {saysNewReply(lesson) ? lessonNewReplyLine(lesson.title) : continueLessonLine(lesson.title)}
+             {...(newReply(lesson) ? { "data-new-reply": "true" } : {})}>
+          {newReply(lesson) ? lessonNewReplyLine(lesson.title) : continueLessonLine(lesson.title)}
           {/* Where it is (a position, never a completion); nothing before its plan or from an older sidecar. */}
           {lesson.step ? <span data-testid="today-open-lesson-step" style={{ color: COLOR.textDim }}> · {stepWords(lesson.step)}</span> : null}{" "}
           <button type="button" style={linkButton} onClick={() => onStartLesson({ kind: "resume", lessonId: lesson.lessonId })}>
-            {saysNewReply(lesson) ? READ_IT : "Continue"}
+            {newReply(lesson) ? READ_IT : "Continue"}
           </button>
         </div>
       ))}

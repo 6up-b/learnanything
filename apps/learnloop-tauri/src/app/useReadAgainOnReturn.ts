@@ -6,12 +6,19 @@
 // again when a lesson over this screen closes, and when the window comes back to the foreground (a lesson can answer,
 // or be read in another window, while this one is away).
 //
-// After a close the read waits for that lesson screen's last intervals to be delivered (`lessonActivityInFlight`):
-// read earlier, the sidecar would not yet know the learner just had the lesson on screen, and the label would linger.
-// A failed delivery ends the wait too (the label then stays until a later read, which is honest: nothing recorded
-// the visit). Only the latest read is applied, so a slow earlier answer never overwrites a newer one; a failed read
-// keeps what is on screen (the label is optional and never blocks the screen).
-import { useCallback, useEffect, useRef } from "react";
+// Every return goes through one refresh. It first waits for any closed lesson screen's last intervals to be delivered
+// (`lessonActivityInFlight`): read earlier, the sidecar would not yet know the learner just had the lesson on screen.
+// Returns that arrive while it waits are covered by the read it is about to make (a window coming back fires both a
+// focus and a visibility change: one read); one that arrives while the read is on its way gets one more read after
+// it, since the read may predate what changed.
+//
+// From a return until a read succeeds the label is unknown (`unknown`), and the screen says nothing affirmative about a
+// new reply meanwhile: the reply may have been read in another window, or a check begun since may now hold its lesson,
+// and an invitation to read it then could turn that check into practice. A failed read leaves it unknown (the
+// surrounding screen stays; only the claim is held back until a read succeeds). A result counts only for the screen
+// state it was asked for: a newer serve (`generation`), a lesson opening, the read no longer applying, or the screen
+// going away each make an outstanding read's answer stale, and it is dropped.
+import { useCallback, useEffect, useRef, useState } from "react";
 import { lessonActivityInFlight } from "../screens/lessonActivity";
 
 export function useReadAgainOnReturn<T>(
@@ -23,54 +30,117 @@ export function useReadAgainOnReturn<T>(
     lessonOpen: boolean;
     /** Read on mount too (Today), or only on a return (the practice screen, whose serve carried the first answer). */
     onMount: boolean;
+    /** Changes when the screen's own first answer is replaced (a newer serve): earlier reads no longer apply. */
+    generation?: unknown;
   }
-): void {
+): { unknown: boolean } {
   const readRef = useRef(read);
   readRef.current = read;
   const applyRef = useRef(apply);
   applyRef.current = apply;
   const openRef = useRef(options.lessonOpen);
   openRef.current = options.lessonOpen;
-  const latest = useRef(0);
-  // Whether a lesson was open at the last render that changed it; null before the first.
-  const wasOpen = useRef<boolean | null>(null);
+  const onMountRef = useRef(options.onMount);
+  const [unknown, setUnknown] = useState(false);
+  // Bumped whenever an outstanding read's answer would no longer describe the screen.
+  const era = useRef(0);
+  const phase = useRef<"idle" | "waiting" | "reading">("idle");
+  const again = useRef(false);
 
-  const readNow = useCallback(() => {
-    const fetch = readRef.current;
-    if (!fetch || openRef.current) return;
-    latest.current += 1;
-    const ticket = latest.current;
-    fetch()
-      .then((value) => { if (ticket === latest.current) applyRef.current(value); })
-      .catch(() => undefined);
+  const invalidate = useCallback(() => {
+    era.current += 1;
+    phase.current = "idle";
+    again.current = false;
   }, []);
 
-  const { lessonOpen, onMount } = options;
+  const refresh = useCallback(() => {
+    if (!readRef.current || openRef.current) return;
+    setUnknown(true);
+    // Waiting: the read that follows the wait covers this return too.
+    if (phase.current === "waiting") return;
+    // Reading: it may predate what this return brings, so one more read after it.
+    if (phase.current === "reading") {
+      again.current = true;
+      return;
+    }
+    const mine = era.current;
+    phase.current = "waiting";
+    void (async () => {
+      // One microtask: a lesson screen closing in this same commit stops its tracker in its cleanup, which issues its
+      // last intervals; looking now finds them whatever order React runs the cleanups in.
+      await Promise.resolve();
+      const delivering = lessonActivityInFlight();
+      if (delivering) await delivering;
+      if (mine !== era.current) return;
+      const fetch = readRef.current;
+      if (!fetch || openRef.current) {
+        phase.current = "idle";
+        return;
+      }
+      phase.current = "reading";
+      again.current = false;
+      let value: T | undefined;
+      let ok = false;
+      try {
+        value = await fetch();
+        ok = true;
+      } catch {
+        // Stays unknown until a later read succeeds.
+      }
+      if (mine !== era.current) return;
+      phase.current = "idle";
+      if (ok) {
+        applyRef.current(value as T);
+        setUnknown(false);
+      }
+      if (again.current) {
+        again.current = false;
+        refresh();
+      }
+    })();
+  }, []);
+
+  // The mount's read (Today's first one); the screen going away drops whatever is still on its way.
+  useEffect(() => {
+    if (onMountRef.current) refresh();
+    return invalidate;
+  }, [refresh, invalidate]);
+
+  const { lessonOpen, generation } = options;
+  const wasOpen = useRef<boolean | null>(null);
   useEffect(() => {
     const before = wasOpen.current;
     wasOpen.current = lessonOpen;
-    if (lessonOpen) return;
-    if (before === null) {
-      if (onMount) readNow();
-      return;
+    if (lessonOpen) {
+      // Whatever is on its way describes the screen before the lesson; until it closes and is read again, nothing
+      // affirmative is said.
+      invalidate();
+      setUnknown(true);
+    } else if (before === true) {
+      refresh();
     }
-    if (!before) return;
-    // The lesson over this screen closed. Its screen's cleanup stops its activity tracker in this same commit, which
-    // issues the last intervals (or queues them behind a send already on its way); looking one microtask later
-    // makes sure that has happened whatever order React runs the cleanups in.
-    let live = true;
-    void Promise.resolve().then(() => {
-      if (!live) return;
-      const waiting = lessonActivityInFlight();
-      if (!waiting) readNow();
-      else void waiting.then(() => { if (live) readNow(); });
-    });
-    return () => { live = false; };
-  }, [lessonOpen, onMount, readNow]);
+  }, [lessonOpen, invalidate, refresh]);
+
+  const lastGeneration = useRef(generation);
+  useEffect(() => {
+    if (Object.is(lastGeneration.current, generation)) return;
+    lastGeneration.current = generation;
+    // A newer serve is itself the newest answer.
+    invalidate();
+    setUnknown(false);
+  }, [generation, invalidate]);
+
+  const reads = read !== null;
+  useEffect(() => {
+    if (reads) return;
+    // Nothing to read here any more (the label cannot be on this screen): no answer on its way applies.
+    invalidate();
+    setUnknown(false);
+  }, [reads, invalidate]);
 
   useEffect(() => {
     const back = () => {
-      if (document.visibilityState !== "hidden") readNow();
+      if (document.visibilityState !== "hidden") refresh();
     };
     window.addEventListener("focus", back);
     document.addEventListener("visibilitychange", back);
@@ -78,5 +148,7 @@ export function useReadAgainOnReturn<T>(
       window.removeEventListener("focus", back);
       document.removeEventListener("visibilitychange", back);
     };
-  }, [readNow]);
+  }, [refresh]);
+
+  return { unknown };
 }
