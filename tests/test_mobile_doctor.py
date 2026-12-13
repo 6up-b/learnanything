@@ -235,7 +235,7 @@ def test_doctor_checks_fake_deployment_without_mutating_vault(monkeypatch, tmp_p
     result = module.doctor(config, env_file=environment)
     assert result["ok"], result
     assert result["tailnet_devices"][0]["untagged"]
-    # D12: the tailnet policy is neither checked nor presented as required work.
+    # The tailnet policy is neither checked nor presented as required work.
     assert {check["status"] for check in result["checks"]} <= {"verified", "warning"}
     assert not any("polic" in check["name"] for check in result["checks"])
     assert "Optional" in result["optional_policy_example"]["note"]
@@ -247,7 +247,7 @@ def test_doctor_checks_fake_deployment_without_mutating_vault(monkeypatch, tmp_p
     messages = {check["name"]: check["detail"] for check in result["checks"]}
     assert f"HTTPS :{https_port} /" in messages["serve"]
     assert f"off on :{https_port}" in messages["funnel"]
-    # §4.7 health warnings are surfaced without failing the deployment.
+    # Health warnings are surfaced without failing the deployment.
     assert {"name": "tailscale_health", "status": "warning",
             "detail": "MagicDNS is not working"} in result["checks"]
     assert all("set" not in command for command in calls)

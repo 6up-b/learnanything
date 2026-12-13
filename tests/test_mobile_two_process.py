@@ -1,4 +1,4 @@
-"""G6b: the desktop and the host, two real processes on one fresh vault (durability lane).
+"""The desktop and the host, two real processes on one fresh vault (durability lane).
 
 Production pragmas and WAL. The child runs the real host, its two secondary workers and a fake
 grader; the parent is the primary desktop sidecar. They submit, read and sync at the same time,
@@ -60,7 +60,7 @@ def _host_process(root: str, token: str, device_id: str, sessions: list[str], pi
                     phone.rpc("adopt_session", {"sessionId": session_id, "expectedGeneration": generation})
                     pipe.send(("adopted",))
                 elif kind == "plan_step":
-                    # Mobile v2 V2: the phone's Next on the shared plan, then its answer.
+                    # V2: the phone's Next on the shared plan, then its answer.
                     session_id, key = payload
                     reply = phone.rpc("next_plan_item", {"sessionId": session_id, "serve": True},
                                       request_id=f"next_{key}")
@@ -135,7 +135,7 @@ def test_the_desktop_and_the_host_coexist_with_no_lost_writes(tmp_path):
         sid = session["sessionId"]
 
         def keep_syncing() -> None:
-            # The desktop's content sync, interleaved with the phone's attempts (PR-2).
+            # The desktop's content sync, interleaved with the phone's attempts.
             vault = load_vault(paths.root)
             try:
                 while not stop_sync.is_set():
@@ -164,7 +164,7 @@ def test_the_desktop_and_the_host_coexist_with_no_lost_writes(tmp_path):
         attempts = rows(repository, "SELECT submission_id, entry_surface, practice_item_id FROM practice_attempts")
         assert sorted(row["submission_id"] for row in attempts) == sorted(f"sub{index}" for index in range(len(ITEMS)))
         assert {row["entry_surface"] for row in attempts} == {"phone_practice"}
-        # PR-2: every attempt's scheduling fields survived the sync beside it.
+        # Every attempt's scheduling fields survived the sync beside it.
         for item in ITEMS:
             state = repository.practice_item_state(item)
             assert state.last_attempt_at != "2026-05-16T12:00:00Z", item
@@ -192,8 +192,8 @@ def test_the_desktop_and_the_host_coexist_with_no_lost_writes(tmp_path):
 
 
 def test_the_phone_and_the_desktop_take_turns_on_one_plan(tmp_path, monkeypatch):
-    """Mobile v2 V2 (§5.6): one stored plan, read by both, its steps committed atomically. The session is
-    handed over each turn (PR-4), each device serves the plan's next step and answers it; no item is
+    """V2: one stored plan, read by both, its steps committed atomically. The session is handed over each
+    turn, each device serves the plan's next step and answers it; no item is
     served twice, every answer is recorded once, and each boundary records its device's surface."""
 
     from learnloop.db.repositories import Repository

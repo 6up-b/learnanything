@@ -1,4 +1,4 @@
-"""Mobile M2a: migration 239, ``mobile_jobs`` (spec_mobile_tailnet_v1 §6.3, §8).
+"""Migration 239: ``mobile_jobs``, the phone host's jobs.
 
 A workflow table, never evidence. The head fixture is in rollback mode with an empty
 table. Earlier migrations' "nothing else changed" diffs on the way to head read

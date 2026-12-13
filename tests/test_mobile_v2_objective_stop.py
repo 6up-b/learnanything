@@ -1,4 +1,4 @@
-"""The phone's stop-and-handoff journeys (``tests/test_mobile_v2_rereview_fixes.py``, F7) on the objective's path.
+"""The phone's stop-and-handoff journeys (``tests/test_mobile_v2_rereview_fixes.py``) on the objective's path.
 
 Those run on the staged frame (``STAGED_ROUTER``). Here the vault serves the objective chooser, so the phone's boundary prefetch
 and the pending stop meet: a stop forced at ``engine.decide`` is the chooser's stop, and the prefetch the boundary starts must
@@ -103,7 +103,7 @@ def test_objective_f7_keep_going_overrides_the_pending_stop_in_place_and_keeps_t
     assert HELD in [item.practice_item_id for item in after.items() if not item.resolved]
     # The desktop's Keep going extension, past what the plan already holds.
     assert after.budget == pytest.approx(max(record.budget, record.minutes_planned()) + extension)
-    # The override is recorded as the desktop's Keep going is (RO0 row 7).
+    # The override is recorded as the desktop's Keep going is.
     overrides = rows(repository, "SELECT detail_json FROM session_receipts "
                                  "WHERE end_reason = 'offered_stop_overridden'")
     assert overrides and '"keep_going"' in overrides[-1]["detail_json"]

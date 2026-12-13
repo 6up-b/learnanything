@@ -1,12 +1,13 @@
-"""Mobile v2 stage V3, the items V2's landing carried (docs/reviews/phone-v2-v2-today-plan.md, "Open items"):
+"""The phone's V3 rows: the open items the V2 rows left (docs/reviews/phone-v2-v2-today-plan.md, "Open items"):
 
-* **The F9 class on a finished plan.** *Keep going* on a ``complete`` plan and ``plan_more_new{confirm}`` wrote
-  their stop-override receipt before ``build_plan``, in a transaction of their own. A phone whose session moved
-  during the build was refused ``session_moved`` with the receipt already committed: an override recorded for an
-  extension that never existed. Landing ruling R3's rule now covers both: the build's slow work comes first, and the
-  receipt commits inside the transaction that inserts the new plan, which checks the session's owner, so a refusal
-  leaves no receipt. Reproduced first (Codex's away-and-back shape, as R3's test).
-* **``help_assists.surface`` records ``phone_practice``** (ruling R5: the CHECK widening goes into V3): an item's own
+* **A receipt before the build, on a finished plan.** *Keep going* on a ``complete`` plan and
+  ``plan_more_new{confirm}`` wrote their stop-override receipt before ``build_plan``, in a transaction of their own.
+  A phone whose session moved during the build was refused ``session_moved`` with the receipt already committed: an
+  override recorded for an extension that never existed. The rule for *Keep going* on a pending stop covers both:
+  the build's slow work comes first, and the receipt commits inside the transaction that inserts the new plan, which
+  checks the session's owner, so a refusal leaves no receipt. Reproduced first (the away-and-back shape, as in
+  ``tests/test_mobile_v2_landing_fixes.py``).
+* **``help_assists.surface`` records ``phone_practice``** (the CHECK widening is the V3 rows'): an item's own
   hint revealed on the phone is a row with the phone's surface; the desktop's stays ``practice``.
 
 No model and no network.
@@ -111,7 +112,7 @@ def test_keep_going_on_a_finished_plan_commits_its_override_with_the_extension(p
 
 
 def test_the_desktops_keep_going_on_a_finished_plan_records_as_before(plan_world):
-    """The desktop (a None origin): one override receipt and the extension, as before the change."""
+    """The desktop (a None origin): one override receipt and the extension, as it always had."""
 
     phone, _host, repository, paths = plan_world
     session_id = _phone_to_a_finished_plan(phone, repository, paths.root)
@@ -125,7 +126,7 @@ def test_the_desktops_keep_going_on_a_finished_plan_records_as_before(plan_world
         ("offered_stop_overridden", finished["id"])]
 
 
-# -- help_assists.surface (migration 250; V2's landing ruling R5) ------------------------------------------------
+# -- help_assists.surface (migration 250) ------------------------------------------------------------------------
 
 
 def test_an_items_own_hint_revealed_on_the_phone_records_the_phones_surface_and_the_desktops_stays_practice(

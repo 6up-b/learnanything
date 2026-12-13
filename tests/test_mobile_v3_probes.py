@@ -1,8 +1,8 @@
-"""Mobile v2 stage V3 (spec §8's V3 row; owner decision D3): probes answered on the phone.
+"""Probes answered on the phone (the V3 rows).
 
 Through the shared sidecar handlers, the phone as a request origin with the host's ``phone_probes`` on (what the host
-sets on every origin it makes), the desktop as a None origin, on FG1's live-shape vault at V3's successor tag, every
-model faked (the grader and diagnoser ``BlindRivalClient``, the author ``AuthorFake``):
+sets on every origin it makes), the desktop as a None origin, on the follow-up generation's live-shape vault at V3's
+successor tag, every model faked (the grader and diagnoser ``BlindRivalClient``, the author ``AuthorFake``):
 
 * **burn and single use across both devices:** a generated follow-up probe opened by the phone's Next is burned at that
   serve under the phone's surface; the desktop's doors refuse it; the phone's own re-open is the same administration;
@@ -14,7 +14,7 @@ model faked (the grader and diagnoser ``BlindRivalClient``, the author ``AuthorF
   answer, and the server refuses a hint reveal during it;
 * **switch off and below the tag:** the phone is V2's exactly (the hand-off line, Next goes on writing nothing, every
   door reserved, a probe's presentation refused at submit);
-* **the cap boundary (G10):** a phone's admission is one transaction with its cap count, so a concurrent answer can't
+* **the cap boundary:** a phone's admission is one transaction with its cap count, so a concurrent answer can't
   commit between them; at the cap the phone's next admission is refused.
 
 No model call and no network.
@@ -224,7 +224,7 @@ def test_without_phone_probes_the_phone_is_v2s(tmp_path, monkeypatch):
     assert identity.closed_probe_ids(repository) == frozenset()
 
 
-# -- the cap boundary (G10) ----------------------------------------------------------------------------------------
+# -- the cap boundary ----------------------------------------------------------------------------------------------
 
 
 def _probe_world(tmp_path, monkeypatch, *, config: str = ""):

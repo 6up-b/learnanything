@@ -1,4 +1,4 @@
-"""The contract between the phone's PWA and the host's allowlist (mobile v2 §5.2, §7.2).
+"""The contract between the phone's PWA and the host's allowlist.
 
 * **Method names.** ``retryPolicy.json`` and ``phoneMethods.ts`` are rendered from ``ALLOWLIST``
   (:mod:`learnloop_mobile.client_contract`); a committed copy that differs fails here. Rewrite
@@ -37,8 +37,8 @@ def _contracts() -> dict[str, dict[str, Any]]:
 
 
 def _phone_ts_methods() -> set[str]:
-    """Every method name ``phone.ts`` passes to ``call``, ``runLong`` or (mobile v2 V4, an outbox intent's one
-    send) ``rpcOnce``."""
+    """Every method name ``phone.ts`` passes to ``call``, ``runLong`` or (V4, an outbox intent's one send)
+    ``rpcOnce``."""
 
     source = PHONE_TS.read_text(encoding="utf-8")
     return set(re.findall(r"\b(?:call|runLong|rpcOnce)(?:<[^()]*?>)?\(\s*\"([a-z_.]+)\"", source))
@@ -139,7 +139,7 @@ def host_world(tmp_path, monkeypatch):
     from tests.mobile_host_helpers import CountingGrader, HOSTNAME, Phone, config_for, install_grader, pair, seeded_vault
 
     paths, repository = seeded_vault(tmp_path / "vault")
-    # Mobile v2 V4: one book for the Reader's replies (a real PDF in the store, a reading in three sections).
+    # V4: one book for the Reader's replies (a real PDF in the store, a reading in three sections).
     from tests.mobile_v4_reader_helpers import add_book
 
     add_book(paths.root, repository)
@@ -156,7 +156,7 @@ def host_world(tmp_path, monkeypatch):
 
 
 def test_every_reply_carries_what_the_phone_reads(host_world):
-    """One journey through the real host, on a fresh vault, with the fake grader (§7.2)."""
+    """One journey through the real host, on a fresh vault, with the fake grader."""
 
     phone, other, repository = host_world
     contracts = _contracts()
@@ -201,10 +201,10 @@ def test_every_reply_carries_what_the_phone_reads(host_world):
     rpc("get_feedback", {"attemptId": attempt_id, "recordOpen": True})
     rpc("get_grading_clarification", {"attemptId": attempt_id})
     rpc("diagnosis_status", {"attemptId": attempt_id})
-    # Mobile v2 V2: feedback parity, the plan (on: the basic vault is at the head) and the router's account.
+    # V2: feedback parity, the plan (on: the basic vault is at the head) and the router's account.
     rpc("record_answer_display", {"attemptId": attempt_id, "displayId": "display_contract_1"})
     rpc("followup_status", {"attemptId": attempt_id})
-    # Mobile v2 V3: Next on a miss asks its workflow (none here: it goes on).
+    # V3: Next on a miss asks its workflow (none here: it goes on).
     rpc("followup_next", {"attemptId": attempt_id})
     rpc("plan_prefetch", {"sessionId": session_id})
     rpc("followup_continue_without", {"attemptId": attempt_id})
@@ -217,7 +217,7 @@ def test_every_reply_carries_what_the_phone_reads(host_world):
     rpc("get_daily_plan", {"sessionId": session_id})
     # Lessons you can find: the phone's Today reads the open lessons (none on this vault; the reply still names them).
     rpc("lesson.open_lessons", {})
-    # Instruct hand-off IH3: something else, chosen from the open plan (DL1's plan serves Today at the head).
+    # IH3 (the allowlist's milestone): something else, chosen from the open plan (DL1's plan serves Today at the head).
     offered = rpc("plan_something_else_options", {"sessionId": session_id})
     choice = next(option for option in offered["options"] if option["servable"] and option["kind"] != "stop")
     rpc("plan_something_else", {"sessionId": session_id, "kind": choice["kind"], "ref": choice["ref"],
@@ -232,7 +232,7 @@ def test_every_reply_carries_what_the_phone_reads(host_world):
     _clarify(repository, attempt_id)
     rpc("answer_grading_clarification", {"attemptId": attempt_id, "answerMd": "I meant the transpose."},
         request_id="clarify_contract_1")
-    # Mobile v2 V4: the Reader, on the vault's one book.
+    # V4: the Reader, on the vault's one book.
     rpc("get_source_library", {})
     rpc("reader.guide_plan", {"extractionId": "ext1"})
     rpc("reader.render_view", {"extractionId": "ext1", "sectionId": "u1"})
@@ -241,7 +241,7 @@ def test_every_reply_carries_what_the_phone_reads(host_world):
     rpc("reader.capture", {"sourceId": "src1", "revisionId": "rev1", "extractionId": "ext1", "action": "highlight",
                            "clientIdempotencyKey": "save_contract",
                            "rawSelection": {"nodes": [{"spanId": "b2", "quote": "zero vector"}]}})
-    # Codex review of V4, F9: a taken extra question's answer (the dose arm draws such a question; one is made here).
+    # A taken extra question's answer (the dose arm draws such a question; one is made here).
     question_id = repository.insert_reader_authored_question(fields={
         "extraction_id": "ext1", "section_id": "u2", "source_id": "src1", "question_md": "What is a span?",
         "expected_answer_md": "All linear combinations.", "span_ids": ["b4"], "prompt_version": "qc-v1",
@@ -263,7 +263,8 @@ def test_every_reply_carries_what_the_phone_reads(host_world):
     rpc("plan_learner_pick", {"sessionId": session_id, "practiceItemId": second["practiceItemId"],
                               "idempotencyKey": "k_contract"})
     rpc("skip_practice_item", {"sessionId": session_id, "practiceItemId": second["practiceItemId"]})
-    # WB3 DA1–DA8 / WC3: adherence launch surface, pause days, cliffhangers, wrap-up, deferrals, reactions, anchors, spoken.
+    # WB3 (the allowlist's milestone): adherence launch surface, pause days, cliffhangers, wrap-up, deferrals,
+    # reactions, anchors, spoken.
     rpc("adherence.launch_surface", {})
     rpc("adherence.set_pause_day", {"day": "2026-11-25", "action": "pause", "reason": "rest"})
     rpc("adherence.set_cliffhanger", {"text": "Check why eigenvalues stay real.", "sessionId": session_id})
@@ -310,7 +311,7 @@ def _clarify(repository, attempt_id: str) -> None:
 
 
 def _create_pad(repository) -> str:
-    """A running pad for the phone's spoken explain-back contract check (WB3 WC3)."""
+    """A running pad for the phone's spoken explain-back contract check (WB3)."""
 
     from learnloop.clock import utc_now_iso
     from learnloop.db.stores.pads import insert_pad

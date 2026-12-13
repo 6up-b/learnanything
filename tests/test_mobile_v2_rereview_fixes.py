@@ -1,11 +1,11 @@
-"""Mobile v2 stage V2, the Codex re-review's findings (docs/reviews/phone-v2-codex-review.md,
-"Re-review"), reproduced.
+"""The phone's V2 rows: defects reproduced from the re-review (docs/reviews/phone-v2-codex-review.md,
+"Re-review").
 
-* F5 (reopened): a randomized check left partly answered overnight is still cold when its checkpoint
+* A randomized check left partly answered overnight is still cold when its checkpoint
   restores it the next day: the coldness is the checkpoint's presentation's, not today's plan's.
-* F6 (reopened): a phone's sessionless plan write pins the open session's generation, so a handoff
+* A phone's sessionless plan write pins the open session's generation, so a handoff
   during its slow work (even one adopted back) commits nothing.
-* F7: a stop drawn past work held for the desktop is offered on the phone (*Keep going* / *Done for
+* A stop drawn past work held for the desktop is offered on the phone (*Keep going* / *Done for
   today*); *Keep going* overrides it in place, keeping the held work and the stop's receipt.
 
 No model and no network.
@@ -30,7 +30,7 @@ from tests.mobile_v2_plan_helpers import DAY, HELD, _call, _desktop, _dont_know,
 from tests.mobile_v2_review_fixes_helpers import _stop_past_held_work, _stops
 
 
-# -- F5 ---------------------------------------------------------------------------------------------
+# -- a randomized check stays cold overnight ----------------------------------------------------------
 
 
 def test_f5_a_check_restored_from_its_checkpoint_the_next_day_stays_cold(tmp_path):
@@ -119,7 +119,7 @@ def test_f5_the_phones_serve_of_a_check_restored_the_next_day_says_no_help(plan_
     assert "noHelp" not in _call(ctx, "get_practice_item", {"practiceItemId": "pi_b1", "sessionId": session_id})
 
 
-# -- F6 ---------------------------------------------------------------------------------------------
+# -- a sessionless plan write pins the session's generation ------------------------------------------
 
 
 def test_f6_a_phones_sessionless_write_whose_session_moved_and_came_back_commits_nothing(plan_world, monkeypatch):
@@ -152,7 +152,7 @@ def test_f6_a_phones_sessionless_write_with_its_session_where_it_was_goes_throug
     assert phone.rpc("set_plan_minutes", {"minutes": 45})["enabled"] is True
 
 
-# -- F7 ---------------------------------------------------------------------------------------------
+# -- a stop past held work is offered on the phone --------------------------------------------------
 
 
 def test_f7_the_stop_drawn_past_held_work_is_offered_on_the_phone(plan_world, monkeypatch):
@@ -188,7 +188,7 @@ def test_f7_keep_going_overrides_the_pending_stop_in_place_and_keeps_the_held_wo
     assert HELD in [item.practice_item_id for item in after.items() if not item.resolved]
     # The desktop's Keep going extension, past what the plan already holds.
     assert after.budget == pytest.approx(max(record.budget, record.minutes_planned()) + extension)
-    # The override is recorded as the desktop's Keep going is (RO0 row 7).
+    # The override is recorded as the desktop's Keep going is.
     overrides = rows(repository, "SELECT detail_json FROM session_receipts "
                                  "WHERE end_reason = 'offered_stop_overridden'")
     assert overrides and '"keep_going"' in overrides[-1]["detail_json"]

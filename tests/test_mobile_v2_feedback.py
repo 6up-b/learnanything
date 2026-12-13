@@ -1,4 +1,4 @@
-"""Mobile v2 stage V2: practice and feedback parity on the phone (spec §2.1 J2, J3 partial, J4, J16 partial).
+"""Practice and feedback parity on the phone (the V2 rows).
 
 Through the real host with the fake grader on a fresh vault: the full answer's display rows (a reveal
 recorded before it shows), the contest ("I think I was right") as a job under its own key, the follow-up
@@ -54,14 +54,15 @@ def answered(tmp_path, monkeypatch, draw):
 
 @pytest.fixture
 def answered_without_followups(tmp_path, monkeypatch, draw):
-    """The head's no-workflow case: FG1's ``followup.generate_and_serve`` off (on, the miss opens a workflow)."""
+    """The head's no-workflow case: the follow-up generation's ``followup.generate_and_serve`` off (on, the miss opens a
+    workflow)."""
 
     yield from _answered(tmp_path, monkeypatch, draw, "[followup]\ngenerate_and_serve = false\n")
 
 
 def test_j2_the_full_answers_display_is_recorded_once_per_display_id(answered):
     phone, _other, repository, _session_id, attempt_id = answered
-    # At the head the miss opens FG1's follow-up, which holds the full answer until it is answered (409
+    # At the head the miss opens the generated follow-up, which holds the full answer until it is answered (409
     # ``followup_feedback_held``); the learner's "show it anyway" is the way to it here. Its reply is not the subject: the
     # follow-up's generation job runs beside the test with no model behind it and, when it ends first, has released the
     # answer already (released false). Recording the display below fails while the answer is still held.
@@ -91,7 +92,7 @@ def test_j3_the_follow_up_read_and_its_ways_out_answer_without_a_workflow(answer
     reply = phone.rpc("record_hypothesis_exposure", {"attemptId": attempt_id, "surface": "marks_feedback",
                                                      "hypothesisVersionIds": [], "shownAt": None})
     assert "recorded" in reply
-    # V3 (D3): Next on the phone asks the workflow too; with none, it goes on.
+    # V3: Next on the phone asks the workflow too; with none, it goes on.
     assert phone.rpc("followup_next", {"attemptId": attempt_id})["action"] == "continue"
 
 

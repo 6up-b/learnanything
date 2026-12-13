@@ -1,9 +1,9 @@
-"""Mobile v2 §2.2, J6: the day's randomized check (RO5 §9 item 2) under a phone's step.
+"""The day's randomized check under a phone's step.
 
 The check is drawn before any device is known. A phone's step that can't show it leaves it for the
 desktop: its trace says ``item_device_deferred`` once, nothing re-draws it for the phone, its logged
 probability is the draw's, and at the day's end an unanswered one resolves ``not_answered:device_deferred``.
-The desktop's next Next serves it. Engine-level, with RO5's own fakes; no model is asked.
+The desktop's next Next serves it. Engine-level, with the randomized check's own fakes; no model is asked.
 """
 
 from __future__ import annotations

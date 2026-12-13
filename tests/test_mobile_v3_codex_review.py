@@ -1,12 +1,12 @@
-"""Mobile v2 stage V3, the Codex review's findings (``docs/reviews/phone-v3-codex-review.md``), reproduced first.
+"""The phone's V3 rows: defects reproduced from their review (``docs/reviews/phone-v3-codex-review.md``).
 
-* **F1** a phone that does not own the session can't burn a generated probe: every phone door that claims one (the
+* A phone that does not own the session can't burn a generated probe: every phone door that claims one (the
   session serve, the probe contract, the sessionless queue open) checks the session's owner in the transaction that
   claims it, so the desktop's ready probe stays the desktop's to open;
-* **F2** the desktop's serving Next leaves alone a probe the phone served whose answer the host has accepted and is
+* the desktop's serving Next leaves alone a probe the phone served whose answer the host has accepted and is
   still grading: the presentation stays open and the held feedback stays held, so the phone's answer, when it
   commits, is the probe's observation and releases them;
-* **F3** a cached V2 app (one that doesn't say it answers probes) gets V2's serving from a V3 host: the plan's step
+* a cached V2 app (one that doesn't say it answers probes) gets V2's serving from a V3 host: the plan's step
   holds a generated probe for the desktop and no door burns one; the V3 app says so on every request.
 
 Every model is a fake; no network.
@@ -51,7 +51,7 @@ def plan_world(tmp_path, monkeypatch):
         yield Phone(client, device), app.state.host, repository, paths
 
 
-# -- F1: a non-owner phone can't burn the desktop's probe ------------------------------------------------------------
+# -- a non-owner phone can't burn the desktop's probe ----------------------------------------------------------------
 
 
 @pytest.mark.parametrize("door", ["get_practice_item", "get_probe_contract", "open_queue_item"])
@@ -91,7 +91,7 @@ def _unserved_then_the_desktops(world, repository, item_id):
 
 @pytest.mark.parametrize("door", ["get_practice_item", "get_probe_contract"])
 def test_f1_reopened_a_stale_phone_serve_naming_a_session_the_desktop_ended_burns_nothing(world, door):
-    """Codex re-review of V3, F1: the desktop adopts the phone's session and ends it, so no session is open; a stale
+    """The desktop adopts the phone's session and ends it, so no session is open; a stale
     phone serve naming the ended session is refused (a named serving session must still be open), not let through as
     a sessionless phone write would be."""
 
@@ -177,12 +177,12 @@ def test_f1_reopened_a_sessionless_phone_door_keeps_the_session_it_started_again
     assert identity.served_surface(repository, item_id) is None
 
 
-# -- F2: the desktop's Next and a phone answer still being graded ----------------------------------------------------
+# -- the desktop's Next and a phone answer still being graded --------------------------------------------------------
 
 
 def _phone_plan_probe(world, monkeypatch):
-    """A miss at the phone's plan step, its question generated (the router's arm pinned to asking now, as FG1's Next
-    matrix pins it), and the plan's next step serving it on the phone."""
+    """A miss at the phone's plan step, its question generated (the router's arm pinned to asking now, as the follow-up
+    generation's Next matrix pins it), and the plan's next step serving it on the phone."""
 
     from dataclasses import replace
 
@@ -274,7 +274,7 @@ def test_f2_with_no_answer_on_its_way_the_desktops_next_still_moves_past_the_pho
     assert wf.get(repository, row["id"])["state"] == wf.SKIPPED
 
 
-# -- F3: a cached V2 app against a V3 host ---------------------------------------------------------------------------
+# -- a cached V2 app against a V3 host -------------------------------------------------------------------------------
 
 
 def _make_probe(repository, item_id: str) -> None:
@@ -342,5 +342,5 @@ def test_f3_the_app_and_the_host_name_the_same_capability_header():
 
     source = (Path(__file__).resolve().parents[1] / "apps/learnloop-mobile/src/api/http.ts").read_text(encoding="utf-8")
     assert f'CLIENT_CAPABILITIES_HEADER = "{CLIENT_CAPABILITIES_HEADER}"'.lower() in source.lower()
-    # Mobile v2 V4: the app also says it has the Reader.
+    # V4: the app also says it has the Reader.
     assert f'CLIENT_CAPABILITIES = "{PHONE_PROBES_CAPABILITY},{PHONE_READER_CAPABILITY}"' in source

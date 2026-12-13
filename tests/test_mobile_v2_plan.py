@@ -1,17 +1,17 @@
-"""Mobile v2 stage V2: the phone's Today is the shared plan, filtered at the step (spec §2.2, §5.6).
+"""The phone's Today is the shared plan, filtered at the step (the V2 rows).
 
 Host journeys through the real host (TestClient, a fake identity header, the fake grader) on a fresh
 plan vault, with the desktop as a ``SidecarContext`` on the same database:
 
-* J1: plan steps under a phone origin, the step filter (a held item stays assigned for the desktop and
+* plan steps under a phone origin, the step filter (a held item stays assigned for the desktop and
   is counted), the read that never crosses a boundary and the Next that does, the ``phone_plan``
   surface and the device rules on the decisions;
-* J5: the end of the plan and its stop, answered from the phone;
-* §5.6: the plan's writes refuse the device that does not own the session; reads never do;
+* the end of the plan and its stop, answered from the phone;
+* the plan's writes refuse the device that does not own the session; reads never do;
 * the kill switch ``phone_plan`` in ``mobile.toml``;
 * at a None origin nothing of this runs (the desktop's branch is never entered).
 
-J6 (the randomized check deferred) is in ``tests/test_mobile_v2_checks.py``; J2-J4 in
+The randomized check deferred is in ``tests/test_mobile_v2_checks.py``; practice and feedback in
 ``tests/test_mobile_v2_feedback.py``. No model and no network: the plan's chooser is the
 deterministic pair and the grader is the stuck fake.
 """
@@ -209,7 +209,7 @@ def test_the_kill_switch_refuses_the_plan_and_meta_says_so(tmp_path, monkeypatch
         assert phone.get("/api/v1/meta").json()["phone_plan"] is False
         status, error = phone.error("get_daily_plan", {})
         assert (status, error["code"]) == (409, "phone_plan_off")
-        # The queue stays, as M2a built it.
+        # The queue stays as the M2 rows serve it.
         session_id = phone.start()["sessionId"]
         assert phone.queue_items(session_id)
 
@@ -220,8 +220,8 @@ def test_meta_says_the_plan_is_on_by_default(plan_world):
 
 
 def test_a_none_origin_never_enters_the_device_branch(tmp_path, monkeypatch):
-    """The desktop's steps, views and decisions take no new branch (§2.2: byte-identical at a None
-    origin). Every device-only function fails the test if it is reached."""
+    """The desktop's steps, views and decisions take no new branch (byte-identical at a None origin). Every device-only
+    function fails the test if it is reached."""
 
     monkeypatch.setattr(clock_module.SystemClock, "now", lambda _self: DAY)
     paths = create_daily_plan_vault(tmp_path / "vault", learning_objects=ITEMS, plan_toml=STAGED_ROUTER)  # a definite block order: the objective's varies with its rollouts' deadline

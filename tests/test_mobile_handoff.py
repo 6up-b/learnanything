@@ -1,4 +1,4 @@
-"""Mobile M2a: session handoff through the real host (spec §6.5, G10).
+"""The phone host: session handoff through the real host.
 
 The desktop here is a sidecar context with no origin, as the desktop's is; the phone is the
 host over HTTP with a fake identity header.
@@ -72,7 +72,7 @@ def test_adopting_carries_the_checkpoint_the_key_and_the_session_and_the_desktop
     # The desktop's own read, which the poll makes: useSessionMoved's input.
     seen = _desktop(desktop, "get_session", {"sessionId": sid})
     assert seen["ownerLabel"] == "Phone" and seen["ownerGeneration"] == 1
-    # G10: the phone's submit under the same key answers the same session.
+    # The phone's submit under the same key answers the same session.
     assert phone.submit(sid, "key1", answerMd="my draft line\nand more").status_code == 200
     assert rows(repository, "SELECT session_id, entry_surface FROM practice_attempts WHERE submission_id='key1'") == [
         {"session_id": sid, "entry_surface": "phone_practice"}
@@ -134,7 +134,7 @@ def test_start_fresh_keeps_the_replaced_draft_on_record(world):
 
 
 def test_a_desktop_start_over_a_phone_session_asks_and_replace_is_its_answer(world):
-    """The desktop's half of §6.5, on the shared handler: the prompt is the frontend's."""
+    """The desktop's half of the handoff, on the shared handler: the prompt is the frontend's."""
 
     phone, desktop, repository, *_ = world
     session = phone.start()
@@ -174,7 +174,7 @@ def test_a_handoff_bumps_the_token_a_desktop_polls(world):
 
 
 def test_a_phones_change_reaches_the_token_without_the_desktop_rebuilding(world):
-    """Open item 6: a phone's answer moves the token once. What the desktop does with it is the
+    """A phone's answer moves the token once. What the desktop does with it is the
     poll's (``App.queueRevision.test.tsx``): one refetch, on Today's list or on the return to it."""
 
     phone, _desktop_ctx, repository, *_ = world
@@ -187,8 +187,8 @@ def test_a_phones_change_reaches_the_token_without_the_desktop_rebuilding(world)
 
 
 def test_with_phone_probes_off_no_phone_answer_can_name_a_probe_presentation(tmp_path, monkeypatch):
-    """G10's cap boundary as M2 and V2 had it: the cap counts qualifying observations, and a qualifying
-    observation is an answer naming a presentation. With the host's ``phone_probes`` off (mobile v2 V3's
+    """The cap boundary for the M2 and V2 rows: the cap counts qualifying observations, and a qualifying
+    observation is an answer naming a presentation. With the host's ``phone_probes`` off (the V3 rows'
     kill switch) the phone never answers one, so the host's two workers add none, however they interleave.
     With it on, the admission's transaction holds the boundary (``tests/test_mobile_v3_probes.py``)."""
 
@@ -222,7 +222,7 @@ def test_a_phone_answer_naming_no_valid_presentation_qualifies_nothing(world):
     assert repository.qualifying_probe_observation_count_for_session(session["sessionId"]) == 0
 
 
-# -- the M2 report (§9, §6.4) ---------------------------------------------------------
+# -- the M2 report --------------------------------------------------------------------
 
 
 def test_the_report_counts_the_phone_apart_and_never_touches_serving(world):
@@ -245,7 +245,7 @@ def test_the_report_counts_the_phone_apart_and_never_touches_serving(world):
 
 
 def test_the_report_counts_a_desktop_contest_of_a_phone_attempt(world):
-    """Verify finding 2: the phone has no button, and its attempts can still be contested."""
+    """The phone has no button, and its attempts can still be contested."""
 
     from learnloop.capture import mobile_report
 
@@ -289,7 +289,7 @@ def _policy(repository, submission_id: str):
 
 
 def test_a_desktop_hinted_draft_adopted_by_the_phone_stays_assisted_evidence(world):
-    """Codex review F1. The server's fold leaves a client's authored hints to the client, so the
+    """The server's fold leaves a client's authored hints to the client, so the
     phone carries the checkpoint's count: through its own draft saves, into its submit."""
 
     phone, desktop, repository, *_ = world
@@ -314,7 +314,7 @@ def test_a_desktop_hinted_draft_adopted_by_the_phone_stays_assisted_evidence(wor
 
 
 def test_a_draft_whose_count_is_dropped_certifies_which_is_why_the_phone_must_carry_it(world):
-    """The harm F1 names, pinned on the server's side: nothing there restores a client's count."""
+    """The harm, pinned on the server's side: nothing there restores a client's count."""
 
     phone, desktop, repository, *_ = world
     sid = _desktop(desktop, "start_session", {"availableMinutes": 25})["sessionId"]
@@ -328,7 +328,7 @@ def test_a_draft_whose_count_is_dropped_certifies_which_is_why_the_phone_must_ca
 
 
 def test_the_report_counts_a_failed_submit_in_the_share_of_202(world):
-    """Codex review F9: nine failures and one 202 is one in ten, not one in one."""
+    """Nine failures and one 202 is one in ten, not one in one."""
 
     from learnloop.capture import mobile_report
 
