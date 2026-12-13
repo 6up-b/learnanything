@@ -50,7 +50,7 @@ def test_the_tag_and_the_kind():
         config = type("C", (), {"algorithms": type("A", (), {"algorithm_version": version})()})()
         assert pad_text_on(config) is on
     assert "pad_text" in SOURCE_KINDS and "pad_text" in READABLE_SOURCE_KINDS
-    # Never a check brought forward, never a placement observation: pad text only names gaps.
+    # Never a check brought forward, never a placement observation: pad text is a non-serving source.
     assert "pad_text" in NON_SERVING_SOURCE_KINDS
     assert emission.SNAPSHOT_KEY == gap_store.PAD_TEXT_SNAPSHOT
 
