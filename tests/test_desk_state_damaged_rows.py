@@ -1,8 +1,8 @@
-"""The Reader's retirement, review fix round (docs/reviews/reader-rd-retire.md "Review fix round").
+"""The desks read each window row on its own (docs/reviews/reader-rd-retire.md; ledger RDX-8).
 
-Major 15 (ledger RDX-8): one damaged ``desk_windows`` row (its ``spec_json`` or ``view_json`` not a JSON object:
-``'[]'``, ``'null'``, malformed) failed ``desk.state`` for every desk. Each row is read on its own now: the damaged
-window comes back with no content (the desks keep it inert and name it) beside the healthy ones.
+One damaged ``desk_windows`` row (its ``spec_json`` or ``view_json`` not a JSON object: ``'[]'``, ``'null'``, malformed)
+must not fail ``desk.state`` for every desk. Each row is read on its own: the damaged window comes back with no content
+(the desks keep it inert and name it) beside the healthy ones.
 """
 
 from __future__ import annotations

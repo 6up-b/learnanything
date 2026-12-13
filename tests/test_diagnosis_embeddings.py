@@ -1,4 +1,4 @@
-"""Slice 1 S1.4a/S1.4b: hypothesis/registry embeddings, would-merge log, hybrid kNN."""
+"""Hypothesis/registry embeddings, the would-merge log, hybrid kNN."""
 
 from __future__ import annotations
 
@@ -102,10 +102,10 @@ def test_hybrid_mode_uses_knn_and_degrades_to_exact_without_embeddings(tmp_path)
     assert retrieval["method"] == "hybrid"
     assert retrieval["embedding_model_id"] == embedder.model_id
     assert any(row["source"] in {"knn", "both"} for row in retrieval["retrieval"])
-    # The divergence recipe was embedded for the hybrid index (S1.4b).
+    # The divergence recipe was embedded for the hybrid index.
     assert _vector_count(repository, "attempt") >= 1
 
-    # Embedding provider unavailable: hybrid silently falls back to exact (S6).
+    # Embedding provider unavailable: hybrid silently falls back to exact.
     second = submit(vault, repository, client, item_id="pi_svd_compute_002", answer="B = U Sigma V nope", when=at(22))
     drain_jobs(vault, repository, client, embedding=None, clock=FrozenClock(at(23)))
     fallback = repository.latest_attempt_diagnosis(second.attempt_id)
@@ -114,7 +114,7 @@ def test_hybrid_mode_uses_knn_and_degrades_to_exact_without_embeddings(tmp_path)
 
 
 def test_the_registry_shortlist_reaches_the_diagnosis_context_as_of_the_attempt(tmp_path):
-    """Review F8 (§5.2, §9.4): with S1.4a on, the diagnosis context adds a kNN
+    """With embeddings available, the diagnosis context adds a kNN
     shortlist over the WHOLE vault registry (here a belief on an LO outside
     the neighborhood), as of the diagnosed attempt, with provenance; without
     embeddings it falls back to the exact registry set."""
@@ -169,7 +169,7 @@ def test_the_registry_shortlist_reaches_the_diagnosis_context_as_of_the_attempt(
 
 
 def test_the_diagnoser_may_match_a_shortlisted_belief_from_outside_the_neighborhood(tmp_path):
-    """Review F8: the shortlist is part of the closed world, so the
+    """The shortlist is part of the closed world, so the
     diagnoser's registry_match on it validates (identity stays its call)."""
 
     from learnloop.diagnosis.split.contract import RegistryMatch

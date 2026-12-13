@@ -59,7 +59,7 @@ def _typescript_calls(source: str) -> set[str]:
 
 
 def _tauri_handlers(source: str) -> set[str]:
-    # The handler list (RW5d P2 sketch compartment: wrapped by the frame guard, so it is bound to a name first).
+    # The handler list (the sketch compartment: wrapped by the frame guard, so it is bound to a name first).
     marker = "tauri::generate_handler!["
     assert source.count(marker) == 1
     body = source.split(marker, 1)[1].split("]", 1)[0]
@@ -151,7 +151,7 @@ def test_every_decorated_handler_is_loaded_once() -> None:
 
 
 def test_the_revision_read_carries_its_hold_through_every_layer() -> None:
-    """Ruling R2: the poll's "don't reload now" reaches the handler, so the Rust layer
+    """The poll's "don't reload now" reaches the handler, so the Rust layer
     forwards the input rather than sending a fixed empty object."""
 
     _commands, passthroughs = _rust_commands(COMMANDS.read_text(encoding="utf-8"))

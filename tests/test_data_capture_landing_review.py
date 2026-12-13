@@ -1,9 +1,9 @@
-"""Data capture A1-A6: the final verify's two findings, each reproduced first (landing ruling R1).
+"""Data capture: an answer's label read one way, and a shared check, each reproduced first.
 
-F1 reopened: an answer's label depended on whether Today had swept the Reader's activity. Monday's practice, Wednesday
-10:00's completed section, 10:30's correct answer read ``observed`` 1.0 before a sweep and ``pending`` after one, so a
-report or a rebuild brought back the false cold label. F11: a broad check on A and B, answered on B, closed A's measurement.
-Fakes only; no network.
+An answer's label must not depend on whether Today has swept the Reader's activity: were Monday's practice, Wednesday
+10:00's completed section and 10:30's correct answer to read ``observed`` 1.0 before a sweep and ``pending`` after
+one, a report or a rebuild would bring back the false cold label. A broad check on A and B, answered on B, must not
+close A's measurement. Fakes only; no network.
 """
 
 from __future__ import annotations
@@ -84,7 +84,7 @@ def _warm_completion(env, objective, decision_id):
                                     reader_exposures=RE.read(connection, env.vault, env.repository))
 
 
-# -- F1: one read ---------------------------------------------------------------------------------------------------
+# -- one read -------------------------------------------------------------------------------------------------------
 
 
 def test_f1_the_warm_answer_is_not_delayed_with_no_sweep_having_run(tmp_path, monkeypatch):
@@ -281,7 +281,7 @@ def test_f1_a_rebuild_with_no_decisions_needs_no_read(tmp_path, monkeypatch):
     rebuild_all_derived_state(vault, repository, require_complete_attempt_coverage=False)
 
 
-# -- F11: a shared check measures the frozen objective ---------------------------------------------------------------
+# -- a shared check measures the frozen objective --------------------------------------------------------------------
 
 
 def _other_lo_item(env, lo):
@@ -374,7 +374,7 @@ def test_f11_an_answer_on_another_objective_never_records_answered_and_the_duty_
     assert "answered" in {event["state"] for event in _events(env)[decision_id]}
 
 
-# -- the sweep on the foreground path (final scoped verify, finding 1, ruling R6) -------------------------------------
+# -- the sweep on the foreground path ----------------------------------------------------------------------------------
 
 
 def _unmapped_sections(env, count, *, at=None):
@@ -505,7 +505,7 @@ def _name_on_coverage(env, lo, *, extraction="x", section="sec"):
         connection.close()
 
 
-# -- a recorded LO does not hide one coverage names later (final scoped verify, finding 2) -------------------------------
+# -- a recorded LO does not hide one coverage names later -------------------------------------------------------------
 
 
 def test_finding2_coverage_named_after_the_sweep_is_an_exposure_too(tmp_path, monkeypatch):

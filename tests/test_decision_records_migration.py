@@ -1,4 +1,4 @@
-"""Refactor B1, migration 253 (ADR-017): ``decision_records`` and ``model_call_receipts.trace_id``.
+"""Migration 253 (ADR-017): ``decision_records`` and ``model_call_receipts.trace_id``.
 
 One new RECEIPT table, append-only by two triggers, and one nullable column with a partial index; nothing else changes.
 A vault at 252 gains exactly those, and every row it already held is as it was (every receipt's ``trace_id`` NULL). The

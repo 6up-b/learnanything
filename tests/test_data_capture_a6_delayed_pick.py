@@ -1,7 +1,7 @@
-"""Data capture A6: the teacher's delayed-check picker reads each item's own prediction.
+"""Data capture: the teacher's delayed-check picker reads each item's own prediction.
 
-``lo_prediction`` asked the IRT seam without the item, so every item of an LO got the same prediction and
-the smallest id won. From mvp-0.44 the prediction is the item's own (the one IRT seam, ``item_irt_params``,
+Asked of the IRT seam without the item (``lo_prediction``), every item of an LO would get the same prediction
+and the smallest id would win. From mvp-0.44 the prediction is the item's own (the one IRT seam, ``item_irt_params``,
 label-free since mvp-0.71), and an exact tie is a uniform draw with probability 1/n, on the receipt (its
 switch went once every vault was past the tag).
 """
@@ -115,9 +115,9 @@ def test_from_the_label_retirement_an_los_items_tie_and_the_pick_draws(tmp_path)
 
 @pytest.mark.parametrize("version", [LESSON_WEIGHT_CURVES_ALGORITHM_VERSION, FORECAST_SCORING_ALGORITHM_VERSION])
 def test_two_landed_nodes_on_one_lo_draw_their_checks_from_their_own_seeds(tmp_path, version):
-    """From the fix round's tag each landed node's retention check is seeded on its node: two nodes on one LO no
-    longer share one uniform draw, which made the second pick a function of the first (its recorded 1/2 really 1).
-    Below the tag, one seed per lesson and LO, as it was."""
+    """From the forecast-scoring tag each landed node's retention check is seeded on its node: two nodes on one LO
+    do not share one uniform draw, which would make the second pick a function of the first (its recorded 1/2
+    really 1). Below the tag, one seed per lesson and LO."""
 
     paths, repository, vault = _vault(tmp_path, version=version, pi_a=0.5, pi_b=0.5, pi_mid=0.5)
     out, _warnings = D.commit_checks(
@@ -130,7 +130,7 @@ def test_two_landed_nodes_on_one_lo_draw_their_checks_from_their_own_seeds(tmp_p
 
 @pytest.mark.parametrize("version", [LESSON_WEIGHT_FACTS_ALGORITHM_VERSION, OUTCOME_FIXES_ALGORITHM_VERSION])
 def test_each_landed_nodes_retention_forecast_targets_the_item_it_is_committed(tmp_path, version):
-    """FR3-15: two landed nodes on one LO with tied cold items. At commitment the first node reserves its pick and the
+    """Two landed nodes on one LO with tied cold items. At commitment the first node reserves its pick and the
     second draws from those left. From the outcome fixes' tag each node's retention forecast (``cold_reference``, given
     the nodes landed before it) names the item its check is committed and the pick's logged propensity; below the tag
     the second node's forecast drew from every candidate, the first node's item included."""
@@ -159,7 +159,7 @@ def test_each_landed_nodes_retention_forecast_targets_the_item_it_is_committed(t
 
 
 def test_a_nodes_forecast_is_allocated_after_the_nodes_landed_before_it():
-    """FR3-15: the lesson passes each node's forecast the nodes the commitment allocates first: the landed nodes in
+    """The lesson passes each node's forecast the nodes the commitment allocates first: the landed nodes in
     landing order up to the node, or all of them when it has not landed yet."""
 
     from types import SimpleNamespace
@@ -173,11 +173,10 @@ def test_a_nodes_forecast_is_allocated_after_the_nodes_landed_before_it():
 
 
 def test_a_retention_forecasts_item_answered_before_commitment_is_marked_on_the_commitment(tmp_path):
-    """Review round 4, R4-S12 (FR3-15's residue): the node's check weighed its mass against the retention forecast of
-    item X (``cold_reference``); X is answered elsewhere (the phone) before the lesson closes, so the commitment's
-    allocation excludes it and commits another item. The check's recorded mass stands (it entered mastery), and the
-    commitment's entry names the forecast's item and the mismatch (failed before: nothing said the forecast was of
-    another item)."""
+    """The node's check weighed its mass against the retention forecast of item X (``cold_reference``); X is
+    answered elsewhere (the phone) before the lesson closes, so the commitment's allocation excludes it and commits
+    another item. The check's recorded mass stands (it entered mastery), and the commitment's entry names the
+    forecast's item and the mismatch (without it nothing would say the forecast was of another item)."""
 
     from learnloop.attempts.attempts import AttemptDraft, SelfGradeInput, complete_self_graded_attempt
     from learnloop.teacher import checks as CK

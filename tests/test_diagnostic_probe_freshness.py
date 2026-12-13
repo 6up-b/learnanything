@@ -1,4 +1,4 @@
-"""Diagnostic-probe freshness (owner design intent).
+"""Diagnostic-probe freshness.
 
 Probes must be entirely fresh, never-before-seen problems, so that a probe
 measures understanding rather than memorization of the question. Three rules
@@ -118,7 +118,7 @@ def _vault(tmp_path, *, add_items=((DIAG_ITEM, "diagnostic_probe", None),), open
     root = tmp_path / "vault"
     paths = create_basic_vault(root)
     if opening_probes:
-        # D2a: the head opens no opening episode per new LO (mvp-0.11 placement) and ignores a pristine
+        # The head opens no opening episode per new LO (mvp-0.11 placement) and ignores a pristine
         # one; a test of the probe-episode branch keeps it with placement.initial_probes.
         append_config_toml(root, "[placement]\ninitial_probes = true\n")
     for item_id, mode, surface_family in add_items:

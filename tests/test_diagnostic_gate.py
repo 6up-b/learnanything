@@ -1,4 +1,4 @@
-"""§6 sim discrimination gate (spec_misconception_diagnostics.md)."""
+"""The simulated discrimination gate for misconception diagnostics."""
 
 from __future__ import annotations
 
@@ -59,7 +59,7 @@ def test_discriminating_item_accepted_and_row_written(tmp_path):
     record = _record()
 
     # 8 trials clears the 25th-percentile bounds for a perfect discriminator
-    # (the default 5 leaves the lower bound at 0.79, just under the 0.8 spec gate).
+    # (the default 5 leaves the lower bound at 0.79, just under the 0.8 gate).
     trials = 8
     result = run_discrimination_gate(
         vault, repository, item=_discriminating_item(), misconception=record, trials=trials

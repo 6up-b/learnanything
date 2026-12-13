@@ -1,4 +1,4 @@
-"""Slice 1 M2 §6.3/§13 C1, C3: replay reads both shapes and never calls a model."""
+"""Replay reads both diagnosis shapes and never calls a model."""
 
 from __future__ import annotations
 
@@ -114,7 +114,7 @@ def test_joint_reads_are_untouched_by_the_overlay(tmp_path):
 
 
 def test_joint_fixture_rebuild_is_identical_at_the_previous_version(tmp_path):
-    """C1 for joint vaults: no blind record and no diagnosis exist, so a
+    """For joint vaults: no blind record and no diagnosis exist, so a
     same-version (mvp-0.9) rebuild reproduces itself byte for byte."""
 
     root = tmp_path / "head"

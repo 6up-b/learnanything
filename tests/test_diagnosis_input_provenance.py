@@ -1,19 +1,18 @@
-"""Diagnosis input provenance (spec_mcp_frontend_c1 §4.8; owner decision
-2026-10-14, "land narrow, then fix source").
+"""Diagnosis input provenance.
 
 Every model-written text the chat frontend withholds carries a write-time
 record of what it was written from (``db.stores.write_provenance``), and
 ``TextGuard`` rule (c) releases it only when the record is complete and every
 recorded input passes the shared protection (``learner_protection``).
 
-The first groups replay the C1a narrow stage's last-verify reproductions
-(Codex job ``20261014-205718-WNjtvF247``) through the real writers: each text
-is still held back when an input it was written from is unsafe, and is
-released when every recorded input is safe. On ``499bd3ebd`` nothing records
-a write, so every "released" assertion fails there (fail first).
+The first groups replay three reproductions of the narrow rule's gaps through
+the real writers: each text is still held back when an input it was written
+from is unsafe, and is released when every recorded input is safe. On
+``499bd3ebd`` nothing records a write, so every "released" assertion fails
+there (fail first).
 
-The release switch ``diagnosis.chat_shows_recorded_text`` landed on main off
-by default (docs/reviews/diagnosis-input-provenance.md, "Landing onto main").
+The release switch ``diagnosis.chat_shows_recorded_text`` is off by default
+(docs/reviews/diagnosis-input-provenance.md).
 These tests cover the release path as an owner who turns it on has it: the
 read model is read with the switch on unless the vault's ``learnloop.toml``
 sets it (:func:`_switched_on`). The writers record either way.
@@ -84,8 +83,8 @@ SVD_ITEM = "pi_svd_compute_001"
 
 def _switched_on(vault: Any) -> Any:
     """``vault`` with the release switch on, unless its ``learnloop.toml``
-    sets the switch (then as set). The switch is off by default since the
-    landing; these tests cover what it releases when on."""
+    sets the switch (then as set). The switch is off by default; these tests
+    cover what it releases when on."""
 
     if "chat_shows_recorded_text" not in vault.config.diagnosis.model_fields_set:
         vault.config.diagnosis.chat_shows_recorded_text = True
@@ -134,7 +133,7 @@ def test_a_recorded_diagnosis_is_released_once_its_question_cannot_be_answered_c
     assert diagnosis["solution_items"] == [SVD_ITEM] and list(diagnosis["answers"]) == [wrong.attempt_id]
 
 
-# -- last verify, reproduction 1: a snapshot diagnosis carrying a legacy key -----------------
+# -- a snapshot diagnosis carrying a legacy key ---------------------------------------------
 
 
 def _legacy_snapshot_vault(tmp_path):
@@ -167,7 +166,7 @@ def _legacy_file(workspace: Path) -> str:
      f"Like an earlier answer, the learner wrote {LEGACY_KEY}.", REVISION_UNKNOWN_BEHIND),
     ("searched_the_whole_export", lambda root: ["grep -rn determinant ."],
      f"Like an earlier answer, the learner wrote {LEGACY_KEY}.", REVISION_UNKNOWN_BEHIND),
-    # Codex review F1: a read run in the background beside a listing.
+    # A read run in the background beside a listing.
     ("backgrounded_a_read", lambda root: [f"ls & cat {_legacy_file(root)}"],
      f"Like an earlier answer, the learner wrote {LEGACY_KEY}.", REVISION_UNKNOWN_BEHIND),
     ("wrapped_a_backgrounded_read", lambda root: [f"bash -lc 'ls & cat {_legacy_file(root)}'"],
@@ -178,8 +177,8 @@ def _legacy_file(workspace: Path) -> str:
     ("read_only_the_index", lambda root: ["cat INDEX.md"], "The learner keeps the last factor untransposed.", None),
 ])
 def test_a_snapshot_diagnosis_records_the_export_entries_it_opened(tmp_path, case, activity, summary, note):
-    """Verify F1: a snapshot diagnosis read the whole-vault export without
-    recording what it opened. Now the transport's reported reads are mapped
+    """A snapshot diagnosis reads the whole-vault export, so what it opened
+    must be recorded: the transport's reported reads are mapped
     to the entries they served and recorded with the diagnosis: an opened
     unpinned answer, a search of the whole export (counted as reading every
     entry), a path outside the export or no report at all keeps the summary
@@ -257,16 +256,16 @@ def test_the_export_s_entries_map_to_what_they_serve(tmp_path):
     assert _dp().snapshot_reads(entries, None).unaccounted == (_dp().SNAPSHOT_UNREPORTED,)
 
 
-# -- last verify, reproduction 2: a missing C4 receipt ------------------------------------------
+# -- a missing C4 receipt ----------------------------------------------------------------------
 
 
 @pytest.mark.parametrize("case", ["no_receipt_no_record", "receipt_names_an_unpinned_answer",
                                   "recorded_in_the_grading_transaction"])
 def test_a_joint_grading_s_inputs_reach_what_is_written_from_it(world, case):
-    """Verify F1, Q14: ``PEER``'s joint grader wrote a cause and the history a
-    diagnosis of ``att_own`` read. Before, a missing Phase-C receipt read as
-    "shown nothing". Now a grading made since migration 205 records what it
-    was shown in its own transaction; an older model grading with no receipt
+    """``PEER``'s joint grader wrote a cause and the history a diagnosis of
+    ``att_own`` read. A missing Phase-C receipt must not read as "shown
+    nothing": a grading made since migration 205 records what it was shown in
+    its own transaction; an older model grading with no receipt
     cannot be accounted for (held back), and one whose receipt names an
     unpinned answer carries it (held back). Only the recorded, safe grading
     releases the belief and the summary, once the question is answered."""
@@ -301,13 +300,13 @@ def test_a_joint_grading_s_inputs_reach_what_is_written_from_it(world, case):
     assert record.complete is (case != "no_receipt_no_record")
 
 
-# -- last verify, reproduction 3: a generated topic's literal id in a misconception -------------
+# -- a generated topic's literal id in a misconception -----------------------------------------
 
 
 @pytest.mark.parametrize("which", ["tainted", "safe"])
 def test_a_generated_topic_named_in_a_misconception_carries_what_it_was_drafted_from(world, which):
-    """Verify F2: a generated topic's literal id was written into a
-    misconception. The drafter now records what it drafted from, a diagnosis
+    """A generated topic's literal id is written into a misconception. The
+    drafter records what it drafted from, a diagnosis
     that saw the topic folds that record in, and so does the belief written
     from it: drafted from the unpinned answer it stays held back (and the
     topic stays an alias); drafted from a pinned, safe answer the topic's name
@@ -339,7 +338,7 @@ def test_a_generated_topic_named_in_a_misconception_carries_what_it_was_drafted_
 
 
 def test_old_rows_stay_held_back_and_a_re_diagnosis_writes_recorded_ones(tmp_path):
-    """A diagnosis and its causes written before this stage have no record:
+    """A diagnosis and its causes written without write-time records have none:
     they stay held back, even once the question is answered. Re-diagnosing
     the attempt writes a new diagnosis and new cause versions with records,
     which are shown; the old rows still are not."""
@@ -430,11 +429,11 @@ def test_a_correction_written_from_exam_material_is_held_back(world):
     assert exam_belief["correction"] is None and exam_belief["correction_note"] == f"withheld: {WITHHELD_EXAM}"
 
 
-# -- Q9: regrade lineage ------------------------------------------------------------------------
+# -- regrade lineage ----------------------------------------------------------------------------
 
 
 def test_a_regrade_keeps_the_ids_a_belief_lists_resolvable(tmp_path):
-    """Q9: a regrade re-mints the attempt's error events. Each new event
+    """A regrade re-mints the attempt's error events. Each new event
     records the ids it replaces, so a belief that lists a replaced event still
     resolves to the current events and to its answer."""
 
@@ -469,11 +468,11 @@ def test_a_regrade_keeps_the_ids_a_belief_lists_resolvable(tmp_path):
     assert belief.source_attempt_id == wrong.attempt_id
 
 
-# -- Q10: a question records its contract --------------------------------------------------------
+# -- a question records its contract -------------------------------------------------------------
 
 
 def test_a_question_that_records_its_contract_is_shown_when_safe(world):
-    """Q10: a question records the item contract it was asked about (the
+    """A question records the item contract it was asked about (the
     caller's, or a graded attempt's pinned one), and the gap's words record
     the question. Asked mid-attempt on an unprotected item it is shown; asked
     on the feedback screen (where the solution may have been shown) it waits
@@ -499,7 +498,7 @@ def test_a_question_that_records_its_contract_is_shown_when_safe(world):
     assert _gap(context, exam)["learner_text_note"] == f"withheld: {WITHHELD_EXAM}"
     assert _gap(context, unrecorded)["learner_text"] is None
     assert _gap(context, unrecorded)["learner_text_note"] == QUESTION_UNRECORDED
-    # The gaps written before this stage have no record at all.
+    # The gaps written without write-time records have no record at all.
     assert _gap(context, "gap_open")["learner_text"] is None and _gap(context, "gap_open")["learner_text_note"] == HELD_BACK
 
     _solve_pi_own(world)
@@ -507,7 +506,7 @@ def test_a_question_that_records_its_contract_is_shown_when_safe(world):
 
 
 def test_the_tutor_records_the_contract_a_mid_attempt_question_is_about(world):
-    """Q10 at its writer: mid-attempt the tutor names the item as presented
+    """At its writer: mid-attempt the tutor names the item as presented
     (the content-addressed contract snapshot); on no item, nothing."""
 
     from learnloop.learner.assessment_contracts import snapshot_for_presentation
@@ -554,12 +553,12 @@ def test_the_solution_rule_is_the_retrieval_policy_s_window():
     assert WINDOW_CLOSING_CORRECTNESS == POLICY
 
 
-# == Codex review (docs/reviews/diagnosis-input-provenance-codex-review.md) ======================
+# == edges (docs/reviews/diagnosis-input-provenance-codex-review.md) =============================
 #
-# Each test below failed on 34d6b8abe (the stage before its review) and passes with the fix.
+# Each test below fails on 34d6b8abe, a tree without the handling it checks.
 
 
-# -- F1: shell control syntax around a plain read ----------------------------------------------
+# -- shell control syntax around a plain read --------------------------------------------------
 
 
 def _f1_entries(root: Path) -> Any:
@@ -605,7 +604,7 @@ def _f1_entries(root: Path) -> Any:
     "sed -n '1p\n2p' attempts/x_att_1.md",
 ])
 def test_f1_shell_control_syntax_is_unaccountable(tmp_path, report):
-    """F1: only one strictly validated simple command is accounted for; any
+    """Only one strictly validated simple command is accounted for; any
     shell control syntax around it (a single ``&`` included), a wrapper that
     runs another program, or a read option that names more files counts as
     reading the whole export."""
@@ -639,7 +638,7 @@ def test_f1_a_plain_read_is_still_accounted_for(tmp_path):
         assert _dp().served_entries(entries, [report]) == ("entries", tuple(served)), report
 
 
-# -- F2: a generated topic's name, as each writer was shown it ------------------------------------
+# -- a generated topic's name, as each writer was shown it ----------------------------------------
 
 _F2_LO = "lo_ltg_orthogonal_factor_basics_0a1b2c3d"
 _F2_TITLE = "Orthogonal factor basics"
@@ -682,10 +681,10 @@ def _f2_rewrite_title(paths) -> None:
 ], ids=["inline", "snapshot_graph"])
 def test_f2_a_diagnosis_folds_a_generated_topic_only_under_the_name_it_was_shown(tmp_path, mode, concept,
                                                                                  activity, rewritten):
-    """F2: a generated topic's record covers its drafted title. When a writer
+    """A generated topic's record covers its drafted title. When a writer
     that recorded nothing renames it, a diagnosis shown the new name must not
     fold the old record as if it covered what it read: its summary stays held
-    back. Shown the recorded name, the summary is released as before."""
+    back. Shown the recorded name, the summary is released."""
 
     config = 'history_mode = "snapshot"' if mode == "snapshot" else 'history_mode = "full"'
     paths, _vault, repository = split_vault(tmp_path, seed=False, version=OLD, config=f"[diagnosis]\n{config}")
@@ -712,10 +711,10 @@ def test_f2_a_diagnosis_folds_a_generated_topic_only_under_the_name_it_was_shown
 
 @pytest.mark.parametrize("rewritten", [True, False], ids=["rewritten", "kept"])
 def test_f2_the_drafter_folds_a_generated_topic_only_under_the_name_it_was_shown(world, rewritten):
-    """F2 at the prerequisite drafter: it is shown the subject's concept
+    """At the prerequisite drafter: it is shown the subject's concept
     titles. A generated topic whose name was rewritten by a writer that
     recorded nothing is not covered by its record, so the draft's record is
-    incomplete; shown the recorded name, it folds the record as before."""
+    incomplete; shown the recorded name, it folds the record."""
 
     from learnloop.diagnosis.text_gaps.contract import LearnerText
     from learnloop.diagnosis.text_gaps.provenance import drafter_record
@@ -745,7 +744,7 @@ def test_f2_the_drafter_folds_a_generated_topic_only_under_the_name_it_was_shown
     assert record.complete is (not rewritten), record.missing
 
 
-# -- F3: what a diagnosis showed is frozen when its context is built -----------------------------
+# -- what a diagnosis showed is frozen when its context is built ---------------------------------
 
 
 def _f3_legacy_peer(vault, repository) -> None:
@@ -794,7 +793,7 @@ class RegradeWhileDiagnosing(ProvenanceFake):
 
 
 def test_f3_a_regrade_while_the_diagnoser_runs_never_certifies_what_it_was_shown(tmp_path):
-    """F3: the diagnoser is shown a legacy joint grading it cannot account
+    """The diagnoser is shown a legacy joint grading it cannot account
     for. While it runs, the peer is regraded with complete provenance. The
     diagnosis records what its context showed (frozen when the context was
     built), so it stays incomplete and its summary held back."""
@@ -824,7 +823,7 @@ def test_f3_a_regrade_while_the_diagnoser_runs_never_certifies_what_it_was_shown
 
 @pytest.mark.parametrize("regraded", [True, False], ids=["regraded", "unchanged"])
 def test_f3_a_grading_replaced_after_the_history_was_read_is_unaccountable(tmp_path, regraded):
-    """F3, the window before the freeze: the history store reads the gradings
+    """The window before the freeze: the history store reads the gradings
     it shows; a regrade that commits before the record is frozen is caught by
     the grading's identity (its current evidence and error events), so the
     record names the change instead of certifying the new grading."""
@@ -851,7 +850,7 @@ def test_f3_a_grading_replaced_after_the_history_was_read_is_unaccountable(tmp_p
     assert record.complete is (not regraded) and bool(replaced) is regraded, record.missing
 
 
-# -- F4: a regrade that leaves no error ----------------------------------------------------------
+# -- a regrade that leaves no error --------------------------------------------------------------
 
 
 class GradesEverythingRight(ProvenanceFake):
@@ -863,7 +862,7 @@ class GradesEverythingRight(ProvenanceFake):
 
 
 def test_f4_a_regrade_to_no_errors_keeps_the_retired_events_answer(tmp_path):
-    """F4 (Q9): a regrade finds no error, so replay retires the attempt's
+    """A regrade finds no error, so replay retires the attempt's
     error events and mints none. The retirement is recorded, so a belief that
     lists a retired event keeps its answer, and the event resolves explicitly
     to "no current error"."""
@@ -914,11 +913,11 @@ def test_f4_retirements_are_idempotent_and_only_for_events_that_left():
     assert _wp().current_error_event_ids(connection, ["gone", "kept"]) == {"gone": (), "kept": ("kept",)}
 
 
-# -- F5: the kill switch is the predecessor's serving, and replay never reads either -------------
+# -- the kill switch is the predecessor's serving, and replay never reads either -----------------
 
 
 def test_f5_every_tag_defaults_the_switch_off():
-    """Off by default at every tag: the release path reopened two of the findings it closes."""
+    """Off by default at every tag: below the capture tag the release path still has two holes."""
 
     import tomllib
 
@@ -932,9 +931,9 @@ def test_f5_every_tag_defaults_the_switch_off():
 
 
 def test_f5_the_switch_off_is_the_narrow_rule_exactly(world):
-    """Off, the read model is C1a's narrow rule field for field: the same
-    payload as reading with no write-time record at all (C1a's only source,
-    ``no_write_provenance``), although the records exist."""
+    """Off, the read model is the narrow rule field for field: the same
+    payload as reading with no write-time record at all (the narrow rule's
+    only source, ``no_write_provenance``), although the records exist."""
 
     from learnloop.learner_context import no_write_provenance
 
@@ -1005,7 +1004,7 @@ def test_f5_replay_never_reads_the_switch_or_the_records(tmp_path, monkeypatch):
     assert _rows(repository) == records
 
 
-# -- Codex re-review (job 20261015-122305-KfcF1c): F2 and F3 reopened ---------------------------
+# -- a renamed topic's folded records, and a regrade before the freeze ---------------------------
 
 
 def _diagnosis_rows(repository: Any, attempt_id: str) -> list[dict[str, Any]]:
@@ -1023,7 +1022,7 @@ def _missing(row: dict[str, Any]) -> list[str]:
 
 @pytest.mark.parametrize("rewritten", [True, False], ids=["rewritten", "kept"])
 def test_rereview_f2_a_name_is_checked_although_a_text_read_already_folded_its_topic(tmp_path, rewritten):
-    """Re-review F2, the reproduction: the first diagnosis was shown the
+    """The renamed topic: the first diagnosis was shown the
     generated topic under its recorded name, so its causes' records fold the
     topic. A writer that records nothing renames it. The second diagnosis is
     shown the new name AND those causes: their records already carry the
@@ -1069,7 +1068,7 @@ def test_rereview_f2_a_name_is_checked_although_a_text_read_already_folded_its_t
 
 @pytest.mark.parametrize("rewritten", [True, False], ids=["rewritten", "kept"])
 def test_rereview_f2_a_prior_fold_never_exempts_a_name_from_the_check(world, rewritten):
-    """Re-review F2 at the function: a derived text whose record already
+    """The renamed topic at the function: a derived text whose record already
     folded the topic (``derived_from``) is read, and the writer was shown the
     topic under a name. The name is checked on its own."""
 
@@ -1093,7 +1092,7 @@ def test_rereview_f2_a_prior_fold_never_exempts_a_name_from_the_check(world, rew
 @pytest.mark.parametrize("rewritten", [True, False], ids=["rewritten", "kept"])
 @pytest.mark.parametrize("shown_as", ["anchor", "named_prerequisite"])
 def test_rereview_f2_the_drafter_checks_its_anchor_and_prerequisite_names(world, shown_as, rewritten):
-    """Re-review F2 at the prerequisite drafter: ``reading_record`` folds the
+    """The renamed topic at the prerequisite drafter: ``reading_record`` folds the
     anchor and the reading's prerequisite before ``drafter_record`` checks
     the names it was shown them by. A renamed generated topic, shown as the
     asking topic or named as the prerequisite, still makes the draft's
@@ -1143,7 +1142,7 @@ def _regrade(vault, repository, attempt_id: str) -> None:
 
 @pytest.mark.parametrize("regraded", [True, False], ids=["regraded", "unchanged"])
 def test_rereview_f3_the_overlay_s_payload_is_validated_by_the_identity_captured_with_it(tmp_path, regraded):
-    """Re-review F3, the reproduction: ``live_history_store`` captures the
+    """A regrade before the store reads: ``live_history_store`` captures the
     blind payloads; a regrade commits before the store reads its rows. The
     history shows the payload it captured (the old grader text), so the
     identity validated at the freeze must be the one captured with that
@@ -1169,7 +1168,7 @@ def test_rereview_f3_the_overlay_s_payload_is_validated_by_the_identity_captured
 
 @pytest.mark.parametrize("regraded", ["history_attempt", "current_attempt", "nothing"])
 def test_rereview_f3_a_regrade_after_the_job_captured_its_gradings_is_unaccountable(tmp_path, monkeypatch, regraded):
-    """Re-review F3 through the job: a regrade commits right after the job
+    """Through the job: a regrade commits right after the job
     built its history store, before the store read its rows and before the
     freeze. Whether it regrades a history attempt (shown by its captured
     blind payload) or the diagnosed attempt (whose grade the job loads for

@@ -1,5 +1,5 @@
-"""Reading & Synthesis, the Calm Daily Rings' outer arc, counts what the learner wrote, marked or read today (owner,
-2026-12-07): a pad write, their own ink, a Reader note or highlight, a teach-back or spoken explain-back, five minutes
+"""Reading & Synthesis, the Calm Daily Rings' outer arc, counts what the learner wrote, marked or read today: a pad
+write, their own ink, a Reader note or highlight, a teach-back or spoken explain-back, five minutes
 of active reading, or a Reading Path section pass. Each kind is named in the ring's ``sources``; the ring stays
 display-only (computed on read) with its target 1, and a vault without a kind's table still answers."""
 

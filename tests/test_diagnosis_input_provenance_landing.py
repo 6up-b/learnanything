@@ -1,24 +1,24 @@
-"""Diagnosis input provenance landed on main with its release switch OFF
-(docs/reviews/diagnosis-input-provenance.md, "Landing onto main").
+"""Diagnosis input provenance with its release switch OFF by default
+(docs/reviews/diagnosis-input-provenance.md).
 
-The owner chose "land narrow, then fix source": the recording infrastructure
-lands (every writer of model-written text records what it read, the C4
-receipt inside the grading transaction, regrade lineage, question contracts),
-but the final verify reopened two High findings in the release path:
+The recording infrastructure is in place (every writer of model-written text
+records what it read, the C4 receipt inside the grading transaction, regrade
+lineage, question contracts), but below the capture tag its release path has
+two holes:
 
-* **F2**: the stuck-answer gap reader's ``reading_record`` folds topic
-  records without checking the titles it showed;
-* **F3**: C4 history dependencies escape grading validation (a legacy joint
-  grading's receipt names a history attempt the freeze never checks).
+* the stuck-answer gap reader's ``reading_record`` folds topic records without
+  checking the titles it showed;
+* C4 history dependencies escape grading validation (a legacy joint grading's
+  receipt names a history attempt the freeze never checks).
 
 So ``diagnosis.chat_shows_recorded_text`` defaults off: chat's read model is
-C1a's narrow rule exactly (every model-written text held back), and the
-writers still record. With the switch on, the branch's release behaviour
-holds. The reopened reproductions stay withheld with the switch off; with it
-on they are released today, which the follow-up ("one context capture
-point") fixes, so their switch-on cases are strict xfails.
+the narrow rule exactly (every model-written text held back), and the writers
+still record. With the switch on, the release behaviour holds. The two
+reproductions stay withheld with the switch off; with it on they are released,
+which the capture tag ("one context capture point") fixes, so their switch-on
+cases are strict xfails.
 
-That follow-up is the capture tag, and the switch decides only below it: every vault here is at the
+The switch decides only below the capture tag: every vault here is at the
 predecessor (``OLD``), so these are the predecessor's characterizations, known failures included. The
 tag's own release is ``tests/test_capture_backed_release.py``'s.
 """
@@ -140,8 +140,8 @@ def test_the_release_switch_defaults_off_and_the_default_source_is_the_narrow_ru
 def test_off_a_fully_recorded_safe_text_is_withheld_in_chat_and_the_writers_still_record(world):
     """Off (the default): a diagnosis summary and a belief whose records are
     complete and whose every input is safe are held back in chat's
-    ``learning_context`` exactly as C1a held them back, and the records are
-    written all the same. On: the branch's rule (c) releases both."""
+    ``learning_context`` exactly as the narrow rule holds them back, and the
+    records are written all the same. On: rule (c) releases both."""
 
     _recorded_safe_texts(world)
     rows = {(row["kind"], row["record_id"]): row for row in _rows(world.repository)}
@@ -155,10 +155,10 @@ def test_off_a_fully_recorded_safe_text_is_withheld_in_chat_and_the_writers_stil
     belief = _belief(payload, "mc_landing")
     assert belief["statement"] is None and belief["statement_note"] == HELD_BACK
     assert SUMMARY not in payload_text(payload) and STATEMENT not in payload_text(payload)
-    # The tool says what C1a said: model-written wording is held back.
+    # The tool says what the narrow rule says: model-written wording is held back.
     assert "is held back for now" in chat["description"]
 
-    # Field for field the C1a narrow rule: the same payload as reading with no
+    # Field for field the narrow rule: the same payload as reading with no
     # write-time record at all, although the records exist.
     off = _read(world.root, world.repository)
     narrow = _read(world.root, world.repository, provenance=no_write_provenance)
@@ -204,9 +204,9 @@ def test_off_the_live_pipeline_records_and_chat_withholds_until_the_switch_is_on
     assert cause["statement"] == "The answer goes wrong because the learner misapplies the rule."
 
 
-# -- the reopened findings: withheld with the switch off ---------------------------------------
+# -- the two holes: withheld with the switch off -----------------------------------------------
 
-#: The final verify's two reopened findings (scratchpad provenance-final-verify.md).
+#: The two holes, as strict xfail reasons.
 F2_REASON = ("final verify F2 (reopened): the stuck-answer gap reader's reading_record folds a generated "
              "topic's record without checking the title it showed; fixed by the one-capture-point follow-up")
 F3_REASON = ("final verify F3 (reopened): a legacy joint grading's C4 history attempt escapes the freeze's "
@@ -222,7 +222,7 @@ def test_off_f2_a_belief_from_a_renamed_generated_topic_is_withheld(world):
     _solve_pi_own(world)
     with world.repository.connection() as connection:
         stored = _wp().stored_record(connection, "candidate", candidate_id)
-    # The defect the verify reopened: the record claims it is complete.
+    # The hole: the record claims it is complete.
     assert stored is not None and stored.record.complete
     entry = _candidate(_read(world.root, world.repository), candidate_id)
     assert entry["statement"] is None and entry["statement_note"] == HELD_BACK
@@ -241,7 +241,7 @@ def test_off_f3_a_summary_over_a_regraded_c4_history_attempt_is_withheld(world):
     _f3_summary_over_a_c4_history_regraded_before_the_freeze(world)
     _solve_pi_own(world)
     (row,) = [row for row in _rows(world.repository, "diagnosis") if row["record_id"] == "dg_f3"]
-    # The defect the verify reopened: complete, with B's new contract.
+    # The hole: complete, with B's new contract.
     assert row["complete"] == 1
     assert json.loads(row["inputs_json"])["answers"]["att_b"] == ["acv_own_v2"]
     trace = _trace(_read(world.root, world.repository), "att_own")
@@ -258,7 +258,7 @@ def test_on_f3_a_summary_over_a_regraded_c4_history_attempt_is_withheld(world):
 
 
 def test_the_reproductions_hold_no_name_or_key_with_the_switch_off(world):
-    """Off, the renamed topic's name, the F3 summary and either statement
+    """Off, the renamed topic's name, the summary over a regraded history and either statement
     never reach chat's payload."""
 
     candidate_id = _f2_belief_from_a_renamed_topic(world)
@@ -270,7 +270,7 @@ def test_the_reproductions_hold_no_name_or_key_with_the_switch_off(world):
     assert _candidate(payload, candidate_id)["statement"] is None
 
 
-# -- compositions with main ---------------------------------------------------------------------
+# -- compositions with other features -----------------------------------------------------------
 
 
 def test_rule_4_and_identity_bound_marks_reach_rule_c_through_learner_protection(reread_world):
@@ -322,7 +322,7 @@ def test_rule_4_and_identity_bound_marks_reach_rule_c_through_learner_protection
 
 def test_a_method_explicit_question_records_the_contract_it_was_presented_with(world):
     """Method-explicit items: a question asked mid-attempt records the item's
-    contract as presented (Q10, ``snapshot_for_presentation``). That contract
+    contract as presented (``snapshot_for_presentation``). That contract
     freezes the required method, and ``answered_prompt`` renders from it the
     question the learner was shown, the method's sentence included. An
     answer graded under it shows that question in chat (rule (a)) whatever

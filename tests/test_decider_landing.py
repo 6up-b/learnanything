@@ -1,11 +1,10 @@
-"""The Decider's Tier 1 (mvp-0.22) composed with main at its landing.
+"""The Decider's Tier 1 (mvp-0.22) composed with the features beside it.
 
-The branch built Tier 1 as mvp-0.20 on e8d261405; main had since added UX
-Phase 1 (automatic builds, the one-time OK at AI connection, books kept on
-this computer (since retired), the per-request metered gate), the route rules in the grader
-(main's own mvp-0.20, which deleted the separate proofs route check) and
-value-of-information stopping (mvp-0.21). These pin how they compose: fakes
-only, no network, no paid call.
+These pin how Tier 1 composes with automatic builds, the one-time OK at AI
+connection, a book's retired ``keep_local`` opt-out, the per-request metered
+gate, the route rules in the grader (mvp-0.20, which deleted the separate
+proofs route check) and value-of-information stopping (mvp-0.21): fakes only,
+no network, no paid call.
 """
 
 from __future__ import annotations
@@ -54,7 +53,7 @@ def test_nothing_in_tier1_reads_the_deleted_route_check():
     assert importers == []
 
 
-# -- version gates: main's mvp-0.20 is the route rules, never the Decider ------------------------
+# -- version gates: mvp-0.20 is the route rules, never the Decider -------------------------------
 
 
 def test_tier1_judgments_move_at_mvp022_with_their_switches():
@@ -89,7 +88,7 @@ def test_a_link_recorded_at_main_mvp020_or_mvp021_has_no_decider_authority(tmp_p
     assert [edge["ref"] for edge in edges] == ["judgment:tier1"]
 
 
-# -- 2. the facet chokepoint under UX Phase 1's automatic builds ---------------------------------
+# -- 2. the facet chokepoint under automatic builds ----------------------------------------------
 
 
 def _cited_reword_proposal(repo, citation):
@@ -136,9 +135,8 @@ def test_an_automatic_builds_apply_asks_the_span_check_before_the_vault_lock(tmp
 
 
 def test_a_book_carrying_the_retired_keep_local_is_asked_like_any_other(tmp_path, monkeypatch):
-    """The Decider landing guarded the span check with UX Phase 1's per-book
-    ``keep_local``. The opt-out is retired (owner, 2026-10-13; the
-    reading-hardening landing): the column is never consulted, so a reword
+    """The per-book ``keep_local`` opt-out once guarded the span check. It is
+    retired: the column is never consulted, so a reword
     citing a book that still carries it is asked about and, on ``supports``,
     applies like any other."""
 
@@ -188,7 +186,7 @@ def _decider_http(choice):
 @pytest.mark.parametrize("limit_usd", [1.0, 0.0])
 def test_inside_an_automatic_builds_request_gate_the_span_check_is_admitted_and_settled(
         tmp_path, monkeypatch, limit_usd):
-    """The gate (UX Phase 1, unchanged) admits the Decider's one physical
+    """The metered gate admits the Decider's one physical
     request like any metered request and settles its reported cost; a refusal
     is the check's ``refused``: the reword waits, the build goes on."""
 
@@ -266,7 +264,7 @@ def test_the_one_ok_and_settings_name_perplexity_through_openrouter(tmp_path, mo
     note = payload["deciderNote"]
     assert note.startswith("With an OpenRouter key, LearnLoop also asks Perplexity, through OpenRouter,")
     assert "your answers and questions" in note and "book passages" in note
-    # The one OK (UX-10) names every service under "What's sent", the Decider's recipient among them.
+    # The one OK names every service under "What's sent", the Decider's recipient among them.
     assert payload["whatsSent"][1] == note
     assert payload["whatsSent"][0].startswith("To Codex (your ChatGPT account): passages of your books")
     settings = {entry["route"]: entry["disclosure"] for entry in judge_route_disclosures(load_vault(root).config)}
@@ -284,7 +282,7 @@ def test_with_every_decider_route_off_the_one_ok_is_unchanged(tmp_path, monkeypa
     set_config(root, {
         **{("decider_routes", task): False for task in SERVING_TASKS + CONTENT_TASKS},
         ("learner_text_gaps", "decider_enabled"): False,
-        # Adaptive difficulty AD1's llm_v3:decider is a Decider route too.
+        # Adaptive difficulty's llm_v3:decider is a Decider route too.
         ("adaptive_difficulty", "outside_forecasters"): [],
         ("algorithms", "algorithm_version"): version,
     })
@@ -311,7 +309,7 @@ def test_with_the_tier1_switches_off_the_one_ok_names_only_the_routes_still_on(
 
     root = fresh_library(tmp_path)
     set_config(root, {("decider_routes", task): False for task in SERVING_TASKS})
-    # Adaptive difficulty AD1 acts at every version; this pins the routes before it.
+    # Adaptive difficulty acts at every version; this pins the routes without it.
     set_config(root, {("learner_text_gaps", "decider_enabled"): False, ("adaptive_difficulty", "enabled"): False})
     note = _connection(root, monkeypatch)["deciderNote"]
     assert note == ("With an OpenRouter key, LearnLoop also asks Perplexity, through OpenRouter, short questions "

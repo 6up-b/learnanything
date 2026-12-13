@@ -1,5 +1,5 @@
-"""Curriculum C0b's RPCs: the scope, the path, the Guide's slice, overrides, "Am I ready?",
-"also about…", the kill switch, and RW7a unchanged with the switch off.
+"""The deliverable's RPCs: the scope, the path, the Guide's slice, overrides, "Am I ready?",
+"also about…", the kill switch, and the reading paths unchanged with the switch off.
 
 Every model is a fake; background work runs inline (``deliverable_inline``).
 """
@@ -118,7 +118,7 @@ def test_set_scope_refuses_an_exam_passage_and_writes_nothing(tmp_path):
 
 
 def test_the_reader_selection_action_scopes_from_the_selected_passage_only(tmp_path):
-    """followups-nov1c D: the Reader's "scope my deliverable from this passage" sends the
+    """The Reader's "scope my deliverable from this passage" sends the
     selection to the existing scope input (kind passage, the selection's spans, its
     context). A teaching passage is read (only its selected spans) and recorded; an
     exam-role reading and a held-out unit inside a teaching book are refused by the
@@ -202,7 +202,7 @@ def test_the_report_cli_prints_aggregates_and_refuses_when_off(tmp_path):
     result = CliRunner().invoke(app, ["curriculum", "report", "--vault", str(paths.root), "--json"])
     assert result.exit_code == 0, result.output
     out = json.loads(result.output)
-    # Curriculum C2 adds the notes row (counts only) while notes.enabled is on (its default).
+    # The linked notes add the notes row (counts only) while notes.enabled is on (its default).
     assert set(out) == {"coverage", "choice", "time", "never_success", "notes"} and out["choice"]["path_lines"] == 1
     assert out["notes"]["proposals"] == 0 and out["notes"]["takes"] == 0
     with (paths.root / "learnloop.toml").open("a", encoding="utf-8") as handle:

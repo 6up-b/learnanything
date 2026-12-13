@@ -1,4 +1,4 @@
-"""Slice 1 M2 §11/§12.2 through the sidecar: status polling and the card."""
+"""Diagnosis status polling and the card, through the sidecar."""
 
 from __future__ import annotations
 
@@ -38,7 +38,7 @@ class _Sidecar:
     def diagnose(self, attempt_id):
         """Run the queued diagnosis, then take the follow-up's way out.
 
-        From mvp-0.45 (FG1 §6.0) a miss opens the follow-up workflow, which holds
+        From mvp-0.45 a miss opens the follow-up workflow, which holds
         the card (the poll reports ``pending``) until the follow-up is answered or
         shown anyway; the card's own rules apply once it is released."""
 
@@ -92,7 +92,7 @@ def test_submit_reports_pending_and_the_card_fills_after_the_worker_runs(card_se
     ]
     assert card["repairSuggestions"] and card["repairSuggestions"][0]["operator"] == "elicit_rule"
     cited = {row["attemptId"] for row in card["madeBefore"]}
-    # Only validated citations (S4): same-LO blind-valid failures.
+    # Only validated citations: same-LO blind-valid failures.
     assert cited == {"att_02_svd_fail", "att_06_svd_fail", "att_07_svd_future"}
     assert card["prerequisiteGap"]["prerequisiteRef"] == "lo_transpose"
     assert card["prerequisiteGap"]["label"] == "possible cause - not yet checked"

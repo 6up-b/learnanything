@@ -1,4 +1,4 @@
-"""Slice 1 §5.2: deterministic ``DiagnosisContext`` assembly."""
+"""Deterministic ``DiagnosisContext`` assembly."""
 
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ from learnloop.diagnosis.split.settings import DiagnosisSettings
 from tests.diagnosis_split_helpers import blind_record, build_diagnosis_vault, seed_history
 from tests.diagnosis_context_helpers import _current
 
-#: Every key a rendered history row may carry: blind-grade-equivalent only (S3).
+#: Every key a rendered history row may carry: blind-grade-equivalent only.
 ALLOWED_ATTEMPT_KEYS = {
     "attempt_id", "date", "learning_object_id", "relation", "practice_item_id", "surface_group",
     "outcome", "score", "failed_criteria", "fatal_errors", "first_divergence_quotes", "error_types",

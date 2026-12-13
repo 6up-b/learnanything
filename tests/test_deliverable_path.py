@@ -1,8 +1,7 @@
-"""Curriculum C0b: the deliverable path across books, its honest labels, the learner's
-overrides, the Guide's slice, "Am I ready?" and the report's rows
-(spec_deliverable_curriculum_v1 §7.1-§7.5, §8.5, §9, §11; G-C1, G-C3).
+"""The deliverable path across books, its honest labels, the learner's overrides, the
+Guide's slice, "Am I ready?" and the report's rows.
 
-Every model is a fake; coverage is C0a's own judge with C0a's fake.
+Every model is a fake; coverage is the coverage judge itself, with its fake.
 """
 from __future__ import annotations
 
@@ -204,7 +203,7 @@ def test_the_guide_slice_shows_this_books_lines_other_books_and_not_needed(scope
         [(line["section"]["section_id"], line["label"]) for line in lay["lines"]] == [("lay_eigen", "alternate")]
     assert lay["elsewhere"][0]["section"]["section_id"] == "ch_eigen"
     assert "lay_held" not in {entry["section_id"] for entry in lay["not_needed"]}  # withheld: never listed
-    # No deliverable names the exam: the Guide is RW7a's there.
+    # No deliverable names the exam: the Guide is the reading paths' there.
     assert DP.guide_slice(vault, repository, "ext_exam")["status"] == "none"
 
 
@@ -232,7 +231,7 @@ def test_check_due_is_bounded_by_tomorrow_fourteen_days_and_the_deadline(tmp_pat
     paths, repository = build_deliverable_vault(tmp_path / "vault")
     vault = load_vault(paths.root)
     clock = FrozenClock(datetime(2026, 10, 31, 9, tzinfo=UTC))
-    # No FSRS state: DL2's Check once delay (capture.test_me_later_days, 7 by default).
+    # No FSRS state: the intent control's Check once delay (capture.test_me_later_days, 7 by default).
     assert DP.check_due(vault, repository, "lo_eigen", due_at=None, clock=clock) == "2026-11-07"
     assert DP.check_due(vault, repository, "lo_eigen", due_at="2026-11-01T23:59:59Z", clock=clock) == "2026-11-01"
     assert DP.READY_MAX_WAIT_DAYS == 14 and DP.ready_parameters(vault) == (0.80, 7)
@@ -255,7 +254,7 @@ def test_am_i_ready_creates_one_check_per_untested_lo_never_an_exam_reserved_ite
     assert before["checks_owed"] == ["lo_matrices", "lo_vectors"]
     out = DP.ready_checks(vault, repository, goal_id)
     picked = {entry["learning_object_id"]: entry["item_id"] for entry in out["created"]}
-    assert picked["lo_matrices"] and picked["lo_matrices"] != items[0]  # G-C3: never the reserved item
+    assert picked["lo_matrices"] and picked["lo_matrices"] != items[0]  # never the reserved item
     assert all(entry["due_hint"] <= deadline for entry in out["created"])
     assert out["readiness"]["checks_owed"] == []
     # Pressed again: no second check while one is pending.

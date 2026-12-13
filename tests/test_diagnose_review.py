@@ -1,4 +1,4 @@
-"""Slice 1 §12.1: `learnloop diagnose` end to end with fakes, on a vault copy.
+"""`learnloop diagnose` end to end with fakes, on a vault copy.
 
 The vault database is only ever read by a run: every model output lands in
 the run directory's backup-API scratch copy. The spot-check's arm (a) taps are
@@ -344,7 +344,7 @@ def test_rejected_planted_drafts_are_recorded_and_never_redrafted(tmp_path):
 
 
 def test_a_diagnosis_repaired_on_resume_is_judged_and_only_the_current_revision_counts(tmp_path):
-    """F10: judgment checkpoints are keyed by the exact candidates, not the target."""
+    """Judgment checkpoints are keyed by the exact candidates, not the target."""
 
     paths = build_diagnosis_vault(tmp_path / "vault")
     vault, _repository = seed_history(paths)
@@ -395,7 +395,7 @@ def _link_data(passes: dict[int, str]):
 
 
 def test_one_judge_pass_is_never_reported_as_a_confirmed_link():
-    """F15: a link is confirmed only when BOTH passes judged it the same."""
+    """A link is confirmed only when BOTH passes judged it the same."""
 
     from learnloop.diagnosis.offline_review.report import _links_section
 
@@ -452,7 +452,7 @@ def _e4_data(*, blind_order=("B", "A"), extra_blind=False):
 
 
 def test_e4_aligns_only_on_localization_validated_in_the_answer():
-    """F14 (re-review): two whole-answer anchors with null offsets and the
+    """Two whole-answer anchors with null offsets and the
     same invented text never align; nor do ambiguous or misplaced quotes."""
 
     from learnloop.diagnosis.offline_review.report import _registry_section, align_events
@@ -482,7 +482,7 @@ def test_e4_aligns_only_on_localization_validated_in_the_answer():
 
 
 def test_e4_aligns_events_by_localization_and_target_not_list_position():
-    """F14: joint A/B vs blind B/A with correct registry matches is full agreement."""
+    """Joint A/B vs blind B/A with correct registry matches is full agreement."""
 
     from learnloop.diagnosis.offline_review.report import _registry_section
 
@@ -502,7 +502,7 @@ def _prime_item(tmp_path):
 
 
 def test_a_valid_alternative_is_verified_on_its_submitted_derivation(tmp_path):
-    """F4: the derivation the grader sees must state the verified answer and hold."""
+    """The derivation the grader sees must state the verified answer and hold."""
 
     from learnloop.diagnosis.offline_review.probes import ValidAlternativeDraft, verify_alternative
 
@@ -511,14 +511,14 @@ def test_a_valid_alternative_is_verified_on_its_submitted_derivation(tmp_path):
     assert verify_alternative(item, wrong)["status"] != "verified"
     false_step = ValidAlternativeDraft(method_note="m", derivation_md="2*3 = 7, and the smallest prime is\n2", final_answer="2")
     assert verify_alternative(item, false_step)["status"] != "verified"
-    # (Re-review: "and" may be arithmetic in English, so it no longer counts
-    # as a connective next to an equation; "so" does.)
+    # ("and" may be arithmetic in English, so it does not count as a
+    # connective next to an equation; "so" does.)
     right = ValidAlternativeDraft(method_note="m", derivation_md="Every even number above 2 is composite, so 1+1 = 2.\nThe answer is 2.", final_answer="2")
     assert verify_alternative(item, right)["status"] == "verified"
 
 
 def test_a_synthetic_error_is_known_only_when_the_planted_error_is_verified(tmp_path):
-    """F4: a generator's declaration never makes a correct answer score zero."""
+    """A generator's declaration never makes a correct answer score zero."""
 
     from learnloop.diagnosis.offline_review.probes import SyntheticErrorDraft, verify_synthetic_error
 
@@ -549,7 +549,7 @@ def test_sympy_never_sees_model_text_outside_a_safe_math_alphabet():
 
 
 def test_every_relation_in_an_alternative_is_checked_never_skipped(tmp_path):
-    """F4 (re-review): an equation the checker cannot decide excludes the draft."""
+    """An equation the checker cannot decide excludes the draft."""
 
     from learnloop.diagnosis.offline_review.probes import ValidAlternativeDraft, verify_alternative
 
@@ -558,7 +558,7 @@ def test_every_relation_in_an_alternative_is_checked_never_skipped(tmp_path):
     def check(text: str, final: str = "2") -> dict:
         return verify_alternative(item, ValidAlternativeDraft(method_note="m", derivation_md=text, final_answer=final))
 
-    # The reviewer's case: x is defined as 1, so x+x=99 is false, not skipped.
+    # x is defined as 1, so x+x=99 is false, not skipped.
     assert check("Let x=1. Then x+x=99.\nTherefore 2.")["status"] != "verified"
     # A free-symbol equation that is not an identity cannot be checked.
     assert check("Then x+x=99.\nTherefore 2.")["reason"] == "unchecked_relation"
@@ -575,7 +575,7 @@ def test_every_relation_in_an_alternative_is_checked_never_skipped(tmp_path):
 
 
 def test_the_asserted_conclusion_is_parsed_not_found_as_a_token(tmp_path):
-    """F4 (re-review): "2, not 3" asserts 2; it never establishes 3."""
+    """"2, not 3" asserts 2; it never establishes 3."""
 
     from learnloop.diagnosis.offline_review.probes import (
         SyntheticErrorDraft,
@@ -589,7 +589,7 @@ def test_the_asserted_conclusion_is_parsed_not_found_as_a_token(tmp_path):
     def synthetic(text: str, final: str) -> dict:
         return verify_synthetic_error(vault, item, SyntheticErrorDraft(planted_criterion_id="correctness", error_description="d", answer_md=text, final_answer=final))
 
-    # The reviewer's case: a correct answer with a wrong declared final answer.
+    # A correct answer with a wrong declared final answer.
     assert synthetic("1+1=2.\nThe answer is 2, not 3.", "3")["status"] != "verified_wrong"
     assert synthetic("The answer is 4 or 2.", "4")["status"] != "verified_wrong"
     assert synthetic("So the answer is not 4.", "4")["status"] != "verified_wrong"
@@ -602,7 +602,7 @@ def test_the_asserted_conclusion_is_parsed_not_found_as_a_token(tmp_path):
 
 
 def test_numeric_checks_keep_unary_signs_and_whole_expressions(tmp_path):
-    """F17: "-1 + 3 = 2" holds; the old regex checked "1 + 3 = 2" and excluded it."""
+    """"-1 + 3 = 2" holds; a check that dropped the sign would read "1 + 3 = 2" and exclude it."""
 
     from learnloop.diagnosis.offline_review.probes import ValidAlternativeDraft, check_relations, verify_alternative
 
@@ -623,7 +623,7 @@ PROBE_OPTIONS = ReviewOptions(sample_size=6, arms=("b",), planted_per_shape=0, g
 
 
 def test_failed_probes_are_retried_on_resume_without_regenerating_paid_inputs(tmp_path):
-    """F12: generation/grading failures are retryable; drafts and probe ids persist."""
+    """Generation/grading failures are retryable; drafts and probe ids persist."""
 
     paths = build_diagnosis_vault(tmp_path / "vault")
     vault, _repository = seed_history(paths)
@@ -662,7 +662,7 @@ def test_failed_probes_are_retried_on_resume_without_regenerating_paid_inputs(tm
 
 
 def test_a_probe_draft_survives_an_interruption_while_it_is_graded(tmp_path):
-    """F12 (re-review): a draft is checkpointed BEFORE it is graded, so a
+    """A draft is checkpointed BEFORE it is graded, so a
     cancellation (or spend refusal) mid-grading never re-pays its generation."""
 
     paths = build_diagnosis_vault(tmp_path / "vault")
@@ -698,7 +698,7 @@ def test_a_probe_draft_survives_an_interruption_while_it_is_graded(tmp_path):
 
 
 def test_an_owner_verdict_never_lands_on_a_receipt_the_owner_did_not_see(tmp_path):
-    """F13: the displayed receipt identity is bound to the adjudication and checked atomically."""
+    """The displayed receipt identity is bound to the adjudication and checked atomically."""
 
     paths = build_diagnosis_vault(tmp_path / "vault")
     vault, _repository = seed_history(paths)
@@ -732,7 +732,7 @@ RESUME_OPTIONS = ReviewOptions(sample_size=3, arms=("b",), planted_per_shape=0, 
 
 
 def test_a_resume_restores_the_persisted_experiment_and_refuses_changes(tmp_path):
-    """F11: one run, one configuration; a mismatched resume is refused before any call."""
+    """One run, one configuration; a mismatched resume is refused before any call."""
 
     from dataclasses import replace
 
@@ -766,7 +766,7 @@ def test_a_resume_restores_the_persisted_experiment_and_refuses_changes(tmp_path
 
 
 def test_a_resume_refuses_a_changed_output_limit(tmp_path):
-    """F11 (re-review): profile.max_tokens is a generation setting the run binds."""
+    """profile.max_tokens is a generation setting the run binds."""
 
     from types import SimpleNamespace
 

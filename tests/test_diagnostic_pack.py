@@ -1,4 +1,4 @@
-"""P2 DIAGNOSTIC track -- pre-authored diagnostic pack (spec_p2 §5, §12.2; design B.4)."""
+"""The P2 DIAGNOSTIC track's pre-authored diagnostic pack."""
 
 from __future__ import annotations
 
@@ -81,13 +81,13 @@ def test_cards_enter_candidate_and_review_requires_admission(fixture):
     _vault, repo, fx = fixture
     pack = _assemble(repo, fx)
     assert all(c.admission_status == "candidate" for c in pack.cards)
-    # review before admission fails closed (§5.1 nothing enters unreviewed).
+    # review before admission fails closed (nothing enters unreviewed).
     with pytest.raises(DP.InvalidPack):
         DP.review_pack(repo, pack_id=pack.pack_id)
     reviewed = _admit_and_review(repo, pack)
     assert reviewed.status == "reviewed"
     assert all(c.admission_status == "admitted" for c in reviewed.cards)
-    # admission + review events are append-only artifacts (U-028 provenance).
+    # admission + review events are append-only artifacts (provenance).
     kinds = [e["kind"] for e in repo.diagnostic_pack_events_for(pack.pack_id)]
     assert kinds.count("admitted") == len(pack.cards)
     assert "reviewed" in kinds and "registered" in kinds
@@ -126,7 +126,7 @@ def test_enter_baseline_composes_probe_episode_and_pins(fixture):
     result = DP.enter_baseline(
         vault, repo, run_id=fx.receipt.run_id, learning_object_id=LO_ID, pack_id=pack.pack_id
     )
-    # P2 orchestrates the LANDED probe episode -- it mints no second posterior.
+    # P2 orchestrates the existing probe episode -- it mints no second posterior.
     assert result["episode_id"]
     pin = repo.diagnostic_pack_pin_for_run(fx.receipt.run_id)
     assert pin is not None and pin["probe_episode_id"] == result["episode_id"]

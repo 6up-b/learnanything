@@ -1,4 +1,4 @@
-"""Daily-loop DL1 §6.2 (P3): ``split_v1``, its flow-on, and re-entry's two lanes."""
+"""The daily plan's ``split_v1``, its flow-on, and re-entry's two lanes."""
 
 from __future__ import annotations
 

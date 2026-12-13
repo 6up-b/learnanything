@@ -1,10 +1,10 @@
-"""Curriculum C0b: migration 228 (spec_deliverable_curriculum_v1 §5, §7.4, §12.2).
+"""The deliverable curriculum's migration 228.
 
 Three new tables, append-only by trigger: ``deliverable_scope_inputs`` (RAW_LEDGER,
 the learner's own words), ``deliverable_scope_resolutions`` and
 ``deliverable_path_sections`` (WORKFLOW, paid outputs never re-run on rebuild). No
-DERIVED table, so no replayer; every table classified for AD (§9.4). 228 alters
-nothing; RW6b part 1 holds 227 on its own branch.
+DERIVED table, so no replayer; every table classified for AD. 228 alters
+nothing.
 """
 
 from __future__ import annotations

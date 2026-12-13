@@ -1,4 +1,4 @@
-"""Mobile PR-6: device eligibility (spec_mobile_tailnet_v1 §6.4, G9).
+"""Device eligibility on the phone.
 
 ``ineligibility_reason`` is the one decision; the host applies it at every door,
 with the class from the request origin. The host here is a sidecar context acting
@@ -118,7 +118,7 @@ def test_a_prompt_that_needs_more_than_text_is_kept_for_the_desktop(item, prompt
 
 @pytest.mark.parametrize("prompt", [
     "Define the SVD.",
-    # §6.4: text cues are logged as suspected_figure in M2's report, never filtered.
+    # Text cues are logged as suspected_figure in the mobile report, never filtered.
     "See the figure below and name the matrix.",
     "Using Figure 2.3, compute the rank.",
     "As in the diagram above, what is the angle?",
@@ -191,7 +191,7 @@ def test_the_router_logs_the_filtered_items_and_never_chooses_one(tmp_path):
 
 
 def test_the_desktop_queue_is_unfiltered_and_has_no_count(tmp_path):
-    """G9: no origin, no filter, no new key, no new router name."""
+    """No origin, no filter, no new key, no new router name."""
 
     _paths, repository, ctx = _world(tmp_path)
     session = _call(ctx, "start_session", {"availableMinutes": 60})
@@ -303,12 +303,12 @@ def test_adopting_an_eligible_draft_carries_it_and_a_stale_generation_is_refused
     assert back["ownerDeviceId"] is None and back["ownerLabel"] == "desktop"
 
 
-# -- §6.4's implementation check before M2 ------------------------------------
+# -- probe-capable items: committed on the phone, finished on the desktop ------
 
 
 def _probe_world(tmp_path, monkeypatch):
     paths = create_basic_vault(tmp_path / "vault", fresh=True)
-    # D2a: the head opens no opening episode per new LO (mvp-0.11 placement) and ignores a pristine
+    # The head opens no opening episode per new LO (mvp-0.11 placement) and ignores a pristine
     # one; these tests need an open episode to serve, so they keep it with placement.initial_probes.
     append_config_toml(paths.root, "[placement]\ninitial_probes = true\n")
     repository = Repository(paths.sqlite_path)
@@ -327,7 +327,7 @@ def _probe_world(tmp_path, monkeypatch):
 
 
 def test_a_presentation_committed_on_the_phone_resumes_on_the_desktop(tmp_path, monkeypatch):
-    """The phone commits the serve (§6.4), does not render it, and the learner
+    """The phone commits the serve, does not render it, and the learner
     continues on the desktop: the same session, adopted back, reopens the same
     presentation, as after the app closes mid-item. So ``ineligibility_reason``
     does not have to exclude probe-capable items at queue time."""
@@ -356,7 +356,7 @@ def test_a_presentation_committed_on_the_phone_resumes_on_the_desktop(tmp_path, 
 
 
 def test_what_the_phone_left_for_the_desktop_is_held_back_from_its_next_build(tmp_path, monkeypatch):
-    """M2a, open item 3: a committed, unrendered check is not the head of the next list, so an
+    """A committed, unrendered check is not the head of the next list, so an
     answer after it is that offer's head and no learner pick. It stays the session's assignment."""
 
     paths, repository, ctx, episode = _probe_world(tmp_path, monkeypatch)
@@ -378,7 +378,7 @@ def test_what_the_phone_left_for_the_desktop_is_held_back_from_its_next_build(tm
     desktop.close()
 
 
-# -- Codex review F3: what the renderer resolves, not only what the source looks like
+# -- what the renderer resolves, not only what the source looks like
 
 
 @pytest.mark.parametrize("prompt, reason", [
@@ -421,7 +421,7 @@ def test_brackets_the_renderer_shows_as_text_stay_eligible(item, prompt):
     assert ineligibility_reason(None, item.model_copy(update={"prompt": prompt}), PHONE) is None
 
 
-# -- Sol verify V2 (ruling R3): the four cases where the scan and the renderer disagreed
+# -- the four cases where a source scan and the renderer disagree
 
 
 @pytest.mark.parametrize("prompt", [
@@ -472,7 +472,7 @@ def test_an_escape_changes_only_the_delimiter_it_escapes(item, prompt):
     assert ineligibility_reason(None, item.model_copy(update={"prompt": prompt}), PHONE) is None
 
 
-# -- Codex review F1, F2: the filter sits inside the build, before the cut
+# -- the filter sits inside the build, before the cut
 
 
 LOW_IMAGE = "pi_zzz_image"
@@ -535,7 +535,7 @@ def _full_decision(repository: Repository) -> dict:
 
 
 def test_a_limit_is_applied_after_the_filter_so_the_top_item_cannot_starve_the_phone(tmp_path):
-    """F2: the desktop's limit=1 is the hunt; the phone's is the next item it can answer."""
+    """The desktop's limit=1 is the hunt; the phone's is the next item it can answer."""
 
     _paths, _repository, ctx = _ranked_world(tmp_path)
     session = _call(ctx, "start_session", {"availableMinutes": 60})
@@ -553,7 +553,7 @@ def test_a_limit_is_applied_after_the_filter_so_the_top_item_cannot_starve_the_p
 
 
 def test_the_reentry_cap_is_applied_after_the_filter_too(tmp_path, monkeypatch):
-    """F2: the automatic cap, with no limit from the client."""
+    """The automatic cap, with no limit from the client."""
 
     _paths, _repository, ctx = _ranked_world(tmp_path)
     monkeypatch.setattr(queue_handlers, "plan_active", lambda _vault: False)
@@ -566,7 +566,7 @@ def test_the_reentry_cap_is_applied_after_the_filter_too(tmp_path, monkeypatch):
 
 
 def test_a_limited_offer_logs_no_probability_for_an_item_below_the_cut_it_cannot_show(tmp_path):
-    """F1: exploration must not be able to promote an ineligible item from below the
+    """Exploration must not be able to promote an ineligible item from below the
     cut, and the logged distribution is the one that produced the published list."""
 
     _paths, repository, ctx = _ranked_world(tmp_path, explore=True)
@@ -629,7 +629,7 @@ def test_a_presentation_on_an_item_the_phone_cannot_show_survives_the_phone_queu
     assert presentation is not None and presentation.practice_item_id == item_id
 
 
-# -- Codex review F6: the kill switch, at every door
+# -- the kill switch, at every door
 
 
 def _switched_off(paths):
@@ -718,7 +718,7 @@ def test_a_card_not_due_is_not_counted_as_waiting(tmp_path):
 
 
 def test_a_check_once_asks_the_same_gate(tmp_path):
-    """Ruling R1: the check's candidate selection reads the build's admission predicate."""
+    """The check's candidate selection reads the build's admission predicate."""
 
     from learnloop.scheduling.scheduler import _BuildAdmission
     from learnloop.scheduling.serving_exclusions import ADMISSION_GATES, DEVICE_INELIGIBLE
