@@ -297,6 +297,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_new_starting_level_keeps_the_old_one_for_an_lo_first_practised_under_it`
   - `test_random_attempts_and_learner_reports_rebuild_to_live`
   - `test_two_rung_requests_on_a_cold_lo_then_an_attempt_rebuild_to_live`
+- [tests/test_lesson_reply_priming.py](../../../../../../tests/test_lesson_reply_priming.py) — direct import
+  - `test_replay_carries_the_recorded_priming_facts_verbatim`
 - [tests/test_lesson_steps_ls6a_debts.py](../../../../../../tests/test_lesson_steps_ls6a_debts.py) — direct import
   - `test_a_rebuild_repays_no_debt`
 - [tests/test_lesson_steps_ls6a_measurement.py](../../../../../../tests/test_lesson_steps_ls6a_measurement.py) — direct import

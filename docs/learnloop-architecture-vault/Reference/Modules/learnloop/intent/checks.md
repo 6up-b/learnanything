@@ -47,19 +47,19 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/intent/checks.py](../../../../../../src/learnloop/intent/checks.py) |
-| Source lines | 262 |
+| Source lines | 270 |
 | Owning package | [[Reference/Modules/learnloop/intent/_package|learnloop.intent]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `settle_answered_checks(vault: Any, repository: Any, *, clock: Clock | None=None) -> list[str]` ([source](../../../../../../src/learnloop/intent/checks.py), line 66) — Satisfy every pending check an attempt has answered.
-- `restoration_link(provenance: Mapping[str, Any]) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/intent/checks.py), line 88) — The way back to where it was studied, or None (rendered only when present).
-- `cold_followup_duty(repository: Any, practice_item_id: str, *, now: datetime) -> str | None` ([source](../../../../../../src/learnloop/intent/checks.py), line 123) — ``"cold_followup"`` when a due cold follow-up selects the item (the task submit answers and refuses help for), else None.
-- `served_check(vault: Any, repository: Any, practice_item_id: str, *, now: datetime, duty: str | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/intent/checks.py), line 162) — The practice view of ``practice_item_id`` when it is a due check now: cold only when the one eligibility decision says so at this serve (an exposure after the check was planned is read here).
-- `cold_followup_view(vault: Any, repository: Any, practice_item_id: str, *, now: datetime) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/intent/checks.py), line 194) — The practice view of a due cold follow-up served without a "Check once": the cold banner, the help ladder's header (choose, then take) and no locators until feedback, exactly as a check's cold view.
-- `answered_check(vault: Any, repository: Any, attempt_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/intent/checks.py), line 212) — The check an attempt answered (its feedback shows the restoration link), or None.
+- `settle_answered_checks(vault: Any, repository: Any, *, clock: Clock | None=None) -> list[str]` ([source](../../../../../../src/learnloop/intent/checks.py), line 73) — Satisfy every pending check an attempt has answered.
+- `restoration_link(provenance: Mapping[str, Any]) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/intent/checks.py), line 95) — The way back to where it was studied, or None (rendered only when present).
+- `cold_followup_duty(repository: Any, practice_item_id: str, *, now: datetime) -> str | None` ([source](../../../../../../src/learnloop/intent/checks.py), line 130) — ``"cold_followup"`` when a due cold follow-up selects the item (the task submit answers and refuses help for), else None.
+- `served_check(vault: Any, repository: Any, practice_item_id: str, *, now: datetime, duty: str | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/intent/checks.py), line 169) — The practice view of ``practice_item_id`` when it is a due check now: cold only when the one eligibility decision says so at this serve (an exposure after the check was planned is read here).
+- `cold_followup_view(vault: Any, repository: Any, practice_item_id: str, *, now: datetime) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/intent/checks.py), line 201) — The practice view of a due cold follow-up served without a "Check once": the cold banner, the help ladder's header (choose, then take) and no locators until feedback, exactly as a check's cold view.
+- `answered_check(vault: Any, repository: Any, attempt_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/intent/checks.py), line 219) — The check an attempt answered (its feedback shows the restoration link), or None.
 
 ### Module constants
 
@@ -67,11 +67,12 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `HELP_LADDER_HEADER` ([src/learnloop/intent/checks.py](../../../../../../src/learnloop/intent/checks.py), line 44)
 - `PLAN_LINE` ([src/learnloop/intent/checks.py](../../../../../../src/learnloop/intent/checks.py), line 46)
 - `PRACTICE_BANNER` ([src/learnloop/intent/checks.py](../../../../../../src/learnloop/intent/checks.py), line 49)
-- `MEASURED_BANNER` ([src/learnloop/intent/checks.py](../../../../../../src/learnloop/intent/checks.py), line 55)
-- `BEING_ANSWERED_BANNER` ([src/learnloop/intent/checks.py](../../../../../../src/learnloop/intent/checks.py), line 57)
-- `DUTY_COLD_FOLLOWUP` ([src/learnloop/intent/checks.py](../../../../../../src/learnloop/intent/checks.py), line 59)
-- `DUTY_DIAGNOSTIC` ([src/learnloop/intent/checks.py](../../../../../../src/learnloop/intent/checks.py), line 60)
-- `_COLD_FOLLOWUP_KINDS` ([src/learnloop/intent/checks.py](../../../../../../src/learnloop/intent/checks.py), line 63)
+- `LESSON_REPLY_PRACTICE_BANNER` ([src/learnloop/intent/checks.py](../../../../../../src/learnloop/intent/checks.py), line 56)
+- `MEASURED_BANNER` ([src/learnloop/intent/checks.py](../../../../../../src/learnloop/intent/checks.py), line 62)
+- `BEING_ANSWERED_BANNER` ([src/learnloop/intent/checks.py](../../../../../../src/learnloop/intent/checks.py), line 64)
+- `DUTY_COLD_FOLLOWUP` ([src/learnloop/intent/checks.py](../../../../../../src/learnloop/intent/checks.py), line 66)
+- `DUTY_DIAGNOSTIC` ([src/learnloop/intent/checks.py](../../../../../../src/learnloop/intent/checks.py), line 67)
+- `_COLD_FOLLOWUP_KINDS` ([src/learnloop/intent/checks.py](../../../../../../src/learnloop/intent/checks.py), line 70)
 
 ### Explicit exports
 
@@ -82,6 +83,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `DUTY_COLD_FOLLOWUP`
 - `DUTY_DIAGNOSTIC`
 - `HELP_LADDER_HEADER`
+- `LESSON_REPLY_PRACTICE_BANNER`
 - `MEASURED_BANNER`
 - `PLAN_LINE`
 - `PRACTICE_BANNER`
@@ -94,8 +96,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_measured_view(check: CheckState, *, duty: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/intent/checks.py), line 105) — A cold check served under the item's stricter duty, whose safeguards refuse help; the view promises none and offers no ladder header.
-- `_view(check: CheckState, *, cold: bool) -> dict[str, Any]` ([source](../../../../../../src/learnloop/intent/checks.py), line 134)
+- `_measured_view(check: CheckState, *, duty: str) -> dict[str, Any]` ([source](../../../../../../src/learnloop/intent/checks.py), line 112) — A cold check served under the item's stricter duty, whose safeguards refuse help; the view promises none and offers no ladder header.
+- `_view(check: CheckState, *, cold: bool) -> dict[str, Any]` ([source](../../../../../../src/learnloop/intent/checks.py), line 141)
 
 ## Who imports or calls it
 
@@ -107,7 +109,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop_sidecar/handlers/as_printed|learnloop_sidecar.handlers.as_printed]] — imports `cold_followup_duty`, `served_check`; statically calls `cold_followup_duty`, `served_check`
 - [[Reference/Modules/learnloop_sidecar/handlers/feedback|learnloop_sidecar.handlers.feedback]] — imports `answered_check`; statically calls `answered_check`
 - [[Reference/Modules/learnloop_sidecar/handlers/figures|learnloop_sidecar.handlers.figures]] — imports `cold_followup_view`, `served_check`; statically calls `cold_followup_view`, `served_check`
-- [[Reference/Modules/learnloop_sidecar/handlers/practice|learnloop_sidecar.handlers.practice]] — imports `DUTY_DIAGNOSTIC`, `cold_followup_view`, `served_check`; statically calls `cold_followup_view`, `served_check`
+- [[Reference/Modules/learnloop_sidecar/handlers/practice|learnloop_sidecar.handlers.practice]] — imports `DUTY_DIAGNOSTIC`, `LESSON_REPLY_PRACTICE_BANNER`, `PRACTICE_BANNER`, `cold_followup_view`, `served_check`; statically calls `cold_followup_view`, `served_check`
 - [[Reference/Modules/learnloop_sidecar/handlers/queue|learnloop_sidecar.handlers.queue]] — imports `settle_answered_checks`; statically calls `settle_answered_checks`
 - [[Reference/Modules/learnloop_sidecar/handlers/tutor_qa|learnloop_sidecar.handlers.tutor_qa]] — imports `cold_followup_duty`, `served_check`; statically calls `cold_followup_duty`, `served_check`
 
@@ -178,6 +180,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_f12_a_frozen_self_grade_answers_the_check`
   - `test_f12_a_repeated_self_grade_never_postpones`
   - `test_f12_an_unrelated_disclosure_still_holds`
+- [tests/test_lesson_reply_priming.py](../../../../../../tests/test_lesson_reply_priming.py) — direct import
+  - `test_the_check_once_banner_and_the_withdrawal_message_name_a_lesson_reply_only_when_sufficient_alone`
 - [tests/test_reader_ca1_as_printed.py](../../../../../../tests/test_reader_ca1_as_printed.py) — direct import
   - `test_a_card_written_from_a_photo_shows_the_photo_outside_a_check`
   - `test_an_unreadable_check_fails_closed`

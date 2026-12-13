@@ -21,8 +21,8 @@ source_paths:
   - "src/learnloop/config/schema.py"
   - "src/learnloop/daily_plan/lesson_offer.py"
   - "src/learnloop/db/stores/lessons.py"
+  - "src/learnloop/lesson_replies.py"
   - "src/learnloop/params/parameter_registry.py"
-  - "src/learnloop/router_objective/price.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/receipt"
@@ -94,6 +94,7 @@ None found by exact static reference scan.
 
 - `src/learnloop/daily_plan/lesson_offer.py`
 - `src/learnloop/db/stores/lessons.py`
+- `src/learnloop/lesson_replies.py`
 - `src/learnloop/router_objective/price.py`
 - `src/learnloop/teacher/open_lessons.py`
 
@@ -110,6 +111,7 @@ None found by exact static reference scan.
 
 ## Tests that define behavior
 
+- `tests/lesson_replies_helpers.py`
 - `tests/te3b_value_helpers.py`
 - `tests/teacher_te2log_migration_helpers.py`
 - `tests/test_lesson_steps_ls2_census.py`

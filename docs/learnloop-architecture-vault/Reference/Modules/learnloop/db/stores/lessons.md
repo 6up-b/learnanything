@@ -143,6 +143,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - [[Reference/Modules/learnloop/daily_plan/objective_inputs|learnloop.daily_plan.objective_inputs]] — imports `module`; statically calls `pending_delayed_checks`
 - [[Reference/Modules/learnloop/delayed_checks|learnloop.delayed_checks]] — imports `pending_delayed_checks`; statically calls `pending_delayed_checks`
 - [[Reference/Modules/learnloop/diagnosis/text_gaps/sources|learnloop.diagnosis.text_gaps.sources]] — imports `module`; statically calls `lesson`, `turns`
+- [[Reference/Modules/learnloop/lesson_replies|learnloop.lesson_replies]] — imports `module`; statically calls `lesson`, `turns`
 - [[Reference/Modules/learnloop/scheduling/lesson_delayed|learnloop.scheduling.lesson_delayed]] — imports `module`; statically calls `delayed_events`, `insert_delayed_event`
 - [[Reference/Modules/learnloop/scheduling/lesson_delayed_serve|learnloop.scheduling.lesson_delayed_serve]] — imports `module`; statically calls `latest_passing_screen`, `lesson`, `partial_retention_dues`, `receipt`
 - [[Reference/Modules/learnloop/teacher/actions|learnloop.teacher.actions]] — imports `module`; statically calls `receipt`
@@ -159,6 +160,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] — imports `module`; statically calls `append_turn`, `checks`, `close_lesson`, `episode_tables_present`, `episodes`, `insert_lesson`, `insert_partial_receipt`, `insert_plan`, `insert_receipt`, `lesson`, `next_seq`, `partial_receipts`, `plans`, `turns`
 - [[Reference/Modules/learnloop/teacher/summaries|learnloop.teacher.summaries]] — imports `module`; statically calls `lesson`
 - [[Reference/Modules/learnloop/teacher/te2|learnloop.teacher.te2]] — imports `module`; statically calls `lessons_on`, `plans`
+- [[Reference/Modules/learnloop_sidecar/lesson_reply_line|learnloop_sidecar.lesson_reply_line]] — imports `module`; statically calls `lesson`
 
 ## Dependencies
 
@@ -180,12 +182,13 @@ Use this module in context through:
 - [[Inspect Persistent State]]
 - [[Doctor Migrations and Recovery]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/attempts/cold_outcomes|learnloop.attempts.cold_outcomes]], [[Reference/Modules/learnloop/attempts/delayed_check_exposure|learnloop.attempts.delayed_check_exposure]], [[Reference/Modules/learnloop/daily_plan/check_delivery|learnloop.daily_plan.check_delivery]], [[Reference/Modules/learnloop/daily_plan/objective_inputs|learnloop.daily_plan.objective_inputs]], [[Reference/Modules/learnloop/delayed_checks|learnloop.delayed_checks]] and 17 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/attempts/cold_outcomes|learnloop.attempts.cold_outcomes]], [[Reference/Modules/learnloop/attempts/delayed_check_exposure|learnloop.attempts.delayed_check_exposure]], [[Reference/Modules/learnloop/daily_plan/check_delivery|learnloop.daily_plan.check_delivery]], [[Reference/Modules/learnloop/daily_plan/objective_inputs|learnloop.daily_plan.objective_inputs]], [[Reference/Modules/learnloop/delayed_checks|learnloop.delayed_checks]] and 19 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
 ## Tests that define behavior
 
+- [tests/lesson_replies_helpers.py](../../../../../../../tests/lesson_replies_helpers.py) — direct import
 - [tests/lesson_steps_ls3_helpers.py](../../../../../../../tests/lesson_steps_ls3_helpers.py) — direct import
 - [tests/lesson_steps_ls4_helpers.py](../../../../../../../tests/lesson_steps_ls4_helpers.py) — direct import
 - [tests/protection_matrix_helpers.py](../../../../../../../tests/protection_matrix_helpers.py) — direct import
@@ -203,6 +206,12 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_lesson_partial_receipts_migration.py](../../../../../../../tests/test_lesson_partial_receipts_migration.py) — direct import
   - `test_a_partial_receipt_is_append_only_and_one_per_turn`
   - `test_a_screen_at_serve_is_append_only_one_per_turn_and_the_latest_pass_is_read`
+- [tests/test_lesson_replies.py](../../../../../../../tests/test_lesson_replies.py) — direct import
+  - `test_an_older_lesson_is_judged_through_its_accepted_turns_capabilities`
+- [tests/test_lesson_reply_priming.py](../../../../../../../tests/test_lesson_reply_priming.py) — direct import
+  - `test_a_refusal_on_a_reply_the_learner_had_opened_keeps_todays_words`
+  - `test_another_lessons_unopened_check_on_the_topic_decides_a_retaught_exposure`
+  - `test_rows_arriving_during_grading_never_change_what_the_door_recorded`
 - [tests/test_lesson_steps_ls1.py](../../../../../../../tests/test_lesson_steps_ls1.py) — direct import
   - `test_ls1_3_a_close_by_another_process_during_the_recap_is_not_closed_twice`
   - `test_ls1_3_a_partial_receipt_committed_during_the_recap_is_not_committed_again`

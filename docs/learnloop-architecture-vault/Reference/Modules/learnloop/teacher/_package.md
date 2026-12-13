@@ -83,7 +83,7 @@ For system intent, use [[Architecture Overview]].
 | [[Reference/Modules/learnloop/teacher/checks|learnloop.teacher.checks]] | [[Reference/Modules/learnloop/teacher/checks#^module-purpose|purpose]] | `ACTIVE` | 2 | 19 |
 | [[Reference/Modules/learnloop/teacher/cold_report|learnloop.teacher.cold_report]] | [[Reference/Modules/learnloop/teacher/cold_report#^module-purpose|purpose]] | `ACTIVE` | 1 | 2 |
 | [[Reference/Modules/learnloop/teacher/compaction|learnloop.teacher.compaction]] | [[Reference/Modules/learnloop/teacher/compaction#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
-| [[Reference/Modules/learnloop/teacher/contracts|learnloop.teacher.contracts]] | [[Reference/Modules/learnloop/teacher/contracts#^module-purpose|purpose]] | `ACTIVE` | 9 | 8 |
+| [[Reference/Modules/learnloop/teacher/contracts|learnloop.teacher.contracts]] | [[Reference/Modules/learnloop/teacher/contracts#^module-purpose|purpose]] | `ACTIVE` | 9 | 9 |
 | [[Reference/Modules/learnloop/teacher/delayed|learnloop.teacher.delayed]] | [[Reference/Modules/learnloop/teacher/delayed#^module-purpose|purpose]] | `ACTIVE` | 5 | 7 |
 | [[Reference/Modules/learnloop/teacher/delayed_drain|learnloop.teacher.delayed_drain]] | [[Reference/Modules/learnloop/teacher/delayed_drain#^module-purpose|purpose]] | `ACTIVE` | 2 | 2 |
 | [[Reference/Modules/learnloop/teacher/delayed_draw|learnloop.teacher.delayed_draw]] | [[Reference/Modules/learnloop/teacher/delayed_draw#^module-purpose|purpose]] | `ACTIVE` | 2 | 1 |
@@ -101,9 +101,9 @@ For system intent, use [[Architecture Overview]].
 | [[Reference/Modules/learnloop/teacher/notes|learnloop.teacher.notes]] | [[Reference/Modules/learnloop/teacher/notes#^module-purpose|purpose]] | `ACTIVE` | 2 | 1 |
 | [[Reference/Modules/learnloop/teacher/open_lessons|learnloop.teacher.open_lessons]] | [[Reference/Modules/learnloop/teacher/open_lessons#^module-purpose|purpose]] | `ACTIVE` | 3 | 8 |
 | [[Reference/Modules/learnloop/teacher/paid_work|learnloop.teacher.paid_work]] | [[Reference/Modules/learnloop/teacher/paid_work#^module-purpose|purpose]] | `ACTIVE` | 2 | 1 |
-| [[Reference/Modules/learnloop/teacher/probes|learnloop.teacher.probes]] | [[Reference/Modules/learnloop/teacher/probes#^module-purpose|purpose]] | `ACTIVE` | 6 | 14 |
+| [[Reference/Modules/learnloop/teacher/probes|learnloop.teacher.probes]] | [[Reference/Modules/learnloop/teacher/probes#^module-purpose|purpose]] | `ACTIVE` | 6 | 15 |
 | [[Reference/Modules/learnloop/teacher/report|learnloop.teacher.report]] | [[Reference/Modules/learnloop/teacher/report#^module-purpose|purpose]] | `ACTIVE` | 1 | 4 |
-| [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] | [[Reference/Modules/learnloop/teacher/service#^module-purpose|purpose]] | `ACTIVE` | 4 | 87 |
+| [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] | [[Reference/Modules/learnloop/teacher/service#^module-purpose|purpose]] | `ACTIVE` | 4 | 88 |
 | [[Reference/Modules/learnloop/teacher/step_lock|learnloop.teacher.step_lock]] | [[Reference/Modules/learnloop/teacher/step_lock#^module-purpose|purpose]] | `ACTIVE` | 8 | 9 |
 | [[Reference/Modules/learnloop/teacher/summaries|learnloop.teacher.summaries]] | [[Reference/Modules/learnloop/teacher/summaries#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
 | [[Reference/Modules/learnloop/teacher/te2|learnloop.teacher.te2]] | [[Reference/Modules/learnloop/teacher/te2#^module-purpose|purpose]] | `ACTIVE` | 4 | 9 |
@@ -114,7 +114,7 @@ For system intent, use [[Architecture Overview]].
 
 ### This package imports
 
-- [[Reference/Modules/learnloop/_package|learnloop]] — 45 static module edges
+- [[Reference/Modules/learnloop/_package|learnloop]] — 47 static module edges
 - [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 33 static module edges
 - [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] — 21 static module edges
 - [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] — 13 static module edges
@@ -162,7 +162,7 @@ flowchart LR
     n_learnloop_scheduling["learnloop.scheduling"]
     n_learnloop_sidecar_handlers["learnloop_sidecar.handlers"]
     n_learnloop_figures["learnloop.figures"]
-    center -->|45| n_learnloop
+    center -->|47| n_learnloop
     center -->|33| n_learnloop_db_stores
     center -->|21| n_learnloop_attempts
     center -->|13| n_learnloop_ai

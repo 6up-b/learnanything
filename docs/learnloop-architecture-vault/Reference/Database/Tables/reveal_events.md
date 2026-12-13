@@ -24,11 +24,11 @@ source_paths:
   - "src/learnloop/attempts/cold_outcomes.py"
   - "src/learnloop/attempts/coldness_receipt.py"
   - "src/learnloop/attempts/facts.py"
+  - "src/learnloop/attempts/delayed_check_exposure.py"
   - "src/learnloop/attempts/reveal_ledger.py"
   - "src/learnloop/diagnosis/quick_check.py"
   - "src/learnloop/diagnosis/remediation.py"
   - "src/learnloop/intent/inline_administration.py"
-  - "src/learnloop/scheduling/scheduler.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/raw-ledger"
@@ -121,6 +121,7 @@ Database triggers:
 
 ### Upstream callers of the repository access surface
 
+- `src/learnloop/attempts/delayed_check_exposure.py`
 - `src/learnloop/attempts/reveal_ledger.py`
 - `src/learnloop/diagnosis/quick_check.py`
 - `src/learnloop/diagnosis/remediation.py`

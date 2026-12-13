@@ -1,0 +1,191 @@
+---
+title: "learnloop.attempts.lesson_priming"
+type: "module-reference"
+status: "current"
+refactor_status: "ACTIVE"
+version: "1.0.0"
+source_path: "src/learnloop/attempts/lesson_priming.py"
+source_paths:
+  - "src/learnloop/attempts/lesson_priming.py"
+generated: true
+generated_at: "2026-11-02"
+package: "learnloop.attempts"
+layer: "domain"
+concepts:
+  - "Learning System"
+workflows:
+  - "Process Model Output"
+  - "Inspect Persistent State"
+aliases:
+  - "learnloop.attempts.lesson_priming module"
+  - "src/learnloop/attempts/lesson_priming.py"
+tags:
+  - "docs/module"
+  - "architecture/reference"
+  - "refactor/active"
+  - "layer/domain"
+  - "package/learnloop-attempts"
+---
+
+# `learnloop.attempts.lesson_priming`
+
+> [!info] Generated source reference
+> Facts in this note are generated from the Python AST and repository tests, at the commit in [[Reference/_generated|Generated Reference Provenance]]. Purpose and change guidance are conservative inferences from those facts. Regenerate with `.venv/bin/python docs/learnloop-architecture-vault/_scripts/module_generate.py`; do not hand-edit generated sections.
+
+Up: [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] · Root: [[Module Catalog]] · Jump to [[#Public API|API]], [[#Who imports or calls it|callers]], [[#Tests that define behavior|tests]], or [[#Modification guidance|change guidance]].
+
+## Why this module exists
+
+`learnloop.attempts.lesson_priming` exists within [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] to own the behavior summarized by its module contract: Whether lesson replies the learner had not opened decided an answer's priming: recorded when it happens.
+
+The authoritative system-level explanation remains in [[Learning System]]; this note records where this source module participates rather than restating those concepts.
+
+^module-purpose
+
+## Source facts
+
+| Fact | Value |
+|---|---|
+| Source | [src/learnloop/attempts/lesson_priming.py](../../../../../../src/learnloop/attempts/lesson_priming.py) |
+| Source lines | 262 |
+| Owning package | [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] |
+| Architecture layer | `domain` |
+| Refactor status | `ACTIVE` |
+
+## Public API
+
+- `class PrimingFact` ([source](../../../../../../src/learnloop/attempts/lesson_priming.py), line 54) — What a route's priming owed to lesson replies the learner had not opened.
+  - `payload(self) -> dict[str, Any]` (line 60; public)
+  - `from_payload(cls, value: Any) -> PrimingFact | None` (line 64; public)
+- `primed(inputs: serve_eligibility.EligibilityInputs) -> bool` ([source](../../../../../../src/learnloop/attempts/lesson_priming.py), line 84)
+- `without(inputs: serve_eligibility.EligibilityInputs, ids: Iterable[str]) -> serve_eligibility.EligibilityInputs` ([source](../../../../../../src/learnloop/attempts/lesson_priming.py), line 88) — The same inputs without the rows named.
+- `decided_by(inputs: serve_eligibility.EligibilityInputs, unopened_ids: Iterable[str]) -> bool` ([source](../../../../../../src/learnloop/attempts/lesson_priming.py), line 96) — Primed on ``inputs``, and not primed on the same inputs without the rows in ``unopened_ids``.
+- `sufficient(rows: Iterable[Any], unopened_ids: Iterable[str]) -> bool` ([source](../../../../../../src/learnloop/attempts/lesson_priming.py), line 103) — The rows named in ``unopened_ids`` alone reach the priming threshold.
+- `class Unopened` ([source](../../../../../../src/learnloop/attempts/lesson_priming.py), line 112) — The lesson rows among some counted rows that were not opened as of an instant.
+- `unopened_rows(rows: Iterable[Any], openings: Mapping[str, LR.Opening], at: Any) -> Unopened` ([source](../../../../../../src/learnloop/attempts/lesson_priming.py), line 121) — Which of ``rows`` (ledger rows or verdict stand-ins) are a lesson's display not opened as of ``at``.
+- `lessons_in(rows: Iterable[Any]) -> set[str]` ([source](../../../../../../src/learnloop/attempts/lesson_priming.py), line 141)
+- `door_fact(inputs: serve_eligibility.EligibilityInputs, exposure: serve_eligibility.SubmitExposure, openings: Mapping[str, LR.Opening]) -> PrimingFact` ([source](../../../../../../src/learnloop/attempts/lesson_priming.py), line 145) — The fact for a priming submit's rule decided on ``inputs`` (whose reading is ``exposure``).
+- `read_openings(repository: Any, lesson_ids: Iterable[str], at: Any) -> dict[str, LR.Opening]` ([source](../../../../../../src/learnloop/attempts/lesson_priming.py), line 161)
+- `at_door(repository: Any, inputs: serve_eligibility.EligibilityInputs, exposure: serve_eligibility.SubmitExposure) -> PrimingFact` ([source](../../../../../../src/learnloop/attempts/lesson_priming.py), line 169) — :func:`door_fact` with the openings read now.
+- `refusal_decided(repository: Any, inputs: serve_eligibility.EligibilityInputs) -> bool` ([source](../../../../../../src/learnloop/attempts/lesson_priming.py), line 180) — Whether a refusal decided on ``inputs`` was decided by unopened lesson replies (its words name that cause).
+- `sufficient_alone(repository: Any, inputs: serve_eligibility.EligibilityInputs) -> tuple[str, ...]` ([source](../../../../../../src/learnloop/attempts/lesson_priming.py), line 193) — For a screen shown before the answer: the lessons whose replies, not opened as of ``inputs.at``, are enough on their own to make an answer on the item count as practice (their rows in submit's window, summed); empty when they are not.
+- `payload_facts(draft: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/lesson_priming.py), line 211) — The attempt's debug payload keys for what primed it (none where nothing was recorded, so every other payload is unchanged).
+- `replayed_facts(payload: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/lesson_priming.py), line 227) — The replay draft's priming facts, read back from the recorded payload verbatim (never re-derived).
+- `recorded_lesson_reply_primed(payload: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/attempts/lesson_priming.py), line 238) — Whether the attempt's recorded facts say lesson replies not opened decided its priming: every route recorded says ``decided`` (an answer primed by both routes needs both), and at least one was recorded.
+- `evaluate_quietly(read: Callable[[], PrimingFact], *, what: str) -> PrimingFact` ([source](../../../../../../src/learnloop/attempts/lesson_priming.py), line 247) — ``read()``, or ``unknown`` when it fails (logged): a fact about a decision never fails the answer.
+
+### Module constants
+
+- `LOG` ([src/learnloop/attempts/lesson_priming.py](../../../../../../src/learnloop/attempts/lesson_priming.py), line 39)
+- `DECIDED` ([src/learnloop/attempts/lesson_priming.py](../../../../../../src/learnloop/attempts/lesson_priming.py), line 41)
+- `NOT_DECIDED` ([src/learnloop/attempts/lesson_priming.py](../../../../../../src/learnloop/attempts/lesson_priming.py), line 42)
+- `UNKNOWN` ([src/learnloop/attempts/lesson_priming.py](../../../../../../src/learnloop/attempts/lesson_priming.py), line 43)
+- `OUTCOMES` ([src/learnloop/attempts/lesson_priming.py](../../../../../../src/learnloop/attempts/lesson_priming.py), line 44)
+- `COUNTED_IDS_KEY` ([src/learnloop/attempts/lesson_priming.py](../../../../../../src/learnloop/attempts/lesson_priming.py), line 47)
+- `DOOR_KEY` ([src/learnloop/attempts/lesson_priming.py](../../../../../../src/learnloop/attempts/lesson_priming.py), line 48)
+- `READ_AT_KEY` ([src/learnloop/attempts/lesson_priming.py](../../../../../../src/learnloop/attempts/lesson_priming.py), line 49)
+- `DELAYED_KEY` ([src/learnloop/attempts/lesson_priming.py](../../../../../../src/learnloop/attempts/lesson_priming.py), line 50)
+- `UNKNOWN_FACT` ([src/learnloop/attempts/lesson_priming.py](../../../../../../src/learnloop/attempts/lesson_priming.py), line 70)
+
+### Explicit exports
+
+`__all__` declares:
+
+- `COUNTED_IDS_KEY`
+- `DECIDED`
+- `DELAYED_KEY`
+- `DOOR_KEY`
+- `NOT_DECIDED`
+- `OUTCOMES`
+- `PrimingFact`
+- `READ_AT_KEY`
+- `UNKNOWN`
+- `UNKNOWN_FACT`
+- `Unopened`
+- `at_door`
+- `decided_by`
+- `door_fact`
+- `evaluate_quietly`
+- `lessons_in`
+- `payload_facts`
+- `primed`
+- `read_openings`
+- `recorded_lesson_reply_primed`
+- `refusal_decided`
+- `replayed_facts`
+- `sufficient`
+- `sufficient_alone`
+- `unopened_rows`
+- `without`
+
+## Internal implementation anchors
+
+- `_row_id(row: Any) -> str` ([source](../../../../../../src/learnloop/attempts/lesson_priming.py), line 76)
+- `_row_field(row: Any, name: str) -> Any` ([source](../../../../../../src/learnloop/attempts/lesson_priming.py), line 80)
+
+## Who imports or calls it
+
+> [!note] Static evidence boundary
+> “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
+
+- [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] — imports `PrimingFact`, `module`; statically calls `at_door`, `evaluate_quietly`, `payload_facts`, `refusal_decided`, `replayed_facts`
+- [[Reference/Modules/learnloop/attempts/delayed_check_exposure|learnloop.attempts.delayed_check_exposure]] — imports `module`; statically calls `PrimingFact`, `lessons_in`, `unopened_rows`
+- [[Reference/Modules/learnloop_sidecar/handlers/serializers|learnloop_sidecar.handlers.serializers]] — imports `recorded_lesson_reply_primed`; statically calls `recorded_lesson_reply_primed`
+- [[Reference/Modules/learnloop_sidecar/lesson_reply_line|learnloop_sidecar.lesson_reply_line]] — imports `module`; statically calls `sufficient_alone`
+
+## Dependencies
+
+### LearnLoop dependencies
+
+- [[Reference/Modules/learnloop/lesson_replies|learnloop.lesson_replies]] — imports `module`; calls `lesson_of`, `opening`
+- [[Reference/Modules/learnloop/serve_eligibility|learnloop.serve_eligibility]] — imports `module`; calls `submit_exposure`
+
+### Platform and third-party dependencies
+
+- Standard library: `__future__`, `collections`, `dataclasses`, `logging`, `math`, `typing`
+- Third party: none imported directly
+
+## Larger workflow participation
+
+Use this module in context through:
+
+- [[Process Model Output]]
+- [[Inspect Persistent State]]
+
+Static participation evidence comes from [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]], [[Reference/Modules/learnloop/attempts/delayed_check_exposure|learnloop.attempts.delayed_check_exposure]], [[Reference/Modules/learnloop_sidecar/handlers/serializers|learnloop_sidecar.handlers.serializers]], [[Reference/Modules/learnloop_sidecar/lesson_reply_line|learnloop_sidecar.lesson_reply_line]].
+
+The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
+
+## Tests that define behavior
+
+- [tests/test_lesson_reply_priming.py](../../../../../../tests/test_lesson_reply_priming.py) — direct import
+  - `test_a_delayed_answer_found_exposed_by_an_unopened_reply_on_a_sibling_item_is_recorded_decided`
+  - `test_a_draft_the_learner_primed_records_nothing`
+  - `test_a_failed_opening_read_records_unknown_and_the_answer_is_still_recorded`
+  - `test_a_lesson_that_records_no_intervals_is_unknown_unless_the_rest_already_decided_it`
+  - `test_a_reply_opened_before_the_answer_decides_nothing`
+  - `test_an_answer_nothing_primed_keeps_its_payload_unchanged`
+  - `test_an_answer_on_a_check_an_earlier_event_ended_records_unknown`
+  - `test_an_answer_primed_by_both_routes_counts_only_when_both_are_decided`
+  - `test_an_opened_sibling_reply_records_the_delayed_priming_not_decided`
+  - `test_another_lessons_unopened_check_on_the_topic_decides_a_retaught_exposure`
+  - `test_priming_that_holds_without_them_is_recorded_not_decided`
+  - `test_priming_that_unopened_rows_alone_tipped_is_recorded_decided`
+  - `test_replay_carries_the_recorded_priming_facts_verbatim`
+  - `test_rows_arriving_during_grading_never_change_what_the_door_recorded`
+  - `test_the_committing_lessons_display_on_the_checks_own_item_counts_and_its_topic_displays_do_not`
+  - `test_the_counterfactual_keeps_a_separately_sufficient_verdict_and_routine_coverage`
+  - `test_the_door_records_the_counted_ids_and_the_application_keeps_them_when_the_door_primed`
+
+## Modification guidance
+
+- Change lesson priming policy here when attempts owns the invariant; expose cross-domain use through public names and avoid new private or function-local dependency edges.
+- Run the directly importing tests below, then the architecture/import-linter checks when imports or public ownership change.
+- Treat `__all__` as an intentional compatibility surface and update consumers and documentation when it changes.
+
+### Regeneration and review checklist
+
+1. Modify [src/learnloop/attempts/lesson_priming.py](../../../../../../src/learnloop/attempts/lesson_priming.py) and its owning tests.
+2. Regenerate [[Module Catalog]] so imports, symbols, source provenance, and test anchors remain current.
+3. Run `.venv/bin/python docs/learnloop-architecture-vault/_scripts/module_validate.py`.
+4. If ownership or workflow behavior changed, update the linked canonical concept or workflow note—not a duplicate explanation here.

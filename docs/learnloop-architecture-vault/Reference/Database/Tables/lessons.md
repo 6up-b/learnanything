@@ -129,6 +129,7 @@ None found by exact static reference scan.
 
 - `tests/check_credit_report_helpers.py`
 - `tests/conftest.py`
+- `tests/lesson_replies_helpers.py`
 - `tests/lesson_steps_ls3_helpers.py`
 - `tests/lesson_steps_ls4_helpers.py`
 - `tests/protection_matrix_helpers.py`
@@ -146,7 +147,6 @@ None found by exact static reference scan.
 - `tests/test_check_view_veil.py`
 - `tests/test_difficulty_kinds_apart.py`
 - `tests/test_ep2_route_requests.py`
-- `tests/test_figures_prefetch_review_fixes.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

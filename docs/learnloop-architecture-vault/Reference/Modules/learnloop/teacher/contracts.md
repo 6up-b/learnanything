@@ -47,30 +47,30 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/teacher/contracts.py](../../../../../../src/learnloop/teacher/contracts.py) |
-| Source lines | 178 |
+| Source lines | 172 |
 | Owning package | [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `capabilities(*, visuals: bool, episodes: bool, probes: bool) -> Capabilities` ([source](../../../../../../src/learnloop/teacher/contracts.py), line 60)
-- `lesson_capabilities(lesson: Mapping[str, Any], turns: Sequence[Mapping[str, Any]]) -> Capabilities` ([source](../../../../../../src/learnloop/teacher/contracts.py), line 71)
-- `class ReadSource(ActionRequestTE2VisualsEpisodesV1)` ([source](../../../../../../src/learnloop/teacher/contracts.py), line 83)
-- `class FindSources(ActionRequestTE2VisualsEpisodesV1)` ([source](../../../../../../src/learnloop/teacher/contracts.py), line 87)
-- `class FindPractice(ActionRequestTE2VisualsEpisodesV1)` ([source](../../../../../../src/learnloop/teacher/contracts.py), line 91)
-- `class ReadHistory(ActionRequestTE2VisualsEpisodesV1)` ([source](../../../../../../src/learnloop/teacher/contracts.py), line 95)
-- `class ReadNote(ActionRequestTE2VisualsEpisodesV1)` ([source](../../../../../../src/learnloop/teacher/contracts.py), line 99)
-- `class WritePlan(ActionRequestTE2VisualsEpisodesV1)` ([source](../../../../../../src/learnloop/teacher/contracts.py), line 103)
-- `class Forecast(ActionRequestTE2VisualsEpisodesV1)` ([source](../../../../../../src/learnloop/teacher/contracts.py), line 107)
-- `class Close(ActionRequestTE2VisualsEpisodesV1)` ([source](../../../../../../src/learnloop/teacher/contracts.py), line 111)
-- `class NoteDetour(ActionRequestTE2VisualsEpisodesV1)` ([source](../../../../../../src/learnloop/teacher/contracts.py), line 115)
-- `class ServeProbe(ActionRequestTE2VisualsEpisodesV1)` ([source](../../../../../../src/learnloop/teacher/contracts.py), line 119)
-- `class ProposeGap(ActionRequestTE2VisualsEpisodesV1)` ([source](../../../../../../src/learnloop/teacher/contracts.py), line 123)
-- `class CreateGoalLo(WireModel)` ([source](../../../../../../src/learnloop/teacher/contracts.py), line 127) — Offer a topic for a phrase the learner wants to study.
-- `class TeacherTurnV2(TeacherTurnVisualsV1)` ([source](../../../../../../src/learnloop/teacher/contracts.py), line 143) — The execution contract shared by live turns and interrupted turns.
-  - `admitted(self, info: ValidationInfo) -> 'TeacherTurnV2'` (line 149; public)
-- `parse_turn(data: Mapping[str, Any], allowed: Capabilities) -> TeacherTurnV2` ([source](../../../../../../src/learnloop/teacher/contracts.py), line 172)
+- `capabilities(*, visuals: bool, episodes: bool, probes: bool) -> Capabilities` ([source](../../../../../../src/learnloop/teacher/contracts.py), line 61)
+- `lesson_capabilities(lesson: Mapping[str, Any], turns: Sequence[Mapping[str, Any]]) -> Capabilities` ([source](../../../../../../src/learnloop/teacher/contracts.py), line 72)
+- `class ReadSource(ActionRequestTE2VisualsEpisodesV1)` ([source](../../../../../../src/learnloop/teacher/contracts.py), line 77)
+- `class FindSources(ActionRequestTE2VisualsEpisodesV1)` ([source](../../../../../../src/learnloop/teacher/contracts.py), line 81)
+- `class FindPractice(ActionRequestTE2VisualsEpisodesV1)` ([source](../../../../../../src/learnloop/teacher/contracts.py), line 85)
+- `class ReadHistory(ActionRequestTE2VisualsEpisodesV1)` ([source](../../../../../../src/learnloop/teacher/contracts.py), line 89)
+- `class ReadNote(ActionRequestTE2VisualsEpisodesV1)` ([source](../../../../../../src/learnloop/teacher/contracts.py), line 93)
+- `class WritePlan(ActionRequestTE2VisualsEpisodesV1)` ([source](../../../../../../src/learnloop/teacher/contracts.py), line 97)
+- `class Forecast(ActionRequestTE2VisualsEpisodesV1)` ([source](../../../../../../src/learnloop/teacher/contracts.py), line 101)
+- `class Close(ActionRequestTE2VisualsEpisodesV1)` ([source](../../../../../../src/learnloop/teacher/contracts.py), line 105)
+- `class NoteDetour(ActionRequestTE2VisualsEpisodesV1)` ([source](../../../../../../src/learnloop/teacher/contracts.py), line 109)
+- `class ServeProbe(ActionRequestTE2VisualsEpisodesV1)` ([source](../../../../../../src/learnloop/teacher/contracts.py), line 113)
+- `class ProposeGap(ActionRequestTE2VisualsEpisodesV1)` ([source](../../../../../../src/learnloop/teacher/contracts.py), line 117)
+- `class CreateGoalLo(WireModel)` ([source](../../../../../../src/learnloop/teacher/contracts.py), line 121) — Offer a topic for a phrase the learner wants to study.
+- `class TeacherTurnV2(TeacherTurnVisualsV1)` ([source](../../../../../../src/learnloop/teacher/contracts.py), line 137) — The execution contract shared by live turns and interrupted turns.
+  - `admitted(self, info: ValidationInfo) -> 'TeacherTurnV2'` (line 143; public)
+- `parse_turn(data: Mapping[str, Any], allowed: Capabilities) -> TeacherTurnV2` ([source](../../../../../../src/learnloop/teacher/contracts.py), line 166)
 
 ### Explicit exports
 
@@ -110,6 +110,7 @@ No private top-level function or class definition is declared in this file.
 ### LearnLoop dependencies
 
 - [[Reference/Modules/learnloop/ai/schemas|learnloop.ai.schemas]] — imports `WireModel`
+- [[Reference/Modules/learnloop/lesson_replies|learnloop.lesson_replies]] — imports `module`; calls `lesson_capabilities`
 - [[Reference/Modules/learnloop/teacher/legacy_turns|learnloop.teacher.legacy_turns]] — imports `ACTIONS`, `ActionRequestEpisodesV1`, `ActionRequestTE2EpisodesV1`, `ActionRequestTE2V1`, `ActionRequestTE2VisualsEpisodesV1`, `ActionRequestTE2VisualsV1`, `ActionRequestV1`, `ActionRequestVisualsEpisodesV1`, `ActionRequestVisualsV1`, `BRIEF_VERSION`, `CLOSE_REASONS`, `CheckV1`, `CriterionV1`, `DETOUR_REPAIRS`, `EPISODE_ACTIONS`, `FORECAST_KINDS`, `GAP_KINDS`, `MAX_READINGS`, `PROMPT_VERSION`, `PlanNodeEpisodesV1`, `PlanNodeV1`, `PlanNodeVisualsEpisodesV1`, `PlanNodeVisualsV1`, `PlannedVisualV1`, `PredictionV1`, `READ_ACTIONS`, `RECEIPT_VERSION`, `TE2_ACTIONS`, `TEACHER_CLOSE_REASONS`, `TURN_VERSION`, `TeacherTurnEpisodesV1`, `TeacherTurnTE2EpisodesV1`, `TeacherTurnTE2V1`, `TeacherTurnTE2VisualsEpisodesV1`, `TeacherTurnTE2VisualsV1`, `TeacherTurnV1`, `TeacherTurnVisualsEpisodesV1`, `TeacherTurnVisualsV1`, `TeacherVisualV1`, `VISUAL_ANCHORS`, `__all__`
 
 ### Platform and third-party dependencies
@@ -132,6 +133,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 - [tests/identity_pins_helpers.py](../../../../../../tests/identity_pins_helpers.py) — direct import
 - [tests/teacher_fakes.py](../../../../../../tests/teacher_fakes.py) — direct import
+- [tests/test_lesson_replies.py](../../../../../../tests/test_lesson_replies.py) — direct import
+  - `test_an_older_lesson_is_judged_through_its_accepted_turns_capabilities`
 - [tests/test_reader_rw5d_p4b_teacher_visuals.py](../../../../../../tests/test_reader_rw5d_p4b_teacher_visuals.py) — direct import
   - `test_switch_off_keeps_the_lessons_prompt_and_turn_schema_without_the_visuals_paragraph`
 - [tests/test_teacher_structured_contracts.py](../../../../../../tests/test_teacher_structured_contracts.py) — direct import

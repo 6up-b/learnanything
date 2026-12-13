@@ -182,6 +182,7 @@ No test imports this module directly. These tests exercise a direct production c
 
 - [tests/identity_pins_helpers.py](../../../../../../tests/identity_pins_helpers.py) — imports consumer [[Reference/Modules/learnloop/teacher/contracts|learnloop.teacher.contracts]]
 - [tests/teacher_fakes.py](../../../../../../tests/teacher_fakes.py) — imports consumer [[Reference/Modules/learnloop/teacher/contracts|learnloop.teacher.contracts]]
+- [tests/test_lesson_replies.py](../../../../../../tests/test_lesson_replies.py) — imports consumer [[Reference/Modules/learnloop/teacher/contracts|learnloop.teacher.contracts]]
 - [tests/test_reader_rw5d_p4b_teacher_visuals.py](../../../../../../tests/test_reader_rw5d_p4b_teacher_visuals.py) — imports consumer [[Reference/Modules/learnloop/teacher/contracts|learnloop.teacher.contracts]]
 - [tests/test_teacher_structured_contracts.py](../../../../../../tests/test_teacher_structured_contracts.py) — imports consumer [[Reference/Modules/learnloop/teacher/contracts|learnloop.teacher.contracts]]
 - [tests/test_teacher_te2log_episodes.py](../../../../../../tests/test_teacher_te2log_episodes.py) — imports consumer [[Reference/Modules/learnloop/teacher/contracts|learnloop.teacher.contracts]]
