@@ -1,4 +1,4 @@
-"""An append's new coverage applies by itself (owner, KX4, 2026-12-07; refactor bug K2-6).
+"""An append's new coverage applies by itself.
 
 An append's newly created concepts, facets, learning objects and their questions apply when they pass the gates and
 everything they depend on applies with them; restructures, merges into registered facets, notation mappings, conflicts
@@ -300,7 +300,7 @@ def test_with_apply_off_new_coverage_waits_with_the_lanes_reason(tmp_path):
     assert {alt["lost_by"] for alt in record.alternatives} == {"apply_not_requested"}
 
 
-# -- the automatic build: the card, Undo, and the next chapter (K2-6) -------------------------------------------
+# -- the automatic build: the card, Undo, and the next chapter --------------------------------------------------
 
 
 def _coverage_services(sent=None):
@@ -455,11 +455,11 @@ def test_undo_treats_an_appends_auto_applied_coverage_as_it_treats_a_first_build
     assert source_status_line(repo, after, source_id)["text"] == "Questions for this book were taken back out"
 
 
-# -- under the vault lock: one snapshot, the gate again, the registry again (second review) -----------------
+# -- under the vault lock: one snapshot, the gate again, the registry again ---------------------------------
 
 
 def test_a_learner_edit_made_while_the_append_waited_is_judged_as_compiled(tmp_path, monkeypatch):
-    """Review 2, finding 3: the learner edits the waiting concept create to an existing id while the append waits
+    """The learner edits the waiting concept create to an existing id while the append waits
     for the lock; the edited row is what would be compiled, so it is what is judged: it waits, the existing concept
     untouched."""
 
@@ -506,7 +506,7 @@ class _GateClosingAfter:
 
 
 def test_an_undo_while_the_append_waited_for_the_lock_keeps_everything_out(tmp_path):
-    """Review 2, finding 4: the gate is read again under the lock; an Undo in between applies nothing."""
+    """The gate is read again under the lock; an Undo in between applies nothing."""
 
     root, repo = _bootstrap_and_add(tmp_path, add_role="primary_textbook")
     before, evidence = _registered(root), _evidence(repo)
@@ -525,7 +525,7 @@ def test_an_undo_while_the_append_waited_for_the_lock_keeps_everything_out(tmp_p
 
 
 def test_an_undo_before_the_routine_link_fallback_keeps_the_links_out_too(tmp_path, monkeypatch):
-    """Review 2, finding 4: when the acceptance refuses the new coverage, the gate is read again before the routine
+    """When the acceptance refuses the new coverage, the gate is read again before the routine
     links apply alone."""
 
     from learnloop.content.proposals import patches
@@ -554,7 +554,7 @@ def test_an_undo_before_the_routine_link_fallback_keeps_the_links_out_too(tmp_pa
 
 
 def test_a_facet_registered_by_another_build_meanwhile_holds_the_new_facets(tmp_path):
-    """Review 2, finding 8: the duplicate and mint checks read the registry as it was at synthesis; another build
+    """The duplicate and mint checks read the registry as it was at synthesis; another build
     registering a facet meanwhile changes it, so every new facet (and what depends on it) waits."""
 
     from learnloop.vault.writer import upsert_facet
@@ -584,7 +584,7 @@ def test_a_facet_registered_by_another_build_meanwhile_holds_the_new_facets(tmp_
 
 
 def test_the_record_names_what_the_apply_accepted_not_the_plan(tmp_path, monkeypatch):
-    """Review 2, finding 6: the record counts what ``apply_accepted_items`` returned as applied."""
+    """The record counts what ``apply_accepted_items`` returned as applied."""
 
     from learnloop.content.proposals import patches
 
@@ -637,7 +637,7 @@ def test_new_coverage_the_acceptance_refuses_waits_and_the_routine_link_still_ap
     assert {alt["lost_by"] for alt in record.alternatives} == {"apply_refused"}
 
 
-# -- the review round (Dec 7): an auto-apply only adds what nothing existing depends on ------------------------
+# -- an auto-apply only adds what nothing existing depends on --------------------------------------------------
 
 
 def _registered(root):
@@ -767,7 +767,7 @@ def test_a_create_whose_id_another_writer_took_meanwhile_waits(tmp_path):
 
 
 def test_a_facet_that_may_duplicate_one_on_the_map_or_in_the_proposal_waits(tmp_path):
-    """Review blocker 3: a facet D2 could not test (minted ``proposed``), or one the near-duplicate gate pairs with
+    """A facet D2 could not test (minted ``proposed``), or one the near-duplicate gate pairs with
     a registered facet or another new one, waits with what depends on it."""
 
     root, repo = _bootstrap_and_add(tmp_path, add_role="primary_textbook")
@@ -859,7 +859,7 @@ def test_an_edge_that_reaches_existing_topics_waits(tmp_path):
 
 
 def test_a_revision_refresh_keeps_its_new_coverage_for_review(tmp_path):
-    """Review blocker 5: the book's Undo does not take a refresh proposal back, so a refresh's new coverage waits;
+    """The book's Undo does not take a refresh proposal back, so a refresh's new coverage waits;
     its routine link applies as before."""
 
     root, repo = _bootstrap_and_add(tmp_path, add_role="primary_textbook")
@@ -884,11 +884,11 @@ def test_every_append_records_its_admission_policy(tmp_path):
     assert _record(repo, result.proposal_id).versions == {"policy": "append_new_coverage/1"}
 
 
-# -- third review (Dec 8): aliases, and the whole registry D2 reads -------------------------------------------
+# -- aliases, and the whole registry D2 reads -----------------------------------------------------------------
 
 
 def test_a_new_facet_or_concept_never_takes_an_existing_alias(tmp_path):
-    """Review 3, finding 1: a facet alias is how existing questions resolve, and the later facet would win it; a new
+    """A facet alias is how existing questions resolve, and the later facet would win it; a new
     facet whose alias is an existing facet's alias (or a new concept whose alias is an existing concept's id) waits,
     with its dependants, and the existing question still resolves to the existing facet."""
 
@@ -939,7 +939,7 @@ def test_two_new_facets_claiming_one_name_both_wait(tmp_path):
 
 
 def test_a_neighbour_gaining_a_repair_during_synthesis_holds_the_new_facets(tmp_path):
-    """Review 3, finding 2: D2 reads a registered facet's error signatures and repairs too; one changing while the
+    """D2 reads a registered facet's error signatures and repairs too; one changing while the
     append is written changes what the new facet would join, so the new facets wait."""
 
     from learnloop.vault.writer import upsert_facet

@@ -1,4 +1,4 @@
-"""Tool isolation is enforced by the OS, not the prompt (project-understanding F2).
+"""Tool isolation is enforced by the OS, not the prompt.
 
 These tests run real processes under bubblewrap and try to read what an
 isolated model call must never see: a vault's project store, a repository,
@@ -238,8 +238,8 @@ def test_project_routes_give_a_confinable_agent_the_vault_and_repos_as_hidden(mo
 # the file), else ``$CODEX_SQLITE_HOME`` (relative to the working directory),
 # else ``$CODEX_HOME``, and writes a rollout trace under
 # ``$CODEX_ROLLOUT_TRACE_ROOT`` when that is set. Both were observed in a
-# credential-free real startup (Codex review F2,
-# docs/reviews/fix-codex-sandbox-codex-review.md).
+# credential-free real startup
+# (docs/reviews/fix-codex-sandbox-codex-review.md).
 _CODEX_LIKE_APP_SERVER = r"""#!/bin/sh
 home="${CODEX_HOME:-$HOME/.codex}"
 fail() { echo "Error: $1" >&2; exit 1; }
@@ -297,7 +297,7 @@ def _host_home_unchanged(before: dict[str, str], after: dict[str, str], *, refre
     return after == before
 
 
-# --- a later mount never uncovers the private home (Codex review F1) ---------------------------
+# --- a later mount never uncovers the private home ---------------------------------------------
 
 
 def _attempt(isolation: ToolIsolation, script: str, *, home: Path):
@@ -362,7 +362,7 @@ def test_an_executable_package_that_holds_the_agent_home_is_refused(layout, tmp_
         pytest.fail(f"an executable package holding the agent home was mounted: {result.stdout!r}")
 
 
-# --- configured state locations stay private (Codex review F2) --------------------------------
+# --- configured state locations stay private --------------------------------------------------
 
 
 @pytest.mark.parametrize("layer", ["system", "managed", "project", "cwd", "command_line"])
@@ -434,7 +434,7 @@ def test_the_sandbox_pins_the_agent_home_and_state_locations(monkeypatch, layout
     assert ("--unsetenv", "CODEX_ROLLOUT_TRACE_ROOT") in pairs
 
 
-# --- the state checks follow the effective mounts and Codex's parsers (Codex re-review F2) ------
+# --- the state checks follow the effective mounts and Codex's parsers ---------------------------
 
 
 @pytest.mark.parametrize("location", ["{home}/package/state", "{home}/package", "{home}/auth.json"])
@@ -461,7 +461,7 @@ def test_a_state_location_under_any_host_bind_in_the_home_is_refused(layout, loc
 @pytest.mark.parametrize(
     "first_line",
     [
-        '"sqlite_\\u0068ome" = "{workdir}"',  # the reviewer's spelling
+        '"sqlite_\\u0068ome" = "{workdir}"',  # the key spelled with an escape
         '"sqlite_\\U00000068ome" = "{workdir}"',
         '"sqlite_\\x68ome" = "{workdir}"',  # TOML 1.1's \xHH
         'notify = ["say", "done\\n"]',  # an escape elsewhere: tomllib cannot say where it is
@@ -517,7 +517,7 @@ def test_an_argument_that_names_the_setting_in_an_unread_form_is_refused(layout,
                           arguments=[*arguments, "app-server"])
 
 
-# --- every mount honours the exclusions (F2 re-review) -------------------------------------
+# --- every mount honours the exclusions ----------------------------------------------------
 
 
 def _script(path: Path, body: str) -> Path:
@@ -611,6 +611,6 @@ def test_a_hidden_path_holding_the_working_directory_or_agent_home_is_refused(la
                           home=inside_vault)
 
 
-# --- bubblewrap composes with Slice 1's isolated-turn permission profile ------------------
+# --- bubblewrap composes with the isolated-turn permission profile ------------------------
 
 

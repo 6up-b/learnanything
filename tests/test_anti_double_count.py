@@ -1,4 +1,4 @@
-"""Anti-double-count invariants (knowledge-model §9.4, all six as literal tests).
+"""Anti-double-count invariants (all six as literal tests).
 
 These are the read-time integrity guarantees of the projection layer: evidence
 originates only from attempts/grading/claims, each observation attaches once,
@@ -92,7 +92,7 @@ def test_anti_double_count_claim_seeds_prior_but_earns_no_mass(tmp_path):
     )
     project_canonical_facet_state(vault, repository)
     # A claim is a prior, not evidence: it creates no belief rows and no
-    # certification credit (§9.4.1).
+    # certification credit.
     assert repository.canonical_facet_recall_states() == []
     assert repository.facet_capability_evidence_all() == []
 
@@ -104,7 +104,7 @@ def test_anti_double_count_observation_attaches_once(tmp_path):
     vault, repository = _fixture(tmp_path)
     _attempt(vault, repository, "pi_comp_a", 4)
     # The single criterion's pseudo-mass is bounded by the attempt evidence mass:
-    # one observation, counted once, not once per derived path (§9.4.2).
+    # one observation, counted once, not once per derived path.
     cell = repository.facet_capability_evidence(COMP_A, "procedure_execution")
     assert cell is not None
     assert cell.direct_positive_mass <= 1.0 + 1e-9
@@ -145,7 +145,7 @@ def test_anti_double_count_projection_deterministic_and_idempotent(tmp_path):
 def test_anti_double_count_projection_signal_earns_zero_certification(tmp_path):
     vault, repository = _fixture(tmp_path)
     # A confident claim lifts predicted readiness (a prior), but grants no
-    # certification credit — only direct evidence certifies (§9.4.4).
+    # certification credit — only direct evidence certifies.
     repository.insert_learner_claim(
         {
             "id": "claim_high",
@@ -176,7 +176,7 @@ def test_anti_double_count_direct_evidence_not_refed_via_graph_prior(tmp_path):
     _attempt(vault, repository, "pi_comp_a", 4)
     _attempt(vault, repository, "pi_comp_b", 4)
     # The composite LO has strong direct facet evidence but no prerequisite edges;
-    # its own evidence is NOT recycled as a graph-propagated prior (§9.4.5). The
+    # its own evidence is NOT recycled as a graph-propagated prior. The
     # graph prior draws only from prerequisite neighbours' mastery.
     assert graph_propagated_prior(vault, repository, LO_ID) is None
 

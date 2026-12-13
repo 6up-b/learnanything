@@ -96,7 +96,7 @@ def test_outbox_retry_binds_once_and_an_ended_sessions_retry_is_refused_by_the_d
 
 
 def test_a_restored_drafts_checkpoint_wins_over_an_older_presentation_it_sends(tmp_path, monkeypatch):
-    """FR3-12: the same item served twice (P1, then P2); the session's checkpoint saved the draft under retry key K
+    """The same item served twice (P1, then P2); the session's checkpoint saved the draft under retry key K
     with P2. A restored client sends K with the older, unused P1: the checkpoint's presentation is bound, P1 stays
     unused, and a rebuild reproduces the live surprise. Failed before: the explicit P1 won and was consumed."""
 
@@ -225,7 +225,7 @@ def test_only_the_practice_and_workbench_submits_name_a_plan_presentation():
 
 
 def test_a_key_only_checkpoint_patch_drops_the_drafts_old_presentation(tmp_path, monkeypatch):
-    """Review round 4, R4-S4: the draft saved retry key K1 with presentation P1; the same item was served again as P2;
+    """The defect: the draft saved retry key K1 with presentation P1; the same item was served again as P2;
     a checkpoint patch then changed the key to K2 without naming a presentation. P1 was kept under K2, and a submit of
     K2 with the explicit P2 bound (and consumed) the abandoned P1. The presentation now belongs to the item and key it
     was saved with: a patch that changes either drops it unless it names the replacement."""

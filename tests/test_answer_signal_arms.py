@@ -1,4 +1,4 @@
-"""Offline answer-signal arms in the learner field's predictor duel (owner 2026-10-13).
+"""Offline answer-signal arms in the learner field's predictor duel.
 
 (a) confidence alone, (b) an existing arm plus confidence, (c) the grader's
 reading of the learner's hedging. Offline only: scored in the prequential
@@ -96,7 +96,7 @@ def _log_posterior(features, offsets, outcomes, a, b, prior_mean):
 
 
 def test_the_fit_converges_where_an_undamped_newton_step_oscillates():
-    """Review F5: ten failures tapped 5 on a base at logit 4. A full Newton step
+    """Ten failures tapped 5 on a base at logit 4. A full Newton step
     from the prior overshoots into a saturated region and back again; the fit
     must reach the MAP optimum (b ~ -2.713, p ~ 0.123), not return the prior."""
 

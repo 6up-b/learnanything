@@ -60,7 +60,7 @@ def test_apply_writes_entity_source_links_and_marks_intent_applied(tmp_path):
 
 
 def test_dependency_closure_reject_prereq_blocks_dependents(tmp_path):
-    """§14: reject a proposed prerequisite while accepting its dependent ->
+    """Reject a proposed prerequisite while accepting its dependent ->
     dependent blocked, no dangling writes."""
 
     paths = create_vault_registering_application(tmp_path / "vault")
@@ -166,7 +166,7 @@ def _seed_lo_update_proposal(repository: Repository, expected_hash: str) -> None
 
 
 def test_race_attempt_inserted_after_synthesis_refuses_under_lock(tmp_path):
-    """§14: proposal synthesized, then an attempt is inserted; acceptance is
+    """Proposal synthesized, then an attempt is inserted; acceptance is
     refused while holding the mutation lock, leaving no partial YAML/DB decision."""
 
     paths = create_vault_registering_application(tmp_path / "vault")
@@ -202,7 +202,7 @@ def test_race_attempt_inserted_after_synthesis_refuses_under_lock(tmp_path):
 
 
 def test_expected_target_hash_mismatch_refuses(tmp_path):
-    """§8.2: acceptance refuses if the target changed after synthesis, even when
+    """Acceptance refuses if the target changed after synthesis, even when
     lock state did not."""
 
     paths = create_vault_registering_application(tmp_path / "vault")

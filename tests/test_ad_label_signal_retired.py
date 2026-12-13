@@ -1,8 +1,7 @@
 """Adaptive difficulty reads no difficulty label (the AD label retirement, mvp-0.83; since the second version floor
 there is no other path): the serve records ``z_llm`` as unavailable ("retired"), replay neither reconstructs it for a
 historical item nor reads it from a serve-input row frozen before the retirement (the row stays as written), and the
-banks hold no weight for it (``ad_priors_v2``). The predecessor's tests (the label as a signal, the upgrade across the
-tag) left with the code."""
+banks hold no weight for it (``ad_priors_v2``)."""
 
 from __future__ import annotations
 

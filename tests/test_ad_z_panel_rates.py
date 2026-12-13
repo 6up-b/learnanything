@@ -126,7 +126,7 @@ def test_items_without_a_rated_panel_or_with_another_source_keep_their_reason(tm
 
 
 def test_one_operation_reads_the_published_panels_once_for_every_unlabelled_item(tmp_path):
-    """A serve computes the signal for every support item. Unlabelled items (every item since H6) all reach the
+    """A serve computes the signal for every support item. Unlabelled items (no writer labels a new item) all reach the
     panel read, and ``published_item_id`` has no index, so the operation reads the published candidates once, not
     once per item; the signals are what a fresh read per item gives."""
 

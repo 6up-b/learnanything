@@ -1,4 +1,4 @@
-"""AD23 redesign (Option B): the AD guard, A8 by construction at the data sources.
+"""The AD guard: protected material is absent for AD by construction, at the data sources.
 
 * AD's whole pipeline (the contract's harness, default configuration, frozen clock) runs with ZERO
   guard denials, over the operations of every entry point (the trace hook ``operation.OBSERVERS``);
@@ -31,7 +31,7 @@ from learnloop.vault.loader import load_vault
 from tests.ad_guard_helpers import _slot_serve
 
 SRC = Path(__file__).resolve().parents[1] / "src" / "learnloop"
-#: The poisoned operation's exit (round 2), on a tree that has it.
+#: The poisoned operation's exit, on a tree that has it.
 _POISONED = getattr(O, "OperationPoisoned", RuntimeError)
 #: SQLite's refusal of a statement, or of a column read.
 DENIED = "not authorized|is prohibited"
@@ -63,7 +63,7 @@ def test_the_ad_pipeline_runs_with_zero_denials(tmp_path, monkeypatch, observed)
                  "ad_slot.open_slot", "ad_slot.decide"):
         assert any(name in entry for entry in entries), (name, sorted(entries))
     reads = {table for op in observed for table in op.guard.reads}
-    # Its mixed reading is absent (Option B, round 8); its clean reading is read, as stored.
+    # Its mixed reading is absent; its clean reading is read, as stored.
     assert {"practice_attempts", "plan_presentations", "ad_reading_opportunities", "source_document_blocks"} <= reads
 
 
@@ -135,11 +135,11 @@ def test_the_pinned_connection_carries_the_guard_only_inside_the_operation(tmp_p
         connection.execute("SELECT COUNT(*) FROM practice_attempts").fetchone()
 
 
-# -- round 2: scope leaks (class 1) and denials fail closed by construction (class 6) ---------------
+# -- scope leaks and denials fail closed by construction --------------------------------------------
 
 
 def test_a_statement_prepared_in_own_write_is_not_reused_outside_it(tmp_path):
-    """Class 1 (verify finding 6): a protected-table read prepared inside ``own_write()`` and run
+    """A scope leak: a protected-table read prepared inside ``own_write()`` and run
     again, identical, outside it is authorized again, and refused (failed before: SQLite's statement
     cache reused the authorization)."""
 
@@ -165,7 +165,7 @@ def test_a_statement_prepared_in_own_write_is_not_reused_outside_it(tmp_path):
 
 
 def test_a_write_reads_only_its_own_target_and_declared_constraints(tmp_path):
-    """Class 1 (verify finding 7): a DELETE of an AD table whose WHERE reads a protected table through
+    """A scope leak: a DELETE of an AD table whose WHERE reads a protected table through
     a subquery is refused (failed before: every read while a write was being prepared passed)."""
 
     paths, vault, repository = _vault(tmp_path)
@@ -185,7 +185,7 @@ def test_a_write_reads_its_target_and_foreign_keys_freely(tmp_path):
 
 
 def test_a_swallowed_denial_poisons_the_operation(tmp_path):
-    """Class 6 (verify finding 8): the first denial makes the operation unavailable: a later write,
+    """Denials fail closed: the first denial makes the operation unavailable: a later write,
     even to an AD table, is refused, and the operation's exit raises however the code inside handled
     the refusal."""
 
@@ -202,7 +202,7 @@ def test_a_swallowed_denial_poisons_the_operation(tmp_path):
 
 
 def test_a_cached_ad_write_is_refused_once_the_operation_is_poisoned(tmp_path):
-    """Round 3 (verify finding 2): an AD insert runs; a later read is refused and the refusal
+    """An AD insert runs; a later read is refused and the refusal
     swallowed; the identical insert, from SQLite's statement cache with new parameters, is refused
     too (failed before: the cached statement kept its authorization and wrote)."""
 
@@ -223,7 +223,7 @@ def test_a_cached_ad_write_is_refused_once_the_operation_is_poisoned(tmp_path):
 
 
 def test_a_write_then_a_swallowed_denial_then_an_early_return_keeps_no_ad_rows(tmp_path, monkeypatch):
-    """Round 3 (verify finding 3): inside the serve hook the sweep writes a reading receipt, then a
+    """Inside the serve hook the sweep writes a reading receipt, then a
     planted read is refused and swallowed, then the hook returns early (the item is protected). The
     serve's savepoint rolls back the receipt and the incumbent is served (failed before: the hook's
     own savepoint released the receipt before the poisoned exit was raised)."""
@@ -270,7 +270,7 @@ def test_a_write_then_a_swallowed_denial_then_an_early_return_keeps_no_ad_rows(t
 
 @pytest.mark.parametrize("swallowed", [False, True])
 def test_a_denied_dose_response_rolls_the_draw_back(tmp_path, monkeypatch, swallowed):
-    """Round 4 (verify finding 2): the Reader's dose offer draws an extra question, then the read of
+    """The Reader's dose offer draws an extra question, then the read of
     that question for the response is refused (raised, or swallowed and answered as none). The offer
     is unavailable, no draw row survives and no budget is consumed (failed before: the draw had
     committed before the response was built, and the section's budget read ``section_offered``)."""
@@ -423,7 +423,7 @@ def test_the_rules_read_a_content_column_inside_an_operation(tmp_path):
 
 
 def test_an_exam_reserved_items_contract_is_read_only_through_the_rules(tmp_path, monkeypatch):
-    """Round 5, verify finding 2's scenario: an exam-reserved item already has a persisted
+    """An exam-reserved item already has a persisted
     assessment contract (its question and answer). Inside an operation a raw read of it is refused,
     and the rules' reader withholds it; for a public item the rules return it (failed before: the raw
     read returned the question and answer)."""
@@ -454,7 +454,7 @@ def test_an_exam_reserved_items_contract_is_read_only_through_the_rules(tmp_path
 
 
 def test_an_incumbent_model_calls_text_is_unreadable_raw_while_its_accounting_is(tmp_path):
-    """Round 5, verify finding 3's scenario: an incumbent grading call recorded material that is
+    """An incumbent grading call recorded material that is
     held out later. Inside an operation its accounting (cost, tokens, status) is read raw; its prompt
     and output are refused (failed before: both were read)."""
 
@@ -566,9 +566,9 @@ def test_a_write_context_never_outlives_its_statement(tmp_path):
     # A parent's non-key column.
     "DELETE FROM ad_commission_results WHERE selection_id IN (SELECT id FROM ad_selections "
     "WHERE support_json LIKE '%pi_e1%')",
-    # The verify's: a referencing child's non-key column. On SQLite 3.53.1 the statement was refused
-    # before too, but only by the foreign-key check's own read, which SQLite authorizes after the
-    # subquery's SELECT (round 6's statement shape); now the subquery's read is refused itself.
+    # A referencing child's non-key column. On SQLite 3.53.1 the foreign-key check's own read refuses
+    # the statement anyway, but SQLite authorizes that read after the subquery's SELECT; the
+    # subquery's read must be refused itself.
     "DELETE FROM judgment_ledger WHERE id IN (SELECT judgment_id FROM activity_family_membership_events "
     "WHERE practice_item_id = 'pi_e1')",
 ])
@@ -639,8 +639,8 @@ def test_a_planted_read_swallowed_in_the_dose_decision_yields_no_decision_and_no
 
 
 def test_an_unclassified_table_is_refused_in_every_scope(tmp_path):
-    """Round 8 (F4): a table the registry has not classified is refused inside an operation in every
-    scope, the rules' included (failed before at 8c404d2b2: the rules' scopes read it)."""
+    """A table the registry has not classified is refused inside an operation in every scope, the
+    rules' included (failed before: the rules' scopes read it)."""
 
     from learnloop.adaptive_difficulty import protected_tables as T
 
