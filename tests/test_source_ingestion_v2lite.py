@@ -1,6 +1,6 @@
-"""ING M3.5 — v2-lite end-to-end smoke tests (spec_source_ingestion_v2 §15).
+"""v2-lite end-to-end smoke tests.
 
-The v2-lite journey wires the M1–M3 stack (durable import → Document IR →
+The v2-lite journey wires the ingestion stack (durable import → Document IR →
 unit selection) into the *legacy* single-source synthesis: a durable batch runs
 ``import`` (extract once into an IR) then ``legacy_ingest``, and synthesis builds
 its chunk context from the IR's deterministic display rendering instead of a

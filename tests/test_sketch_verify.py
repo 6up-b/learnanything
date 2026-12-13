@@ -1,5 +1,4 @@
-"""RW5d P2: SketchProgramV1, the Scene validator and headless verification
-(spec_reader_show_me_figures_v1 §9.1, §9.5; G-SM10).
+"""Show-me figures: SketchProgramV1, the Scene validator and headless verification.
 
 Good sketches pass with the right check lines; planted-wrong ones are each
 refused at the right step for the right reason.
@@ -28,8 +27,8 @@ def verify(program):
 def test_the_random_walk_passes_with_element_scoped_check_lines():
     report = verify(F.walk())
     assert report.outcome == V.ILLUSTRATIVE
-    assert report.grid_points == 3 and report.samples == [0, 13, 25, 38, 50, 63, 75, 88, 100]  # ties up (fix round 4)
-    assert report.settings == 27  # "at 27 tested settings" (spec §6.6)
+    assert report.grid_points == 3 and report.samples == [0, 13, 25, 38, 50, 63, 75, 88, 100]  # ties up
+    assert report.settings == 27  # "at 27 tested settings"
     equals, distribution = report.checks
     assert equals == {"claim": 0, "kind": "equals", "probe": "envelope", "elements": ["envelope"],
                       "partial": [], "statement": "sqrt(x)", "settings": 27}
@@ -112,7 +111,7 @@ def test_a_heat_map_bound_series_is_checked_in_its_cell_values_only():
 
 
 # ---------------------------------------------------------------------------
-# Codex review F3: a series bound to a line speaks for its x values only when
+# A series bound to a line speaks for its x values only when
 # they are the claim's index
 # ---------------------------------------------------------------------------
 
@@ -134,7 +133,7 @@ EQUALS_X = {"kind": "equals", "probe": "v", "expr": "x", "var": "x"}
 
 
 def test_a_series_line_drawn_at_unrelated_x_is_not_claimed_as_the_equation():
-    """F3's reproduction: probe [0, 1] equals x at indices [0, 1], bound to a
+    """The reproduction: probe [0, 1] equals x at indices [0, 1], bound to a
     polyline drawn at x = [100, 101]. The claim holds for the value; the
     drawn line is not "x", so the check names the value and the line is not
     covered."""
@@ -162,7 +161,7 @@ def test_an_invariant_over_a_series_line_speaks_for_its_y_values_only():
 
 
 # ---------------------------------------------------------------------------
-# Codex review F1 and F2: verification's own memory, work and time
+# Verification's own memory, work and time
 # ---------------------------------------------------------------------------
 
 def _grid_program(points: int, claims=(), probes=None, probe_code="{v: []}"):
@@ -186,9 +185,9 @@ def _grid_program(points: int, claims=(), probes=None, probe_code="{v: []}"):
 
 
 def test_the_largest_legal_grid_is_verified_one_point_read_at_a_time():
-    """F1: 81 grid points x 9 times x 2 runs. Each scene is validated, bound
+    """81 grid points x 9 times x 2 runs. Each scene is validated, bound
     and checked as it arrives and dropped, so Python's memory holds one at a
-    time (the old two lists held every scene, probe and text of both runs)."""
+    time (two lists would hold every scene, probe and text of both runs)."""
 
     compiled = K.parse_sketch(_grid_program(1_000))
     SketchEngine().close()  # compiled and cached outside the measurement
@@ -206,7 +205,7 @@ def test_the_largest_legal_grid_is_verified_one_point_read_at_a_time():
 
 @pytest.mark.slow
 def test_scenes_at_the_point_cap_over_the_largest_grid_hit_the_output_budget():
-    """F1: 1,458 scenes of 40,000 points (~1.5 MB each here, up to ~4 MB with
+    """1,458 scenes of 40,000 points (~1.5 MB each here, up to ~4 MB with
     longer numbers) would be gigabytes; the aggregate output budget refuses
     the sketch long before, holding one scene at a time."""
 
@@ -241,7 +240,7 @@ def test_claim_steps_are_counted_soundly():
 
 
 def test_a_claim_whose_work_exceeds_the_budget_is_refused_before_it_runs():
-    """F2's reproduction: a 4,000-entry series claimed equal to
+    """The reproduction: a 4,000-entry series claimed equal to
     sum(x, k, 0, 10000) at every point read (2.9e10 term evaluations
     unbudgeted). The first evaluation's charge is past the budget."""
 
@@ -262,7 +261,7 @@ def test_verification_stops_at_its_wall_clock(monkeypatch):
 
 
 # ---------------------------------------------------------------------------
-# Codex re-review F2: a pairs claim's x is the probe's own, not the series index
+# A pairs claim's x is the probe's own, not the series index
 # ---------------------------------------------------------------------------
 
 def _pairs_program(pairs_code: str, expr: str, *, var_step: float = 0.0):
@@ -279,10 +278,10 @@ TWENTY_ONES = "+".join(["1"] * 20)
 
 
 def test_a_pairs_claim_is_charged_for_its_probes_own_x():
-    """F2 (re-review)'s reproduction: 4,000 pairs at x = 10,000, claimed equal
-    to a sum up to x of twenty added constants, with var_step 0. The old
-    estimate gave x the series' reach from var_from (one term), charging
-    168,000 steps for ~1.6e9 evaluations; the charge now reads the pairs' x."""
+    """The reproduction: 4,000 pairs at x = 10,000, claimed equal to a sum up
+    to x of twenty added constants, with var_step 0. An estimate that gave x
+    the series' reach from var_from (one term) would charge 168,000 steps for
+    ~1.6e9 evaluations; the charge reads the pairs' x."""
 
     compiled = K.parse_sketch(_pairs_program(
         "Array.from({length: 4000}, function () { return [10000, 0]; })", f"sum({TWENTY_ONES}, k, 0, x)"))
@@ -310,8 +309,8 @@ def test_a_small_pairs_claim_is_charged_at_least_its_evaluations():
 
 
 def test_a_pairs_claim_loop_stops_at_the_deadline():
-    """F2 (re-review): the pairs loop passed index None, so it never looked
-    at the clock; past the deadline it now stops."""
+    """A pairs loop that passed index None would never look at the clock;
+    past the deadline it stops."""
 
     compiled = K.parse_sketch(_pairs_program(
         "Array.from({length: 40}, function (_, i) { return [25, 26 * 20]; })", f"sum({TWENTY_ONES}, k, 0, x)"))
@@ -335,12 +334,12 @@ def test_claim_loops_look_at_the_clock_by_work_not_only_by_entry_count(monkeypat
 
 
 # ---------------------------------------------------------------------------
-# Codex review F2, round 3: claim work is metered, not estimated
+# Claim work is metered, not estimated
 # ---------------------------------------------------------------------------
 
 def _counting_evaluations(monkeypatch):
     """Count every grammar evaluation (the evaluator recurses through the
-    module's own name, so each node's call is counted, as the reviewer did)."""
+    module's own name, so each node's call is counted)."""
 
     calls = [0]
     real = G.evaluate
@@ -366,7 +365,7 @@ def _recording_budgets(monkeypatch):
 
 
 def _constant_path(points: int):
-    """Round 3's reproduction: a clock {dt: 1, t_max: 1}, a probe of
+    """The reproduction: a clock {dt: 1, t_max: 1}, a probe of
     ``points`` [0, 0] pairs, and a follows claim whose dx sums up to t at
     h = 25. The estimate bounds t by t_max (two terms); RK4 reaches t =
     (points - 1) * h."""
@@ -384,8 +383,8 @@ def _constant_path(points: int):
 
 
 def test_a_follows_claim_is_charged_every_evaluation_it_runs(monkeypatch):
-    """The reviewer's reproduction: G.evaluate ran 2,624 times while the
-    estimate charged 288. The meter now charges what actually runs."""
+    """The reproduction: G.evaluate ran 2,624 times while an estimate
+    charged 288. The meter now charges what actually runs."""
 
     compiled = K.parse_sketch(_constant_path(5))
     claim = compiled.claims[0]
@@ -501,7 +500,7 @@ def test_charged_work_is_at_least_the_evaluations_run_for_random_claims(monkeypa
 
 
 # ---------------------------------------------------------------------------
-# Codex re-review F11: an element whose type changes between settings
+# An element whose type changes between settings
 # ---------------------------------------------------------------------------
 
 SHIFTING_CODE = r"""
@@ -522,7 +521,7 @@ def _shifting(claims):
 
 
 def test_an_element_that_changes_type_gets_no_attribute_label():
-    """F11's reproduction: a polyline at the default, heat cells elsewhere.
+    """The reproduction: a polyline at the default, heat cells elsewhere.
     Its scopes differ (y, values), so no one attribute was checked at every
     setting: the check speaks for the probe and the line is not covered."""
 

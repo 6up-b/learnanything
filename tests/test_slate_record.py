@@ -1,17 +1,17 @@
-"""Refactor B6 (ADR-017): the slate's decision record, and the two meanings of ``decision_receipt_id``.
+"""The slate's decision record (ADR-017), and the two meanings of ``decision_receipt_id``.
 
 What each group pins:
 
 * one ``slate`` record per slate row (a persisting queue build with a session): the head and the rule that put it first, the ranked candidates
   after it with their reward and propensity, and every candidate the build kept off the slate, counted by rule with
   up to ten ids each, including the composition's and the cold lane's; a placement check's unusable candidates
-  by rule (the map's S15); ids, numbers and codes only;
+  by rule; ids, numbers and codes only;
 * reads write none: a read build (``read_due_queue``: ``why``, the knowledge map, the facet chart, the
   staged comparator, the simulator) leaves no record, and nor does a sessionless one, which records no slate;
 * a record never changes what is served: with the write failing the queue is the same, and a warning names the
   trace;
 * ``why``: ``slate:<id>`` reads the record; ``item:<id>`` says which slates named the item and, off today's slate,
-  the rule keeping it off (fail-first: before B6 an excluded item had no answer, ``why item:<id>`` exited
+  the rule keeping it off (fail-first: an excluded item once had no answer, ``why item:<id>`` exited
   ``not_found``).
 """
 
@@ -153,7 +153,7 @@ def test_a_record_that_cannot_be_built_changes_nothing_and_writes_nothing(caplog
 
 
 def test_a_placement_check_records_why_its_lo_items_were_not_candidates(tmp_path):
-    """S15: the first-review check is chosen among an LO's items; the ones it could not be chosen from are named."""
+    """The first-review check is chosen among an LO's items; the ones it could not be chosen from are named."""
 
     from learnloop.placement.decisions import record_self_report
 
@@ -243,7 +243,7 @@ def test_a_recorded_slate_keeps_ten_alternatives_and_counts_the_rest():
 
 
 def test_why_names_the_rule_that_kept_an_item_off_the_slate(tmp_path):
-    """Fail-first: before B6 ``why item:<id>`` for an excluded item exited ``not_found``: nothing said why."""
+    """Fail-first: once, ``why item:<id>`` for an excluded item exited ``not_found``: nothing said why."""
 
     from learnloop.cli import app
 

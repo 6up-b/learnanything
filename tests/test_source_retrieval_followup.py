@@ -1,4 +1,4 @@
-"""Slice 2 T6 follow-up (owner, 2026-10-12): the dense_plus_bm25 pool, tutor
+"""Source retrieval: the dense_plus_bm25 pool, tutor
 timing on the receipt (no deadline cancellation), low reasoning effort for the
 live rewrite and verification, and the report's query types and in-bench
 verification."""
@@ -209,8 +209,8 @@ def test_every_logged_learner_question_is_included(tmp_path):
     from tests.ux_phase1_support import set_config
 
     paths, repository = setup(tmp_path, embed=False)
-    # Twelve questions on one item in one day: past Reader CA2's per-day Ask
-    # budget (K5), so this report test keeps the per-session budget of before.
+    # Twelve questions on one item in one day: past the Ask panel's per-day
+    # budget, so this report test turns the panel off for the per-session budget.
     set_config(paths.root, {("ask", "panel_enabled"): False})
     for index in range(12):
         _ask(paths, repository, None, question=f"Why does question number {index} matter here?",
@@ -278,7 +278,7 @@ def test_the_label_pool_bound_counts_what_each_verification_pool_can_add():
         tutor_candidate_pool = 12
         pool_keyword_extras = 4
 
-    # The tutor's own pools (review F5): the teaching scope, so no overlap with
+    # The tutor's own pools: the teaching scope, so no overlap with
     # the library's display lists is assumed; pool_verify widens the dense top
     # 12 by up to 4 BM25 and 4 linked-span extras, and holds dense_verify's pool.
     assert SourceRetrievalSuite.label_pool_bound(SYSTEMS, Config) == 60 + (12 + 4 + 4) + 12

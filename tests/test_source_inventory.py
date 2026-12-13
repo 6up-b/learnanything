@@ -1,5 +1,5 @@
-"""ING M4 — source sets, role-specific inventories, exam profiles, authority, and
-coverage (spec_source_ingestion_v2 §4/§7/§9.3, §14 rows).
+"""Source sets, role-specific inventories, exam profiles, authority, and
+coverage.
 
 No LLM: the codex `run_source_unit_inventory` method is stubbed with canned
 SourceUnitInventory JSON (house fake-client pattern). Ids are deterministic and
@@ -41,7 +41,7 @@ from tests.source_inventory_helpers import (
 )
 
 # ---------------------------------------------------------------------------
-# §14 role-aware inventory
+# Role-aware inventory
 # ---------------------------------------------------------------------------
 
 
@@ -67,7 +67,7 @@ def test_role_aware_inventory_profiles(tmp_path):
     # Exam (assessment profile) emits held-out assessment signals and NEVER claims.
     exam = run_unit_inventory(repo, "ext1", "u1", role="exam", profile="assessment", client=client, clock=_CLOCK)
     assert exam.inventory.assessment_signals and exam.inventory.assessment_signals[0].held_out
-    assert not exam.inventory.claims  # exam text never promoted to a canonical claim (§4.2)
+    assert not exam.inventory.claims  # exam text never promoted to a canonical claim
 
 
 def test_inventory_can_disable_the_output_ceiling(tmp_path):
@@ -126,7 +126,7 @@ def test_deterministic_inventory_ids_stable(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# §14 unit inventory caching
+# Unit inventory caching
 # ---------------------------------------------------------------------------
 
 
@@ -323,7 +323,7 @@ def test_composite_inventory_cache_rebinds_all_member_spans_across_revisions(tmp
 
 
 def test_combined_satisfies_narrower_only_when_schema_allows():
-    # §7 deterministic decider.
+    # The deterministic decider.
     assert profile_satisfies("combined", INVENTORY_SCHEMA_VERSION, "semantic")
     assert profile_satisfies("combined", INVENTORY_SCHEMA_VERSION, "assessment")
     assert profile_satisfies("semantic", INVENTORY_SCHEMA_VERSION, "semantic")
@@ -349,7 +349,7 @@ def test_combined_inventory_reused_for_semantic_request(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# §14 validation & windowing
+# Validation & windowing
 # ---------------------------------------------------------------------------
 
 
@@ -406,7 +406,7 @@ def test_oversize_unit_splits_into_windows(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# §14 exam profiles + same-family collapse
+# Exam profiles + same-family collapse
 # ---------------------------------------------------------------------------
 
 
@@ -428,7 +428,7 @@ def _exam_inventory(task_family="compute_eigenvalues", capability="apply", repre
 
 def test_same_family_exam_papers_collapse_to_one_vote():
     # Two years of the SAME syllabus family testing the same task family collapse
-    # to ONE assessment-alignment vote (§4.2 correlation discipline).
+    # to ONE assessment-alignment vote (correlated evidence counts once).
     entries = [
         ExamUnitEntry("u_2023", _exam_inventory(), {"syllabus": "AQA-A-level", "year": "2023"}),
         ExamUnitEntry("u_2024", _exam_inventory(), {"syllabus": "AQA-A-level", "year": "2024"}),
@@ -509,7 +509,7 @@ def test_inventory_job_blocks_when_extraction_dependency_fails(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# §14 unknown role fails closed for authority
+# Unknown role fails closed for authority
 # ---------------------------------------------------------------------------
 
 

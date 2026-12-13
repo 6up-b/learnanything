@@ -1,4 +1,4 @@
-"""S2b (G10): intervention needs are fulfilled from the sources before generation (mvp-0.19)."""
+"""Intervention needs are fulfilled from the sources before generation (mvp-0.19)."""
 from __future__ import annotations
 
 import pytest
@@ -178,7 +178,7 @@ def _follow_up_slate(paths, repository):
 
 @pytest.mark.parametrize("exposure", ["source_read", "impression", "worked_example"])
 def test_the_follow_up_rechecks_independence_before_serving_a_need_import(active, exposure):
-    """F4 (Codex sources-build review): the item passed the exposure rule when
+    """The item passed the exposure rule when
     it was retrieved; before the follow-up serves it, the learner reads its
     source, sees it in another proposal, or studies a worked example nobody
     judged against it. The follow-up re-checks and does not serve it."""
@@ -221,7 +221,7 @@ def test_the_follow_up_rechecks_independence_before_serving_a_need_import(active
 
 @pytest.mark.parametrize("switch", ["exercise_arm", "discriminating_search"])
 def test_a_phase_switch_turns_the_need_step_off(active, switch):
-    """F15: the need step used to inject the arm and the valuer itself."""
+    """The need step does not inject the arm and the valuer itself, so each switch reaches it."""
 
     paths, repository, _spans = active
     set_config(paths, "source_service", **{switch: False})
@@ -272,10 +272,8 @@ def test_a_worked_example_outside_the_items_teaching_scope_does_not_block_it(act
 
 
 def test_a_need_resumes_its_search_before_it_goes_to_generation(active, monkeypatch):
-    """Codex re-review F5: when nothing on the first page passed, the need
-    step generated at once although the search had candidates left. It now
-    resumes the search from its cursor and generation waits for exhaustion
-    (or a refused budget)."""
+    """When nothing on the first page passed, the need step must not generate at once while the search has candidates
+    left. It resumes the search from its cursor and generation waits for exhaustion (or a refused budget)."""
 
     from learnloop.instructional import needs as needs_module
 
@@ -301,10 +299,9 @@ def test_a_need_resumes_its_search_before_it_goes_to_generation(active, monkeypa
 
 
 def test_a_discriminate_need_is_fulfilled_with_the_screens_profiles_and_rubric_links(active):
-    """Codex re-review F3: a screened exercise reached import with only its
-    spans, so its draft had no discrimination profile and no fatal error
-    linking the belief, and the chooser's unchanged gate always refused it.
-    The persisted screen now becomes the item's profiles and the rubric's
+    """A screened exercise that reached import with only its spans would have
+    no discrimination profile and no fatal error linking the belief, and the
+    chooser's gate would always refuse it. The persisted screen becomes the item's profiles and the rubric's
     misconception-linked fatal errors, validated before the gate runs."""
 
     from learnloop.db.stores.source_service import import_row

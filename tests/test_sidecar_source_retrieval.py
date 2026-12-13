@@ -1,4 +1,4 @@
-"""Slice 2 T6 over the real sidecar: library search, span -> LO suggestions, tutor wiring."""
+"""Source retrieval over the real sidecar: library search, span -> LO suggestions, tutor wiring."""
 from __future__ import annotations
 
 import io
@@ -34,7 +34,7 @@ def test_library_search_rpc_ranks_by_keyword_and_says_so(tmp_path):
     # Deep, but no source-block vectors and no rewrite route: honestly keyword only.
     assert deep["deep"] is True and deep["basis"] == "keyword"
     assert deep["hits"][0]["spanId"] == "s7"
-    # Review F3: the typing response says Enter would not search by meaning here.
+    # The typing response says Enter would not search by meaning here.
     assert typed["meaningSearch"]["status"] == "incomplete"
     assert set(typed["meaningSearch"]) >= {"sources", "sourcesCovered", "blocks", "blocksCovered"}
 

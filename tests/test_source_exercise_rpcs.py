@@ -1,4 +1,4 @@
-"""S1: the pick RPCs for textbook exercises, and the owner-run harvest and verify commands."""
+"""The pick RPCs for textbook exercises, and the owner-run harvest and verify commands."""
 from __future__ import annotations
 
 import json
@@ -130,9 +130,9 @@ def _run_import_job(paths, repository, queued, llm):
 
 
 def test_an_interactive_import_is_validated_against_its_proposal_and_corrected(tmp_path, monkeypatch):
-    """Codex re-review F7: the import job had no validator, so a draft that
-    turned out to practise another facet (or to take longer) than the proposal
-    claimed was written with no correction. The job now rehydrates the
+    """An import job with no validator would write a draft that turned out to
+    practise another facet (or to take longer) than the proposal claimed with
+    no correction. The job rehydrates the
     proposal's constraints; a learner's pick is still written, with the claim
     corrected."""
 
@@ -167,10 +167,10 @@ def test_an_interactive_import_is_validated_against_its_proposal_and_corrected(t
 
 
 def test_an_interactive_import_bounds_the_authored_drafts_own_duration(tmp_path, monkeypatch):
-    """Codex third pass F7: the job validated minutes computed before authoring
-    with ``expected_minutes=None``, so a draft authored at 20 minutes passed a
+    """Validating minutes computed before authoring with
+    ``expected_minutes=None`` would pass a draft authored at 20 minutes under a
     five-minute bound as ``minutes=3.5`` while the plan's estimator, given the
-    draft, says 20.5. The job now evaluates the authored draft's duration."""
+    draft, says 20.5. The job evaluates the authored draft's duration."""
 
     from learnloop.content.authoring import source_exercise_import as SEI
     from learnloop.daily_plan.estimates import Estimator, load_duration_evidence
@@ -233,9 +233,9 @@ def test_the_carried_duration_response_is_the_plan_estimate_of_the_authored_draf
 
 
 def test_an_imported_exercise_is_rechecked_for_independence_when_served(tmp_path):
-    """Codex re-review F7: serving an imported exercise from a discriminate
-    proposal checked only the import's ownership and status, bypassing the
-    serve-time independence recheck every existing item gets."""
+    """Serving an imported exercise from a discriminate proposal must not check
+    only the import's ownership and status: it gets the serve-time
+    independence recheck every existing item gets."""
 
     from learnloop.content.authoring import source_exercise_import as SEI
     from learnloop.instructional.exercises import exercise_key

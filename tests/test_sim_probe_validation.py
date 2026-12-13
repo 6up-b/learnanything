@@ -1,11 +1,11 @@
-"""Checkpoint-3 sim validation: planted latent hypothesis types drive the real
-episode policy end to end (spec §14 Checkpoint 3.9, regression test 37).
+"""Sim validation: planted latent hypothesis types drive the real episode
+policy end to end.
 
 The landing lane runs five seeds per type at the head, in the configuration
 where the robust completion gate decides (value of information off), and, with
 value of information on, a few seeds where the value stop decides. Per-type
 label accuracy needs a sample that can fail: forty seeds per type, in
-``tests/test_sim_planted_types_forty_seeds.py`` (arc close)."""
+``tests/test_sim_planted_types_forty_seeds.py`` (the arc-close gate)."""
 
 from __future__ import annotations
 
@@ -36,7 +36,7 @@ def validation_report(validation_runs):
 
 
 def test_planted_confuses_with_is_diagnosed_within_budget(validation_report):
-    """Spec regression test 37: a planted confuses_with student is diagnosed
+    """A planted confuses_with student is diagnosed
     within the observation budget with the matching instructional action."""
 
     report = ValidationReport(results=copy.deepcopy([row for row in validation_report.results if row.planted == "confuses_with" and row.seed in (11, 12, 13)]))
@@ -62,7 +62,7 @@ def test_every_planted_episode_completes_within_its_budget(validation_report):
 
 
 def test_planted_episodes_abstain_within_the_abstention_budget(validation_report):
-    """U-021 (spec_p0_measurement_correctness §4.2): the diagnostician abstains
+    """The abstention budget: the diagnostician abstains
     in at most ABSTENTION_BUDGET_FRACTION of episodes, and the planted-learner
     suite is where that budget is met. Every planted type here has an
     instrument that separates it, so an abstention is a stop rule's failure,

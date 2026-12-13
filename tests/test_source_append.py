@@ -1,4 +1,4 @@
-"""ING M7 — Update study map (append reconciliation) end-to-end.
+"""Update study map (append reconciliation) end-to-end.
 
 Bootstrap an applied study map, then add a source and run bounded append
 reconciliation: provenance_link auto-apply rules, conflict persistence, notation,
@@ -116,14 +116,14 @@ def test_append_context_bounded_by_neighborhood(tmp_path):
                                        source_ids={"src_alt"}, revision_ids={"rev_alt"})
     assert neighborhood.input_token_estimate <= budget
     # the neighborhood matched the symmetry facet (concept-name / fingerprint), and
-    # records WHY each entity matched (reviewable, §10.1).
+    # records WHY each entity matched (reviewable).
     assert any(ref.startswith("facet:") for ref in neighborhood.entity_refs())
     assert all(neighborhood.match_reasons[ref] for ref in neighborhood.match_reasons)
 
 
 def test_planted_full_map_resend_fails_scaling_gate(tmp_path):
     """A planted implementation that resends the entire map exceeds the bound; the
-    real deterministic neighborhood stays under it (source-ingestion §3.2/§14)."""
+    real deterministic neighborhood stays under it."""
 
     root, repo = _bootstrap_and_add(tmp_path)
     vault = load_vault(root)
@@ -155,7 +155,7 @@ def test_planted_full_map_resend_fails_scaling_gate(tmp_path):
 
 
 def test_n_sources_append_linear_inventory_and_bounded_context(tmp_path):
-    """§14 scaling row: N comparable sources appended -> inventory cost linear in
+    """Scaling: N comparable sources appended -> inventory cost linear in
     the NEW selected units (one inventory call per new unit, zero re-inventory of
     old units), and every append reconciliation context stays bounded."""
 
@@ -299,7 +299,7 @@ def test_conflict_reject_creates_no_row(tmp_path):
 
 
 def test_replay_identical_after_append_apply(tmp_path):
-    """§14 replay safety: rebuild_derived_state after an applied append — the
+    """Replay safety: rebuild_derived_state after an applied append — the
     appended provenance links and the study map survive intact."""
 
     root, repo = _bootstrap_and_add(tmp_path)
@@ -314,9 +314,9 @@ def test_replay_identical_after_append_apply(tmp_path):
 
 
 def test_specialized_side_effects_recover_idempotently(tmp_path):
-    """§10.2 crash safety for the new handlers: re-running recovery on an intent
+    """Crash safety for the append handlers: re-running recovery on an intent
     that carried a source_conflict/provenance_link side effect never duplicates
-    the row (the write-ahead protocol's idempotency covers the M7 handlers)."""
+    the row (the write-ahead protocol's idempotency covers them)."""
 
     root, repo = _bootstrap_and_add(tmp_path, add_role="primary_textbook")
 
@@ -383,15 +383,15 @@ def test_append_vocabulary_gate_rejects_mutation_outside_restructure():
 def test_post_append_near_duplicate_is_aliased_at_mint_and_never_auto_merged(tmp_path):
     """Two rules, at two different times, and they do not conflict.
 
-    Plan item 5.4 / Meas D2 moved the *mint* gate upstream onto the append path
-    too, so a near-duplicate `new_coverage` facet no longer earns an id: it is
-    registered as an alias of the facet it collapses into ("alias-not-mint"). D2
-    also says Phase D's review loop is "otherwise unchanged", and it is — §14's
-    near-duplicate doctor still only ever *proposes* a merge for facets that are
-    already registered, which the second half of this test pins.
+    The *mint* gate runs on the append path too, so a near-duplicate
+    `new_coverage` facet earns no id: it is registered as an alias of the facet
+    it collapses into ("alias-not-mint"). The review loop is otherwise
+    unchanged: the near-duplicate doctor still only ever *proposes* a merge for
+    facets that are already registered, which the second half of this test pins.
 
-    The two are consistent: D2 governs admission (the second entry never exists),
-    §14 governs two entries that already do (never merged without a human).
+    The two are consistent: alias-not-mint governs admission (the second entry
+    never exists), the doctor governs two entries that already do (never merged
+    without a human).
     """
 
     root, repo = _bootstrap_and_add(tmp_path)
@@ -415,7 +415,7 @@ def test_post_append_near_duplicate_is_aliased_at_mint_and_never_auto_merged(tmp
 
     result = append_source(root, "set_la", client=FakeAppendClient(builder=builder),
                            new_revision_ids=["rev_alt"], repository=repo, clock=_CLOCK)
-    # D2: identical error signature AND identical repair -> one obligation, two ids.
+    # Alias-not-mint: identical error signature AND identical repair -> one obligation, two ids.
     # The single facet row is the alias registration, not a new facet, and it is a
     # pending review item (never auto-applied).
     assert result.item_counts.get("facet") == 1
@@ -431,8 +431,8 @@ def test_post_append_near_duplicate_is_aliased_at_mint_and_never_auto_merged(tmp
     # The id still resolves, so nothing filed against it is lost.
     assert v.canonical_facet_id("facet_symmetry_definition_dup") == "facet_symmetry_definition"
 
-    # §14, unchanged: two facets that ARE both registered (legacy content, minted
-    # before D2 existed) still only ever yield a merge-review proposal.
+    # The doctor: two facets that ARE both registered (legacy content, minted
+    # before alias-not-mint) still only ever yield a merge-review proposal.
     from learnloop.vault.writer import upsert_facet
 
     upsert_facet(root, {
@@ -583,11 +583,11 @@ def test_append_epigraph_failure_leaves_the_append_unchanged(tmp_path):
                for row in repo.recent_vault_epigraphs(subject_id="linear-algebra", limit=50))
 
 
-# --- K3.4: the append call is bounded and checkpointed ----------------------
+# --- the append call is bounded and checkpointed ----------------------------
 #
 # The append call had no per-call checkpoint, no request-level output limit and
 # no input ceiling: a retry re-paid it, and a budget failure left both run rows
-# `running` (refactor K3.4; map KX2, KM4, KB5).
+# `running`.
 
 
 def _append_run_statuses(repo) -> tuple[list[str], list[str]]:

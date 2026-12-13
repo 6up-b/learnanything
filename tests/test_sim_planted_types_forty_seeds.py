@@ -1,11 +1,11 @@
-"""The checkpoint-4 entry gate over a sample that can fail: forty planted episodes per type.
+"""The planted-type gate over a sample that can fail: forty planted episodes per type.
 
 Five runs per type cannot tell a rate (refactor-k9.0.md §3(c): passing 3 of 5 happens with probability 0.68 at a
 true rate of 0.6 and 0.50 at 0.5). Forty runs with a threshold of 26 (0.65) tell "at most a coin flip" (0.5) from
 "about what the corrected path does" (0.75): a type whose rate is 0.5 passes with probability 4.0%, one at 0.75
 fails with probability 5.4%. In the configuration where the robust completion gate decides (value of information
 off; where value decides, label accuracy is not what the stop maximizes, see test_sim_probe_validation), on the same
-runs as U-021's abstention budget. Each type is its own test so the gate's workers share the runs.
+runs as the abstention budget. Each type is its own test so the gate's workers share the runs.
 
 A seed fixes a run (the sim mints each run's ids, the episode id its ensembles seed on among them, from a stream the
 seed fixes), so these are fixed numbers, not a sample of them: named (and acted on) correctly in 39, 37, 32, 30 and 33
@@ -40,6 +40,6 @@ def test_each_planted_type_is_named_in_at_least_26_of_40_episodes_within_the_abs
     assert named >= THRESHOLD and acted >= THRESHOLD, (named, acted, misses)
     for result in report.results:
         assert result.completed and result.observations_used <= 4, result
-    # U-021 holds per type here, which is stricter than over all episodes.
+    # The abstention budget holds per type here, which is stricter than over all episodes.
     abstained = [result.seed for result in report.results if result.completion_reason == "couldnt_reliably_distinguish"]
     assert len(abstained) <= math.floor(ABSTENTION_BUDGET_FRACTION * len(SEEDS)), abstained

@@ -1,4 +1,4 @@
-"""RW5d P2: the independent sandbox review's findings (gpt-6-astra, fix round 4).
+"""Show-me figures: the sandbox's runtime history and off-step predictions.
 
 1. **Runtime history.** The verifier loaded a program once and called
    ``init()`` across the grid; the desktop initializes the default first on a
@@ -179,12 +179,12 @@ def test_an_on_step_prediction_change_is_graded_at_exactly_that_value():
 
 
 # ---------------------------------------------------------------------------
-# Verify round 2 (Astra): signed zero, and every graded step in ``tested``
+# Signed zero, and every graded step in ``tested``
 # ---------------------------------------------------------------------------
 
 
 def test_the_signed_zero_program_is_graded_as_the_desktop_draws_it():
-    """The verify's repro: parameter a at min/default -0.0. The sidecar sent
+    """The reproduction: parameter a at min/default -0.0. The sidecar sent
     "-0.0" and saw -0 (radius 1 at step 1, graded "same"); the desktop's
     JSON.stringify sends 0 (radius 9 at step 1). Now -0 never reaches either
     host's engine: the program is canonicalized when parsed and both hosts
@@ -207,7 +207,7 @@ def test_the_signed_zero_program_is_graded_as_the_desktop_draws_it():
 
 
 def test_a_claim_false_at_a_graded_step_fails_verification():
-    """Orchestrator decision (verify round 2): claims are also checked at every
+    """Claims are also checked at every
     prediction's graded step, the moment the learner looks at. The repro's
     "radius equals 1" is false at t = 1 (radius 9), so it no longer shows "is 1"
     beside a drawn 9: verification fails there."""

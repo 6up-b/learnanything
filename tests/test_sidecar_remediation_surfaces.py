@@ -1,4 +1,4 @@
-"""Serializer-level surfaces for the remediation redesign (slice 4).
+"""Serializer-level surfaces for the remediation redesign.
 
 These pin the three read-only facts the UI now renders, and — more importantly —
 the separations they exist to preserve:

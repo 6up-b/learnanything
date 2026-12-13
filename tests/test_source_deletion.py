@@ -1,4 +1,4 @@
-"""Deleting an imported source (spec_source_ingestion_v2 §4.1).
+"""Deleting an imported source.
 
 Deletion is the one operation that has to reason about the whole source graph at
 once, so these cover the three policies in

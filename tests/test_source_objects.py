@@ -1,4 +1,4 @@
-"""Source objects, relations, and canonical mapping proposals (spec §7, §15.2)."""
+"""Source objects, relations, and canonical mapping proposals."""
 
 from __future__ import annotations
 
@@ -50,7 +50,7 @@ def test_mapping_proposal_accept_and_reject_are_non_destructive(tmp_path: Path) 
                            annotation_id="ann1", confidence=0.7, rationale="candidate facet")
     accepted = SO.accept_mapping(repo, proposal_id=p["proposal_id"])
     assert accepted["status"] == "accepted"
-    # Accepting a mapping does not overwrite the source object (§7.3).
+    # Accepting a mapping does not overwrite the source object.
     assert repo.source_object_head(obj["source_object_id"])["version"]["status"] == "proposed"
     q = SO.propose_mapping(repo, target_kind="lo", source_object_id=obj["source_object_id"], annotation_id="ann1")
     SO.reject_mapping(repo, proposal_id=q["proposal_id"])

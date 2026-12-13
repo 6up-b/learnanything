@@ -1,4 +1,4 @@
-"""RW5d P2: one engine, two hosts (spec_reader_show_me_figures_v1 G-SM9).
+"""Show-me figures: one engine, two hosts.
 
 The parity corpus is what the sidecar's wasmtime runner returns, text for
 text; ``sketchParity.test.ts`` replays it in the desktop's engine host. Here:

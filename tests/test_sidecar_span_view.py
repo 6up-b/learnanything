@@ -1,4 +1,4 @@
-"""Sidecar contract for Open-in-source (spec_source_ingestion_v2 §9.2)."""
+"""Sidecar contract for Open-in-source."""
 
 from __future__ import annotations
 

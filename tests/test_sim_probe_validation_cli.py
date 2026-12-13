@@ -1,8 +1,8 @@
 """``learnloop sim probe-validation`` and ``sim probe-pilot`` on a vault as it opens by default.
 
-The planted-type simulation drives the opening diagnostic episode with parametric instruments. A default vault
-never opens that episode (placement) and has a model write its probes (FG1), so the simulation cannot run there.
-An empty report used to pass (``all()`` over nothing) and both commands printed PASS with exit 0."""
+The planted-type simulation drives the opening diagnostic episode with parametric instruments. A default vault never
+opens that episode (placement) and has a model write its probes (the follow-up workflow), so the simulation cannot run
+there. An empty report must not pass: ``all()`` over nothing would, and both commands would print PASS with exit 0."""
 
 from __future__ import annotations
 

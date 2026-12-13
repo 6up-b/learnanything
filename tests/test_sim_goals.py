@@ -1,4 +1,4 @@
-"""Goal attainment metrics in the simulation harness (Phase 2 of the goal redesign).
+"""Goal attainment metrics in the simulation harness.
 
 The runner snapshots the synthetic student's *true* facet mastery on each
 goal's due day and projects retention 30 no-practice days later, so sweeps can

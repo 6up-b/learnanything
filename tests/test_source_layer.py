@@ -1,5 +1,5 @@
 """Source-layer identity, hash split, extraction runs, adapters, and locator
-backfill (spec_source_ingestion_v2 §2, §13, §14 rows 1-5 + hash split + backfill)."""
+backfill."""
 
 from __future__ import annotations
 
@@ -44,7 +44,7 @@ def _repo(tmp_path) -> Repository:
 
 
 # --------------------------------------------------------------------------- #
-# §14 row 1 — Import identity / dedup.
+# Import identity / dedup.
 # --------------------------------------------------------------------------- #
 
 def test_same_artifact_same_bytes_reuses_revision(tmp_path):
@@ -91,7 +91,7 @@ def test_same_artifact_changed_bytes_links_new_revision(tmp_path):
 
 
 # --------------------------------------------------------------------------- #
-# §14 hash-split row — request hash keys the retry ladder; result hash on
+# Hash split — request hash keys the retry ladder; result hash on
 # completion drives cache/view identity.
 # --------------------------------------------------------------------------- #
 
@@ -181,7 +181,7 @@ def test_persist_and_load_document_ir_round_trips(tmp_path):
 
 
 # --------------------------------------------------------------------------- #
-# §14 marker adapter contract — chunks/ToC/page stats/figures map into IR.
+# Marker adapter contract — chunks/ToC/page stats/figures map into IR.
 # --------------------------------------------------------------------------- #
 
 def _marker_chunk_output():
@@ -322,7 +322,7 @@ def test_non_pdf_normalizers_emit_trivial_ir():
 
 
 # --------------------------------------------------------------------------- #
-# §14 locator backfill — existing refs get shape-detected schemes; all resolve.
+# Locator backfill — existing refs get shape-detected schemes; all resolve.
 # --------------------------------------------------------------------------- #
 
 def test_locator_scheme_shape_detection():

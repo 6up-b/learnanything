@@ -1,4 +1,4 @@
-"""RW5d P2: the hostile-sketch corpus in the sidecar runner (spec_reader_show_me_figures_v1 §9.4; G-SM11).
+"""Show-me figures: the hostile-sketch corpus in the sidecar runner.
 
 "Find a way for a sketch to reach anything but its return value, or to make
 the frame claim a check that didn't run." Each case is a program written to
@@ -157,7 +157,7 @@ def test_shared_hostile_corpus_runs_the_same_in_the_sidecar():
             try:
                 engine.load(case["code"])
                 result = None
-                if "calls" in case:  # a sequence (fix round 4: fresh starts, reads within a run)
+                if "calls" in case:  # a sequence (fresh starts, reads within a run)
                     for call in case["calls"]:
                         params, index = call.get("params", {}), call.get("index", 0)
                         if call["op"] == "init":
