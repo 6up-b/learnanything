@@ -50,26 +50,33 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop_sidecar/lesson_reply_line.py](../../../../../src/learnloop_sidecar/lesson_reply_line.py) |
-| Source lines | 82 |
+| Source lines | 95 |
 | Owning package | [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `covered_by_new_replies(vault: Any, repository: Any, practice_item_id: str, *, session_id: str | None, at: str | None=None) -> bool` ([source](../../../../../src/learnloop_sidecar/lesson_reply_line.py), line 55) — Whether unopened lesson replies alone make an answer on the item practice now, and no lesson among them is held.
-- `excluded(item: Any, *, assessment_hold: Any, intent_check: Mapping[str, Any] | None, cold_followup: bool, no_help: bool) -> bool` ([source](../../../../../src/learnloop_sidecar/lesson_reply_line.py), line 74) — Whether this screen is not one the line belongs on (module docstring).
+- `a_check_is_open(repository: Any) -> bool` ([source](../../../../../src/learnloop_sidecar/lesson_reply_line.py), line 36) — Whether an inline check is being taken now.
+- `covered_by_new_replies(vault: Any, repository: Any, practice_item_id: str, *, session_id: str | None, at: str | None=None) -> bool` ([source](../../../../../src/learnloop_sidecar/lesson_reply_line.py), line 69) — Whether unopened lesson replies alone make an answer on the item practice now, with no check open that could hold their lesson.
+- `excluded(item: Any, *, assessment_hold: Any, intent_check: Mapping[str, Any] | None, cold_followup: bool, no_help: bool) -> bool` ([source](../../../../../src/learnloop_sidecar/lesson_reply_line.py), line 86) — Whether this screen is not one the line belongs on (module docstring).
+
+### Module constants
+
+- `LOG` ([src/learnloop_sidecar/lesson_reply_line.py](../../../../../src/learnloop_sidecar/lesson_reply_line.py), line 33)
 
 ### Explicit exports
 
 `__all__` declares:
 
+- `a_check_is_open`
 - `covered_by_new_replies`
 - `excluded`
 
 ## Internal implementation anchors
 
-- `_held(vault: Any, repository: Any, lesson_ids: tuple[str, ...]) -> bool` ([source](../../../../../src/learnloop_sidecar/lesson_reply_line.py), line 33) — Whether the goal lens holds any of the lessons now (as Today's list would name them).
+- `_lesson_rows_since_last_attempt(repository: Any, practice_item_id: str) -> bool` ([source](../../../../../src/learnloop_sidecar/lesson_reply_line.py), line 47) — A cheap first look: does the item have any lesson display since its last attempt?
+- `_inputs(vault: Any, repository: Any, practice_item_id: str, *, session_id: str | None, at: str) -> Any` ([source](../../../../../src/learnloop_sidecar/lesson_reply_line.py), line 58)
 
 ## Who imports or calls it
 
@@ -77,6 +84,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
 - [[Reference/Modules/learnloop_sidecar/handlers/practice|learnloop_sidecar.handlers.practice]] — imports `module`; statically calls `covered_by_new_replies`, `excluded`
+- [[Reference/Modules/learnloop_sidecar/handlers/serializers|learnloop_sidecar.handlers.serializers]] — imports `a_check_is_open`; statically calls `a_check_is_open`
 
 ## Dependencies
 
@@ -85,14 +93,12 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/attempts/lesson_priming|learnloop.attempts.lesson_priming]] — imports `module`; calls `sufficient_alone`
 - [[Reference/Modules/learnloop/attempts/reveal_ledger|learnloop.attempts.reveal_ledger]] — imports `serving_draft`; calls `serving_draft`
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `utc_now_iso`; calls `utc_now_iso`
-- [[Reference/Modules/learnloop/curriculum/goal_lens|learnloop.curriculum.goal_lens]] — imports `module`; calls `protect_lessons`
-- [[Reference/Modules/learnloop/db/stores/lessons|learnloop.db.stores.lessons]] — imports `module`; calls `lesson`
+- [[Reference/Modules/learnloop/db/stores/check_administrations|learnloop.db.stores.check_administrations]] — imports `module`; calls `open_commitments`
 - [[Reference/Modules/learnloop/serve_eligibility|learnloop.serve_eligibility]] — imports `module`; calls `gather`
-- [[Reference/Modules/learnloop_sidecar/handlers/goal_lens|learnloop_sidecar.handlers.goal_lens]] — imports `protection_now`; calls `protection_now`
 
 ### Platform and third-party dependencies
 
-- Standard library: `__future__`, `collections`, `typing`
+- Standard library: `__future__`, `collections`, `logging`, `typing`
 - Third party: none imported directly
 
 ## Larger workflow participation
@@ -105,13 +111,14 @@ Use this module in context through:
 - [[Process Model Output]]
 - [[Inspect Persistent State]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop_sidecar/handlers/practice|learnloop_sidecar.handlers.practice]].
+Static participation evidence comes from [[Reference/Modules/learnloop_sidecar/handlers/practice|learnloop_sidecar.handlers.practice]], [[Reference/Modules/learnloop_sidecar/handlers/serializers|learnloop_sidecar.handlers.serializers]].
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
 ## Tests that define behavior
 
 - [tests/test_lesson_reply_priming.py](../../../../../tests/test_lesson_reply_priming.py) — direct import
+  - `test_a_failing_read_never_fails_the_serve_or_the_re_read`
   - `test_no_practice_line_for_a_held_lesson_an_exam_a_short_check_or_the_randomized_check`
 
 ## Modification guidance

@@ -511,6 +511,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_chat_host_gets_the_same_code_and_message`
   - `test_the_message_names_the_file_the_cause_and_the_fix`
 - [tests/test_learner_blindness_relax_codex_review.py](../../../../../../../tests/test_learner_blindness_relax_codex_review.py) — direct import
+- [tests/test_lesson_reply_priming.py](../../../../../../../tests/test_lesson_reply_priming.py) — direct import
+  - `test_no_practice_line_for_a_held_lesson_an_exam_a_short_check_or_the_randomized_check`
+  - `test_protected_feedback_never_says_a_lesson_reply_covered_the_answer`
 - [tests/test_library_ask_review.py](../../../../../../../tests/test_library_ask_review.py) — direct import
   - `test_a_held_out_selection_is_refused_before_any_retrieval`
 - [tests/test_mcp_c1a_review.py](../../../../../../../tests/test_mcp_c1a_review.py) — direct import

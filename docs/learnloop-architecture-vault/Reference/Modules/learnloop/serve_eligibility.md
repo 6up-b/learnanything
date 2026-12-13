@@ -339,8 +339,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_refusal_before_grading_decided_by_unopened_replies_says_so_and_its_decision_record_is_unchanged`
   - `test_a_refusal_on_a_reply_the_learner_had_opened_keeps_todays_words`
   - `test_a_resend_refused_at_its_door_keeps_the_doors_words`
+  - `test_a_submissions_own_disclosure_is_never_counted_and_another_is`
   - `test_the_check_once_banner_and_the_withdrawal_message_name_a_lesson_reply_only_when_sufficient_alone`
   - `test_the_counterfactual_keeps_a_separately_sufficient_verdict_and_routine_coverage`
+  - `test_the_readings_verdicts_include_the_after_close_branchs`
 - [tests/test_not_right_now_refuses_a_deadline_check.py](../../../../../tests/test_not_right_now_refuses_a_deadline_check.py) — direct import
   - `test_a_check_not_yet_due_is_not_listed_as_held_back_by_its_drafts_own_key_display`
   - `test_a_frozen_self_grades_own_disclosure_is_judged_by_the_deferral_as_submit_judges_it`

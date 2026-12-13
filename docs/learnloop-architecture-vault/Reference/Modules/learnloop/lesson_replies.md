@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/lesson_replies.py](../../../../../src/learnloop/lesson_replies.py) |
-| Source lines | 216 |
+| Source lines | 233 |
 | Owning package | [[Reference/Modules/learnloop/_package|learnloop]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -58,12 +58,12 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `lesson_capabilities(lesson: Mapping[str, Any], turns: Sequence[Mapping[str, Any]]) -> frozenset[str]` ([source](../../../../../src/learnloop/lesson_replies.py), line 59) — The lesson's tools: the capabilities saved on it, or for an older lesson the accepted teacher turn's flags (an interrupted open has only its brief version as evidence of the questions it may ask).
 - `lesson_of(basis: Any) -> str | None` ([source](../../../../../src/learnloop/lesson_replies.py), line 79) — The lesson a reveal row's basis names, or None when it is not a lesson's display.
 - `instant(stamp: Any) -> datetime | None` ([source](../../../../../src/learnloop/lesson_replies.py), line 89) — A stored stamp (any ISO form, either precision) as an instant, or None when it cannot be read.
-- `opened_through(intervals: Iterable[Mapping[str, Any]], at: Any) -> datetime | None` ([source](../../../../../src/learnloop/lesson_replies.py), line 113) — The latest moment up to ``at`` at which the lesson screen was in the foreground with input: over the foreground intervals that started by ``at``, the latest of their ends (each cut at ``at``); None when there is none.
-- `not_opened(stamp: Any, opened: datetime | None, at: Any) -> bool` ([source](../../../../../src/learnloop/lesson_replies.py), line 134) — Whether a display stamped ``stamp`` was saved after the lesson was last in front of the learner (``opened``, :func:`opened_through` at ``at``), as of ``at``.
-- `class Opening` ([source](../../../../../src/learnloop/lesson_replies.py), line 149) — One lesson as of an instant: whether its screen records intervals (``judged``), and when it was last in front of the learner (None: never, as far as the intervals show).
-  - `unopened(self, stamp: Any, at: Any) -> bool` (line 156; public) — Whether a display of this lesson stamped ``stamp`` is not opened as of ``at`` (never, when not judged).
-- `opening(connection: sqlite3.Connection, lesson_ids: Iterable[str], at: Any) -> dict[str, Opening]` ([source](../../../../../src/learnloop/lesson_replies.py), line 176) — Each lesson's :class:`Opening` as of ``at``: its capability, then its foreground intervals folded by :func:`opened_through`.
-- `new_reply(connection: sqlite3.Connection, lesson_id: str, at: Any) -> bool | None` ([source](../../../../../src/learnloop/lesson_replies.py), line 198) — Whether the lesson's latest display was saved after the lesson was last in front of the learner, as of ``at``; None when the lesson is not judged.
+- `opened_through(intervals: Iterable[Mapping[str, Any]], at: Any) -> datetime | None` ([source](../../../../../src/learnloop/lesson_replies.py), line 130) — The latest moment up to ``at`` at which the lesson screen was in the foreground with input: over the foreground intervals that started within ``at`` (:func:`_asked`), the latest of their ends (each cut at ``at``'s boundary); None when there is none.
+- `not_opened(stamp: Any, opened: datetime | None, at: Any) -> bool` ([source](../../../../../src/learnloop/lesson_replies.py), line 151) — Whether a display stamped ``stamp`` was saved after the lesson was last in front of the learner (``opened``, :func:`opened_through` at ``at``), as of ``at``.
+- `class Opening` ([source](../../../../../src/learnloop/lesson_replies.py), line 166) — One lesson as of an instant: whether its screen records intervals (``judged``), and when it was last in front of the learner (None: never, as far as the intervals show).
+  - `unopened(self, stamp: Any, at: Any) -> bool` (line 173; public) — Whether a display of this lesson stamped ``stamp`` is not opened as of ``at`` (never, when not judged).
+- `opening(connection: sqlite3.Connection, lesson_ids: Iterable[str], at: Any) -> dict[str, Opening]` ([source](../../../../../src/learnloop/lesson_replies.py), line 193) — Each lesson's :class:`Opening` as of ``at``: its capability, then its foreground intervals folded by :func:`opened_through`.
+- `new_reply(connection: sqlite3.Connection, lesson_id: str, at: Any) -> bool | None` ([source](../../../../../src/learnloop/lesson_replies.py), line 215) — Whether the lesson's latest display was saved after the lesson was last in front of the learner, as of ``at``; None when the lesson is not judged.
 
 ### Module constants
 
@@ -71,7 +71,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `TEACHER_TURN` ([src/learnloop/lesson_replies.py](../../../../../src/learnloop/lesson_replies.py), line 43)
 - `LESSON_BASIS_PREFIX` ([src/learnloop/lesson_replies.py](../../../../../src/learnloop/lesson_replies.py), line 45)
 - `_SECOND` ([src/learnloop/lesson_replies.py](../../../../../src/learnloop/lesson_replies.py), line 47)
-- `NOT_JUDGED` ([src/learnloop/lesson_replies.py](../../../../../src/learnloop/lesson_replies.py), line 162)
+- `NOT_JUDGED` ([src/learnloop/lesson_replies.py](../../../../../src/learnloop/lesson_replies.py), line 179)
 
 ### Explicit exports
 
@@ -93,9 +93,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Internal implementation anchors
 
 - `_display_moment(stamp: Any) -> datetime | None` ([source](../../../../../src/learnloop/lesson_replies.py), line 100)
-- `_asked_moment(at: Any) -> datetime | None` ([source](../../../../../src/learnloop/lesson_replies.py), line 105)
-- `_intervals_present(connection: sqlite3.Connection) -> bool` ([source](../../../../../src/learnloop/lesson_replies.py), line 165)
-- `_judged(connection: sqlite3.Connection, lesson: Mapping[str, Any]) -> bool` ([source](../../../../../src/learnloop/lesson_replies.py), line 170)
+- `class _Asked` ([source](../../../../../src/learnloop/lesson_replies.py), line 106) — The instant a read is asked about, with whether a stamp at ``until`` itself is inside it.
+- `_asked(at: Any) -> _Asked | None` ([source](../../../../../src/learnloop/lesson_replies.py), line 116) — A stamp written with a fraction of a second (``…:10.000Z``) is that exact instant, included.
+- `_intervals_present(connection: sqlite3.Connection) -> bool` ([source](../../../../../src/learnloop/lesson_replies.py), line 182)
+- `_judged(connection: sqlite3.Connection, lesson: Mapping[str, Any]) -> bool` ([source](../../../../../src/learnloop/lesson_replies.py), line 187)
 
 ## Who imports or calls it
 
@@ -133,8 +134,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 ## Tests that define behavior
 
 - [tests/test_lesson_replies.py](../../../../../tests/test_lesson_replies.py) — direct import
+  - `test_a_failing_new_reply_read_leaves_todays_cards`
   - `test_a_lesson_without_episodes_is_not_judged`
   - `test_a_teacher_turn_that_was_not_accepted_is_no_display`
+  - `test_a_whole_second_moment_ends_before_the_next_second_and_a_precise_one_at_itself`
   - `test_an_idle_or_hidden_interval_never_opens_a_lesson`
   - `test_an_interval_ending_inside_the_replys_second_counts_as_opened`
   - `test_an_interval_ending_just_before_the_replys_second_does_not`
@@ -145,6 +148,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_latest_display_decides_a_new_reply_and_bookkeeping_turns_do_not`
 - [tests/test_lesson_reply_priming.py](../../../../../tests/test_lesson_reply_priming.py) — direct import
   - `test_a_failed_opening_read_records_unknown_and_the_answer_is_still_recorded`
+  - `test_a_failing_read_never_fails_the_serve_or_the_re_read`
 
 ## Modification guidance
 

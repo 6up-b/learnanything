@@ -185,6 +185,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_phone_gets_only_the_title_of_a_lesson_nothing_holds`
   - `test_the_teachers_source_markers_are_not_shown_on_the_screen`
 - [tests/test_lesson_replies.py](../../../../../../tests/test_lesson_replies.py) — direct import
+  - `test_a_failing_new_reply_read_leaves_todays_cards`
   - `test_a_held_lesson_never_reports_a_new_reply_to_the_desktop_or_the_phone`
 - [tests/test_lesson_steps_ls1b.py](../../../../../../tests/test_lesson_steps_ls1b.py) — direct import
   - `test_ls1b_a_refusal_before_any_call_is_the_jobs_failure_with_its_words`

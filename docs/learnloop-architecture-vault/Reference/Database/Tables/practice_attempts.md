@@ -335,6 +335,7 @@ Database triggers:
 - `src/learnloop_sidecar/handlers/figures.py`
 - `src/learnloop_sidecar/handlers/goals.py`
 - `src/learnloop_sidecar/handlers/sessions.py`
+- `src/learnloop_sidecar/lesson_reply_line.py`
 
 ### Direct SQL writers
 

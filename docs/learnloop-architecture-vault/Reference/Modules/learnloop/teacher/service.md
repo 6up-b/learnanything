@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/teacher/service.py](../../../../../../src/learnloop/teacher/service.py) |
-| Source lines | 4711 |
+| Source lines | 4720 |
 | Owning package | [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -92,7 +92,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `write_partial_receipt(vault: Any, repository: Any, lesson_id: str, *, boundary: str, origin: str | None, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/teacher/service.py), line 4558) — The lesson's partial receipt (``teacher.open_lessons``) at a desktop ``boundary``, when a node landed that no partial receipt recorded yet (one short transaction).
 - `partial_receipt_in_transaction(vault: Any, loaded: Any, repository: Any, lesson_id: str, *, boundary: str, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/teacher/service.py), line 4580) — :func:`write_partial_receipt`'s writes, inside the caller's transaction, on ``loaded`` (the items read before it): what decides the receipt is read here, under the write lock.
 - `partial_receipts_at(vault: Any, repository: Any, *, boundary: str, origin: str | None, clock: Clock | None=None, spawn: Callable[..., Any] | None=None) -> list[str]` ([source](../../../../../../src/learnloop/teacher/service.py), line 4646) — A desktop boundary (``open_lessons.BOUNDARIES``): every open lesson opened at the tag that landed a node no partial receipt recorded writes one (``open_lessons.write_at_boundary``).
-- `open_lessons(vault: Any, repository: Any) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/teacher/service.py), line 4659) — Today's *Continue your lesson on X*, newest first: every open lesson with its topic in plain words.
+- `open_lessons(vault: Any, repository: Any) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/teacher/service.py), line 4667) — Today's *Continue your lesson on X*, newest first: every open lesson with its topic in plain words.
 
 ### Module constants
 
@@ -304,6 +304,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_te2_feed_entry(vault: Any, action: str, data: Mapping[str, Any], *, answered: set[str], closed: bool) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/service.py), line 4479) — A TE2 turn as the feed shows it, in place (the question as the item states it: nothing is generated again).
 - `_view_te2(vault: Any, repository: Any, state: LessonState, out: dict[str, Any], *, clock: Clock | None, writes: bool=True) -> None` ([source](../../../../../../src/learnloop/teacher/service.py), line 4506) — A TE2 lesson's view additions: the probe card (*Preparing a question on this…* with *Teach it anyway*, or the open question, served now through follow-up generation's first-serve claim: the question only, never its key), its results in the feed, and the topics the lesson added.
 - `_partial_owed(repository: Any, lesson_id: str) -> bool` ([source](../../../../../../src/learnloop/teacher/service.py), line 4543) — Whether a partial receipt would record something now (a node landed that none recorded), read without a write transaction; the receipt reads it again under its own.
+- `_new_reply_or_none(connection: Any, lesson_id: str, now: str) -> bool | None` ([source](../../../../../../src/learnloop/teacher/service.py), line 4659)
 
 ## Who imports or calls it
 

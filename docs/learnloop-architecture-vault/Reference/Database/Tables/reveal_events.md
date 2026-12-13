@@ -114,6 +114,7 @@ Database triggers:
 - `src/learnloop/substrate/intervention_outcomes.py`
 - `src/learnloop/teacher/service.py`
 - `src/learnloop_sidecar/handlers/figures.py`
+- `src/learnloop_sidecar/lesson_reply_line.py`
 
 ### Direct SQL writers
 

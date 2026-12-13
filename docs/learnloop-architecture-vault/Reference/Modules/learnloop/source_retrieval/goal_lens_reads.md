@@ -136,7 +136,6 @@ No test imports this module directly. These tests exercise a direct production c
 
 - [tests/test_lesson_list_positions.py](../../../../../../tests/test_lesson_list_positions.py) — imports consumer [[Reference/Modules/learnloop_sidecar/handlers/goal_lens|learnloop_sidecar.handlers.goal_lens]]
 - [tests/test_lesson_replies.py](../../../../../../tests/test_lesson_replies.py) — imports consumer [[Reference/Modules/learnloop_sidecar/handlers/goal_lens|learnloop_sidecar.handlers.goal_lens]]
-- [tests/test_lesson_reply_priming.py](../../../../../../tests/test_lesson_reply_priming.py) — imports consumer [[Reference/Modules/learnloop_sidecar/handlers/goal_lens|learnloop_sidecar.handlers.goal_lens]]
 - [tests/test_mobile_allowlist.py](../../../../../../tests/test_mobile_allowlist.py) — imports consumer [[Reference/Modules/learnloop_sidecar/handlers/goal_lens|learnloop_sidecar.handlers.goal_lens]]
 - [tests/test_reader_rd6a_goal_lens.py](../../../../../../tests/test_reader_rd6a_goal_lens.py) — imports consumer [[Reference/Modules/learnloop_sidecar/handlers/goal_lens|learnloop_sidecar.handlers.goal_lens]]
 - [tests/test_reader_rd7_unlocated_marker.py](../../../../../../tests/test_reader_rd7_unlocated_marker.py) — imports consumer [[Reference/Modules/learnloop_sidecar/handlers/goal_lens|learnloop_sidecar.handlers.goal_lens]]

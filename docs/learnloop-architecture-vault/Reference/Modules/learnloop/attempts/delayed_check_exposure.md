@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/attempts/delayed_check_exposure.py](../../../../../../src/learnloop/attempts/delayed_check_exposure.py) |
-| Source lines | 412 |
+| Source lines | 461 |
 | Owning package | [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -62,11 +62,11 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
   - `reason(self) -> str | None` (line 232; public) — The rule's answer: the first branch that holds (``topic_exposure``'s reason on the same reads).
   - `holding(self) -> tuple[str, ...]` (line 240; public)
 - `exposure_reading(repository: Any, *, item_id: str, learning_object_id: str, lesson_id: str, since: str, now: str, submission: tuple[str | None, str | None] | None=None, knowledge: Any=None, leave_out: frozenset[str]=frozenset(), leave_out_checks: frozenset[str]=frozenset()) -> ExposureReading` ([source](../../../../../../src/learnloop/attempts/delayed_check_exposure.py), line 245) — :func:`topic_exposure`'s rule as an :class:`ExposureReading`, reading only (it writes nothing and never reads the check's recorded events).
-- `answer_lesson_priming(repository: Any, item_id: str, *, at: str, submission: tuple[str | None, str | None] | None=None, knowledge: Any=None) -> Any` ([source](../../../../../../src/learnloop/attempts/delayed_check_exposure.py), line 304) — For an answer whose own reads found its generated check exposed: whether lesson replies the learner had not opened as of ``at`` decided that, as a ``lesson_priming.PrimingFact``; None when the reading finds no exposure.
-- `record_answer_exposure(repository: Any, exposure: dict[str, Any], *, attempt_id: str, algorithm_version: str, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/attempts/delayed_check_exposure.py), line 365) — The exposure an answer found, on the check's ledger with the attempt (``exposed``, at most once).
-- `for_live_answer(vault: Any, repository: Any, attempt: Any, *, clock: Clock | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/attempts/delayed_check_exposure.py), line 379) — ``apply_attempt``'s question for a live answer (its ``ApplyAttemptInput``): :func:`answer_exposure` at the vault's tag from mvp-0.80; None on replay, which reads the recorded attempt (``primed``) instead.
-- `primed_if_exposed(vault: Any, repository: Any, attempt: Any, *, clock: Clock | None=None) -> tuple[Any, dict[str, Any] | None]` ([source](../../../../../../src/learnloop/attempts/delayed_check_exposure.py), line 394) — The attempt to apply (recorded ``primed`` when its check was exposed since its commitment) and the exposure found (:func:`for_live_answer`), for :func:`record` once the attempt is written.
-- `record(vault: Any, repository: Any, exposure: dict[str, Any], attempt_id: str, *, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/attempts/delayed_check_exposure.py), line 405)
+- `answer_lesson_priming(repository: Any, item_id: str, *, at: str, submission: tuple[str | None, str | None] | None=None, knowledge: Any=None) -> Any` ([source](../../../../../../src/learnloop/attempts/delayed_check_exposure.py), line 325) — For an answer whose own reads found its generated check exposed at ``at`` (the instant the decision read): whether lesson replies the learner had not opened then decided that, as a ``lesson_priming.PrimingFact``; None when the reading finds no exposure.
+- `record_answer_exposure(repository: Any, exposure: dict[str, Any], *, attempt_id: str, algorithm_version: str, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/attempts/delayed_check_exposure.py), line 408) — The exposure an answer found, on the check's ledger with the attempt (``exposed``, at most once).
+- `for_live_answer(vault: Any, repository: Any, attempt: Any, *, clock: Clock | None=None, observed: dict[str, Any] | None=None) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/attempts/delayed_check_exposure.py), line 422) — ``apply_attempt``'s question for a live answer (its ``ApplyAttemptInput``): :func:`answer_exposure` at the vault's tag from mvp-0.80; None on replay, which reads the recorded attempt (``primed``) instead.
+- `primed_if_exposed(vault: Any, repository: Any, attempt: Any, *, clock: Clock | None=None, observed: dict[str, Any] | None=None) -> tuple[Any, dict[str, Any] | None]` ([source](../../../../../../src/learnloop/attempts/delayed_check_exposure.py), line 442) — The attempt to apply (recorded ``primed`` when its check was exposed since its commitment) and the exposure found (:func:`for_live_answer`), for :func:`record` once the attempt is written.
+- `record(vault: Any, repository: Any, exposure: dict[str, Any], attempt_id: str, *, clock: Clock | None=None) -> bool` ([source](../../../../../../src/learnloop/attempts/delayed_check_exposure.py), line 454)
 
 ### Module constants
 
@@ -93,7 +93,8 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Internal implementation anchors
 
-No private top-level function or class definition is declared in this file.
+- `_verdicts_applied(repository: Any, *, item_id: str, learning_object_id: str, since: str, until: str, counted: tuple[str, ...], knowledge: Any) -> tuple[str, ...]` ([source](../../../../../../src/learnloop/attempts/delayed_check_exposure.py), line 312) — The verdicts the after-close read applied: those it counted (a verdict standing in for its display) and every other admitted verdict on a display in its window, as the ledger reads report theirs.
+- `_checks(connection: Any, check_ids: Any) -> list[tuple[str, str, str]]` ([source](../../../../../../src/learnloop/attempts/delayed_check_exposure.py), line 396) — ``(id, lesson_id, created_at)`` of the lesson checks named.
 
 ## Who imports or calls it
 
@@ -136,11 +137,15 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 ## Tests that define behavior
 
 - [tests/test_lesson_reply_priming.py](../../../../../../tests/test_lesson_reply_priming.py) — direct import
+  - `test_a_failed_after_close_read_records_unknown_never_decided`
+  - `test_an_exempt_display_of_a_lesson_without_intervals_is_no_reason_for_unknown`
   - `test_another_lessons_unopened_check_on_the_topic_decides_a_retaught_exposure`
   - `test_answer_provenance_is_unchanged_for_every_existing_caller`
   - `test_the_committing_lessons_display_on_the_checks_own_item_counts_and_its_topic_displays_do_not`
+  - `test_the_delayed_record_reads_at_the_instant_the_decision_read`
   - `test_the_reading_leaves_out_the_rows_it_is_given_and_lists_every_holding_branch`
   - `test_the_readings_first_holding_branch_equals_topic_exposures_reason`
+  - `test_the_readings_verdicts_include_the_after_close_branchs`
 - [tests/test_lesson_steps_ls6a_edges.py](../../../../../../tests/test_lesson_steps_ls6a_edges.py) — direct import
   - `test_a_terminal_exposure_keeps_its_event_and_the_rows_that_caused_it`
   - `test_another_lessons_check_on_the_learning_object_is_the_re_teaching_it_names`
