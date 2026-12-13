@@ -1,5 +1,6 @@
-"""P3 slice 3 acceptance -- Journeys 1/2/7, annotation survival across re-extraction,
-and replay determinism (spec §15.7/§15.8/§15.9/§15.10).
+"""Reader acceptance -- three journeys (a quick insight capture, a reading-first first
+session, a tutor exchange that becomes durable knowledge), annotation survival across
+re-extraction, and replay determinism.
 
 Driven end-to-end through the real reader services on a fixture vault with the model
 worker OFF (deterministic stubs where an LLM would render). Reading never becomes
@@ -66,7 +67,7 @@ def _no_reading_evidence(repo: Repository) -> None:
     """Assert the firewall holds: every reader/reading event is salience-only and is
     rejected by the evidence chokepoint (no mastery/diagnosis from reading).
 
-    F8: this must actually BITE -- with the enlarged READING_EVENT_KINDS (F1) the
+    This must actually BITE -- with the enlarged READING_EVENT_KINDS the
     journeys write real reader rows, so we require a nonzero row count rather than
     letting an empty log make the assertion vacuous."""
 
@@ -80,7 +81,7 @@ def _no_reading_evidence(repo: Repository) -> None:
     assert checked > 0, "no reader/reading rows were checked -- firewall assertion was vacuous"
 
 
-# ── Journey 2: quick insight capture (§15.7) ──────────────────────────────────
+# ── Journey: quick insight capture ────────────────────────────────────────────
 
 def test_journey2_quick_insight_capture(tmp_path):
     _vault, repo = _setup(tmp_path)
@@ -113,7 +114,7 @@ def test_journey2_quick_insight_capture(tmp_path):
     _no_reading_evidence(repo)
 
 
-# ── Journey 1: reading-first first session (§15.8) ────────────────────────────
+# ── Journey: reading-first first session ──────────────────────────────────────
 
 def test_journey1_reading_first_session(tmp_path):
     vault, repo = _setup(tmp_path)
@@ -133,14 +134,14 @@ def test_journey1_reading_first_session(tmp_path):
         client_idempotency_key="j1", raw_selection=_SEL, subject_id="s1", clock=_CLOCK,
     )
     assert receipt["commitment_id"] and receipt["arc_id"]
-    # test_me_later defaults to hold_at_target (§16); its arc never auto-activates.
+    # test_me_later defaults to hold_at_target; its arc never auto-activates.
     arc = ARC.project_arc(repo, arc_id=receipt["arc_id"])
     assert arc["policy"] == "hold_at_target"
     # No mastery/diagnosis is claimed from reading behavior.
     _no_reading_evidence(repo)
 
 
-# ── Journey 7: tutor exchange -> durable knowledge (§15.9) ─────────────────────
+# ── Journey: tutor exchange -> durable knowledge ───────────────────────────────
 
 def test_journey7_tutor_exchange_to_durable(tmp_path):
     vault, repo = _setup(tmp_path)
@@ -199,10 +200,10 @@ def test_annotation_survival_across_reextraction(tmp_path):
     assert len(review) == 1  # the flagged annotation surfaces for manual review
 
 
-# ── Replay / operations (§15.10) ──────────────────────────────────────────────
+# ── Replay / operations ───────────────────────────────────────────────────────
 
 def test_arc_and_salience_heads_rebuild_deterministically(tmp_path):
-    # F7: a REAL §15.10 rebuild -- corrupt the durable log / cached inputs, rebuild
+    # A REAL rebuild -- corrupt the durable log / cached inputs, rebuild
     # from events, and assert equality with the pre-corruption projection (not the
     # vacuous f(x) == f(x)).
     import random
@@ -241,7 +242,7 @@ def test_arc_and_salience_heads_rebuild_deterministically(tmp_path):
     rebuilt = ARC.project_arc(repo, arc_id=arc_id)  # rebuild from the corrupted log
     assert rebuilt == pre  # the spurious/unknown rows are inert on rebuild
 
-    # Salience head is a pure fold over the reader event stream (§8.2). Seed a few
+    # Salience head is a pure fold over the reader event stream. Seed a few
     # reader signals so the log is non-trivial, then assert an order-invariant rebuild.
     from learnloop.substrate.activities import log_interaction_event
     for subject in ("s1", "s2", "s1"):

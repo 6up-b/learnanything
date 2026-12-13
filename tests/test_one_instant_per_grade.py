@@ -1,4 +1,4 @@
-"""Review round 3, class 2: one instant per grade, and exam answers never dated ahead of now (FR3-7, FR3-8)."""
+"""One instant per grade, and exam answers never dated ahead of now (ledger FR3-7, FR3-8)."""
 
 from __future__ import annotations
 
@@ -45,9 +45,9 @@ def _facts(repo, attempt_id):
 
 
 def test_a_grade_reads_the_clock_once_for_its_instant_and_a_rebuild_reproduces_it(tmp_path):
-    """FR3-7 (L42-R17's residue): the clock crosses a second between the grade's reads. The attempt's created_at, its
-    application-order key and its mastery observation are one instant, so a rebuild reproduces the live mastery
-    (failed before: the observation was dated in the earlier second, the attempt in the later)."""
+    """Ledger FR3-7 (the rest of L42-R17): the clock crosses a second between the grade's reads. The attempt's
+    created_at, its application-order key and its mastery observation are one instant, so a rebuild reproduces the live
+    mastery (failed before: the observation was dated in the earlier second, the attempt in the later)."""
 
     paths = create_placement_vault(tmp_path / "vault")
     vault, repo = load_vault(paths.root), Repository(paths.sqlite_path)
@@ -64,9 +64,9 @@ def test_a_grade_reads_the_clock_once_for_its_instant_and_a_rebuild_reproduces_i
 
 
 def test_exam_finish_dates_no_answer_ahead_of_now_and_replay_orders_them_as_applied(tmp_path):
-    """FR3-8: finishing a two-answer sitting at NOW dates every exam answer at or before NOW (failed before: the second
-    was dated NOW + 1 s), so an ordinary answer on the same learning object graded right after the finish, at NOW,
-    sorts after them in the replay order (the instant, then the application sequence), as it was applied."""
+    """Ledger FR3-8: finishing a two-answer sitting at NOW dates every exam answer at or before NOW (failed before: the
+    second was dated NOW + 1 s), so an ordinary answer on the same learning object graded right after the finish, at
+    NOW, sorts after them in the replay order (the instant, then the application sequence), as it was applied."""
 
     from learnloop.db.attempt_order import application_sequences
     from learnloop.goals.exam_session import finish_exam, record_exam_answer
@@ -87,7 +87,7 @@ def test_exam_finish_dates_no_answer_ahead_of_now_and_replay_orders_them_as_appl
         sequences = application_sequences(connection)
     key = lambda attempt: (attempt["created_at"], sequences[attempt["id"]])  # noqa: E731
     assert all(key(repository.fetch_practice_attempt(ordinary.attempt_id)) > key(attempt) for attempt in exam)
-    # FR3-23 (owner decision b): a rebuild reproduces the live mastery after the sitting and the ordinary answer. The
+    # Ledger FR3-23: a rebuild reproduces the live mastery after the sitting and the ordinary answer. The
     # exam grades give criterion points without evidence rows, which the door records as the grade's rows, and the
     # due item's mastery comes from a recorded seed (failed before: evidence count 3 live, 4 rebuilt; observation
     # weight 0.5 live, 0.0 rebuilt).
@@ -96,7 +96,7 @@ def test_exam_finish_dates_no_answer_ahead_of_now_and_replay_orders_them_as_appl
     assert _facts(repository, ordinary.attempt_id) == live
 
 
-# -- Review round 4, R4-S5: a sitting's live order is its replay order below mvp-0.65 --------------------------------
+# -- R4-S5: a sitting's live order is its replay order below mvp-0.65 ------------------------------------------------
 
 LEGACY_TAG = "mvp-0.61"  # below the application order's tag (mvp-0.65): replay breaks a same-second tie by id
 
@@ -204,7 +204,7 @@ def test_an_ordinary_grade_interleaved_with_a_legacy_finish_replays_where_it_was
 
 
 def test_given_points_row_ids_never_collide_across_attempt_and_criterion_ids():
-    """Review round 4, R4-S8 (FR3-23's residue): the rows recorded for points given without evidence rows are keyed by
+    """Ledger R4-S8 (the rest of FR3-23): the rows recorded for points given without evidence rows are keyed by
     their attempt and criterion. ``(A:B, C)`` and ``(A, B:C)`` built the same id by concatenation (failed before); an
     id pair without a colon keeps its id."""
 

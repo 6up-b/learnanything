@@ -1,13 +1,13 @@
-"""The owner's 2026-10-25 capture (docs/reviews/owner-capture-2026-10-25-fixes.md), sidecar side.
+"""Defects from a learner's capture (docs/reviews/owner-capture-2026-10-25-fixes.md), sidecar side.
 
-B4: the practice screen's draft is bound to the queue's offer; the learner
-goes into "Work in steps" and submits there (the offer is answered by that
+The practice screen's draft is bound to the queue's offer; the learner goes
+into "Work in steps" and submits there (the offer is answered by that
 attempt); the answer box's draft, its retry key and its hints stayed in the
 session checkpoint, so the item opened again restored them, and its submit
 failed with "The scheduler offer does not belong to this item/session or
-was already consumed." B3: the Ask thread of an item is the current
-attempt's, never a previous serving's. B2: the help style changes the next
-hint the fallback serves. Fakes only.
+was already consumed." The Ask thread of an item is the current attempt's,
+never a previous serving's. The help style changes the next hint the
+fallback serves. Fakes only.
 """
 
 from __future__ import annotations
@@ -80,7 +80,7 @@ def _draft(ctx, session, key, offer, *, hints=0, answer="F(x) = x^2"):
                                        "hintsUsed": hints, "submissionId": key, "schedulerCandidateId": offer})
 
 
-# -- B4 -------------------------------------------------------------------------------------------
+# -- a draft bound to an offer answered in steps --------------------------------------------------
 
 
 def test_b4_a_steps_submit_closes_the_answer_boxs_draft(tmp_path, grader):
@@ -135,7 +135,7 @@ def test_b4_a_submit_naming_an_answered_offer_still_grades(tmp_path, grader):
     assert row["scheduler_candidate_id"] is None
 
 
-# -- B3: a reattempt starts a fresh Ask thread -----------------------------------------------------
+# -- a reattempt starts a fresh Ask thread ---------------------------------------------------------
 
 
 def _question(ctx, session, event_id, *, hint=True):
@@ -167,8 +167,7 @@ def test_b3_a_reattempt_starts_a_fresh_ask_thread(tmp_path, grader):
     fresh = _call(ctx, "get_tutor_transcript", transcript)
     vault, repository = ctx.require_vault()
     assert fresh["events"] == []
-    # The budget is the attempt's (owner 2026-10-26, B3's rule), so the reattempt
-    # has used none of it. Codex review F8 (kept by the owner 2026-10-26): the
+    # The budget is the attempt's, so the reattempt has used none of it. The
     # default route is the subscription's, which has no request bound at all
     # (remaining None); a metered route keeps the per-attempt cap
     # (tests/test_reader_ca2_codex_review.py).
@@ -184,7 +183,7 @@ def test_b3_a_reattempt_starts_a_fresh_ask_thread(tmp_path, grader):
     assert {row["id"] for row in _rows(paths, "SELECT id FROM question_events")} == {"q_first", "q_second"}
 
 
-# -- B2: the help style moves the next hint without a Decider ------------------------------------
+# -- the help style moves the next hint without a Decider ----------------------------------------
 
 
 @pytest.mark.parametrize("style, first", [
@@ -193,8 +192,8 @@ def test_b3_a_reattempt_starts_a_fresh_ask_thread(tmp_path, grader):
     ("guide_me", ("next_step", 3)),
 ])
 def test_b2_the_help_style_changes_the_first_hint_the_fallback_serves(tmp_path, style, first):
-    """The owner's vault routes no Decider, so every press took the
-    fallback, whose order (the item's own hints first) never read the style."""
+    """A vault that routes no Decider sends every press to the fallback,
+    whose order (the item's own hints first) never read the style."""
 
     paths, ctx, session = _sidecar(tmp_path, "[hints]\nchooser_enabled = false\n")
     assert _call(ctx, "practice.set_help_style", {"helpStyle": style})["helpStyle"] == style
@@ -245,14 +244,14 @@ def test_b2_a_suggestion_judged_under_another_style_is_not_reused(tmp_path):
     assert json.loads(row["contract_failures_json"])["state_at_request"]["help_style"] == "guide_me"
 
 
-# -- Fix round 2 (Codex verify 20261025-145037-Wyei9F) ------------------------------------------
+# -- keys across sessions, hints already counted, the fallback's version ------------------------
 
 
 def test_fix2_a_key_from_another_session_is_refused_not_succeeded(tmp_path, grader):
-    """Item 1: the answer box's key belongs to session A and a steps attempt
-    there answered its offer. Submitted for the same item in session B with
-    no offer, it is refused as another session's key, as before B4: the
-    successor key is only ever derived inside the key's own session."""
+    """The answer box's key belongs to session A and a steps attempt there
+    answered its offer. Submitted for the same item in session B with no
+    offer, it is refused as another session's key: the successor key is only
+    ever derived inside the key's own session."""
 
     from learnloop_sidecar.errors import SidecarError
 
@@ -291,7 +290,7 @@ def _hints_of(paths, attempt_id):
 
 
 def test_fix2_an_already_stale_checkpoints_hint_is_not_counted_again(tmp_path, grader):
-    """Item 2: a checkpoint the owner's bug already left behind restores
+    """A checkpoint the defect already left behind restores
     ``hintsUsed: 1`` under the answer box's key; that hint was shown before
     the steps attempt, which counted it. The successor attempt, with no new
     help, records no hint: the client's count is not its base, only the

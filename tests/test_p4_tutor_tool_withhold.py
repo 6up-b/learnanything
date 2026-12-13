@@ -1,4 +1,4 @@
-"""P4 (siblings): the tutor's find_sources and compare_sources tools drop what a model may not read
+"""The tutor's find_sources and compare_sources tools drop what a model may not read
 (solutions, assessment-lane passages) before the retrieval's verification and comparison models read it."""
 
 from __future__ import annotations

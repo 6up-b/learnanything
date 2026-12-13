@@ -1,7 +1,8 @@
-"""One output-budget policy for every LLM role (owner, 2026-10-12).
+"""One output-budget policy for every LLM role.
 
 Hard-coded per-role output caps cut reasoning models off (Haiku 5.5 was
-truncated on 28 of 36 T6 question-writer calls and 6 of 68 rewrites). The
+truncated on 28 of 36 source-retrieval question-writer calls and 6 of 68
+rewrites). The
 policy: one generous default (``ai.output_tokens``, 16,384), a profile's own
 ``max_tokens``, a per-route override, all used for spend reservations; a
 truncation is logged with its role and model and retried once at double the
@@ -142,7 +143,7 @@ def test_no_retired_hard_coded_output_cap_remains():
     for module, names in retired.items():
         loaded = importlib.import_module(module)
         assert not [name for name in names if hasattr(loaded, name)], module
-    # The Slice 1 review allowances follow the policy too (an embedding generates nothing).
+    # The blind-grading review allowances follow the policy too (an embedding generates nothing).
     assert admitted_output_limit("diagnosis_judge", None) == 16_384
     assert admitted_output_limit("embedding", None) == 0
     assert admitted_output_limit("grading", 8192) == 8192
@@ -186,7 +187,7 @@ def test_the_route_effort_wins_over_a_profile_that_disables_thinking(monkeypatch
 
 
 def test_an_admitting_caller_lets_the_transport_retry_a_truncation_at_double(monkeypatch, caplog):
-    # Slice 1's ReviewSpend and the project probes admit each physical request
+    # ReviewSpend and the project probes admit each physical request
     # as it starts, so the transport may retry for them.
     fake, client = _router(monkeypatch, CUT, REWRITE)
     with caplog.at_level(logging.WARNING), generation_limit(500), truncation_retry_allowed():

@@ -117,7 +117,7 @@ def test_cache_key_excludes_api_key(monkeypatch):
 
 def test_marker_upgrade_changes_cache_key(monkeypatch):
     # The extraction cache key must be version-pinned so a marker upgrade does not
-    # silently serve stale output (ING §2.2/§2.5). The version fingerprint is a
+    # silently serve stale output. The version fingerprint is a
     # first-class cache-key input.
     options = pdf_extraction._marker_options(PdfIngestConfig())
     key_v1 = pdf_extraction._cache_key(b"pdf", options, "marker=1.9.0;ir=ir-1")

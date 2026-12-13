@@ -35,8 +35,8 @@ def test_a_saved_blank_draft_keeps_its_id_and_is_reused_free(tmp_path):
 
 @pytest.mark.parametrize("retries", [0, 1])
 def test_a_still_blank_draft_is_saved_under_its_id_as_before(tmp_path, retries):
-    # After the correction (or when the cap refuses it) the blank draft is drafted as every draft was before the
-    # correction existed: saved once under a stable probe id, never generated again.
+    # After the correction (or when the cap refuses it) the blank draft is drafted as a draft with no correction is:
+    # saved once under a stable probe id, never generated again.
     client = AnswerSequence(BAD, BAD, GOOD)
     run, draft = draft_case(tmp_path, client, retries=retries)
     answer, probe_id = draft()

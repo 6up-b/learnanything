@@ -1,4 +1,4 @@
-"""PF pilot and scaling-check reports through `learnloop eval` (Slice 2 §5.6)."""
+"""PF pilot and scaling-check reports through `learnloop eval`."""
 from __future__ import annotations
 
 import json
@@ -107,7 +107,7 @@ def test_eval_cli_reports_without_judge_are_read_only(tmp_path):
 
 @needs_bwrap
 def test_each_scaling_tier_runs_its_own_program_writer_on_identical_inputs(tmp_path):
-    """Codex review F11: the frontier arm never measures the cheap writer's stored program."""
+    """The frontier arm never measures the cheap writer's stored program."""
     from learnloop.content.authoring import pf_contracts as C
     from tests.pf_fakes import prompt_context
 
@@ -135,7 +135,7 @@ def test_each_scaling_tier_runs_its_own_program_writer_on_identical_inputs(tmp_p
 
 
 def test_pilot_never_recommends_a_path_without_usable_comparisons():
-    """Codex review F13: empty or inconclusive comparisons are insufficient evidence."""
+    """Empty or inconclusive comparisons are insufficient evidence."""
     from learnloop.ops.pf_reports import _recommend
 
     arms = {arm: {"survived_all_filters": {"rate": 0.5}} for arm in ("generator", "ensemble", "single_shot")}
@@ -194,7 +194,7 @@ def test_pilot_recommends_only_from_agreed_comparisons_on_the_same_families(tmp_
 
 @needs_bwrap
 def test_suspect_acceptance_is_descriptive_and_never_ranks_a_tier(tmp_path):
-    """Codex review F12: a frontier judge that calls every suspect isomorphic is not 'better'."""
+    """A frontier judge that calls every suspect isomorphic is not 'better'."""
     _, _, paths = seed_pf_vault(tmp_path / "vault")
     append_config_toml(paths.root, '[pf.scaling]\ncheap = ["codex"]\nfrontier = ["codex"]')
     judges = {"cheap": PFFake("cheap-judge"), "frontier": PFFake("frontier-judge", freshness_parent="isomorph")}
@@ -281,7 +281,7 @@ def test_judge_accuracy_comes_from_labelled_pairs_judged_at_both_tiers(tmp_path)
 
 
 def test_a_judge_that_answers_nothing_earns_no_accuracy_credit(tmp_path):
-    """Codex re-review F16: a missing verdict is an abstention, never a correct negative."""
+    """A missing verdict is an abstention, never a correct negative."""
     _, _, paths = seed_pf_vault(tmp_path / "vault")
     append_config_toml(paths.root, '[pf.scaling]\ncheap = ["codex"]\nfrontier = ["codex"]')
     bench = _b2_bench(tmp_path / "negatives", _negative_rows(12), name="b2-negatives")
@@ -302,7 +302,7 @@ def test_a_judge_that_answers_nothing_earns_no_accuracy_credit(tmp_path):
 
 
 def test_tiers_are_compared_only_on_identical_labelled_pairs(tmp_path):
-    """Codex re-review F17: unrelated benchmarks never match by name and case id."""
+    """Unrelated benchmarks never match by name and case id."""
     _, _, paths = seed_pf_vault(tmp_path / "vault")
     append_config_toml(paths.root, '[pf.scaling]\ncheap = ["codex"]\nfrontier = ["codex"]')
     first = _b2_bench(tmp_path / "first", _negative_rows(12))
@@ -323,7 +323,7 @@ def test_tiers_are_compared_only_on_identical_labelled_pairs(tmp_path):
 
 @needs_bwrap
 def test_report_dry_runs_price_and_admit_the_blind_judge(tmp_path):
-    """Codex review F9: a supplied price yields dollars, and the dry run applies the caps."""
+    """A supplied price yields dollars, and the dry run applies the caps."""
     from learnloop.ai.spend import SpendCaps as Caps
 
     _, _, paths = seed_pf_vault(tmp_path / "vault")

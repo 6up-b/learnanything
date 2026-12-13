@@ -1,4 +1,4 @@
-"""PF-b sandbox acceptance (Slice 2 §5.3, §13): bubblewrap or nothing.
+"""PF-b sandbox acceptance: bubblewrap or nothing.
 
 Network, vault reads and writes outside scratch are denied; generation fails
 closed without bubblewrap on every platform; CPU and wall-clock limits hold.

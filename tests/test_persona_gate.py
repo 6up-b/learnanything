@@ -1,8 +1,8 @@
-"""§3.0's planted-persona gate on the LIVE generation path (plan item 5.3).
+"""The planted-persona gate on the LIVE generation path.
 
-The audit these tests were written against: "exists but its only ship/no-ship
-caller is test-only; the live `generate-diagnostics` route never touches it." So
-the load-bearing tests here go through
+A gate whose only ship/no-ship caller is test-only, with the live
+`generate-diagnostics` route never touching it, guards nothing. So the
+load-bearing tests here go through
 ``practice_generation.generate_diagnostic_practice_proposal`` — the function the
 `learnloop generate-diagnostics` CLI calls — and assert on the *persisted* row, so
 they fail if the `row_transform` wiring is removed.
@@ -245,7 +245,7 @@ def test_live_generate_diagnostics_blocks_an_undiscriminating_diagnostic(tmp_pat
     assert audit["reason"] == str(PersonaGateReason.BELIEF_HOLDER_PASSES)
     assert audit["instrument_class"] == str(InstrumentClass.MISCONCEPTION_DIAGNOSTIC)
     assert audit["tier"] == str(GateTier.HARD)
-    # A pre-B2 verdict is stamped as provisional, per §3.0.
+    # A verdict B2 has not yet confirmed is stamped as provisional.
     assert audit["persona_realism_validated"] is False
     # Blocked = un-acceptable, not merely noted.
     assert items[0]["validation_status"] == "invalid"
@@ -285,7 +285,7 @@ def test_live_generate_diagnostics_ships_a_discriminating_diagnostic(tmp_path):
 
 
 def test_live_plain_practice_item_is_flagged_but_shipped(tmp_path):
-    """Advisory tier on the same live route: flagged, never blocked (plan §7.3)."""
+    """Advisory tier on the same live route: flagged, never blocked."""
 
     root = create_basic_vault(tmp_path / "vault").root
     repository, need_id = _setup(root, with_facet_registry=True)
@@ -397,9 +397,9 @@ def test_b2_never_run_is_recorded_as_no_run(tmp_path):
 def test_b2_lookup_fault_is_not_reported_as_an_unvalidated_pass(tmp_path, monkeypatch):
     """A broken B2 ledger is a FAULT, not a realism verdict.
 
-    The lookup used to sit under a bare ``except Exception: return outcome``, so a
-    schema or IO fault produced exactly the same audit record as "B2 has never
-    run" -- a reader could not tell the gate had failed to check.
+    Under a bare ``except Exception: return outcome`` a schema or IO fault would
+    produce exactly the same audit record as "B2 has never run" -- a reader could
+    not tell the gate had failed to check.
     """
 
     root = create_basic_vault(tmp_path / "vault").root
@@ -586,7 +586,7 @@ def _pair_rows(*, expected_a, expected_b, belief):
 
 
 def test_contrast_pair_must_fail_exactly_one_member(tmp_path):
-    """§3.0's A4 clause, in all three arms."""
+    """The A4 contrast-pair clause, in all three arms."""
 
     root = create_basic_vault(tmp_path / "vault").root
 
@@ -644,7 +644,7 @@ def test_contrast_pair_must_fail_exactly_one_member(tmp_path):
 def test_every_typed_reason_is_reachable_is_asserted_by_this_module():
     """Guard: a new reason arm must arrive with a test that reaches it.
 
-    Split across two modules since Meas §3.A3 landed (plan item 6.4). The A3 arms
+    Split across two modules. The A3 arms
     invert the question this gate normally asks — a belief-holder passes an error
     hunt by *not* seeing the plant — so their coverage lives beside the rest of
     A3 in ``tests/test_error_hunt_items``, and the guard names them here rather

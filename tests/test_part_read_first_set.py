@@ -1,5 +1,5 @@
 """A first set of questions from the part of a section read: a topic qualifies once every passage it cites has been
-seen by the learner's own reading, before the section is finished (owner's decision, 2026-11-20).
+seen by the learner's own reading, before the section is finished.
 
 The book (``tests/part_read_helpers.py``) is added and built through Add with the house fakes; its first chapter has
 six paragraphs, P1..P6, and its build applies topics citing known paragraphs: the house topic and ``lo_early`` lie
@@ -533,7 +533,7 @@ def test_the_topic_count_runs_on_across_waves_of_writing(book, writer):
 
     queued = _library_questions(book)
     assert queued["topics"] == {"written": 2, "writing": 1}
-    # The wave's own count, as before, beside it.
+    # The wave's own count stays beside it.
     assert queued["progress"] == {"done": 0, "total": 1}
 
     build(book)

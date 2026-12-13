@@ -1,9 +1,9 @@
-"""One retrievability function (refactor RE2; spec_recognition_and_effort_v1 §6).
+"""One retrievability function.
 
 FSRS-6's forgetting curve has one expression, ``scheduling.fsrs._curve``, under three entry points:
 ``forgetting_curve`` (plain stability, for FSRS's own update, the weight fit and its evaluation), and the read every
-other caller makes, ``retrievability`` (scalar) and ``retrievability_array`` (float64 arrays). RE8's effective
-stability changes what a read returns, in one place, only if nothing else computes the curve or calls
+other caller makes, ``retrievability`` (scalar) and ``retrievability_array`` (float64 arrays). An effective
+stability would change what a read returns in one place only if nothing else computes the curve or calls
 ``forgetting_curve``: the guard below fails on either.
 
 The two read forms are not equal bit for bit: numpy's ``power`` and the C library's ``pow`` differ in the last bit
@@ -112,7 +112,7 @@ def test_every_allowance_is_still_used():
 
 
 @pytest.mark.parametrize("snippet", [
-    # the router objective's vectorized copy as it stood before RE2
+    # the router objective's own vectorized copy of the curve, as it once stood
     "def retrievability(self, stability, elapsed):\n    w = self.weights\n    decay = w[20]\n"
     "    factor = 0.9 ** (1 / -decay) - 1\n    return (1 + factor * elapsed / stability) ** (-decay)\n",
     "from learnloop.scheduling.fsrs import forgetting_curve\nr = forgetting_curve(1.0, 2.0)\n",
@@ -131,7 +131,7 @@ def test_the_guard_passes_a_read():
 
 # --- the one function, with plain values -----------------------------------------------------------------------
 
-KNOWN = [  # (stability, elapsed days, weights' decay or None for the defaults, recall), computed at RE2's base
+KNOWN = [  # (stability, elapsed days, decay or None for the defaults, recall), from the older curve code
     (10.0, 30.0, None, 0.8093881035731708),
     (2.3065, 1.0, None, 0.9468474993825461),
     (1.2931, 7.0, None, 0.7527794957805253),

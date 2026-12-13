@@ -1,4 +1,4 @@
-"""P4 open-world §14.1 DEPENDENCY GATE (spec_p4 §14.1, §10; design §B open-world).
+"""The open-world DEPENDENCY GATE.
 
 Open-world expansion is intentionally last and is NOT implemented. This asserts the
 executable gate enumerates the six conditions, reports each truthfully, currently
@@ -53,14 +53,14 @@ def test_gate_is_currently_not_met_blocked_by_kernel_admission(wired):
     vault, repo = wired
     report = owg.evaluate_gate(vault, repo)
     assert report.met is False
-    # The open-world substrate is absent (schema not landed) -> expansion stays disabled.
+    # The open-world substrate is absent (no schema) -> expansion stays disabled.
     assert report.open_world_schema_present is False
     assert "REMAIN DISABLED" in report.as_dict()["enablement"]
     # The blocking condition is the descoped kernel-shadow audit: the soft-kinship
     # feature is behind its admission gate (firewall), the last dependency to clear.
     blocking = report.as_dict()["blocking"]
     assert blocking == ["dispersion_interleaving_kernel_shadow_audit"]
-    # The upstream P0-P4 substrates are landed and evaluate MET.
+    # The upstream P0-P4 substrates are present and evaluate MET.
     met = {c.key: c.met for c in report.conditions}
     assert met["p0_calibrated_reliability_robust_bounds"]
     assert met["controller_constraints_target_eig_shadow_logging"]

@@ -198,7 +198,7 @@ def test_no_primary_is_owed_for_a_topic_without_eligible_sections():
 @pytest.mark.parametrize("kind", ["reading", "deliverable"])
 def test_twice_incomplete_publishes_the_validators_defaulted_path(tmp_path, kind):
     """After the one correction the path is published as the validator defaults it (a left-out section core, a
-    missing topic appended), as before contracts; both requests keep their receipts and nothing asks a third time."""
+    missing topic appended), as without contracts; both requests keep their receipts and nothing asks a third time."""
 
     repository, good, empty, judge, _prompt, purpose = path_case(tmp_path / "vault", kind)
     client = AnswerSequence(empty, empty, good)
@@ -248,7 +248,7 @@ def test_a_saved_answer_is_reused_free_without_the_contract(repository):
 
 @pytest.mark.parametrize("kind", ["reading", "deliverable"])
 def test_daily_envelope_refuses_correction_and_keeps_first_usage(tmp_path, kind):
-    # The refused correction leaves the first answer, defaulted and published, as before the correction existed.
+    # The refused correction leaves the first answer, defaulted and published, as a path with no correction is.
     repository, good, empty, judge, _prompt, purpose = path_case(tmp_path / "vault", kind, cap=0.03)
     client = AnswerSequence(empty, good, input_tokens=25_000)
     result = judge(client)

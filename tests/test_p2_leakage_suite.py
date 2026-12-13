@@ -1,10 +1,10 @@
-"""P2 LEAKAGE SUITE -- the consolidated §12.4 / §12.3.2 leakage acceptance contract.
+"""LEAKAGE SUITE -- the consolidated leakage acceptance contract.
 
-Every leakage guard the golden path relied on, gathered into ONE named suite so the
-launch-defaults review (§13) has a single place to read them. The reader case is
+Every leakage guard the golden path relied on, gathered into ONE named suite so a
+review of the launch defaults has a single place to read them. The reader case is
 REUSED from its track module (imported under a private alias so pytest collects it
-only here); the diagnostic-exposure-consumption case (§5.2 -- rendered diagnostic
-surfaces burn their held-out eligibility) is added because no track module owned it.
+only here); the diagnostic-exposure-consumption case (rendered diagnostic surfaces
+burn their held-out eligibility) is added because no track module owned it.
 
 Cases:
   1. practice -> assessment fingerprint blocking (same surface_hash exposure invalidates
@@ -78,11 +78,11 @@ def _fixture(tmp_path):
 
 
 class TestP2LeakageSuite:
-    """The named consolidation point for every P2 leakage guard (§12.4 / §12.3.2)."""
+    """The named consolidation point for every golden-path leakage guard."""
 
     def test_practice_to_assessment_fingerprint_blocking(self, tmp_path):
         # A practice render on the same fingerprint invalidates the assessment reserve
-        # before render (§12.4): the shared exposure ledger, not any pool, enforces it.
+        # before render: the shared exposure ledger, not any pool, enforces it.
         vault, repo, _fx = _fixture(tmp_path)
         item = vault.practice_items[EXEMPLAR_B]
         # Identical surface_hash / fingerprint under both purposes, distinct surface rows.
@@ -101,13 +101,13 @@ class TestP2LeakageSuite:
 
     def test_reader_answer_exposure_invalidates_reserve(self, tmp_path):
         # Reused from the READER track: an AI answer revealing a reserved surface's cues
-        # burns it exactly as any other exposure (§12.3.2 hard-group collision).
+        # burns it exactly as any other exposure (a hard-group collision).
         _reader_reveal_burns_reserve(tmp_path)
 
     def test_diagnostic_exposure_consumes_cold_eligibility(self, tmp_path):
-        # NEW case: a rendered diagnostic surface consumes its held-out eligibility via
-        # the same shared exposure ledger (§5.2 "burns every rendered diagnostic
-        # surface via the existing exposure path"). No manufactured freshness.
+        # The added case: a rendered diagnostic surface consumes its held-out
+        # eligibility via the same shared exposure ledger (every rendered diagnostic
+        # surface burns through the existing exposure path). No manufactured freshness.
         vault, repo, fx = _fixture(tmp_path)
         rid = fx.receipt.run_id
 

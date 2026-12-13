@@ -1,12 +1,12 @@
-"""Reader workbench RW3b: discovered links (spec_reader_workbench_v1 §6.2 items 1-5, §6.3, §6.4; G15, G42, G44).
+"""Reader workbench: discovered links.
 
-Targets are read from existing state; the shortlist is T6's retrieval over the
+Targets are read from existing state; the shortlist is source retrieval over the
 open source with the contrast and correction-span lists fused in (in the
-manifest, G42); the listwise judge decides (G15: stubbed to ``none``, no
-discovered cue whatever retrieval ranks; every cue has a ledger verdict and a
+manifest); the listwise judge decides (stubbed to ``none``: no discovered cue
+whatever retrieval ranks; every cue has a ledger verdict and a
 verified quote); a target's state key recomputes only its own links; the
 ledger serves a repeat without a call; caps and the metered daily cap hold;
-roles are proposals used only to add candidates (G44). Fakes only.
+roles are proposals used only to add candidates. Fakes only.
 """
 
 from __future__ import annotations
@@ -57,7 +57,7 @@ def test_a_source_teaching_none_of_the_targets_los_has_no_targets(tmp_path):
     assert PC.cue_targets(loaded(paths), repository, "ext_exam") == []
 
 
-# -- the shortlist: protected before the judge, lists in the manifest (G42) ---------------------
+# -- the shortlist: protected before the judge, lists in the manifest ---------------------------
 
 
 def test_the_shortlist_never_carries_a_solution_or_held_out_passage(tmp_path):
@@ -74,7 +74,7 @@ def test_contrast_and_correction_lists_join_the_fusion_and_the_manifest(tmp_path
 
     paths, repository, _spans = build_cue_vault(tmp_path / "v", correction_source_ids=["src_text"])
     vault = loaded(paths)
-    # Earlier cue judgments proposed t2 as a contrast on lo_matrices (RW3b's own roles).
+    # Earlier cue judgments proposed t2 as a contrast on lo_matrices (the discovered links' own roles).
     _seed_role_link(repository, span_id="t2", roles=[{"role": "contrast", "confidence": "high"}])
     (target,) = PC.cue_targets(vault, repository, "ext_text")
     listed = PC.shortlist(vault, repository, target, "ext_text")
@@ -100,7 +100,7 @@ def _seed_role_link(repository, *, span_id: str, roles: list[dict], target_id: s
         connection.commit()
 
 
-# -- the judge decides (G15) ----------------------------------------------------------------------
+# -- the judge decides ----------------------------------------------------------------------------
 
 
 def test_with_the_judge_stubbed_to_none_no_discovered_cue_appears(tmp_path):
@@ -244,7 +244,7 @@ def test_discovery_switched_off_does_nothing(tmp_path):
     assert fake.prompts == []
 
 
-# -- roles: positive use only (G44) ----------------------------------------------------------------
+# -- roles: positive use only ----------------------------------------------------------------------
 
 
 def test_roles_are_kept_with_confidence_judge_and_ledger_and_never_exclude(tmp_path):

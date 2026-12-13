@@ -1,6 +1,6 @@
-"""The Reader workbench v2 RD4 fix round, server side (the Codex review of RD4, 2026-11-23): what a stale edit leaves
-(finding 3), stack membership as its own op (7), the running pad ensured in one place (8), and the reads the
-frontend needs for a passage's canonical content (12) and for reopening a closed source at a stored place (13)."""
+"""The Reader workbench's pads, server side: what a stale edit leaves, stack membership as its own op, the running pad
+ensured in one place, and the reads the frontend needs for a passage's canonical content and for reopening a closed
+source at a stored place."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from tests.desk_helpers import Batches, seed_reading
 from tests.reader_rd4_helpers import PAD, create_pad, edit, insert, pad_jobs, pad_vault, settle
 
 
-# -- finding 3: a stale edit keeps both ------------------------------------------------------------------------
+# -- a stale edit keeps both -----------------------------------------------------------------------------------
 
 
 def _two_devices(tmp_path):
@@ -103,7 +103,7 @@ def _stack(repository, window_id="w_stack", desk_id="d1"):
 
 def test_a_pad_added_to_a_stack_survives_another_devices_desk_change_and_its_view_write(tmp_path):
     """Device B changes the desk (a whole-view write) while device A creates a pad and adds it to the stack against
-    an older desk version: the addition still lands, and B's view stays (review finding 7)."""
+    an older desk version: the addition still lands, and B's view stays."""
 
     paths, repository, device_a, device_b = _desk_with_stack(tmp_path)
     device_b.desk({"op": "set_view", "desk_id": "d1", "window_id": "w_stack", "expected_version": 2,
@@ -207,7 +207,7 @@ def test_a_pads_links_name_their_source_and_time_so_a_closed_source_can_be_reope
             for w in slot["windows"]] == ["video"]
 
 
-# -- finding 14 (server side already fine): every carried question is reachable, page by page ---------------------
+# -- every carried question is reachable, page by page ------------------------------------------------------------
 
 
 def test_the_carried_list_pages_past_the_first_fifty_and_each_question_takes_its_labels(tmp_path):
@@ -228,7 +228,7 @@ def test_the_carried_list_pages_past_the_first_fifty_and_each_question_takes_its
     assert marked["state"] == "let_go" and marked["carried"] is False
 
 
-# -- finding 15 (server side already fine): passage marks come from the union read, aliases included ----------
+# -- passage marks come from the union read, aliases included -------------------------------------------------
 
 
 def test_a_pads_link_on_an_older_reading_marks_the_newer_one_from_the_union_alone(tmp_path):
