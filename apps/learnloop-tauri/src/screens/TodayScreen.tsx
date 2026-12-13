@@ -158,6 +158,7 @@ export function TodayScreen({
   onRequireSession,
   onBeginSession,
   onStartLesson,
+  lessonOpen = false,
   onError
 }: {
   session: SessionSnapshot | null;
@@ -196,6 +197,8 @@ export function TodayScreen({
   onBeginSession?: (session: SessionSnapshot, firstStep?: PlanStepDto | null) => void;
   /** Start on Today's lesson suggestion card opens this lesson (absent: no card). */
   onStartLesson?: (entry: LessonEntry) => void;
+  /** A lesson is on screen over Today: the lesson card reads its lessons again when it closes. */
+  lessonOpen?: boolean;
   onError: (message: string) => void;
 }) {
   // The scheduler queue is cached by its inputs: returning to Today repaints
@@ -861,7 +864,7 @@ export function TodayScreen({
     : null;
   // "Continue your lesson" and "Learn something new", only while the sidecar says typed lesson goals are served.
   const continueCard = onStartLesson && algoConfig().lessonGoals
-    ? <ContinueLessonCard onStartLesson={onStartLesson} onError={onError} />
+    ? <ContinueLessonCard onStartLesson={onStartLesson} onError={onError} lessonOpen={lessonOpen} />
     : null;
   const suggestionCard = continueCard ? <>{suggestion}{continueCard}</> : suggestion;
 

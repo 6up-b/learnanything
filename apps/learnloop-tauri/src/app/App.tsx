@@ -2387,6 +2387,7 @@ export function App() {
           }}
           onBeginSession={beginSession}
           {...(algoConfig().lessons ? { onStartLesson: setLessonEntry } : {})}
+          lessonOpen={lessonEntry !== null}
           onError={onError}
         />
       );

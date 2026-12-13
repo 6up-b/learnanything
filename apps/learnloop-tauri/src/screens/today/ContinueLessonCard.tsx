@@ -1,7 +1,14 @@
 // Today's lesson card.
 //
 // Each open lesson shows as "Continue your lesson on X", with "Close it" beside it (the lesson closes as
-// stopped and its later checks are set, as any close does; nothing closes a lesson on a timer). Below, a quiet
+// stopped and its later checks are set, as any close does; nothing closes a lesson on a timer). A lesson that
+// answered after the learner last had it on screen says "Your lesson on X has a new reply" with "Read it": the same
+// button as Continue under a name that says why to open it now (opening a lesson is its ordinary flow, so it does
+// exactly what Continue does). That reply already counts as help on its topic, so reading it before practising there
+// is the learner's choice to make. Never for a lesson a begun check holds (the server says no, and its title is
+// neutral then): a prompt to read it could turn that check into practice. The list is read again when a lesson over
+// Today closes, after that lesson screen's last activity is delivered, and when the window comes back, so the row
+// goes once the reply has been on screen (app/useReadAgainOnReturn.ts). Below, a quiet
 // "Learn something new" opens the lesson start, where the learner types what they want to learn. Rendered only
 // while the sidecar serves `teacher.te2`, so with the switch off Today shows none of it.
 //
@@ -10,7 +17,7 @@
 // again until it settles); stopped before it existed (LearnLoop closed meanwhile): "Start it again" under the same
 // request id, which opens it once under the id minted for it, and "Discard"; refused (its words kept for copying, and
 // "Discard"; a new start is a new request). Plain words.
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { api } from "../../api/client";
 import type { LessonPendingInputDto, LessonTurnInput, OpenLessonDto } from "../../api/dto";
 import { getCommandError } from "../../errors";
@@ -18,27 +25,33 @@ import { COLOR, FONT_MONO } from "../../components/term";
 import { DIAGNOSIS_POLL_MS } from "../../components/DiagnosisCard";
 import type { LessonEntry } from "../LessonScreen";
 import { newRequestId } from "../lessonRecovery";
+import { useReadAgainOnReturn } from "../../app/useReadAgainOnReturn";
+import { NEW_REPLY_LEAD, NEW_REPLY_TAIL, READ_IT } from "../../copy/lessonReplies";
+
+/** Whether Today says the lesson has a new reply: only when the server says so, and never for a held lesson. */
+export function saysNewReply(lesson: Pick<OpenLessonDto, "newReply" | "held">): boolean {
+  return lesson.newReply === true && !lesson.held;
+}
 
 export function ContinueLessonCard({
   onStartLesson,
   onError,
+  lessonOpen = false,
 }: {
   onStartLesson: (entry: LessonEntry) => void;
   onError: (message: string) => void;
+  /** A lesson is open over Today: the list is read again when it closes. */
+  lessonOpen?: boolean;
 }) {
   const [lessons, setLessons] = useState<OpenLessonDto[]>([]);
   const [openings, setOpenings] = useState<LessonPendingInputDto[]>([]);
   const [busy, setBusy] = useState(false);
   const [readAgain, setReadAgain] = useState(0);
 
-  useEffect(() => {
-    let cancelled = false;
-    api.lessonOpenLessons()
-      .then((result) => { if (!cancelled) setLessons(result.lessons ?? []); })
-      // Optional: a failed read shows no card and never blocks Today.
-      .catch(() => undefined);
-    return () => { cancelled = true; };
-  }, []);
+  // Optional: a failed read shows no card and never blocks Today.
+  const readLessons = useCallback(() => api.lessonOpenLessons(), []);
+  const showLessons = useCallback((result: { lessons: OpenLessonDto[] }) => setLessons(result.lessons ?? []), []);
+  useReadAgainOnReturn(readLessons, showLessons, { lessonOpen, onMount: true });
 
   useEffect(() => {
     let cancelled = false;
@@ -91,9 +104,15 @@ export function ContinueLessonCard({
       {lessons.map((lesson) => (
         <div key={lesson.lessonId} data-testid="continue-lesson" style={{ display: "flex", flexWrap: "wrap", gap: 8,
                                                                          alignItems: "center", marginBottom: 6 }}>
-          <span style={{ color: COLOR.text }}>Continue your lesson on <strong>{lesson.title}</strong></span>
+          {saysNewReply(lesson) ? (
+            <span style={{ color: COLOR.text }} data-new-reply="true">
+              {NEW_REPLY_LEAD} <strong>{lesson.title}</strong> {NEW_REPLY_TAIL}
+            </span>
+          ) : (
+            <span style={{ color: COLOR.text }}>Continue your lesson on <strong>{lesson.title}</strong></span>
+          )}
           <button type="button" disabled={busy} onClick={() => onStartLesson({ kind: "resume", lessonId: lesson.lessonId })}>
-            Continue
+            {saysNewReply(lesson) ? READ_IT : "Continue"}
           </button>
           <button type="button" disabled={busy} onClick={() => void closeLesson(lesson)}>Close it</button>
         </div>

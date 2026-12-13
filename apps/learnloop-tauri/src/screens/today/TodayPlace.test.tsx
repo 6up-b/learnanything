@@ -1633,6 +1633,30 @@ describe("UX-14: a lesson left open waits on Today with its one action", () => {
     expect(within(eig).queryByTestId("today-open-lesson-step")).toBeNull();
   });
 
+  it("a lesson with a new reply says so with Read it, which resumes it as Continue does; never for a held lesson", async () => {
+    const f = apis(dto(body()), { lessonOpenLessons: vi.fn(async () => ({ lessons: [
+      { ...OPEN, newReply: true },
+      { ...OPEN, lessonId: "les_held", title: "A lesson", held: true, newReply: true }
+    ] })) });
+    const onStartLesson = vi.fn();
+    show({ session: SESSION, onStartLesson });
+    await waitFor(() => expect(screen.getAllByTestId("today-open-lesson")).toHaveLength(2));
+    const [dot, held] = screen.getAllByTestId("today-open-lesson");
+    expect(dot.textContent).toContain("Your lesson on Dot product has a new reply");
+    expect(within(dot).queryByRole("button", { name: "Continue" })).toBeNull();
+    fireEvent.click(within(dot).getByRole("button", { name: "Read it" }));
+    expect(onStartLesson).toHaveBeenCalledWith({ kind: "resume", lessonId: "les_dot" });
+    expect(held.textContent).toContain("Continue your lesson on A lesson");
+    expect(held.textContent).not.toContain("new reply");
+    expect(within(held).getByRole("button", { name: "Continue" })).toBeTruthy();
+    expect(findJargon(`${dot.textContent} ${held.textContent}`)).toEqual([]);
+    // The window coming back reads the lessons again, so the row goes once the reply has been on screen.
+    f.lessonOpenLessons.mockResolvedValueOnce({ lessons: [{ ...OPEN, newReply: false }] });
+    await act(async () => { window.dispatchEvent(new Event("focus")); });
+    await waitFor(() => expect(screen.getAllByTestId("today-open-lesson")).toHaveLength(1));
+    expect(screen.getByTestId("today-open-lesson").textContent).toContain("Continue your lesson on Dot product");
+  });
+
   it("without lessons (no onStartLesson) nothing is asked", async () => {
     const f = apis(dto(body()), { lessonOpenLessons: vi.fn(async () => ({ lessons: [OPEN] })) });
     show({ session: SESSION });
