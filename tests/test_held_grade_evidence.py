@@ -1,19 +1,18 @@
-"""A grade held for review is no evidence anywhere (held-grade-evidence).
+"""A grade held for review is no evidence anywhere.
 
 A grade held for review (nothing assessed and nothing validated: mvp-0.17's
-route check, re-review F9, and since mvp-0.20 the grader's own-route rule) is
+route check, and from mvp-0.20 the grader's own-route rule) is
 the grader's own, provisional score. One predicate decides it (``outcome_contract.grade_is_held``: the
 latest blind record holds it AND nothing in the attempt's current evidence is
 assessed), evaluated in flight by the attempt step and over the ledger by
 ``learnloop.held_grades``; every reader of an attempt's score, correctness,
 success or failure routes through one of the two.
 
-The fail-first tests below pin the eleven defects an independent Codex
-verification found (job 20261013-051715-m5ErbP); the guard at the end fails if
-a held grade's score reaches any listed reader. The synthetic holds below are
-mvp-0.17 route-check records (still read as written); the live holds come
-from mvp-0.20's rule over the grader alone (route-check-in-grader). Fakes
-only; no network.
+The fail-first tests below pin eleven readers that took a held grade's score;
+the guard at the end fails if a held grade's score reaches any listed reader.
+The synthetic holds below are mvp-0.17 route-check records (still read as
+written); the live holds come from mvp-0.20's rule over the grader alone.
+Fakes only; no network.
 """
 
 from __future__ import annotations
@@ -85,7 +84,7 @@ def test_the_predicate_is_the_record_and_the_current_evidence():
     assert canonical_projection.held_for_review_attempts is held_grades.held_for_review_attempts
     held = {"proof_route_check": {"status": "checked", "held_for_review": True, "version": PROOF_CHECK_VERSION}}
     assert grade_held_for_review(held)
-    # A failed regrade check keeps the hold it replaced (F2), named.
+    # A failed regrade check keeps the hold it replaced, named.
     kept = {"proof_route_check": {"status": "unavailable", "held_for_review": True,
                                   "version": PROOF_CHECK_VERSION, HOLD_KEPT_FROM_KEY: "bgr_1"}}
     assert grade_held_for_review(kept)
@@ -95,7 +94,7 @@ def test_the_predicate_is_the_record_and_the_current_evidence():
     assert not grade_is_held(record_held=False, anything_assessed=False)
 
 
-# -- F1: a blank criterion id ------------------------------------------------------------------
+# -- a blank criterion id ----------------------------------------------------------------------
 
 
 def _blank_attribution(**update):
@@ -174,12 +173,12 @@ def test_f1_the_shortfall_is_recomputed_over_the_validated_grade():
     assert revalidated_support(untouched, record, RUBRIC)["assessed_shortfall"] is True
 
 
-# -- F2: a regrade that validates nothing never releases a hold -----------------------------------
+# -- a regrade that validates nothing never releases a hold ---------------------------------------
 
 
 @pytest.mark.parametrize("clarified", [False, True], ids=["regrade", "clarification"])
 def test_f2_a_regrade_that_validates_nothing_keeps_the_hold(tmp_path, clarified):
-    """mvp-0.17 kept a hold when the regrade's separate check failed (F2). The
+    """mvp-0.17 kept a hold when the regrade's separate check failed. The
     rule has no separate call: a failed grading call writes nothing (the hold
     stays), and a regrade whose grader again locates nothing holds again."""
 
@@ -225,7 +224,7 @@ def test_f2_a_regrade_that_validates_nothing_keeps_the_hold(tmp_path, clarified)
     assert _schedule(repository) == before
 
 
-# -- F3: certification cold probes abstain on a held grade ---------------------------------------
+# -- certification cold probes abstain on a held grade -------------------------------------------
 
 
 @pytest.mark.parametrize("points", [0.0, 4.0], ids=["held_zero", "held_full"])
@@ -255,7 +254,7 @@ def test_f3_a_held_cold_probe_abstains_from_certification_validation(tmp_path, p
     assert rate.denominator == 0 and rate.rate is None and not rate.available
 
 
-# -- F4: a validating regrade supersedes the held rows -------------------------------------------
+# -- a validating regrade supersedes the held rows -----------------------------------------------
 
 
 def test_f4_a_validating_regrade_leaves_no_stale_unassessed_row(tmp_path):
@@ -284,7 +283,7 @@ def test_f4_a_validating_regrade_leaves_no_stale_unassessed_row(tmp_path):
     assert repository.fetch_practice_attempt(held.attempt_id)["rubric_score"] == 4
 
 
-# -- F5: an adjudication releases the post-attempt suppression -----------------------------------
+# -- an adjudication releases the post-attempt suppression ---------------------------------------
 
 
 def test_f5_an_adjudication_releases_the_follow_up_suppression(tmp_path):
@@ -309,7 +308,7 @@ def test_f5_an_adjudication_releases_the_follow_up_suppression(tmp_path):
     assert GRADE_HELD_FOR_REVIEW not in outcome.notes
 
 
-# -- F6: datasets ---------------------------------------------------------------------------------
+# -- datasets -------------------------------------------------------------------------------------
 
 
 def test_f6_the_dataset_exports_no_held_score_as_observed(tmp_path):
@@ -343,7 +342,7 @@ def test_f6_the_dataset_exports_no_held_score_as_observed(tmp_path):
     assert cold["status"] == GRADE_HELD_FOR_REVIEW and cold["value"] is None
 
 
-# -- F7: exam calibration ------------------------------------------------------------------------
+# -- exam calibration ----------------------------------------------------------------------------
 
 
 def test_f7_exam_calibration_reads_no_held_outcome(tmp_path, monkeypatch):
@@ -372,7 +371,7 @@ def test_f7_exam_calibration_reads_no_held_outcome(tmp_path, monkeypatch):
     assert report["duel"]["confidence_eligible"] == graded - 1
 
 
-# -- F8: the FSRS fitter --------------------------------------------------------------------------
+# -- the FSRS fitter ------------------------------------------------------------------------------
 
 
 def test_f8_the_fsrs_fitter_never_fits_a_review_that_never_happened(tmp_path):
@@ -400,7 +399,7 @@ def test_f8_the_fsrs_fitter_never_fits_a_review_that_never_happened(tmp_path):
     assert review_log_loss(log, FSRS6_DEFAULT_WEIGHTS, min_elapsed_days=0.0) == loss[0]
 
 
-# -- F9, F10: the failure streak and item quality ---------------------------------------------------
+# -- the failure streak and item quality ------------------------------------------------------------
 
 
 def test_f9_f10_held_grades_build_no_failure_streak_and_move_no_item_quality(tmp_path):
@@ -421,7 +420,7 @@ def test_f9_f10_held_grades_build_no_failure_streak_and_move_no_item_quality(tmp
     assert repository.practice_item_quality_state(ITEM).bad_item_suspicion == quality.bad_item_suspicion
 
 
-# -- F11: probe observations ---------------------------------------------------------------------
+# -- probe observations --------------------------------------------------------------------------
 
 
 def test_f11_a_held_probe_answer_moves_no_episode_posterior(tmp_path):
@@ -626,11 +625,11 @@ def test_guard_the_worlds_hold_the_grade(held_worlds):
         assert repository.error_events_for_attempt("att_held") == []
 
 
-# -- the Codex review of this stage (job 20261013-094441-F9GgvY): assessed -> held ------------------
+# -- assessed -> held -------------------------------------------------------------------------------
 #
 # Every test above starts from a grade held on its first submission. These start
-# from an ASSESSED grade that a later regrade holds, the transition the review
-# found three readers missing.
+# from an ASSESSED grade that a later regrade holds, a transition three readers
+# could miss.
 
 
 def _ledger_and_replay_held(vault, repository, attempt_id) -> tuple[bool, bool]:
@@ -652,7 +651,7 @@ def _ledger_and_replay_held(vault, repository, attempt_id) -> tuple[bool, bool]:
 
 
 def test_review_f1_a_regrade_into_a_hold_supersedes_the_assessed_grade_it_replaces(tmp_path):
-    """Review F1: an assessed (validated 4/4) attempt is regraded, and the new
+    """An assessed (validated 4/4) attempt is regraded, and the new
     grade is held (nothing assessed, nothing validated). The regrade must
     supersede the assessed tier-3 rows it replaced, or the ledger reads the
     attempt as not held while replay holds it, and the ledger's readers (the
@@ -769,7 +768,7 @@ def test_owner_confirms_current_class(tmp_path, monkeypatch, held):
 
 
 def test_review_f1_the_ledger_reads_the_evidence_as_the_attempt_step_does(tmp_path):
-    """Review F1, the predicate's two evaluations: a regrade supersedes the
+    """The predicate's two evaluations: a regrade supersedes the
     machine tiers only, so an owner's adjudication (tier 4) stays live beside
     a later held regrade. Replay builds the criterion vector from every live
     row and leaves out each criterion an unassessed row names: held. The
@@ -807,10 +806,10 @@ def test_review_f1_the_ledger_reads_the_evidence_as_the_attempt_step_does(tmp_pa
 
 
 def test_review_f2_a_scored_cold_probe_regraded_into_a_hold_abstains(tmp_path):
-    """Review F2: a certification probe scored on submission, then held by a
-    regrade, leaves its receipt as recorded, but no current reader takes its
-    verdict: not the false-certification rate, not causal P4's training
-    labels, not the report. Released, it counts again."""
+    """A certification probe scored on submission, then held by a regrade,
+    leaves its receipt as recorded, but no current reader takes its verdict:
+    not the false-certification rate, not the causal model's training labels,
+    not the report. Released, it counts again."""
 
     from learnloop.attempts.coldness_receipt import record_certification_administration_snapshot
     from learnloop.attempts.grade_resolution import append_adjudication_evidence_revision
@@ -864,7 +863,7 @@ def test_review_f2_a_scored_cold_probe_regraded_into_a_hold_abstains(tmp_path):
 
 
 def test_review_f3_diagnostic_observations_held_by_a_regrade_qualify_nothing(tmp_path):
-    """Review F3: a diagnostic probe answer recorded as qualifying,
+    """A diagnostic probe answer recorded as qualifying,
     belief-updating evidence keeps those flags as its receipt when a later
     regrade holds its grade. Every reader of the observations reads the
     effective view: held now, it updates no belief, qualifies nothing and its

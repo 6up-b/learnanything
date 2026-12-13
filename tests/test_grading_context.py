@@ -31,7 +31,7 @@ def test_grading_context_is_deterministic_and_hashable(tmp_path):
     assert first.evidence_facets == ["recall"]
     assert first.evidence_weights == {"recall": 1.0}
     assert first.criterion_facet_weights == {"correctness": {"recall": 1.0}}
-    # The head offers KM4's nine mechanism types (mvp-0.7, error_taxonomy_map §10.1),
+    # The head offers the mechanism vocabulary's nine mechanism types (mvp-0.7),
     # not the mvp-0.6 grader vocabulary.
     assert [entry["id"] for entry in first.error_taxonomy["canonical_error_types"]] == [
         "retrieval_failure",

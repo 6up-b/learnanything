@@ -1,10 +1,10 @@
-"""Adaptive hints H2a: the writer's contracts and leak control (spec_adaptive_hints_v1 §4.2, §4.6; G-H5, G-H6).
+"""Adaptive hints: the writer's contracts and leak control.
 
 A fake writer that breaks a rule is caught in code, re-asked once with the
 failure named, then downgraded to a level-3 ``next_step`` from the last valid
 checkpoint; a level-1-3 hint that gives the answer away (short numeric
 answers included, and any leak node's state) is re-asked once, then withheld
-with the spec's wording. Worked help (levels 4-5) is the learner's to take
+with a fixed wording. Worked help (levels 4-5) is the learner's to take
 and is not withheld. Fakes only; the chooser is argmax over a fake Decider so
 each test serves the kind it names.
 """
@@ -62,7 +62,7 @@ def _row(paths):
     return row, json.loads(row["contract_failures_json"])
 
 
-# -- leak control (G-H5) ---------------------------------------------------------------------
+# -- leak control ----------------------------------------------------------------------------
 
 
 @pytest.mark.parametrize("leaking", [
@@ -108,7 +108,7 @@ def test_worked_help_is_not_withheld_for_showing_the_answer(tmp_path):
     assert writer.calls == 1
 
 
-# -- the shared rules and the kind contracts (G-H6) ------------------------------------------
+# -- the shared rules and the kind contracts -------------------------------------------------
 
 
 @pytest.mark.parametrize("option, broken, failure", [
@@ -138,7 +138,7 @@ def test_a_rule_broken_twice_is_downgraded_to_a_level_3_next_step(tmp_path):
     assert "downgrade" in writer.contexts[2]["chosen"]
     assert (result.status, result.kind, result.level) == (S.READY, "next_step", 3)
     row, log = _row(paths)
-    # The row keeps the drawn option and records the served kind (§4.2, §6.2).
+    # The row keeps the drawn option and records the served kind.
     assert json.loads(row["drawn_option_json"])["option"] == "localize@L2"
     assert (row["hint_kind"], row["level"], log["outcome"]) == ("next_step", 3, "downgraded")
 

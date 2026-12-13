@@ -1,13 +1,13 @@
-"""A grade held for review composed with main's later stages.
+"""A grade held for review composed with the readers around it.
 
-A grade held for review (re-review F9: nothing assessed and nothing
-validated; written by mvp-0.17's route check and, since route-check-in-grader,
-by mvp-0.20's own-route rule over the grader alone) is the grader's own,
+A grade held for review (nothing assessed and nothing validated; written by
+mvp-0.17's route check and, from mvp-0.20, by the own-route rule over the
+grader alone) is the grader's own,
 provisional, and applies no FSRS review. It is read from one recorded fact,
 the latest blind record's ``grading_support.proof_route_check.held_for_review``.
 Each composition point here reads that fact:
 
-* router R1 (``router_outcomes``): a held attempt is never a scored outcome,
+* the router's outcomes (``router_outcomes``): a held attempt is never a scored outcome,
   in R_next/R_cold or in the coldness candidates, and the coldness covariate
   ``predicted_retrievability`` folds the ledger as the live schedule does (a
   held grade applies no review);
@@ -59,7 +59,7 @@ HELD_SUPPORT = {
 
 
 def _held_attempt(vault, repository):
-    """A real held grade through the live door (re-review F9's scenario)."""
+    """A real held grade through the live door."""
 
     _first_scheduled_attempt(vault, repository)
     held = submit(vault, repository, DivergentUnlocatedGrader(), answer=ALTERNATIVE + " (again)",
@@ -68,7 +68,7 @@ def _held_attempt(vault, repository):
     return held
 
 
-# -- router R1 ------------------------------------------------------------------------------
+# -- the router's outcomes ------------------------------------------------------------------
 
 T0 = datetime(2026, 5, 19, 12, 0, tzinfo=UTC)
 LO, A, B = "lo_svd_definition", "pi_svd_define_001", "pi_svd_define_002"

@@ -1,7 +1,7 @@
-"""Backend read/preview path for the graph/knowledge-map editor (B2).
+"""Backend read/preview path for the graph/knowledge-map editor.
 
-Covers the ``get_knowledge_map`` facet field (no lock fields since facet locks
-were removed, owner 2026-10-12) and the
+Covers the ``get_knowledge_map`` facet field (no lock fields: there are no
+facet locks) and the
 ``get_facet_detail`` / ``list_facets`` / ``preview_knowledge_map`` /
 ``preview_blueprint_readiness`` RPCs. All are pure reads; none mutate the vault
 or repository.
@@ -18,7 +18,7 @@ from tests.km3_projections_helpers import COMP_A, COMP_B, INTEG, LO_ID
 from tests.owner_vaults import owner_vault, owner_vaults
 from tests.graph_editor_reads_helpers import _blueprint_ctx, _call
 
-# A backup-API copy in the owner_vaults lane since S0 (tests/owner_vaults.py).
+# A backup-API copy in the owner_vaults lane (tests/owner_vaults.py).
 FIXTURE_VAULT = owner_vault("linear_algebra")
 
 
@@ -63,8 +63,8 @@ def test_knowledge_map_facet_field_carries_no_lock_fields(tmp_path):
 
     field = {row["id"]: row for row in result["facetField"]["points"]}
     assert set(field) == {COMP_A, COMP_B, INTEG}
-    # Every facet is in the active goal's certified scope, which used to lock
-    # it; facet locks were removed, so no point carries a padlock.
+    # Every facet is in the active goal's certified scope, which locks nothing
+    # (there are no facet locks), so no point carries a padlock.
     for row in field.values():
         assert "locked" not in row and "lockSources" not in row
     assert field[COMP_A]["title"] == "Component A"

@@ -1,4 +1,4 @@
-"""PF-c grading support in the blind grader (Slice 2 §5.5, joined at Slice 1 S1.1)."""
+"""PF-c grading support in the blind grader."""
 
 from __future__ import annotations
 
@@ -77,7 +77,7 @@ def test_reference_policy_is_item_side_and_deterministic(tmp_path):
     assert matches["final_answer_check"]["status"] == "matches_reference"
     assert reference_policy(item, "the answer is 7")["final_answer_check"]["status"] != "matches_reference"
     context = blind_grading_context(vault, item, attempt_id="a", learner_answer_md="x")
-    # No policy: the M1 mvp-2.0 prompt and hash, byte for byte.
+    # No policy: the mvp-2.0 blind prompt and hash, byte for byte.
     assert blind_prompt_version(context) == BLIND_GRADING_PROMPT_VERSION
     assert "reference_policy" not in blind_grading_prompt(context)
     with_policy = replace(context, reference_policy=reference_policy(item, "x"))
@@ -207,7 +207,7 @@ def test_worked_solution_references_check_against_their_numeric_conclusion():
     for text in ("Thus x = 2 when y = 3.", "Hence P = 6/20 = 1/3.", "So it is about 0.63.", "It equals 3/10 because z."):
         assert reference_final_answer(text) is None
     assert final_answer_check("Therefore P(E) = 6/20 = 1/3.", worked)["status"] == "undecidable"
-    # A bare reference is compared whole, as before.
+    # A bare reference is compared whole.
     assert reference_final_answer("4") is None
     assert final_answer_check("Final answer: 4", "4") == {"status": "matches_reference", "method": "exact_match"}
 
@@ -221,7 +221,7 @@ def _negative_mass(repository, facet: str) -> float:
 
 
 def test_an_unverified_criterion_writes_no_negative_evidence_even_without_an_attribution(tmp_path):
-    """Review F1: the final answer verifies, the grader zeroes a criterion and
+    """The final answer verifies, the grader zeroes a criterion and
     names no error. The criterion is unverified; neither the live grade nor a
     regrade may bank its failure on the criterion's facet through the
     projection's single-target fallback."""
@@ -258,7 +258,7 @@ def test_an_unverified_criterion_writes_no_negative_evidence_even_without_an_att
 
 
 def test_an_unverified_multi_target_criterion_opens_no_unresolved_cause_factor(tmp_path):
-    """Review F1 (projection side): the block is enforced where evidence is
+    """On the projection side, the block is enforced where evidence is
     projected. An unverified failure on a criterion with two targets is not
     an observed unresolved failure either, so it opens no factor."""
 

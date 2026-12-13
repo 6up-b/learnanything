@@ -1,4 +1,4 @@
-"""Adaptive hints H2a, G-H4: the grader stays blind (spec_adaptive_hints_v1 standing constraint H2).
+"""Adaptive hints: the grader stays blind.
 
 A hinted attempt (adaptive hints shown at several levels, a stored approach
 map, a discriminating question and its answer) is graded from a context

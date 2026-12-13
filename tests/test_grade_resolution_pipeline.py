@@ -1,6 +1,5 @@
-"""P0.2 grader channel: coarse schemas, calibration models, grade-resolution
-pipeline, dual-write, and calibration streams (spec_p0_measurement_correctness
-§3.1-§3.3, §4.1, §4.4, §4.7, §9.1)."""
+"""The grader channel: coarse schemas, calibration models, grade-resolution
+pipeline, dual-write, and calibration streams."""
 
 from __future__ import annotations
 
@@ -125,7 +124,7 @@ def test_length_buckets():
 
 
 # ---------------------------------------------------------------------------
-# Classifier (§3.1)
+# Classifier
 # ---------------------------------------------------------------------------
 
 _COARSE = SchemaShape(observed_classes=("success", "partial_success", "other"))
@@ -162,7 +161,7 @@ def test_classifier_unanswered_only_when_schema_has_class():
 
 
 # ---------------------------------------------------------------------------
-# Asymmetric planted channel (§9.1 bullet 1)
+# Asymmetric planted channel
 # ---------------------------------------------------------------------------
 
 def _resolved_from_alpha(alpha):
@@ -202,7 +201,7 @@ def test_asymmetric_planted_channel_produces_nonsymmetric_matrix_and_direction()
 
 
 # ---------------------------------------------------------------------------
-# Raw confidence never multiplied; only bucket may matter (§9.1 bullet 4)
+# Raw confidence never multiplied; only bucket may matter
 # ---------------------------------------------------------------------------
 
 def test_raw_confidence_only_affects_interpretation_through_bucket():
@@ -225,7 +224,7 @@ def test_raw_confidence_only_affects_interpretation_through_bucket():
 
 
 # ---------------------------------------------------------------------------
-# Model resolution + fallback (§3.2, §4.1)
+# Model resolution + fallback
 # ---------------------------------------------------------------------------
 
 def test_resolution_seeds_and_missing_child_inherits_parent(env):
@@ -243,7 +242,7 @@ def test_resolution_seeds_and_missing_child_inherits_parent(env):
     )
     assert resolved.fallback_reason is None
     assert set(resolved.true_classes) == {"success", "partial_success", "other"}
-    # L9: with no grader-identity child, the resolved model IS the global prior --
+    # With no grader-identity child, the resolved model IS the global prior --
     # its pooled joint_alpha equals the global model's alpha exactly and the parent
     # contributes 100% of the mass.
     globals_ = repo.find_calibration_models(
@@ -274,7 +273,7 @@ def test_resolution_global_fallback_never_crashes(env):
 
 
 # ---------------------------------------------------------------------------
-# Same-grader agreement vs adjudicated anchors (§9.1 bullet 5)
+# Same-grader agreement vs adjudicated anchors
 # ---------------------------------------------------------------------------
 
 def test_same_grader_agreement_does_not_narrow_but_adjudication_does(env):
@@ -326,10 +325,10 @@ def test_same_grader_agreement_does_not_narrow_but_adjudication_does(env):
 
 
 def test_signature_error_reachable_when_signature_matched_threaded(env):
-    """L5 (§3.1/§4.1): resolve_grade threads signature_matched into the classifier,
-    so a partial grade on a signature-error schema whose card-declared misconception
-    matched resolves to the ``signature_error`` observed class -- previously
-    unreachable because resolve_grade never passed the flag."""
+    """resolve_grade threads signature_matched into the classifier, so a partial
+    grade on a signature-error schema whose card-declared misconception matched
+    resolves to the ``signature_error`` observed class -- unreachable if
+    resolve_grade did not pass the flag."""
 
     from learnloop.attempts.outcome_schemas import SIGNATURE_ERROR_SLUG, ensure_builtin_schemas
 
@@ -355,7 +354,7 @@ def test_signature_error_reachable_when_signature_matched_threaded(env):
 
 
 def test_insert_calibration_model_is_content_addressed_no_duplicate(env):
-    """M1 (§3.2): insert_calibration_model short-circuits on an existing
+    """insert_calibration_model short-circuits on an existing
     content_hash, and the UNIQUE(content_hash) backstop (migration 070) hard-blocks
     a duplicate immutable model from a check-then-act race."""
 
@@ -382,12 +381,12 @@ def test_insert_calibration_model_is_content_addressed_no_duplicate(env):
 
 
 def test_adjudication_distribution_respects_bounded_trust_and_authority(env):
-    """M4 (§4.4): a resolved_distribution adjudication must be blended by the
+    """A resolved_distribution adjudication must be blended by the
     bounded-trust weight, not adopted verbatim. A learner_clarification (trust 0.5)
     is pulled toward the prior head; an owner (trust 1.0) adopts the distribution
     outright and carries strictly greater authority.
 
-    Before the fix the resolved_distribution branch used the distribution verbatim,
+    The defect: the resolved_distribution branch used the distribution verbatim,
     so a bounded-trust learner clarification carried full owner authority."""
 
     vault, repo = env
@@ -434,7 +433,7 @@ def test_adjudication_distribution_respects_bounded_trust_and_authority(env):
 
 
 def test_adjudication_clamps_out_of_range_trust(env):
-    """M4 (audit F4): a caller-supplied trust > 1 cannot grant more-than-full
+    """A caller-supplied trust > 1 cannot grant more-than-full
     authority; it clamps to a point adjudication."""
 
     vault, repo = env
@@ -456,7 +455,7 @@ def test_adjudication_clamps_out_of_range_trust(env):
 
 
 # ---------------------------------------------------------------------------
-# Promotion + denominator rules (§9.1 bullets 6-7)
+# Promotion + denominator rules
 # ---------------------------------------------------------------------------
 
 def test_exploratory_em_cannot_promote_to_live_calibrated():
@@ -502,7 +501,7 @@ def test_confusion_updates_only_from_denominator_bearing_sources(env):
 
 
 # ---------------------------------------------------------------------------
-# Dual-write from the real entry points (§9.1 dual-write)
+# Dual-write from the real entry points
 # ---------------------------------------------------------------------------
 
 def test_practice_attempt_dual_writes_raw_event_and_interpretation(env):
@@ -624,11 +623,11 @@ def test_probe_dual_write_helper_records_diagnostic_grade(env):
 
 
 def test_dual_write_failure_never_breaks_legacy_path(env, monkeypatch):
-    """L9 (§7.3): a REAL legacy self-graded attempt whose P0.2 resolve step is
-    poisoned mid-flight still persists its legacy attempt row + mastery; only the
+    """A REAL legacy self-graded attempt whose grade-resolution step is poisoned
+    mid-flight still persists its legacy attempt row + mastery; only the
     dual-write channel is degraded (swallowed), never the learner's record.
 
-    Since the audit-B2 fix, identity is minted BEFORE resolution: the failure
+    Identity is minted BEFORE resolution: the failure
     leaves a visible anchor (administration + observation, zero interpretations)
     plus a degradation measurement event -- recoverable debt, never a silent
     no-op."""
@@ -661,7 +660,7 @@ def test_dual_write_failure_never_breaks_legacy_path(env, monkeypatch):
     assert observation is not None
     assert repo.active_interpretation_for_observation(observation["id"]) is None
     # ... and the degradation is recorded on its administration, never swallowed
-    # invisibly (audit B2).
+    # invisibly.
     events = repo.measurement_events_for_administration(observation["administration_id"])
     degradations = [
         e for e in events
@@ -703,7 +702,7 @@ def test_dual_write_mint_failure_is_logged_not_silent(env, monkeypatch, caplog):
 
 
 # ---------------------------------------------------------------------------
-# Bootstrap frame (§4.7)
+# Bootstrap frame
 # ---------------------------------------------------------------------------
 
 def test_bootstrap_frame_logs_inclusion_probabilities_and_is_deterministic(env):
@@ -756,7 +755,7 @@ def test_backfill_converts_probe_presentations_idempotently(env):
     from learnloop.substrate.compat.activity_backfill import backfill_activity_substrate
 
     vault, repo = env
-    # Review round 3, FR3-6: the backfill converts history from before the substrate, i.e. before the vault's first
+    # The backfill converts history from before the substrate, i.e. before the vault's first
     # live administration (here a grade the day after the first presentation); a later presentation is left as its
     # live write left it.
     resolve_grade(

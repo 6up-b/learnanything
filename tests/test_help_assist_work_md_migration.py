@@ -1,4 +1,4 @@
-"""Learner data-relax 2: migration 230 keeps the learner's draft on a help_assists row.
+"""Migration 230 keeps the learner's draft on a help_assists row.
 
 ``help_assists`` (RAW_LEDGER, migration 210) gains one nullable column,
 ``work_md``: the learner's draft when the help was asked for, bounded by its
@@ -33,7 +33,7 @@ from tests.te3a_migration_helpers import TE3A_ALTERED_TABLES
 from tests.learner_note_source_kind_migration_helpers import C5_ALTERED_TABLES
 from tests.learner_gap_unlinked_migration_helpers import UNLINKED_ALTERED_TABLES
 from tests.learner_notes_vault_origin_migration_helpers import C2B_ALTERED_TABLES
-# TE1's 234 and TE1b's 236 follow on the way to head (composed in tests/test_teacher_te1b_migration.py).
+# The Teacher's 234 and 236 follow on the way to head (composed in tests/test_teacher_te1b_migration.py).
 from tests.teacher_te1b_migration_helpers import TE1_AND_TE1B_ADDED_OBJECTS as TE1_ADDED_OBJECTS
 from tests.teacher_te1b_migration_helpers import TE1_AND_TE1B_ALTERED_TABLES as TE1_ALTERED_TABLES
 from tests.helpers import MIGRATION_HEAD_FIXTURE, migrations_from
@@ -47,7 +47,7 @@ DR2_ADDED_OBJECTS: frozenset[str] = frozenset()
 
 
 def _later():
-    # RW5d P3's migration 232 and teacher TE1's 234 also apply on the way to head (C2b's 233 is composed below).
+    # Migrations 232 and 234 also apply on the way to head (233 is composed below).
     from tests.help_assist_figures_migration_helpers import P3_ADDED_OBJECTS, P3_ALTERED_TABLES
 
     from tests.figure_prefetch_migration_helpers import P5_ADDED_OBJECTS
@@ -83,7 +83,7 @@ def _later():
     from tests.mobile_jobs_migration_helpers import M2A_ADDED_OBJECTS
     from tests.rw5c_migration_helpers import RW5C_ADDED_OBJECTS
 
-    # _schema reads objects with SQL only: TE1's (and RW5d P5's 237's) autoindexes are not among them.
+    # _schema reads objects with SQL only: the autoindexes of 234 (and 237) are not among them.
     te1_added = {name for name in TE1_ADDED_OBJECTS | P5_ADDED_OBJECTS | RW5C_ADDED_OBJECTS | M2A_ADDED_OBJECTS | DATA_CAPTURE_ADDED_OBJECTS | FOLLOWUP_ADDED_OBJECTS | MARKS_ADDED_OBJECTS | RO0_ADDED_OBJECTS | RO2_ADDED_OBJECTS | RO4_ADDED_OBJECTS | TE2LOG_ADDED_OBJECTS | IH3_ADDED_OBJECTS | B1_ADDED_OBJECTS | SEEN_SPANS_ADDED_OBJECTS | TOPIC_WORK_ADDED_OBJECTS | JOB_PROGRESS_ADDED_OBJECTS | APPLICATION_ORDER_ADDED_OBJECTS | LIFECYCLE_INPUTS_ADDED_OBJECTS | RD0_ADDED_OBJECTS | RD0_GUARDS_ADDED_OBJECTS | MASTERY_SEED_ADDED_OBJECTS | RD4_ADDED_OBJECTS | RD8A_ADDED_OBJECTS | RD10_ADDED_OBJECTS | RD7A_ADDED_OBJECTS | GRADE_CURVE_OBJECTS | WRITER_FENCE_OBJECTS | WB3_ADDED_OBJECTS | TE6_ADDED_OBJECTS | INPUT_CAPTURE_ADDED_OBJECTS | REVEAL_VERDICTS_ADDED_OBJECTS | PARTIAL_RECEIPTS_ADDED_OBJECTS | LESSON_INPUTS_ADDED_OBJECTS | DEBTS_AND_OUTCOMES_ADDED_OBJECTS | EVIDENCE_ORDER_ADDED_OBJECTS if not name.startswith("sqlite_autoindex")}
     return P3_ADDED_OBJECTS | te1_added, P3_ALTERED_TABLES | TE1_ALTERED_TABLES | (B1_ALTERED_TABLES | (K35_ALTERED_TABLES | SECTION_END_ALTERED_TABLES | ROUTER_STOP_ALTERED_TABLES | WB3_PRE_RD0_ALTERED_TABLES)) | TE3A_ALTERED_TABLES
 
@@ -94,7 +94,7 @@ def test_230_is_the_work_md_migration_and_help_assists_stays_a_raw_ledger():
     assert names[229] == "229_learner_notes.sql"
     assert role_for_table("help_assists") == TableRole.RAW_LEDGER
     # Not a table an AD operation reads (so no column class is needed).
-    # Router objective RO2 registered it for AD's reads (rung H1 of llm_history_v1's card).
+    # The router objective registered it for AD's reads (rung H1 of llm_history_v1's card).
     assert PT.ROLES["help_assists"] == PT.PROTECTED
 
 
@@ -130,9 +130,8 @@ def test_230_adds_only_the_nullable_column_and_keeps_every_row(tmp_path):
         before_row = connection.execute("SELECT * FROM help_assists").fetchone()
     before = _schema(database)
     with upgrade_allowance(UPGRADE_TEST_HELPER):
-        # Curriculum C5's 231 (the two gap tables' source kinds), RW5d P3's 232, curriculum C2b's
-        # 233 (learner_notes' vault origin) and teacher TE1's 234 follow on the way to head.
-        # Follow-ups Nov 2's 235 (learner_text_gap_reversals) and teacher TE1b's 236 (router tables), not read here, follow too.
+        # 231 (the two gap tables' source kinds), 232, 233 (learner_notes' vault origin) and 234 follow on the
+        # way to head, and so do 235 (learner_text_gap_reversals) and 236 (router tables), not read here.
         assert [migration.version for migration in apply_migrations(database)] == migrations_from(230)
     after = _schema(database)
     later_added, later_altered = _later()
@@ -153,8 +152,7 @@ def test_230_adds_only_the_nullable_column_and_keeps_every_row(tmp_path):
 
 def test_the_head_fixture_holds_230_in_rollback_mode():
     assert HEAD.read_bytes()[18:20] == b"\x01\x01"
-    # The head is 235 (follow-ups Nov 2, rebuilt from TE1's 234 head with only 235 applied); it holds 230,
-    # 231, 232 and 233.
+    # The head is past 233; it holds 230, 231, 232 and 233.
     assert {230, 231, 232, 233} <= set(applied_versions(HEAD))
     with closing(sqlite3.connect(f"file:{HEAD}?mode=ro", uri=True)) as connection:
         columns = [row[1] for row in connection.execute("PRAGMA table_info(help_assists)")]

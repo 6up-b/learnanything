@@ -1,11 +1,9 @@
-"""Follow-ups Nov 2 (b) as the successor mvp-0.42 (Codex review F1; built as mvp-0.41 and renumbered
-at its landing after teacher TE1's mvp-0.41, ruling R4;
-docs/reviews/followups-nov2-codex-review.md; docs/algorithm-change-playbook.md,
-the 2026-10-17 rule: a change to which new attempts are primed is a successor
+"""The help fold's attach as the successor mvp-0.42 (docs/reviews/followups-nov2-codex-review.md;
+docs/algorithm-change-playbook.md: a change to which new attempts are primed is a successor
 with a kill switch even when replay is unchanged).
 
-* the tag is ONE constant after mvp-0.41 and the latest (its kill switch went
-  once every vault was past the tag);
+* the tag is ONE constant after mvp-0.41, kept by every later tag (its kill
+  switch went once every vault was past the tag);
 * a keyed submit's fold counts the key's rows in any session and the attempt
   takes them in its own transaction, so the session rollover case is counted
   (levels 1-3) or primes (levels 4-5);
@@ -38,7 +36,7 @@ PREDECESSOR = TEACHER_ALGORITHM_VERSION
 
 
 def test_mvp042_is_one_constant_after_mvp041_and_the_latest():
-    # Teacher TE1b's mvp-0.43 follows it as the latest (and keeps it).
+    # The later tags (mvp-0.43 to the latest) follow it and keep it.
     assert SUCCESSOR_CHAIN[-47:-45] == (PREDECESSOR, TAG) == ("mvp-0.41", "mvp-0.42")
     assert LATEST_ALGORITHM_VERSION == SUCCESSOR_CHAIN[-1] == "mvp-0.87"
 
@@ -51,8 +49,8 @@ def _rolled(tmp_path, *, version: str, config: str = ARGMAX, option: str = "next
 
 
 def test_the_rollover_hint_is_counted_and_attached_in_the_attempts_transaction(tmp_path, monkeypatch):
-    """F1: the rollover hint is counted, and the attempt takes it in its own
-    transaction (H0's attach after the commit is disabled here)."""
+    """The rollover hint is counted, and the attempt takes it in its own
+    transaction (the telemetry's attach after the commit is disabled here)."""
 
     from learnloop_sidecar.handlers import practice as practice_handlers
 
@@ -70,7 +68,7 @@ def test_worked_help_on_the_rollover_primes(tmp_path):
     attempt = _attempt(paths, result["attemptId"])
     [row] = assists(paths.sqlite_path)
     assert attempt["primed"] == 1 and attempt["hints_used"] == 0
-    # H0's attach still binds the key's row after the commit, at every version.
+    # The telemetry's attach still binds the key's row after the commit, at every version.
     assert row["attempt_id"] == result["attemptId"]
 
 

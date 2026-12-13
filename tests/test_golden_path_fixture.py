@@ -1,4 +1,4 @@
-"""P2 -- deterministic golden-path fixture bootstrap (spec_p2 §C, §12.7, §12.8)."""
+"""The deterministic golden-path fixture bootstrap."""
 
 from __future__ import annotations
 
@@ -38,7 +38,7 @@ def test_fixture_is_deterministic_across_two_builds(tmp_path):
     a = build_golden_path_fixture(tmp_path / "a")
     allow_below_floor(tmp_path / "b")
     b = build_golden_path_fixture(tmp_path / "b")
-    # Two builds produce identical content hashes (ids/timestamps excluded, §12.8).
+    # Two builds produce identical content hashes (ids/timestamps excluded).
     assert a.content_hashes == b.content_hashes
     # ULID ids necessarily differ (proving the hash equality is content, not id).
     assert a.receipt.run_id != b.receipt.run_id

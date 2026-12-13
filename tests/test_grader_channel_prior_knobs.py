@@ -1,4 +1,4 @@
-"""P4 (measurement-correctness revision): the heuristic grade-channel prior knobs
+"""The heuristic grade-channel prior knobs
 (reliability floor, certainty-LCB quantile) live in the fitted_parameters store,
 seeding respects them, and latest-wins model resolution lets a retuned prior reach
 vaults seeded under the old constants."""
