@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/today/ContinueLessonCard.tsx](../../../../../../../apps/learnloop-tauri/src/screens/today/ContinueLessonCard.tsx) |
-| Source lines | 160 |
+| Source lines | 179 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/today/_area|TypeScript/screens/today]] |
 | Refactor status | `ACTIVE` |
@@ -54,26 +54,28 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export function ContinueLessonCard(` — function, line 22
-- `export function openingState(opening: LessonPendingInputDto): "running" | "stopped" | "refused"` — function, line 126
-- `export function openingLine(opening: LessonPendingInputDto): string` — function, line 132
-- `export function reopening(opening: LessonPendingInputDto): LessonTurnInput` — function, line 142
+- `export function saysNewReply(lesson: Pick<OpenLessonDto, "newReply" | "held">): boolean` — function, line 32
+- `export function ContinueLessonCard(` — function, line 36
+- `export function openingState(opening: LessonPendingInputDto): "running" | "stopped" | "refused"` — function, line 145
+- `export function openingLine(opening: LessonPendingInputDto): string` — function, line 151
+- `export function reopening(opening: LessonPendingInputDto): LessonTurnInput` — function, line 161
 
 ## Internal implementation anchors
 
-- `let cancelled = false` — let, line 35
-- `let cancelled = false` — let, line 44
-- `let timer: number | undefined` — let, line 45
-- `const listed = (found.inputs ?? []).filter((input)` — const, line 50
-- `async function discardOpening(opening: LessonPendingInputDto)` — function, line 61
-- `async function closeLesson(lesson: OpenLessonDto)` — function, line 73
-- `const words = String(opening.payload?.goalText ?? "").trim()` — const, line 133
-- `const quoted = words ? `: “$` — const, line 134
-- `const state = openingState(opening)` — const, line 135
-- `const ref = opening.ref as Record<string, unknown>` — const, line 143
-- `const list = (value: unknown): string[]` — const, line 144
-- `const selection = ref.selection as` — const, line 145
-- `const suggested = ref.origin === "router"` — const, line 146
+- `const readLessons = useCallback(()` — const, line 52
+- `const showLessons = useCallback((result:` — const, line 53
+- `let cancelled = false` — let, line 57
+- `let timer: number | undefined` — let, line 58
+- `const listed = (found.inputs ?? []).filter((input)` — const, line 63
+- `async function discardOpening(opening: LessonPendingInputDto)` — function, line 74
+- `async function closeLesson(lesson: OpenLessonDto)` — function, line 86
+- `const words = String(opening.payload?.goalText ?? "").trim()` — const, line 152
+- `const quoted = words ? `: “$` — const, line 153
+- `const state = openingState(opening)` — const, line 154
+- `const ref = opening.ref as Record<string, unknown>` — const, line 162
+- `const list = (value: unknown): string[]` — const, line 163
+- `const selection = ref.selection as` — const, line 164
+- `const suggested = ref.origin === "router"` — const, line 165
 
 ## Who imports or calls it
 
@@ -81,6 +83,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 > “Calls” here means an import/module edge plus a source reference to the imported name. React render callbacks, props, Tauri string dispatch, macro expansion, browser/Cargo entry points, and data-driven routing can add runtime consumers that static text cannot prove.
 
 - [[Reference/Desktop/TypeScript/screens/TodayScreen|src/screens/TodayScreen.tsx]] — import-or-re-export: `ContinueLessonCard`; references `ContinueLessonCard`
+- [[Reference/Desktop/TypeScript/screens/today/TodayPlace|src/screens/today/TodayPlace.tsx]] — import-or-re-export: `saysNewReply`; references `saysNewReply`
 
 ## Dependencies
 
@@ -88,8 +91,10 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 - [[Reference/Desktop/TypeScript/api/client|src/api/client.ts]] — import-or-re-export; imports `api`
 - [[Reference/Desktop/TypeScript/api/dto|src/api/dto.ts]] — import-or-re-export; imports `LessonPendingInputDto`, `LessonTurnInput`, `OpenLessonDto`
+- [[Reference/Desktop/TypeScript/app/useReadAgainOnReturn|src/app/useReadAgainOnReturn.ts]] — import-or-re-export; imports `useReadAgainOnReturn`
 - [[Reference/Desktop/TypeScript/components/DiagnosisCard|src/components/DiagnosisCard.tsx]] — import-or-re-export; imports `DIAGNOSIS_POLL_MS`
 - [[Reference/Desktop/TypeScript/components/term|src/components/term.tsx]] — import-or-re-export; imports `COLOR`, `FONT_MONO`
+- [[Reference/Desktop/TypeScript/copy/lessonReplies|src/copy/lessonReplies.ts]] — import-or-re-export; imports `NEW_REPLY_LEAD`, `NEW_REPLY_TAIL`, `READ_IT`
 - [[Reference/Desktop/TypeScript/errors|src/errors.ts]] — import-or-re-export; imports `getCommandError`
 - [[Reference/Desktop/TypeScript/screens/LessonScreen|src/screens/LessonScreen.tsx]] — import-or-re-export; imports `LessonEntry`
 - [[Reference/Desktop/TypeScript/screens/lessonRecovery|src/screens/lessonRecovery.ts]] — import-or-re-export; imports `newRequestId`
@@ -109,6 +114,7 @@ The workflow note owns end-to-end sequencing; this module note describes only it
 ## Tests that define behavior
 
 - [apps/learnloop-tauri/src/screens/today/ContinueLessonCard.test.tsx](../../../../../../../apps/learnloop-tauri/src/screens/today/ContinueLessonCard.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
+- [apps/learnloop-tauri/src/screens/today/ContinueLessonCard.newReply.test.tsx](../../../../../../../apps/learnloop-tauri/src/screens/today/ContinueLessonCard.newReply.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 - [apps/learnloop-tauri/src/screens/LessonScreen.outbox.test.tsx](../../../../../../../apps/learnloop-tauri/src/screens/LessonScreen.outbox.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 
 ## Modification guidance

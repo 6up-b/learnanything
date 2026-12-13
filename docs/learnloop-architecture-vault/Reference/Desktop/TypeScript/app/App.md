@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/app/App.tsx](../../../../../../apps/learnloop-tauri/src/app/App.tsx) |
-| Source lines | 2865 |
+| Source lines | 2867 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/app/_area|TypeScript/app]] |
 | Refactor status | `ACTIVE` |
@@ -294,26 +294,26 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const practicing = tab === "today" && (todayStage === "practice" || todayStage === "feedback")` — const, line 2140
 - `const todayPlace = ()` — const, line 2166
 - `const start = ( <StartScreen onBegin=` — const, line 2200
-- `const fromReader = simplePracticeFeedback() && returnsToReader(readerReturn, practiceItemId)` — const, line 2314
-- `const planNext = Boolean(session && !calibrationSessionId && planServing)` — const, line 2315
-- `const feedbackDock = algoConfig().ask !== null && askTarget?.context === "feedback" ? askTarget : null` — const, line 2318
-- `const today = ( <TodayScreen key=` — const, line 2361
-- `const tool = uthToolOfTab(tab, uthToolState)` — const, line 2405
-- `function renderIngest()` — function, line 2427
-- `function renderProposals()` — function, line 2444
-- `function renderRegistry()` — function, line 2460
-- `function renderMaintain()` — function, line 2475
-- `function renderUthTool(tool: UthToolId)` — function, line 2487
-- `function renderDesks(root: string)` — function, line 2524
-- `const readerWithoutLibrary = ( <div style=` — const, line 2551
-- `function renderRemainingTabs()` — function, line 2557
-- `const checkHeld = Boolean(deskChecks?.holding())` — const, line 2589
-- `const shellTree = ( <> <TerminalFrame active=` — const, line 2590
-- `const back = probeReturn.current` — const, line 2674
-- `function noSubscription(): ()` — function, line 2850
-- `function noVersion(): number` — function, line 2854
-- `function mintCheckId(prefix: string): string` — function, line 2859
-- `function unique(values: Array<string | null>): string[]` — function, line 2863
+- `const fromReader = simplePracticeFeedback() && returnsToReader(readerReturn, practiceItemId)` — const, line 2315
+- `const planNext = Boolean(session && !calibrationSessionId && planServing)` — const, line 2316
+- `const feedbackDock = algoConfig().ask !== null && askTarget?.context === "feedback" ? askTarget : null` — const, line 2319
+- `const today = ( <TodayScreen key=` — const, line 2362
+- `const tool = uthToolOfTab(tab, uthToolState)` — const, line 2407
+- `function renderIngest()` — function, line 2429
+- `function renderProposals()` — function, line 2446
+- `function renderRegistry()` — function, line 2462
+- `function renderMaintain()` — function, line 2477
+- `function renderUthTool(tool: UthToolId)` — function, line 2489
+- `function renderDesks(root: string)` — function, line 2526
+- `const readerWithoutLibrary = ( <div style=` — const, line 2553
+- `function renderRemainingTabs()` — function, line 2559
+- `const checkHeld = Boolean(deskChecks?.holding())` — const, line 2591
+- `const shellTree = ( <> <TerminalFrame active=` — const, line 2592
+- `const back = probeReturn.current` — const, line 2676
+- `function noSubscription(): ()` — function, line 2852
+- `function noVersion(): number` — function, line 2856
+- `function mintCheckId(prefix: string): string` — function, line 2861
+- `function unique(values: Array<string | null>): string[]` — function, line 2865
 
 ## Who imports or calls it
 
