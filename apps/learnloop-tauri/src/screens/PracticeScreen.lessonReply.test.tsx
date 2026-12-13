@@ -8,7 +8,7 @@ import { act, cleanup, render, screen, waitFor, within } from "@testing-library/
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { setAlgoConfig } from "../app/algoConfig";
 import { findJargon } from "../copy/denyList";
-import { LESSON_REPLY_PRACTICE_LINE } from "../copy/lessonReplies";
+import { LESSON_REPLY_PRACTICE_LINE, PRACTICE_CONSEQUENCE_ONLY } from "../copy/lessonReplies";
 import { PracticeScreen } from "./PracticeScreen";
 
 const { api } = vi.hoisted(() => ({ api: {
@@ -27,11 +27,24 @@ vi.mock("../render/MathLiveEditor", () => ({
   )
 }));
 vi.mock("../render/MarkdownMath", () => ({ MarkdownMath: ({ value }: { value: string }) => <span>{value}</span> }));
-vi.mock("../components/CardControls", () => ({ CardControls: () => <span>card controls</span> }));
+vi.mock("../components/CardControls", () => ({
+  CardControls: (props: { onChanged?: () => void }) => <button type="button" onClick={() => props.onChanged?.()}>card changed</button>
+}));
 
 const ITEM_ID = "pi_eigen";
 const REWORDED_BANNER = "Practice: a new lesson reply covers this, so this one is practice, not your check on your own. "
   + "Your check comes back later.";
+const TODAYS_BANNER = "Practice: you've seen this answer, so this one is practice, not your check on your own. "
+  + "Your check comes back later.";
+
+function checkOnce(banner: string) {
+  return { kind: "check_once", commitmentId: "c_1", dueSince: "2026-12-01T09:00:00Z", dateSource: "default", cold: false,
+           banner, locatorsHidden: false, restoration: null };
+}
+
+function reading(line: boolean, practiceBanner: string | null = null, extra: Record<string, unknown> = {}) {
+  return { version: 1, lessonReplyLine: line, practiceBanner, withdrawnMessage: null, readFailed: false, ...extra };
+}
 
 function item(overrides: Record<string, unknown> = {}) {
   return {
@@ -182,5 +195,96 @@ it("where the server's banner already names the reply, the line is not said twic
   render(<PracticeScreen {...props()} />);
   await shown();
   expect(screen.getByTestId("intent-check-banner").textContent).toBe(REWORDED_BANNER);
+  expect(screen.queryByTestId("lesson-reply-line")).toBeNull();
+});
+
+it("the banner is read again with the answer: a reply no longer new takes back its cause, and back again", async () => {
+  setAlgoConfig({ ui: { practiceFeedback: "simple" } });
+  api.getPracticeItem.mockResolvedValue(item({ intentCheck: checkOnce(REWORDED_BANNER) }));
+  const callbacks = props();
+  const view = render(<PracticeScreen {...callbacks} />);
+  await shown();
+  expect(screen.getByTestId("intent-check-banner").textContent).toBe(REWORDED_BANNER);
+  // The learner reads the lesson and closes it: the answer and the banner change together.
+  view.rerender(<PracticeScreen {...callbacks} lessonOpen />);
+  api.practiceLessonReplyLine.mockResolvedValueOnce(reading(false, TODAYS_BANNER));
+  view.rerender(<PracticeScreen {...callbacks} lessonOpen={false} />);
+  await waitFor(() => expect(screen.getByTestId("intent-check-banner").textContent).toBe(TODAYS_BANNER));
+  expect(screen.queryByTestId("lesson-reply-line")).toBeNull();
+  // Another reply lands while the window is away: reworded again on the return, still one sentence, no quiet line.
+  api.practiceLessonReplyLine.mockResolvedValueOnce(reading(true, REWORDED_BANNER));
+  await act(async () => { window.dispatchEvent(new Event("focus")); });
+  await waitFor(() => expect(screen.getByTestId("intent-check-banner").textContent).toBe(REWORDED_BANNER));
+  expect(screen.queryByTestId("lesson-reply-line")).toBeNull();
+  expect(api.getPracticeItem).toHaveBeenCalledTimes(1);
+});
+
+it("a banner that was reworded and is no longer a Check once loses its cause when the reply is no longer new", async () => {
+  setAlgoConfig({ ui: { practiceFeedback: "simple" } });
+  api.getPracticeItem.mockResolvedValue(item({ intentCheck: checkOnce(REWORDED_BANNER) }));
+  render(<PracticeScreen {...props()} />);
+  await shown();
+  api.practiceLessonReplyLine.mockResolvedValueOnce(reading(false, null));
+  await act(async () => { window.dispatchEvent(new Event("focus")); });
+  await waitFor(() => expect(screen.getByTestId("intent-check-banner").textContent).toBe(PRACTICE_CONSEQUENCE_ONLY));
+});
+
+it("until a read succeeds nothing affirmative is said: no line, and the banner keeps only its consequence", async () => {
+  setAlgoConfig({ ui: { practiceFeedback: "simple" } });
+  api.getPracticeItem.mockResolvedValue(item());
+  render(<PracticeScreen {...props()} />);
+  await shown();
+  await screen.findByTestId("lesson-reply-line");
+  // Back to the window, read on its way: the line is held back.
+  let fail!: (error: Error) => void;
+  api.practiceLessonReplyLine.mockImplementationOnce(() => new Promise((_resolve, reject) => { fail = reject; }));
+  await act(async () => { window.dispatchEvent(new Event("focus")); });
+  await waitFor(() => expect(api.practiceLessonReplyLine).toHaveBeenCalledTimes(1));
+  expect(screen.queryByTestId("lesson-reply-line")).toBeNull();
+  // It fails: still held back; the question stays.
+  await act(async () => { fail(new Error("sidecar busy")); });
+  expect(screen.queryByTestId("lesson-reply-line")).toBeNull();
+  expect(screen.getByRole("textbox", { name: "answer" })).toBeTruthy();
+  // A read the server itself could not make is no answer either.
+  api.practiceLessonReplyLine.mockResolvedValueOnce(reading(false, null, { readFailed: true }));
+  await act(async () => { window.dispatchEvent(new Event("focus")); });
+  await waitFor(() => expect(api.practiceLessonReplyLine).toHaveBeenCalledTimes(2));
+  expect(screen.queryByTestId("lesson-reply-line")).toBeNull();
+  // One that succeeds says it again.
+  api.practiceLessonReplyLine.mockResolvedValueOnce(reading(true));
+  await act(async () => { window.dispatchEvent(new Event("focus")); });
+  await screen.findByTestId("lesson-reply-line");
+});
+
+it("while a re-read of a reworded banner is on its way, the banner says only its consequence", async () => {
+  setAlgoConfig({ ui: { practiceFeedback: "simple" } });
+  api.getPracticeItem.mockResolvedValue(item({ intentCheck: checkOnce(REWORDED_BANNER) }));
+  render(<PracticeScreen {...props()} />);
+  await shown();
+  let answer!: (value: unknown) => void;
+  api.practiceLessonReplyLine.mockImplementationOnce(() => new Promise((resolve) => { answer = resolve; }));
+  await act(async () => { window.dispatchEvent(new Event("focus")); });
+  await waitFor(() => expect(screen.getByTestId("intent-check-banner").textContent).toBe(PRACTICE_CONSEQUENCE_ONLY));
+  await act(async () => { answer(reading(true, REWORDED_BANNER)); });
+  await waitFor(() => expect(screen.getByTestId("intent-check-banner").textContent).toBe(REWORDED_BANNER));
+});
+
+it("a newer serve drops a re-read still on its way", async () => {
+  setAlgoConfig({ ui: { practiceFeedback: "classic" } });
+  api.getPracticeItem.mockResolvedValueOnce(item({ lessonReplyLine: false }));
+  render(<PracticeScreen {...props()} />);
+  await shown();
+  let stale!: (value: unknown) => void;
+  api.practiceLessonReplyLine.mockImplementationOnce(() => new Promise((resolve) => { stale = resolve; }));
+  await act(async () => { window.dispatchEvent(new Event("focus")); });
+  await waitFor(() => expect(api.practiceLessonReplyLine).toHaveBeenCalledTimes(1));
+  // The card changes and is served again in place: that serve is the newest answer (no line).
+  api.getPracticeItem.mockResolvedValueOnce(item({ lessonReplyLine: false, prompt: "Which vector does it stretch now?" }));
+  await act(async () => { screen.getByRole("button", { name: "card changed" }).click(); });
+  await waitFor(() => expect(api.getPracticeItem).toHaveBeenCalledTimes(2));
+  await act(async () => { await Promise.resolve(); });
+  // The earlier re-read answers "yes" after it: dropped.
+  await act(async () => { stale(reading(true)); });
+  await act(async () => { await Promise.resolve(); });
   expect(screen.queryByTestId("lesson-reply-line")).toBeNull();
 });

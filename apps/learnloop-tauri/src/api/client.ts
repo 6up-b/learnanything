@@ -398,6 +398,7 @@ import type {
   LessonTurnInput,
   LessonViewDto,
   OpenLessonDto,
+  LessonReplyLineDto,
   LessonSummaryDto,
   FollowAlongDto,
   VideoChapterDto,
@@ -1522,11 +1523,11 @@ export const api = {
    *  page in reading order, never a neighbouring block). A read. */
   readerProblemCrops: (input: { extractionId: string; spanIds: string[]; render?: boolean; region?: PrintRegionDto | null }) =>
     call<PrintedCropsDto>("reader_block_original_region", { input }),
-  /** An item as printed; the server applies the cold rule. */
   // The practice screen's "a new lesson reply covers this" line read again (back from a lesson, back to the window):
-  // the serve's answer re-read, serving nothing.
+  // the serve's answer re-read, serving nothing, with the sentences that can name the reply worded for it now.
   practiceLessonReplyLine: (input: { practiceItemId: string; sessionId?: string | null }) =>
-    call<{ lessonReplyLine: boolean }>("practice_lesson_reply_line", { input }),
+    call<LessonReplyLineDto>("practice_lesson_reply_line", { input }),
+  /** An item as printed; the server applies the cold rule. */
   practiceAsPrinted: (input: { practiceItemId: string; render?: boolean }) =>
     call<AsPrintedViewDto>("practice_as_printed", { input }),
   /** "the transcription doesn't match the page" (a maintenance notice). */

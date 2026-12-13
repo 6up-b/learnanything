@@ -10787,6 +10787,17 @@ export interface OpenLessonDto {
 }
 
 /** The phone's open-lesson line: only what it shows. A held lesson names nothing (title null). */
+/** The practice screen's re-read of its "a new lesson reply covers this" answer (`practice.lesson_reply_line`). */
+export interface LessonReplyLineDto {
+  lessonReplyLine: boolean;
+  /** The Check once made practice banner worded for that answer now; null when the item is not one now. */
+  practiceBanner?: string | null;
+  /** What a cold follow-up withdrawn because its answer was shown says now (used only where the serve said so). */
+  withdrawnMessage?: string | null;
+  /** The server could not read it: not an answer. */
+  readFailed?: boolean;
+}
+
 export interface PhoneOpenLessonDto {
   title: string | null;
   held: boolean;

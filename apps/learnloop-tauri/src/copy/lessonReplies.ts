@@ -24,6 +24,11 @@ export const READ_IT = "Read it";
  *  on screen, and the way to the lesson is Today's row. */
 export const LESSON_REPLY_PRACTICE_LINE = "A new lesson reply covers this, so this answer will count as practice.";
 
+/** The Check once made practice banner's consequence alone, said while it is not known whether a new lesson reply is
+ *  still its cause (from a return until a read succeeds, or after one fails): the cause the server gave may no longer
+ *  hold, and the consequence does. */
+export const PRACTICE_CONSEQUENCE_ONLY = "Practice: this one isn't your check on your own. Your check comes back later.";
+
 /** Feedback's line when the reply the learner had not had on screen is what made the answer practice. */
 export const LESSON_REPLY_FEEDBACK_LINE = "A new lesson reply covered this answer, so it counts as practice.";
 
@@ -32,5 +37,6 @@ export const LESSON_REPLY_SENTENCES: readonly string[] = [
   lessonNewReplyLine("Dot product"),
   READ_IT,
   LESSON_REPLY_PRACTICE_LINE,
+  PRACTICE_CONSEQUENCE_ONLY,
   LESSON_REPLY_FEEDBACK_LINE
 ];

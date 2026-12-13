@@ -58,6 +58,7 @@ import { PANEL_FIGURE_COPY, type PanelFigureEvent } from "../components/askFigur
 import { parseDeferralResult, type PracticeDeferralResult } from "./today/useAdherenceSurface";
 import { useReadAgainOnReturn } from "../app/useReadAgainOnReturn";
 import { LESSON_REPLY_PRACTICE_LINE } from "../copy/lessonReplies";
+import { lessonReplyView, type LessonReplyReading } from "../app/lessonReplyView";
 
 /** "Work in steps", remembered once chosen, on this device. */
 const WORK_IN_STEPS_KEY = "ll.workbench.workInSteps";
@@ -1198,22 +1199,35 @@ export function PracticeScreen({
   // does not wait for it to (a short check is known only once its contract has loaded). One quiet line, naming no
   // lesson and with no button: the question is already on screen, and opening the lesson from here would run the
   // lesson's own flow on its behalf; Today's "Read it" is the way there. Where the server's banner is on screen it
-  // already says this (a Check once made practice names the reply as its cause), so the line is not said twice. It
-  // is read again, without serving anything, when a lesson over this screen closes and when the window comes back.
+  // already says this (a Check once made practice names the reply as its cause), so the line is not said twice. The
+  // answer and that banner are read again together, without serving anything, when a lesson over this screen closes
+  // and when the window comes back; until a read succeeds nothing affirmative is said (app/lessonReplyView.ts).
   const lessonReplyLineMayShow = item !== null && probeLoadState === "ready" && !probeActive && !assessmentHold
     && !isTeachBack && !onYourOwnCheck && !intentCheck?.cold && !primed;
-  const [lessonReplyReadAgain, setLessonReplyReadAgain] = useState<boolean | null>(null);
+  const [lessonReplyReading, setLessonReplyReading] = useState<LessonReplyReading | null>(null);
   // A new serve's answer replaces an earlier re-read.
-  useEffect(() => setLessonReplyReadAgain(null), [item]);
+  useEffect(() => setLessonReplyReading(null), [item]);
   const readLessonReplyLine = useCallback(
-    () => api.practiceLessonReplyLine({ practiceItemId, sessionId: session.sessionId })
-      .then((result) => result.lessonReplyLine === true),
+    () => api.practiceLessonReplyLine({ practiceItemId, sessionId: session.sessionId }).then((result) => {
+      // The server could not read it: not an answer, so the screen keeps holding back its claim.
+      if (result.readFailed) throw new Error("lesson reply line not read");
+      return { line: result.lessonReplyLine === true, practiceBanner: result.practiceBanner ?? null };
+    }),
     [practiceItemId, session.sessionId]
   );
-  useReadAgainOnReturn(lessonReplyLineMayShow ? readLessonReplyLine : null, setLessonReplyReadAgain,
-                       { lessonOpen, onMount: false });
-  const showLessonReplyLine = lessonReplyLineMayShow && !intentCheck?.banner
-    && (lessonReplyReadAgain ?? item?.lessonReplyLine) === true;
+  const { unknown: lessonReplyUnknown } = useReadAgainOnReturn(
+    lessonReplyLineMayShow ? readLessonReplyLine : null, setLessonReplyReading,
+    { lessonOpen, onMount: false, generation: item });
+  const lessonReply = lessonReplyView({
+    mayShow: lessonReplyLineMayShow,
+    servedLine: item?.lessonReplyLine === true,
+    // A short check's own view (its contract's) is never reworded.
+    servedCheck: lessonReplyLineMayShow && intentCheck === item?.intentCheck ? intentCheck ?? null : null,
+    bannerOnScreen: Boolean(intentCheck?.banner),
+    reading: lessonReplyReading,
+    unknown: lessonReplyUnknown
+  });
+  const showLessonReplyLine = lessonReply.line;
 
   /** The practice Ask's target, the attempt's key and the live
    *  draft read at send, never the draft as it was when it opened. */
@@ -1934,7 +1948,7 @@ export function PracticeScreen({
             // maths; a clarification leaves it as it was.
             <div className="hint-banner" role="status" data-testid="intent-check-banner" style={{ borderColor: COLOR.amber }}
               {...(intentCheck.beingAnsweredIn ? { "data-being-answered": intentCheck.beingAnsweredIn } : {})}>
-              {askConverted ? ASK_COPY.convertedBanner : figureConverted ? PANEL_FIGURE_COPY.banner : intentCheck.banner}
+              {askConverted ? ASK_COPY.convertedBanner : figureConverted ? PANEL_FIGURE_COPY.banner : lessonReply.banner ?? intentCheck.banner}
             </div>
           ) : null}
           {showLessonReplyLine ? (
