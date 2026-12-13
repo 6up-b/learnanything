@@ -846,7 +846,9 @@ def test_a_short_check_served_through_the_desktops_item_serve_gets_no_line_and_n
     item = context.vault.practice_items[ITEM]
     assert LRL.diagnostic_presentation(context.vault, context.repository, item, session_id=session)
     assert LRL.diagnostic_presentation(context.vault, context.repository, item, session_id=None)
+    # The serve asks covered_by_new_replies and the re-read covered_now (which can also say "cannot tell"): both forced.
     monkeypatch.setattr(LRL, "covered_by_new_replies", lambda *args, **kwargs: True)
+    monkeypatch.setattr(LRL, "covered_now", lambda *args, **kwargs: True)
     contract_calls.clear()
     detail = _call(context, "get_practice_item", {"practiceItemId": ITEM, "sessionId": session})
     assert detail["lessonReplyLine"] is False
@@ -926,10 +928,60 @@ def test_a_failing_read_never_fails_the_serve_or_the_re_read(ctx, monkeypatch):
         monkeypatch.setattr(target, name, broken)
         detail, session_id = _serve(ctx)
         assert detail["lessonReplyLine"] is False and detail["id"] == ITEM, name
-        assert _call(ctx, "practice.lesson_reply_line", {"practiceItemId": ITEM, "sessionId": session_id})[
-            "lessonReplyLine"] is False, name
+        # The re-read says it could not tell, with no sentence: never a confident "no" that would put back "you've
+        # seen this answer" for a reply the learner may not have had on screen.
+        assert _call(ctx, "practice.lesson_reply_line", {"practiceItemId": ITEM, "sessionId": session_id}) == {
+            "version": 1, "lessonReplyLine": False, "practiceBanner": None, "withdrawnMessage": None,
+            "readFailed": True}, name
         monkeypatch.undo()
     assert _serve(ctx)[0]["lessonReplyLine"] is True
+    assert _call(ctx, "practice.lesson_reply_line", {"practiceItemId": ITEM})["readFailed"] is False
+
+
+def test_an_open_inline_check_leaves_the_re_read_without_an_answer_and_the_serve_without_a_line(ctx):
+    """With an inline check being taken the goal lens may hold the reply's lesson, so whether the reply is new cannot
+    be said either way: the serve shows no line and keeps its sentences; the re-read gives no answer and no sentence."""
+
+    lesson(ctx.repository, "les_a")
+    _now_reveal(ctx, lesson_id="les_a", amount=0.4)
+    _open_inline_check(ctx.repository)
+    detail, session_id = _serve(ctx)
+    assert detail["lessonReplyLine"] is False
+    assert _call(ctx, "practice.lesson_reply_line", {"practiceItemId": ITEM, "sessionId": session_id}) == {
+        "version": 1, "lessonReplyLine": False, "practiceBanner": None, "withdrawnMessage": None, "readFailed": True}
+
+
+def _todays_randomized_check(monkeypatch, item_id: str) -> list:
+    """Today's plan holds ``item_id`` open as its randomized check (whatever presentation a caller names); returns
+    the presentations it was asked about."""
+
+    import learnloop.daily_plan.engine as engine
+
+    asked: list = []
+
+    def held(env, practice_item_id, *, presentation_id=None):
+        asked.append(presentation_id)
+        return practice_item_id == item_id
+
+    monkeypatch.setattr(engine, "open_randomized_check", held)
+    return asked
+
+
+def test_the_randomized_check_gets_no_line_on_the_desktop_serve_or_any_re_read_whatever_session_is_named(ctx, monkeypatch):
+    lesson(ctx.repository, "les_a")
+    _now_reveal(ctx, lesson_id="les_a", amount=0.4)
+    detail, session_id = _serve(ctx)
+    assert detail["lessonReplyLine"] is True
+    asked = _todays_randomized_check(monkeypatch, ITEM)
+    # The desktop's serve (no device origin, so no ``noHelp``) still says no line and keeps its sentences.
+    detail, session_id = _serve(ctx)
+    assert detail["lessonReplyLine"] is False and "noHelp" not in detail
+    # The re-read, with the session, without one, with an empty one and with one that names nothing of this item.
+    for params in ({"sessionId": session_id}, {}, {"sessionId": None}, {"sessionId": ""}, {"sessionId": "ses_other"}):
+        assert _call(ctx, "practice.lesson_reply_line", {"practiceItemId": ITEM, **params}) == {
+            "version": 1, "lessonReplyLine": False, "practiceBanner": None, "withdrawnMessage": None,
+            "readFailed": True}, params
+    assert asked, "the plan was never asked"
 
 
 def _database_contents(repository):

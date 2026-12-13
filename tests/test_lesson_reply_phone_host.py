@@ -1,8 +1,9 @@
 """The phone's two lesson-reply reads through the real phone host (allowlist, constraints, the worker, the sidecar's
 handler under a phone origin): Today's open lessons carry only the title, ``held`` and ``newReply``, and never a
 new-reply flag for a held lesson; the question screen's re-read (``practice.lesson_reply_line``) is allowed, read only
-and retry safe, answers what the desktop's re-read answers, says no while an inline check is open (the goal lens may
-hold the reply's lesson), and writes nothing but the host's request log. Fakes only; no model call."""
+and retry safe, answers what the desktop's re-read answers, gives no answer and no sentence for today's randomized
+check whatever session it is sent with, or while an inline check is open (the goal lens may hold the reply's lesson),
+and writes nothing but the host's request log. Fakes only; no model call."""
 
 from __future__ import annotations
 
@@ -112,18 +113,30 @@ def test_the_question_screens_reread_through_the_phone_host_is_read_only_and_pro
     assert "les_a" not in json.dumps(reply)
     assert _contents(repository) == before
 
-    # The day's randomized check, which a phone answers with no help: the re-read under the phone's origin says no.
+    #: No answer, and no sentence: what the host says whenever it cannot or may not say whether the reply is new.
+    no_answer = {"lessonReplyLine": False, "practiceBanner": None, "withdrawnMessage": None, "readFailed": True}
+
+    # Today's randomized check, which a phone answers with no help and which carries no label: no answer, whether the
+    # caller names its session, leaves it out, sends null or an empty one, or names a session that is not its own.
     import learnloop.daily_plan.engine as engine
 
-    monkeypatch.setattr(engine, "open_randomized_check", lambda env, item_id, presentation_id=None: item_id == ITEM)
-    cold = phone.rpc("practice.lesson_reply_line", {"practiceItemId": ITEM, "sessionId": session["sessionId"]})
-    assert cold["lessonReplyLine"] is False and cold["readFailed"] is False
+    monkeypatch.setattr(engine, "open_randomized_check",
+                        lambda env, item_id, presentation_id=None: item_id == ITEM)
+    for params in ({"sessionId": session["sessionId"]}, {}, {"sessionId": None}, {"sessionId": ""},
+                   {"sessionId": "ses_not_this_phones"}):
+        cold = phone.rpc("practice.lesson_reply_line", {"practiceItemId": ITEM, **params})
+        assert {key: cold[key] for key in no_answer} == no_answer, params
     monkeypatch.undo()
 
-    # While an inline check is open the goal lens may hold the reply's lesson: the host's answer is no.
-    monkeypatch.setattr(LRL, "a_check_is_open", lambda repository: True)
+    # While an inline check is open (a real open administration) the goal lens may hold the reply's lesson: no answer.
+    with repository.atomic():
+        repository.connection().execute(
+            "INSERT INTO check_administrations (administration_token, request_id, commitment_id, surface, session_id, "
+            "practice_item_id, cold, state, protection_method, opened_at) VALUES "
+            "('tok_1', 'req_1', 'cm_1', 'reader_inline', 'ses_1', 'pi_other', 1, 'open', 'mask', '2026-05-19T12:00:00Z')")
+    assert LRL.a_check_is_open(repository)
     held = phone.rpc("practice.lesson_reply_line", {"practiceItemId": ITEM, "sessionId": session["sessionId"]})
-    assert held["lessonReplyLine"] is False and held["readFailed"] is False
+    assert {key: held[key] for key in no_answer} == no_answer
 
     # A parameter naming a path is refused before any handler runs, as for every phone method.
     refused = phone.post("practice.lesson_reply_line", {"practiceItemId": ITEM, "vaultPath": "/elsewhere"})

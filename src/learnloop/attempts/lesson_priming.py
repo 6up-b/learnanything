@@ -191,17 +191,21 @@ def refusal_decided(repository: Any, inputs: serve_eligibility.EligibilityInputs
         return False
 
 
-def sufficient_alone(repository: Any, inputs: serve_eligibility.EligibilityInputs) -> tuple[str, ...]:
+def sufficient_alone(repository: Any, inputs: serve_eligibility.EligibilityInputs, *,
+                     strict: bool = False) -> tuple[str, ...]:
     """For a screen shown before the answer: the lessons whose replies, not opened as of ``inputs.at``, are enough on
     their own to make an answer on the item count as practice (their rows in submit's window, summed); empty when they
     are not. Nothing the Decider or time does can undo that before the item's next attempt. A read that fails shows
-    nothing."""
+    nothing, unless ``strict``: then it raises, for a caller that must tell "not new" from "could not tell" (a re-read
+    that would otherwise put back a sentence saying the learner saw the answer)."""
 
     try:
         counted = serve_eligibility.submit_exposure(inputs).counted
         found = unopened_rows(counted, read_openings(repository, lessons_in(counted), inputs.at), inputs.at)
         return found.lessons if found.ids and sufficient(counted, found.ids) else ()
     except Exception:  # noqa: BLE001 - a label that is not shown misleads no one
+        if strict:
+            raise
         LOG.warning("lesson reply openings not read for %s's practice line", inputs.practice_item_id, exc_info=True)
         return ()
 
