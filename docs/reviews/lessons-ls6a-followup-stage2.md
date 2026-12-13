@@ -199,3 +199,27 @@ Runs after the round: desktop vitest, the same 80 related files plus the new hoo
 passed; `test_architecture.py`, `test_serve_eligibility.py`, `test_serve_eligibility_review.py`,
 `test_intent_fix_round4.py`, `test_mobile_phone_contract.py`: 535 passed; `ruff` clean; `lint-imports` 56 kept. No
 snapshot, golden or pin was written.
+
+### The structure ratchet (added to the same round)
+
+The landing gate on Stage 1 failed `test_no_structure_number_rose_above_the_golden`. Run before this item, it showed
+three rises: `first_level_root_modules` (and its `_not_upgrade` twin) 37 → 38 from Stage 1's root
+`learnloop/lesson_replies.py`; `modules_in_an_import_cycle` 221 → 222, which was this round's own doing
+(`lesson_reply_line` imported `handlers.practice` for the committed-presentation read and `handlers.queue` for the
+withdrawn message, both of which reach back to it); and `src/learnloop/attempts/attempts.py` 5985 → 6025 lines (+40),
+from Stage 1's recording in `attempts.py` itself (the draft's fields, the replay carry, `_delayed_priming`, the refusal
+words), not from `lesson_priming.py` or `lesson_reply_line.py`. The golden was not written.
+
+- `learnloop/lesson_replies.py` moved to `learnloop/db/lesson_replies.py`. Of the existing first-level packages that
+  never reach `attempts` or `teacher` (so `attempts`, `teacher` and the sidecar can all import it with no new
+  cross-package cycle), `db` is the lowest whose content fits: it already holds the database's derived reads
+  (`attempt_availability`, `evidence_order`, `mastery_seed_inputs`, ...), and the module imports only the lesson store
+  and the clock, which the "persistence stays below domain policy" contract allows. Its two entries in the
+  "stays outside production" contracts' lists went (they list first-level names; `learnloop.db` is there).
+- The cycle: the committed-presentation read moved from `handlers/practice.py` (private) to
+  `diagnosis/probe_presentations.committed_presentation_for_open` with its `OTHER_SESSION` sentinel (a pure move; the
+  probe contract imports it from there), and `LESSON_REPLY_WITHDRAWN_MESSAGE` moved from `handlers/queue.py` to
+  `lesson_reply_line.py` beside `worded`, its only user. `lesson_reply_line` no longer imports any handler.
+- After: root modules 37 and cycle modules 221 (back at the golden). **Still failing: `attempts.py` +40**, which this
+  item did not cover and I did not change (shrinking it means moving Stage 1's recording out of `attempts.py`, or
+  raising the golden with a reason; both are the orchestrator's call).

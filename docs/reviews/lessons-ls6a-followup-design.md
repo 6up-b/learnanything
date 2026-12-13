@@ -193,7 +193,8 @@ did not establish how databases are shared across devices.
 
 ### 3.4 Where it is computed
 
-One new top-level module, `learnloop/lesson_replies.py`:
+One new top-level module, `learnloop/lesson_replies.py` (as built: `learnloop/db/lesson_replies.py`, since a new
+root module raises the structure ratchet):
 
 - `opened_through(intervals, at)` and `not_opened(stamp, opened, at)`: pure, holding the whole definition (stamp
   normalisation included).

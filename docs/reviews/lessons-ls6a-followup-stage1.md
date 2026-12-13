@@ -48,7 +48,7 @@ model's read actions, the learner's text actions and the unassessed answers kept
   `validation = "ok"`), `pose_prediction`, `pose_check`, `check_result`, `check_withdrawn`, `topic_offer`,
   `topic_refused`, `visual`, `close`, `goal_lo`, `probe_served`, `probe_result`, `probe_refused`. This is exactly the
   set `teacher.service` already called "the rows the screen shows as output" (`_LEARNER_VISIBLE` plus an accepted
-  teacher turn, read by `_newer_output`); that set now lives in `learnloop.lesson_replies` and `teacher.service` reads
+  teacher turn, read by `_newer_output`); that set now lives in `learnloop.db.lesson_replies` and `teacher.service` reads
   it from there, so the two cannot drift.
 - **Not displays**: `open`, `spend`, `spend_reserved`, `usage`, `turn_executed`, `results_delivered`, `write_plan`,
   `forecast`, `note_detour`, `propose_gap`, `serve_probe`, `probe_ready`, `probe_retired`, the read actions
@@ -84,7 +84,7 @@ self-reports `self_report`); recorded here for that stage, nothing built on it n
 No, not from where it is needed. The attempts package must call the new reader (the door records the fact), and
 `teacher` imports `attempts`; `learnloop.attempts -> learnloop.lesson_replies -> learnloop.teacher` would be a new
 cycle between sibling packages, which the `frozen-cross-package-cycles` contract forbids. As §3.4 foresaw, the
-predicate moved: `learnloop.lesson_replies.lesson_capabilities` holds it (the saved capabilities, else the accepted
+predicate moved: `learnloop.db.lesson_replies.lesson_capabilities` holds it (the saved capabilities, else the accepted
 teacher turn's flags), and `teacher.contracts.lesson_capabilities` calls it. `lesson_replies` imports only the clock and
 the lesson store. The new module is named in the two "stays outside production" import contracts, whose tests require
 every production module there.
@@ -93,7 +93,8 @@ every production module there.
 
 Against each item of §9 Stage 1:
 
-- **`learnloop/lesson_replies.py`** (new, top level). `opened_through` and `not_opened` hold the whole definition
+- **`learnloop/db/lesson_replies.py`** (new; first written at the package root, moved into `learnloop.db` beside the
+  database's other derived reads in Stage 2's review round, because a new root module raised the structure ratchet). `opened_through` and `not_opened` hold the whole definition
   (instants, milliseconds kept, a display's whole second read as its start so a tie in it is opened); `opening` is the
   one reader (capability, then the lesson's foreground intervals); `new_reply` reads the latest display turn from the
   end. `DISPLAY_ACTIONS` / `is_display` are the list above; `lesson_capabilities` holds the predicate the teacher's
@@ -134,7 +135,7 @@ Against each item of §9 Stage 1:
   served through this same `get_practice_item`, beside `get_probe_contract`; Stage 2's review round added a read-only
   diagnostic exclusion to the serve and the re-read, `lesson_reply_line.diagnostic_presentation`.)
 - **The reworded server sentences**: `intent.checks.LESSON_REPLY_PRACTICE_BANNER` replaces `PRACTICE_BANNER` on the
-  serve, and `queue.LESSON_REPLY_WITHDRAWN_MESSAGE` replaces the withdrawn cold follow-up's "you've seen this answer"
+  serve, and `LESSON_REPLY_WITHDRAWN_MESSAGE` (first in `handlers/queue.py`, now in `lesson_reply_line.py`) replaces the withdrawn cold follow-up's "you've seen this answer"
   message, both chosen by the serve's shell (`practice._say_lesson_reply`) only when the line is true; `decide` is
   untouched. When a sentence was reworded `lessonReplyLine` is still true: the client shows the quiet line only where no
   reworded server sentence is on screen (the desktop shows the intent banner but not the eligibility message; the
