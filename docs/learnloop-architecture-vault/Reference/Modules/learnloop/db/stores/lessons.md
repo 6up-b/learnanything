@@ -141,9 +141,9 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - [[Reference/Modules/learnloop/attempts/delayed_check_exposure|learnloop.attempts.delayed_check_exposure]] — imports `module`; statically calls `delayed_events`, `insert_delayed_event`
 - [[Reference/Modules/learnloop/daily_plan/check_delivery|learnloop.daily_plan.check_delivery]] — imports `receipt_check_entries`; statically calls `receipt_check_entries`
 - [[Reference/Modules/learnloop/daily_plan/objective_inputs|learnloop.daily_plan.objective_inputs]] — imports `module`; statically calls `pending_delayed_checks`
+- [[Reference/Modules/learnloop/db/lesson_replies|learnloop.db.lesson_replies]] — imports `module`; statically calls `lesson`, `turns`
 - [[Reference/Modules/learnloop/delayed_checks|learnloop.delayed_checks]] — imports `pending_delayed_checks`; statically calls `pending_delayed_checks`
 - [[Reference/Modules/learnloop/diagnosis/text_gaps/sources|learnloop.diagnosis.text_gaps.sources]] — imports `module`; statically calls `lesson`, `turns`
-- [[Reference/Modules/learnloop/lesson_replies|learnloop.lesson_replies]] — imports `module`; statically calls `lesson`, `turns`
 - [[Reference/Modules/learnloop/scheduling/lesson_delayed|learnloop.scheduling.lesson_delayed]] — imports `module`; statically calls `delayed_events`, `insert_delayed_event`
 - [[Reference/Modules/learnloop/scheduling/lesson_delayed_serve|learnloop.scheduling.lesson_delayed_serve]] — imports `module`; statically calls `latest_passing_screen`, `lesson`, `partial_retention_dues`, `receipt`
 - [[Reference/Modules/learnloop/teacher/actions|learnloop.teacher.actions]] — imports `module`; statically calls `receipt`
@@ -181,7 +181,7 @@ Use this module in context through:
 - [[Inspect Persistent State]]
 - [[Doctor Migrations and Recovery]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/attempts/cold_outcomes|learnloop.attempts.cold_outcomes]], [[Reference/Modules/learnloop/attempts/delayed_check_exposure|learnloop.attempts.delayed_check_exposure]], [[Reference/Modules/learnloop/daily_plan/check_delivery|learnloop.daily_plan.check_delivery]], [[Reference/Modules/learnloop/daily_plan/objective_inputs|learnloop.daily_plan.objective_inputs]], [[Reference/Modules/learnloop/delayed_checks|learnloop.delayed_checks]] and 18 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/attempts/cold_outcomes|learnloop.attempts.cold_outcomes]], [[Reference/Modules/learnloop/attempts/delayed_check_exposure|learnloop.attempts.delayed_check_exposure]], [[Reference/Modules/learnloop/daily_plan/check_delivery|learnloop.daily_plan.check_delivery]], [[Reference/Modules/learnloop/daily_plan/objective_inputs|learnloop.daily_plan.objective_inputs]], [[Reference/Modules/learnloop/db/lesson_replies|learnloop.db.lesson_replies]] and 18 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 

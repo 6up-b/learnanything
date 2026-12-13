@@ -14,6 +14,7 @@ source_paths:
   - "src/learnloop/db/copies.py"
   - "src/learnloop/db/evidence_cutoff.py"
   - "src/learnloop/db/evidence_order.py"
+  - "src/learnloop/db/lesson_replies.py"
   - "src/learnloop/db/mastery_seed_inputs.py"
   - "src/learnloop/db/migrate.py"
   - "src/learnloop/db/paid_capture.py"
@@ -71,6 +72,7 @@ For system intent, use [[State and Persistence]], [[Architecture Overview]].
 | [[Reference/Modules/learnloop/db/copies|learnloop.db.copies]] | [[Reference/Modules/learnloop/db/copies#^module-purpose|purpose]] | `ACTIVE` | 10 | 62 |
 | [[Reference/Modules/learnloop/db/evidence_cutoff|learnloop.db.evidence_cutoff]] | [[Reference/Modules/learnloop/db/evidence_cutoff#^module-purpose|purpose]] | `ACTIVE` | 17 | 8 |
 | [[Reference/Modules/learnloop/db/evidence_order|learnloop.db.evidence_order]] | [[Reference/Modules/learnloop/db/evidence_order#^module-purpose|purpose]] | `ACTIVE` | 8 | 4 |
+| [[Reference/Modules/learnloop/db/lesson_replies|learnloop.db.lesson_replies]] | [[Reference/Modules/learnloop/db/lesson_replies#^module-purpose|purpose]] | `ACTIVE` | 4 | 2 |
 | [[Reference/Modules/learnloop/db/mastery_seed_inputs|learnloop.db.mastery_seed_inputs]] | [[Reference/Modules/learnloop/db/mastery_seed_inputs#^module-purpose|purpose]] | `ACTIVE` | 5 | 0 |
 | [[Reference/Modules/learnloop/db/migrate|learnloop.db.migrate]] | [[Reference/Modules/learnloop/db/migrate#^module-purpose|purpose]] | `ACTIVE` | 10 | 123 |
 | [[Reference/Modules/learnloop/db/paid_capture|learnloop.db.paid_capture]] | [[Reference/Modules/learnloop/db/paid_capture#^module-purpose|purpose]] | `ACTIVE` | 3 | 0 |
@@ -91,8 +93,8 @@ For system intent, use [[State and Persistence]], [[Architecture Overview]].
 
 ### This package imports
 
-- [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 27 static module edges
-- [[Reference/Modules/learnloop/_package|learnloop]] — 11 static module edges
+- [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 28 static module edges
+- [[Reference/Modules/learnloop/_package|learnloop]] — 12 static module edges
 
 ### Packages that import this package
 
@@ -100,9 +102,9 @@ For system intent, use [[State and Persistence]], [[Architecture Overview]].
 - [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] — 59 static module edges
 - [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 48 static module edges
 - [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] — 31 static module edges
+- [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] — 30 static module edges
 - [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] — 29 static module edges
 - [[Reference/Modules/learnloop/substrate/_package|learnloop.substrate]] — 29 static module edges
-- [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] — 28 static module edges
 - [[Reference/Modules/learnloop/cli/_package|learnloop.cli]] — 28 static module edges
 - [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] — 28 static module edges
 - [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] — 26 static module edges
@@ -128,12 +130,12 @@ For system intent, use [[State and Persistence]], [[Architecture Overview]].
 - [[Reference/Modules/learnloop/diagnosis/offline_review/_package|learnloop.diagnosis.offline_review]] — 10 static module edges
 - [[Reference/Modules/learnloop/_package|learnloop]] — 9 static module edges
 - [[Reference/Modules/learnloop/content/sources/_package|learnloop.content.sources]] — 8 static module edges
+- [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] — 8 static module edges
 - [[Reference/Modules/learnloop/tutor/_package|learnloop.tutor]] — 8 static module edges
 - [[Reference/Modules/learnloop/experiments/contextual_embeddings/_package|learnloop.experiments.contextual_embeddings]] — 7 static module edges
 - [[Reference/Modules/learnloop/remote/_package|learnloop.remote]] — 7 static module edges
 - [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] — 7 static module edges
 - [[Reference/Modules/learnloop/ops/contamination/_package|learnloop.ops.contamination]] — 6 static module edges
-- [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] — 6 static module edges
 - [[Reference/Modules/learnloop/capture/_package|learnloop.capture]] — 5 static module edges
 - [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] — 5 static module edges
 - [[Reference/Modules/learnloop/sim/_package|learnloop.sim]] — 5 static module edges
@@ -167,20 +169,20 @@ flowchart LR
     n_learnloop_source_retrieval["learnloop.source_retrieval"]
     n_learnloop_diagnosis["learnloop.diagnosis"]
     n_learnloop_sidecar_handlers["learnloop_sidecar.handlers"]
+    n_learnloop_attempts["learnloop.attempts"]
     n_learnloop_adaptive_difficulty["learnloop.adaptive_difficulty"]
     n_learnloop_substrate["learnloop.substrate"]
-    n_learnloop_attempts["learnloop.attempts"]
     n_learnloop_cli["learnloop.cli"]
     n_learnloop_learner["learnloop.learner"]
     n_learnloop_scheduling["learnloop.scheduling"]
     n_learnloop_db_stores -->|48| center
-    center -->|27| n_learnloop_db_stores
+    center -->|28| n_learnloop_db_stores
     n_learnloop_source_retrieval -->|71| center
     n_learnloop_diagnosis -->|59| center
     n_learnloop_sidecar_handlers -->|31| center
+    n_learnloop_attempts -->|30| center
     n_learnloop_adaptive_difficulty -->|29| center
     n_learnloop_substrate -->|29| center
-    n_learnloop_attempts -->|28| center
     n_learnloop_cli -->|28| center
     n_learnloop_learner -->|28| center
     n_learnloop_scheduling -->|26| center

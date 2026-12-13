@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/copy/lessonReplies.ts](../../../../../../apps/learnloop-tauri/src/copy/lessonReplies.ts) |
-| Source lines | 36 |
+| Source lines | 42 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/copy/_area|TypeScript/copy]] |
 | Refactor status | `ACTIVE` |
@@ -59,8 +59,9 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `export function lessonNewReplyLine(title: string): string` — function, line 16
 - `export const READ_IT = "Read it"` — const, line 21
 - `export const LESSON_REPLY_PRACTICE_LINE = "A new lesson reply covers this, so this answer will count as practice."` — const, line 25
-- `export const LESSON_REPLY_FEEDBACK_LINE = "A new lesson reply covered this answer, so it counts as practice."` — const, line 28
-- `export const LESSON_REPLY_SENTENCES: readonly string[] = [ lessonNewReplyLine("Dot product"), READ_IT, LESSON_REPLY_PRACTICE_LINE, LESSON_REPLY_FEEDBACK_LINE ]` — const, line 31
+- `export const PRACTICE_CONSEQUENCE_ONLY = "Practice: this one isn't your check on your own. Your check comes back later."` — const, line 30
+- `export const LESSON_REPLY_FEEDBACK_LINE = "A new lesson reply covered this answer, so it counts as practice."` — const, line 33
+- `export const LESSON_REPLY_SENTENCES: readonly string[] = [ lessonNewReplyLine("Dot product"), READ_IT, LESSON_REPLY_PRACTICE_LINE, PRACTICE_CONSEQUENCE_ONLY, LESSON_REPLY_FEEDBACK_LINE ]` — const, line 36
 
 ## Internal implementation anchors
 
@@ -72,6 +73,7 @@ No non-exported declaration anchor was detected by the static extractor.
 > “Calls” here means an import/module edge plus a source reference to the imported name. React render callbacks, props, Tauri string dispatch, macro expansion, browser/Cargo entry points, and data-driven routing can add runtime consumers that static text cannot prove.
 
 - [[Reference/Desktop/TypeScript/app/helpReveals|src/app/helpReveals.ts]] — import-or-re-export: `LESSON_REPLY_FEEDBACK_LINE`; references `LESSON_REPLY_FEEDBACK_LINE`
+- [[Reference/Desktop/TypeScript/app/lessonReplyView|src/app/lessonReplyView.ts]] — import-or-re-export: `PRACTICE_CONSEQUENCE_ONLY`; references `PRACTICE_CONSEQUENCE_ONLY`
 - [[Reference/Desktop/TypeScript/screens/FeedbackScreen|src/screens/FeedbackScreen.tsx]] — import-or-re-export: `LESSON_REPLY_FEEDBACK_LINE`; references `LESSON_REPLY_FEEDBACK_LINE`
 - [[Reference/Desktop/TypeScript/screens/PracticeScreen|src/screens/PracticeScreen.tsx]] — import-or-re-export: `LESSON_REPLY_PRACTICE_LINE`; references `LESSON_REPLY_PRACTICE_LINE`
 - [[Reference/Desktop/TypeScript/screens/today/ContinueLessonCard|src/screens/today/ContinueLessonCard.tsx]] — import-or-re-export: `NEW_REPLY_LEAD`, `NEW_REPLY_TAIL`, `READ_IT`; references `NEW_REPLY_LEAD`, `NEW_REPLY_TAIL`, `READ_IT`

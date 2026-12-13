@@ -142,10 +142,10 @@ For system intent, use [[Learning System]].
 
 ### This package imports
 
-- [[Reference/Modules/learnloop/_package|learnloop]] — 74 static module edges
+- [[Reference/Modules/learnloop/_package|learnloop]] — 72 static module edges
+- [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 30 static module edges
 - [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 29 static module edges
 - [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] — 28 static module edges
-- [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 28 static module edges
 - [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] — 22 static module edges
 - [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] — 19 static module edges
 - [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] — 16 static module edges
@@ -209,21 +209,21 @@ flowchart LR
     n_learnloop["learnloop"]
     n_learnloop_diagnosis["learnloop.diagnosis"]
     n_learnloop_sidecar_handlers["learnloop_sidecar.handlers"]
+    n_learnloop_db["learnloop.db"]
     n_learnloop_db_stores["learnloop.db.stores"]
     n_learnloop_ai["learnloop.ai"]
-    n_learnloop_db["learnloop.db"]
     n_learnloop_learner["learnloop.learner"]
     n_learnloop_teacher["learnloop.teacher"]
     n_learnloop_cli["learnloop.cli"]
     n_learnloop_substrate["learnloop.substrate"]
     n_learnloop -->|2| center
-    center -->|74| n_learnloop
+    center -->|72| n_learnloop
     n_learnloop_diagnosis -->|27| center
     center -->|22| n_learnloop_diagnosis
     n_learnloop_sidecar_handlers -->|40| center
+    center -->|30| n_learnloop_db
     center -->|29| n_learnloop_db_stores
     center -->|28| n_learnloop_ai
-    center -->|28| n_learnloop_db
     n_learnloop_learner -->|5| center
     center -->|16| n_learnloop_learner
     n_learnloop_teacher -->|21| center

@@ -20,8 +20,8 @@ source_paths:
   - "src/learnloop/adaptive_difficulty/protected_tables.py"
   - "src/learnloop/config/schema.py"
   - "src/learnloop/daily_plan/lesson_offer.py"
+  - "src/learnloop/db/lesson_replies.py"
   - "src/learnloop/db/stores/lessons.py"
-  - "src/learnloop/lesson_replies.py"
   - "src/learnloop/params/parameter_registry.py"
 tags:
   - "learnloop/database/table"
@@ -93,8 +93,8 @@ None found by exact static reference scan.
 ### Direct SQL readers
 
 - `src/learnloop/daily_plan/lesson_offer.py`
+- `src/learnloop/db/lesson_replies.py`
 - `src/learnloop/db/stores/lessons.py`
-- `src/learnloop/lesson_replies.py`
 - `src/learnloop/router_objective/price.py`
 - `src/learnloop/teacher/open_lessons.py`
 
@@ -114,6 +114,7 @@ None found by exact static reference scan.
 - `tests/lesson_replies_helpers.py`
 - `tests/te3b_value_helpers.py`
 - `tests/teacher_te2log_migration_helpers.py`
+- `tests/test_lesson_reply_priming.py`
 - `tests/test_lesson_steps_ls2_census.py`
 - `tests/test_te3b_population.py`
 - `tests/test_teacher_te2log_activity.py`

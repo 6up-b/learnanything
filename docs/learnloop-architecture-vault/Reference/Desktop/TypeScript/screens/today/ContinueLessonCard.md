@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/today/ContinueLessonCard.tsx](../../../../../../../apps/learnloop-tauri/src/screens/today/ContinueLessonCard.tsx) |
-| Source lines | 179 |
+| Source lines | 183 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/today/_area|TypeScript/screens/today]] |
 | Refactor status | `ACTIVE` |
@@ -54,28 +54,29 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export function saysNewReply(lesson: Pick<OpenLessonDto, "newReply" | "held">): boolean` — function, line 32
-- `export function ContinueLessonCard(` — function, line 36
-- `export function openingState(opening: LessonPendingInputDto): "running" | "stopped" | "refused"` — function, line 145
-- `export function openingLine(opening: LessonPendingInputDto): string` — function, line 151
-- `export function reopening(opening: LessonPendingInputDto): LessonTurnInput` — function, line 161
+- `export function saysNewReply(lesson: Pick<OpenLessonDto, "newReply" | "held">): boolean` — function, line 34
+- `export function ContinueLessonCard(` — function, line 38
+- `export function openingState(opening: LessonPendingInputDto): "running" | "stopped" | "refused"` — function, line 149
+- `export function openingLine(opening: LessonPendingInputDto): string` — function, line 155
+- `export function reopening(opening: LessonPendingInputDto): LessonTurnInput` — function, line 165
 
 ## Internal implementation anchors
 
-- `const readLessons = useCallback(()` — const, line 52
-- `const showLessons = useCallback((result:` — const, line 53
-- `let cancelled = false` — let, line 57
-- `let timer: number | undefined` — let, line 58
-- `const listed = (found.inputs ?? []).filter((input)` — const, line 63
-- `async function discardOpening(opening: LessonPendingInputDto)` — function, line 74
-- `async function closeLesson(lesson: OpenLessonDto)` — function, line 86
-- `const words = String(opening.payload?.goalText ?? "").trim()` — const, line 152
-- `const quoted = words ? `: “$` — const, line 153
-- `const state = openingState(opening)` — const, line 154
-- `const ref = opening.ref as Record<string, unknown>` — const, line 162
-- `const list = (value: unknown): string[]` — const, line 163
-- `const selection = ref.selection as` — const, line 164
-- `const suggested = ref.origin === "router"` — const, line 165
+- `const readLessons = useCallback(()` — const, line 55
+- `const showLessons = useCallback((result:` — const, line 56
+- `const newReply = (lesson: OpenLessonDto)` — const, line 58
+- `let cancelled = false` — let, line 61
+- `let timer: number | undefined` — let, line 62
+- `const listed = (found.inputs ?? []).filter((input)` — const, line 67
+- `async function discardOpening(opening: LessonPendingInputDto)` — function, line 78
+- `async function closeLesson(lesson: OpenLessonDto)` — function, line 90
+- `const words = String(opening.payload?.goalText ?? "").trim()` — const, line 156
+- `const quoted = words ? `: “$` — const, line 157
+- `const state = openingState(opening)` — const, line 158
+- `const ref = opening.ref as Record<string, unknown>` — const, line 166
+- `const list = (value: unknown): string[]` — const, line 167
+- `const selection = ref.selection as` — const, line 168
+- `const suggested = ref.origin === "router"` — const, line 169
 
 ## Who imports or calls it
 

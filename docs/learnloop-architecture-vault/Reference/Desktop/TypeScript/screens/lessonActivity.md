@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/lessonActivity.ts](../../../../../../apps/learnloop-tauri/src/screens/lessonActivity.ts) |
-| Source lines | 276 |
+| Source lines | 285 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/_area|TypeScript/screens]] |
 | Refactor status | `ACTIVE` |
@@ -57,48 +57,52 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `export interface LessonActivityBatch` — interface, line 33
 - `export interface LessonActivityTracker` — interface, line 39
 - `export interface HeldLessonActivity` — interface, line 53
-- `export function lessonActivityInFlight(): Promise<void> | null` — function, line 77
-- `export function createLessonActivity(options:` — function, line 90
+- `export function lessonActivityInFlight(): Promise<void> | null` — function, line 80
+- `export function createLessonActivity(options:` — function, line 99
 
 ## Internal implementation anchors
 
 - `type Kind = "active" | "idle" | "hidden"` — type, line 50
 - `const heldAfterStop: HeldLessonActivity[] = []` — const, line 63
 - `const closingRounds = new Set<Promise<void>>()` — const, line 70
-- `function newSessionId(): string` — function, line 82
-- `const now = options.now ?? (()` — const, line 99
-- `const session = options.screenSession ?? newSessionId()` — const, line 100
-- `const held = options.held ?? heldAfterStop` — const, line 101
-- `const vault = vaultKey()` — const, line 103
-- `let seq = 0` — let, line 104
-- `let stopped = false` — let, line 105
-- `let sendingOwn = false` — let, line 106
-- `let ownRound: Promise<void> = Promise.resolve()` — let, line 108
-- `let sendingCarried = false` — let, line 109
-- `let pending: LessonActivityIntervalDto[] = []` — let, line 110
-- `let carried: HeldLessonActivity[] = []` — let, line 112
-- `let start = now()` — let, line 113
-- `let kind: Kind = options.foreground === false ? "hidden" : "active"` — let, line 114
-- `let lastInput = start` — let, line 115
-- `function emit(from: number, to: number, foreground: boolean): void` — function, line 117
-- `function settle(at: number): void` — function, line 125
-- `const last = Math.max(start, lastInput)` — const, line 127
-- `function cut(at: number): void` — function, line 135
-- `function inVault(gatheredIn: string | null): boolean` — function, line 141
-- `function adopt(): void` — function, line 150
-- `function deliver(lessonId: string, intervals: LessonActivityIntervalDto[]): Promise<unknown>` — function, line 155
-- `async function drainOwn(): Promise<void>` — function, line 166
-- `const batch = pending` — const, line 168
-- `async function drainCarried(): Promise<void>` — function, line 190
-- `const failed: HeldLessonActivity[] = []` — const, line 191
-- `const other = carried.shift()` — const, line 194
-- `function send(): void` — function, line 209
-- `const at = now()` — const, line 228
-- `const at = now()` — const, line 238
-- `const at = now()` — const, line 252
-- `const at = now()` — const, line 259
-- `const round = ownRound` — const, line 269
-- `const done = ()` — const, line 271
+- `const here = vaultKey()` — const, line 82
+- `let stopListening = ()` — let, line 83
+- `const left = new Promise<void>((resolve)` — const, line 84
+- `const delivered = Promise.all([...closingRounds]).then(()` — const, line 87
+- `function newSessionId(): string` — function, line 91
+- `const now = options.now ?? (()` — const, line 108
+- `const session = options.screenSession ?? newSessionId()` — const, line 109
+- `const held = options.held ?? heldAfterStop` — const, line 110
+- `const vault = vaultKey()` — const, line 112
+- `let seq = 0` — let, line 113
+- `let stopped = false` — let, line 114
+- `let sendingOwn = false` — let, line 115
+- `let ownRound: Promise<void> = Promise.resolve()` — let, line 117
+- `let sendingCarried = false` — let, line 118
+- `let pending: LessonActivityIntervalDto[] = []` — let, line 119
+- `let carried: HeldLessonActivity[] = []` — let, line 121
+- `let start = now()` — let, line 122
+- `let kind: Kind = options.foreground === false ? "hidden" : "active"` — let, line 123
+- `let lastInput = start` — let, line 124
+- `function emit(from: number, to: number, foreground: boolean): void` — function, line 126
+- `function settle(at: number): void` — function, line 134
+- `const last = Math.max(start, lastInput)` — const, line 136
+- `function cut(at: number): void` — function, line 144
+- `function inVault(gatheredIn: string | null): boolean` — function, line 150
+- `function adopt(): void` — function, line 159
+- `function deliver(lessonId: string, intervals: LessonActivityIntervalDto[]): Promise<unknown>` — function, line 164
+- `async function drainOwn(): Promise<void>` — function, line 175
+- `const batch = pending` — const, line 177
+- `async function drainCarried(): Promise<void>` — function, line 199
+- `const failed: HeldLessonActivity[] = []` — const, line 200
+- `const other = carried.shift()` — const, line 203
+- `function send(): void` — function, line 218
+- `const at = now()` — const, line 237
+- `const at = now()` — const, line 247
+- `const at = now()` — const, line 261
+- `const at = now()` — const, line 268
+- `const round = ownRound` — const, line 278
+- `const done = ()` — const, line 280
 
 ## Who imports or calls it
 
@@ -113,7 +117,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 ### Desktop source modules
 
 - [[Reference/Desktop/TypeScript/api/dto|src/api/dto.ts]] — import-or-re-export; imports `LessonActivityIntervalDto`
-- [[Reference/Desktop/TypeScript/app/vaultTransition|src/app/vaultTransition.ts]] — import-or-re-export; imports `vaultKey`
+- [[Reference/Desktop/TypeScript/app/vaultTransition|src/app/vaultTransition.ts]] — import-or-re-export; imports `onVaultActive`, `vaultKey`
 - [[Reference/Desktop/TypeScript/screens/reader/useReaderVisit|src/screens/reader/useReaderVisit.ts]] — import-or-re-export; imports `VISIT_IDLE_MS`
 
 ### Assets, platform, and third-party dependencies
@@ -130,6 +134,7 @@ The workflow note owns end-to-end sequencing; this module note describes only it
 
 - [apps/learnloop-tauri/src/screens/today/ContinueLessonCard.newReply.test.tsx](../../../../../../apps/learnloop-tauri/src/screens/today/ContinueLessonCard.newReply.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 - [apps/learnloop-tauri/src/screens/lessonActivity.test.ts](../../../../../../apps/learnloop-tauri/src/screens/lessonActivity.test.ts) — vitest test: imports and executes this module under jsdom (`npm test`).
+- [apps/learnloop-tauri/src/app/useReadAgainOnReturn.test.tsx](../../../../../../apps/learnloop-tauri/src/app/useReadAgainOnReturn.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 
 ## Modification guidance
 

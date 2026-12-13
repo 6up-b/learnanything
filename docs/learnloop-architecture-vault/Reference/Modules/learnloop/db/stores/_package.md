@@ -251,7 +251,7 @@ For system intent, use [[State and Persistence]], [[Architecture Overview]].
 - [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] — 30 static module edges
 - [[Reference/Modules/learnloop/pads/_package|learnloop.pads]] — 30 static module edges
 - [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] — 29 static module edges
-- [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 27 static module edges
+- [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 28 static module edges
 - [[Reference/Modules/learnloop/instructional/_package|learnloop.instructional]] — 24 static module edges
 - [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] — 23 static module edges
 - [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] — 23 static module edges
@@ -262,8 +262,8 @@ For system intent, use [[State and Persistence]], [[Architecture Overview]].
 - [[Reference/Modules/learnloop/hints/_package|learnloop.hints]] — 16 static module edges
 - [[Reference/Modules/learnloop/ops/_package|learnloop.ops]] — 16 static module edges
 - [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] — 14 static module edges
-- [[Reference/Modules/learnloop/_package|learnloop]] — 13 static module edges
 - [[Reference/Modules/learnloop/followup_run/_package|learnloop.followup_run]] — 13 static module edges
+- [[Reference/Modules/learnloop/_package|learnloop]] — 12 static module edges
 - [[Reference/Modules/learnloop/practice_index/_package|learnloop.practice_index]] — 12 static module edges
 - [[Reference/Modules/learnloop/substrate/_package|learnloop.substrate]] — 12 static module edges
 - [[Reference/Modules/learnloop/workbench/_package|learnloop.workbench]] — 12 static module edges
@@ -319,9 +319,9 @@ flowchart LR
     n_learnloop_pads["learnloop.pads"]
     n_learnloop_attempts["learnloop.attempts"]
     n_learnloop_instructional["learnloop.instructional"]
-    n_learnloop -->|13| center
+    n_learnloop -->|12| center
     center -->|82| n_learnloop
-    n_learnloop_db -->|27| center
+    n_learnloop_db -->|28| center
     center -->|48| n_learnloop_db
     n_learnloop_source_retrieval -->|59| center
     n_learnloop_adaptive_difficulty -->|34| center

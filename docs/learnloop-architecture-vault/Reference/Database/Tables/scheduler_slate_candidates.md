@@ -27,8 +27,8 @@ source_paths:
   - "src/learnloop/cli/app.py"
   - "src/learnloop/db/stores/attempts.py"
   - "src/learnloop/diagnosis/causal_attribution.py"
+  - "src/learnloop/diagnosis/probe_presentations.py"
   - "src/learnloop/goals/exam_calibration.py"
-  - "src/learnloop/scheduling/evaluation.py"
 tags:
   - "learnloop/database/table"
   - "learnloop/database/role/workflow"
@@ -142,6 +142,7 @@ Indexes and uniqueness:
 - `src/learnloop/cli/app.py`
 - `src/learnloop/db/stores/attempts.py`
 - `src/learnloop/diagnosis/causal_attribution.py`
+- `src/learnloop/diagnosis/probe_presentations.py`
 - `src/learnloop/goals/exam_calibration.py`
 - `src/learnloop/scheduling/evaluation.py`
 - `src/learnloop/scheduling/scheduler.py`

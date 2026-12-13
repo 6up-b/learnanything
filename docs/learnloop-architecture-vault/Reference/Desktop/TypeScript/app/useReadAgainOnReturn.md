@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/app/useReadAgainOnReturn.ts](../../../../../../apps/learnloop-tauri/src/app/useReadAgainOnReturn.ts) |
-| Source lines | 82 |
+| Source lines | 154 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/app/_area|TypeScript/app]] |
 | Refactor status | `ACTIVE` |
@@ -54,22 +54,29 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 ## Public API
 
-- `export function useReadAgainOnReturn<T>( /** The read, or null when this screen has nothing to read (the label cannot belong on it). */ read: (()` — function, line 17
+- `export function useReadAgainOnReturn<T>( /** The read, or null when this screen has nothing to read (the label cannot belong on it). */ read: (()` — function, line 24
 
 ## Internal implementation anchors
 
-- `const readRef = useRef(read)` — const, line 28
-- `const applyRef = useRef(apply)` — const, line 30
-- `const openRef = useRef(options.lessonOpen)` — const, line 32
-- `const latest = useRef(0)` — const, line 34
-- `const wasOpen = useRef<boolean | null>(null)` — const, line 36
-- `const readNow = useCallback(()` — const, line 38
-- `const fetch = readRef.current` — const, line 39
-- `const ticket = latest.current` — const, line 42
-- `const before = wasOpen.current` — const, line 50
-- `let live = true` — let, line 61
-- `const waiting = lessonActivityInFlight()` — const, line 64
-- `const back = ()` — const, line 72
+- `const readRef = useRef(read)` — const, line 37
+- `const applyRef = useRef(apply)` — const, line 39
+- `const openRef = useRef(options.lessonOpen)` — const, line 41
+- `const onMountRef = useRef(options.onMount)` — const, line 43
+- `const era = useRef(0)` — const, line 46
+- `const phase = useRef<"idle" | "waiting" | "reading">("idle")` — const, line 47
+- `const again = useRef(false)` — const, line 48
+- `const invalidate = useCallback(()` — const, line 50
+- `const refresh = useCallback(()` — const, line 56
+- `const mine = era.current` — const, line 66
+- `const delivering = lessonActivityInFlight()` — const, line 72
+- `const fetch = readRef.current` — const, line 75
+- `let value: T | undefined` — let, line 82
+- `let ok = false` — let, line 83
+- `const wasOpen = useRef<boolean | null>(null)` — const, line 110
+- `const before = wasOpen.current` — const, line 112
+- `const lastGeneration = useRef(generation)` — const, line 124
+- `const reads = read !== null` — const, line 133
+- `const back = ()` — const, line 142
 
 ## Who imports or calls it
 
@@ -98,7 +105,7 @@ The workflow note owns end-to-end sequencing; this module note describes only it
 
 ## Tests that define behavior
 
-- No repository test directly names this source path or a uniquely owned export. `npm run typecheck`, `npm test` and `npm run frontend:build` are the executable frontend gates; add a focused test when changing behavior.
+- [apps/learnloop-tauri/src/app/useReadAgainOnReturn.test.tsx](../../../../../../apps/learnloop-tauri/src/app/useReadAgainOnReturn.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 
 ## Modification guidance
 

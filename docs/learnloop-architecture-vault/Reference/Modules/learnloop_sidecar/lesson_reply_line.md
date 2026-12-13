@@ -50,40 +50,46 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop_sidecar/lesson_reply_line.py](../../../../../src/learnloop_sidecar/lesson_reply_line.py) |
-| Source lines | 95 |
+| Source lines | 156 |
 | Owning package | [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] |
 | Architecture layer | `adapter` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `a_check_is_open(repository: Any) -> bool` ([source](../../../../../src/learnloop_sidecar/lesson_reply_line.py), line 36) — Whether an inline check is being taken now.
-- `covered_by_new_replies(vault: Any, repository: Any, practice_item_id: str, *, session_id: str | None, at: str | None=None) -> bool` ([source](../../../../../src/learnloop_sidecar/lesson_reply_line.py), line 69) — Whether unopened lesson replies alone make an answer on the item practice now, with no check open that could hold their lesson.
-- `excluded(item: Any, *, assessment_hold: Any, intent_check: Mapping[str, Any] | None, cold_followup: bool, no_help: bool) -> bool` ([source](../../../../../src/learnloop_sidecar/lesson_reply_line.py), line 86) — Whether this screen is not one the line belongs on (module docstring).
+- `a_check_is_open(repository: Any) -> bool` ([source](../../../../../src/learnloop_sidecar/lesson_reply_line.py), line 42) — Whether an inline check is being taken now.
+- `covered_by_new_replies(vault: Any, repository: Any, practice_item_id: str, *, session_id: str | None, at: str | None=None) -> bool` ([source](../../../../../src/learnloop_sidecar/lesson_reply_line.py), line 75) — Whether unopened lesson replies alone make an answer on the item practice now, with no check open that could hold their lesson.
+- `excluded(item: Any, *, assessment_hold: Any, intent_check: Mapping[str, Any] | None, cold_followup: bool, no_help: bool, diagnostic: bool) -> bool` ([source](../../../../../src/learnloop_sidecar/lesson_reply_line.py), line 92) — Whether this screen is not one the line belongs on (module docstring).
+- `diagnostic_presentation(vault: Any, repository: Any, item: Any, *, session_id: str | None) -> bool` ([source](../../../../../src/learnloop_sidecar/lesson_reply_line.py), line 101) — Whether opening this item now serves it, or may serve it, as a diagnostic short check.
+- `worded(line: bool, *, intent_check: Mapping[str, Any] | None, eligibility: Mapping[str, Any] | None) -> tuple[Mapping[str, Any] | None, Mapping[str, Any] | None]` ([source](../../../../../src/learnloop_sidecar/lesson_reply_line.py), line 138) — The serve's two sentences that can name a new lesson reply, worded for ``line``: the Check once made practice banner and the withdrawn cold follow-up's message.
 
 ### Module constants
 
-- `LOG` ([src/learnloop_sidecar/lesson_reply_line.py](../../../../../src/learnloop_sidecar/lesson_reply_line.py), line 33)
+- `LOG` ([src/learnloop_sidecar/lesson_reply_line.py](../../../../../src/learnloop_sidecar/lesson_reply_line.py), line 34)
+- `LESSON_REPLY_WITHDRAWN_MESSAGE` ([src/learnloop_sidecar/lesson_reply_line.py](../../../../../src/learnloop_sidecar/lesson_reply_line.py), line 39)
 
 ### Explicit exports
 
 `__all__` declares:
 
+- `LESSON_REPLY_WITHDRAWN_MESSAGE`
 - `a_check_is_open`
 - `covered_by_new_replies`
+- `diagnostic_presentation`
 - `excluded`
+- `worded`
 
 ## Internal implementation anchors
 
-- `_lesson_rows_since_last_attempt(repository: Any, practice_item_id: str) -> bool` ([source](../../../../../src/learnloop_sidecar/lesson_reply_line.py), line 47) — A cheap first look: does the item have any lesson display since its last attempt?
-- `_inputs(vault: Any, repository: Any, practice_item_id: str, *, session_id: str | None, at: str) -> Any` ([source](../../../../../src/learnloop_sidecar/lesson_reply_line.py), line 58)
+- `_lesson_rows_since_last_attempt(repository: Any, practice_item_id: str) -> bool` ([source](../../../../../src/learnloop_sidecar/lesson_reply_line.py), line 53) — A cheap first look: does the item have any lesson display since its last attempt?
+- `_inputs(vault: Any, repository: Any, practice_item_id: str, *, session_id: str | None, at: str) -> Any` ([source](../../../../../src/learnloop_sidecar/lesson_reply_line.py), line 64)
 
 ## Who imports or calls it
 
 > [!note] Static evidence boundary
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
-- [[Reference/Modules/learnloop_sidecar/handlers/practice|learnloop_sidecar.handlers.practice]] — imports `module`; statically calls `covered_by_new_replies`, `excluded`
+- [[Reference/Modules/learnloop_sidecar/handlers/practice|learnloop_sidecar.handlers.practice]] — imports `module`; statically calls `covered_by_new_replies`, `diagnostic_presentation`, `excluded`, `worded`
 - [[Reference/Modules/learnloop_sidecar/handlers/serializers|learnloop_sidecar.handlers.serializers]] — imports `a_check_is_open`; statically calls `a_check_is_open`
 
 ## Dependencies
@@ -94,6 +100,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/attempts/reveal_ledger|learnloop.attempts.reveal_ledger]] — imports `serving_draft`; calls `serving_draft`
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `utc_now_iso`; calls `utc_now_iso`
 - [[Reference/Modules/learnloop/db/stores/check_administrations|learnloop.db.stores.check_administrations]] — imports `module`; calls `open_commitments`
+- [[Reference/Modules/learnloop/diagnosis/probe_episodes|learnloop.diagnosis.probe_episodes]] — imports `router_selected_episode`; calls `router_selected_episode`
+- [[Reference/Modules/learnloop/diagnosis/probe_presentations|learnloop.diagnosis.probe_presentations]] — imports `OTHER_SESSION`, `committed_presentation_for_open`, `probe_eligibility`; calls `committed_presentation_for_open`, `probe_eligibility`
+- [[Reference/Modules/learnloop/intent/checks|learnloop.intent.checks]] — imports `LESSON_REPLY_PRACTICE_BANNER`, `PRACTICE_BANNER`
+- [[Reference/Modules/learnloop/placement/state|learnloop.placement.state]] — imports `episode_ignored`; calls `episode_ignored`
 - [[Reference/Modules/learnloop/serve_eligibility|learnloop.serve_eligibility]] — imports `module`; calls `gather`
 
 ### Platform and third-party dependencies
@@ -119,7 +129,11 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 - [tests/test_lesson_reply_priming.py](../../../../../tests/test_lesson_reply_priming.py) — direct import
   - `test_a_failing_read_never_fails_the_serve_or_the_re_read`
+  - `test_a_short_check_served_through_the_desktops_item_serve_gets_no_line_and_no_reworded_banner`
   - `test_no_practice_line_for_a_held_lesson_an_exam_a_short_check_or_the_randomized_check`
+  - `test_the_check_once_banner_and_the_withdrawal_message_name_a_lesson_reply_only_when_sufficient_alone`
+  - `test_the_re_read_words_the_check_once_banner_for_its_answer_now_both_ways`
+  - `test_the_shared_wording_goes_both_ways_and_leaves_other_sentences_alone`
 
 ## Modification guidance
 

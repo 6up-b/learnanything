@@ -26,7 +26,6 @@ source_paths:
   - "src/learnloop/ids.py"
   - "src/learnloop/learner_context.py"
   - "src/learnloop/learner_protection.py"
-  - "src/learnloop/lesson_replies.py"
   - "src/learnloop/migration_coordinator.py"
   - "src/learnloop/numeric.py"
   - "src/learnloop/outcome_contract.py"
@@ -90,7 +89,7 @@ For system intent, use [[Architecture Overview]].
 | [[Reference/Modules/learnloop/attempt_types|learnloop.attempt_types]] | [[Reference/Modules/learnloop/attempt_types#^module-purpose|purpose]] | `ACTIVE` | 8 | 3 |
 | [[Reference/Modules/learnloop/bootstrap|learnloop.bootstrap]] | [[Reference/Modules/learnloop/bootstrap#^module-purpose|purpose]] | `ACTIVE` | 3 | 6 |
 | [[Reference/Modules/learnloop/causal_activity_policy|learnloop.causal_activity_policy]] | [[Reference/Modules/learnloop/causal_activity_policy#^module-purpose|purpose]] | `ACTIVE` | 10 | 2 |
-| [[Reference/Modules/learnloop/clock|learnloop.clock]] | [[Reference/Modules/learnloop/clock#^module-purpose|purpose]] | `ACTIVE` | 500 | 710 |
+| [[Reference/Modules/learnloop/clock|learnloop.clock]] | [[Reference/Modules/learnloop/clock#^module-purpose|purpose]] | `ACTIVE` | 500 | 711 |
 | [[Reference/Modules/learnloop/confidence_events|learnloop.confidence_events]] | [[Reference/Modules/learnloop/confidence_events#^module-purpose|purpose]] | `ACTIVE` | 6 | 5 |
 | [[Reference/Modules/learnloop/decider_judgments|learnloop.decider_judgments]] | [[Reference/Modules/learnloop/decider_judgments#^module-purpose|purpose]] | `ACTIVE` | 24 | 12 |
 | [[Reference/Modules/learnloop/delayed_checks|learnloop.delayed_checks]] | [[Reference/Modules/learnloop/delayed_checks#^module-purpose|purpose]] | `ACTIVE` | 6 | 11 |
@@ -102,7 +101,6 @@ For system intent, use [[Architecture Overview]].
 | [[Reference/Modules/learnloop/ids|learnloop.ids]] | [[Reference/Modules/learnloop/ids#^module-purpose|purpose]] | `ACTIVE` | 222 | 84 |
 | [[Reference/Modules/learnloop/learner_context|learnloop.learner_context]] | [[Reference/Modules/learnloop/learner_context#^module-purpose|purpose]] | `ACTIVE` | 4 | 17 |
 | [[Reference/Modules/learnloop/learner_protection|learnloop.learner_protection]] | [[Reference/Modules/learnloop/learner_protection#^module-purpose|purpose]] | `ACTIVE` | 34 | 37 |
-| [[Reference/Modules/learnloop/lesson_replies|learnloop.lesson_replies]] | [[Reference/Modules/learnloop/lesson_replies#^module-purpose|purpose]] | `ACTIVE` | 4 | 2 |
 | [[Reference/Modules/learnloop/migration_coordinator|learnloop.migration_coordinator]] | [[Reference/Modules/learnloop/migration_coordinator#^module-purpose|purpose]] | `ACTIVE` | 3 | 4 |
 | [[Reference/Modules/learnloop/numeric|learnloop.numeric]] | [[Reference/Modules/learnloop/numeric#^module-purpose|purpose]] | `ACTIVE` | 20 | 2 |
 | [[Reference/Modules/learnloop/outcome_contract|learnloop.outcome_contract]] | [[Reference/Modules/learnloop/outcome_contract#^module-purpose|purpose]] | `ACTIVE` | 36 | 16 |
@@ -181,7 +179,7 @@ For system intent, use [[Architecture Overview]].
 
 ### This package imports
 
-- [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 13 static module edges
+- [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 12 static module edges
 - [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] — 10 static module edges
 - [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 9 static module edges
 - [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] — 8 static module edges
@@ -208,10 +206,10 @@ For system intent, use [[Architecture Overview]].
 - [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] — 98 static module edges
 - [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] — 87 static module edges
 - [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 82 static module edges
-- [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] — 74 static module edges
+- [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] — 72 static module edges
 - [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] — 64 static module edges
 - [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] — 47 static module edges
-- [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] — 47 static module edges
+- [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] — 45 static module edges
 - [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] — 43 static module edges
 - [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] — 39 static module edges
 - [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] — 37 static module edges
@@ -239,8 +237,8 @@ For system intent, use [[Architecture Overview]].
 - [[Reference/Modules/learnloop/diagnosis/text_gaps/_package|learnloop.diagnosis.text_gaps]] — 14 static module edges
 - [[Reference/Modules/learnloop/router/_package|learnloop.router]] — 14 static module edges
 - [[Reference/Modules/learnloop/intent/_package|learnloop.intent]] — 13 static module edges
+- [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 12 static module edges
 - [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] — 12 static module edges
-- [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 11 static module edges
 - [[Reference/Modules/learnloop/field/_package|learnloop.field]] — 10 static module edges
 - [[Reference/Modules/learnloop/remote/_package|learnloop.remote]] — 10 static module edges
 - [[Reference/Modules/learnloop/placement/_package|learnloop.placement]] — 8 static module edges
@@ -285,23 +283,23 @@ flowchart LR
     n_learnloop_attempts["learnloop.attempts"]
     n_learnloop_sidecar_handlers["learnloop_sidecar.handlers"]
     n_learnloop_source_retrieval["learnloop.source_retrieval"]
-    n_learnloop_teacher["learnloop.teacher"]
     n_learnloop_scheduling["learnloop.scheduling"]
+    n_learnloop_teacher["learnloop.teacher"]
     n_learnloop_adaptive_difficulty["learnloop.adaptive_difficulty"]
     n_learnloop_figures["learnloop.figures"]
     n_learnloop_diagnosis -->|98| center
     center -->|1| n_learnloop_diagnosis
     n_learnloop_db_stores -->|82| center
-    center -->|13| n_learnloop_db_stores
+    center -->|12| n_learnloop_db_stores
     n_learnloop_daily_plan -->|87| center
     center -->|1| n_learnloop_daily_plan
-    n_learnloop_attempts -->|74| center
+    n_learnloop_attempts -->|72| center
     center -->|2| n_learnloop_attempts
     n_learnloop_sidecar_handlers -->|64| center
     n_learnloop_source_retrieval -->|47| center
-    n_learnloop_teacher -->|47| center
     n_learnloop_scheduling -->|43| center
     center -->|2| n_learnloop_scheduling
+    n_learnloop_teacher -->|45| center
     n_learnloop_adaptive_difficulty -->|39| center
     n_learnloop_figures -->|37| center
 ```

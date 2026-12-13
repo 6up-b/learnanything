@@ -18,10 +18,10 @@ source_paths:
   - "migrations/234_teacher_lessons.sql"
   - "src/learnloop/adaptive_difficulty/column_classes.py"
   - "src/learnloop/adaptive_difficulty/protected_tables.py"
+  - "src/learnloop/db/lesson_replies.py"
   - "src/learnloop/db/stores/lessons.py"
   - "src/learnloop/diagnosis/text_gaps/jobs.py"
   - "src/learnloop/diagnosis/text_gaps/sources.py"
-  - "src/learnloop/lesson_replies.py"
   - "src/learnloop/scheduling/lesson_delayed_serve.py"
 tags:
   - "learnloop/database/table"
@@ -89,9 +89,9 @@ None found by exact static reference scan.
 
 ### Direct SQL readers
 
+- `src/learnloop/db/lesson_replies.py`
 - `src/learnloop/db/stores/lessons.py`
 - `src/learnloop/diagnosis/text_gaps/sources.py`
-- `src/learnloop/lesson_replies.py`
 - `src/learnloop/scheduling/lesson_delayed_serve.py`
 - `src/learnloop/teacher/delayed_drain.py`
 - `src/learnloop/teacher/diagnosed_sources.py`

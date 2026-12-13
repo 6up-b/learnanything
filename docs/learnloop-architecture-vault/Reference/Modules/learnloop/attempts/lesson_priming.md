@@ -139,7 +139,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ### LearnLoop dependencies
 
-- [[Reference/Modules/learnloop/lesson_replies|learnloop.lesson_replies]] — imports `module`; calls `lesson_of`, `opening`
+- [[Reference/Modules/learnloop/db/lesson_replies|learnloop.db.lesson_replies]] — imports `module`; calls `lesson_of`, `opening`
 - [[Reference/Modules/learnloop/serve_eligibility|learnloop.serve_eligibility]] — imports `module`; calls `submit_exposure`
 
 ### Platform and third-party dependencies

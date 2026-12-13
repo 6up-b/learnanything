@@ -207,6 +207,7 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/daily_plan/view|learnloop.daily_plan.view]] — imports `parse_utc`; statically calls `parse_utc`
 - [[Reference/Modules/learnloop/data_capture/reading_exposures|learnloop.data_capture.reading_exposures]] — imports `Clock`, `SystemClock`, `parse_utc`, `utc_now_iso`; statically calls `SystemClock`, `parse_utc`, `utc_now_iso`
 - [[Reference/Modules/learnloop/db/evidence_cutoff|learnloop.db.evidence_cutoff]] — imports `parse_utc`; statically calls `parse_utc`
+- [[Reference/Modules/learnloop/db/lesson_replies|learnloop.db.lesson_replies]] — imports `parse_utc`; statically calls `parse_utc`
 - [[Reference/Modules/learnloop/db/migrate|learnloop.db.migrate]] — imports `Clock`, `utc_now_iso`; statically calls `utc_now_iso`
 - [[Reference/Modules/learnloop/db/repositories|learnloop.db.repositories]] — imports `Clock`, `utc_now_iso`; statically calls `utc_now_iso`
 - [[Reference/Modules/learnloop/db/stores/activity|learnloop.db.stores.activity]] — imports `Clock`, `utc_now_iso`; statically calls `utc_now_iso`
@@ -377,7 +378,6 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/learner/session_learning_diff|learnloop.learner.session_learning_diff]] — imports `parse_utc`; statically calls `parse_utc`
 - [[Reference/Modules/learnloop/learner/surfaced_beliefs|learnloop.learner.surfaced_beliefs]] — imports `Clock`
 - [[Reference/Modules/learnloop/learner_context|learnloop.learner_context]] — imports `parse_utc`, `utc_now_iso`; statically calls `parse_utc`, `utc_now_iso`
-- [[Reference/Modules/learnloop/lesson_replies|learnloop.lesson_replies]] — imports `parse_utc`; statically calls `parse_utc`
 - [[Reference/Modules/learnloop/matching/judge|learnloop.matching.judge]] — imports `utc_now_iso`
 - [[Reference/Modules/learnloop/migration_coordinator|learnloop.migration_coordinator]] — imports `Clock`, `utc_now_iso`; statically calls `utc_now_iso`
 - [[Reference/Modules/learnloop/ops/calibration|learnloop.ops.calibration]] — imports `Clock`
@@ -1624,6 +1624,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_lesson_paid_grade_recovery.py](../../../../../tests/test_lesson_paid_grade_recovery.py) — direct import
   - `test_a_lesson_check_retried_after_its_recording_failed_records_the_paid_grade_at_the_retry`
   - `test_a_lesson_probe_retried_after_its_recording_failed_records_the_paid_grade_at_the_retry`
+- [tests/test_lesson_reply_priming.py](../../../../../tests/test_lesson_reply_priming.py) — direct import
+  - `test_a_short_check_served_through_the_desktops_item_serve_gets_no_line_and_no_reworded_banner`
+  - `test_the_re_read_words_the_check_once_banner_for_its_answer_now_both_ways`
 - [tests/test_lesson_steps_ls6a_census.py](../../../../../tests/test_lesson_steps_ls6a_census.py) — direct import
   - `test_answers_complete_beside_a_step_held_in_another_process_without_the_lesson_lock`
 - [tests/test_lesson_steps_ls6a_edges.py](../../../../../tests/test_lesson_steps_ls6a_edges.py) — direct import

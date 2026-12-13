@@ -536,8 +536,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_lesson_list_positions.py](../../../../../tests/test_lesson_list_positions.py) — direct import
   - `test_a_lesson_on_a_topic_a_begun_check_covers_names_nothing_on_the_phone_or_the_lessons_off_list`
 - [tests/test_lesson_reply_priming.py](../../../../../tests/test_lesson_reply_priming.py) — direct import
+  - `test_a_short_check_served_through_the_desktops_item_serve_gets_no_line_and_no_reworded_banner`
   - `test_the_check_once_banner_and_the_withdrawal_message_name_a_lesson_reply_only_when_sufficient_alone`
   - `test_the_line_read_leaves_an_open_cold_follow_up_open`
+  - `test_the_re_read_words_the_check_once_banner_for_its_answer_now_both_ways`
 - [tests/test_lp_claim_fixes_review.py](../../../../../tests/test_lp_claim_fixes_review.py) — direct import
   - `test_f6_get_feedback_attaches_the_line_to_the_resolving_review_only`
 - [tests/test_mcp_runtime.py](../../../../../tests/test_mcp_runtime.py) — direct import

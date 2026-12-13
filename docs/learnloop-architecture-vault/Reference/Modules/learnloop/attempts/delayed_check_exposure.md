@@ -114,8 +114,8 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - [[Reference/Modules/learnloop/attempts/reveal_decisions|learnloop.attempts.reveal_decisions]] — imports `decision_knowledge`; calls `decision_knowledge`
 - [[Reference/Modules/learnloop/attempts/reveal_ledger|learnloop.attempts.reveal_ledger]] — imports `production_admissibility`, `production_reveal_ids`; calls `production_admissibility`, `production_reveal_ids`
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `Clock`, `utc_now_iso`; calls `utc_now_iso`
+- [[Reference/Modules/learnloop/db/lesson_replies|learnloop.db.lesson_replies]] — imports `module`; calls `lesson_of`, `opening`
 - [[Reference/Modules/learnloop/db/stores/lessons|learnloop.db.stores.lessons]] — imports `module`; calls `delayed_events`, `insert_delayed_event`
-- [[Reference/Modules/learnloop/lesson_replies|learnloop.lesson_replies]] — imports `module`; calls `lesson_of`, `opening`
 - [[Reference/Modules/learnloop/serve_eligibility|learnloop.serve_eligibility]] — imports `AUTO_PRIME_REVEAL_THRESHOLD`, `disclosure_identity`, `is_own_disclosure`, `read_answer_shown`, `repository_knowledge`, `verdict_rows`; calls `disclosure_identity`, `is_own_disclosure`, `read_answer_shown`, `repository_knowledge`, `verdict_rows`
 
 ### Platform and third-party dependencies

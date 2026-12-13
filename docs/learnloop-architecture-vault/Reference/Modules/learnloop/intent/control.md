@@ -173,6 +173,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_consequence_line_equals_the_resolved_result`
   - `test_the_consequence_line_names_what_it_replaces`
   - `test_the_projected_cost_follows_the_recall_target`
+- [tests/test_lesson_reply_priming.py](../../../../../../tests/test_lesson_reply_priming.py) — direct import
+  - `test_a_short_check_served_through_the_desktops_item_serve_gets_no_line_and_no_reworded_banner`
+  - `test_the_re_read_words_the_check_once_banner_for_its_answer_now_both_ways`
 - [tests/test_reader_followups_review.py](../../../../../../tests/test_reader_followups_review.py) — direct import
   - `test_f2_an_automatic_follow_up_never_lands_in_a_scope_the_learner_chose`
   - `test_f2_creation_refuses_an_item_the_learner_committed_since_the_search`

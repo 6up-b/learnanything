@@ -39,7 +39,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 | Fact | Value |
 |---|---|
 | Source | [apps/learnloop-tauri/src/screens/today/TodayPlace.tsx](../../../../../../../apps/learnloop-tauri/src/screens/today/TodayPlace.tsx) |
-| Source lines | 1544 |
+| Source lines | 1547 |
 | Language | `TypeScript` |
 | Area | [[Reference/Desktop/TypeScript/screens/today/_area|TypeScript/screens/today]] |
 | Refactor status | `ACTIVE` |
@@ -231,10 +231,11 @@ The system-level behavior stays authoritative in the linked architecture, concep
 - `const detail = useWaitWords(wait ? waitDetailOf(cause) : null, "ago")` — const, line 1408
 - `const failed = causeTopicsFailed(cause)` — const, line 1415
 - `const failed = causeTopicsFailed(cause)` — const, line 1447
-- `function OpenLessons(` — function, line 1514
-- `const readLessons = useCallback(()` — const, line 1516
-- `const showLessons = useCallback((result:` — const, line 1517
-- `function KeepGoingNothing(` — function, line 1538
+- `function OpenLessons(` — function, line 1516
+- `const readLessons = useCallback(()` — const, line 1518
+- `const showLessons = useCallback((result:` — const, line 1519
+- `const newReply = (lesson: OpenLessonDto)` — const, line 1521
+- `function KeepGoingNothing(` — function, line 1541
 
 ## Who imports or calls it
 

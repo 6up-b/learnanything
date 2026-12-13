@@ -110,7 +110,7 @@ No private top-level function or class definition is declared in this file.
 ### LearnLoop dependencies
 
 - [[Reference/Modules/learnloop/ai/schemas|learnloop.ai.schemas]] — imports `WireModel`
-- [[Reference/Modules/learnloop/lesson_replies|learnloop.lesson_replies]] — imports `module`; calls `lesson_capabilities`
+- [[Reference/Modules/learnloop/db/lesson_replies|learnloop.db.lesson_replies]] — imports `module`; calls `lesson_capabilities`
 - [[Reference/Modules/learnloop/teacher/legacy_turns|learnloop.teacher.legacy_turns]] — imports `ACTIONS`, `ActionRequestEpisodesV1`, `ActionRequestTE2EpisodesV1`, `ActionRequestTE2V1`, `ActionRequestTE2VisualsEpisodesV1`, `ActionRequestTE2VisualsV1`, `ActionRequestV1`, `ActionRequestVisualsEpisodesV1`, `ActionRequestVisualsV1`, `BRIEF_VERSION`, `CLOSE_REASONS`, `CheckV1`, `CriterionV1`, `DETOUR_REPAIRS`, `EPISODE_ACTIONS`, `FORECAST_KINDS`, `GAP_KINDS`, `MAX_READINGS`, `PROMPT_VERSION`, `PlanNodeEpisodesV1`, `PlanNodeV1`, `PlanNodeVisualsEpisodesV1`, `PlanNodeVisualsV1`, `PlannedVisualV1`, `PredictionV1`, `READ_ACTIONS`, `RECEIPT_VERSION`, `TE2_ACTIONS`, `TEACHER_CLOSE_REASONS`, `TURN_VERSION`, `TeacherTurnEpisodesV1`, `TeacherTurnTE2EpisodesV1`, `TeacherTurnTE2V1`, `TeacherTurnTE2VisualsEpisodesV1`, `TeacherTurnTE2VisualsV1`, `TeacherTurnV1`, `TeacherTurnVisualsEpisodesV1`, `TeacherTurnVisualsV1`, `TeacherVisualV1`, `VISUAL_ANCHORS`, `__all__`
 
 ### Platform and third-party dependencies

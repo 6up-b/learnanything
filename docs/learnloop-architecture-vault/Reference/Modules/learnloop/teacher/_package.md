@@ -114,14 +114,14 @@ For system intent, use [[Architecture Overview]].
 
 ### This package imports
 
-- [[Reference/Modules/learnloop/_package|learnloop]] — 47 static module edges
+- [[Reference/Modules/learnloop/_package|learnloop]] — 45 static module edges
 - [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 33 static module edges
 - [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] — 21 static module edges
 - [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] — 13 static module edges
 - [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] — 13 static module edges
 - [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] — 10 static module edges
+- [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 8 static module edges
 - [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] — 8 static module edges
-- [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 6 static module edges
 - [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] — 6 static module edges
 - [[Reference/Modules/learnloop/tutor/_package|learnloop.tutor]] — 5 static module edges
 - [[Reference/Modules/learnloop/figures/_package|learnloop.figures]] — 4 static module edges
@@ -159,20 +159,19 @@ flowchart LR
     n_learnloop_source_retrieval["learnloop.source_retrieval"]
     n_learnloop_followup_run["learnloop.followup_run"]
     n_learnloop_vault["learnloop.vault"]
+    n_learnloop_db["learnloop.db"]
     n_learnloop_scheduling["learnloop.scheduling"]
     n_learnloop_sidecar_handlers["learnloop_sidecar.handlers"]
-    n_learnloop_figures["learnloop.figures"]
-    center -->|47| n_learnloop
+    center -->|45| n_learnloop
     center -->|33| n_learnloop_db_stores
     center -->|21| n_learnloop_attempts
     center -->|13| n_learnloop_ai
     center -->|13| n_learnloop_source_retrieval
     n_learnloop_followup_run -->|11| center
     center -->|10| n_learnloop_vault
+    center -->|8| n_learnloop_db
     center -->|8| n_learnloop_scheduling
     n_learnloop_sidecar_handlers -->|8| center
-    n_learnloop_figures -->|3| center
-    center -->|4| n_learnloop_figures
 ```
 
 Interpretation: arrow direction is static import direction and the label is the number of distinct module-to-module edges. It shows coupling pressure, not runtime call frequency or ownership permission.

@@ -79,7 +79,7 @@ The system-level behavior stays authoritative in the linked architecture, concep
 
 - [[Reference/Desktop/TypeScript/app/App|src/app/App.tsx]] — import-or-re-export: `noteActiveVault`, `selectWithDraftFlush`; references `noteActiveVault`, `selectWithDraftFlush`
 - [[Reference/Desktop/TypeScript/screens/PracticeScreen|src/screens/PracticeScreen.tsx]] — import-or-re-export: `registerVaultDraft`; references `registerVaultDraft`
-- [[Reference/Desktop/TypeScript/screens/lessonActivity|src/screens/lessonActivity.ts]] — import-or-re-export: `vaultKey`; references `vaultKey`
+- [[Reference/Desktop/TypeScript/screens/lessonActivity|src/screens/lessonActivity.ts]] — import-or-re-export: `onVaultActive`, `vaultKey`; references `onVaultActive`, `vaultKey`
 - [[Reference/Desktop/TypeScript/screens/reader/activity|src/screens/reader/activity.ts]] — import-or-re-export: `registerVaultDraft`, `vaultKey`; references `registerVaultDraft`, `vaultKey`
 - [[Reference/Desktop/TypeScript/screens/reader/readingReports|src/screens/reader/readingReports.ts]] — import-or-re-export: `onVaultActive`, `registerVaultDraft`, `vaultKey`; references `onVaultActive`, `registerVaultDraft`, `vaultKey`
 - [[Reference/Desktop/TypeScript/screens/reader/useCueImpressions|src/screens/reader/useCueImpressions.ts]] — import-or-re-export: `registerVaultDraft`, `vaultKey`; references `registerVaultDraft`, `vaultKey`
