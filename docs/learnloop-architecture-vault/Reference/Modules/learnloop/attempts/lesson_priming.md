@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/attempts/lesson_priming.py](../../../../../../src/learnloop/attempts/lesson_priming.py) |
-| Source lines | 269 |
+| Source lines | 300 |
 | Owning package | [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -69,10 +69,13 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `at_door(repository: Any, inputs: serve_eligibility.EligibilityInputs, exposure: serve_eligibility.SubmitExposure) -> PrimingFact` ([source](../../../../../../src/learnloop/attempts/lesson_priming.py), line 170) — :func:`door_fact` with the openings read now.
 - `refusal_decided(repository: Any, inputs: serve_eligibility.EligibilityInputs) -> bool` ([source](../../../../../../src/learnloop/attempts/lesson_priming.py), line 181) — Whether a refusal decided on ``inputs`` was decided by unopened lesson replies (its words name that cause).
 - `sufficient_alone(repository: Any, inputs: serve_eligibility.EligibilityInputs) -> tuple[str, ...]` ([source](../../../../../../src/learnloop/attempts/lesson_priming.py), line 194) — For a screen shown before the answer: the lessons whose replies, not opened as of ``inputs.at``, are enough on their own to make an answer on the item count as practice (their rows in submit's window, summed); empty when they are not.
-- `payload_facts(draft: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/lesson_priming.py), line 216) — The attempt's debug payload keys for what primed it (none where nothing was recorded, so every other payload is unchanged).
-- `replayed_facts(payload: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/lesson_priming.py), line 235) — The replay draft's priming record: the recorded keys, present ones only, their values kept as JSON text so that a field a later writer adds survives and nothing is synthesized (never re-derived: the window and the openings have moved on by then).
-- `recorded_lesson_reply_primed(payload: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/attempts/lesson_priming.py), line 244) — Whether the attempt's recorded facts say lesson replies not opened decided its priming: every route recorded says ``decided`` (an answer primed by both routes needs both), and at least one was recorded.
-- `evaluate_quietly(read: Callable[[], PrimingFact], *, what: str) -> PrimingFact` ([source](../../../../../../src/learnloop/attempts/lesson_priming.py), line 253) — ``read()``, or ``unknown`` when it fails (logged): a fact about a decision never fails the answer.
+- `class LessonReplyRecord` ([source](../../../../../../src/learnloop/attempts/lesson_priming.py), line 217) — What decided an answer's priming, carried on its draft from the decision to the debug payload.
+- `door_record(repository: Any, inputs: serve_eligibility.EligibilityInputs, exposure: serve_eligibility.SubmitExposure, *, at: str) -> LessonReplyRecord` ([source](../../../../../../src/learnloop/attempts/lesson_priming.py), line 231) — The record where submit's rule primed the draft, taken at the decision: the counted rows and the openings move on after this instant.
+- `with_delayed(record: LessonReplyRecord | None, fact: PrimingFact) -> LessonReplyRecord` ([source](../../../../../../src/learnloop/attempts/lesson_priming.py), line 240) — ``record`` with the delayed route's fact added (a draft the door did not prime has no record yet).
+- `payload_facts(draft: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/lesson_priming.py), line 246) — The attempt's debug payload keys for what primed it (none where nothing was recorded, so every other payload is unchanged).
+- `replayed_facts(payload: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/lesson_priming.py), line 265) — The replay draft's priming record: the recorded keys, present ones only, their values kept as JSON text so that a field a later writer adds survives and nothing is synthesized (never re-derived: the window and the openings have moved on by then).
+- `recorded_lesson_reply_primed(payload: Mapping[str, Any]) -> bool` ([source](../../../../../../src/learnloop/attempts/lesson_priming.py), line 274) — Whether the attempt's recorded facts say lesson replies not opened decided its priming: every route recorded says ``decided`` (an answer primed by both routes needs both), and at least one was recorded.
+- `evaluate_quietly(read: Callable[[], PrimingFact], *, what: str) -> PrimingFact` ([source](../../../../../../src/learnloop/attempts/lesson_priming.py), line 283) — ``read()``, or ``unknown`` when it fails (logged): a fact about a decision never fails the answer.
 
 ### Module constants
 
@@ -96,6 +99,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `DECIDED`
 - `DELAYED_KEY`
 - `DOOR_KEY`
+- `LessonReplyRecord`
 - `NOT_DECIDED`
 - `OUTCOMES`
 - `PAYLOAD_KEYS`
@@ -107,6 +111,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `at_door`
 - `decided_by`
 - `door_fact`
+- `door_record`
 - `evaluate_quietly`
 - `lessons_in`
 - `payload_facts`
@@ -118,6 +123,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `sufficient`
 - `sufficient_alone`
 - `unopened_rows`
+- `with_delayed`
 - `without`
 
 ## Internal implementation anchors
@@ -130,8 +136,10 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 > [!note] Static evidence boundary
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
-- [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] — imports `PrimingFact`, `module`; statically calls `at_door`, `evaluate_quietly`, `payload_facts`, `refusal_decided`, `replayed_facts`
-- [[Reference/Modules/learnloop/attempts/delayed_check_exposure|learnloop.attempts.delayed_check_exposure]] — imports `module`; statically calls `PrimingFact`, `lessons_in`, `unopened_rows`
+- [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] — imports `module`; statically calls `door_record`
+- [[Reference/Modules/learnloop/attempts/cold_outcomes|learnloop.attempts.cold_outcomes]] — imports `refusal_decided`; statically calls `refusal_decided`
+- [[Reference/Modules/learnloop/attempts/delayed_check_exposure|learnloop.attempts.delayed_check_exposure]] — imports `module`; statically calls `PrimingFact`, `evaluate_quietly`, `lessons_in`, `unopened_rows`, `with_delayed`
+- [[Reference/Modules/learnloop/attempts/reveal_decisions|learnloop.attempts.reveal_decisions]] — imports `module`; statically calls `payload_facts`, `replayed_facts`
 - [[Reference/Modules/learnloop_sidecar/handlers/serializers|learnloop_sidecar.handlers.serializers]] — imports `recorded_lesson_reply_primed`; statically calls `recorded_lesson_reply_primed`
 - [[Reference/Modules/learnloop_sidecar/lesson_reply_line|learnloop_sidecar.lesson_reply_line]] — imports `module`; statically calls `sufficient_alone`
 
@@ -154,7 +162,7 @@ Use this module in context through:
 - [[Process Model Output]]
 - [[Inspect Persistent State]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]], [[Reference/Modules/learnloop/attempts/delayed_check_exposure|learnloop.attempts.delayed_check_exposure]], [[Reference/Modules/learnloop_sidecar/handlers/serializers|learnloop_sidecar.handlers.serializers]], [[Reference/Modules/learnloop_sidecar/lesson_reply_line|learnloop_sidecar.lesson_reply_line]].
+Static participation evidence comes from [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]], [[Reference/Modules/learnloop/attempts/cold_outcomes|learnloop.attempts.cold_outcomes]], [[Reference/Modules/learnloop/attempts/delayed_check_exposure|learnloop.attempts.delayed_check_exposure]], [[Reference/Modules/learnloop/attempts/reveal_decisions|learnloop.attempts.reveal_decisions]], [[Reference/Modules/learnloop_sidecar/handlers/serializers|learnloop_sidecar.handlers.serializers]] and 1 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 

@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/attempts/cold_outcomes.py](../../../../../../src/learnloop/attempts/cold_outcomes.py) |
-| Source lines | 355 |
+| Source lines | 371 |
 | Owning package | [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -59,10 +59,11 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `tracked(door: Callable[..., Any]) -> Callable[..., Any]` ([source](../../../../../../src/learnloop/attempts/cold_outcomes.py), line 147) — A live grading entry point ``door(vault, repository, ...)`` run inside :func:`track`.
 - `measurement_key(repository: Any, inputs: serve_eligibility.EligibilityInputs, decision: serve_eligibility.EligibilityDecision) -> str | None` ([source](../../../../../../src/learnloop/attempts/cold_outcomes.py), line 158) — The cold measurement a submit decision names, or None: the due cold follow-up task it answers (or refuses for), else a ready generated delayed check on the item.
 - `decide(repository: Any, draft: Any, inputs: serve_eligibility.EligibilityInputs, decision: serve_eligibility.EligibilityDecision, *, at_application: bool, clock: Clock | None=None) -> tuple[str | None, str]` ([source](../../../../../../src/learnloop/attempts/cold_outcomes.py), line 181) — A submit decision of the tracked submission, recorded: the first one (never the application's) writes the admission when the submission is cold; every later one is compared with it.
-- `late_refusal_words(observation: _Observation | None) -> str | None` ([source](../../../../../../src/learnloop/attempts/cold_outcomes.py), line 281) — The words for a refusal after admission that exposure committed while the answer was being checked decided, when that exposure was a lesson's.
-- `resent() -> bool` ([source](../../../../../../src/learnloop/attempts/cold_outcomes.py), line 292) — Whether the tracked submission's door found its admission already written (the same words sent again): a refusal there keeps the door's own words, since what decided it may have come long after the first sending.
-- `record_applied(repository: Any, attempt_id: str, *, delayed_exposed: bool=False, clock: Clock | None=None) -> None` ([source](../../../../../../src/learnloop/attempts/cold_outcomes.py), line 300) — Inside the attempt's own transaction: its admission's disposition, ``attempt_recorded``, with the overlap facts of the application's own decision.
-- `lesson_names(connection: Any, reveal_ids: Iterable[str], check_ids: Iterable[str]) -> set[str]` ([source](../../../../../../src/learnloop/attempts/cold_outcomes.py), line 326) — The lessons provenance names: a reveal row of ``lesson:<id>``, and another lesson's check (its re-teaching).
+- `late_refusal_words(observation: _Observation | None) -> str | None` ([source](../../../../../../src/learnloop/attempts/cold_outcomes.py), line 283) — The words for a refusal after admission that exposure committed while the answer was being checked decided, when that exposure was a lesson's.
+- `lesson_reply_words(repository: Any, inputs: serve_eligibility.EligibilityInputs, decision: serve_eligibility.EligibilityDecision, *, words: str | None, stage: str) -> str | None` ([source](../../../../../../src/learnloop/attempts/cold_outcomes.py), line 294) — The refusal's words, naming unopened lesson replies when they decided a refusal before grading at its first door (:data:`LESSON_REPLY_REFUSAL`).
+- `resent() -> bool` ([source](../../../../../../src/learnloop/attempts/cold_outcomes.py), line 308) — Whether the tracked submission's door found its admission already written (the same words sent again): a refusal there keeps the door's own words, since what decided it may have come long after the first sending.
+- `record_applied(repository: Any, attempt_id: str, *, delayed_exposed: bool=False, clock: Clock | None=None) -> None` ([source](../../../../../../src/learnloop/attempts/cold_outcomes.py), line 316) — Inside the attempt's own transaction: its admission's disposition, ``attempt_recorded``, with the overlap facts of the application's own decision.
+- `lesson_names(connection: Any, reveal_ids: Iterable[str], check_ids: Iterable[str]) -> set[str]` ([source](../../../../../../src/learnloop/attempts/cold_outcomes.py), line 342) — The lessons provenance names: a reveal row of ``lesson:<id>``, and another lesson's check (its re-teaching).
 
 ### Module constants
 
@@ -88,6 +89,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `DISPOSITIONS`
 - `LATE_LESSON_REFUSAL`
 - `LESSON_REPLY_REFUSAL`
+- `lesson_reply_words`
 - `REFUSED_AT_APPLICATION`
 - `REFUSED_BEFORE_GRADING`
 - `REFUSED_ON_RESEND`
@@ -107,17 +109,17 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `class _Observation` ([source](../../../../../../src/learnloop/attempts/cold_outcomes.py), line 87)
 - `class _Tracker` ([source](../../../../../../src/learnloop/attempts/cold_outcomes.py), line 97)
 - `_ready_delayed_check(repository: Any, item_id: str) -> tuple[str, str, str] | None` ([source](../../../../../../src/learnloop/attempts/cold_outcomes.py), line 170)
-- `_admit(tracker: _Tracker, repository: Any, draft: Any, inputs: serve_eligibility.EligibilityInputs, decision: serve_eligibility.EligibilityDecision, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/attempts/cold_outcomes.py), line 203)
-- `_observe(tracker: _Tracker, repository: Any, draft: Any, inputs: serve_eligibility.EligibilityInputs, decision: serve_eligibility.EligibilityDecision, *, disposition: str) -> _Observation` ([source](../../../../../../src/learnloop/attempts/cold_outcomes.py), line 243)
-- `_write_disposition(repository: Any, admission_id: str, disposition: str, *, attempt_id: str | None, observation: _Observation, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/attempts/cold_outcomes.py), line 316)
-- `_reveal_bases(connection: Any, ids: set[str]) -> Mapping[str, str]` ([source](../../../../../../src/learnloop/attempts/cold_outcomes.py), line 339)
+- `_admit(tracker: _Tracker, repository: Any, draft: Any, inputs: serve_eligibility.EligibilityInputs, decision: serve_eligibility.EligibilityDecision, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/attempts/cold_outcomes.py), line 205)
+- `_observe(tracker: _Tracker, repository: Any, draft: Any, inputs: serve_eligibility.EligibilityInputs, decision: serve_eligibility.EligibilityDecision, *, disposition: str) -> _Observation` ([source](../../../../../../src/learnloop/attempts/cold_outcomes.py), line 245)
+- `_write_disposition(repository: Any, admission_id: str, disposition: str, *, attempt_id: str | None, observation: _Observation, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/attempts/cold_outcomes.py), line 332)
+- `_reveal_bases(connection: Any, ids: set[str]) -> Mapping[str, str]` ([source](../../../../../../src/learnloop/attempts/cold_outcomes.py), line 355)
 
 ## Who imports or calls it
 
 > [!note] Static evidence boundary
 > “Calls” below means a direct call through a statically imported name that the AST can resolve. Registry, entry-point, reflection, and string-based dispatch can add runtime consumers.
 
-- [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] — imports `module`; statically calls `decide`, `first_live_decision`, `measurement_key`, `record_applied`, `resent`
+- [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] — imports `module`; statically calls `decide`, `first_live_decision`, `measurement_key`, `record_applied`
 - [[Reference/Modules/learnloop/teacher/cold_report|learnloop.teacher.cold_report]] — imports `module`; statically calls `lesson_names`
 - [[Reference/Modules/learnloop/tui/screens/practice|learnloop.tui.screens.practice]] — imports `module`; statically calls `track`
 - [[Reference/Modules/learnloop_sidecar/handlers/practice|learnloop_sidecar.handlers.practice]] — imports `module`; statically calls `track`
@@ -127,6 +129,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 ### LearnLoop dependencies
 
 - [[Reference/Modules/learnloop/attempts/delayed_check_exposure|learnloop.attempts.delayed_check_exposure]] — imports `answer_provenance`; calls `answer_provenance`
+- [[Reference/Modules/learnloop/attempts/lesson_priming|learnloop.attempts.lesson_priming]] — imports `refusal_decided`; calls `refusal_decided`
 - [[Reference/Modules/learnloop/attempts/reveal_decisions|learnloop.attempts.reveal_decisions]] — imports `decision_knowledge`; calls `decision_knowledge`
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `Clock`, `utc_now_iso`; calls `utc_now_iso`
 - [[Reference/Modules/learnloop/db/stores/cold_submissions|learnloop.db.stores.cold_submissions]] — imports `module`; calls `has_disposition`, `insert_admission`, `insert_disposition`

@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/attempts/reveal_decisions.py](../../../../../../src/learnloop/attempts/reveal_decisions.py) |
-| Source lines | 95 |
+| Source lines | 101 |
 | Owning package | [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -58,9 +58,9 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `decision_knowledge(repository: Any, draft: Any) -> Knowledge` ([source](../../../../../../src/learnloop/attempts/reveal_decisions.py), line 31) — What a submission's decision reads: the verdicts at or below its watermark (live before it is stamped); none below the tag.
 - `record_attempt_knowledge(repository: Any, attempt_id: str, draft: Any, *, clock: Clock | None=None) -> None` ([source](../../../../../../src/learnloop/attempts/reveal_decisions.py), line 41) — Record what the attempt knew, in its transaction.
 - `primed_by(draft: Any) -> str | None` ([source](../../../../../../src/learnloop/attempts/reveal_decisions.py), line 53)
-- `payload_reveal_facts(draft: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/reveal_decisions.py), line 59) — The attempt's debug payload keys for what decided it, where verdicts were in force (none otherwise, so a payload with no verdict is unchanged).
-- `recorded_primed_by(payload: Mapping[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/attempts/reveal_decisions.py), line 69) — What made an attempt practice with help, from its debug payload: ``verdict`` (a verdict in force at submit), ``count`` (the ledger's rows alone: no verdict was in force, or none decided it), or None (not made so by help).
-- `replayed_reveal_facts(payload: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/reveal_decisions.py), line 79) — The replay draft's reveal facts, read back from the recorded payload (never re-derived).
+- `payload_reveal_facts(draft: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/reveal_decisions.py), line 59) — The attempt's debug payload keys for what decided its priming: the verdicts, where verdicts were in force, then whether lesson replies the learner had not opened decided it, where that was recorded (``attempts.lesson_priming``).
+- `recorded_primed_by(payload: Mapping[str, Any]) -> str | None` ([source](../../../../../../src/learnloop/attempts/reveal_decisions.py), line 72) — What made an attempt practice with help, from its debug payload: ``verdict`` (a verdict in force at submit), ``count`` (the ledger's rows alone: no verdict was in force, or none decided it), or None (not made so by help).
+- `replayed_reveal_facts(payload: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/reveal_decisions.py), line 82) — The replay draft's reveal facts and lesson-reply priming record, read back from the recorded payload (never re-derived).
 
 ### Explicit exports
 
@@ -93,6 +93,7 @@ No private top-level function or class definition is declared in this file.
 
 ### LearnLoop dependencies
 
+- [[Reference/Modules/learnloop/attempts/lesson_priming|learnloop.attempts.lesson_priming]] — imports `module`; calls `payload_facts`, `replayed_facts`
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `Clock`, `utc_now_iso`; calls `utc_now_iso`
 - [[Reference/Modules/learnloop/db/stores/reveal_verdicts|learnloop.db.stores.reveal_verdicts]] — imports `current_watermark`, `record_watermark`; calls `current_watermark`, `record_watermark`
 - [[Reference/Modules/learnloop/serve_eligibility|learnloop.serve_eligibility]] — imports `Knowledge`, `LIVE`, `repository_knowledge`, `through`; calls `repository_knowledge`, `through`
