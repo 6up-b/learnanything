@@ -1474,12 +1474,35 @@ def withdraw_cold_measurement(
                         "coldness final receipt failed for withdrawn task %s", task_id, exc_info=True,
                     )
         repository.expire_followup_task(str(task["id"]), clock=clock)
+        if str(task.get("kind") or "") != "cold_retry":
+            _record_certification_withdrawal(repository, task, reason=reason, reveal_event_ids=reveal_event_ids,
+                                             decision=decision)
         if release_reservation and str(task.get("kind") or "") == "cold_retry" and task.get("remediation_episode_id"):
             repository.release_cold_reservation(str(task["remediation_episode_id"]), clock=clock)
     logging.getLogger(__name__).info(
         "cold %s task %s withdrawn: %s (%d reveal(s))", task.get("kind"), task_id, reason, len(reveal_event_ids),
     )
     return repository.followup_task(str(task["id"]))
+
+
+def _record_certification_withdrawal(repository: Repository, task: Mapping[str, Any], *, reason: str,
+                                     reveal_event_ids: tuple[str, ...] | list[str],
+                                     decision: Mapping[str, Any] | None) -> None:
+    """The decision a certification probe's withdrawal acted on, as a record (``attempts.check_end_records``), in the
+    withdrawal's transaction: its expiry alone cannot be told apart from an ordinary one. Never raises."""
+
+    from learnloop.attempts import check_end_records as CE
+
+    common: dict[str, Any] = {
+        "task_id": task.get("id"), "task_kind": task.get("kind"), "item_id": task.get("selected_item_id"),
+        "reason": reason, "reveal_event_ids": list(reveal_event_ids)}
+
+    def build() -> Any:
+        with repository.connection() as connection:
+            kinds = CE.row_kinds(connection, reveal_event_ids)
+        return CE.certification_withdrawal(decision, **common, kinds=kinds)
+
+    CE.write(repository, CE.quietly(build, lambda error: CE.certification_withdrawal(decision, **common, error=error)))
 
 
 # -- An untaken episode ends (mvp-0.64) ----------------------------------------------------------------------------

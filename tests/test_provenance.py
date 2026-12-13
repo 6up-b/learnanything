@@ -410,12 +410,18 @@ _REGISTRIES = frozenset({"learnloop.db.table_roles", "learnloop.adaptive_difficu
 #: The curriculum path's: ``source_retrieval.deliverable_path`` (the closure reaches it for the curriculum path's reads)
 #: writes the daily re-judgment's record from ``refresh_for_plan``, which only the sidecar's plan handler starts and
 #: no rebuild calls; the runtime test counts its writes during a live rebuild: zero.
+#:
+#: What ended a check on your own (``attempts.check_end_records``, reached through the delayed checks' ledger and the
+#: cold lane): written only by the delayed checks' worker, a serving door, the serving build that publishes a due
+#: check, a generated check's screen and the cold lane's withdrawal of a certification probe, each at the live end it
+#: describes; a rebuild re-derives projections and ends no check. The runtime test counts its writes during a live
+#: rebuild: zero.
 _RECORD_WRITERS = frozenset({
     "learnloop.scheduling.slate_record", "learnloop.refusal_records",
     "learnloop.attempts.grade_records", "learnloop.diagnosis.chain_records",
     "learnloop.db.stores.diagnoses", "learnloop.db.stores.learner_gaps", "learnloop.db.stores.followup_serve",
     "learnloop.diagnosis.split.jobs", "learnloop.diagnosis.text_gaps.jobs",
-    "learnloop.source_retrieval.deliverable_path",
+    "learnloop.source_retrieval.deliverable_path", "learnloop.attempts.check_end_records",
 })
 _STORE = "learnloop.db.stores.provenance"
 
@@ -501,6 +507,10 @@ def test_a_rebuild_never_calls_the_record_and_keeps_its_rows(tmp_path: Path, mon
     import learnloop.source_retrieval.deliverable_path as deliverable_path
 
     monkeypatch.setattr(deliverable_path, "_write_refresh_record", lambda *a, **k: chain_calls.append("refresh"))
+    # What ended a check on your own.
+    import learnloop.attempts.check_end_records as check_end_records
+
+    monkeypatch.setattr(check_end_records, "write", lambda *a, **k: chain_calls.append("check_end"))
     rebuild_all_derived_state(load_vault(root), Repository(path))
     assert _rows(path) == before and len(before) == 1
     assert slate_calls == [] and refusal_calls == [] and chain_calls == []

@@ -87,6 +87,12 @@ READERS: dict[str, tuple[str, str]] = {
     "learnloop.attempts.coldness_receipt:_cold_item_reveal_rows": (HIST, "the final coldness receipt"),
     "learnloop.attempts.coldness_receipt:_scan_exposures": (HIST, "the final coldness receipt"),
     "learnloop.attempts.delayed_check_exposure:answer_exposure": (SUB, "a delayed check's answer exposure"),
+    "learnloop.attempts.check_end_records:certification_withdrawal": (
+        NOT_DECISION, "the record of a certification probe's withdrawal: describes the decision, makes none"),
+    "learnloop.attempts.check_end_records:eligibility_facts": (
+        LIVE, "the plan's serving inputs (the serve-eligibility record's facts, shared with the withdrawal record)"),
+    "learnloop.attempts.check_end_records:row_kinds": (
+        NOT_DECISION, "the kinds of the rows an end counted, for its record: no decision"),
     "learnloop.attempts.delayed_check_exposure:answer_lesson_priming": (
         SUB, "whether unopened lesson replies decided a delayed check's answer exposure (its record only)"),
     "learnloop.attempts.delayed_check_exposure:exposure_reading": (SHARED, "the delayed-check exposure rule, read per branch"),
@@ -142,7 +148,6 @@ READERS: dict[str, tuple[str, str]] = {
     "learnloop.content.sources.exam_material:exposed_items": (LIVE, "exam material's exposed items"),
     "learnloop.daily_plan.check_delivery:_answer": (SUB, "Check once settlement at the attempt"),
     "learnloop.daily_plan.objective_inputs:check_eligible_items": (LIVE, "the plan's serving inputs"),
-    "learnloop.daily_plan.plan_records:serve_eligibility": (LIVE, "the plan's serving inputs"),
     "learnloop.daily_plan.put_off:deferrals": (LIVE, "the plan's serving inputs"),
     "learnloop.daily_plan.router_card:CardGatherer._interaction": (LIVE, "the plan's serving inputs"),
     "learnloop.db.evidence_cutoff:<module>": (SHARED, "the readers' shared cutoff kernels"),
@@ -553,6 +558,7 @@ GENERIC_READERS = {
     "keep() only",
     "learnloop.adaptive_difficulty.material_view:MaterialView.assessment_contract": NAMED,
     "learnloop.adaptive_difficulty.material_view:MaterialView.protected_reading_counts": NAMED,
+    "learnloop.attempts.check_end_records:row_kinds": NAMED,
     "learnloop.attempts.facts:_select": HIDES,
     "learnloop.companion.hunch:answered_this_serving": NAMED,
     "learnloop.daily_plan.router_card:CardGatherer._interaction": NAMED,

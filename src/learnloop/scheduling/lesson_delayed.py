@@ -14,11 +14,12 @@ its LO was re-taught in a lesson check since. The door that finds it records ``e
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import timedelta
 from typing import Any
 
-from learnloop.attempts.delayed_check_exposure import topic_exposure
+from learnloop.attempts import check_end_records as CE
+from learnloop.attempts.delayed_check_exposure import exposure_reading, topic_exposure
 from learnloop.clock import Clock, parse_utc, utc_now_iso
 from learnloop.db.stores import lessons as store
 
@@ -215,6 +216,45 @@ def waits_for_serve_screen(check: DelayedCheck) -> bool:
     return admitted is not None and open_lessons_on(str(admitted.get("algorithm_version") or ""))
 
 
+def exposure_end(repository: Any, check: DelayedCheck, *, now: str, why: str, writer: str,
+                 algorithm_version: str | None) -> Any:
+    """The record of what ended ``check`` (``attempts.check_end_records``), for the writer that found it exposed: the
+    exposure rule read once more at the same instant, every branch with what it counted. The decision is the
+    writer's (:func:`exposure_since`); this only describes it, so a reading that fails gives a record carrying the
+    error and never stops the end. Read before the end's transaction where the writer can, so the reading never
+    lengthens a write lock."""
+
+    since = check.committed_at or check.ready_at
+    common: dict[str, Any] = {
+        "writer": writer, "rule": why, "item_id": check.item_id, "lesson_id": check.lesson_id,
+        "node_id": check.node_id, "learning_object_id": check.learning_object_id, "now": now, "since": since,
+        "algorithm_version": algorithm_version}
+
+    def build() -> Any:
+        reading = exposure_reading(repository, item_id=str(check.item_id), learning_object_id=check.learning_object_id,
+                                   lesson_id=check.lesson_id, since=str(since), now=now)
+        counted = [row for name in CE.BRANCHES if name != "retaught" for row in getattr(reading, name).ids]
+        with repository.connection() as connection:
+            kinds = CE.row_kinds(connection, counted)
+        return CE.exposure_end(**common, reading=reading, kinds=kinds)
+
+    return CE.quietly(build, lambda error: CE.exposure_end(**common, error=error))
+
+
+def write_end(repository: Any, record: Any, check: DelayedCheck, event: str) -> None:
+    """``record`` pointed at the check's ``event`` row and written in the caller's transaction (the end's own). Never
+    raises."""
+
+    def pointed() -> Any:
+        with repository.connection() as connection:
+            found = CE.event_id(connection, lesson_id=check.lesson_id, node_id=check.node_id, purpose=check.purpose,
+                                event=event)
+        return replace(record, detail_id=found)
+
+    if record is not None:
+        CE.write(repository, CE.quietly(pointed, lambda _error: record))
+
+
 def exposure_since(repository: Any, check: DelayedCheck, *, now: str) -> str | None:
     """Why a check can no longer be taken cold at ``now``, or None: the one rule
     (``attempts.delayed_check_exposure.topic_exposure``), from the check's commitment."""
@@ -281,12 +321,14 @@ def record_exposures(repository: Any, *, algorithm_version: str, clock: Clock | 
         why = exposure_since(repository, check, now=now)
         if why is None:
             continue
+        end = exposure_end(repository, check, now=now, why=why, writer=CE.WORKER, algorithm_version=algorithm_version)
         with repository.atomic():
             identity.withdraw(repository, check.item_id, reason=f"lesson_delayed_{why}", clock=clock)
-            write_event(repository, algorithm_version=algorithm_version, lesson_id=check.lesson_id,
-                        node_id=check.node_id, learning_object_id=check.learning_object_id, event=EXPOSED,
-                        source=GENERATED, item_id=check.item_id, commitment_id=check.commitment_id, due=check.due,
-                        reason=why, detail={"at": "worker"}, clock=clock)
+            if write_event(repository, algorithm_version=algorithm_version, lesson_id=check.lesson_id,
+                           node_id=check.node_id, learning_object_id=check.learning_object_id, event=EXPOSED,
+                           source=GENERATED, item_id=check.item_id, commitment_id=check.commitment_id, due=check.due,
+                           reason=why, detail={"at": "worker"}, clock=clock):
+                write_end(repository, end, check, EXPOSED)
         recorded += 1
     return recorded
 
@@ -329,14 +371,16 @@ def serve_refusal(repository: Any, item_id: str, *, clock: Clock | None = None) 
         return None
     why = exposure_since(repository, check, now=now)
     if why is not None:
+        # The tag the check was made ready under (a door holds no vault); the writer fence checks the connection's.
+        tag = str(check.events[READY]["algorithm_version"])
+        end = exposure_end(repository, check, now=now, why=why, writer=CE.DOOR, algorithm_version=tag)
         with repository.atomic():
             identity.withdraw(repository, item_id, reason=f"lesson_delayed_{why}", clock=clock)
-            # The tag the check was made ready under (a door holds no vault); the writer fence checks the connection's.
-            write_event(repository, algorithm_version=str(check.events[READY]["algorithm_version"]),
-                        lesson_id=check.lesson_id,
-                        node_id=check.node_id, learning_object_id=check.learning_object_id, event=EXPOSED,
-                        source=GENERATED, item_id=item_id, commitment_id=check.commitment_id, due=check.due,
-                        reason=why, clock=clock)
+            if write_event(repository, algorithm_version=tag, lesson_id=check.lesson_id,
+                           node_id=check.node_id, learning_object_id=check.learning_object_id, event=EXPOSED,
+                           source=GENERATED, item_id=item_id, commitment_id=check.commitment_id, due=check.due,
+                           reason=why, clock=clock):
+                write_end(repository, end, check, EXPOSED)
         return identity.GENERATED_PROBE_CLOSED
     return None
 
@@ -345,6 +389,6 @@ __all__ = [
     "ADMITTED", "ANSWERED", "BEING_WRITTEN", "COMMITTED", "CONTENT_GONE", "DelayedCheck", "EXPOSED", "GENERATED",
     "MISSING",
     "NOT_WRITTEN_BY_ITS_DATE", "PURPOSE", "READY", "SERVED", "STATES", "VAULT", "VAULT_ITEM_GONE", "answer_after",
-    "check_of", "checks", "current_state", "due_items", "due_now", "lifecycle", "record_exposures",
-    "exposure_since", "past", "serve_refusal", "state", "waits_for_serve_screen", "write_event",
+    "check_of", "checks", "current_state", "due_items", "due_now", "exposure_end", "lifecycle", "record_exposures",
+    "exposure_since", "write_end", "past", "serve_refusal", "state", "waits_for_serve_screen", "write_event",
 ]

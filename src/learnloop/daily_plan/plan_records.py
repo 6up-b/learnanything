@@ -31,6 +31,7 @@ from dataclasses import replace
 from typing import Any
 
 from learnloop import provenance
+from learnloop.attempts import check_end_records
 from learnloop.daily_plan.boundary_records import (
     IDS_KEPT, MODEL_ANSWER, component_records, forced_entry, forced_facts, ref, wall_now,
 )
@@ -247,33 +248,10 @@ def ad_unavailable(*, phase: str, code: Any, subject_kind: str, subject_id: Any,
 
 def serve_eligibility(decision: Any, *, block_id: Any, displaced: bool) -> DecisionRecord:
     """A planned cold check the serve could not take cold (``serve_eligibility.EligibilityDecision``): displaced from
-    its block, or served as ordinary practice with its task re-timed."""
+    its block, or served as ordinary practice with its task re-timed. The builder lives beside the cold lane's
+    withdrawal record (``attempts.check_end_records``), which keeps the same shape and may not import the plan."""
 
-    retimes = dict(getattr(decision, "retimes", ()) or ())
-    withdrawals = dict(getattr(decision, "withdrawals", ()) or ())
-    item = ref(getattr(decision, "practice_item_id", None))
-    return DecisionRecord(
-        kind=SERVE_ELIGIBILITY,
-        status="excluded" if displaced else "fallback",
-        subject_kind="item",
-        subject_id=item,
-        chosen_ref=None if displaced else item,
-        decided_by="serve_eligibility",
-        rule=_code(getattr(decision, "reason", None)) or "unspecified",
-        facts=_compact({
-            "verdict": _code(getattr(decision, "verdict", None)),
-            "request": _code(getattr(decision, "request", None)),
-            "block": ref(block_id),
-            "until": _code(getattr(decision, "until", None)),
-            "window_until": _code(getattr(decision, "window_until", None)),
-            "reveal_total": _number(getattr(decision, "reveal_total", None)),
-            "primed": bool(getattr(decision, "primed", False)),
-            "reveal_events": _refs(getattr(decision, "reveal_event_ids", ()) or ()),
-            "tasks": _refs(getattr(decision, "task_ids", ()) or ()),
-            "retimed": _refs(retimes),
-            "task_withdrawals": sorted({code for code in (_code(v) for v in withdrawals.values()) if code}),
-        }),
-    )
+    return check_end_records.serve_eligibility(decision, block_id=block_id, displaced=displaced, ids_kept=IDS_KEPT)
 
 
 __all__ = [

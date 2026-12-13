@@ -34,6 +34,7 @@ from __future__ import annotations
 import logging
 from typing import Any
 
+from learnloop.attempts import check_end_records as CE
 from learnloop.clock import Clock, utc_now_iso
 from learnloop.content.sources.exam_material import SNAPSHOT_UNSETTLED
 from learnloop.scheduling import lesson_delayed as LD
@@ -151,6 +152,18 @@ def _moved_since_claim(repository: Any, check: Any) -> bool:
     return _latest_turn(repository, check.lesson_id) != claimed
 
 
+def _record_went_on(repository: Any, check: LD.DelayedCheck, *, now: str) -> None:
+    """The record of a claimed check never published because its lesson went on (``attempts.check_end_records``):
+    the turn its claim recorded and the lesson's latest turn. Never raises."""
+
+    record = CE.quietly(lambda: CE.publication_end(
+        item_id=check.item_id, lesson_id=check.lesson_id, node_id=check.node_id,
+        learning_object_id=check.learning_object_id, at=now, latest_turn=_latest_turn(repository, check.lesson_id),
+        claimed_turn=((check.events.get(LD.SERVED) or {}).get("detail") or {}).get("screened_at_turn"),
+        algorithm_version=str(check.events[LD.READY]["algorithm_version"])))
+    LD.write_end(repository, record, check, LD.EXPOSED)
+
+
 def _screen_again(repository: Any, check: LD.DelayedCheck, *, clock: Clock | None) -> None:
     """The check's job queued to screen it again; a job already queued or running is left as it is."""
 
@@ -200,8 +213,9 @@ def _publish(vault: Any, repository: Any, check: LD.DelayedCheck, *, now: str, s
                 return False
             if at_serve and _moved_since_claim(repository, current):
                 identity.withdraw(repository, item_id, reason=f"lesson_delayed_{SHOWN_BEFORE_PUBLICATION}", clock=clock)
-                _write_event(repository, current, LD.EXPOSED, reason=SHOWN_BEFORE_PUBLICATION,
-                             detail={"at": "serve"}, clock=clock)
+                if _write_event(repository, current, LD.EXPOSED, reason=SHOWN_BEFORE_PUBLICATION,
+                                detail={"at": "serve"}, clock=clock):
+                    _record_went_on(repository, current, now=now)
                 return False
         elif at_serve and (screened is None or _latest_turn(repository, current.lesson_id) != screened):
             # Its lesson showed something after its latest passing screen: screened again before anything.
@@ -210,7 +224,10 @@ def _publish(vault: Any, repository: Any, check: LD.DelayedCheck, *, now: str, s
         else:
             why = LD.exposure_since(repository, current, now=now)
             if why is not None:
-                _write_event(repository, current, LD.EXPOSED, reason=why, detail={"at": "serve"}, clock=clock)
+                end = LD.exposure_end(repository, current, now=now, why=why, writer=CE.SERVING_BUILD,
+                                      algorithm_version=str(current.events[LD.READY]["algorithm_version"]))
+                if _write_event(repository, current, LD.EXPOSED, reason=why, detail={"at": "serve"}, clock=clock):
+                    LD.write_end(repository, end, current, LD.EXPOSED)
                 return False
         with repository.connection() as connection:
             content = sealed.sealed_content(connection, item_id)

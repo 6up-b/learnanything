@@ -8,6 +8,7 @@ from datetime import datetime, timedelta
 from types import SimpleNamespace
 from typing import Any
 
+from learnloop.attempts.delayed_check_exposure import ANSWER_SHOWN_SINCE, RETAUGHT_SINCE
 from learnloop.clock import FrozenClock
 from learnloop.db.repositories import Repository
 from learnloop.db.stores import lessons as store
@@ -119,5 +120,46 @@ def exposed_event(repository: Any, lesson_id: str, *, item: str, seconds: float)
             "detail": {"at": "worker"}, "algorithm_version": TAG, "created_at": iso(seconds)})
 
 
+def reading_fixtures(tmp_path: Any) -> list[tuple[SimpleNamespace, str | None, tuple[str, ...]]]:
+    """Each a vault, the reason the rule should give and the branches that should hold: nothing, a row on the item, a
+    topic sum, a topic sum under the threshold, the committing lesson's topic display, after the close, re-teaching."""
+
+    def fresh(name):
+        env = basic(tmp_path / name)
+        lesson(env.repository, "les_c")
+        ready_check(env.repository, "les_c", item=ITEM, seconds=0)
+        return env
+
+    cases = []
+    env = fresh("nothing")
+    cases.append((env, None, ()))
+    env = fresh("own_item")
+    reveal(env.repository, 10, item=ITEM, amount=0.01)
+    cases.append((env, ANSWER_SHOWN_SINCE, ("own_item",)))
+    env = fresh("topic")
+    reveal(env.repository, 10, item=SIBLING, amount=0.2)
+    reveal(env.repository, 11, item=SIBLING, amount=0.2)
+    cases.append((env, ANSWER_SHOWN_SINCE, ("topic",)))
+    env = fresh("topic_small")
+    reveal(env.repository, 10, item=SIBLING, amount=0.2)
+    cases.append((env, None, ()))
+    env = fresh("committing_topic")
+    reveal(env.repository, 10, lesson_id="les_c", item=SIBLING, amount=0.9)
+    cases.append((env, None, ()))
+    env = basic(tmp_path / "after_close")
+    lesson(env.repository, "les_c", closed_at=iso(5))
+    ready_check(env.repository, "les_c", item=ITEM, seconds=0)
+    reveal(env.repository, 10, item=SIBLING, amount=0.1)
+    cases.append((env, ANSWER_SHOWN_SINCE, ("after_close",)))
+    env = fresh("retaught")
+    lesson(env.repository, "les_other")
+    with env.repository.atomic():
+        store.insert_check(env.repository.connection(), {
+            "id": "lc_other", "lesson_id": "les_other", "node_id": "n1", "check_ref": "c1", "learning_object_id": LO,
+            "minted_item_id": "pi_minted", "status": "withdrawn", "created_at": iso(10)})
+    cases.append((env, RETAUGHT_SINCE, ("retaught",)))
+    return cases
+
+
 __all__ = ["ITEM", "LO", "SIBLING", "TAG", "at", "basic", "exposed_event", "interval", "iso", "lesson", "ms",
-           "ready_check", "reveal", "turn"]
+           "reading_fixtures", "ready_check", "reveal", "turn"]

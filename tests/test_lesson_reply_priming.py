@@ -19,7 +19,7 @@ from learnloop.attempts import lesson_priming as LP
 from learnloop.attempts.attempts import AttemptDraft, SelfGradeInput, complete_self_graded_attempt
 from learnloop.db.stores import lessons as store
 from tests.lesson_replies_helpers import (
-    ITEM, LO, SIBLING, at, basic, exposed_event, interval, iso, lesson, ready_check, reveal,
+    ITEM, LO, SIBLING, at, basic, exposed_event, interval, iso, lesson, reading_fixtures, ready_check, reveal,
 )
 from tests.lesson_steps_ls6a_helpers import admissions, cold_item, submit
 
@@ -286,49 +286,8 @@ def test_an_answer_on_a_check_an_earlier_event_ended_records_unknown(tmp_path):
     assert payload["primed"] is True and payload[LP.DELAYED_KEY] == {"outcome": LP.UNKNOWN, "lessons": []}
 
 
-def _reading_fixtures(tmp_path):
-    """Each a vault, the reason the rule should give and the branches that should hold: nothing, a row on the item, a
-    topic sum, a topic sum under the threshold, the committing lesson's topic display, after the close, re-teaching."""
-
-    def fresh(name):
-        env = basic(tmp_path / name)
-        lesson(env.repository, "les_c")
-        ready_check(env.repository, "les_c", item=ITEM, seconds=0)
-        return env
-
-    cases = []
-    env = fresh("nothing")
-    cases.append((env, None, ()))
-    env = fresh("own_item")
-    reveal(env.repository, 10, item=ITEM, amount=0.01)
-    cases.append((env, DC.ANSWER_SHOWN_SINCE, ("own_item",)))
-    env = fresh("topic")
-    reveal(env.repository, 10, item=SIBLING, amount=0.2)
-    reveal(env.repository, 11, item=SIBLING, amount=0.2)
-    cases.append((env, DC.ANSWER_SHOWN_SINCE, ("topic",)))
-    env = fresh("topic_small")
-    reveal(env.repository, 10, item=SIBLING, amount=0.2)
-    cases.append((env, None, ()))
-    env = fresh("committing_topic")
-    reveal(env.repository, 10, lesson_id="les_c", item=SIBLING, amount=0.9)
-    cases.append((env, None, ()))
-    env = basic(tmp_path / "after_close")
-    lesson(env.repository, "les_c", closed_at=iso(5))
-    ready_check(env.repository, "les_c", item=ITEM, seconds=0)
-    reveal(env.repository, 10, item=SIBLING, amount=0.1)
-    cases.append((env, DC.ANSWER_SHOWN_SINCE, ("after_close",)))
-    env = fresh("retaught")
-    lesson(env.repository, "les_other")
-    with env.repository.atomic():
-        store.insert_check(env.repository.connection(), {
-            "id": "lc_other", "lesson_id": "les_other", "node_id": "n1", "check_ref": "c1", "learning_object_id": LO,
-            "minted_item_id": "pi_minted", "status": "withdrawn", "created_at": iso(10)})
-    cases.append((env, DC.RETAUGHT_SINCE, ("retaught",)))
-    return cases
-
-
 def test_the_readings_first_holding_branch_equals_topic_exposures_reason(tmp_path):
-    for env, expected, holding in _reading_fixtures(tmp_path):
+    for env, expected, holding in reading_fixtures(tmp_path):
         common = {"item_id": ITEM, "learning_object_id": LO, "lesson_id": "les_c", "since": iso(0), "now": iso(100)}
         reading = DC.exposure_reading(env.repository, **common)
         reason = DC.topic_exposure(env.repository, **common)
@@ -353,7 +312,7 @@ def test_the_reading_leaves_out_the_rows_it_is_given_and_lists_every_holding_bra
 
 
 def test_answer_provenance_is_unchanged_for_every_existing_caller(tmp_path):
-    for env, _expected, _holding in _reading_fixtures(tmp_path):
+    for env, _expected, _holding in reading_fixtures(tmp_path):
         provenance = DC.answer_provenance(env.repository, ITEM, at=iso(100))
         reading = DC.exposure_reading(env.repository, item_id=ITEM, learning_object_id=LO, lesson_id="les_c",
                                       since=iso(0), now=iso(100))
