@@ -1,4 +1,4 @@
-"""Daily-loop DL1 and replay (L4, L5): the plan is workflow, never evidence.
+"""The daily plan and replay: the plan is workflow, never evidence.
 
 Rebuild makes zero model calls with plan tables populated, never touches plan
 rows, and reproduces the same derived state whether or not a plan ran. In the
@@ -51,7 +51,7 @@ def test_rebuild_ignores_the_plan_and_calls_no_model(tmp_path, monkeypatch):
 
     monkeypatch.setattr(client, "make_ai_provider_client", forbidden)
     monkeypatch.setattr(client, "make_ai_provider_client_from_profile", forbidden)
-    # No provider client of any kind, chat or embedding, is even resolved (G8).
+    # No provider client of any kind, chat or embedding, is even resolved.
     monkeypatch.setattr("learnloop.ai.routing.ready_client_for_task", forbidden)
     monkeypatch.setattr("learnloop.diagnosis.split.jobs.default_embedding_client", forbidden)
     monkeypatch.setattr(OpenAIEmbeddingProviderClient, "__init__", forbidden)
@@ -84,8 +84,8 @@ def test_rebuild_ignores_the_plan_and_calls_no_model(tmp_path, monkeypatch):
     for _ in range(2):
         rebuild_all_derived_state(load_vault(paths.root), env.repository)
     # Rebuild never touches the plan, and the plan never reaches evidence or
-    # any other derived state. Router R1 (owner decision 2026-10-12) logs each
-    # block decision in its own RAW_LEDGER, whose DERIVED outcome cache follows
+    # any other derived state. The router logs each block decision in its own
+    # RAW_LEDGER, whose DERIVED outcome cache follows
     # those decisions only (never evidence, mastery or certification); replay
     # never rewrites the decisions.
     assert _plan_rows(paths.sqlite_path) == plan_rows
@@ -113,6 +113,6 @@ def test_a_plan_runs_on_a_fresh_wal_vault(tmp_path):
     assert any(item.done for item in record.items())
     with sqlite3.connect(paths.sqlite_path) as connection:
         # The durability marker builds this vault fresh with production
-        # pragmas: the plan ran on a WAL database (review F10).
+        # pragmas: the plan ran on a WAL database.
         assert connection.execute("PRAGMA journal_mode").fetchone()[0] == "wal"
         assert connection.execute("PRAGMA foreign_key_check").fetchall() == []

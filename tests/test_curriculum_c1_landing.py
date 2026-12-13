@@ -1,15 +1,15 @@
-"""Curriculum C1 landing onto main (docs/reviews/curriculum-c1-plan-follows-path.md, "Landing onto main"):
-its interactions with Reader RW6b part 1 (mvp-0.39), the successor C1 is renumbered after.
+"""The curriculum's path in the plan beside the Reader's automatic follow-ups (mvp-0.39), the tag
+it follows (docs/reviews/curriculum-c1-plan-follows-path.md).
 
-(i) RW6b's automatic follow-ups sit in DL2's maintain lane next to C1's reading block: a follow-up
-    the plan serves is a planned check while the reading block is C1's step; the follow-up never
-    changes C1's choice or receipt, and C1's switch never changes the
-    checks. A follow-up RW6b's own gate holds (no digest: fail closed) is recorded unplanned, the
-    reading unchanged.
+(i) The Reader's automatic follow-ups sit in the intent control's maintain lane next to the
+    curriculum's reading block: a follow-up the plan serves is a planned check while the reading
+    block is the curriculum's step; the follow-up never changes the curriculum's choice or receipt,
+    and the curriculum's switch never changes the checks. A follow-up the follow-ups' own gate
+    holds (no digest: fail closed) is recorded unplanned, the reading unchanged.
 (ii) The activation chain mvp-0.38 -> mvp-0.39 -> mvp-0.40: a bare upgrade from mvp-0.38 activates
     both links; an interrupted mvp-0.40 activation (journal mvp-0.39 -> mvp-0.40) is completed by
     the next CLI command and by ``upgrade``, and refused by an opener without the completion; an
-    interrupted mvp-0.39 activation is handed down the chain by C1's completion.
+    interrupted mvp-0.39 activation is handed down the chain by the curriculum's completion.
 
 Every model is a fake; nothing leaves the machine.
 """
@@ -39,11 +39,11 @@ def test_the_chain_is_rw6b_then_c1():
     assert SUCCESSOR_CHAIN[-50:-47] == (COLD, RW6B, C1) == ("mvp-0.38", "mvp-0.39", "mvp-0.40")
 
 
-# -- (i) RW6b's follow-ups beside C1's reading block ---------------------------------------------------------
+# -- (i) the Reader's follow-ups beside the curriculum's reading block ----------------------------------------
 
 
 def _followup(c1) -> str:
-    """A due ``reader_followup`` Check once on an item of the vault (as RW6b schedules it)."""
+    """A due ``reader_followup`` Check once on an item of the vault (as the Reader's follow-ups schedule it)."""
 
     return C.create_commitment(
         c1.repository, action="test_me_later", intent_text="check on your own later", depth_preset="keep_in_touch",
@@ -72,7 +72,7 @@ def test_i_a_served_follow_up_is_a_planned_check_next_to_c1s_reading(tmp_path, m
     without = _plan(c1)
     _reset(c1)
     followup = _followup(c1)
-    # RW6b's serve-time gate passes it (as for a licensed follow-up with no exposure since valuation).
+    # The follow-ups' serve-time gate passes it (as for a licensed follow-up with no exposure since valuation).
     monkeypatch.setattr(G, "followup_gate", lambda *a, **k: None)
     split = _plan(c1)
     assert any(row["commitment_id"] == followup for row in split["checks"])
@@ -80,7 +80,7 @@ def test_i_a_served_follow_up_is_a_planned_check_next_to_c1s_reading(tmp_path, m
     # The reading and its receipt are the plan's without the follow-up, apart from the build's stamps.
     assert split["reading"] == without["reading"]
     assert {k: v for k, v in split["reading_path"].items()} == without["reading_path"]
-    # C1's switch moves the reading, never the checks.
+    # The curriculum's switch moves the reading, never the checks.
     _reset(c1)
     append_config_toml(c1.paths.root, CURRICULUM_OFF)
     off = _plan(c1)

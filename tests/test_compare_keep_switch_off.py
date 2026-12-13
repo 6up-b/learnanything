@@ -1,14 +1,14 @@
-"""RW4d's kill switch restores RW4a's compare byte for byte (spec §7.8, §12; G18).
+"""The keep switch off restores the plain library compare byte for byte.
 
 With ``reader_compare.keep_enabled`` off, the library answer, the compare
 table, the stored ``library_asks`` row and the prompt contract are exactly
-what the base tree (``3988cf778``, the RW4b landing, before any RW4d code)
-produced for the same faked comparison. The golden file was recorded on that
-tree (``RW4D_WRITE_GOLDEN=1`` with the base's ``src`` first on the path);
-ULIDs are replaced by their order of appearance and times are left out.
-Plan-first transport T1 edited only the three unavailable-route ``reason``
-strings by hand (the default route is now the signed-out ChatGPT plan, not an
-unconfigured Codex checkout); nothing else was re-recorded.
+what the base tree (``3988cf778``, before any keep code) produced for the
+same faked comparison. The golden file was recorded on that tree
+(``RW4D_WRITE_GOLDEN=1`` with the base's ``src`` first on the path); ULIDs
+are replaced by their order of appearance and times are left out. Only the
+three unavailable-route ``reason`` strings were edited by hand since, when the
+default route became the signed-out ChatGPT plan rather than an unconfigured
+Codex checkout; nothing else was re-recorded.
 """
 from __future__ import annotations
 
@@ -58,27 +58,27 @@ def _record(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
     if not WRITE:
         # Recorded on the base tree, which has no keep_enabled key.
         set_config(paths, "reader_compare", keep_enabled=False)
-        # RW7a (landed after this golden was recorded): off, so its contract key
-        # and Orient's "what matters here?" are absent; these pins are RW4d's.
+        # Reading paths (newer than this golden): off, so their contract key
+        # and Orient's "what matters here?" are absent; these pins are the keep's.
         set_config(paths, "reading_paths", enabled=False)
-        # RW5a (landed after this golden too): off, so its contract key and
-        # "make this explorable" are absent; these pins are RW4d's.
+        # Figures (newer than this golden too): off, so their contract key and
+        # "make this explorable" are absent; these pins are the keep's.
         set_config(paths, "figures", enabled=False)
-        # Curriculum C2b (the vault's own notes, in every vault since): off, so its contract key
-        # is absent; these pins are RW4d's.
+        # The vault's own notes (newer than this golden too): off, so their contract key
+        # is absent; these pins are the keep's.
         set_config(paths, "notes", enabled=False)
-        # Reader CA3 (landed after this golden too): off, so its contract key and
-        # "how do my other books treat this?" are absent; these pins are RW4d's.
+        # The compare's scope (newer than this golden too): off, so its contract key and
+        # "how do my other books treat this?" are absent; these pins are the keep's.
         set_config(paths, "reader_compare", scope_enabled=False)
-        # Reader CA4 (landed after this golden too): off, so its contract key is
-        # absent and the comparison is v1's, by book; these pins are RW4d's.
+        # The table by point (newer than this golden too): off, so its contract key is
+        # absent and the comparison is by book; these pins are the keep's.
         set_config(paths, "reader_compare", by_point=False)
-        # Reader CA5a (after this golden too): off, so its contract key is absent.
+        # Correspondence (newer than this golden too): off, so its contract key is absent.
         set_config(paths, "reader.correspondence", enabled=False)
-        # Reader CA6 (after this golden too): off, so its contract key is absent.
+        # Side by side (newer than this golden too): off, so its contract key is absent.
         set_config(paths, "reader.side_by_side", enabled=False)
-        # The learner-blindness relax (after this golden too): off, so the
-        # contract and the tutor's manifest are the base's; these pins are RW4d's.
+        # The tutor's learner state (newer than this golden too): off, so the
+        # contract and the tutor's manifest are the base's; these pins are the keep's.
         set_config(paths, "reader_tutor", learner_state_enabled=False)
     ctx = context(paths.root)
     real = service.propose_comparison
@@ -141,7 +141,7 @@ def test_keep_off_every_rw4d_rpc_refuses_and_writes_nothing(tmp_path, monkeypatc
         with pytest.raises(SidecarError) as caught:
             call(ctx, name, params)
         assert caught.value.code == "reader_compare_keep_disabled", name
-    # Perspectives are RW4d's: refused while it is off (the table above had none).
+    # Perspectives belong to the keep feature: refused while it is off (the table above had none).
     with pytest.raises(SidecarError) as caught:
         call(ctx, "reader.library_compare", {"askId": asked["askId"], "pinnedSpanKeys": ["ext_book:s6", "ext_text:t3"],
                                              "requestedPerspectives": ["geometric view"]})

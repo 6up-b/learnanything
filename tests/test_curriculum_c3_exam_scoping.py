@@ -1,12 +1,14 @@
-"""Curriculum C3: exam scoping from a syllabus (spec_deliverable_curriculum_v1 §9, §12 C3; Q2).
+"""The deliverable curriculum's exam scoping from a syllabus.
 
 * the ``syllabus`` source role: assessment alignment only, never taught from, never a coverage
   candidate, a primary or an alternate, never inventoried for a study map, never protected; its
   passages (or the whole short document) are a scope input;
 * practice-available exam and problem-set units contribute their LO ids (never their text) to the
   scope resolver behind ``curriculum.exam_units_in_scope``; held-out units contribute nothing; off,
-  C0b's prompt byte for byte;
-* G-C1..G-C3 hardened on a fixture holding every kind of exam material (``tests/exam_scope_fixtures``).
+  the resolver's prompt byte for byte;
+* the exam-material guarantees (no request, row or slice names exam material; readiness checks never
+  pick exam-reserved or held-out items) on a fixture holding every kind of exam material
+  (``tests/exam_scope_fixtures``).
 
 Every model is a fake (``StructuredClientFake``); nothing leaves the machine.
 """
@@ -292,7 +294,7 @@ def test_off_is_c0b_byte_for_byte(tmp_path, monkeypatch):
     monkeypatch.setattr(DL, "past_paper_learning_objects", never)
     off = DL.build_scope_prompt(vault, repository, goal, rows)
     assert off.version == DL.SCOPE_PROMPT_VERSION and "past_papers_test" not in prompt_context(off.text)
-    # The same prompt C0b renders: on, with nothing to contribute, is the very same text and key.
+    # The same prompt the resolver renders without units: on, with nothing to contribute, is the very same text and key.
     on_vault = load_vault(paths.root)
     on_vault.config.curriculum.exam_units_in_scope = True
     monkeypatch.setattr(DL, "past_paper_learning_objects", lambda *_a, **_k: [])
@@ -322,7 +324,7 @@ def test_the_config_default_is_on():
     assert CurriculumConfig().exam_units_in_scope is True
 
 
-# --- G-C1 / G-C3 on every kind of exam material ----------------------------------------------
+# --- no request names exam material, no check picks it, on every kind ------------------------
 
 def test_gc1_no_request_correspondent_path_row_or_slice_names_exam_material(tmp_path):
     paths, repository = build_exam_scope_vault(tmp_path / "vault")
@@ -387,11 +389,11 @@ def test_gc3_readiness_checks_never_pick_exam_reserved_or_held_out_items(tmp_pat
     assert chosen["lo_matrices"] == picked
 
 
-# --- G-C1 for note_link_judge (curriculum C2's judge, swept at the C3 landing) ---------------
+# --- no note_link_judge request names exam material (the linked notes' judge) ---------------
 
 def test_gc1_note_link_judge_requests_carry_no_exam_material_from_sources(tmp_path):
-    """C2's ``note_link_judge`` over the exam-scope fixture, with C2b's vault notes (synthetic
-    captures and Reader notes). A note's text is the learner's own words and is sent as such, so
+    """The linked notes' ``note_link_judge`` over the exam-scope fixture, with the vault's notes
+    (synthetic captures and Reader notes). A note's text is the learner's own words and is sent as such, so
     the one synthetic capture that quotes an exam sentinel (copied from the fixture) reaches the
     judge in its own ``notes[].text`` only. A Reader note written beside the exam unit inside the
     mixed textbook is never a note (never searched or sent). Everything else in every request (the

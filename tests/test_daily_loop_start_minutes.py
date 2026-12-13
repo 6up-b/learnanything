@@ -1,17 +1,17 @@
-"""Daily-loop DL0: start friction (``docs/specs/spec_daily_loop_v1.md`` §12 row DL0).
+"""The daily loop's start friction.
 
-- §6.6 (P4): no readiness form. Start asks for minutes only, remembers the last
-  session's (25 on a fresh vault, D1), and changes them with one tap. The TUI,
+- No readiness form. Start asks for minutes only, remembers the last
+  session's (25 on a fresh vault), and changes them with one tap. The TUI,
   which records no session row, also remembers the minutes of its own last
   Begin (the newer of the two wins), across a restart.
   ``start_session`` still accepts energy and sleep for old clients and the CLI.
-- §6.5 (P2): Next on feedback opens the head of the live queue; Esc keeps the
+- Next on feedback opens the head of the live queue; Esc keeps the
   list. The desktop half is ``apps/learnloop-tauri/src/screens/FeedbackScreen.test.tsx``;
   the TUI half is here.
-- §8 (D8) and gate G11: the streak's count is unchanged (local days with a
+- The streak's count is unchanged (local days with a
   started session), and any client's session row counts. The desktop label is
   covered by ``apps/learnloop-tauri/src/screens/StartScreen.test.tsx``.
-- DL0 changes nothing served: ``get_today_queue`` on copies of the tracked
+- The start changes nothing served: ``get_today_queue`` on copies of the tracked
   fixture vaults serves the same queue whether or not energy is sent.
 """
 
@@ -58,7 +58,7 @@ except ModuleNotFoundError as exc:
     LearnLoopApp = None
 needs_textual = pytest.mark.skipif(LearnLoopApp is None, reason="needs the tui extra (textual)")
 
-# The owner's working vaults: backup-API copies in the owner_vaults lane (S0).
+# The owner's working vaults: backup-API copies in the owner_vaults lane.
 WORKING_FIXTURES = working_vault_params()
 SECOND_ITEM = "pi_svd_define_002"
 
@@ -79,7 +79,7 @@ def _iso(moment: datetime) -> str:
     return moment.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-# ── §6.6: minutes only, remembered ─────────────────────────────────────────
+# ── minutes only, remembered ───────────────────────────────────────────────
 
 
 def test_start_session_needs_no_energy_or_sleep_and_still_accepts_them(tmp_path):
@@ -155,11 +155,11 @@ def test_remembered_minutes_follow_session_start_order(tmp_path):
     assert minute_choices(45) == (10, 15, 25, 40, 45, 60)
 
 
-# ── §8 and G11: the streak ─────────────────────────────────────────────────
+# ── the streak ─────────────────────────────────────────────────────────────
 
 
 def _streak_by_definition(repository: Repository, today: date) -> dict:
-    """An independent reading of §8: local calendar days on which a session started."""
+    """An independent reading of the streak: local calendar days on which a session started."""
 
     with repository.connection() as connection:
         rows = connection.execute(
@@ -194,7 +194,7 @@ def test_the_streak_counts_any_clients_started_sessions(tmp_path):
             energy="medium", sleep_quality=0.5, available_minutes=30,
             clock=FrozenClock((today - timedelta(days=days_ago)).astimezone(UTC)),
         )
-    # Yesterday: a row as another client writes it (mobile M2 sessions are rows
+    # Yesterday: a row as another client writes it (the phone's sessions are rows
     # in `sessions` too), with no minutes and no readiness inputs at all.
     with repository.connection() as connection:
         connection.execute(
@@ -209,7 +209,7 @@ def test_the_streak_counts_any_clients_started_sessions(tmp_path):
     assert before_today == {"current": 3, "active_today": False, "longest": 3}
     assert before_today == _streak_by_definition(repository, today.date())
 
-    # Beginning a session today is what keeps it: a DL0 start sends minutes only.
+    # Beginning a session today is what keeps it: a start sends minutes only.
     repository.create_session(available_minutes=25, clock=clock)
     kept = repository.session_day_streak(clock=clock)
     assert kept == {"current": 4, "active_today": True, "longest": 4}
@@ -258,8 +258,8 @@ def _served(value):
 def test_today_queue_serves_the_same_queue_without_energy_on_fixture_copies(tmp_path, monkeypatch, fixture_name):
     """Start stops sending energy: the queue served is the same item for item.
 
-    Only the logged ``readinessFactor`` moves (it never reaches priority, spec
-    §3.1). The clock is frozen because forgetting risk decays continuously.
+    Only the logged ``readinessFactor`` moves (it never reaches priority). The clock
+    is frozen because forgetting risk decays continuously.
     """
 
     source = owner_vault(fixture_name)
@@ -365,7 +365,7 @@ def _run_tui_start(root: Path, *, keys: tuple[str, ...] = (), begin: bool = Fals
 
 @needs_textual
 def test_tui_remembers_the_minutes_it_began_with_across_a_restart(tmp_path, monkeypatch):
-    """§6.6 (P4): a TUI Begin is remembered, though the TUI records no session row."""
+    """A TUI Begin is remembered, though the TUI records no session row."""
 
     monkeypatch.setenv("LEARNLOOP_CONFIG_DIR", str(tmp_path / "config"))
     paths = create_basic_vault(tmp_path / "vault")
@@ -411,7 +411,7 @@ def test_tui_minutes_are_the_newer_of_its_own_begin_and_the_last_session(tmp_pat
     offered, intro, _ = _run_tui_start(paths.root)
     assert offered == 15
     assert "minutes from your last session" in intro
-    # The desktop's Start keeps DL0's rule (the last session's minutes).
+    # The desktop's Start keeps the same rule (the last session's minutes).
     assert _call(_context(paths.root), "get_start_summary", {})["rememberedMinutes"] == 15
 
 

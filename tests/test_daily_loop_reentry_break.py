@@ -1,12 +1,12 @@
-"""Daily-loop follow-up: a stale open session hid the welcome-back panel.
+"""A stale open session does not hide the welcome-back panel.
 
-``start_session`` ends any session left open (the app was closed mid-session) and
-stamped it ``ended_at = now``. The welcome-back gap is measured from the latest
-session end, so that stamp reset the break to zero and the panel never showed
-after a break that began with the app closed mid-session. It also stretched the
-stale session's duration over the whole break.
+``start_session`` ends any session left open (the app was closed mid-session).
+The welcome-back gap is measured from the latest session end, so stamping that
+session ``ended_at = now`` would reset the break to zero and the panel would
+never show after a break that began with the app closed mid-session. It would
+also stretch the stale session's duration over the whole break.
 
-The break is now measured from the learner's last real activity: the stale
+So the break is measured from the learner's last real activity: the stale
 session is ended at its own last activity (its last attempt or checkpoint, else
 its start), and an attempt made outside any session counts as activity too.
 """

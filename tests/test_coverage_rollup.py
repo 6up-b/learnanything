@@ -1,6 +1,5 @@
-"""B7 coverage rollup (spec §4.11): buckets are mutually exclusive, sum to the
-facet universe, and pooled demonstration outranks the no-supply debt bucket."""
-
+"""The coverage rollup: buckets are mutually exclusive, sum to the facet universe, and
+pooled demonstration outranks the no-supply debt bucket."""
 from __future__ import annotations
 
 from learnloop.db.repositories import Repository

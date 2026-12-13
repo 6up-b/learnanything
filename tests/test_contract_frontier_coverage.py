@@ -1,10 +1,10 @@
-"""Measurement §5.2 (Stage 3.3): the coverage denominator is the contract frontier.
+"""The coverage denominator is the contract frontier.
 
-The defect being removed: `covered_required_fraction`'s denominator was the union
-of the LO's active items' `evidence_facets`, and it feeds the mastery variance
-floor. Authoring more items therefore LOWERED displayed mastery with no change in
-what the learner knew — the floor was punishing the learner for the system's
-authoring activity. A cell nobody's goal requires is not a measurement debt.
+`covered_required_fraction` feeds the mastery variance floor. Were its denominator
+the union of the LO's active items' `evidence_facets`, authoring more items would
+LOWER displayed mastery with no change in what the learner knew — the floor would
+punish the learner for the system's authoring activity. A cell nobody's goal
+requires is not a measurement debt.
 """
 
 from __future__ import annotations
@@ -97,11 +97,11 @@ def test_frontier_is_the_blueprint_cells_not_the_authored_items(tmp_path):
 
 
 def test_declaring_a_contract_with_no_instruments_is_zero_not_one(tmp_path):
-    """The vacuous case §5.2 names: full coverage claimed from zero measurement.
+    """The vacuous case: full coverage claimed from zero measurement.
 
-    The old denominator was item-derived, so an LO that declares obligations but
-    has no items reported `1.0` — and the variance floor, which exists to say "you
-    should be less certain about what you have not measured", said the opposite.
+    With an item-derived denominator an LO that declares obligations but has no
+    items would report `1.0` — and the variance floor, which exists to say "you
+    should be less certain about what you have not measured", would say the opposite.
     """
 
     paths = create_basic_vault(tmp_path / "vault")
@@ -123,7 +123,7 @@ def test_declaring_a_contract_with_no_instruments_is_zero_not_one(tmp_path):
 
 
 def test_legacy_vault_without_blueprints_keeps_current_behaviour(tmp_path):
-    """§5.2 is strictly additive: no blueprint components ⇒ nothing changes."""
+    """The contract frontier is strictly additive: no blueprint components ⇒ nothing changes."""
 
     paths = create_basic_vault(tmp_path / "vault")
     vault = load_vault(paths.root)
@@ -225,7 +225,7 @@ def test_a_canonical_vault_with_no_ledger_rows_credits_no_cell(tmp_path):
 
 
 def test_inference_relieves_the_floor_at_a_discount(tmp_path):
-    """§5.2: an inferred cell is not a measured cell, but it is also not an
+    """An inferred cell is not a measured cell, but it is also not an
     unexamined one, and the variance floor should say so."""
 
     paths = create_basic_vault(tmp_path / "vault")
@@ -256,7 +256,7 @@ def test_inference_relieves_the_floor_at_a_discount(tmp_path):
 
 def test_the_denominator_change_is_narrated_as_one_recalibration(tmp_path):
     """Displayed mastery moves with no new evidence, so the learner is told —
-    once, through the existing "estimates recomputed" entry (A6's machinery),
+    once, through the existing "estimates recomputed" entry,
     naming the coverage denominator rather than blaming an algorithm rewrite."""
 
     from learnloop.learner.learner_review_feed import build_learner_review_feed

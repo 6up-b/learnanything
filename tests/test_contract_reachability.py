@@ -1,7 +1,7 @@
-"""Contract-cell reachability (spec_measurement_efficiency_v1 §5.8.2, plan 3.1).
+"""Contract-cell reachability.
 
-The check whose absence let 43 attempts land on contracts no authored item could
-close. Everything here is static: no attempts, no learner state, no provider.
+Without this check, attempts land on contracts no authored item can close (a
+measurement found 43 such attempts). Everything here is static: no attempts, no learner state, no provider.
 """
 
 from __future__ import annotations
@@ -63,10 +63,10 @@ def _write_blueprint(paths, components, *, integration=None, recipe_id="r1"):
 
 
 def _four_verdict_vault(tmp_path):
-    """One LO whose four contract cells realize the four §5.8.2 verdicts."""
+    """One LO whose four contract cells realize the four reachability verdicts."""
 
     paths = create_basic_vault(tmp_path / "vault")
-    # NO_INSTRUMENT is a registered facet nothing observes: from mvp-0.7 (KM2) a blueprint naming an
+    # NO_INSTRUMENT is a registered facet nothing observes: from mvp-0.7 a blueprint naming an
     # unregistered facet is a doctor error, so the head vault registers it beside the item's facet.
     write_facets(paths, [
         {"id": INSTRUMENT_FACET, "kind": "definition", "claim": "Recall the SVD definition."},
@@ -161,7 +161,7 @@ def test_commissioning_queue_excludes_reachable_and_orders_cheapest_first(tmp_pa
         "MISMATCH_BELOW",
         "NO_INSTRUMENT",
     ]
-    # Every queue row carries the identity Stage 5.1 acts on without re-reading
+    # Every queue row carries the identity commissioning acts on without re-reading
     # the vault: the contract, the facet, the required capability, what is
     # available, and the remedy.
     payload = queue[0].as_dict()
@@ -210,9 +210,9 @@ def test_indeterminate_capability_is_counted_but_never_reachable(tmp_path):
 
 
 def test_advisory_modality_is_not_a_contract_cell(tmp_path):
-    # knowledge-model §8.2: only hard / exercised path_specific requirements
-    # materially bind. Counting facilitating components as contract cells is what
-    # inflated the raw component count (68) above §5.8.2's 64 contract cells.
+    # Only hard / exercised path_specific requirements materially bind. Counting
+    # facilitating components as contract cells is what inflated the raw component
+    # count (68) above the 64 contract cells a measurement found.
     paths = create_basic_vault(tmp_path / "vault")
     _write_blueprint(
         paths,
@@ -230,8 +230,8 @@ def test_advisory_modality_is_not_a_contract_cell(tmp_path):
 
 
 def test_integration_cell_is_tracked_separately(tmp_path):
-    # §5.8.2/§5.8.3: 18 of 19 integration components sat at `coordination`, zero
-    # instruments observed it, and that alone made 20 of 21 LOs uncertifiable.
+    # In the measured vault 18 of 19 integration components sat at `coordination`,
+    # zero instruments observed it, and that alone made 20 of 21 LOs uncertifiable.
     paths = create_basic_vault(tmp_path / "vault")
     _write_blueprint(
         paths,
@@ -360,7 +360,7 @@ def test_doctor_reports_unreachable_cells_as_review_warnings(tmp_path):
     }
     # Reportable, never fatal: an unreachable cell is valid content carrying an
     # authoring obligation, so it uses the same review severity as the
-    # identifiability doctor (§11.3) rather than blocking the vault.
+    # identifiability doctor rather than blocking the vault.
     assert {issue.severity for issue in by_code.values()} == {"warning"}
     assert report.error_count == 0
 
@@ -371,8 +371,8 @@ def test_doctor_reports_unreachable_cells_as_review_warnings(tmp_path):
     assert no_instrument.details["cells"][0]["facet_id"] == "uninstrumented_facet"
     assert "Author an instrument" in no_instrument.details["suggested_action"]
 
-    # The aggregate rides on the doctor report so `doctor --json` states §5.8's
-    # proportions without a second pass.
+    # The aggregate rides on the doctor report so `doctor --json` states the
+    # reachability proportions without a second pass.
     assert report.contract_reachability["cell_count"] == 4
     assert report.contract_reachability["reachable_share"] == 0.25
     assert report.as_dict()["contract_reachability"] == report.contract_reachability

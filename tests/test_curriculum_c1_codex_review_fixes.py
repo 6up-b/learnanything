@@ -1,17 +1,18 @@
-"""Curriculum C1, Codex review (job 20261031-225454-osGoYy): the plan's path switches and the
-refresh adoption on plans already built, as fix round 2's one invariant closes them (*while the
-plan's reading block has no reading history, it is whatever a fresh build would choose right
-now*; ``engine._reading_follows_fresh_choice``).
+"""The curriculum's path in the daily plan: the plan's path switches and the refresh adoption on
+plans already built, held by one invariant (*while the plan's reading block has no reading
+history, it is whatever a fresh build would choose right now*;
+``engine._reading_follows_fresh_choice``).
 
-* **F1.** A refresh's move ends the staged fallback reading unread; that withdrawn block is no
-  reading history, so turning C1 off afterwards still puts RW7b's reading back.
-* **F2.** The two path switches turned off in separate reads: C1 off (RW7b's reading), then
-  RW7b's switch off (the order's reading); the receipt keeps the first and the latest move. C1
-  turned back on moves the unread reading back to C1's choice (what a build now gives).
-* **F3.** No clock and no judgment identity: a judgment recorded in the plan's own second, or
+* A refresh's move ends the staged fallback reading unread; that withdrawn block is no reading
+  history, so turning the curriculum off afterwards still puts the reading guide's reading back.
+* The two path switches turned off in separate reads: the curriculum off (the reading guide's
+  reading), then the reading guide's switch off (the order's reading); the receipt keeps the
+  first and the latest move. The curriculum turned back on moves the unread reading back to its
+  choice (what a build now gives).
+* No clock and no judgment identity: a judgment recorded in the plan's own second, or
   between the build's stale read and the plan's creation stamp, changes the fresh choice's
   fingerprint, so the next read takes the fresh step.
-* **F4.** A nearer deliverable found stale while a farther one's fresh path was followed is
+* A nearer deliverable found stale while a farther one's fresh path was followed is
   taken once it is refreshed (the nearest fresh path is the fresh choice).
 
 Every model is a fake; nothing leaves the machine.
@@ -41,15 +42,15 @@ from tests.rw7b_codex_review_fixes_helpers import _stage_reading
 from tests.curriculum_c1_codex_review_fixes_helpers import NEAR_PRIMARIES, _ended
 
 
-# -- F1: a refresh's withdrawn block does not stop the kill switch -----------------------------------
+# -- a refresh's withdrawn block does not stop the kill switch ---------------------------------------
 
 
 def test_f1_after_a_refresh_withdrew_the_staged_reading_the_switch_still_restores_rw7bs(tmp_path, monkeypatch):
-    # The staged rule decides every block: with no model set up the router's fallback draws with its floor (data
-    # capture A5), and its pinned draw for this test would stop the plan before the reading.
+    # The staged rule decides every block: with no model set up the router's fallback draws with its floor, and its
+    # pinned draw for this test would stop the plan before the reading.
     c1 = _c1(tmp_path, monkeypatch, due_at="2026-12-20", version=DELIVERABLE_PLAN_ALGORITHM_VERSION,
              config='[router]\nmode = "staged"\n')
-    c1.clock.advance(days=1)  # the path is stale: the plan keeps RW7b's (here the order's) choice
+    c1.clock.advance(days=1)  # the path is stale: the plan keeps the reading guide's (here the order's) choice
     ctx = context(c1.paths.root)
     session_id = call(ctx, "start_session", {"availableMinutes": 25})["sessionId"]
     staged = _stage_reading(ctx, session_id)
@@ -62,7 +63,7 @@ def test_f1_after_a_refresh_withdrew_the_staged_reading_the_switch_still_restore
         {"outcome": "displaced", "reason": "reading_path_off", "minutes_counted": 0.0}]
     assert _split(c1.repository)["reading_path"]["moves"][0]["displaced_block_ids"] == [staged["blockId"]]
     replacement = step["blockId"]
-    # The learner turns C1 off before starting the replacement: RW7b's reading comes back.
+    # The learner turns the curriculum off before starting the replacement: the reading guide's reading comes back.
     append_config_toml(c1.paths.root, CURRICULUM_OFF)
     step = call(context(c1.paths.root), "next_plan_item", {"sessionId": session_id, "serve": False})["step"]
     assert step["kind"] == "reading" and step["reading"]["sectionId"] == "ch_eigen"
@@ -93,7 +94,7 @@ def test_f1_a_started_replacement_reading_is_still_kept(tmp_path, monkeypatch):
     assert _split(c1.repository) == before
 
 
-# -- F2: the two switches turned off one after the other ---------------------------------------------
+# -- the two switches turned off one after the other -------------------------------------------------
 
 
 def test_f2_c1_off_then_rw7b_off_in_separate_reads_ends_on_the_orders_reading(tmp_path, monkeypatch):
@@ -104,7 +105,7 @@ def test_f2_c1_off_then_rw7b_off_in_separate_reads_ends_on_the_orders_reading(tm
     append_config_toml(c1.paths.root, CURRICULUM_OFF)
     call(context(c1.paths.root), "get_daily_plan", {})
     first = _split(c1.repository)
-    # RW7b's choice (its own path skips the enrichment chapter): the same section, RW7b's label.
+    # The reading guide's choice (its own path skips the enrichment chapter): the same section, the guide's label.
     assert first["reading"] == built["reading_path"]["predecessor"] and first["reading"]["path_label"] == "core"
     [first_move] = first["reading_path"]["moves"]
     assert first_move["reason"] == "deliverable_path_off" and first["reading_path"]["move_count"] == 1
@@ -132,8 +133,8 @@ def test_f2_c1_back_on_moves_the_unread_reading_back_to_c1s_choice(tmp_path, mon
     assert _at(first["reading"]) == ("ext_book", "ch_eigen")
     config = c1.paths.root / "learnloop.toml"
     config.write_text(config.read_text().replace(CURRICULUM_OFF, "[curriculum]\nenabled = true\n"))
-    # C1 is on again and the reading is unread: the fresh choice is C1's step again (the
-    # invariant: a build now would choose it), recorded as the latest move.
+    # The curriculum is on again and the reading is unread: the fresh choice is its step again
+    # (the invariant: a build now would choose it), recorded as the latest move.
     assert E.deliverable_plan_active(load_vault(c1.paths.root))
     call(context(c1.paths.root), "get_daily_plan", {})
     after = _split(c1.repository)
@@ -142,7 +143,7 @@ def test_f2_c1_back_on_moves_the_unread_reading_back_to_c1s_choice(tmp_path, mon
         "deliverable_path_off", "deliverable_path_moved"]
 
 
-# -- F3: freshness by judgment identity, not wall-clock order ----------------------------------------
+# -- freshness by judgment identity, not wall-clock order --------------------------------------------
 
 
 def test_f3_a_judgment_in_the_plans_own_second_is_adopted(tmp_path, monkeypatch):
@@ -211,7 +212,7 @@ def test_f3_without_a_new_judgment_the_stale_plan_stays_and_reads_no_path(tmp_pa
     assert _split(c1.repository) == before and reads == []
 
 
-# -- F4: a nearer deliverable refreshed while a farther one was followed -----------------------------
+# -- a nearer deliverable refreshed while a farther one was followed ---------------------------------
 
 
 def test_f4_a_nearer_stale_deliverable_refreshed_is_adopted_over_the_farther_fresh_one(tmp_path, monkeypatch):

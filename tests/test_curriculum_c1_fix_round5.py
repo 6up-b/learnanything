@@ -1,9 +1,10 @@
-"""Curriculum C1, fix round 5 (final verify 20261101-030938-zfScC7). Fail-first:
+"""The curriculum's automatic refresh: metered spend, and a queued refresh after its gate went off.
+Fail-first:
 
-* **Medium 1** (metered spend): the automatic daily refresh asks only the subscription ChatGPT-plan
+* **Metered spend**: the automatic daily refresh asks only the subscription ChatGPT-plan
   route. A metered path-judge route, priced and with budget left, sends nothing (``unavailable``)
   and the plan's receipt stays ``stale``; a learner's Guide judgment on it still runs.
-* **Medium 2** (a queued refresh after its gate went off): the worker rechecks C1's complete gate
+* **A queued refresh after its gate went off**: the worker rechecks the curriculum's complete gate
   on the vault as it is now before it starts and before its claim, and the judge asks it again at
   every request and inside the write; off, nothing is sent or kept.
 
@@ -30,7 +31,7 @@ from tests.curriculum_c1_fix_round5_helpers import MeteredFake, _rows
 PRICED = "\n[source_retrieval]\nllm_price_per_million = 1.0\n"
 
 
-# -- Medium 1: plan route only -----------------------------------------------------------------------------
+# -- plan route only ---------------------------------------------------------------------------------------
 
 
 def test_m1_a_metered_route_is_never_asked_by_the_automatic_refresh(tmp_path, monkeypatch):
@@ -46,7 +47,7 @@ def test_m1_a_metered_route_is_never_asked_by_the_automatic_refresh(tmp_path, mo
     assert _work(ctx).refresh["status"] == "unavailable" and _work(ctx).refresh["reason"] == "not_plan_route"
     split = _split(c1.repository)
     assert split["reading_path"]["deliverable"]["status"] == "stale" and _at(split["reading"]) == ("ext_book", "ch_eigen")
-    # A learner's Guide open on the same metered route still judges (today's behaviour).
+    # A learner's Guide open on the same metered route still judges.
     call(ctx, "curriculum.path", {"goalId": c1.goal_id})
     assert fake.calls == 1
 
@@ -59,7 +60,7 @@ def test_m1_the_plan_route_is_asked(tmp_path, monkeypatch):
     assert DP.refresh_for_plan(c1.vault, c1.repository, client=fake)["status"] == "ready" and fake.calls == 1
 
 
-# -- Medium 2: the gate on the vault as it is now -----------------------------------------------------------
+# -- the gate on the vault as it is now ---------------------------------------------------------------------
 
 
 @pytest.mark.parametrize("switch", [CURRICULUM_OFF, GUIDE_OFF, "[plan]\nenabled = false\n"],

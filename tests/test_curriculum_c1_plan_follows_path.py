@@ -1,29 +1,30 @@
-"""Curriculum C1: the plan follows the deliverable (spec_deliverable_curriculum_v1 §7.6, §8.1; G-C4).
+"""The curriculum: the plan follows the deliverable.
 
-* **What changes.** With ``curriculum.enabled`` on (and RW7b's gate; C1's own
-  kill switch went once every vault was past its tag), the plan's reading block opens
+* **What changes.** With ``curriculum.enabled`` on (and the reading guide's gate; the
+  curriculum has no kill switch of its own, every vault being past its tag), the plan's
+  reading block opens
   the next unfinished **core** or **prerequisite** section in the nearest
-  active deliverable's path order, **in whichever book it is**. The
-  predecessor's front-matter rule, the exam filter and DL2's
+  active deliverable's path order, **in whichever book it is**. The reading
+  guide's front-matter rule, the exam filter and the intent control's
   ``reading_allowed`` still run first on each candidate.
 * **Which deliverable.** The nearest active goal (the existing nearest-goal
   rule) among goals with a fresh deliverable path.
-* **Receipts.** ``reading_path_plan_v2``: v1's keys, ``predecessor`` is RW7b's
-  choice, ``chosen_by = "deliverable"``, ``deliverable`` (goal id, path state
-  key, the rows read) and ``rw7b`` (what RW7b alone stored).
-* **Stale path.** Not followed (no model call from the plan): RW7b's choice
-  stands and the receipt says ``stale``. Once a day, before the plan is built,
+* **Receipts.** ``reading_path_plan_v2``: v1's keys, ``predecessor`` is the
+  reading guide's choice, ``chosen_by = "deliverable"``, ``deliverable`` (goal
+  id, path state key, the rows read) and ``rw7b`` (what the guide alone stored).
+* **Stale path.** Not followed (no model call from the plan): the reading
+  guide's choice stands and the receipt says ``stale``. Once a day, before the plan is built,
   the sidecar re-judges it quietly (plan only); a plan built meanwhile takes
-  the refreshed step while its reading has no reading history (C1's invariant,
-  fix round 2: the plan's reading is what a fresh build would choose now).
-* **G-C4.** Off (either switch) every plan build is RW7b's byte for byte;
-  turning it off after the build puts RW7b's reading back while it has no
+  the refreshed step while its reading has no reading history (the curriculum's
+  invariant: the plan's reading is what a fresh build would choose now).
+* **Off.** Off (either switch) every plan build is the reading guide's byte for
+  byte; turning it off after the build puts the guide's reading back while it has no
   reading history (the fresh choice), recorded in the receipt's ``moves``.
 * **Persisted meaning.** A successor (mvp-0.40 after mvp-0.39, ONE constant; built as mvp-0.39):
   no migration, a journalled activation, a shadow rebuild with zero deltas.
 
-Every model is a fake (``DeliverableFake``, ``PathJudgeFake``, C0a's coverage
-fake); nothing leaves the machine.
+Every model is a fake (``DeliverableFake``, ``PathJudgeFake``, the coverage
+judge's fake); nothing leaves the machine.
 """
 from __future__ import annotations
 
@@ -80,7 +81,7 @@ def _spans(repository, extraction_id, section_id) -> list[str]:
 def test_the_successor_is_one_constant_after_rw6bs_followups():
 
     assert SUCCESSOR_CHAIN[SUCCESSOR_CHAIN.index(DELIVERABLE_PLAN_ALGORITHM_VERSION) - 1:SUCCESSOR_CHAIN.index(DELIVERABLE_PLAN_ALGORITHM_VERSION) + 1] == (PREDECESSOR, DELIVERABLE_PLAN_ALGORITHM_VERSION) == ("mvp-0.39", "mvp-0.40")
-    # Teacher TE1's mvp-0.41, follow-ups Nov 2's mvp-0.42 and teacher TE1b's mvp-0.43 follow it (and keep it).
+    # The teacher's mvp-0.41, the help fold's mvp-0.42 and lesson suggestions' mvp-0.43 follow it (and keep it).
     assert SUCCESSOR_CHAIN[SUCCESSOR_CHAIN.index(DELIVERABLE_PLAN_ALGORITHM_VERSION) + 1:] == ("mvp-0.41", "mvp-0.42", "mvp-0.43", "mvp-0.44", "mvp-0.45", "mvp-0.46", "mvp-0.47", "mvp-0.48", "mvp-0.49", "mvp-0.50", "mvp-0.51", "mvp-0.52", "mvp-0.53", "mvp-0.54", "mvp-0.55", "mvp-0.56", "mvp-0.57", "mvp-0.58", "mvp-0.59", "mvp-0.60", "mvp-0.61", "mvp-0.62", "mvp-0.63", "mvp-0.64", "mvp-0.65", "mvp-0.66", "mvp-0.67", "mvp-0.68", "mvp-0.69", "mvp-0.70", "mvp-0.71", "mvp-0.72", "mvp-0.73", "mvp-0.74", "mvp-0.75", "mvp-0.76", "mvp-0.77", "mvp-0.78", "mvp-0.79", "mvp-0.80", NOT_RIGHT_NOW_ALGORITHM_VERSION, "mvp-0.82", "mvp-0.83", "mvp-0.84", "mvp-0.85", "mvp-0.86", "mvp-0.87")
 
 
@@ -93,7 +94,7 @@ def test_the_plan_follows_the_deliverable_only_with_the_curriculum_the_guide_and
         assert not E.deliverable_plan_active(load_vault(other.root)), fragment
 
 
-# -- what changes (fail-first: RW7b opens the notes' "Chapter 5 Eigenvalues") -------------------------
+# -- what changes (fail-first: the reading guide opens the notes' "Chapter 5 Eigenvalues") -------------
 
 
 def test_the_reading_block_opens_the_paths_first_unfinished_section_and_the_receipt_names_rw7bs(
@@ -104,7 +105,7 @@ def test_the_reading_block_opens_the_paths_first_unfinished_section_and_the_rece
     assert _at(split["reading"]) == ("ext_book", "ch_det") and split["reading"]["path_label"] == "prerequisite"
     receipt = split["reading_path"]
     assert receipt["version"] == E.READING_PATH_RECEIPT_VERSION_V2 == "reading_path_plan_v2"
-    # v1's keys, with RW7b's choice as the predecessor (RW7b had no path here: the order's).
+    # v1's keys, with the reading guide's choice as the predecessor (the guide had no path here: the order's).
     assert {"predecessor", "chosen_by", "label", "same_as_predecessor", "paths"} <= set(receipt)
     assert _at(receipt["predecessor"]) == ("ext_book", "ch_eigen") and receipt["rw7b"] is None
     assert (receipt["chosen_by"], receipt["label"], receipt["same_as_predecessor"]) == (
@@ -128,7 +129,7 @@ def test_the_plan_picks_across_books_in_the_paths_order(tmp_path, monkeypatch):
     reading, receipt = _step(c1)
     assert _at(reading) == ("ext_book", "ch_det")
     _complete(c1.repository, "ext_book", "ch_det")
-    # A book the learner started is learner context (C0b's key): the path is stale until judged again.
+    # A book the learner started is learner context (the path's state key): the path is stale until judged again.
     reading, receipt = _step(c1)
     assert receipt["deliverable"]["status"] == "stale" and receipt["chosen_by"] == "order"
     _judge(c1)
@@ -138,7 +139,7 @@ def test_the_plan_picks_across_books_in_the_paths_order(tmp_path, monkeypatch):
     assert receipt["chosen_by"] == "deliverable" and _at(receipt["predecessor"]) == ("ext_book", "ch_orth")
     _complete(c1.repository, "ext_lay", "lay_char")
     _judge(c1)
-    # Nothing left on the path: RW7b's choice stands (here the order's), and the receipt says so.
+    # Nothing left on the path: the reading guide's choice stands (here the order's), and the receipt says so.
     reading, receipt = _step(c1)
     assert _at(reading) == ("ext_book", "ch_orth") and receipt["deliverable"]["status"] == "path"
     assert receipt["chosen_by"] == "order" and receipt["same_as_predecessor"] and receipt["deliverable"]["step"] is None
@@ -198,7 +199,7 @@ def test_the_build_applies_dl2s_intent_to_each_book_on_the_path(tmp_path, monkey
     split = _split(c1.repository)
     # The notes are paused (no new reading there): the path's next line, in Lay, is the step.
     assert _at(split["reading"]) == ("ext_lay", "lay_char") and split["reading_path"]["chosen_by"] == "deliverable"
-    assert split["reading_path"]["predecessor"] is None  # RW7b (the as-you-read notes only) offers none
+    assert split["reading_path"]["predecessor"] is None  # the reading guide (the as-you-read notes only) offers none
 
 
 def test_the_front_matter_rule_runs_first_on_each_candidate(tmp_path, monkeypatch):
@@ -208,7 +209,7 @@ def test_the_front_matter_rule_runs_first_on_each_candidate(tmp_path, monkeypatc
     monkeypatch.setattr(R, "is_front_matter_label", lambda label: label == "Chapter 3 Determinants")
     reading, _receipt = _step(c1)
     assert _at(reading) == ("ext_lay", "lay_char")
-    # DL1's order (U4's rule off) does not apply it.
+    # The plan's own order (``from_furthest`` off) does not apply it.
     reading, _receipt = _step(c1, from_furthest=False)
     assert _at(reading) == ("ext_book", "ch_det")
 
@@ -348,7 +349,7 @@ def test_a_plan_built_on_a_stale_path_takes_the_refreshed_step_while_unstarted(t
     # Nothing changed since: reading the plan again writes nothing.
     call(ctx, "get_daily_plan", {})
     assert _split(c1.repository) == split
-    # The switch still reaches it afterwards: RW7b's reading comes back (no reading history).
+    # The switch still reaches it afterwards: the reading guide's reading comes back (no reading history).
     append_config_toml(c1.paths.root, CURRICULUM_OFF)
     call(context(c1.paths.root), "get_daily_plan", {})
     after = _split(c1.repository)
@@ -357,7 +358,7 @@ def test_a_plan_built_on_a_stale_path_takes_the_refreshed_step_while_unstarted(t
     assert after["reading_path"]["moves"][0] == move and after["reading_path"]["move_count"] == 2
 
 
-# -- G-C4: with the curriculum off, RW7b's plans ------------------------------------------------------
+# -- with the curriculum off, the reading guide's plans ----------------------------------------------
 
 
 _BOOK_PATH = {"ch_eigen": "core", "ch_det": "enrichment", "ch_orth": "core"}
@@ -380,7 +381,7 @@ def test_the_receipts_predecessor_is_rw7bs_choice_with_its_own_receipt_kept(tmp_
     receipt = _split(c1.repository)["reading_path"]
     rw7b = receipt["rw7b"]
     assert rw7b["version"] == E.READING_PATH_RECEIPT_VERSION and rw7b["chosen_by"] == "path"
-    # RW7b's choice (its path: Chapter 5 is core) is the predecessor; the order's is RW7b's own.
+    # The reading guide's choice (its path: Chapter 5 is core) is the predecessor; the order's is the guide's own.
     assert _at(receipt["predecessor"]) == ("ext_book", "ch_eigen") == _at(rw7b["predecessor"])
     assert receipt["paths"] == rw7b["paths"]
     assert _at(_split(c1.repository)["reading"]) == ("ext_book", "ch_det")
@@ -397,7 +398,7 @@ def test_switching_both_paths_off_after_the_build_puts_the_orders_reading_back(t
     call(context(c1.paths.root), "get_daily_plan", {})
     built = _split(c1.repository)
     assert _at(built["reading"]) == ("ext_book", "ch_det") and built["reading"]["path_label"] == "prerequisite"
-    # RW7b's own path skips Chapter 5 (enrichment) and opens Determinants too, as core.
+    # The reading guide's own path skips Chapter 5 (enrichment) and opens Determinants too, as core.
     assert _at(built["reading_path"]["predecessor"]) == ("ext_book", "ch_det")
     assert built["reading_path"]["predecessor"]["path_label"] == "core" and built["reading_path"]["same_as_predecessor"]
     append_config_toml(c1.paths.root, CURRICULUM_OFF + GUIDE_OFF.replace("[reading_paths]\n", "\n[reading_paths]\n"))
@@ -419,7 +420,7 @@ def test_switching_c1_off_on_the_same_section_restores_rw7bs_label(tmp_path, mon
     append_config_toml(c1.paths.root, CURRICULUM_OFF)
     call(context(c1.paths.root), "get_daily_plan", {})
     after = _split(c1.repository)
-    # RW7b's plan exactly: the same section, under RW7b's own label.
+    # The reading guide's plan exactly: the same section, under the guide's own label.
     assert after["reading"] == after["reading_path"]["predecessor"] and after["reading"]["path_label"] == "core"
     assert after["reading_path"]["moves"][-1]["reason"] == "deliverable_path_off"
 

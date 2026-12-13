@@ -1,11 +1,11 @@
-"""Curriculum C2b, past papers option A (spec_deliverable_curriculum_v1 §5.3 as built).
+"""The deliverable curriculum's past papers when the subject is ambiguous.
 
 When the deliverable's subject is ambiguous (``deliverable_subjects`` names none: two active
 subjects and no syllabus or resolution naming one), every active subject's past-paper LO ids are
 sent grouped by subject NAME (``past_papers_by_subject``, ``deliverable_scope_resolver.v3``) with an
 instruction to use only the group of the deliverable's own subject; a resolver fake picks the
 matching group. When the subject is known, only that subject's ids are sent (v2, one flat list, a
-code filter). With ``curriculum.exam_units_in_scope`` off, C0b's v1 prompt byte for byte.
+code filter). With ``curriculum.exam_units_in_scope`` off, the resolver's v1 prompt byte for byte.
 
 Every model is a fake; nothing leaves the machine.
 """

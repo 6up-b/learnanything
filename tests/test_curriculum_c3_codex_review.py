@@ -1,10 +1,11 @@
-"""Curriculum C3, Codex review fixes (docs/reviews/curriculum-c3-syllabus-scoping-codex-review.md).
+"""The deliverable curriculum's syllabus scoping, its edges
+(docs/reviews/curriculum-c3-syllabus-scoping-codex-review.md).
 
-* F1: past papers of another subject never expand a deliverable (§5.3 "of this subject");
-* F2: assessment mappings carried by an LO's canonical facets count (held-out ones never do);
-* F3: a syllabus (member or unit override) never becomes practice, through either import path;
-* F4: the past-papers ids sent are read again before every request and before publication;
-* F5 (backend half): the scope view lists the syllabi the panel may attach whole.
+* past papers of another subject never expand a deliverable (only this subject's papers);
+* assessment mappings carried by an LO's canonical facets count (held-out ones never do);
+* a syllabus (member or unit override) never becomes practice, through either import path;
+* the past-papers ids sent are read again before every request and before publication;
+* the scope view lists the syllabi the panel may attach whole (the backend half).
 
 Every model is a fake; nothing leaves the machine.
 """
@@ -51,7 +52,7 @@ def _prompt(paths, repository, goal_id):
     return DL.build_scope_prompt(vault, repository, DL.goal_of(vault, goal_id), _scope_rows(repository, goal_id))
 
 
-# --- F1: of this subject -------------------------------------------------------------------------
+# --- of this subject -----------------------------------------------------------------------------
 
 def _with_physics(root):
     """The exam-scope vault plus a second subject, physics, with its own past paper: its question
@@ -89,9 +90,8 @@ def test_past_papers_are_read_per_subject_never_vault_wide(tmp_path):
 
 
 def test_an_ambiguous_deliverable_reads_the_past_papers_grouped_by_subject(tmp_path):
-    """Two subjects and nothing saying which (C2b, past papers option A, superseding C3's "no
-    paper"): every subject's ids go grouped by subject name, with the instruction to use only the
-    deliverable's own subject's group (v3); never a paper's text."""
+    """Two subjects and nothing saying which: every subject's ids go grouped by subject name, with
+    the instruction to use only the deliverable's own subject's group (v3); never a paper's text."""
 
     paths, repository = _with_physics(tmp_path / "vault")
     goal_id = _deliverable(paths, repository, "everything on my midterm")
@@ -135,7 +135,7 @@ def test_a_resolution_s_topics_name_the_subject_for_the_next_one(tmp_path):
     assert marks.get("lo_eigen") is False  # a physics paper does not make it "on your past papers"
 
 
-# --- F2: facet-carried mappings ----------------------------------------------------------------
+# --- facet-carried mappings --------------------------------------------------------------------
 
 def _facet_cites(paths, lo_id: str, facet_id: str, span: str) -> None:
     """Give the LO a blueprint on ``facet_id`` and put the assessment citation on the facet only."""
@@ -173,7 +173,7 @@ def test_a_held_out_unit_cited_by_a_facet_contributes_nothing(tmp_path):
     assert "lo_eigen" not in DL.past_paper_learning_objects(load_vault(paths.root), repository, LA)
 
 
-# --- F4: revalidated before every request and the publication ------------------------------------
+# --- revalidated before every request and the publication ----------------------------------------
 
 def _hold_q1(repository) -> None:
     save_unit_selection(repository, "ext_paper", list(PAPER), exam_use_modes={
@@ -236,7 +236,7 @@ def test_a_change_that_leaves_the_sent_ids_practice_available_publishes(tmp_path
     assert DL.resolve(load_vault(paths.root), repository, goal_id, client=Unrelated()).status == "ready"
 
 
-# --- F3: a syllabus never becomes practice ---------------------------------------------------------
+# --- a syllabus never becomes practice -------------------------------------------------------------
 
 def _syllabus_textbook(root, *, unit_override: bool):
     from tests.source_service_fakes import build_textbook_vault
@@ -373,7 +373,7 @@ def test_the_one_write_refuses_a_syllabus_draft(tmp_path):
     assert set(load_vault(paths.root).practice_items) == items_before
 
 
-# --- F5 (backend): the syllabi the panel offers -------------------------------------------------
+# --- the syllabi the panel offers (backend) ----------------------------------------------------
 
 def test_the_scope_view_offers_readable_syllabi_only(tmp_path):
     paths, repository = build_exam_scope_vault(tmp_path / "vault")
@@ -392,11 +392,11 @@ def test_a_vault_without_a_syllabus_keeps_c0b_s_view(tmp_path):
 
 
 def test_a_second_active_subject_without_topics_sends_linear_algebras_papers_as_its_own_group(tmp_path):
-    """Orchestrator scoped verify remainder of F1: the last fallback is the vault's only *active
-    subject*, not the only subject its active topics happen to name. Physics is active but has no
-    topics yet, so the deliverable's subject is ambiguous: C2b's option A sends linear algebra's
-    papers as linear algebra's group (never as this course's flat list), to be used only if the
-    deliverable is linear algebra's; physics has no group."""
+    """The last fallback is the vault's only *active subject*, not the only subject its active
+    topics happen to name. Physics is active but has no topics yet, so the deliverable's subject is
+    ambiguous: the grouped past papers send linear algebra's papers as linear algebra's group (never
+    as this course's flat list), to be used only if the deliverable is linear algebra's; physics has
+    no group."""
 
     paths, repository = build_exam_scope_vault(tmp_path / "vault")
     add_subject(paths.root, "physics", "Physics")

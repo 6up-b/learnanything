@@ -1,4 +1,4 @@
-"""Slice 2 T4: contamination detectors as shadow flags (spec §7, §13).
+"""Contamination detectors as shadow flags.
 
 Fakes only: a fake judge, hand-placed vectors and no provider. Covers the
 record recipes, the three detectors' shortlists, who decides (owner >
@@ -58,12 +58,12 @@ def test_recipes_embed_only_the_model_text_and_stay_out_of_the_default_backfill(
     assert all(LEARNER_QUESTION not in r.text for recipe in CONTAMINATION_RECIPES.values() for r in recipe.records(loaded))
     expected = {r.record_id: r.text for r in CONTAMINATION_RECIPES["item/expected_answer"].records(loaded)}
     assert expected["pi_trace"] == "The sum of the diagonal entries."
-    # Shared Phase 1 recipe; T4's kinds never join the default backfill.
+    # The shared vault-content recipe; the contamination-only kinds never join the default backfill.
     assert CONTAMINATION_RECIPES["item/stem"] is EMBEDDING_RECIPES["item/stem"]
     assert set(CONTAMINATION_RECIPES) - {"item/stem"} and not (set(CONTAMINATION_RECIPES) - {"item/stem"}) & set(EMBEDDING_RECIPES)
-    # The default backfill is exactly the vault-content registry (Phase 1, plus
-    # Phase 5b's dossier recipes and Slice 2 T5's concept/repair recipes on
-    # main); no contamination-only kind joins it.
+    # The default backfill is exactly the vault-content registry (with the
+    # dossier recipes and the concept/repair recipes); no contamination-only
+    # kind joins it.
     default = [r.name for r in select_recipes()]
     assert default == sorted(EMBEDDING_RECIPES)
     assert not set(default) & (set(CONTAMINATION_RECIPES) - {"item/stem"})
@@ -137,7 +137,7 @@ def test_paraphrased_leak_missed_by_the_floor_is_judged_and_only_proposed(tutor_
     # Never executed: the live reveal ledger is untouched.
     with repository.connection() as connection:
         assert connection.execute("SELECT COUNT(*) FROM reveal_events").fetchone()[0] == reveals_before
-        # From mvp-0.22 (Tier 1) the Decider judges first; it is unavailable here, so the
+        # From mvp-0.22 the Decider judges first; it is unavailable here, so the
         # LLM judge is its fallback and writes the deciding row beside the Decider's.
         decider_rows = connection.execute(
             "SELECT verdict FROM judgment_ledger WHERE task='reveal' AND judge='decider'").fetchall()
@@ -281,7 +281,7 @@ def test_symbolic_verifier_decides_math_reveals_and_outranks_the_llm(tmp_path):
     assert tutor["decided"]["flags"] == 1 and tutor["proposals"][0]["decided_by"] == "verifier"
     with repository.connection() as connection:
         rows = connection.execute("SELECT judge, verdict, prompt_version FROM judgment_ledger ORDER BY judge").fetchall()
-    # From mvp-0.22 (Tier 1) the Decider judges first; unavailable here, the LLM judge falls back.
+    # From mvp-0.22 the Decider judges first; unavailable here, the LLM judge falls back.
     assert [tuple(r) for r in rows] == [
         ("decider", "unavailable", "tier1-decider-v1"),
         ("llm", "clean", "contamination-reveal-v1"), ("verifier", "reveal", "contamination-symbolic-v3"),
@@ -362,7 +362,7 @@ def test_a_subscription_route_runs_without_a_price_and_records_estimated_cost(tu
 
 
 def test_a_priced_subscription_run_records_a_numeric_estimate(tutor_vault):
-    """F7 (rejected; see the review): with an owner price the estimate is numeric."""
+    """With an owner price the estimate is numeric."""
     _paths, loaded, repository, _event = tutor_vault
     judge = Judge()
     judge.provider_type = "codex_sdk"
@@ -373,15 +373,14 @@ def test_a_priced_subscription_run_records_a_numeric_estimate(tutor_vault):
     assert report["status"] == "complete" and report["judge"]["price_source"] == "owner_override"
     with repository.connection() as connection:
         usage = json.loads(connection.execute(
-            # The LLM judge's receipt: from mvp-0.22 a Decider receipt (Tier 1) precedes it.
+            # The LLM judge's receipt: from mvp-0.22 a Decider receipt precedes it.
             "SELECT usage_json FROM model_call_receipts WHERE owner_kind='contamination_report' "
             "AND purpose='contamination_reveal_judgment'"
         ).fetchone()[0])
     assert usage["estimated_usd"] == pytest.approx(30 * 2e-6)
-    # From mvp-0.22 (Tier 1, "Let the Decider decide the Tier-1 judgments") the Decider
-    # shares the command budget and a subscription LLM fallback reserves nothing in it
-    # (judge.run_judgments): the receipt above keeps the numeric estimate. Before Tier 1
-    # the budget kept the planned reservation.
+    # From mvp-0.22 the Decider shares the command budget and a subscription LLM
+    # fallback reserves nothing in it (judge.run_judgments): the receipt above keeps
+    # the numeric estimate.
     assert planned["estimated_usd"] > 0
     assert report["judge"]["charged"]["estimated_usd"] == 0.0
 
@@ -543,11 +542,11 @@ def test_cli_embed_dry_run_plans_every_t4_recipe(tmp_path):
     assert PARAPHRASE not in result.output and _db_hash(paths) == before
 
 
-# --- Codex review fixes (F1-F7) ---------------------------------------------
+# --- judgment identity, links, ties, reserves and the second pass ----------
 
 
 def test_identical_answers_on_distinct_pairs_each_get_their_own_ledger_verdict(tutor_vault):
-    """F1: the judgment id names the pair, not only the texts and settings."""
+    """The judgment id names the pair, not only the texts and settings."""
     _paths, loaded, repository, event = tutor_vault
     twin = _answer(repository, BASIC_ITEM, PARAPHRASE, created_at="2026-05-19T12:30:00+00:00")
     _vectors(loaded, repository, "question_event/answer", {twin: [0.9, 0.05, 0.05]})
@@ -569,7 +568,7 @@ def test_identical_answers_on_distinct_pairs_each_get_their_own_ledger_verdict(t
 
 
 def test_identical_answers_resume_without_reusing_the_other_pairs_verdict(tutor_vault):
-    """F1 across runs: an interrupted run judges only the missing pair on resume."""
+    """Across runs: an interrupted run judges only the missing pair on resume."""
     _paths, loaded, repository, event = tutor_vault
     twin = _answer(repository, BASIC_ITEM, PARAPHRASE, created_at="2026-05-19T12:30:00+00:00")
     _vectors(loaded, repository, "question_event/answer", {twin: [0.9, 0.05, 0.05]})
@@ -588,7 +587,7 @@ def test_identical_answers_resume_without_reusing_the_other_pairs_verdict(tutor_
 
 
 def test_incidental_math_shortlists_but_never_decides_a_reveal(tmp_path):
-    """F2: "page 144" is not a link to the answer 144; the judge decides."""
+    """"page 144" is not a link to the answer 144; the judge decides."""
     paths = create_basic_vault(tmp_path / "vault")
     loaded = load_vault(paths.root)
     _item(loaded, "pi_square", prompt="Compute 12 * 12.", expected="144")
@@ -607,7 +606,7 @@ def test_incidental_math_shortlists_but_never_decides_a_reveal(tmp_path):
 
 
 def test_a_bound_tutor_pair_is_judged_however_many_items_share_its_answer(tmp_path):
-    """F3: four items with one expected answer tie on rank; the bound pair is never dropped."""
+    """Four items with one expected answer tie on rank; the bound pair is never dropped."""
     paths = create_basic_vault(tmp_path / "vault")
     loaded = load_vault(paths.root)
     twins = ("pi_a", "pi_b", "pi_c", "pi_d")
@@ -640,7 +639,7 @@ def _render(repository, loaded, resolved, reservation, at):
 
 
 def test_a_reader_reveal_before_the_assessment_was_taken_stays_in_the_report(tmp_path):
-    """F4: reserve -> reader reply -> assessment rendered; the reveal is still found."""
+    """Reserve -> reader reply -> assessment rendered; the reveal is still found."""
     from datetime import timedelta
 
     from learnloop.clock import FrozenClock
@@ -690,7 +689,7 @@ def test_a_reader_reveal_before_the_assessment_was_taken_stays_in_the_report(tmp
 
 
 def test_a_reserve_already_burned_by_an_exposure_gets_no_burn_proposal(tmp_path):
-    """F4: burn proposals only for currently eligible reserves."""
+    """Burn proposals only for currently eligible reserves."""
     from learnloop.clock import FrozenClock
     from learnloop.substrate.activities import append_exposure
 
@@ -716,7 +715,7 @@ def test_a_reserve_already_burned_by_an_exposure_gets_no_burn_proposal(tmp_path)
 
 
 def test_the_report_carries_a_repeated_judgment_noise_floor_and_owner_audits(tutor_vault):
-    """F6: a bounded second pass, ledgered as its own row, planned in the dry run."""
+    """A bounded second pass, ledgered as its own row, planned in the dry run."""
     _paths, loaded, repository, event = tutor_vault
     _answer(repository, "pi_trace", "Add up the main diagonal.")
     dry = contamination_report(loaded, caps=SpendCaps(max_total_tokens=1_000_000), dry_run=True,

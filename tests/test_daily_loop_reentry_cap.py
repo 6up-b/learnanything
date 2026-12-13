@@ -1,10 +1,10 @@
-"""Daily-loop audit 2026-10-11: the welcome-back "N refreshers" did not limit the queue.
+"""The welcome-back "N refreshers" limits the queue.
 
 After a break the Today screen's welcome-back panel says "Your best next session:
-N refreshers" (``reentry_summary.refresher_count``), but ``get_today_queue`` built
-the full, unlimited queue, so the session served far more. Owner decision P6:
-re-entry is a small automatic session of the most useful checks and reviews. While
-re-entry shows, the queue is now limited to that number (the scheduler's own top
+N refreshers" (``reentry_summary.refresher_count``); a full, unlimited queue from
+``get_today_queue`` would serve far more. Re-entry is a small automatic session of
+the most useful checks and reviews: while re-entry shows, the queue is limited to
+that number (the scheduler's own top
 picks), and it reports the cap it applied so the panel can show the served count.
 """
 
@@ -81,7 +81,7 @@ def _served(queue) -> list[str]:
 def test_reentry_session_serves_exactly_the_refreshers_the_panel_shows(tmp_path, monkeypatch):
     # The pre-plan Today queue capped to the re-entry refreshers. From mvp-0.14 (the daily plan)
     # Today serves the plan's blocks; `plan.enabled` off serves the legacy queue as Today exactly.
-    # Goes with that switch in D7 (the plan-on re-entry case is the plan's own tests').
+    # Goes with that switch when it is removed (the plan-on re-entry case is the plan's own tests').
     ctx = _vault_after_a_break(tmp_path, monkeypatch, days_away=30, plan=False)
     session = _call(ctx, "start_session", {"availableMinutes": 30})
 

@@ -1,12 +1,11 @@
-"""Rung-correct generation + the contract-cell hit rate (plan item 5.1).
+"""Rung-correct generation + the contract-cell hit rate.
 
-Step 0 (spec_measurement_efficiency_v1 §5.8.2) measured that 100% of attempts hit
-a facet the contract requires and only 28% hit a required ``(facet, capability)``
-cell — "72% hit no contract cell at all, *purely* because the item sits at the
-wrong rung". These tests pin the mechanism (the waypoint used to be chosen from the
-learner's mastery band, independently of the blueprint, and the rung gate then
-hard-failed items authored at the contract's capability), the fix, and the metric
-that makes item 5.1's hypothesis falsifiable.
+A measurement found that 100% of attempts hit a facet the contract requires and
+only 28% hit a required ``(facet, capability)`` cell — "72% hit no contract cell
+at all, *purely* because the item sits at the wrong rung". These tests pin the
+mechanism (a waypoint chosen from the learner's mastery band, independently of
+the blueprint, with a rung gate that hard-fails items authored at the contract's
+capability), the fix, and the metric that makes the fix's hypothesis falsifiable.
 """
 
 from __future__ import annotations
@@ -101,11 +100,10 @@ def test_queue_order_is_3_1s_order_not_a_second_priority(tmp_path):
 
 
 def test_coordination_cell_is_deferred_with_a_typed_reason(tmp_path):
-    # §5.8.3 / D3 criterion 2: `coordination` is legitimate but observable "only
-    # behind a reviewed depth envelope, because the default trajectory deliberately
-    # refuses to generate whole-task work". So it is never quietly re-aimed one
-    # rung lower — that would be a blueprint edit disguised as generation (5.2's
-    # job) — and never authored off-trajectory.
+    # `coordination` is legitimate but observable only behind a reviewed depth
+    # envelope, because the default trajectory deliberately refuses to generate
+    # whole-task work. So it is never quietly re-aimed one rung lower — that would
+    # be a blueprint edit disguised as generation — and never authored off-trajectory.
     paths = _write_blueprint(
         create_basic_vault(tmp_path / "vault"),
         [(INSTRUMENT_FACET, "schema_interpretation", "hard")],
@@ -123,8 +121,8 @@ def test_coordination_cell_is_deferred_with_a_typed_reason(tmp_path):
 
 
 def test_integration_cell_at_an_authorable_rung_is_commissioned_normally(tmp_path):
-    # §5.8.2 noted the one integration component that did NOT sit at coordination
-    # ("proves the model was choosing"). An integration component at an authorable
+    # The measurement found one integration component that did NOT sit at
+    # coordination (so the model was choosing). An integration component at an authorable
     # rung is just a cell; its role does not change what a rung means.
     paths = _write_blueprint(
         create_basic_vault(tmp_path / "vault"),
@@ -143,7 +141,7 @@ def test_mismatch_above_and_indeterminate_are_deferred_not_authored(tmp_path):
     paths = _write_blueprint(
         create_basic_vault(tmp_path / "vault"),
         [
-            # instrument is ABOVE this requirement -> B1 dominance, not authoring
+            # instrument is ABOVE this requirement -> dominance propagation, not authoring
             (INSTRUMENT_FACET, "retrieval", "hard"),
             # unplaceable on the ladder -> the blueprint is what needs fixing
             (INSTRUMENT_FACET, "not_a_capability", "hard"),
@@ -215,7 +213,7 @@ def test_plan_rung_follows_the_contract_not_the_mastery_band(tmp_path):
     )
     (target,) = plan.targets
     assert target.rung.capability == "procedure_execution"
-    # On the head the adaptive-difficulty generation contract (§7.1) commissions the point, so the
+    # On the head the adaptive-difficulty generation contract commissions the point, so the
     # waypoint is AD's; it keeps the contract's capability.
     assert target.rung.waypoint_slug == "ad_commission"
     assert [cell["capability"] for cell in target.commissioned_cells] == ["procedure_execution"]
@@ -233,7 +231,7 @@ def test_legacy_learning_object_keeps_the_mastery_band_rung(tmp_path):
     # blueprints must be byte-for-byte unaffected — this change is not a policy
     # that applies everywhere, it is honouring contracts where they exist.
     # The mastery-band rung is the incumbent's: from mvp-0.30 the adaptive-difficulty generation
-    # contract (§7.1) commissions every plan's point, blueprint or not, and
+    # contract commissions every plan's point, blueprint or not, and
     # AD's master switch off serves the incumbent.
     paths = create_basic_vault(tmp_path / "vault")
     set_config_switch(paths.root, "adaptive_difficulty.enabled", False)
@@ -444,7 +442,7 @@ def test_gate_hard_fails_an_off_contract_capability(tmp_path):
 def test_gate_flags_a_coordination_item_for_review_rather_than_admitting_it(tmp_path):
     # The contract legitimately names coordination, so the item is not off-contract;
     # but no default-trajectory waypoint exists to validate it against, so it is
-    # held for review with the obligation named (§5.8.3 "keeps and flags").
+    # held for review with the obligation named (kept and flagged).
     paths = create_basic_vault(tmp_path / "vault")
     gate = _gate_for(paths, contract=[("uninstrumented_facet", "coordination", "hard")])
     whole_task = _gate_row("coordination")
@@ -583,7 +581,7 @@ def _author_item(paths, item_id: str, *, capability: str, facet: str, mode="cons
 
 
 def test_hit_rate_partitions_attempts_into_cell_rung_and_off_contract(tmp_path):
-    """The three arms of §5.8.2's decomposition, one attempt each."""
+    """The three arms of the hit rate's decomposition, one attempt each."""
 
     paths = create_basic_vault(tmp_path / "vault")
     _write_blueprint(paths, [(INSTRUMENT_FACET, "procedure_execution", "hard")])
