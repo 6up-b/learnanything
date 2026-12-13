@@ -1,5 +1,4 @@
-"""Lesson steps LS3, the review's fix round (spec_lesson_steps_background_v1 §5): bindings, replacements, whole
-submissions, discards and every close.
+"""Lesson steps, the lesson outbox: bindings, replacements, whole submissions, discards and every close.
 
 * An input under a request id must carry its binding (a reply its revision, an answer its question); a missing one is
   refused with nothing written. Without an id the old optional bindings stand.
@@ -66,7 +65,7 @@ def test_an_input_under_a_request_id_without_its_binding_is_refused_and_nothing_
 
 
 def test_a_resend_of_an_unbound_prediction_can_never_attach_to_a_newer_one(tmp_path):
-    """The review's scenario: an answer admitted without its prediction, interrupted, P1 replaced by P2, then resent:
+    """The scenario: an answer admitted without its prediction, interrupted, P1 replaced by P2, then resent:
     with the binding required the first send is refused, so nothing waits to attach to P2."""
 
     lesson = Lesson(tmp_path, [prediction_turn("P1?")])

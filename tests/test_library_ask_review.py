@@ -1,27 +1,27 @@
-"""RW4a Codex review (stage reader-rw4a): the findings' regressions, fakes only.
+"""Ask your library: regressions from its review, fakes only.
 
-* F1: a library question about held-out material (a held-out selection, or a
+* A library question about held-out material (a held-out selection, or a
   reading held back whole) is refused before any retrieval, rewrite,
   embedding, row or model call, from Ctrl+Shift+F's ask and the RPC alike.
-* F2: every passage a comparison shows is recorded as exposure, a
+* Every passage a comparison shows is recorded as exposure, a
   counterpart the ask never showed included, on every display (reused too).
-* F3: the pinned tutor's answer is finalized as a Reader answer: a reserved
+* The pinned tutor's answer is finalized as a Reader answer: a reserved
   surface it reproduces is burned, the exchange is in the Reader's inquiry
   history, and its learner-text gap reading is queued.
-* F4: follow-ups keep the ask's caller: compare without a session is still
+* Follow-ups keep the ask's caller: compare without a session is still
   the item's practice; a different session is refused; the tutor grounds the
   pins under the item's filters and refuses during a cold administration.
-* F5: the organizer's daily cap is a durable, atomic reservation (two
+* The organizer's daily cap is a durable, atomic reservation (two
   requests in flight cannot both pass it), and a subscription route is never
   refused by the metered cap.
-* F6: the notes, compare, the tutor and the ask itself run off the request
+* The notes, compare, the tutor and the ask itself run off the request
   path: a blocked model never holds up the next Reader RPC; a cancelled job
   never answers.
-* F7: the pinned tutor's passages are held to tutor_qa.context_token_budget,
+* The pinned tutor's passages are held to tutor_qa.context_token_budget,
   the receipt records it, and the label counts what was delivered.
-* F9: a comparison whose counterparts could not be verified carries the
+* A comparison whose counterparts could not be verified carries the
   unchecked sources and why, so the Reader never calls it "one source".
-* F8: a crash between the organizer's ledger commit and its notes leaves
+* A crash between the organizer's ledger commit and its notes leaves
   them recoverable from the paid call's checkpoint, validated again.
 """
 from __future__ import annotations
@@ -91,7 +91,7 @@ def _exposures(repository, span_key: str) -> int:
             "AND entity_type = 'library_ask'", (extraction_id, span_id)).fetchone()[0]
 
 
-# -- F1: held-out material never reaches retrieval or a model ---------------------------------------
+# -- held-out material never reaches retrieval or a model -------------------------------------------
 
 
 @pytest.mark.parametrize("material", [
@@ -119,7 +119,7 @@ def test_a_held_out_selection_is_refused_before_any_retrieval(library, monkeypat
     assert asked["askId"] and finds == [QUESTION]
 
 
-# -- F2: every passage a comparison shows is an exposure -----------------------------------------
+# -- every passage a comparison shows is an exposure ---------------------------------------------
 
 
 def test_a_comparison_records_exposure_for_every_passage_it_shows(library, monkeypatch):
@@ -153,7 +153,7 @@ def test_a_comparison_records_exposure_for_every_passage_it_shows(library, monke
     assert _exposures(repository, counterpart) == before + 2
 
 
-# -- F9: a verification failure travels with the table ---------------------------------------------
+# -- a verification failure travels with the table -------------------------------------------------
 
 
 def test_the_table_carries_unchecked_sources_and_why(library, monkeypatch):
@@ -179,7 +179,7 @@ def test_the_table_carries_unchecked_sources_and_why(library, monkeypatch):
                                      "stopped": "over_budget: source_service.max_daily_cost_usd"}
 
 
-# -- F3: the pinned tutor is finalized as a Reader answer ----------------------------------------
+# -- the pinned tutor is finalized as a Reader answer --------------------------------------------
 
 
 def test_the_pinned_tutor_burns_a_reserve_it_reproduces_and_joins_history_and_gaps(library, monkeypatch):
@@ -219,7 +219,7 @@ def test_the_pinned_tutor_burns_a_reserve_it_reproduces_and_joins_history_and_ga
     assert job is not None and job["state"] == "queued"
 
 
-# -- F4: follow-ups keep the ask's caller ---------------------------------------------------------
+# -- follow-ups keep the ask's caller -------------------------------------------------------------
 
 
 def test_a_compare_without_its_session_stays_the_items_practice(library, monkeypatch):
@@ -271,7 +271,7 @@ def test_the_tutor_refuses_a_bound_ask_while_its_cold_administration_is_open(lib
     asked = _ask(ctx, workbenchSessionId=session)
     tutor = tutor_with_citations([])
     _ready_tutor(monkeypatch, tutor)
-    # The cold administration opened after the ask: the follow-up reads today's status.
+    # The cold administration opened after the ask: the follow-up reads the current status.
     monkeypatch.setattr(policy, "cold_administration_open", lambda repo, item_id: item_id == "pi_eigen_1")
     with pytest.raises(SidecarError) as caught:
         call(ctx, "reader.library_ask_tutor", {"askId": asked["askId"], "pinnedSpanKeys": ["ext_text:t2"]})
@@ -354,7 +354,7 @@ def test_a_mark_after_the_ask_keeps_its_passages_from_the_organizer(library):
     assert caught.value.code == "exam_material" and fake.prompts == []
 
 
-# -- F5: the organizer's cap is atomic; a subscription route is never refused by it ----------------
+# -- the organizer's cap is atomic; a subscription route is never refused by it --------------------
 
 
 def test_a_subscription_organizer_is_not_refused_by_the_metered_cap(library):
@@ -408,7 +408,7 @@ def LA_vault(paths):
     return load_vault(paths.root)
 
 
-# -- F6: off the request path, and cancellable ----------------------------------------------------
+# -- off the request path, and cancellable --------------------------------------------------------
 
 
 def test_a_blocked_organizer_never_holds_up_the_next_reader_rpc(library):
@@ -439,7 +439,7 @@ def test_a_blocked_organizer_never_holds_up_the_next_reader_rpc(library):
 
 
 def test_reading_a_pending_job_never_waits_on_the_serial_loop(library):
-    """Codex re-review F11: a job read answers at once (the frontend paces its
+    """A job read answers at once (the frontend paces its
     polls); a read that asks to wait is refused rather than holding the loop."""
 
     import time
@@ -485,7 +485,7 @@ def test_every_model_backed_rpc_answers_with_a_job(library, monkeypatch):
     assert caught.value.code == "not_found"
 
 
-# -- F7: the pinned tutor is held to the context budget -------------------------------------------
+# -- the pinned tutor is held to the context budget -----------------------------------------------
 
 
 def test_pinned_passages_are_held_to_the_tutors_context_budget(library):
@@ -528,7 +528,7 @@ def test_pinned_passages_are_held_to_the_tutors_context_budget(library):
     assert any(pin["span_id"] == "s2" for pin in result["dropped_pins"])
 
 
-# -- F8: a crash between the ledger and the notes is recoverable ----------------------------------
+# -- a crash between the ledger and the notes is recoverable --------------------------------------
 
 
 def test_a_crash_after_the_ledger_commit_keeps_the_notes_recoverable(library, monkeypatch):

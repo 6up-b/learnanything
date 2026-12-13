@@ -1,7 +1,7 @@
-"""Review round 3 (FR3-4, FR3-17): a lesson outcome is an answer mastery learned from, and a malformed mastery record
-is a labelled gap.
+"""A lesson outcome is an answer mastery learned from, and a malformed mastery record is a labelled gap (ledger FR3-4,
+FR3-17).
 
-FR3-4: a verified alternative with every criterion unassessed has ``correctness`` 1, no review hold and a mastery
+A verified alternative with every criterion unassessed has ``correctness`` 1, no review hold and a mastery
 record that says it was not applied. From mvp-0.76 it resolves no lesson check: the one outcome reader
 (``lesson_weight.qualifying_outcomes``) reads the record, so the fit, the retained-forecast report and the router's
 miss-cause learning all advance to the next assessed cold answer. Below the tag every reader is unchanged.
@@ -61,7 +61,8 @@ def _answer(paths, repository, item_id, points, *, attempt_id, when, unverified=
     (LESSON_WEIGHT_FACTS_ALGORITHM_VERSION, UNASSESSED_ID),
 ])
 def test_an_unapplied_answer_resolves_no_lesson_check_from_the_tag(tmp_path, version, resolver):
-    """FR3-4 (failed before at the tag: the unassessed answer resolved the check as a success in all three readers)."""
+    """Ledger FR3-4 (the defect: at the tag the unassessed answer resolved the check as a success in all three
+    readers)."""
 
     from learnloop.evsi_calibration import forecast_report as FR
 
@@ -97,11 +98,11 @@ def test_an_unapplied_answer_resolves_no_lesson_check_from_the_tag(tmp_path, ver
     "json_remove(payload_json, '$.mastery_application.prior.last_evidence_at')",
     "json_set(payload_json, '$.mastery_application.applied', 'yes')",
     "json_set(payload_json, '$.mastery_application.observation_weight', 'NaN')",
-    # R4-S8: a valid JSON integer beyond a float (failed before: OverflowError aborted the fit).
+    # Ledger R4-S8: a valid JSON integer beyond a float (the defect: OverflowError aborted the fit).
     "json_set(payload_json, '$.mastery_application.item_a', json('1" + "0" * 400 + "'))",
 ])
 def test_a_malformed_application_record_is_a_labelled_gap(tmp_path, malformation):
-    """FR3-17 (failed before: a null instant became the string "None" and the trajectory raised; a missing evidence
+    """Ledger FR3-17 (the defect: a null instant became the string "None" and the trajectory raised; a missing evidence
     clock read as a recorded null clock and passed the chain): an incomplete or malformed record is no record, so the
     fit takes the labelled first-order form."""
 
@@ -137,7 +138,7 @@ def _unapplied_record(attempt_id: str, at: str) -> str:
     (LESSON_WEIGHT_FACTS_ALGORITHM_VERSION, ("att_unapplied", 1.0)),  # below the tag: the unapplied answer resolves
 ])
 def test_the_routers_miss_cause_learning_credits_no_lesson_with_an_unapplied_answer(tmp_path, version, expected):
-    """FR3-4, end to end on the router: a router-offered lesson, then a first cold answer mastery did not apply
+    """Ledger FR3-4, end to end on the router: a router-offered lesson, then a first cold answer mastery did not apply
     (correctness 1) and, a day later, an assessed miss on another item. From the tag the offer's outcome is the miss,
     so the lesson is not credited with a success (below it the unapplied answer resolved the offer as a success)."""
 

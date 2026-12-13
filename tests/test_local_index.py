@@ -1,4 +1,4 @@
-"""Local contextual retrieval P0/P1a: the moved worker, the true-token profile,
+"""Local contextual retrieval: the worker, the true-token profile,
 the launcher's scope and locks, the meter, setup and the index job (fakes only:
 no process, no GPU, no download)."""
 from __future__ import annotations
@@ -165,7 +165,7 @@ def _fake_setup_runner(files, *, fail_install=False, partial_download=False):
 
 
 def test_an_interrupted_setup_resumes_the_install_and_the_download(tmp_path, monkeypatch):
-    """Codex review F16: a path that exists is not a finished step."""
+    """A path that exists is not a finished step."""
 
     files = {"config.json": b"{}", "configuration_pplx_contextual.py": b"# reviewed\n",
              "modeling_pplx_contextual.py": b"# reviewed too\n"}
@@ -339,7 +339,7 @@ def test_the_commands_dry_run_without_starting_anything(tmp_path, data_root, mon
 
 
 def test_a_worker_on_another_software_epoch_stores_nothing(tmp_path, data_root):
-    """Codex review F13: the measured (torch, transformers, CUDA) must equal the
+    """The measured (torch, transformers, CUDA) must equal the
     epoch in the space id; canaries within tolerance do not excuse a change."""
 
     paths, repository = _local_vault(tmp_path)
@@ -364,7 +364,7 @@ class _OneBadVector(FakeLocalModel):
 
 
 def test_a_rejected_window_leaves_the_run_partial_and_the_window_owed(tmp_path, data_root):
-    """Codex review F15: completion counts invalid and over-limit windows."""
+    """Completion counts invalid and over-limit windows."""
 
     paths, repository = _local_vault(tmp_path)
     set_up_data_root(data_root)
@@ -378,7 +378,7 @@ def test_a_rejected_window_leaves_the_run_partial_and_the_window_owed(tmp_path, 
 
 
 def test_a_deferred_index_job_is_woken_at_its_retry_time(tmp_path, data_root):
-    """Codex review F4: a job that waits for the batch (or the GPU) completes
+    """A job that waits for the batch (or the GPU) completes
     with a ``retry_at``; the host's sweep queues the next batch once it has
     passed, so the new book is indexed without another import or a command."""
 
@@ -420,7 +420,7 @@ def test_a_deferred_index_job_is_woken_at_its_retry_time(tmp_path, data_root):
 
 
 def test_a_queued_index_job_whose_worker_never_started_is_started_by_the_sweep(tmp_path):
-    """Codex re-review F4: the obligation was queued but starting the worker
+    """The obligation was queued but starting the worker
     failed. Every later pass of the host's sweep sees the runnable index job
     with no worker running and starts one (once a worker runs, nothing)."""
 
@@ -459,7 +459,7 @@ def test_a_queued_index_job_whose_worker_never_started_is_started_by_the_sweep(t
 
 
 def test_an_index_obligation_that_cannot_be_queued_fails_the_extraction_retryably(tmp_path):
-    """Codex review F4: never swallowed (the source_vectors survival rule)."""
+    """Never swallowed (the source_vectors survival rule)."""
 
     from learnloop.config.loader import load_config
     from learnloop.source_retrieval.jobs import queue_contextual_indexes

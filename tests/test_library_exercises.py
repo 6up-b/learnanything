@@ -1,4 +1,4 @@
-"""Reader workbench RW4b: exercises from my sources (spec_reader_workbench_v1 §7.4; G19, G34, G53).
+"""Reader workbench: exercises from my sources.
 
 * **The view** (``reader.exercise_candidates``): the textbook exercises a
   ``find_practice`` proposal offered the Reader, each with the sources
@@ -8,21 +8,21 @@
   material is never shown, however old the proposal (the held-out sentinel).
 * **"Use this one"** (``workbench.open`` with ``sourceExercise``): the
   workbench opens at once on the verbatim statement while the sources
-  service's own import runs (S1: the import row, the pick's usage verdict,
-  the job); it binds only once the import WROTE the item (running, admitted,
+  service's own import runs (the import row, the pick's usage verdict, the
+  job); it binds only once the import WROTE the item (running, admitted,
   refused); a refusal is shown with its reason, nothing is bound, and "try
   again" re-queues the same import. Once bound the item is a learner pick
   through the plan's existing pick path (the proposal and import ids).
 * **The fallback** (``reader.find_exercises``): ``find_sources`` under the
   Reader's caller (``reading``, derived on the server), exercise regions of
   the teaching scope only (never worked examples, solutions or the exam);
-  "use this one" runs the Reader's existing ``import_exercises`` unchanged
-  (G34). Off by default: the spec retires it once S1 is live.
+  "use this one" runs the Reader's existing ``import_exercises`` unchanged.
+  Off by default: it is retired once the sources service's candidates are live.
 * **Switch-off pins**: with ``library_exercises.enabled`` off, the prompt
-  contract has no ``library_exercises`` key, every RW4b RPC refuses and
+  contract has no ``library_exercises`` key, every exercise RPC refuses and
   ``find_practice``'s Reader answer is what it was.
-* **G53**: the sources service absent (the view is absent) and faked (the
-  fallback's call is the documented one); no RW4b module defines a second
+* **Built once**: the sources service absent (the view is absent) and faked
+  (the fallback's call is the documented one); no exercise module defines a second
   ``find_sources``, ``find_practice``, exposure rule or import.
 
 Fakes only; no network.
@@ -64,7 +64,7 @@ def library(tmp_path):
 
 def _proposal(paths, repository, *, caller_ref: str = "ext_text") -> dict[str, Any]:
     """What the Reader's "practice this question" gets back: find_practice with
-    the arm injected and the mixed rerank faked (as the S1 tests do)."""
+    the arm injected and the mixed rerank faked (as the sources service's import tests do)."""
 
     return find_practice(load_vault(paths.root), repository, QUERY, {"learning_object_ids": ["lo_matrices"]},
                          exercise_arm=exercise_candidates, rerank_client=FakeServiceLLM(),
@@ -94,8 +94,8 @@ def test_the_view_is_on_and_the_fallback_off_by_default_the_specs_rule_once_s1_i
     paths, _repository, _spans = library
     vault = load_vault(paths.root)
     assert vault.config.library_exercises.enabled is True
-    # §7.4: "the fallback is retired when the sources spec's candidates are live
-    # (its switch, library_exercises.fallback_enabled, then defaults off)".
+    # The fallback is retired when the sources service's candidates are live: its
+    # switch, library_exercises.fallback_enabled, then defaults off.
     assert vault.config.source_service.exercise_arm is True
     assert vault.config.library_exercises.fallback_enabled is False
     contract = call(context(paths.root), "reader.prompt_contract", {})
@@ -130,7 +130,7 @@ def test_switched_off_the_contract_rpcs_and_practice_answer_are_as_before(librar
                                                         "extractionId": "ext_text",
                                                         "spanIds": exercise["span_ids"]}})
     assert caught.value.code == "library_exercises_disabled"
-    # find_practice's Reader answer is RW4b's input, never changed by it.
+    # find_practice's Reader answer is the exercises' input, never changed by it.
     again = call(ctx, "find_practice", {"query": QUERY, "learningObjectIds": ["lo_matrices"],
                                         "caller": {"kind": "reader", "ref": "ext_text"}})
     # What the Reader renders from it (the receipt's timings and signals aside).
@@ -234,7 +234,7 @@ def test_the_held_out_sentinel_is_never_offered_by_the_view_the_arm_or_the_fallb
 
 @pytest.fixture
 def imports(monkeypatch):
-    """The S1 job behind the workbench: the real enqueue helper and handler
+    """The sources service's import job behind the workbench: the real enqueue helper and handler
     code, the job queue faked. ``jobs[batch]`` is what the queue reports."""
 
     state: dict[str, Any] = {"queued": [], "jobs": {}}
@@ -254,7 +254,7 @@ def imports(monkeypatch):
 
 
 def _run_job(paths, repository, queued: dict[str, Any], llm: Any) -> dict[str, Any]:
-    """Run the S1 import job itself, synchronously, with the fake service LLM."""
+    """Run the import job itself, synchronously, with the fake service LLM."""
 
     from learnloop.content.authoring import jobs
     from learnloop.content.pipeline.runner import IngestRunnerError, JobContext, RunnerServices
@@ -331,7 +331,7 @@ def test_admitted_the_problem_binds_to_the_written_item_and_becomes_a_learner_pi
     # The key's honest status, as the sources service labels it.
     source = bound["sourceExercise"]
     assert source["importStatus"] == "written" and source["keyStatus"] and source["keyLabel"]
-    # The pick (fix round 4, R1): the server's one admission, for this problem
+    # The pick: the server's one admission, for this problem
     # by its id: the plan's own learner pick with the proposal and the import,
     # served, its serve kept on THIS problem, the book choice kept.
     picks = _spy_picks(monkeypatch)
@@ -428,7 +428,7 @@ def test_the_fallback_is_learner_initiated_and_switched_off_by_default(library):
 
 
 def test_use_this_one_on_a_fallback_exercise_runs_the_readers_import_unchanged(library, monkeypatch):
-    """G34: before (or beside) S1's candidates, choosing one runs import_exercises unchanged."""
+    """Before (or beside) the sources service's candidates, choosing one runs import_exercises unchanged."""
 
     import learnloop_sidecar.handlers.ai_providers as providers
 
@@ -453,7 +453,7 @@ def test_use_this_one_on_a_fallback_exercise_runs_the_readers_import_unchanged(l
         candidate["spanIds"]
 
 
-# -- G19 / G53 ------------------------------------------------------------------------------------------
+# -- the fallback's documented call, and the sources service built once ---------------------------------
 
 
 def test_with_the_sources_service_faked_the_fallbacks_call_is_the_documented_one(library, monkeypatch):
@@ -497,7 +497,7 @@ def _defined_names(path: Path) -> set[str]:
 
 
 def test_rw4b_defines_no_second_service_function():
-    """Built once (G53): the view composes the sources service; it never re-implements it."""
+    """Built once: the view composes the sources service; it never re-implements it."""
 
     owned = {"find_sources", "find_sources_for_caller", "compare_sources", "find_practice", "value_candidates",
              "propose_sources", "propose_comparison", "independent_check_eligibility", "exercise_candidates",
@@ -511,7 +511,7 @@ def test_rw4b_defines_no_second_service_function():
 
 
 def _bind(paths, repository, ctx, imports, session: dict[str, Any]) -> dict[str, Any]:
-    """The S1 job wrote the item; the problem binds to it."""
+    """The import job wrote the item; the problem binds to it."""
 
     batch = next(iter(imports["jobs"]))
     imports["jobs"][batch].update(_run_job(paths, repository, imports["queued"][0], FakeServiceLLM()))
@@ -522,7 +522,7 @@ def _bind(paths, repository, ctx, imports, session: dict[str, Any]) -> dict[str,
 
 
 def _admit(ctx, session_id: str, **params: Any) -> dict[str, Any]:
-    """The server's one admission of a picked exercise's learner pick (fix round 4, R1)."""
+    """The server's one admission of a picked exercise's learner pick."""
 
     return call(ctx, "workbench.admit", {"sessionId": session_id, **params})["session"]
 
@@ -550,7 +550,7 @@ def _admitted_events(repository, session_id: str) -> list[dict[str, Any]]:
 
 
 def test_the_learner_pick_is_owed_durably_across_a_restart_and_acknowledged_only_after_delivery(library, imports):
-    """Codex review F2: admission lives on the problem, not in the visit that
+    """Admission lives on the problem, not in the visit that
     opened it. A restart (a fresh sidecar, nothing in memory), a resume or a
     second "use this one" on the bound problem all still owe the pick; a
     failed delivery leaves it owed; once delivered it is acknowledged once."""
@@ -629,7 +629,7 @@ def test_admitting_needs_the_item_and_never_marks_another_problem(library, impor
 
 
 def test_exposure_since_the_card_was_shown_is_read_again_at_the_pick(library, imports):
-    """Codex review F3: shown unexposed, then its page seen while the card is
+    """Shown unexposed, then its page seen while the card is
     open: "use this one" opens it as practice beside the book, whatever entry
     the card asked for, and the problem says why."""
 
@@ -649,7 +649,7 @@ def test_exposure_since_the_card_was_shown_is_read_again_at_the_pick(library, im
 
 
 def test_exposure_since_the_pick_is_read_again_at_admission_and_shown(library, imports):
-    """Codex review F3: an ordinary practice proposal's pick is re-read too
+    """An ordinary practice proposal's pick is re-read too
     (the sources service's own check re-reads only discriminate and retention
     proposals): exposed before admission, the problem says so."""
 
@@ -669,7 +669,7 @@ def test_exposure_since_the_pick_is_read_again_at_admission_and_shown(library, i
 
 
 def test_a_long_exercise_opens_on_its_complete_statement_not_the_cards_preview(library, imports, monkeypatch):
-    """Codex review F4: the card's statement stops at the arm's display bound;
+    """The card's statement stops at the arm's display bound;
     the problem opens on the region's whole text, so its last subpart is
     there before the import finishes."""
 
@@ -729,7 +729,7 @@ def test_a_fallback_pick_is_not_exposed_by_its_own_listing_and_its_request_reach
 
 
 def test_the_rw4b_switches_are_classified_in_the_parameter_registry():
-    """Every new config key has a rule (the stage's rule; RW2b fix round 1 F11 for booleans)."""
+    """Every new config key has a rule in the parameter registry."""
 
     from learnloop.params import parameter_registry as registry
 
@@ -739,17 +739,17 @@ def test_the_rw4b_switches_are_classified_in_the_parameter_registry():
         assert (rule.kind, rule.param_class) == ("structural", "operational"), key
 
 
-# -- fix round 4 (orchestrator rulings): the server owns the admission ---------------------------------
-# R1: one server operation admits a picked exercise's learner pick, keyed by
-# the workbench session id. R2: a submit admits an owed pick first, or refuses
-# (retryable) and submits nothing. R3: a resume opens the problem it names and
-# checks its item and book. R4: one statement reader re-checks the exam and
+# -- the server owns the admission ----------------------------------------------------------------------
+# One server operation admits a picked exercise's learner pick, keyed by the
+# workbench session id. A submit admits an owed pick first, or refuses
+# (retryable) and submits nothing. A resume opens the problem it names and
+# checks its item and book. One statement reader re-checks the exam and
 # held-out predicate on the complete region at read time and fails closed.
 
 
 @pytest.fixture
 def grader(monkeypatch):
-    """A blind grader fake behind the sidecar's grading provider (as RW2a's tests)."""
+    """A blind grader fake behind the sidecar's grading provider (as the workbench's tests)."""
 
     import learnloop_sidecar.handlers.practice as practice
     from tests.split_live_helpers import ReadyRuntime
@@ -767,7 +767,7 @@ def _end_open_sessions(ctx, repository) -> None:
 
 
 def test_r2_verify_f2_submit_with_no_practice_session_admits_the_owed_pick_first(library, imports, grader):
-    """Codex final verify F2, end to end: the exercise was left while it
+    """End to end: the exercise was left while it
     imported, the practice session ended, and the problem is resumed and
     submitted with no practice session in the app. The submit admits the owed
     pick first (the practice session it starts, the learner pick, the serve on
@@ -835,7 +835,7 @@ def test_r2_a_submit_whose_admission_fails_submits_nothing_and_stays_retryable(l
 
 
 def test_r1_verify_f10_admission_names_its_problem_never_another_with_the_same_item(library, imports, monkeypatch):
-    """Codex final verify F10: two open problems share the item (A abandoned,
+    """Two open problems share the item (A abandoned,
     B opened on the item, A reopened, B touched last). Delivering A's pick
     returns A, keeps A's serve on A and marks A admitted; B is untouched."""
 
@@ -902,7 +902,7 @@ def test_r3_a_resume_opens_the_problem_it_names_on_its_own_item_and_book(library
 
 
 def test_r4_verify_f7_an_exercise_held_out_after_its_card_was_shown_is_never_read_or_opened(library, imports):
-    """Codex final verify F7: the card was shown (eligible), then its region
+    """The card was shown (eligible), then its region
     was held out; "use this one" reads nothing of it, opens nothing, imports
     nothing, and no part of its statement (the preview's tail included) is
     returned."""
@@ -967,12 +967,12 @@ def test_r4_the_statement_reader_fails_closed(library, monkeypatch):
     assert view["candidates"] == [] and view["withheld"] == len(proposal["source_exercises"])
 
 
-#: What reads an exercise statement (fix rounds 4 and 5): the regions, the
+#: What reads an exercise statement: the regions, the
 #: blocks' text and the exam predicate that clears them. Only the one shared
 #: reader (``learnloop.content.sources.exercise_statements``) touches them.
 _STATEMENT_READS = frozenset({"exercise_regions", "blocks_by_key", "extraction_hint_rows", "exam_withheld",
                               "full_statement"})
-#: S1's two paths that read a statement (its import worker, its selection):
+#: The import's two paths that read a statement (its import worker, its selection):
 #: scanned too, and each must read through the shared reader.
 _S1_PATHS = {"selection_for_region", "_import_source_exercise"}
 #: The modules that build responses carrying a stored statement (a problem's
@@ -1043,7 +1043,7 @@ def test_r2_no_handler_reader_module_or_s1_path_reads_an_exercise_statement_anot
                 readers.add(key)
                 changed = True
     assert sorted(f"{path}:{name}" for path, name in readers) == []
-    # S1's worker and its selection read through the shared reader.
+    # The import's worker and its selection read through the shared reader.
     for (path, name), node in functions.items():
         if name in _S1_PATHS:
             assert "read_exercise_statement" in _names(node), name
@@ -1084,7 +1084,7 @@ def _rows(repository, table: str) -> int:
         return connection.execute(f'SELECT COUNT(*) FROM "{table}"').fetchone()[0]
 
 
-# -- fix round 5 (orchestrator rulings): R2 contract, R3 item exposure ------------------------------
+# -- no held-out statement returned; the bound item's own exposure -------------------------------
 
 
 def _hold_out(repository, spans) -> None:
@@ -1096,7 +1096,7 @@ def _sentinel_exercise(proposal: dict[str, Any]) -> dict[str, Any]:
 
 
 def test_r2_verify_f7_get_refresh_and_an_admitted_admit_never_return_a_withheld_statement(library, imports):
-    """Codex final verify (round 4) F7, as written: an allowed exercise is
+    """An allowed exercise is
     opened, then its region is held out; ``workbench.get``,
     ``workbench.refresh_import`` and an already-admitted ``workbench.admit``
     refuse, and nothing of the statement is returned."""
@@ -1126,7 +1126,7 @@ def _params_for(spec, ids: dict[str, Any]) -> dict[str, Any]:
         "attempt_id": ids["attempt"], "job_id": "job_unknown", "origin": "reader", "entry": "resume",
         "client_idempotency_key": "contract-k", "op": "add", "body_md": "x = 5", "visible": True,
         "proposal_id": ids["proposal"], "query": QUERY, "question_assist_id": "qa_unknown", "answer_md": "x = 5",
-        # Reader RW2c's "another passage".
+        # The Reader's "another passage".
         "assist_id": "ha_unknown",
     }
     params: dict[str, Any] = {}
@@ -1176,7 +1176,7 @@ def test_r2_contract_no_workbench_or_reader_exercise_rpc_returns_a_held_out_stat
     proposal = _proposal(paths, repository)
     exercise = _sentinel_exercise(proposal)
     ctx = context(paths.root)
-    # Fix round 6 (F7): finished exercise jobs, kept from before the hold-out.
+    # Finished exercise jobs, kept from before the hold-out.
     jobs = _finished_exercise_jobs(ctx, proposal, exercise)
     session = _use_this_one(ctx, proposal, exercise)
     call(ctx, "workbench.save_step", {"sessionId": session["sessionId"], "clientIdempotencyKey": "s1", "op": "add",
@@ -1190,7 +1190,7 @@ def test_r2_contract_no_workbench_or_reader_exercise_rpc_returns_a_held_out_stat
     _hold_out(repository, spans)
     ids = {"session": session["sessionId"], "item": bound["practiceItemId"], "attempt": "att_unknown",
            "proposal": proposal["proposal_id"], "keys": _keys(proposal), "library_job": jobs["find_exercises"]}
-    # The reads of kept jobs (fix round 6): every registered ``reader.library_job*``
+    # The reads of kept jobs: every registered ``reader.library_job*``
     # read, beside the workbench and the exercise RPCs.
     names = sorted(name for name in METHOD_REGISTRY if name.startswith("workbench.") or name in LIBRARY_EXERCISE_RPCS
                    or name == "reader.library_job")
@@ -1228,7 +1228,7 @@ def test_r2_contract_no_workbench_or_reader_exercise_rpc_returns_a_held_out_stat
 
 
 def test_r3_verify_f11_admission_reads_the_bound_items_own_exposure_and_says_practice_only(library, imports):
-    """Codex final verify (round 4) F11: the bound item's answer (or a family
+    """The bound item's answer (or a family
     member's) was revealed after the pick; admission's exposure reading now
     includes the item, so the problem is practice only, kept and shown."""
 
@@ -1253,11 +1253,11 @@ def test_r3_verify_f11_admission_reads_the_bound_items_own_exposure_and_says_pra
     assert again == exposure
 
 
-# -- fix round 6 (orchestrator rulings): F7, kept exercise jobs revalidated at delivery -----------------
+# -- kept exercise jobs revalidated at delivery ---------------------------------------------------------
 
 
 def test_r6_verify_f7_a_finished_exercise_job_read_after_its_region_is_held_out_never_delivers_it(library):
-    """Codex verify (round 5) F7: ``reader.find_exercises`` (and the
+    """``reader.find_exercises`` (and the
     candidates view) finished while the exercise was allowed; its region is
     then held out. ``reader.library_job`` drops it at delivery, counted as
     withheld; the kept result itself is unchanged, and a region that is

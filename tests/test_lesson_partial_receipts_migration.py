@@ -1,4 +1,4 @@
-"""Migration 282 (teacher v2 TE8a): ``lesson_partial_receipts`` (one row per boundary and turn) and
+"""Migration 282: ``lesson_partial_receipts`` (one row per boundary and turn) and
 ``lesson_delayed_screens`` (one row per screen at serve and turn) are added alone, both append-only."""
 
 from __future__ import annotations
@@ -45,7 +45,7 @@ def test_the_migration_adds_only_its_table_and_its_guards(tmp_path, migration_up
         after = dict(connection.execute("SELECT name, sql FROM sqlite_master"))
         assert connection.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
         assert connection.execute("PRAGMA foreign_key_check").fetchall() == []
-    # Migration 283 (lesson steps LS3) follows on the way to the head.
+    # Migration 283 (the lesson outbox) follows on the way to the head.
     assert set(after) - set(before) - LESSON_INPUTS_ADDED_OBJECTS - DEBTS_AND_OUTCOMES_ADDED_OBJECTS - EVIDENCE_ORDER_ADDED_OBJECTS == PARTIAL_RECEIPTS_ADDED_OBJECTS | PARTIAL_RECEIPTS_FENCE
     assert {name for name in before if before[name] != after[name]} - EVIDENCE_ORDER_ALTERED_TABLES == set()
     assert dict(TABLE_ROLES)[TABLE] is TableRole.RECEIPT and dict(TABLE_ROLES)[SCREENS] is TableRole.RECEIPT

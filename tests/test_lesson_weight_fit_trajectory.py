@@ -1,5 +1,5 @@
-"""L4-2's review fix round (``docs/reviews/algorithm-mvp-0.72.md``, "Review fix round"): what the lesson-weight fit's
-recomputation of mastery reads. Each test failed before its fix.
+"""What the lesson-weight fit's recomputation of mastery reads (``docs/reviews/algorithm-mvp-0.72.md``, "Review fix
+round"). Each test failed before its fix.
 
 With ``mastery.irt.enabled = false`` mastery's logit-space update reads the score from the rubric fraction; the fit
 passes the recorded score there too, so a full-credit check is full credit (L42-R10).

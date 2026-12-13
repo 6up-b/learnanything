@@ -1,10 +1,10 @@
-"""Lesson steps LS4 (spec_lesson_steps_background_v1 §8, §13.6): a lesson step's paid results.
+"""Lesson steps: a lesson step's paid results.
 
-A teacher's or grader's paid answer is stored restorably in the same fenced transaction that finishes its receipt
-(LS4-1, LS4-2, LS4-4); a capture failure keeps its type through every handler (LS4-5); "outcome unknown" belongs to
-unresolved logical work, read from annotated receipts (LS4-6); across an activation a captured answer is reused and a
-late one refused (LS4-7); an opening's receipts name the lesson minted for it (LS4-8). LS4-3 (faults at every write) is
-``tests/test_lesson_steps_ls4_faults.py``. Helpers: ``tests/lesson_steps_ls4_helpers.py``.
+A teacher's or grader's paid answer is stored restorably in the same fenced transaction that finishes its receipt; a
+capture failure keeps its type through every handler; "outcome unknown" belongs to unresolved logical work, read from
+annotated receipts; across an activation a captured answer is reused and a late one refused; an opening's receipts name
+the lesson minted for it. Faults at every write are ``tests/test_lesson_steps_ls4_faults.py``. Helpers:
+``tests/lesson_steps_ls4_helpers.py``.
 """
 
 from __future__ import annotations
@@ -41,7 +41,7 @@ def _short_waits(monkeypatch, *, busy_ms: int, window_s: float) -> None:
     monkeypatch.setattr(MC, "capture_window", lambda _seconds: window_s)
 
 
-# -- LS4-1: the write lock held by another connection at the capture --------------------------------------------------
+# -- the write lock held by another connection at the capture ---------------------------------------------------------
 
 
 @pytest.mark.durability
@@ -80,7 +80,7 @@ def test_ls4_1_a_busy_capture_is_retried_within_its_window_and_only_then_reporte
     assert lesson.teacher_calls() == before + 1  # one request, never resent
 
 
-# -- LS4-2: the fence's refusal rolls back receipt and capture together ----------------------------------------------
+# -- the fence's refusal rolls back receipt and capture together -----------------------------------------------------
 
 
 def test_ls4_2_the_fences_refusal_rolls_back_the_receipt_and_the_capture_together(tmp_path):
@@ -103,7 +103,7 @@ def test_ls4_2_the_fences_refusal_rolls_back_the_receipt_and_the_capture_togethe
     assert len(lesson.accepted()) == accepted and lesson.teacher_calls() == 2
 
 
-# -- LS4-4: a retained grade is validated again and published without a second request -------------------------------
+# -- a retained grade is validated again and published without a second request --------------------------------------
 
 
 def test_ls4_4_a_retained_grade_is_validated_again_and_published_without_a_second_request(tmp_path, monkeypatch):
@@ -130,7 +130,7 @@ def test_ls4_4_a_retained_grade_is_validated_again_and_published_without_a_secon
     assert lesson.view["open_check"] is None and any(e["kind"] == "check_result" for e in lesson.view["feed"])
 
 
-# -- LS4-5: a capture failure keeps its type: Stop leaves the lesson open, grading is not "unavailable" ---------------
+# -- a capture failure keeps its type: Stop leaves the lesson open, grading is not "unavailable" ----------------------
 
 
 @pytest.mark.fresh_connections
@@ -175,7 +175,7 @@ def test_ls4_5_a_grade_whose_capture_fails_is_not_reported_as_grading_unavailabl
                      answer["check_ref"])["attempt_id"]), "purpose": GRADER}
 
 
-# -- LS4-6: a started receipt of any phase makes its unresolved work unknown, until a later step resolves it ----------
+# -- a started receipt of any phase makes its unresolved work unknown, until a later step resolves it -----------------
 
 
 def _find_sources_turn(_context):
@@ -278,8 +278,8 @@ def test_ls4_6_a_transport_failure_reads_may_be_paid_again_and_later_steps_resol
 
 
 def test_ls4_6_the_note_is_read_only_and_absent_while_a_step_holds_the_lock(tmp_path, monkeypatch):
-    """Already-held behaviour pinned beside LS4-6: the note is a read (the whole database is unchanged by it), and a
-    read-only view, made while a step holds the lesson lock, carries none."""
+    """Already-held behaviour pinned beside the unknown outcome: the note is a read (the whole database is unchanged by
+    it), and a read-only view, made while a step holds the lesson lock, carries none."""
 
     from learnloop.teacher import step_lock as SL
 
@@ -317,7 +317,7 @@ def test_ls4_6_the_note_is_read_only_and_absent_while_a_step_holds_the_lock(tmp_
     assert dump() == before
 
 
-# -- LS4-7: across an activation (subprocess) -------------------------------------------------------------------------
+# -- across an activation (subprocess) --------------------------------------------------------------------------------
 
 
 def _vault_at_predecessor(tmp_path):
@@ -390,7 +390,7 @@ def test_ls4_7_a_result_returning_after_an_activation_is_refused_at_capture_and_
     assert _requests(tmp_path) == ["A:teacher_turn"]  # nothing asked again by itself
 
 
-# -- LS4-8: an opening killed in its first request (subprocess) -------------------------------------------------------
+# -- an opening killed in its first request (subprocess) --------------------------------------------------------------
 
 
 @pytest.mark.parametrize("entry", ["typed_goal", "learning_object"])
@@ -415,7 +415,7 @@ def test_ls4_8_an_opening_killed_in_its_first_request_has_its_receipt_linked_to_
     assert receipt["budget"][PW.LESSON_KEY] == minted
     if entry == "typed_goal":
         assert receipt["budget"][PW.WORK_KEY] == PW.opening_work(minted)
-        # The pending-input read reports the opening's outcome (review item 4).
+        # The pending-input read reports the opening's outcome.
         from learnloop.teacher import intake as I
 
         (listed,) = I.pending_inputs(repository)["inputs"]
@@ -428,7 +428,7 @@ def test_ls4_8_an_opening_killed_in_its_first_request_has_its_receipt_linked_to_
 
 
 def test_ls4_receipts_name_the_lesson_and_work_of_every_phase_they_serve(tmp_path):
-    """The annotation itself (§8.3), on the happy path: the opening's first call names its open row, a reply's call
+    """The annotation itself, on the happy path: the opening's first call names its open row, a reply's call
     its reply, a grade its answer, the call after a grade the check's result."""
 
     lesson = Observed(tmp_path, [plan_turn, check_turn()])
@@ -447,7 +447,7 @@ def test_ls4_receipts_name_the_lesson_and_work_of_every_phase_they_serve(tmp_pat
     assert all(r["status"] == "completed" and r["budget"]["capture_key"] for r in roots(lesson.repository))
 
 
-# -- The review focus: a correction's re-ask and a schema repair are captured too ------------------------------------
+# -- a correction's re-ask and a schema repair are captured too ------------------------------------------------------
 
 
 def _die_publishing(monkeypatch):
@@ -466,9 +466,9 @@ def _die_publishing(monkeypatch):
 
 
 def test_ls4_characterization_a_corrections_captured_answer_is_bought_again_by_continue(tmp_path, monkeypatch):
-    """Characterization (UX-123, open): the correction's answer is captured with its receipt, but the blank turn it
-    corrects enters the transcript, so the first prompt Continue builds hashes to another turn checkpoint key. The view
-    says the answer was paid for and not shown (``answer_unshown``, never that it will be shown); Continue sends
+    """Characterization (ledger UX-123, open): the correction's answer is captured with its receipt, but the blank turn
+    it corrects enters the transcript, so the first prompt Continue builds hashes to another turn checkpoint key. The
+    view says the answer was paid for and not shown (``answer_unshown``, never that it will be shown); Continue sends
     exactly one more request, and the lesson recovers."""
 
     from learnloop.ai.structured_contracts import RECOVERY_NOTE
@@ -495,8 +495,8 @@ def test_ls4_characterization_a_corrections_captured_answer_is_bought_again_by_c
 
 
 def test_ls4_characterization_a_capture_that_tips_the_compaction_forecast_is_bought_again(tmp_path, monkeypatch):
-    """Characterization (UX-124, open): a restart near the context limit, the unpublished answer larger than any before
-    it. Its own receipt's token counts tip the compaction forecast, so the prompt Continue builds is projected
+    """Characterization (ledger UX-124, open): a restart near the context limit, the unpublished answer larger than any
+    before it. Its own receipt's token counts tip the compaction forecast, so the prompt Continue builds is projected
     differently and hashes to another key: Continue sends exactly one more request, and the lesson recovers."""
 
     from tests.lesson_steps_ls4_helpers import Counted
@@ -591,7 +591,7 @@ def test_ls4_a_process_killed_between_capture_and_publication_is_resumed_without
     assert lesson.teacher_calls() == calls and view["feed"][-1]["text"] == "Bought, then killed."
 
 
-# -- Review blocker 3 (UX-122): a fence refusal after the step's words were journaled --------------------------------
+# -- ledger UX-122: a fence refusal after the step's words were journaled --------------------------------------------
 
 
 @pytest.mark.fresh_connections
@@ -751,7 +751,7 @@ def _activation_during_the_reply(lesson, after=None):
 
 
 def test_ls4_a_fence_refusal_whose_input_cannot_be_read_says_its_outcome_is_unknown(tmp_path, monkeypatch):
-    """Second review B3: the outbox read that would say what became of the words fails; the refusal still names its
+    """The outbox read that would say what became of the words fails; the refusal still names its
     lesson and request, and says the outcome is unknown (the screen then reconciles the request id as uncertain)."""
 
     from learnloop.teacher import intake as I
@@ -770,7 +770,7 @@ def test_ls4_a_fence_refusal_whose_input_cannot_be_read_says_its_outcome_is_unkn
 
 
 def test_ls4_a_fence_refusal_whose_retry_advice_cannot_be_read_keeps_its_input_state(tmp_path, monkeypatch):
-    """Second review B3: the read of what Try again does fails after the input was read as journaled; the refusal keeps
+    """The read of what Try again does fails after the input was read as journaled; the refusal keeps
     the lesson, the request and ``journaled`` (the words stay out of the composer), and only the advice is missing."""
 
     lesson = Observed(tmp_path, [plan_turn])
@@ -786,12 +786,12 @@ def test_ls4_a_fence_refusal_whose_retry_advice_cannot_be_read_keeps_its_input_s
     assert details["input"] == inputs.JOURNALED and "retry" not in details and "outcome" not in details
 
 
-# -- Second review B4: a command completed under another request id ------------------------------------------------
+# -- a command completed under another request id ------------------------------------------------------------------
 
 
 def test_ls4_a_command_interrupted_in_its_resolution_is_settled_by_the_same_decision_under_another_id(tmp_path,
                                                                                                      monkeypatch):
-    """Second review B4: request A sends *Add tN* and dies in its resolution (its input pending, its receipt started);
+    """Request A sends *Add tN* and dies in its resolution (its input pending, its receipt started);
     request B sends the same decision and completes. A is settled in B's transaction, so neither the lesson view nor the
     pending-input read says its outcome is unknown any more."""
 
@@ -828,7 +828,7 @@ def test_ls4_a_command_interrupted_in_its_resolution_is_settled_by_the_same_deci
 
 def test_ls4_a_command_written_before_its_offer_existed_is_not_settled_by_the_same_words_later(tmp_path,
                                                                                                monkeypatch):
-    """Third review: request A's words *Add tN* were written against a revision before offer tN existed (A died after
+    """Request A's words *Add tN* were written against a revision before offer tN existed (A died after
     admission, before validation). B's *Add tN* names the offer that exists now; A's words did not name it, so A is
     left pending (a resend would meet ``stale_revision``)."""
 

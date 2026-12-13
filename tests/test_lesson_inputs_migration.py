@@ -1,4 +1,4 @@
-"""Migration 283 (lesson steps LS3, spec_lesson_steps_background_v1 §5.1): ``lesson_inputs``, the lesson outbox, is
+"""Migration 283: ``lesson_inputs``, the lesson outbox, is
 added alone, as WORKFLOW state kept out of the captured tables; the migration-head fixture holds it empty."""
 
 from __future__ import annotations

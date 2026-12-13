@@ -89,8 +89,8 @@ def test_a_finished_lesson_lists_its_later_checks_as_its_close_card_reads_them(t
     (row,) = H.lesson_list(ctx, H.LessonListInput())["lessons"]
     assert _row_counts(repository) == before
     assert row["closed"] is True
-    # UX journey audit part 4, UX-135 (lesson-r4-base #114): each later check says which step it is for, so several
-    # listed together no longer read as contradicting each other; the row carries the step's place, not its words.
+    # Each later check says which step it is for, so several listed together do not read as contradicting each
+    # other; the row carries the step's place, not its words.
     retention = [check for check in close_card["delayedChecks"] if check["purpose"] == "retention"]
     assert retention and all(check["step"]["at"] == 1 and check["step"]["statement"] == view["plan"][0]["statement"]
                              for check in retention)
@@ -177,19 +177,18 @@ def _planned_state(*, checked: tuple[str, ...] = (), current: str | None = None,
 
 
 def test_a_step_taught_by_a_reply_counts_as_reached_once_a_later_step_is_checked():
-    # UX journey audit part 4, UX-134 (lesson-r4-base #15, #92-114): the first step was taught by a reply and never
-    # checked, so "step 1 of 4" stayed through the close.
+    # A first step taught by a reply and never checked must not keep "step 1 of 4" standing through the close.
     assert S.lesson_step(_planned_state(checked=("n2",))) == {"at": 3, "of": 4}
     assert [position for _node, position in S._plan_positions(_planned_state(current="n3"))] == [
         "visited", "visited", "current", "upcoming"]
     assert S.lesson_step(_planned_state(checked=("n2", "n4"))) == {"at": 4, "of": 4}
-    # Nothing reached yet: the first step, as before.
+    # Nothing reached yet: the first step.
     assert S.lesson_step(_planned_state()) == {"at": 1, "of": 4}
 
 
 def test_the_teachers_source_markers_are_not_shown_on_the_screen(tmp_path):
-    # UX journey audit part 4, UX-166 (exam-r4 #211, beginner-r4 #158, lesson-r4-base #5): "[S8]" and "[S66] [S67]"
-    # stood in the teacher's text. The ledger keeps them (the citation guard and replay read them); the screen does not.
+    # Source markers such as "[S8]" and "[S66] [S67]" stand in the teacher's text. The ledger keeps them (the citation
+    # guard and replay read them); the screen does not.
     from learnloop_sidecar.handlers import lesson as H
 
     def cited(context):
@@ -209,9 +208,9 @@ def test_the_teachers_source_markers_are_not_shown_on_the_screen(tmp_path):
 
 
 def test_a_choice_keeps_its_markers_as_its_value_so_the_answer_and_the_graders_input_are_unchanged(tmp_path):
-    # The first version of the marker change stripped them from the choices too, and a choice's text is the answer
-    # the screen submits: "True [S8]" was saved, bound and graded as "True", and two choices differing only in their
-    # markers became one. The markers leave only the rendered label (the desktop's), never the value.
+    # Stripping the markers from the choices too would change answers, since a choice's text is the answer the screen
+    # submits: "True [S8]" would be saved, bound and graded as "True", and two choices differing only in their markers
+    # would become one. The markers leave only the rendered label (the desktop's), never the value.
     from learnloop_sidecar.handlers import lesson as H
 
     def check_with_cited_choices(context):

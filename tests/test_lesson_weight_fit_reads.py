@@ -1,5 +1,5 @@
-"""L4-2's review fix round (``docs/reviews/algorithm-mvp-0.72.md``, "Review fix round"): the lesson-weight fit's
-reads. Each test failed before its fix.
+"""The lesson-weight fit's reads (``docs/reviews/algorithm-mvp-0.72.md``, "Review fix round"). Each test failed
+before its fix.
 
 Two grades of one learning object applied within one second can carry ids in the opposite order from their
 application; the fit orders the ledger as mastery applied it (``attempt_order_for``), for its window and for an item's

@@ -1,4 +1,4 @@
-"""The sealed store of a lesson's generated delayed checks has exactly three readers of its content (teacher TE6).
+"""The sealed store of a lesson's generated delayed checks has exactly three readers of its content.
 
 Until its check is served, a generated question exists only in ``lesson_delayed_sealed`` (migration 279), reached
 through ``learnloop.db.stores.lesson_delayed_sealed``. Its content is read and written by exactly three call sites:

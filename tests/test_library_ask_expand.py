@@ -1,4 +1,4 @@
-"""RW4a's caller-side concept-graph expansion (spec_reader_workbench_v1 §7.2).
+"""Ask your library: the caller-side concept-graph expansion.
 
 For the question's LOs the Reader reads the graph as it is
 (``find_sources.expanded_learning_objects``: prerequisites, the LOs that list

@@ -1,15 +1,15 @@
-"""Lesson steps in the background, LS1 (spec_lesson_steps_background_v1 §13.2): the sidecar's pre-existing defects.
+"""Lesson steps in the background: the sidecar's defects around polled jobs, saved answers, the close and usage.
 
-* LS1-1: a polled job whose thread cannot start leaves no job and no remembered id, and takes no running slot, for
+* A polled job whose thread cannot start leaves no job and no remembered id, and takes no running slot, for
   every polled-job user (the registry itself, and the companion's ask through the sidecar).
-* LS1-2: replacing a saved lesson answer is one transaction: a failure between the old checkpoint's removal and the
+* Replacing a saved lesson answer is one transaction: a failure between the old checkpoint's removal and the
   new one's save leaves the old answer, never none.
-* LS1-3: the close reads what it decides on inside its own transaction: a partial receipt committed by another process
-  while the teacher writes the recap is counted once (subprocess). Since LS2 (the lesson lock) a close, a lesson turn or
-  a quick question's report from another process cannot commit during the recap at all: the other process's step is
+* The close reads what it decides on inside its own transaction: a partial receipt committed by another process
+  while the teacher writes the recap is counted once (subprocess). Under the lesson lock a close, a lesson turn or a
+  quick question's report from another process cannot commit during the recap at all: the other process's step is
   refused (``lesson_busy``, nothing written) and the worker's report waits for the step to end (it then finds the probe
-  retired and writes nothing); those cases now pin that.
-* LS1-4: when recording a failed action's usage also fails (a busy database), the learner gets the teacher's failure,
+  retired and writes nothing); those cases pin that.
+* When recording a failed action's usage also fails (a busy database), the learner gets the teacher's failure,
   not the bookkeeping's.
 
 Fakes only; no model call, no network.
@@ -41,7 +41,7 @@ from tests.teacher_te8a_helpers import commitments, open_lesson, partials
 REPO = Path(__file__).resolve().parents[1]
 
 
-# -- LS1-1: a thread that cannot start ------------------------------------------------------------------------------
+# -- a thread that cannot start -------------------------------------------------------------------------------------
 
 
 class _NoThreads(BackgroundJobs):
@@ -97,7 +97,7 @@ def test_ls1_1_every_registry_rolls_back_a_start_whose_thread_failed(workbench, 
     assert started.done.wait(20) and started.result == "ran"
 
 
-# -- LS1-2: one transaction replaces a saved answer ---------------------------------------------------------------
+# -- one transaction replaces a saved answer ----------------------------------------------------------------------
 
 
 ANSWER = {"answer": "det(A - tI) = 0", "thinking": "the characteristic polynomial", "tap": 4}
@@ -151,7 +151,7 @@ def test_ls1_2_a_failure_while_replacing_a_saved_answer_keeps_the_old_one(tmp_pa
         (1,)]
 
 
-# -- LS1-3: the close re-reads inside its transaction (another process commits while the teacher writes) -----------
+# -- the close re-reads inside its transaction (another process commits while the teacher writes) ------------------
 
 
 _CHILD = r"""
@@ -290,7 +290,7 @@ def test_ls1_3_a_partial_receipt_committed_during_the_recap_is_not_committed_aga
 
 
 def test_ls1_3_a_question_made_ready_during_the_recap_is_retired_once(tmp_path):
-    """Since LS2 the worker's report waits for the lesson lock (§7.5): authored while the recap is written, it commits
+    """The worker's report waits for the lesson lock: authored while the recap is written, it commits
     nothing until the close ends, then finds its probe retired by the close and writes nothing (no item served, ever)."""
 
     import time
@@ -324,7 +324,7 @@ def test_ls1_3_a_question_made_ready_during_the_recap_is_retired_once(tmp_path):
 
 
 def test_ls1_3_a_close_by_another_process_during_the_recap_is_not_closed_twice(tmp_path, monkeypatch):
-    """Since LS2 the other process's Close is a step: it waits the admission bound for the lesson lock the recap holds,
+    """The other process's Close is a step: it waits the admission bound for the lesson lock the recap holds,
     then is refused (``lesson_busy``) with nothing written. One close, one receipt, n1's check committed once."""
 
     lesson = open_lesson(tmp_path, monkeypatch)
@@ -342,9 +342,10 @@ def test_ls1_3_a_close_by_another_process_during_the_recap_is_not_closed_twice(t
 
 
 def test_ls1_3_an_answer_saved_by_another_process_during_the_recap_is_kept_unassessed(tmp_path):
-    """Before LS2 another process could pose a check and save its answer while the recap was written (the close then
-    kept it unassessed, read inside its transaction). Since LS2 that process's turn is refused (``lesson_busy``) before
-    it writes anything, so the close has nothing of it to keep: no check, no answer, one close, one receipt."""
+    """Without the lesson lock another process could pose a check and save its answer while the recap was written (the
+    close then kept it unassessed, read inside its transaction). Under it that process's turn is refused
+    (``lesson_busy``) before it writes anything, so the close has nothing of it to keep: no check, no answer, one close,
+    one receipt."""
 
     lesson = _Lesson(tmp_path, [{"message": "Shall we start?"}])
     at = lesson.clock().now().isoformat()
@@ -361,7 +362,7 @@ def test_ls1_3_an_answer_saved_by_another_process_during_the_recap_is_kept_unass
         (0,)]
 
 
-# -- LS1-4: the usage append never replaces the teacher's failure ------------------------------------------------------
+# -- the usage append never replaces the teacher's failure -------------------------------------------------------------
 
 
 def test_ls1_4_a_busy_usage_append_raises_the_teachers_failure(tmp_path, monkeypatch):

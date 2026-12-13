@@ -1,17 +1,17 @@
-"""Lesson steps LS2-8 (spec_lesson_steps_background_v1 §7.2, §7.3): the census of lesson writers, static.
+"""Lesson steps: the census of lesson writers, static.
 
 Every function under ``src/`` that reaches a lesson writer (``lessons.append_turn``, ``insert_lesson``, ``close_lesson``,
 ``insert_receipt``, ``insert_partial_receipt``; the service's ``_append`` goes through ``append_turn``) is reached only
 through a function classified here: a **taker** that holds the vault's lesson lock itself (a step's exclusive hold, the
-view's non-blocking one, the probe worker's waiting shared hold), or a writer whose hold a later stage adds, with that
-stage named. A new path to a lesson writer from anywhere else fails until it is classified.
+view's non-blocking one, the probe worker's waiting shared hold), or a writer in ``LATER``, with what will add its
+hold. A new path to a lesson writer from anywhere else fails until it is classified.
 
 The walk goes up a static call graph: calls and references (a function passed as a callback counts as called by the
 function that passes it) resolved through each module's imports; a nested function or class belongs to the top-level
 function it is defined in. Methods called on instances are not resolved, which is why the dynamic seam (the lesson's
 spend gate, a nested class) is covered by the nesting rule.
 
-**The order over indirect callers (§7.3).** From every taker the walk goes up to the roots (handlers, workers, the CLI)
+**The order over indirect callers.** From every taker the walk goes up to the roots (handlers, workers, the CLI)
 and fails if any call on the way sits lexically inside ``atomic()``, the vault mutation lock or the completion lock: no
 caller holds what the lesson lock must come before. The runtime assertion (``step_lock.check_order``) covers what a
 static walk cannot see.
@@ -21,7 +21,7 @@ evidence-door census (``tests/test_lesson_steps_ls6a_census.py``) covers them. I
 lesson step reads the items from their files at each display instead of excluding their writers. ``EXEMPT`` lists the writers of lesson-related rows that are not lesson writers here,
 each with its reason.
 
-**Limits (review fix 8).** A static walk cannot follow dynamic dispatch: a function stored in a registry or a dict and
+**Limits.** A static walk cannot follow dynamic dispatch: a function stored in a registry or a dict and
 called through it, or a method called on an instance, adds no edge. So the static census is backed by a behavioural
 one (``test_ls2_8_every_lesson_write_happens_while_the_lesson_lock_is_held``): every lesson write a step, a writing view
 and the probe worker make is checked, as it happens, to be made while the lock file is held, so a taker whose hold is
@@ -40,14 +40,14 @@ SRC = ROOT / "src"
 
 PRIMITIVES = frozenset(f"learnloop.db.stores.lessons.{name}" for name in (
     "append_turn", "insert_lesson", "close_lesson", "insert_receipt", "insert_partial_receipt")) | frozenset(
-    # Lesson steps LS3 (§5): the lesson outbox's writers. An input is admitted, resolved and released only under the
+    # The lesson outbox's writers. An input is admitted, resolved and released only under the
     # lesson lock, as a lesson row is written.
     f"learnloop.db.stores.lesson_inputs.{name}" for name in ("insert", "readmit", "resolve", "release_payload")) | {
-    # Lesson steps LS4 (§8.1): a lesson's paid answers (a teacher's turn, a lesson grade) are written by their
+    # A lesson's paid answers (a teacher's turn, a lesson grade) are written by their
     # captures, in the transaction that finishes the call's receipt; a capture is made only for a lesson step.
     "learnloop.teacher.paid_work.turn_capture", "learnloop.teacher.checks.grade_capture"}
 
-#: Functions that hold the lesson lock themselves (§7.2), with the mode they take it in.
+#: Functions that hold the lesson lock themselves, with the mode they take it in.
 TAKERS = {
     "learnloop.teacher.service.take_turn": "exclusive, bounded by the admission wait: every lesson.turn action",
     "learnloop.teacher.service.open_lesson": "exclusive, bounded by the admission wait: an opening",
@@ -56,7 +56,7 @@ TAKERS = {
     "learnloop.followup_run.lesson_probe.refuse": "shared, waiting (the probe worker's refusal, §7.5)",
     "learnloop.teacher.intake.release": "shared, bounded by the admission wait (the learner's discard of an input, §5.4)",
 }
-#: LS3: the outbox handle (``intake.Intake``) a step creates under its lock (``intake.admit``, called by a taker) and
+#: The outbox handle (``intake.Intake``) a step creates under its lock (``intake.admit``, called by a taker) and
 #: passes down to the sites that write the input's terminal state. Its methods are called only on that instance, which
 #: the static walk cannot follow (dynamic dispatch); the behavioural census checks each outbox write against the lock.
 HANDLE = {
@@ -67,9 +67,9 @@ HANDLE = {
     # waiter under it, and a step's admission under the exclusive lock.
     "learnloop.teacher.service.write_partial_receipt": "a lesson's partial receipt, called through boundary_debts",
 }
-#: Lesson writers whose hold a later stage of the spec adds (the stage, and what it adds).
+#: Lesson writers whose hold is still to be added (by what, and what it adds).
 LATER: dict[str, tuple[str, str]] = {}
-#: Writers of lesson-related rows outside the five primitives, deliberately not in this census (review fix 8), each with
+#: Writers of lesson-related rows outside the five primitives, deliberately not in this census, each with
 #: why: they write no lesson turn, lesson or receipt, so a step's state never depends on them mid-step.
 EXEMPT = {
     "learnloop.teacher.episodes.record_intervals": (
@@ -88,7 +88,7 @@ EXEMPT = {
     "learnloop.teacher.delayed.commit_checks": (
         "a lesson's committed delayed checks, written by the close (in its step) and by the partial receipt (LATER)"),
 }
-#: Locks and transactions the lesson lock is taken before, never inside (§7.3).
+#: Locks and transactions the lesson lock is taken before, never inside.
 INNER_LOCKS = frozenset({"atomic", "vault_mutation_lock", "attempt_completion_lock"})
 
 
@@ -283,7 +283,7 @@ def test_ls2_8_the_takers_take_the_lock_around_what_writes():
     total = sum(1 for call in ast.walk(probe_tree) if isinstance(call, ast.Call) and isinstance(call.func, ast.Attribute)
                 and call.func.attr in ("record_ready", "record_refused"))
     assert total and reports == total, "a probe report outside the shared lesson lock"
-    # LS3: the discard holds the lock (shared) around its transaction; admission happens inside the steps' ``_step``.
+    # The discard holds the lock (shared) around its transaction; admission happens inside the steps' ``_step``.
     _path, intake_tree = _index().trees["learnloop.teacher.intake"]
     release = next(node for node in intake_tree.body if isinstance(node, ast.FunctionDef) and node.name == "release")
     held = [node for node in ast.walk(release) if isinstance(node, ast.With) and "hold" in _with_names(node)]
@@ -298,7 +298,7 @@ def test_ls2_8_the_takers_take_the_lock_around_what_writes():
 
 
 def test_ls2_8_no_caller_of_a_taker_holds_a_transaction_or_an_inner_lock():
-    """§7.3 over indirect callers: from each taker up to the roots, no call is made inside ``atomic()``, the vault
+    """The order over indirect callers: from each taker up to the roots, no call is made inside ``atomic()``, the vault
     mutation lock or the completion lock."""
 
     callers = _callers()
@@ -407,7 +407,7 @@ def _watch_outbox(monkeypatch) -> list[tuple[str, str]]:
 
 def test_ls2_8_every_outbox_write_of_probe_answers_teach_anyway_and_topic_commands_holds_the_lock(tmp_path,
                                                                                                 monkeypatch):
-    """LS3, behavioural, the rest of the action matrix: a quick question's answer, Teach it anyway on one being prepared,
+    """Behavioural, the rest of the action matrix: a quick question's answer, Teach it anyway on one being prepared,
     and a topic command (*Skip tN*), each under a request id, write the outbox only while the lock file is held."""
 
     from learnloop.db.stores import lessons as store
@@ -447,7 +447,7 @@ def test_ls2_8_every_outbox_write_of_probe_answers_teach_anyway_and_topic_comman
 
 
 def test_ls2_8_every_outbox_write_happens_while_the_lesson_lock_is_held(tmp_path, monkeypatch):
-    """LS3, behavioural, across the action matrix: each write of the lesson outbox (an opening, a reply, a prediction, a
+    """Behavioural, across the action matrix: each write of the lesson outbox (an opening, a reply, a prediction, a
     check answer whose grading failed and its resend under the same id, which is taken up again (``readmit``), a
     Continue, a refused and a returned input, Stop, Close resolving the lesson's other inputs, discards) finds the lock
     file held. This is what stands behind the ``HANDLE`` class, which the static walk cannot follow."""
@@ -523,7 +523,7 @@ def test_ls2_8_every_outbox_write_happens_while_the_lesson_lock_is_held(tmp_path
 
 
 def test_ls2_8_every_capture_of_a_lesson_paid_answer_happens_while_the_lesson_lock_is_held(tmp_path, monkeypatch):
-    """LS4, behavioural: each capture a lesson step commits (the opening's and a reply's teacher turns, a check's grade
+    """Behavioural: each capture a lesson step commits (the opening's and a reply's teacher turns, a check's grade
     and the teacher's turn after it) finds the lock file held. The captures are made through instances (dynamic
     dispatch), which is why the static walk names their constructors (``PRIMITIVES``) and this test watches them."""
 

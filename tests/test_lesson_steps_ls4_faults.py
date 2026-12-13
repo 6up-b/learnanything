@@ -1,5 +1,5 @@
-"""Lesson steps LS4-3 (spec_lesson_steps_background_v1 §8.1, §13.6): no receipt of a teacher or grader purpose is
-``completed`` without its restorable envelope, under a fault at every write.
+"""Lesson steps: no receipt of a teacher or grader purpose is ``completed`` without its restorable envelope, under a
+fault at every write.
 
 One paid step (a check's answer: the grader, then the teacher) is run once to count its writes; then, for each of
 those writes in turn, the step runs again on a fresh copy of the same lesson and the process "dies" at that write (a
@@ -105,7 +105,7 @@ def _violations(root: Path, lesson_id: str) -> list[str]:
             "SELECT cache_key, result_json FROM model_work_checkpoints")}
         turns = store.turns(connection, lesson_id)
     recorded = [turn["payload"].get("turn") for turn in turns if turn["action"] == TEACHER]
-    # Publication consumes the envelope in its own transaction (§8.1): a recorded turn is never still kept.
+    # Publication consumes the envelope in its own transaction: a recorded turn is never still kept.
     problems = [f"turn checkpoint {key}: its turn is recorded and the checkpoint is still kept"
                 for key, result in kept.items() if key.startswith(S.TURN_CHECKPOINT_PURPOSE) and result in recorded]
     for receipt in roots(repository):
@@ -160,7 +160,7 @@ def test_ls4_3_no_teacher_or_grader_receipt_completes_without_its_envelope_under
                 pass  # a later write failed under a handler that reports it; the state is still checked
         where = f"write {at} ({faults.statements[at - 1] if at <= len(faults.statements) else '?'})"
         failures.extend(f"{where}: {problem}" for problem in _violations(root, lesson.lesson_id))
-        # Each captured answer is resumed with no second request (review item 6).
+        # Each captured answer is resumed with no second request.
         kept = _kept(root)
         graded, taught, last = _resume(root, lesson.lesson_id, answer)
         if kept["grader"] and graded:

@@ -1,4 +1,4 @@
-"""RW4a: ask your library (spec_reader_workbench_v1 §7.3; G17).
+"""Ask your library.
 
 * Sources first: an ask returns verbatim passages grouped by source and role,
   never a tutor essay; nothing but retrieval runs until the learner asks for
@@ -16,7 +16,7 @@
 * The tutor answers only from the pinned passages (the reader context with a
   pinned-span provider): its context holds them and nothing else, and its
   citations stay inside them.
-* Every RW4a event is salience-only, refused as evidence and never recorded by
+* Every library-ask event is salience-only, refused as evidence and never recorded by
   the UI; the organizer's daily cap holds.
 """
 from __future__ import annotations
@@ -76,7 +76,7 @@ def test_an_ask_returns_passages_first_and_no_essay(library):
     assert manifest["policy"] == "reading" and manifest["caller"]["kind"] == "reader"
     assert manifest["caller"]["derived_from"] == "reader caller with no item bound"
     assert json.loads(row["organizer_json"]) == {"status": "not_run"}
-    # Each passage shown is an exposure (the sources spec's §5.4 rule 3 reads them).
+    # Each passage shown is an exposure (the sources service's exposure rule reads them).
     exposures = repository.source_exposure_events()
     shown = {(event["extraction_id"], event["span_id"]) for event in exposures if event.get("entity_id") == row["id"]}
     assert shown == {(hit["extractionId"], hit["spanId"]) for hit in result["hits"]}

@@ -212,7 +212,7 @@ def test_backups_the_snapshot_and_the_jsonl_keep_places_and_records_and_a_rebuil
     export_dataset(env.repository.sqlite_path, out)
     exported = [json.loads(line) for line in (out / "evidence_submissions.jsonl").read_text().splitlines()]
     assert [row["submission_key"] for row in exported] == ["sub_export"]
-    assert words in exported[0]["payload_json"]  # the learner's words travel in the dataset, as the owner allowed
+    assert words in exported[0]["payload_json"]  # the learner's words travel in the dataset: they are not private
     assert (out / "evidence_submission_help.jsonl").exists()
     copy = tmp_path / "backup.sqlite"
     backup_database(env.repository.sqlite_path, copy)

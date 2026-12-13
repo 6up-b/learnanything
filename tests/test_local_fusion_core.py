@@ -1,4 +1,4 @@
-"""Local contextual retrieval P1: the fusion core (learned weights, seeded priors, exploration band)."""
+"""Local contextual retrieval: the fusion core (learned weights, seeded priors, exploration band)."""
 from __future__ import annotations
 
 import numpy as np
@@ -42,7 +42,7 @@ def test_signals_move_the_learned_weights_toward_the_list_that_finds_what_is_cit
     assert set(fitted) == {"global", "tutor|lookup"}
     weights = fusion.learned_weights(fitted["tutor|lookup"], ["qwen", "voyage"])
     assert weights is not None and weights["voyage"] > weights["qwen"]
-    # Every prior names its basis (owner, 2026-10-24: no made-up constants).
+    # Every prior names its basis (no made-up constants).
     assert set(fitted["global"]["prior_basis"]) >= {"beta_mean", "covariance", "gamma_mean", "examination", "rrf_k"}
     assert fitted["global"]["rrf_k"] in {60.0 * m for m in fusion.RRF_K_GRID}
 
@@ -112,8 +112,8 @@ def _position_biased(queries: int, *, beta, gamma, rng) -> list[dict]:
 
 
 def test_the_fit_recovers_relevance_under_a_known_position_bias():
-    """Codex review F8: with examination 1/pos, the declared likelihood
-    ``e * sigma(x . beta + gamma)`` recovers beta and gamma; the old
+    """With examination 1/pos, the declared likelihood
+    ``e * sigma(x . beta + gamma)`` recovers beta and gamma; a
     1/e-weighted logistic fit, which learns position bias as relevance, does not."""
 
     beta, gamma = np.array([6.0, 2.0]), -1.0
@@ -137,7 +137,7 @@ def test_the_fit_recovers_relevance_under_a_known_position_bias():
 
 
 def test_the_selection_propensity_is_the_policys_joint_probability():
-    """Codex re-review F18: the probability logged for a query's selection is
+    """The probability logged for a query's selection is
     the JOINT probability that the resolver's policy, applied to a Thompson
     draw under the posterior's own covariance, selects exactly that set
     (forced fallback included), not a product of marginal ``P(beta > 0)``."""
