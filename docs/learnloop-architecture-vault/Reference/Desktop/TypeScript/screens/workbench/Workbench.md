@@ -226,7 +226,7 @@ The workflow note owns end-to-end sequencing; this module note describes only it
 - [apps/learnloop-tauri/src/screens/workbench/Workbench.test.tsx](../../../../../../../apps/learnloop-tauri/src/screens/workbench/Workbench.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 - [apps/learnloop-tauri/src/screens/workbench/RouteExample.test.tsx](../../../../../../../apps/learnloop-tauri/src/screens/workbench/RouteExample.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
 - [apps/learnloop-tauri/src/screens/workbench/HelpLadder.test.tsx](../../../../../../../apps/learnloop-tauri/src/screens/workbench/HelpLadder.test.tsx) — vitest test: imports and executes this module under jsdom (`npm test`).
-- [tests/test_owner_capture_1025.py](../../../../../../../tests/test_owner_capture_1025.py) — cross-boundary name contract: references uniquely owned exported name `Workbench`; it does **not** directly execute this source module.
+- [tests/test_field_workbench_signals.py](../../../../../../../tests/test_field_workbench_signals.py) — cross-boundary name contract: references uniquely owned exported name `Workbench`; it does **not** directly execute this source module.
 
 ## Modification guidance
 
