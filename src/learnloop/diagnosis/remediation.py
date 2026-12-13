@@ -8,6 +8,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from learnloop.algorithm_versions import untaken_episode_end_on
+from learnloop.attempts import check_end_records as CE
 from learnloop.clock import Clock, SystemClock, parse_utc
 from learnloop.db.repositories import Repository
 from learnloop.db.stores import intent_reads
@@ -1490,8 +1491,6 @@ def _record_certification_withdrawal(repository: Repository, task: Mapping[str, 
                                      decision: Mapping[str, Any] | None) -> None:
     """The decision a certification probe's withdrawal acted on, as a record (``attempts.check_end_records``), in the
     withdrawal's transaction: its expiry alone cannot be told apart from an ordinary one. Never raises."""
-
-    from learnloop.attempts import check_end_records as CE
 
     common: dict[str, Any] = {
         "task_id": task.get("id"), "task_kind": task.get("kind"), "item_id": task.get("selected_item_id"),
