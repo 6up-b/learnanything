@@ -129,8 +129,10 @@ Against each item of §9 Stage 1:
   `practiceItemId`, optional `sessionId`), both through `learnloop_sidecar/lesson_reply_line.py`. Excluded screens:
   an assessment hold (exam items, a lesson's delayed check), teach-back, the day's randomized check (`noHelp`), a cold
   Check once, an open cold follow-up; and no line at all while an inline check is open (the goal lens may hold the
-  lesson; review finding 9). Diagnostic short checks and a lesson's quick questions are served by other doors, which
-  carry no line.
+  lesson; review finding 9). A lesson's quick questions are served by another door, which carries no line.
+  (Corrected in Stage 2: this record first said diagnostic short checks are too. On the desktop a short check is
+  served through this same `get_practice_item`, beside `get_probe_contract`; Stage 2's review round added a read-only
+  diagnostic exclusion to the serve and the re-read, `lesson_reply_line.diagnostic_presentation`.)
 - **The reworded server sentences**: `intent.checks.LESSON_REPLY_PRACTICE_BANNER` replaces `PRACTICE_BANNER` on the
   serve, and `queue.LESSON_REPLY_WITHDRAWN_MESSAGE` replaces the withdrawn cold follow-up's "you've seen this answer"
   message, both chosen by the serve's shell (`practice._say_lesson_reply`) only when the line is true; `decide` is

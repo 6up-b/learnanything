@@ -24,7 +24,7 @@ held lesson. All client copy is in `apps/learnloop-tauri/src/copy/lessonReplies.
 - **The re-read** (`app/useReadAgainOnReturn.ts`, new): Today reads `lesson.open_lessons` on mount, again when the
   lesson over it closes, and again when the window comes back to the foreground (`focus`, or `visibilitychange` to
   visible); nothing is read while a lesson is open over the screen; only the latest read is applied; a failed read keeps
-  what is on screen. `lessonOpen` (`lessonEntry !== null` in `App.tsx`) now reaches `TodayScreen` →
+  what is on screen (the review round changed this: claims are held back until a read succeeds, see its section). `lessonOpen` (`lessonEntry !== null` in `App.tsx`) now reaches `TodayScreen` →
   `ContinueLessonCard` and `PracticeScreen`; `TodayPlace` already had it.
 - **Waiting for the last intervals (§3.6), and how.** The overlay's close unmounts `LessonScreen`; `LessonView`'s
   activity effect cleanup calls `tracker.stop()`, which issues the screen's last intervals synchronously, or, when a
@@ -114,27 +114,88 @@ or pin was written.
 - The phone (Stage 3), the counters (Stage 4). Through the shared `helpCountLines`, the phone's feedback will say the
   lesson line as soon as its bundle carries `lessonReplyPrimed` (§5.5 wants that); its own `AutoPrimedNote`-like
   surfaces were not looked at.
-- **A reworded banner can go stale on a re-read.** When the serve reworded the Check once banner and a later re-read
-  says false (the learner has since had the lesson on screen), the banner keeps "a new lesson reply covers this": the
-  re-read returns only the flag, and the client cannot restore the server's original sentence. The consequence it
-  states (practice, your check comes back later) stays true; only "new" goes stale, until the next serve. Fixing it
-  needs the re-read to return the banner (a backend change).
+- ~~A reworded banner can go stale on a re-read.~~ Fixed in the review round: the re-read now returns the banner
+  worded for its answer (below).
 - A desk lesson window closing does not flip `lessonOpen`; Today and practice are not on screen with the desks, and the
   window's return still reads.
 
 ## Found in Stage 1 or the design
 
-- **Stage 1 defect (not fixed here: backend behaviour).** On the desktop a diagnostic short check is served through
-  `get_practice_item` with a session (and `get_probe_contract` beside it), not by another door. `_say_lesson_reply`
-  never looks at the probe contract, so such a serve can carry `lessonReplyLine: true` (and reword its Check once
-  banner, though the screen shows the probe's own view instead). Stage 1's record says "Diagnostic short checks and a
-  lesson's quick questions are served by other doors, which carry no line"; for the desktop's short checks that is not
-  so. The desktop hides the line itself until the probe contract has loaded and when it is active; the re-read RPC has
-  the same gap; the phone (Stage 3) should guard the same way or the server should exclude an active probe
-  presentation.
+- **Stage 1's "other doors" sentence was wrong, but the consequence I reported was overstated.** On the desktop a
+  diagnostic short check is served through `get_practice_item` with a session (beside `get_probe_contract`), not by
+  another door, and neither line path looked at it. But every probe commit and serve passes the one eligibility
+  decision for a probe, which refuses an item whose answer a submit would count as shown, and a lesson reply that alone
+  makes the answer practice is such a reveal: the probe contract then ends the presentation unshown
+  (`probe_item_answer_shown`) and the item is ordinary practice. So no short check was ever actually served with a true
+  line (checked on a real combined serve in the review round). The exclusion was added anyway, read only, as a guard
+  (below), and Stage 1's record is corrected.
 - §3.6's "through the desktop's query cache" is not how either Today surface reads lessons; replaced as above.
 - §9 names only `ContinueLessonCard`; the simple shell's Today (`TodayPlace`'s `OpenLessons`) lists open lessons too and
   got the same row.
 - §5.2's "where today's server sentence says you've seen this answer… otherwise a quiet line" leaves the client to tell
   which; the rule used here is above (a shown intent banner with the flag true is the reworded one), and it depends on
   the server never pairing `lessonReplyLine: true` with a non-reworded banner, true at this tip.
+
+## What the adversarial review changed (one fix round)
+
+The review of `01cd3ec432..47a09dd61c` ("land after fixes") gave six findings. Each was checked in the code first;
+all were right, with one correction to finding 4's consequence (above and in 4 below). Backend changes were allowed
+for findings 1 and 4 only.
+
+1. **The re-read refreshes the banner with the flag.** `practice.lesson_reply_line` now returns
+   `{lessonReplyLine, practiceBanner, withdrawnMessage, readFailed}`. `practiceBanner` is the Check once made practice
+   banner worded for the answer now (null when the item is not one now); `withdrawnMessage` is what a cold follow-up
+   withdrawn because its answer was shown says now (the client uses it only where its serve said so; the desktop never
+   shows that message, so it is carried for the phone). Both come from one wording function shared with the serve's
+   shell, `lesson_reply_line.worded`, which goes both ways (the original withdrawal sentence is now the named constant
+   `serve_eligibility.COLD_CHECK_ANSWER_SHOWN_MESSAGE`, bytes unchanged). The screen
+   (`app/lessonReplyView.ts`, pure) changes banner and line together: a reply no longer new takes the cause back to
+   "you've seen this answer", a reply that became new rewords it, and a reworded banner whose item is no longer a Check
+   once loses its cause. The consequence text is kept throughout; while unknown, a banner that names the reply shows
+   only its consequence (`PRACTICE_CONSEQUENCE_ONLY`, client copy). Not on the phone allowlist.
+2. **Unknown state.** `useReadAgainOnReturn` returns `unknown`: true from a return (or a lesson opening) until a read
+   succeeds, and after a failed read (a transport failure, or `readFailed` from the server). Meanwhile Today says only
+   Continue (rows, titles and Close it stay) and the practice screen shows no quiet line and no reworded cause. The
+   comments that described only a first failure are fixed. Residual: the server's own inner reads
+   (`covered_by_new_replies`, `sufficient_alone`) still swallow their failures into "no line" (Stage 1's fail-closed
+   choice); only failures in the re-read handler's own reads are reported as `readFailed`.
+3. **Results are scoped.** An outstanding read's answer is dropped when a newer serve arrives (`generation`, the
+   practice screen's item), a lesson opens, the read stops applying, or the screen unmounts. StrictMode's double mount is
+   safe (the first read is dropped, the second applies).
+4. **Diagnostic exclusion, read only.** `lesson_reply_line.diagnostic_presentation` (used by the serve's enrichment and
+   the re-read through `excluded(..., diagnostic=...)`) follows the probe contract's first steps without its effects: a
+   diagnosis in progress that placement does not ignore; a committed presentation for this open decides (this item's:
+   a short check; another item's or session's: ordinary); with none, a router-owned episode serves only its pin,
+   otherwise the legacy commit-on-open route may commit one; and last, the probe eligibility decision must admit a probe.
+   The re-read never calls `get_probe_contract`. Because that eligibility decision refuses a probe on an item a lesson
+   reply alone makes practice, this never removes a true line today; it guards against a future route. A first,
+   conservative version without the eligibility step wrongly hid a true line on an ordinary item whose topic had a
+   diagnosis in progress (found by the new test). The source-string test is replaced by
+   `test_a_short_check_served_through_the_desktops_item_serve_gets_no_line_and_no_reworded_banner` (a real serve +
+   probe contract + re-read, both before and after a commit, counting probe-contract calls from the re-read).
+5. **One coalesced refresh.** Every return (close, focus, visibility) goes through one refresh: it waits for closed
+   screens' last intervals, then reads; returns during the wait are covered by that read (focus + visibility = one
+   read; a focus during the wait does not read early); a return while the read is on its way gets one more read after it.
+   The wait now also ends when another vault is loaded (`onVaultActive`); otherwise its only bound is the desktop's
+   request timeout (`LEARNLOOP_SIDECAR_TIMEOUT_SECS`, default 960 s), during which the label is simply held back. No
+   hand-set constant was added.
+6. **Tests.** New `app/useReadAgainOnReturn.test.tsx`: the close wait through a real React unmount (a stand-in that
+   stops its tracker in its effect cleanup, as `LessonView` does; fails with the wait removed), one read for focus +
+   visibility, a focus during the wait, a trailing read, unknown through a failed latest read, and stale answers
+   dropped on a newer serve, a lesson opening, the read no longer applying and unmount. `ContinueLessonCard.newReply`:
+   the close test now unmounts a stand-in lesson screen in the same tree; held-back claims during and after a failed
+   refresh; the trailing read. `PracticeScreen.lessonReply`: banner refresh both ways, a reworded banner losing its
+   cause, the consequence-only banner while a read is on its way, held-back line through failures and `readFailed`, and
+   a newer serve (an in-place re-serve after a card change) dropping an outstanding re-read (fails without the
+   generation). `FeedbackScreen.helpReveals`: the classic screen's replacement. Phone
+   `Feedback.helpReveals`: the lesson line rendered on the phone through the shared module (phone deps installed with
+   `npm ci` in the worktree). `lessonActivity`: the wait ends on another vault's load. Backend: the combined serve test
+   above, the re-read banner both ways (writes nothing apart from the test's own interval), the shared wording both
+   ways. The `api/client.ts` doc comment that had slid onto the new method is back on `practiceAsPrinted`.
+
+Runs after the round: desktop vitest, the same 80 related files plus the new hook test: 1,404 passed; phone
+`src/practice/*.test.tsx`: 162 passed; `npm run typecheck` clean on both apps. Backend: `test_lesson_reply_priming.py`,
+`test_lesson_replies.py`, both lesson-step censuses, the check-door censuses and `test_desktop_rpc_contract.py`: 96
+passed; `test_architecture.py`, `test_serve_eligibility.py`, `test_serve_eligibility_review.py`,
+`test_intent_fix_round4.py`, `test_mobile_phone_contract.py`: 535 passed; `ruff` clean; `lint-imports` 56 kept. No
+snapshot, golden or pin was written.
