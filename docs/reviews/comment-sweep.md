@@ -4441,3 +4441,254 @@ All 249 files of `~/.cache/learnloop-csweep/x/order.list` are handled; the last 
 `c128056b13`, then this record. No vault note was regenerated (the landing does that). The tooling (`commit.sh` with
 `BASE=1d282203cc`, `show.py`, `tally.py`, `kept.py`, `strscan*.py`, `chk.sh`, the edit scripts under `specs/`,
 `runseq.sh`, the run lists and logs, `unedited.list`, `newflag.out`) is in `~/.cache/learnloop-csweep/x/`.
+
+## Wave Z
+
+Scope: the next batch of `test_*.py` files, at base `1d282203cc` (origin/main; the branch is stacked on wave X's
+record, `d52551905f`, and none of these files changed in between), in the order of
+`~/.cache/learnloop-csweep/z/order.list`: from `tests/test_residual_diagnostics.py` to
+`tests/test_source_retrieval_rereview_cost.py` (245 files, every one read; 208 edited). The method, the proofs and
+the decisions are waves O's, P's, T's, V's, W's and X's (tooling copied to `~/.cache/learnloop-csweep/z/`, base
+`1d282203cc`): no name changed (files, functions, fixtures, classes, markers and parametrize ids keep their stage
+ids: `test_ro0_codex_review.py`, `test_ro5_landing.py`, `test_rw2c_fix_round2.py`, `test_rw7b_fix_round2.py`,
+`test_sketch_sandbox_review.py`, `test_router_g4_restraint.py`, `test_f1_...`, `test_r5_3_...`, the `ro4`/`ro5`
+ids), and no string literal that is data changed.
+
+### What was checked before editing
+
+`show.py` flagged 28 of the 245 files for `__file__`, `getsource`, `__doc__`, `BaseModel` or `model_json_schema`.
+Every hit reads `src/`, `migrations/`, `fixtures/`, the desktop's corpora under `apps/`, a pin or golden file beside
+the test (`reveal_read_identity_pins.json`, `sidecar_serializer_snapshot.json`, the roles switch-off goldens), or a
+base tree extracted with `git archive` (`test_rw2c_fix_round2.py`, `test_rw2c_switch_off.py`, the roles switch-off
+tests); none reads a test file's docstring or comment. `test_reveal_read_identity.py` has a capture entry point
+that reads no `__doc__`. Two tests copy a helper script into a base tree and run it (`tests/rw2c_base_sequence.py`,
+`tests/rw2c_state_parity.py`); neither helper is in this wave. Across `tests/` and `scripts/` the readers of test
+files are the ones waves T to X listed: `test_notes_never_read.py` (greps for `install_fake_tend` and
+`LEARNLOOP_NOTES_TEND`, which no rewrite names), `test_architecture.py` (the retired codex and services packages'
+dotted names, which no rewrite writes), `test_public_tip_guards.py` (windows of the replaced transcript, which no
+rewrite quotes), `test_test_layout.py` and `scripts/affected_tests.py` (imports), `test_sqlite_file_copies.py`
+(copy calls in code lines) and `scripts/refactor_measures.py` (monkeypatch code lines in four test files, none in
+this wave). The helper modules that name a wave Z file (`tests/ro*_helpers.py`, `tests/rw*_helpers.py`,
+`tests/sidecar_*_helpers.py`, `test_affected_tests.py`) name it in prose or an import only.
+
+### Files touched
+
+At the base, by the tally's rule (`tally.py` with `BASE=1d282203cc`):
+
+| Group (commit) | Files | Edited | Flagged blocks | Rewritten or deleted | Kept |
+|---|---|---|---|---|---|
+| `test_residual_diagnostics` to `test_ro4_trace_report` (`ee1b7b1858`) | 50 | 41 | 181 | 137 | 44 |
+| `test_ro4_traces_migration` to `test_router_failure_records` (`e602fd5323`) | 50 | 48 | 295 | 236 | 59 |
+| `test_router_g1_feasibility` to `test_scheduler_requested_floor` (`73e625e1fd`) | 50 | 47 | 290 | 206 | 84 |
+| `test_scoreboard` to `test_sidecar_registry` (`c49adcfbbf`) | 50 | 37 | 212 | 153 | 59 |
+| `test_sidecar_remediation_surfaces` to `test_source_retrieval_rereview_cost` (`ce7894a5ac`) | 45 | 35 | 175 | 144 | 31 |
+| all | 245 | 208 | 1,153 | 876 | 277 |
+
+Of the 277 kept blocks, 57 are `# noqa` directives. No block was deleted outright: every one held a reason beside
+its id. The 37 files read and not edited are listed in `~/.cache/learnloop-csweep/z/unedited.list`: 21 had no
+flagged block, and the rest hold only directives, version tags, the predecessor and successor, "Codex" as a
+provider, "review" as an FSRS review or a held-for-review grade, "follow-up" as the product's word, or "today's" as
+the current day.
+
+### Kinds of rewrite
+
+- The review-regression files (`test_ro0_codex_review.py`, `test_ro0_codex_verify.py`, `test_ro4_codex_review.py`,
+  `test_ro5_codex_review.py`, `test_ro5_codex_rereview.py`, `test_ro5_landing.py`, `test_ro6_codex_review.py`,
+  `test_ro6_codex_rereview.py`, `test_ro6_landing.py`, the `test_rofu_*.py` follow-up files, `test_rospeed*.py`,
+  `test_rw2c_fix_round2.py`, `test_rw2c_fix_round3.py`, `test_rw7b_codex_review_fixes.py`,
+  `test_rw7b_fix_round2.py`, `test_serve_eligibility_review.py`, `test_section_coverage_review.py`,
+  `test_secondary_attach.py`, `test_session_ownership.py`, `test_sketch_*.py`, `test_source_retrieval_guards.py`,
+  `test_source_retrieval_rereview_cost.py`, `test_source_exercise_*.py`, `test_source_first_needs.py`,
+  `test_router_*`) lose the finding ids (`F1`-`F20`, `N1`-`N3`, `M1`, `L4`-`L8`, `A1`-`A5`, `V1`), the severities
+  ("(High)", "(Medium)", "one Medium and four Low"), the landing rulings (`R1`-`R14` of the router objective's
+  stages and its follow-up batch), the re-review, final-verify, scoped-verify and fix-round labels, the Codex job
+  ids, the orchestrator's decisions and the reviewer names (Codex as reviewer, Astra, Sol). Each docstring keeps
+  the defect it guards against, as "The defect:" or "The reproduction:" where the text was a past-tense account,
+  and "Before the fix" where a number before and after is the point. Bare-id banners (`# -- F1 ---`,
+  `# -- R2 (F11) ---`, `# -- Codex review F1, F6, F8 ---`, `# -- G1 / G2 / G9 ---`) gain the name of what their
+  section tests ("a slow LLM never suppresses the numeric answer", "the return slope's integration adapts to the
+  posterior", "an inserted follow-up's answer, displacement, kept room", "feasibility, irreversible blocks, learner
+  picks"). A banner keeps its width.
+- Stage ids name the feature: RO0 (the router objective's receipts; the receipt rows keep their numbers, which the
+  report's row keys use: `1_disclosure_state` to `12_trajectory`), RO1 (availability, the availability tag
+  mvp-0.46), RO2 (the history forecaster; its rungs `H0`-`H3` are the code's), RO4 (the router objective, its value
+  estimator), RO5 (the randomized checks, the stop coin and its return model), RO6 (the learned tail), the
+  follow-up batch's rulings by their switches (the consistent review draw, the monotone combiner, the AD link, the
+  latent start, the stable logit), RW2c (the workbench's help outcomes, worked examples, compared methods and drawn
+  passages), RW2d (the workbench's signals), RW3b (discovered cues), RW4a/RW4b/RW4d/RW4e (the library ask, the
+  library's exercises, syntopic reading, role proposals), RW5c (checked labels), RW5d P2 (show-me figures' sketch
+  tier), RW7a/RW7b (reading paths), C0a (the curriculum's section coverage), CA2/CA3/CA4 (the Ask panel, the
+  compare scope and by-point switches), T1 (the plan-first transport), T6 (source retrieval), S5 (retrieval
+  interventions, as `retrieval_intervention_outcomes` holds them), SG1/SG2 (slip or gap's sensor and value), TE1,
+  TE3a, TE8a (the teacher), mobile PR-1 and PR-4 (the phone host's secondary attach, session ownership), FG1 (the
+  follow-up workflow), refactor B2 and B6 (a router failure's and the slate's decision records, beside ADR-017),
+  ING M3-M8, KM3b, KM4, P0.3, P0.5, P2, P3, "slice 2", "Slice 2 T6", "Stage 7" (a planted-truth simulation),
+  checkpoint 3 and 4.
+- Spec, plan and design sections went (`spec_router_objective_v1` §4 to §10, `spec_reader_workbench_v1`,
+  `spec_mobile_tailnet_v1`, `spec_source_ingestion_v2` §1 to §15 and its "§14 rows", `spec_probe_eig_redesign.md`,
+  `spec_slip_vs_gap_v1.md`, `spec_deliverable_curriculum_v1`, `spec_irt_difficulty.md` §12, "Meas §3.A6", "plan §9
+  R2a, item 3", "implementation_plan_v1.md items 4.1/4.3/4.4", "design §C.3", "regression test 37"), as did gate
+  ids outside the pre-registered simulations (`G1`-`G9` of the router, `G5`, `G10`, `G12`, `G20`, `G22`-`G25`,
+  `G45`, `G47`, `G-C1`, `G-SM9` to `G-SM19`, `G-AD3-13`), now stated as the guarantees ("no leakage", "replay",
+  "learner picks", "the kill switch"), UX and plan ids (`U-021`, `U-022`, `U-025`, `U-033`, `Q1`, `Q7`, `Q33`,
+  `D11`, `D12`, `D2`, "owner Q7"), audit ids ("Audit L9", "Audit L6/D10", "the map's S1"-"S15", "UX audit F32") and
+  dated owner decisions.
+- Examples:
+  - `test_ro6_landing.py`: "Router objective RO6's landing onto main: the orchestrator's rulings, each reproduced by
+    a test (Codex's final verify, job 20261105-152054-h2C3A5, for R1-R3; ...)" is "Router objective, the learned
+    tail's estimator and serving rules: each reproduced by a test that fails on the source before its fix"; its
+    bullets "**R1** (F1 reopened)", "**R2** (F8)", "**R3** (F9)", "**R4**" are "**Missing terms**", "**The
+    objective's hash**", "**Off the serving path**", "**Intent to treat**".
+  - `test_rofu_ad_latent.py`: "The follow-up batch's landing ruling R10: ... R9 first took the point inverse
+    ``F⁻¹(p̄)`` and then added the decision's variance when drawing ``η``, applying the uncertainty twice (Codex's
+    N1). Now the rollouts read ..." is "Taking the point inverse ``F⁻¹(p̄)`` and then adding the decision's variance
+    when drawing ``η`` would apply the uncertainty twice. So the rollouts read ...".
+  - `test_sg_slip_vs_gap.py`: the owner's quoted words and date ("cold_failing can be from 1 severe bayesian
+    surprise ..." (owner, Nov 9)) are the rule: "A cold failure can come from one severe surprise, from two mild
+    ones, or from none, when the misses were trivial arithmetic: the router, diagnosis and teacher decide which
+    through the algorithm, not a fixed rule."
+  - `test_router_r2a_landing.py`: "R2a was built before exam protection landed, so its learner-state card read
+    main's corpus predicate ..." is "A learner-state card that matched only an item's provenance refs by extraction
+    and span id would miss exam material."
+  - `test_source_append.py`: "Plan item 5.4 / Meas D2 moved the *mint* gate upstream ... D2 also says Phase D's
+    review loop is "otherwise unchanged", and it is — §14's near-duplicate doctor ..." is "The *mint* gate runs on
+    the append path too ... ("alias-not-mint"). The review loop is otherwise unchanged: the near-duplicate doctor
+    ...", and the later "D2" and "§14" are "alias-not-mint" and "the doctor".
+  - `test_rw2c_fix_round3.py`: "Reader workbench RW2c, fix round 3 (orchestrator verify of a1027ed04): one Medium and
+    four Low." with items `M1.`, `L4.`, `L8.`, `L6.` is "The Reader workbench's worked examples and compared methods:
+    four rules." with bullets; the banner "M1: the reviewer's probe" is "a reworded valid step is no progress".
+  - `test_ro0_codex_verify.py`: "RO0's Codex verify (job ...) reopened F1 and F7; the landing's rulings R1 and R2
+    fix them." is "Two rules for the router objective's receipts, each with the reproduction it answers."; the
+    rules keep their labels `R1` and `R2`, which the docstring defines and the section banners use.
+- Comments naming the owner's vaults, books, machine or checkout say "a vault", "real working vaults" or "a
+  checkout": `test_rofu_speed.py` and `test_rospeed_ad_link.py` ("arxiv_v2's 22 topics", "the arxiv_v2-shaped
+  decision"), `test_router_r2a_serving.py` and `test_router_r2b_serving.py` ("the owner's working vaults"),
+  `test_retired_config_identities.py` ("The owner's vaults set none of them"), `test_rw5c_plain_words.py` ("the
+  owner's books"), `test_s0_landing.py` ("The owner's checkout holds a cloned repository").
+
+### Stale claims fixed
+
+- The successor tests' "RO5 (mvp-0.48), RO6 (mvp-0.49), the follow-up batch (mvp-0.50) and teacher TE2 (mvp-0.51)
+  landed after it and keep it" (`test_ro1_successor.py`, `test_ro4_successor.py`, `test_ro5_successor.py`,
+  `test_ro6_successor.py`, `test_rofu_successor.py`, `test_sg_successor.py`, `test_section_end.py`) now count the
+  later tags, read from the assertion beside each (`SUCCESSOR_CHAIN[-42]` is "Forty-one later tags follow it in the
+  chain, up to the latest").
+- `test_route_rules_in_grader.py`: "router R2a's staged frame (mvp-0.23, the latest)", beside an assertion that the
+  latest is mvp-0.87, is "Every later tag, from value-of-information stopping (mvp-0.21) on".
+- `test_serve_eligibility_review.py`: "A new vault starts at the latest successor (mvp-0.40 since curriculum C1, ...
+  the intent successor mvp-0.29)", beside `== "mvp-0.87"`, is "A new vault starts at the latest successor".
+- `test_rw2d_receipts_migration.py`: "Reader CA2's 221 adds earlier_opened_at" is "223 adds earlier_opened_at"
+  (`migrations/223_workbench_earlier_opened.sql`; 221 is the learner-claim application point).
+- `test_rw5c_migration.py`: "The head fixture is at 240" is "past 238", as the test's name says.
+- `test_session_ownership.py`: "The phone host does not exist yet (M2), so the other device here is a second
+  ``Repository`` acting as one" is "The other device here is a second ``Repository`` acting as the phone host".
+- `test_scoreboard.py`: "Migration 130's writer only became reachable when Stage 2.1 landed a probe-candidate
+  producer, so current vaults have no rows at all" is "Migration 130's writer is reachable only through a
+  probe-candidate producer, so a vault can have no rows at all".
+- `test_scheduler_probe_eig.py` and `test_sidecar_contract.py`: "until D7 removes that switch" and "goes with them
+  in D7" are "while that switch exists" and "this goes when those switches do".
+
+### What was kept, and why
+
+- `# noqa` directives (57 blocks).
+- Names the code uses: the router's `R1`, `R2a`, `R2b`, `R2c` and `DL1` (the CLI's help text says "daily-loop
+  DL1"), the history rungs `H0`-`H3` (`history_card.RUNGS`, `H3_permuted`), the receipt rows' numbers (the report's
+  row keys), `PF-c`, the data-capture label `A5`, "the landing code" in the router speed files (the tests'
+  `_landing_code` and `landing=`), "main" and "the branch" in `test_rospeed2_connections.py` (`_MAIN_SWITCHES`,
+  `mains()`, `branch=`), `Tier 1`, `RO0_ADDED_OBJECTS` and the other added-object sets.
+- Ledger rows, checked against `docs/reviews/refactor-bug-ledger.md`: `D-9`, `D-39`, `G2-R33`, `H3-R24`, `H3-R25`,
+  `H3-R28`, `FR3-11`, `UX-166` (a "UX journey audit part 4, UX-166 (returner-r4 #97)" is "UX-166").
+- Record pointers under `docs/reviews/` with their sections (`arcC-review-fixes.md` §3, `router-ro0-codex-review.md`
+  "Codex verify", `router-ro5.md` "Landing onto main", `router-r2bc.md` "Landing onto main",
+  `router-followups-nov5.md` item 7, `refactor-k9.0.md` §2.1 and §3(c), `refactor-k9.0b.md`,
+  `algorithm-mvp-0.63.md`, `algorithm-mvp-0.85.md`, `reader-rw6b-p2-digest-card.md`,
+  `serve-eligibility-decision*.md`, `test-thread-leak-codex-review.md`,
+  `curriculum-c0a-section-coverage-codex-review.md`) and the commits a golden, a copied base or a reproduction
+  stands at (`88607cb3fe`, `b4c8fbad98`, `a12ba5ba9`, `7e7bdff1b`, `8a19c2698b`, `516db1d862`, `e9ceaf8d44`,
+  `5919b5a08c`, `059cc15325`, `5f02be6eb2`, `02a3ee8563`).
+- Version tags, the predecessor and successor, migration numbers, ADR-017 and ADR-019, the vault's owner (the owner
+  marks held-out material, sets a switch, runs a harvest; `owner_device_id`), "Codex" as a provider or transport,
+  "review" as an FSRS review or a grade held for review, and "no longer" for a state change inside a test.
+
+### Where I was unsure
+
+- `test_rospeed2_section_map.py:680`: "(Codex deactivated its LO; the operation's projected vault shares the
+  references, not the status)" is "(not its LO deactivated: ...)", read as why the test drops the citation instead
+  of deactivating the LO.
+- `test_section_question_parts.py:384`: "The section job of before" is "The whole section's job" (the comparison
+  runs `jobs_for` on an identical vault).
+- `test_source_first_needs.py:224`: "F15: the need step used to inject the arm and the valuer itself" is "The need
+  step does not inject the arm and the valuer itself, so each switch reaches it", read from the test's name
+  (`test_a_phase_switch_turns_the_need_step_off`).
+- `test_scoreboard.py:77`, `:554` and `test_sidecar_adjudication.py:226`: "A6" is read as the diagnosis disposition
+  lifecycle ("the disposition lifecycle", "the lifecycle"), from the `misconception_disposition_events` it names.
+- `test_ro4_trace_report.py:156`: "κ0's fallback to the tail's average marginal gain stands until RO5" is "κ0 can
+  fall back to the tail's average marginal gain" (the report counts the posterior's days apart).
+- `test_rw1a_composition.py`: "the T6 follow-up's policy" is "the source retrieval's policy" (wave X's reading of
+  T6).
+- `test_sketch_service.py:7`, `:130`: "RW5b's byte for byte" and "P1's prompt ... the same reuse key as before P2"
+  are "the sketch-free panel's" and "the sketch-free prompt ... the reuse key a vault without sketches has".
+- `test_section_coverage_review.py:2`: "(F8 is in test_section_coverage_rpcs.py)" is "(one more is in ...)".
+- Left as they were, their meaning not shown in the file: `test_router_r1_composition.py:114` ("L3:"),
+  `test_sidecar_contract.py:2644` ("# F2 label"), `test_route_rules_in_grader.py:14` ("(P1)"),
+  `test_scoreboard.py:907` ("C1's revert criterion"), `test_sidecar_trace_and_clarification.py:11` ("rule 4"),
+  `test_router_r2bc_landing.py:105` ("at B") and `test_sidecar_contract.py:52` ("the current P0 namespace").
+
+### Data strings left for the follow-up
+
+- `test_ro0_codex_verify.py:66`: the trigger's message "an RO0 column in the insert"; `:292`: the assertion message
+  "a new writer must follow R1 and join the store-level tests above".
+- `test_ro1_availability_reads.py:222`, `:226`: two reasons in `OCCURRENCE_TIME_READS`, "review round 3 (FR3-1):
+  ..." and "router objective RO4 (§8.6): ... (RO0's clock, ...)".
+- `test_ro2_ad_raw_document_reads.py:63`: the reason "RO4's reading LOs with adaptive_difficulty.enabled false".
+- `test_ro2_history_resolve.py:401`: the printed label "RO2 serve cost: freeze ".
+- `test_rw4d_rw3b_composition.py:159`: the assertion message "cues could surface a passage RW4d withholds: ".
+- `test_router_offer_log.py:490` ("router R1") and `test_router_presentations.py:93` ("R1 logs every plan block
+  decision"): the router's name; harmless.
+- The test names, file names and parametrize ids that carry stage, finding and round ids (listed above): node ids,
+  kept.
+
+### Proof and tests
+
+Proof (`python3 proof.py 1d282203cc` over every file changed since wave X's record, after the last group's commit):
+
+    proof: 208/208 files comment/docstring-only vs 1d282203cc
+
+The only files changed since `d52551905f` are those 208 `test_*.py` files, all from the order list; `ruff check` on
+each commit's files: "All checks passed!" (`commit.sh`). Each added line was checked for the 120-character limit
+and for a closing-quote line added or removed (`chk.sh`); a few banners keep their earlier width of 121 or 122. The
+edits were exact replacements (`specs/s01.py` to `specs/s19.py`), read back after each batch, and long paragraphs
+were rewrapped by `specs/para.py`, which finds the paragraph around a line (bounded by blank lines, bullets,
+quotes and code) and refuses a code line. Slips caught before a commit: a replacement that left a lone "." line in
+a `test_ro2_history_protection.py` docstring (joined back); a banner edit in `test_section_coverage_review.py` that
+removed "protection" with "F1: " (restored); `test_rospeed2_connections.py`'s replacement that joined two docstring
+lines into one of 200 characters (rewrapped); a wrong sentence in `test_router_failure_records.py` ("without the
+record the crash left no record") reworded. No reflow joined a closing quote or a code line, and no code or data
+string changed (the proof held each time).
+
+Tests: the edited files themselves, at most 20 per run, `-n 2`, `-m "not arc_close"`, in a 4 GB scope
+(`MemoryMax=4G`, `MemorySwapMax=1G`), one run at a time (`runseq.sh`), on committed code with no edit to a file in a
+running selection; then the tests that read test files' text or imports together, and `test_architecture.py`,
+`test_identity_pins.py` and `test_lesson_steps_ls2_census.py` alone.
+
+- group 1 (41 files): "259 passed in 29.93s"; "207 passed in 65.60s"; "7 passed in 13.07s";
+- group 2 (48): "203 passed in 120.12s"; "180 passed, 1 skipped in 131.83s"; "154 passed in 58.79s";
+- group 3 (47): "219 passed, 6 skipped in 38.38s"; "872 passed in 63.37s"; "9136 passed in 21.15s" (the salience
+  firewall's parametrized kinds);
+- group 4 (37): "756 passed in 125.79s"; "192 passed, 5 skipped in 22.77s";
+- group 5 (35): "275 passed in 69.63s"; "165 passed in 16.57s";
+- the tests that read test files' text or imports (`test_test_layout.py`, `test_notes_never_read.py`,
+  `test_sqlite_file_copies.py`, `test_structure_ratchets.py`, `test_public_tip_guards.py`, `test_affected_tests.py`,
+  `test_cli_help_snapshot.py`, `test_protection_surface_sets.py`): "179 passed in 79.92s"; `test_architecture.py`
+  alone: "18 passed in 28.44s"; `test_identity_pins.py` alone: "376 passed in 17.65s";
+  `test_lesson_steps_ls2_census.py` alone: "9 passed in 24.82s";
+- in all, 13,207 passed, 12 skipped, nothing failed.
+
+### Where wave Z stopped
+
+All 245 files of `~/.cache/learnloop-csweep/z/order.list` are handled; the last is
+`tests/test_source_retrieval_rereview_cost.py`. Commits: `ee1b7b1858`, `e602fd5323`, `73e625e1fd`, `c49adcfbbf`,
+`ce7894a5ac`, then this record. No vault note was regenerated (the landing does that). The tooling (`commit.sh`
+with `BASE=1d282203cc`, `show.py`, `tally.py`, `kept.py`, `strscan*.py`, `chk.sh`, the edit scripts and
+`para.py` under `specs/`, `runseq.sh`, the run lists and logs, `unedited.list`, `kept.out`, `strscan.out`) is in
+`~/.cache/learnloop-csweep/z/`.
