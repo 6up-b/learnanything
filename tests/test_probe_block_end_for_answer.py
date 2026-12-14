@@ -14,10 +14,13 @@ import json
 import re
 import sqlite3
 import threading
+from contextlib import contextmanager
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
+from learnloop import ids
 from learnloop.algorithm_versions import LATEST_ALGORITHM_VERSION
 from learnloop.attempts.attempts import ApplyAttemptInput, AttemptDraft, apply_attempt
 from learnloop.db.repositories import Repository
@@ -38,7 +41,7 @@ from learnloop_sidecar.errors import SidecarError
 from learnloop_sidecar.registry import METHOD_REGISTRY
 
 import learnloop_sidecar.handlers  # noqa: F401 - registers every method
-from tests.helpers import admit_probe_instrument_card, append_config_toml, create_basic_vault
+from tests.helpers import NOW, admit_probe_instrument_card, append_config_toml, create_basic_vault
 from tests.probe_block_end_helpers import CLOCK, ITEM_2, ITEM_ID, LO_ID, _commit, _grade, _setup, _submit
 
 METHOD = "end_probe_block_for_answer"
@@ -78,14 +81,41 @@ def _call(ctx: SidecarContext, attempt_id: str):
     return spec.handler(ctx, spec.params_model.model_validate({"attemptId": attempt_id}))
 
 
+class _VaultIds:
+    """Each vault mints its ULIDs from a stream of its own, every stream started alike at the test's instant: twin
+    vaults whose steps draw ids in the same order get the same ids however the test interleaves them, and no vault
+    mints an id it already holds.
+
+    Twins with different ids differ in more than ids: a check's robust ensemble is seeded from its episode's id, so
+    each twin's selection rows carry its own seed and robust score, numbers no mask can tell from a real difference.
+    """
+
+    def __init__(self, monkeypatch) -> None:
+        monkeypatch.setattr(ids, "_wall_clock_ms", lambda: int(NOW.timestamp() * 1000))
+        monkeypatch.setattr(ids, "secrets", SimpleNamespace(randbits=lambda bits: 0))
+        monkeypatch.setattr(ids, "_last_timestamp_ms", -1)
+        monkeypatch.setattr(ids, "_last_randomness", 0)
+        self._positions: dict[str, tuple[int, int]] = {}
+
+    @contextmanager
+    def of(self, vault: str):
+        ids._last_timestamp_ms, ids._last_randomness = self._positions.get(vault, (-1, 0))
+        try:
+            yield
+        finally:
+            self._positions[vault] = (ids._last_timestamp_ms, ids._last_randomness)
+
+
 _ULID = re.compile(r"[0-9A-HJKMNP-TV-Z]{26}")
 _TIME = re.compile(r"\d{4}-\d{2}-\d{2}[T ][0-9:.]+(?:Z|[+-]\d{2}:?\d{2})?")
-_DIGEST = re.compile(r"[0-9a-f]{16,}")
+# A digest is a run of hex with a letter in it, never the digits of a number: a bare run of 16 hex characters also
+# matched a float's fraction and a long integer, so twins differing in a number compared equal unless it printed short.
+_DIGEST = re.compile(r"(?<![0-9.])(?=[0-9]*[a-f])[0-9a-f]{16,}")
 
 
 def _contents(sqlite_path: Path) -> dict[str, list[str]]:
-    """Every table's rows, normalized so twin vaults compare: ids, times and digests (which fold ids) masked, hash
-    columns dropped, each table's rows sorted."""
+    """Every table's rows, normalized so twin vaults compare: ids, times and digests (which fold ids) masked, numbers
+    kept whole, hash columns dropped, each table's rows sorted."""
 
     connection = sqlite3.connect(sqlite_path)
     try:
@@ -117,19 +147,26 @@ def _block_facts(repository: Repository, episode_id: str) -> dict:
     }
 
 
-def test_with_no_next_question_the_block_ends_with_the_rows_the_existing_block_end_writes(tmp_path):
+def test_with_no_next_question_the_block_ends_with_the_rows_the_existing_block_end_writes(tmp_path, monkeypatch):
     # Twin checks in the same state: one ended by the block end the terminal client's reveal runs, one by the method.
-    direct_vault, direct_repo, direct_episode, direct_attempt = _answered_mid_block(tmp_path / "direct",
-                                                                                   another_question=False)
-    served_vault, served_repo, served_episode, served_attempt = _answered_mid_block(tmp_path / "served",
-                                                                                   another_question=False)
+    vault_ids = _VaultIds(monkeypatch)
+    with vault_ids.of("direct"):
+        direct_vault, direct_repo, direct_episode, direct_attempt = _answered_mid_block(tmp_path / "direct",
+                                                                                       another_question=False)
+    with vault_ids.of("served"):
+        served_vault, served_repo, served_episode, served_attempt = _answered_mid_block(tmp_path / "served",
+                                                                                       another_question=False)
     # Opening a library writes its own rows (projections, a rebuild record): both twins are opened first.
-    _context(direct_vault.root)
-    served = _context(served_vault.root)
+    with vault_ids.of("direct"):
+        _context(direct_vault.root)
+    with vault_ids.of("served"):
+        served = _context(served_vault.root)
     assert _contents(direct_repo.sqlite_path) == _contents(served_repo.sqlite_path)
 
-    expected = end_diagnostic_block(direct_vault, direct_repo, direct_episode, ai_client=None)
-    payload = _call(served, served_attempt)
+    with vault_ids.of("direct"):
+        expected = end_diagnostic_block(direct_vault, direct_repo, direct_episode, ai_client=None)
+    with vault_ids.of("served"):
+        payload = _call(served, served_attempt)
 
     assert _contents(served_repo.sqlite_path) == _contents(direct_repo.sqlite_path)
     assert _block_facts(served_repo, served_episode.id) == _block_facts(direct_repo, direct_episode.id)
@@ -162,10 +199,13 @@ def test_a_second_caller_racing_the_first_writes_nothing_more(tmp_path, monkeypa
     """Another process asks for the same block while this one has validated it and not yet ended it: the second
     waits for the first's transaction, then finds the block ended and reads its review back."""
 
-    loaded, repository, episode, attempt_id = _answered_mid_block(tmp_path / "raced", another_question=False)
-    single_vault, single_repo, _single_episode, single_attempt = _answered_mid_block(tmp_path / "single",
-                                                                                    another_question=False)
-    end_block_after_answer(single_vault, single_repo, single_attempt)
+    vault_ids = _VaultIds(monkeypatch)
+    with vault_ids.of("raced"):
+        loaded, repository, episode, attempt_id = _answered_mid_block(tmp_path / "raced", another_question=False)
+    with vault_ids.of("single"):
+        single_vault, single_repo, _single_episode, single_attempt = _answered_mid_block(tmp_path / "single",
+                                                                                        another_question=False)
+        end_block_after_answer(single_vault, single_repo, single_attempt)
 
     second: dict = {}
     real_next = probe_controls.next_probe_item
@@ -183,8 +223,9 @@ def test_a_second_caller_racing_the_first_writes_nothing_more(tmp_path, monkeypa
         return real_next(*args, **kwargs)
 
     monkeypatch.setattr(probe_controls, "next_probe_item", next_while_another_caller_asks)
-    first = end_block_after_answer(loaded, repository, attempt_id)
-    second["thread"].join(timeout=30)
+    with vault_ids.of("raced"):
+        first = end_block_after_answer(loaded, repository, attempt_id)
+        second["thread"].join(timeout=30)
 
     # One block end's rows, as a single caller leaves them: the second settled and segmented nothing again.
     assert _contents(repository.sqlite_path) == _contents(single_repo.sqlite_path)
