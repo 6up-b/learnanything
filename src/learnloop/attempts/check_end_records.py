@@ -8,10 +8,11 @@ certification probe is withdrawn in the queue's cold lane. Each writer stores th
 (``answer_shown_since``) covers three branches of the exposure rule, so the row alone cannot say how much cold-check
 evidence each rule costs or why a given check vanished. These records add which writer ended it, by which rule and
 with what evidence, taken from the deciding read itself: the branch that held and the rows it counted, the branches
-it read before that and found not holding, the verdicts applied, and the instant. Branches after the deciding one are
-not read, at the decision or after it, so the record never mixes in evidence that arrived later. Those facts cannot be
-recovered afterwards: routine rows lapse, verdicts arrive after the fact and the instant of the decision is stored
-nowhere else.
+it read before that and found not holding, the verdicts applied, and the instant. A writer that ends the check outside
+a write lock also has the decision read the branches it did not need, in the same call and at the same instant, so the
+record can say whether the deciding cause decided alone; nothing is read after the decision, so evidence that arrived
+later is never mixed in. Those facts cannot be recovered afterwards: routine rows lapse, verdicts arrive after the fact
+and the instant of the decision is stored nowhere else.
 
 The record keeps ids, hashes and codes only. It never says "decided by a lesson reply the learner had not opened": a
 reader asks that of the ids and the instant (``db.lesson_replies``), so a later definition of "opened" re-attributes
@@ -26,8 +27,10 @@ is not isolated by a savepoint, and the end goes with it, as it would with any o
 failed write leaves no record at all, so the records alone cannot prove that every end was recorded: a report counts
 the ends without one from the ends' own rows.
 
-Bounded: the record reuses the rows the decision already read; any id it still reads is read at most up to the cap a
-record keeps (``provenance.MAX_ALTERNATIVES``) with a count beside it. Nothing replays these records
+Bounded: the record reuses the rows the decision already read and keeps ids up to the cap a record keeps
+(``provenance.MAX_ALTERNATIVES``) with their count. The later branches are the rule's own reads, the same work the
+decision does for a check it leaves cold, made only by the worker and a door, outside any transaction; the serving
+build, under its write lock (and the lesson lock in a step's drain), reads none of them. Nothing replays these records
 (``tests/test_provenance.py``).
 
 It imports only the provenance leaf, so the serving doors, the teacher, the cold lane and the plan can all import it
@@ -109,6 +112,8 @@ PRACTISED_SINCE_SCHEDULED = "cold_check_practised_since_scheduled"
 RETAUGHT_SINCE = "retaught_since"
 #: The cold lane's withdrawal for an answer shown with no lapse (``serve_eligibility``); pinned equal by a test.
 COLD_CHECK_ANSWER_SHOWN = "cold_check_answer_shown"
+#: Whether the deciding branch decided alone could not be established (a later branch's read failed, or none was read).
+UNKNOWN_ALONE = "unknown"
 #: How a screen's non-transcript inputs compare with those of the check's latest passing screen.
 INPUTS_SAME, INPUTS_DIFFERENT, INPUTS_UNKNOWN = "same", "different", "unknown"
 
@@ -254,8 +259,9 @@ def exposure_end(*, writer: str, rule: Any, item_id: Any, lesson_id: Any, node_i
     ``topic_exposure``'s): the branch that decided (``deciding_branch``) and the ids it counted, the branches read
     before it that did not hold (``not_holding``), each read branch's ids capped with its overflow, the topic's total
     when it was read, the verdicts applied, ``at``/``since``/``lesson_end`` and the after-close read's own instant,
-    and the cause classes of the deciding branch's rows. Without that evidence the record says so
-    (``evidence: missing``) and names no rows."""
+    the cause classes of the deciding branch's rows, and, when the writer read them, the branches after it
+    (:func:`_later_facts`: whether the deciding cause decided alone). Without the decision's evidence the record says
+    so (``evidence: missing``) and names no rows."""
 
     facts = _check_facts(lesson_id=lesson_id, node_id=node_id, learning_object_id=learning_object_id)
     record = DecisionRecord(kind=KIND, status="withdrawn", subject_kind="item", subject_id=provenance.ref(item_id),
@@ -280,8 +286,36 @@ def exposure_end(*, writer: str, rule: Any, item_id: Any, lesson_id: Any, node_i
     _ids_fact(facts, "verdicts", dict.fromkeys(value for branch in branches for value in branch.get("verdicts") or ()))
     rows = [(row[1], row[2]) for row in deciding.get("rows") or ()] if deciding["name"] != "retaught" else []
     facts["causes"] = list(cause_classes(rule, rows, retaught=deciding["name"] == "retaught"))
-    facts = _compact(facts) | {"not_holding": facts["not_holding"]}
+    later = _later_facts(observed)
+    facts.update(later)
+    # An empty list here is a finding (nothing before it, nothing after it held), not a missing value.
+    kept = {name: later[name] for name in ("also_held", "did_not_hold") if name in later}
+    facts = _compact(facts) | {"not_holding": facts["not_holding"], **kept}
     return replace(record, facts=facts)
+
+
+def _later_facts(observed: Mapping[str, Any]) -> dict[str, Any]:
+    """The branches after the deciding one, as a writer ending the check read them (``observed["later"]``):
+    ``also_held`` and ``did_not_hold`` by name, each one's ids capped with their overflow, and ``decided_alone``:
+    true when every later branch was read and none held, false when one held, ``unknown`` when none held but a read
+    failed (``later_failed``) or they were not read at all (``later_branches: not_read``, under a write lock)."""
+
+    later = observed.get("later")
+    if later is None:
+        return {"later_branches": "not_read", "decided_alone": UNKNOWN_ALONE}
+    later = [dict(branch) for branch in later]
+    failed = [str(name) for name in observed.get("later_failed") or ()]
+    out: dict[str, Any] = {"also_held": [branch["name"] for branch in later if branch.get("holds")],
+                           "did_not_hold": [branch["name"] for branch in later if not branch.get("holds")],
+                           "later_branches": "failed" if failed else "read"}
+    for branch in later:
+        _ids_fact(out, str(branch["name"]), (row[0] for row in branch.get("rows") or ()), count=branch.get("count"))
+        if branch["name"] == "topic" and branch.get("total") is not None:
+            out["topic_total"] = _number(round(float(branch["total"]), 6))
+    if failed:
+        out["later_failed"] = failed
+    out["decided_alone"] = False if out["also_held"] else (UNKNOWN_ALONE if failed else True)
+    return out
 
 
 def publication_end(*, item_id: Any, lesson_id: Any, node_id: Any, learning_object_id: Any, claimed_turn: Any,
@@ -474,7 +508,7 @@ __all__ = [
     "BRANCHES", "CERTIFICATION_WITHDRAWAL", "COLD_CHECK_ANSWER_SHOWN", "DOOR", "FEEDBACK_DISPLAY", "HELP",
     "INPUTS_DIFFERENT", "INPUTS_SAME", "INPUTS_UNKNOWN", "JOURNAL_ADVANCED", "KIND", "LESSON_REPLY", "LINEAGE",
     "OWN_CHECK", "PRACTISED", "READER_PASSAGE", "REPAIR", "RE_TEACHING", "SCREEN_AT_CLOSE", "SCREEN_AT_SERVE",
-    "SCREEN_LIMIT", "SERVING_BUILD", "TUTOR_ANSWER", "UNCLASSIFIED", "WORKER", "WRITERS", "capped", "cause_classes",
+    "SCREEN_LIMIT", "SERVING_BUILD", "TUTOR_ANSWER", "UNCLASSIFIED", "UNKNOWN_ALONE", "WORKER", "WRITERS", "capped", "cause_classes",
     "certification_withdrawal", "eligibility_facts", "event_row", "exposure_end", "inputs_comparison",
     "publication_end", "quietly", "record_quietly", "row_class", "row_kinds", "screen_end", "serve_eligibility",
     "write",

@@ -240,6 +240,8 @@ def _publish(vault: Any, repository: Any, check: LD.DelayedCheck, *, now: str, s
             _screen_again(repository, current, clock=clock)
             return False
         else:
+            # Under the write lock: the decision's own evidence only, never the branches it did not need (the
+            # record then says whether the deciding cause decided alone is unknown).
             observed: dict[str, Any] = {}
             why = LD.exposure_since(repository, current, now=now, observed=observed)
             if why is not None:

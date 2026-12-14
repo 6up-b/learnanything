@@ -77,9 +77,9 @@ All facts of a lesson's check carry `lesson`, `node`, `learning_object`; `causes
 
 | Writer | Where (code) | Rule codes | Facts |
 |---|---|---|---|
-| `worker` | `scheduling.lesson_delayed.record_exposures` | `answer_shown_since`, `retaught_since` | from the deciding read itself: `deciding_branch` (`own_item`, `topic`, `after_close` or `retaught`), `not_holding` (the branches read before it, in the rule's order, that did not hold), each read branch's ids (`own_item`, `topic`, `after_close`: reveal rows and verdict stand-ins; `retaught`: other lessons' check ids) capped at `provenance.MAX_ALTERNATIVES` with `<branch>_overflow`, `topic_total` when the topic was read, `verdicts` (capped, overflow counted), `at`, `since`, `lesson_end`, `after_close_read_at` (the instant the after-close read used), `causes` |
+| `worker` | `scheduling.lesson_delayed.record_exposures` | `answer_shown_since`, `retaught_since` | from the deciding read itself: `deciding_branch` (`own_item`, `topic`, `after_close` or `retaught`), `not_holding` (the branches read before it, in the rule's order, that did not hold), each read branch's ids (`own_item`, `topic`, `after_close`: reveal rows and verdict stand-ins; `retaught`: other lessons' check ids) capped at `provenance.MAX_ALTERNATIVES` with `<branch>_overflow`, `topic_total` when the topic was read, `verdicts` (capped, overflow counted), `at`, `since`, `lesson_end`, `after_close_read_at` (the instant the after-close read used), `causes`; then the branches after the deciding one, read in the same decision call: `also_held`, `did_not_hold`, their ids (capped, overflow counted), `later_failed`, `later_branches` (`read`, `failed`), and `decided_alone` (true, false or `unknown`) |
 | `door` | `scheduling.lesson_delayed.serve_refusal` (its event still stores no detail; the record is where the cause lives) | as the worker | as the worker |
-| `serving_build` | `scheduling.lesson_delayed_serve._publish`, exposure branch | as the worker | as the worker |
+| `serving_build` | `scheduling.lesson_delayed_serve._publish`, exposure branch | as the worker | as the worker, except the later branches: not read under its write lock (`later_branches: not_read`, `decided_alone: unknown`) |
 | `serving_build` | `_publish`, a claimed check whose lesson's journal moved (`lesson_went_on_before_publication`) | `lesson_went_on_before_publication` | `claimed_turn`, `latest_turn`, `displayed_after_claim` (whether a turn the learner is shown came after the claim), `causes`: `lesson_reply` when one did, `journal_advanced` otherwise or when that read failed |
 | `screen_at_serve` | `teacher.delayed_generated._screen_and_commit` with `at_turn` (`exposed`) | the gate: `restates_lesson`, `same_as_lesson_check`, `answer_shown`, `screen_uncertain` | `turn_read`, `last_passing_turn` and `last_passing_inputs` (the check's latest passing screen, one row), `inputs` (this screen's input fingerprint), `inputs_comparison`, the receipt's numbers and codes (`screen_version`, `question_overlap`, `threshold`, `lineage_n`, `check_overlap`, `solution_gives_answer`, `reveal_overlap`, `reveal_leaks`, `key_measurable`, `shared_objects_n`; never the lineage keys or shared objects themselves), `causes` |
 | `screen_at_close` | the same, without `at_turn` (`missing`): the close's screen and a question written after the close | as above | as above; `turn_read` = the lesson's latest turn as the screen ran (the close screens before its own last turns are written) |
@@ -91,14 +91,32 @@ kinds, already in memory). The rule, its predicates and its answer are the same 
 (`test_the_decision_with_its_evidence_is_the_decision_without_it_on_every_fixture`); the one difference is that, asked
 for evidence, the after-close read takes the live clock once and passes it to the same reader
 (`production_reveal_rows`, the rows of `production_admissibility`'s own read: admissible exactly when it finds none),
-so the record names that instant. Branches after the deciding one are not read, at the decision or after it: there is
-no second reading, so a cause that arrives between the decision and the record is never attributed
-(`test_a_cause_arriving_after_the_decision_is_not_attributed_to_it`), and nothing the decision did not see is mixed in.
-`agrees` is gone: there is no later reading for it to compare. The record is written in the end's transaction, only by
+so the record names that instant. Nothing is read after the decision returns: a cause that arrives between the
+decision and the record is never attributed (`test_a_cause_arriving_after_the_decision_is_not_attributed_to_it`).
+`agrees` is gone: there is no later reading for it to compare.
+
+**Did the deciding cause decide alone?** The figure this recording exists for is how many checks were ended by an
+unopened lesson reply and nothing else, which is unknowable when an earlier branch decides and the later ones go unread.
+So a writer about to end a check outside any transaction (the worker, a door) sets `READ_LATER` in `observed`: once a
+branch decides, the same call reads the branches the rule did not need, in the rule's own way and at the decision's
+instant (the after-close read at the same clock reading when it was already taken). The predicate's answer and the
+deciding branch are exactly as without it
+(`test_the_decision_with_its_evidence_is_the_decision_without_it_on_every_fixture` runs the rule three ways on every
+fixture). A check the rule leaves cold reads nothing more, and without `observed` nothing changes at all. A later
+branch whose read fails is listed in `later_failed` and the rest go on; neither the decision nor the end waits on it
+(`test_a_later_branch_whose_read_fails_leaves_decided_alone_unknown_and_the_end_standing`). `decided_alone` is false as
+soon as a later branch held (`test_the_worker_records_the_deciding_branch_and_the_later_branches_that_also_held`), true
+when every later branch was read and none held (`test_a_committing_lessons_reply_on_the_checks_own_item_decides_alone`),
+`unknown` otherwise. The serving build reads none of them: it decides under `BEGIN IMMEDIATE` (and, in a step's drain,
+the lesson lock), and an exact later branch is the rule's own read of that branch's window, which the constraint "no
+full materialisation under the lock" rules out; its ends say `unknown`. The record is written in the end's transaction, only by
 the writer whose event was inserted.
 
 **Bounded.** The record reuses the rows the decision already materialised; its causes are classified from their kinds
-in memory. What it still reads is bounded by the cap a record keeps: re-teaching's check ids (`LIMIT` the cap, plus a
+in memory. The later branches, read only by the worker and a door outside any transaction, are the rule's own reads:
+the same work as the decision on a check it leaves cold, which those writers already do for every such check; their
+stored ids are capped with a count, and re-teaching is read up to the cap with a `COUNT`. Beyond that, what a record
+reads is bounded by the cap a record keeps: re-teaching's check ids (`LIMIT` the cap, plus a
 `COUNT`; the decision itself reads only that one exists), a certification withdrawal's row kinds (at most the cap, by
 id), the lesson-went-on display question (one `EXISTS`), a screen's latest passing screen (one row) and the end's event
 row (one row by key). Nothing reads more under the serving build's `BEGIN IMMEDIATE` or the drain's lesson lock than
@@ -122,8 +140,8 @@ answer outside a lesson, or a verdict standing in for one), `reader_passage` (`s
 `restates_lesson` (by the receipt's lineage and word overlap), `own_check` (`same_as_lesson_check`), `practised`,
 `journal_advanced` (the journal moved after a claim with no displayed turn established), and `unclassified`. The record
 stores the ids, not a "decided by unopened replies" verdict: a report re-attributes from the ids, the rows' amounts and
-the openings at `at` (`db.lesson_replies`). Removing unopened rows from the deciding branch can show they decided that
-branch; whether a later branch (never read) would have held without them stays unknown.
+the openings at `at` (`db.lesson_replies`). Removing unopened rows from the deciding branch shows whether they decided
+that branch; `decided_alone` says whether any other branch would have ended the check anyway.
 
 ## The screens: an input fingerprint instead of a first failing turn
 
@@ -156,8 +174,8 @@ version) means the comparison cannot separate the lesson from the other inputs, 
 - **Ends that are not exposures**: a generated question lost (`question_lost`), its job refused, not written by its
   date, or its content gone (`content_gone`) write no `check_end` record. A repair cold retry's withdrawal is not
   recorded again: its outcome row already keeps the reason, the reveal ids and the eligibility decision.
-- **Branches after the deciding one**: not read; whether unopened replies *alone* ended a check is known only as far
-  as the deciding branch goes.
+- **The serving build's later branches**: not read under its write lock, so its ends say `decided_alone: unknown`; a
+  later branch whose read failed leaves it `unknown` too.
 - **Overflowed lists**: beyond `MAX_ALTERNATIVES` (50) ids per list only the count is kept.
 - **Failed writes**: no record; counted from the ends' rows for the generated checks (last query). A certification
   probe's expiry without a record cannot be told from an ordinary expiry.
@@ -178,7 +196,7 @@ a record without one (pruned) is month `unknown`. Every query keeps the evidence
 dropped or read as agreement: `complete`, `ids_overflowed` (the causes are complete, some ids are only counted),
 `unknown:pruned`, `unknown:errored` (a read the record needed failed), `unknown:missing` (no deciding evidence). The
 `ends` view is the same in each query. `test_the_stage_records_read_only_sql_counts_ends_and_unknowns_as_written` runs
-all six as written here.
+all seven as written here.
 
 Ends per month, by writer, rule and evidence:
 
@@ -268,6 +286,35 @@ WHERE json_extract(facts_json, '$.causes') = json('["lesson_reply"]') OR evidenc
 GROUP BY month, writer, evidence ORDER BY month, writer, evidence;
 ```
 
+Exposure ends per month decided by a lesson reply, by whether that cause decided alone (`alone`: every later branch
+read and none held; `not_alone`: one held; `unknown`: a later read failed, or the serving build did not read them),
+beside every exposure end whose causes are unknown. "Ended by a lesson reply and nothing else" is the `alone` row,
+before asking which of its rows were unopened:
+
+```sql
+WITH ends AS (
+  SELECT id, decided_by AS writer, rule, facts_json,
+         COALESCE(substr(json_extract(facts_json, '$.at'), 1, 7), 'unknown') AS month,
+         CASE
+           WHEN json_extract(facts_json, '$.payload_pruned') THEN 'unknown:pruned'
+           WHEN error_type IS NOT NULL THEN 'unknown:errored'
+           WHEN json_extract(facts_json, '$.evidence') = 'missing' THEN 'unknown:missing'
+           WHEN EXISTS (SELECT 1 FROM json_each(facts_json) WHERE key IN ('own_item_overflow', 'topic_overflow',
+                        'after_close_overflow', 'retaught_overflow', 'verdicts_overflow', 'reveal_events_overflow'))
+             THEN 'ids_overflowed'
+           ELSE 'complete'
+         END AS evidence
+  FROM decision_records WHERE kind = 'check_end')
+SELECT month, writer,
+       CASE json_extract(facts_json, '$.decided_alone') WHEN 1 THEN 'alone' WHEN 0 THEN 'not_alone' ELSE 'unknown' END
+         AS alone,
+       evidence, COUNT(*) AS ends
+FROM ends
+WHERE writer IN ('worker', 'door', 'serving_build') AND rule IN ('answer_shown_since', 'retaught_since')
+  AND (json_extract(facts_json, '$.causes') = json('["lesson_reply"]') OR evidence LIKE 'unknown:%')
+GROUP BY month, writer, alone, evidence ORDER BY month, writer, alone, evidence;
+```
+
 Screen refusals per month, by writer and how their inputs compare with the latest pass:
 
 ```sql
@@ -324,7 +371,9 @@ No pin, golden, snapshot or ratchet was written.
    make the database refuse the insert for every writer.
 2. **Attribution came from a later reread, and `agrees` hid a changed branch.** Confirmed. The deciding read hands back
    its own evidence (`topic_exposure(observed=...)`), the after-close read names the instant it used, nothing is read
-   again, and `agrees` is gone (a later reading no longer exists to compare).
+   after the decision returns, and `agrees` is gone. Then, on the coordinator's decision, a writer ending a check
+   outside a transaction has the same call read the later branches, so `decided_alone` can be recorded; the serving
+   build does not (above).
 3. **Screens could not tell the lesson from a changed vault.** Confirmed, and the non-monotone counterexample too. No
    first failing turn; a fingerprint of the non-transcript inputs on every screen's receipt (no migration) and a
    `same`/`different`/`unknown` comparison on the refusal's record.

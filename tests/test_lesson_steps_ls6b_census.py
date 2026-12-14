@@ -107,6 +107,8 @@ READERS: dict[str, tuple[str, str]] = {
         SUB, "a delayed check's answer exposure, with whether unopened lesson replies decided it (its record only)"),
     "learnloop.attempts.delayed_check_exposure:record_answer_exposure": (LIFECYCLE, "a delayed check exposed with the answer"),
     "learnloop.attempts.delayed_check_exposure:topic_exposure": (SUB, "a delayed check's answer exposure"),
+    "learnloop.attempts.delayed_check_exposure:topic_exposure.read_topic": (
+        SUB, "a delayed check's answer exposure (the rule's topic read, shared with its record's later read)"),
     "learnloop.attempts.facts:<module>": (HIST, "an attempt's reported help and assistance class"),
     "learnloop.attempts.facts:HelpFact": (HIST, "an attempt's reported help and assistance class"),
     "learnloop.attempts.facts:QuestionFact": (HIST, "an attempt's reported help and assistance class"),

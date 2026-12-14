@@ -19,7 +19,7 @@ from datetime import timedelta
 from typing import Any
 
 from learnloop.attempts import check_end_records as CE
-from learnloop.attempts.delayed_check_exposure import topic_exposure
+from learnloop.attempts.delayed_check_exposure import READ_LATER, topic_exposure
 from learnloop.clock import Clock, parse_utc, utc_now_iso
 from learnloop.db.stores import lessons as store
 
@@ -313,7 +313,8 @@ def record_exposures(repository: Any, *, algorithm_version: str, clock: Clock | 
             continue
         if answer_after(repository, check.item_id, check.ready_at) is not None:
             continue
-        observed: dict[str, Any] = {}
+        # Outside any transaction, so the branches the decision did not need are read for its record as well.
+        observed: dict[str, Any] = {READ_LATER: True}
         why = exposure_since(repository, check, now=now, observed=observed)
         if why is None:
             continue
@@ -365,7 +366,8 @@ def serve_refusal(repository: Any, item_id: str, *, clock: Clock | None = None) 
         return identity.GENERATED_PROBE_RESERVED
     if item_id in identity.closed_probe_ids(repository):
         return None
-    observed: dict[str, Any] = {}
+    # Read before the end's transaction, so the branches the decision did not need are read for its record too.
+    observed: dict[str, Any] = {READ_LATER: True}
     why = exposure_since(repository, check, now=now, observed=observed)
     if why is not None:
         # The tag the check was made ready under (a door holds no vault); the writer fence checks the connection's.

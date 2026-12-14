@@ -72,20 +72,23 @@ def _publish(env, *, at_serve: bool):
 # -- the three exposure writers: the deciding read's own evidence -----------------------------------------------------
 
 
-def test_the_worker_records_the_branch_that_decided_with_the_rows_it_counted(tmp_path):
+def test_the_worker_records_the_deciding_branch_and_the_later_branches_that_also_held(tmp_path):
     env = _ready(tmp_path)
     own = reveal(env.repository, 10, item=ITEM, amount=0.5)
-    reveal(env.repository, 11, item=SIBLING, amount=0.3, lesson_id="les_other_display")
-    _retaught(env.repository, seconds=12)
+    other = reveal(env.repository, 11, item=SIBLING, amount=0.3, lesson_id="les_other_display")
+    check_id = _retaught(env.repository, seconds=12)
     assert LD.record_exposures(env.repository, algorithm_version=TAG, clock=at(100)) == 1
     [record] = records(env.repository)
     assert (record.status, record.decided_by, record.rule) == ("withdrawn", CE.WORKER, DC.ANSWER_SHOWN_SINCE)
     assert (record.subject_kind, record.subject_id) == ("item", ITEM)
     assert (record.detail_table, record.detail_id) == ("lesson_delayed_checks", _event_id(env.repository))
     facts = record.facts
-    # The rule stopped at the check's own item: that branch and its rows, and nothing it never read.
-    assert facts["deciding_branch"] == "own_item" and facts["not_holding"] == []
-    assert facts["own_item"] == [own] and not {"topic", "after_close", "retaught"} & set(facts)
+    # The rule stopped at the check's own item; the branches it did not need were read in the same call, and two held.
+    assert facts["deciding_branch"] == "own_item" and facts["not_holding"] == [] and facts["own_item"] == [own]
+    assert facts["also_held"] == ["topic", "retaught"] and facts["did_not_hold"] == []
+    assert set(facts["topic"]) == {own, other} and facts["retaught"] == [check_id] and "after_close" not in facts
+    assert facts["topic_total"] == pytest.approx(0.8)
+    assert facts["decided_alone"] is False and facts["later_branches"] == "read"
     assert (facts["at"], facts["since"], facts["lesson_end"]) == (iso(100), iso(0), iso(100))
     assert (facts["lesson"], facts["node"], facts["learning_object"]) == ("les_c", "n1", LO)
     assert facts["causes"] == [CE.TUTOR_ANSWER] and "agrees" not in facts
@@ -103,6 +106,44 @@ def test_a_topic_decision_names_the_branch_read_before_it_and_its_total(tmp_path
     assert record.facts["deciding_branch"] == "topic" and record.facts["not_holding"] == ["own_item"]
     assert record.facts["topic"] == rows and record.facts["topic_total"] == pytest.approx(0.4)
     assert record.facts["causes"] == [CE.LESSON_REPLY, CE.TUTOR_ANSWER]
+    assert record.facts["did_not_hold"] == ["retaught"] and record.facts["decided_alone"] is True
+
+
+def test_a_committing_lessons_reply_on_the_checks_own_item_decides_alone(tmp_path):
+    """The deciding branch alone: the committing lesson's display on the check's own item counts there, and nowhere
+    else (its topic displays are the screen's), so no later branch holds."""
+
+    env = _ready(tmp_path)
+    own = reveal(env.repository, 10, item=ITEM, amount=0.05, lesson_id="les_c")
+    assert LD.record_exposures(env.repository, algorithm_version=TAG, clock=at(100)) == 1
+    [record] = records(env.repository)
+    facts = record.facts
+    assert facts["deciding_branch"] == "own_item" and facts["own_item"] == [own]
+    assert facts["also_held"] == [] and facts["did_not_hold"] == ["topic", "retaught"]
+    assert facts["decided_alone"] is True and facts["causes"] == [CE.LESSON_REPLY]
+
+
+def test_a_later_branch_whose_read_fails_leaves_decided_alone_unknown_and_the_end_standing(tmp_path, monkeypatch):
+    from learnloop import serve_eligibility
+
+    env = _ready(tmp_path)
+    reveal(env.repository, 10, item=ITEM, amount=0.05, lesson_id="les_c")
+    real = serve_eligibility.read_answer_shown
+    calls: list[int] = []
+
+    def second_read_fails(*args, **kwargs):
+        calls.append(1)
+        if len(calls) > 1:
+            raise RuntimeError("the topic read failed")
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(serve_eligibility, "read_answer_shown", second_read_fails)
+    assert LD.record_exposures(env.repository, algorithm_version=TAG, clock=at(100)) == 1
+    assert LD.EXPOSED in _check(env.repository).events
+    [record] = records(env.repository)
+    assert record.rule == DC.ANSWER_SHOWN_SINCE and record.facts["deciding_branch"] == "own_item"
+    assert record.facts["later_failed"] == ["topic"] and record.facts["did_not_hold"] == ["retaught"]
+    assert record.facts["decided_alone"] == CE.UNKNOWN_ALONE and record.facts["later_branches"] == "failed"
 
 
 def test_a_door_records_the_cause_it_never_stored_before(tmp_path):
@@ -115,6 +156,8 @@ def test_a_door_records_the_cause_it_never_stored_before(tmp_path):
     assert (record.decided_by, record.rule) == (CE.DOOR, DC.RETAUGHT_SINCE)
     assert record.facts["deciding_branch"] == "retaught" and record.facts["not_holding"] == ["own_item", "topic"]
     assert record.facts["retaught"] == [check_id] and record.facts["causes"] == [CE.RE_TEACHING]
+    # Re-teaching is the rule's last branch: nothing comes after it, so it decided alone.
+    assert record.facts["also_held"] == [] and record.facts["decided_alone"] is True
     assert record.detail_id == _event_id(env.repository)
     # The event keeps no detail, as before: the record is where the cause lives.
     assert _check(env.repository).events[LD.EXPOSED]["detail"] == {}
@@ -132,15 +175,23 @@ def test_the_serving_build_records_its_after_close_decision_at_the_instant_that_
     assert record.facts["deciding_branch"] == "after_close" and record.facts["after_close"] == [shown]
     assert record.facts["not_holding"] == ["own_item", "topic"] and record.facts["after_close_read_at"]
     assert record.facts["lesson_end"] == iso(5) and record.facts["causes"] == [CE.FEEDBACK_DISPLAY]
+    # Under its write lock the build reads none of the branches the decision did not need.
+    assert record.facts["later_branches"] == "not_read" and record.facts["decided_alone"] == CE.UNKNOWN_ALONE
+    assert "also_held" not in record.facts and "retaught" not in record.facts
     assert _check(env.repository).events[LD.EXPOSED]["detail"] == {"at": "serve"}
 
 
 def test_the_decision_with_its_evidence_is_the_decision_without_it_on_every_fixture(tmp_path):
     for env, expected, holding in reading_fixtures(tmp_path):
         common = {"item_id": ITEM, "learning_object_id": LO, "lesson_id": "les_c", "since": iso(0), "now": iso(100)}
-        observed: dict = {}
-        assert DC.topic_exposure(env.repository, **common, observed=observed) == \
+        decision: dict = {}
+        ending: dict = {DC.READ_LATER: True}
+        assert DC.topic_exposure(env.repository, **common, observed=decision) == \
+            DC.topic_exposure(env.repository, **common, observed=ending) == \
             DC.topic_exposure(env.repository, **common) == expected, env.paths.root
+        # Reading the later branches never changes which branch decided.
+        assert decision["branches"] == ending["branches"], env.paths.root
+        assert ("later" in ending) == (expected is not None) and "later" not in decision, env.paths.root
         recorded = LD.record_exposures(env.repository, algorithm_version=TAG, clock=at(100))
         if expected is None:
             assert recorded == 0 and records(env.repository) == [], env.paths.root
@@ -502,7 +553,7 @@ def test_the_screen_gates_and_withdrawal_reasons_have_their_classes():
 
 
 def test_the_stage_records_read_only_sql_counts_ends_and_unknowns_as_written(tmp_path):
-    """The six queries the stage record gives, run as written: complete, overflowed, errored and pruned evidence each
+    """The seven queries the stage record gives, run as written: complete, overflowed, errored and pruned evidence each
     counted under its own class, months by the decision's instant, and an end without a record counted."""
 
     import re
@@ -512,7 +563,7 @@ def test_the_stage_records_read_only_sql_counts_ends_and_unknowns_as_written(tmp
     from tests.lesson_replies_helpers import exposed_event
 
     env = _ready(tmp_path)
-    reveal(env.repository, 10, item=ITEM, amount=1.0)
+    reveal(env.repository, 10, item=ITEM, amount=0.05, lesson_id="les_c")
     LD.record_exposures(env.repository, algorithm_version=TAG, clock=at(100))
     _certification_task(env, item=SIBLING)
     reveal(env.repository, 110, item=SIBLING, amount=1.0, lesson_id="les_c")
@@ -535,9 +586,9 @@ def test_the_stage_records_read_only_sql_counts_ends_and_unknowns_as_written(tmp
 
     stage = Path(__file__).resolve().parents[1] / "docs" / "reviews" / "lessons-ls6a-followup-check-ends.md"
     queries = re.findall(r"```sql\n(.*?)```", stage.read_text(encoding="utf-8"), flags=re.S)
-    assert len(queries) == 6
+    assert len(queries) == 7
     with env.repository.connection() as connection:
-        by_rule, by_branch, by_cause, lesson_only, screens, unrecorded = [
+        by_rule, by_branch, by_cause, lesson_only, alone, screens, unrecorded = [
             [tuple(row) for row in connection.execute(query).fetchall()] for query in queries]
     m = iso(0)[:7]
     assert by_rule == [
@@ -551,10 +602,12 @@ def test_the_stage_records_read_only_sql_counts_ends_and_unknowns_as_written(tmp
     assert by_cause == [
         (m, CE.CERTIFICATION_WITHDRAWAL, CE.LESSON_REPLY, "complete", 1),
         (m, CE.SERVING_BUILD, CE.JOURNAL_ADVANCED, "unknown:errored", 1),
-        (m, CE.WORKER, CE.TUTOR_ANSWER, "complete", 1),
+        (m, CE.WORKER, CE.LESSON_REPLY, "complete", 1),
         (m, CE.WORKER, CE.TUTOR_ANSWER, "ids_overflowed", 1),
         ("unknown", CE.DOOR, "unknown", "unknown:pruned", 1)]
     assert lesson_only == [(m, CE.CERTIFICATION_WITHDRAWAL, "complete", 1),
-                           (m, CE.SERVING_BUILD, "unknown:errored", 1), ("unknown", CE.DOOR, "unknown:pruned", 1)]
+                           (m, CE.SERVING_BUILD, "unknown:errored", 1), (m, CE.WORKER, "complete", 1),
+                           ("unknown", CE.DOOR, "unknown:pruned", 1)]
+    assert alone == [(m, CE.WORKER, "alone", "complete", 1), ("unknown", CE.DOOR, "unknown", "unknown:pruned", 1)]
     assert screens == []
     assert unrecorded == [(m, "exposed", 2, 1)]
