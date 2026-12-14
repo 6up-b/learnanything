@@ -226,6 +226,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_screen_at_the_close_records_its_gate_and_its_inputs_from_the_close`
   - `test_fingerprints_compare_only_at_one_version_with_both_present`
 - [tests/test_lesson_reply_report.py](../../../../../../tests/test_lesson_reply_report.py) — direct import
+  - `test_an_answer_between_the_decision_and_the_ends_write_was_answered_first`
   - `test_recorded_evidence_classes_are_each_shown_and_unknown_ends_say_why`
 - [tests/test_provenance.py](../../../../../../tests/test_provenance.py) — direct import
   - `test_a_rebuild_never_calls_the_record_and_keeps_its_rows`

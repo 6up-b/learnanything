@@ -195,6 +195,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_lesson_reply_report.py](../../../../../../tests/test_lesson_reply_report.py) — direct import
   - `test_a_check_and_its_later_primed_answer_appear_in_both_lists_and_the_words_say_not_to_add_them`
   - `test_an_attempt_recorded_decided_is_counted_once_however_many_lessons_and_rows`
+  - `test_an_attempt_with_a_hint_is_help_even_when_the_door_recorded_a_lesson_reply_deciding_it`
+  - `test_no_route_on_an_answer_to_a_check_ended_earlier_or_an_unreadable_payload_cannot_be_attributed`
   - `test_recorded_not_decided_help_unknown_before_the_record_and_other_writers_are_each_shown_with_their_count`
 
 ## Modification guidance

@@ -357,6 +357,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_shared_wording_goes_both_ways_and_leaves_other_sentences_alone`
 - [tests/test_lesson_reply_report.py](../../../../../tests/test_lesson_reply_report.py) — direct import
   - `test_a_cold_retry_withdrawn_on_unopened_replies_before_any_attempt_is_counted_once_and_one_attempted_first_is_not`
+  - `test_a_missing_decision_instant_is_unknown_never_another_stamp`
 - [tests/test_not_right_now_refuses_a_deadline_check.py](../../../../../tests/test_not_right_now_refuses_a_deadline_check.py) — direct import
   - `test_a_check_not_yet_due_is_not_listed_as_held_back_by_its_drafts_own_key_display`
   - `test_a_frozen_self_grades_own_disclosure_is_judged_by_the_deferral_as_submit_judges_it`

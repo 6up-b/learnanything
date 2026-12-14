@@ -207,7 +207,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_screen_at_the_close_records_its_gate_and_its_inputs_from_the_close`
 - [tests/test_lesson_reply_report.py](../../../../../../tests/test_lesson_reply_report.py) — direct import
   - `test_a_check_and_its_later_primed_answer_appear_in_both_lists_and_the_words_say_not_to_add_them`
+  - `test_an_answer_in_the_checks_start_second_or_its_ends_second_is_unknown_fraction_or_not`
   - `test_an_attempt_in_the_same_second_as_the_end_makes_it_unknown`
+  - `test_different_unopened_replies_behind_each_branch_account_for_it_jointly_not_as_the_same_ones`
+  - `test_no_route_on_an_answer_to_a_check_ended_earlier_or_an_unreadable_payload_cannot_be_attributed`
   - `test_re_teaching_by_another_lessons_unopened_check_is_attributed_from_its_check_ids`
   - `test_recorded_exposure_ends_are_classified_alone_not_alone_and_unknown_from_their_records`
   - `test_the_words_state_the_proxys_limits_and_the_teacher_report_carries_them`

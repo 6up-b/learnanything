@@ -155,6 +155,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_failed_opening_read_records_unknown_and_the_answer_is_still_recorded`
   - `test_a_failing_read_never_fails_the_serve_or_the_re_read`
 - [tests/test_lesson_reply_report.py](../../../../../../tests/test_lesson_reply_report.py) — direct import
+  - `test_a_turn_range_is_answered_from_its_extremes_exactly`
   - `test_opened_through_for_many_instants_is_the_definitions_answer`
 
 ## Modification guidance

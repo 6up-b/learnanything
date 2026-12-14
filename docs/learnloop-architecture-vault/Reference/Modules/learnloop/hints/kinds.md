@@ -125,6 +125,7 @@ No private top-level function or class definition is declared in this file.
 - [[Reference/Modules/learnloop/hints/service|learnloop.hints.service]] — imports `AI_WRITTEN`, `FROM_THE_ITEM`, `GRAIN`, `KINDS`, `NO_SEPARATING_QUESTION`, `REQUESTS`, `SHORTCUTS`, `WITHHELD_MESSAGE`, `WORKED_LEVELS`, `labels_for`, `worked_help_picks`; statically calls `labels_for`, `worked_help_picks`
 - [[Reference/Modules/learnloop/hints/workbench|learnloop.hints.workbench]] — imports `HORIZON_LABELS`, `KINDS`, `WORKED_HELP_MARK`, `WORKED_LEVELS`, `option_id`, `parse_option`; statically calls `option_id`, `parse_option`
 - [[Reference/Modules/learnloop/hints/writer|learnloop.hints.writer]] — imports `HORIZON_LEVELS`, `KINDS`
+- [[Reference/Modules/learnloop/teacher/lesson_reply_report|learnloop.teacher.lesson_reply_report]] — imports `WORKED_LEVELS`
 - [[Reference/Modules/learnloop/workbench/ladder|learnloop.workbench.ladder]] — imports `module`; statically calls `labels_for`
 
 ## Dependencies
@@ -145,7 +146,7 @@ Use this module in context through:
 - [[Initialize a Vault]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/hints/chooser|learnloop.hints.chooser]], [[Reference/Modules/learnloop/hints/contracts|learnloop.hints.contracts]], [[Reference/Modules/learnloop/hints/options|learnloop.hints.options]], [[Reference/Modules/learnloop/hints/service|learnloop.hints.service]], [[Reference/Modules/learnloop/hints/workbench|learnloop.hints.workbench]] and 2 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/hints/chooser|learnloop.hints.chooser]], [[Reference/Modules/learnloop/hints/contracts|learnloop.hints.contracts]], [[Reference/Modules/learnloop/hints/options|learnloop.hints.options]], [[Reference/Modules/learnloop/hints/service|learnloop.hints.service]], [[Reference/Modules/learnloop/hints/workbench|learnloop.hints.workbench]] and 3 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 

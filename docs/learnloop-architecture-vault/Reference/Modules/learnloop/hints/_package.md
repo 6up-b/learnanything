@@ -64,7 +64,7 @@ For system intent, use [[Architecture Overview]].
 | [[Reference/Modules/learnloop/hints/chooser|learnloop.hints.chooser]] | [[Reference/Modules/learnloop/hints/chooser#^module-purpose|purpose]] | `ACTIVE` | 2 | 5 |
 | [[Reference/Modules/learnloop/hints/contracts|learnloop.hints.contracts]] | [[Reference/Modules/learnloop/hints/contracts#^module-purpose|purpose]] | `ACTIVE` | 4 | 4 |
 | [[Reference/Modules/learnloop/hints/discriminating|learnloop.hints.discriminating]] | [[Reference/Modules/learnloop/hints/discriminating#^module-purpose|purpose]] | `ACTIVE` | 3 | 3 |
-| [[Reference/Modules/learnloop/hints/kinds|learnloop.hints.kinds]] | [[Reference/Modules/learnloop/hints/kinds#^module-purpose|purpose]] | `ACTIVE` | 7 | 6 |
+| [[Reference/Modules/learnloop/hints/kinds|learnloop.hints.kinds]] | [[Reference/Modules/learnloop/hints/kinds#^module-purpose|purpose]] | `ACTIVE` | 8 | 6 |
 | [[Reference/Modules/learnloop/hints/map_builder|learnloop.hints.map_builder]] | [[Reference/Modules/learnloop/hints/map_builder#^module-purpose|purpose]] | `ACTIVE` | 12 | 27 |
 | [[Reference/Modules/learnloop/hints/map_report|learnloop.hints.map_report]] | [[Reference/Modules/learnloop/hints/map_report#^module-purpose|purpose]] | `ACTIVE` | 1 | 0 |
 | [[Reference/Modules/learnloop/hints/map_seeds|learnloop.hints.map_seeds]] | [[Reference/Modules/learnloop/hints/map_seeds#^module-purpose|purpose]] | `ACTIVE` | 2 | 2 |
@@ -105,6 +105,7 @@ For system intent, use [[Architecture Overview]].
 - [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] — 2 static module edges
 - [[Reference/Modules/learnloop_sidecar/_package|learnloop_sidecar]] — 2 static module edges
 - [[Reference/Modules/learnloop/instructional/_package|learnloop.instructional]] — 1 static module edge
+- [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] — 1 static module edge
 
 ### Dependency neighborhood
 
