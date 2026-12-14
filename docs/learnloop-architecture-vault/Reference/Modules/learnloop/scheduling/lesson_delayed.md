@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/scheduling/lesson_delayed.py](../../../../../../src/learnloop/scheduling/lesson_delayed.py) |
-| Source lines | 391 |
+| Source lines | 393 |
 | Owning package | [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -77,9 +77,9 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `current_state(repository: Any, check: DelayedCheck, *, now: str, entry: Mapping[str, Any] | None=None, known: str='created_at') -> dict[str, Any]` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 264) — The one current reading of a check: :func:`state` as recorded, and ``exposed`` (reason, ``recorded: False``) when a ready, unanswered question's topic was shown since its commitment and no door or worker has recorded it yet.
 - `lifecycle(repository: Any, lesson_id: str, entries: Sequence[Mapping[str, Any]], *, now: str) -> list[dict[str, Any]]` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 278) — Each of a closed lesson's delayed checks as a reader shows it now: purpose, LO, date, source, state and reason; never its question, key or item.
 - `record_exposures(repository: Any, *, algorithm_version: str, clock: Clock | None=None) -> int` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 302) — Withdraw every ready, unanswered generated question whose topic was shown since its commitment, recording ``exposed`` (the delayed checks' worker calls this, the authorized writer of their lifecycle, so the readers that leave an exposed question out of every queue never wait for…
-- `due_now(check: DelayedCheck, now: str) -> bool` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 332)
-- `due_items(repository: Any, *, now: str) -> frozenset[str]` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 336) — The generated questions whose own Check once may serve them now: ready, on or after the date, unanswered and not exposed.
-- `serve_refusal(repository: Any, item_id: str, *, clock: Clock | None=None) -> str | None` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 352) — A door's verdict for a generated delayed check: None when its own Check once may serve it now (the caller then takes the generated probe's first-serve claim, which decides a re-open), else why not.
+- `due_now(check: DelayedCheck, now: str) -> bool` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 333)
+- `due_items(repository: Any, *, now: str) -> frozenset[str]` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 337) — The generated questions whose own Check once may serve them now: ready, on or after the date, unanswered and not exposed.
+- `serve_refusal(repository: Any, item_id: str, *, clock: Clock | None=None) -> str | None` ([source](../../../../../../src/learnloop/scheduling/lesson_delayed.py), line 353) — A door's verdict for a generated delayed check: None when its own Check once may serve it now (the caller then takes the generated probe's first-serve claim, which decides a re-open), else why not.
 
 ### Module constants
 
@@ -152,7 +152,7 @@ No private top-level function or class definition is declared in this file.
 
 - [[Reference/Modules/learnloop/algorithm_versions|learnloop.algorithm_versions]] — imports `open_lessons_on`; calls `open_lessons_on`
 - [[Reference/Modules/learnloop/attempts/check_end_records|learnloop.attempts.check_end_records]] — imports `module`; calls `event_row`, `exposure_end`, `quietly`, `record_quietly`
-- [[Reference/Modules/learnloop/attempts/delayed_check_exposure|learnloop.attempts.delayed_check_exposure]] — imports `topic_exposure`; calls `topic_exposure`
+- [[Reference/Modules/learnloop/attempts/delayed_check_exposure|learnloop.attempts.delayed_check_exposure]] — imports `READ_LATER`, `topic_exposure`; calls `topic_exposure`
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `Clock`, `parse_utc`, `utc_now_iso`; calls `parse_utc`, `utc_now_iso`
 - [[Reference/Modules/learnloop/db/stores/lessons|learnloop.db.stores.lessons]] — imports `module`; calls `delayed_events`, `insert_delayed_event`
 - [[Reference/Modules/learnloop/followup_serve/identity|learnloop.followup_serve.identity]] — imports `module`; calls `closed_probe_ids`, `withdraw`
@@ -183,8 +183,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_check_end_records.py](../../../../../../tests/test_check_end_records.py) — direct import
   - `test_a_cause_arriving_after_the_decision_is_not_attributed_to_it`
   - `test_a_claimed_check_whose_journal_moved_names_a_reply_only_when_one_was_displayed`
+  - `test_a_committing_lessons_reply_on_the_checks_own_item_decides_alone`
   - `test_a_door_records_the_cause_it_never_stored_before`
   - `test_a_failed_read_for_the_record_records_the_error_and_the_end_stands`
+  - `test_a_later_branch_whose_read_fails_leaves_decided_alone_unknown_and_the_end_standing`
   - `test_a_refused_record_leaves_every_ledger_writers_end_committed`
   - `test_a_topic_decision_names_the_branch_read_before_it_and_its_total`
   - `test_long_id_lists_are_capped_with_their_overflow_counted`
@@ -195,7 +197,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_decision_with_its_evidence_is_the_decision_without_it_on_every_fixture`
   - `test_the_serving_build_records_its_after_close_decision_at_the_instant_that_read_used`
   - `test_the_stage_records_read_only_sql_counts_ends_and_unknowns_as_written`
-  - `test_the_worker_records_the_branch_that_decided_with_the_rows_it_counted`
+  - `test_the_worker_records_the_deciding_branch_and_the_later_branches_that_also_held`
   - `test_why_item_shows_the_records_by_subject`
   - `test_writing_a_record_draws_no_id_from_the_decisions_stream`
 - [tests/test_check_end_screen_records.py](../../../../../../tests/test_check_end_screen_records.py) — direct import

@@ -47,59 +47,60 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py) |
-| Source lines | 481 |
+| Source lines | 515 |
 | Owning package | [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `row_class(source_kind: Any, basis: Any) -> str` ([source](../../../../../../src/learnloop/attempts/check_end_records.py), line 116) — The cause class of one counted row, from its ``source_kind`` and ``basis`` alone (pure).
-- `cause_classes(rule: Any, rows: Iterable[tuple[Any, Any]]=(), *, retaught: bool=False, screen: Mapping[str, Any] | None=None) -> tuple[str, ...]` ([source](../../../../../../src/learnloop/attempts/check_end_records.py), line 127) — The classes of cause behind an end (pure): each counted row's (:func:`row_class` of ``(source_kind, basis)``), re-teaching when another lesson's check counted, and for a screen's gate or a publication what the rule itself names.
-- `row_kinds(connection: Any, row_ids: Iterable[Any]) -> dict[str, tuple[Any, Any]]` ([source](../../../../../../src/learnloop/attempts/check_end_records.py), line 160) — ``id -> (source_kind, basis)`` for at most :data:`provenance.MAX_ALTERNATIVES` reveal rows or verdicts (a verdict stands in for its display, so it takes that display's kind), read by id.
-- `event_row(connection: Any, *, lesson_id: str, node_id: str, purpose: str, event: str) -> tuple[str, str] | None` ([source](../../../../../../src/learnloop/attempts/check_end_records.py), line 184) — ``(id, created_at)`` of a check's event of that kind (at most one per kind and check): the record points at it and, where it names no instant of its own, takes the event's.
-- `capped(values: Iterable[Any], *, limit: int=provenance.MAX_ALTERNATIVES) -> tuple[list[str], int]` ([source](../../../../../../src/learnloop/attempts/check_end_records.py), line 211) — The first ``limit`` ids as a record keeps them (``provenance.ref``), and how many more there were.
-- `exposure_end(*, writer: str, rule: Any, item_id: Any, lesson_id: Any, node_id: Any, learning_object_id: Any, observed: Mapping[str, Any] | None, algorithm_version: Any=None) -> DecisionRecord` ([source](../../../../../../src/learnloop/attempts/check_end_records.py), line 250) — A generated delayed check withdrawn because its topic was shown since its commitment (or re-taught), by the worker, a door or the serving build, from what its deciding read saw (``observed``, ``topic_exposure``'s): the branch that decided (``deciding_branch``) and the ids it cou…
-- `publication_end(*, item_id: Any, lesson_id: Any, node_id: Any, learning_object_id: Any, claimed_turn: Any, latest_turn: Any, displayed_after_claim: bool | None, at: Any, algorithm_version: Any=None, error: BaseException | None=None) -> DecisionRecord` ([source](../../../../../../src/learnloop/attempts/check_end_records.py), line 287) — A claimed check the serving build never published because its lesson's journal moved after the screen the claim recorded: the turn claimed, the latest turn then, and whether a displayed turn followed the claim (``lesson_reply`` when one did; ``journal_advanced`` when only bookke…
-- `inputs_comparison(current: Mapping[str, Any] | None, passing: Mapping[str, Any] | None) -> str` ([source](../../../../../../src/learnloop/attempts/check_end_records.py), line 307) — How a refusing screen's input fingerprint compares with its latest passing screen's: the same digest of the same version means only the lesson's text differed between them; anything else (no passing screen, one from before fingerprints, another version or source, a different dig…
-- `screen_end(*, writer: str, gate: Any, item_id: Any, lesson_id: Any, node_id: Any, learning_object_id: Any, receipt: Mapping[str, Any] | None, turn_read: Any, last_passing_turn: Any=None, last_passing_inputs: Mapping[str, Any] | None=None, algorithm_version: Any=None, error: BaseException | None=None) -> DecisionRecord` ([source](../../../../../../src/learnloop/attempts/check_end_records.py), line 318) — A generated check refused by its screen (at serve: ``exposed``; at the close: ``missing``): the gate, the lesson turn the screen read, at serve the turn of its latest passing screen before it, the fingerprint of the non-transcript inputs it compared (the receipt's ``inputs``: ca…
-- `eligibility_facts(decision: Any, *, ids_kept: int, count_overflow: bool=False) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/check_end_records.py), line 362) — The facts of a planned cold check the serve could not take cold (``serve_eligibility.EligibilityDecision`` or its ``record()``), as the daily plan's record keeps them: verdict, request, holds, total, rows and tasks.
-- `serve_eligibility(decision: Any, *, block_id: Any, displaced: bool, ids_kept: int) -> DecisionRecord` ([source](../../../../../../src/learnloop/attempts/check_end_records.py), line 390) — A planned cold check the serve could not take cold: displaced from its block, or served as ordinary practice with its task re-timed.
-- `certification_withdrawal(decision: Mapping[str, Any] | None, *, task_id: Any, task_kind: Any, item_id: Any, reason: Any, reveal_event_ids: Sequence[Any], kinds: Mapping[str, tuple[Any, Any]] | None=None, error: BaseException | None=None) -> DecisionRecord` ([source](../../../../../../src/learnloop/attempts/check_end_records.py), line 408) — A certification probe the cold lane withdrew (its task expires), from this task's own reason and evidence.
-- `write(repository: Any, record: DecisionRecord | None) -> str | None` ([source](../../../../../../src/learnloop/attempts/check_end_records.py), line 443) — Write ``record`` through ``repository``, in a savepoint of the caller's transaction when one is open; its id, or None.
-- `quietly(build: Any, fallback: Any=None) -> Any` ([source](../../../../../../src/learnloop/attempts/check_end_records.py), line 452) — ``build()``, or ``fallback(error)`` when it raises (a record carrying the error), or None.
-- `record_quietly(repository: Any, build: Any, fallback: Any=None) -> str | None` ([source](../../../../../../src/learnloop/attempts/check_end_records.py), line 466) — The whole optional recording of an end: ``build()`` (or ``fallback(error)``) and its write, one call that never raises, so not even building the arguments can fail the end.
+- `row_class(source_kind: Any, basis: Any) -> str` ([source](../../../../../../src/learnloop/attempts/check_end_records.py), line 121) — The cause class of one counted row, from its ``source_kind`` and ``basis`` alone (pure).
+- `cause_classes(rule: Any, rows: Iterable[tuple[Any, Any]]=(), *, retaught: bool=False, screen: Mapping[str, Any] | None=None) -> tuple[str, ...]` ([source](../../../../../../src/learnloop/attempts/check_end_records.py), line 132) — The classes of cause behind an end (pure): each counted row's (:func:`row_class` of ``(source_kind, basis)``), re-teaching when another lesson's check counted, and for a screen's gate or a publication what the rule itself names.
+- `row_kinds(connection: Any, row_ids: Iterable[Any]) -> dict[str, tuple[Any, Any]]` ([source](../../../../../../src/learnloop/attempts/check_end_records.py), line 165) — ``id -> (source_kind, basis)`` for at most :data:`provenance.MAX_ALTERNATIVES` reveal rows or verdicts (a verdict stands in for its display, so it takes that display's kind), read by id.
+- `event_row(connection: Any, *, lesson_id: str, node_id: str, purpose: str, event: str) -> tuple[str, str] | None` ([source](../../../../../../src/learnloop/attempts/check_end_records.py), line 189) — ``(id, created_at)`` of a check's event of that kind (at most one per kind and check): the record points at it and, where it names no instant of its own, takes the event's.
+- `capped(values: Iterable[Any], *, limit: int=provenance.MAX_ALTERNATIVES) -> tuple[list[str], int]` ([source](../../../../../../src/learnloop/attempts/check_end_records.py), line 216) — The first ``limit`` ids as a record keeps them (``provenance.ref``), and how many more there were.
+- `exposure_end(*, writer: str, rule: Any, item_id: Any, lesson_id: Any, node_id: Any, learning_object_id: Any, observed: Mapping[str, Any] | None, algorithm_version: Any=None) -> DecisionRecord` ([source](../../../../../../src/learnloop/attempts/check_end_records.py), line 255) — A generated delayed check withdrawn because its topic was shown since its commitment (or re-taught), by the worker, a door or the serving build, from what its deciding read saw (``observed``, ``topic_exposure``'s): the branch that decided (``deciding_branch``) and the ids it cou…
+- `publication_end(*, item_id: Any, lesson_id: Any, node_id: Any, learning_object_id: Any, claimed_turn: Any, latest_turn: Any, displayed_after_claim: bool | None, at: Any, algorithm_version: Any=None, error: BaseException | None=None) -> DecisionRecord` ([source](../../../../../../src/learnloop/attempts/check_end_records.py), line 321) — A claimed check the serving build never published because its lesson's journal moved after the screen the claim recorded: the turn claimed, the latest turn then, and whether a displayed turn followed the claim (``lesson_reply`` when one did; ``journal_advanced`` when only bookke…
+- `inputs_comparison(current: Mapping[str, Any] | None, passing: Mapping[str, Any] | None) -> str` ([source](../../../../../../src/learnloop/attempts/check_end_records.py), line 341) — How a refusing screen's input fingerprint compares with its latest passing screen's: the same digest of the same version means only the lesson's text differed between them; anything else (no passing screen, one from before fingerprints, another version or source, a different dig…
+- `screen_end(*, writer: str, gate: Any, item_id: Any, lesson_id: Any, node_id: Any, learning_object_id: Any, receipt: Mapping[str, Any] | None, turn_read: Any, last_passing_turn: Any=None, last_passing_inputs: Mapping[str, Any] | None=None, algorithm_version: Any=None, error: BaseException | None=None) -> DecisionRecord` ([source](../../../../../../src/learnloop/attempts/check_end_records.py), line 352) — A generated check refused by its screen (at serve: ``exposed``; at the close: ``missing``): the gate, the lesson turn the screen read, at serve the turn of its latest passing screen before it, the fingerprint of the non-transcript inputs it compared (the receipt's ``inputs``: ca…
+- `eligibility_facts(decision: Any, *, ids_kept: int, count_overflow: bool=False) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/check_end_records.py), line 396) — The facts of a planned cold check the serve could not take cold (``serve_eligibility.EligibilityDecision`` or its ``record()``), as the daily plan's record keeps them: verdict, request, holds, total, rows and tasks.
+- `serve_eligibility(decision: Any, *, block_id: Any, displaced: bool, ids_kept: int) -> DecisionRecord` ([source](../../../../../../src/learnloop/attempts/check_end_records.py), line 424) — A planned cold check the serve could not take cold: displaced from its block, or served as ordinary practice with its task re-timed.
+- `certification_withdrawal(decision: Mapping[str, Any] | None, *, task_id: Any, task_kind: Any, item_id: Any, reason: Any, reveal_event_ids: Sequence[Any], kinds: Mapping[str, tuple[Any, Any]] | None=None, error: BaseException | None=None) -> DecisionRecord` ([source](../../../../../../src/learnloop/attempts/check_end_records.py), line 442) — A certification probe the cold lane withdrew (its task expires), from this task's own reason and evidence.
+- `write(repository: Any, record: DecisionRecord | None) -> str | None` ([source](../../../../../../src/learnloop/attempts/check_end_records.py), line 477) — Write ``record`` through ``repository``, in a savepoint of the caller's transaction when one is open; its id, or None.
+- `quietly(build: Any, fallback: Any=None) -> Any` ([source](../../../../../../src/learnloop/attempts/check_end_records.py), line 486) — ``build()``, or ``fallback(error)`` when it raises (a record carrying the error), or None.
+- `record_quietly(repository: Any, build: Any, fallback: Any=None) -> str | None` ([source](../../../../../../src/learnloop/attempts/check_end_records.py), line 500) — The whole optional recording of an end: ``build()`` (or ``fallback(error)``) and its write, one call that never raises, so not even building the arguments can fail the end.
 
 ### Module constants
 
-- `KIND` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 47)
-- `WORKER` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 51)
-- `DOOR` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 53)
-- `SERVING_BUILD` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 55)
-- `SCREEN_AT_SERVE` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 57)
-- `SCREEN_AT_CLOSE` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 59)
-- `CERTIFICATION_WITHDRAWAL` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 61)
-- `WRITERS` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 62)
-- `BRANCHES` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 65)
-- `LESSON_REPLY` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 70)
-- `TUTOR_ANSWER` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 72)
-- `READER_PASSAGE` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 74)
-- `FEEDBACK_DISPLAY` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 76)
-- `REPAIR` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 78)
-- `HELP` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 80)
-- `RE_TEACHING` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 82)
-- `SCREEN_LIMIT` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 84)
-- `LINEAGE` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 86)
-- `OWN_CHECK` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 88)
-- `PRACTISED` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 90)
-- `JOURNAL_ADVANCED` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 92)
-- `UNCLASSIFIED` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 94)
-- `_HELP_BASES` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 98)
-- `_KIND_CLASSES` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 99)
-- `LESSON_WENT_ON` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 106)
-- `PRACTISED_SINCE_SCHEDULED` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 108)
-- `RETAUGHT_SINCE` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 109)
-- `COLD_CHECK_ANSWER_SHOWN` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 111)
+- `KIND` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 50)
+- `WORKER` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 54)
+- `DOOR` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 56)
+- `SERVING_BUILD` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 58)
+- `SCREEN_AT_SERVE` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 60)
+- `SCREEN_AT_CLOSE` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 62)
+- `CERTIFICATION_WITHDRAWAL` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 64)
+- `WRITERS` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 65)
+- `BRANCHES` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 68)
+- `LESSON_REPLY` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 73)
+- `TUTOR_ANSWER` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 75)
+- `READER_PASSAGE` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 77)
+- `FEEDBACK_DISPLAY` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 79)
+- `REPAIR` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 81)
+- `HELP` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 83)
+- `RE_TEACHING` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 85)
+- `SCREEN_LIMIT` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 87)
+- `LINEAGE` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 89)
+- `OWN_CHECK` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 91)
+- `PRACTISED` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 93)
+- `JOURNAL_ADVANCED` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 95)
+- `UNCLASSIFIED` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 97)
+- `_HELP_BASES` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 101)
+- `_KIND_CLASSES` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 102)
+- `LESSON_WENT_ON` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 109)
+- `PRACTISED_SINCE_SCHEDULED` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 111)
+- `RETAUGHT_SINCE` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 112)
+- `COLD_CHECK_ANSWER_SHOWN` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 114)
+- `UNKNOWN_ALONE` ([src/learnloop/attempts/check_end_records.py](../../../../../../src/learnloop/attempts/check_end_records.py), line 116)
 
 ### Explicit exports
 
@@ -129,6 +130,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - `SERVING_BUILD`
 - `TUTOR_ANSWER`
 - `UNCLASSIFIED`
+- `UNKNOWN_ALONE`
 - `WORKER`
 - `WRITERS`
 - `capped`
@@ -149,15 +151,16 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 
 ## Internal implementation anchors
 
-- `_code(value: Any) -> str | None` ([source](../../../../../../src/learnloop/attempts/check_end_records.py), line 197)
-- `_number(value: Any) -> float | int | None` ([source](../../../../../../src/learnloop/attempts/check_end_records.py), line 201)
-- `_compact(values: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/check_end_records.py), line 207)
-- `_ids_fact(facts: dict[str, Any], name: str, values: Iterable[Any], *, count: int | None=None) -> None` ([source](../../../../../../src/learnloop/attempts/check_end_records.py), line 218) — ``values`` under ``name``, capped, and ``<name>_overflow`` when more were found (``count``: how many there were in all, when the caller read only the first ones).
-- `_check_facts(*, lesson_id: Any, node_id: Any, learning_object_id: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/check_end_records.py), line 231)
-- `_failed(record: DecisionRecord, error: BaseException) -> DecisionRecord` ([source](../../../../../../src/learnloop/attempts/check_end_records.py), line 236)
-- `_where(value: Any) -> str | None` ([source](../../../../../../src/learnloop/attempts/check_end_records.py), line 240)
-- `_versions(algorithm_version: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/check_end_records.py), line 246)
-- `_get(decision: Any, name: str) -> Any` ([source](../../../../../../src/learnloop/attempts/check_end_records.py), line 356)
+- `_code(value: Any) -> str | None` ([source](../../../../../../src/learnloop/attempts/check_end_records.py), line 202)
+- `_number(value: Any) -> float | int | None` ([source](../../../../../../src/learnloop/attempts/check_end_records.py), line 206)
+- `_compact(values: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/check_end_records.py), line 212)
+- `_ids_fact(facts: dict[str, Any], name: str, values: Iterable[Any], *, count: int | None=None) -> None` ([source](../../../../../../src/learnloop/attempts/check_end_records.py), line 223) — ``values`` under ``name``, capped, and ``<name>_overflow`` when more were found (``count``: how many there were in all, when the caller read only the first ones).
+- `_check_facts(*, lesson_id: Any, node_id: Any, learning_object_id: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/check_end_records.py), line 236)
+- `_failed(record: DecisionRecord, error: BaseException) -> DecisionRecord` ([source](../../../../../../src/learnloop/attempts/check_end_records.py), line 241)
+- `_where(value: Any) -> str | None` ([source](../../../../../../src/learnloop/attempts/check_end_records.py), line 245)
+- `_versions(algorithm_version: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/check_end_records.py), line 251)
+- `_later_facts(observed: Mapping[str, Any]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/attempts/check_end_records.py), line 297) — The branches after the deciding one, as a writer ending the check read them (``observed["later"]``): ``also_held`` and ``did_not_hold`` by name, each one's ids capped with their overflow, and ``decided_alone``: true when every later branch was read and none held, false when one…
+- `_get(decision: Any, name: str) -> Any` ([source](../../../../../../src/learnloop/attempts/check_end_records.py), line 390)
 
 ## Who imports or calls it
 
@@ -199,8 +202,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_cause_arriving_after_the_decision_is_not_attributed_to_it`
   - `test_a_certification_withdrawal_for_an_answer_shown_records_its_rows_as_its_causes`
   - `test_a_claimed_check_whose_journal_moved_names_a_reply_only_when_one_was_displayed`
+  - `test_a_committing_lessons_reply_on_the_checks_own_item_decides_alone`
   - `test_a_door_records_the_cause_it_never_stored_before`
   - `test_a_failed_read_for_the_record_records_the_error_and_the_end_stands`
+  - `test_a_later_branch_whose_read_fails_leaves_decided_alone_unknown_and_the_end_standing`
   - `test_a_topic_decision_names_the_branch_read_before_it_and_its_total`
   - `test_capped_certification_lists_count_what_they_leave_out`
   - `test_each_row_kind_that_occurs_has_its_class`
@@ -211,7 +216,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_screen_gates_and_withdrawal_reasons_have_their_classes`
   - `test_the_serving_build_records_its_after_close_decision_at_the_instant_that_read_used`
   - `test_the_stage_records_read_only_sql_counts_ends_and_unknowns_as_written`
-  - `test_the_worker_records_the_branch_that_decided_with_the_rows_it_counted`
+  - `test_the_worker_records_the_deciding_branch_and_the_later_branches_that_also_held`
   - `test_why_item_shows_the_records_by_subject`
   - `test_writing_a_record_draws_no_id_from_the_decisions_stream`
 - [tests/test_check_end_screen_records.py](../../../../../../tests/test_check_end_screen_records.py) — direct import

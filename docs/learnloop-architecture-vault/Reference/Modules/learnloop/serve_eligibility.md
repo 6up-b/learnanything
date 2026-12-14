@@ -322,6 +322,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/reveal_verdict_fakes.py](../../../../../tests/reveal_verdict_fakes.py) — direct import
 - [tests/test_check_end_records.py](../../../../../tests/test_check_end_records.py) — direct import
   - `test_a_certification_withdrawal_for_an_answer_shown_records_its_rows_as_its_causes`
+  - `test_a_later_branch_whose_read_fails_leaves_decided_alone_unknown_and_the_end_standing`
   - `test_each_row_kind_that_occurs_has_its_class`
   - `test_mixed_certification_tasks_keep_another_tasks_rows_as_context_only`
   - `test_the_plans_serve_eligibility_record_is_unchanged_by_the_move`
