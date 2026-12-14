@@ -3709,7 +3709,9 @@ def _close(vault: Any, repository: Any, state: LessonState, *, reason: str, reca
                 # screened against everything the lesson displayed, the recap included.
                 screen = _delayed_screen(loaded, state, recap, shown)
                 exposure = DG.exposure_of(loaded, screen["texts"], screen["minted"], screen["shown"],
-                                          unrecoverable=screen.get("unrecoverable") or ())
+                                          unrecoverable=screen.get("unrecoverable") or (), source=DG.FROM_CLOSE,
+                                          material=DS.screen_material(DS.displayed_texts(state.lesson, state.turns),
+                                                                      screen["texts"], recap))
                 warnings = [*warnings, *DG.at_close(loaded, repository, lesson_id=state.lesson_id,
                                                     entries=delayed_checks, exposure=exposure, clock=clock)]
             delayed_checks = [*_with_taught_again(state, rows), *delayed_checks]

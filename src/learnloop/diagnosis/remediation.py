@@ -1490,18 +1490,19 @@ def _record_certification_withdrawal(repository: Repository, task: Mapping[str, 
                                      reveal_event_ids: tuple[str, ...] | list[str],
                                      decision: Mapping[str, Any] | None) -> None:
     """The decision a certification probe's withdrawal acted on, as a record (``attempts.check_end_records``), in the
-    withdrawal's transaction: its expiry alone cannot be told apart from an ordinary one. Never raises."""
+    withdrawal's transaction: its expiry alone cannot be told apart from an ordinary one. Its causes come from this
+    task's own reason; the kinds of at most as many rows as a record keeps are read. Never raises."""
 
-    common: dict[str, Any] = {
-        "task_id": task.get("id"), "task_kind": task.get("kind"), "item_id": task.get("selected_item_id"),
-        "reason": reason, "reveal_event_ids": list(reveal_event_ids)}
+    def common() -> dict[str, Any]:
+        return {"task_id": task.get("id"), "task_kind": task.get("kind"), "item_id": task.get("selected_item_id"),
+                "reason": reason, "reveal_event_ids": list(reveal_event_ids)}
 
     def build() -> Any:
         with repository.connection() as connection:
-            kinds = CE.row_kinds(connection, reveal_event_ids)
-        return CE.certification_withdrawal(decision, **common, kinds=kinds)
+            kinds = CE.row_kinds(connection, reveal_event_ids) if reason == CE.COLD_CHECK_ANSWER_SHOWN else {}
+        return CE.certification_withdrawal(decision, **common(), kinds=kinds)
 
-    CE.write(repository, CE.quietly(build, lambda error: CE.certification_withdrawal(decision, **common, error=error)))
+    CE.record_quietly(repository, build, lambda error: CE.certification_withdrawal(decision, **common(), error=error))
 
 
 # -- An untaken episode ends (mvp-0.64) ----------------------------------------------------------------------------

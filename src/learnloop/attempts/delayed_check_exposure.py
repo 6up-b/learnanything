@@ -15,7 +15,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import Any
 
-from learnloop.attempts.reveal_ledger import production_admissibility, production_reveal_ids
+from learnloop.attempts.reveal_ledger import production_admissibility, production_reveal_ids, production_reveal_rows
 from learnloop.clock import Clock, utc_now_iso
 from learnloop.db.stores import lessons as store
 
@@ -25,7 +25,7 @@ RETAUGHT_SINCE = "retaught_since"
 
 def topic_exposure(repository: Any, *, item_id: str, learning_object_id: str, lesson_id: str, since: str,
                    now: str, submission: tuple[str | None, str | None] | None = None,
-                   knowledge: Any = None) -> str | None:
+                   knowledge: Any = None, observed: dict[str, Any] | None = None) -> str | None:
     """Why the check can no longer be taken cold at ``now`` (its topic shown since ``since``), or None.
 
     While the committing lesson is open its own displays (reveals with basis ``lesson:<id>``) are the screen's to
@@ -43,7 +43,12 @@ def topic_exposure(repository: Any, *, item_id: str, learning_object_id: str, le
     key stays seen, and an edited answer sent two days after it was shown is not cold.
 
     ``knowledge`` is what the deciding answer knew of the reveal verdicts (its draft's watermark), so the answer's
-    record states exactly what decided it; a serving door passes none and reads every verdict known now."""
+    record states exactly what decided it; a serving door passes none and reads every verdict known now.
+
+    ``observed``, when given, is filled with what this very decision read (:func:`_note_branch`): each branch it
+    evaluated, in order, whether it held and the rows it counted, so the record of an end names the evidence that
+    decided it rather than a later reading. Branches after the deciding one are not read, as without it. The rule and
+    its answer are the same either way; the after-close read then takes its clock once, here, and names that instant."""
 
     from learnloop.serve_eligibility import (
         AUTO_PRIME_REVEAL_THRESHOLD,
@@ -63,28 +68,82 @@ def topic_exposure(repository: Any, *, item_id: str, learning_object_id: str, le
         row = connection.execute("SELECT closed_at FROM lessons WHERE id = ?", (lesson_id,)).fetchone()
     closed = str(row[0]) if row and row[0] else None
     lesson_end = min(closed, now) if closed else now
-    if read_answer_shown(repository, practice_item_id=item_id, since=since, until=now,
-                         rule=lambda row: not own(row), knowledge=knowledge).any_shown:
+    if observed is not None:
+        observed.update(at=now, since=since, lesson_end=lesson_end, branches=[])
+    on_item = read_answer_shown(repository, practice_item_id=item_id, since=since, until=now,
+                                rule=lambda row: not own(row), knowledge=knowledge)
+    _note_branch(observed, "own_item", on_item.any_shown, on_item.rows, verdicts=on_item.verdict_ids)
+    if on_item.any_shown:
         return ANSWER_SHOWN_SINCE
     lesson_basis = f"lesson:{lesson_id}"
     during = read_answer_shown(repository, practice_item_id=item_id, learning_object_id=learning_object_id,
                                since=since, until=lesson_end,
                                rule=lambda row: (row.get("basis") or "") != lesson_basis and not own(row),
                                knowledge=knowledge)
+    _note_branch(observed, "topic", during.reaches(AUTO_PRIME_REVEAL_THRESHOLD), during.rows, total=during.total,
+                 verdicts=during.verdict_ids)
     if during.reaches(AUTO_PRIME_REVEAL_THRESHOLD):
         return ANSWER_SHOWN_SINCE
     if closed is not None and closed < now:
-        verdict = production_admissibility(repository, practice_item_id=item_id,
-                                           learning_object_id=learning_object_id, produced_at=now,
-                                           since=max(closed, since), exempt=own, knowledge=knowledge)
-        if not verdict.admissible:
+        common = {"practice_item_id": item_id, "learning_object_id": learning_object_id, "produced_at": now,
+                  "since": max(closed, since), "exempt": own, "knowledge": knowledge}
+        if observed is None:
+            admissible = production_admissibility(repository, **common).admissible
+        else:
+            # The same read with its rows: admissible exactly when it finds none (a failed lookup finds none and
+            # admits, as the verdict does), at the live clock read once here and kept with the rows.
+            read_at = utc_now_iso()
+            counted = production_reveal_rows(repository, **common, read_at=read_at)
+            admissible = not counted
+            observed["after_close_read_at"] = read_at
+            _note_branch(observed, "after_close", not admissible, counted)
+        if not admissible:
             return ANSWER_SHOWN_SINCE
     with repository.connection() as connection:
         retaught = connection.execute(
             "SELECT 1 FROM lesson_checks WHERE learning_object_id = ? AND lesson_id != ? AND created_at > ? "
             "AND created_at <= ? LIMIT 1",
             (learning_object_id, lesson_id, since, now)).fetchone()
+        if observed is not None and retaught:
+            _note_retaught(observed, connection, learning_object_id=learning_object_id, lesson_id=lesson_id,
+                           since=since, now=now)
     return RETAUGHT_SINCE if retaught else None
+
+
+def _note_branch(observed: dict[str, Any] | None, name: str, holds: bool, rows: Any, *, total: float | None = None,
+                 verdicts: Any = ()) -> None:
+    """One branch as the decision read it: whether it held, and each counted row's id and kind (the kinds name its
+    cause for the record without a second read). Nothing when no record is asked for."""
+
+    if observed is None:
+        return
+    counted = []
+    for row in rows:
+        if isinstance(row, str):
+            counted.append((row, None, None))
+        else:
+            get = row.get if isinstance(row, dict) else (lambda key, _row=row: getattr(_row, key, None))
+            counted.append((str(get("id") or ""), get("source_kind"), get("basis")))
+    observed["branches"].append({"name": name, "holds": bool(holds), "rows": counted, "total": total,
+                                 "verdicts": tuple(str(value) for value in verdicts or ())})
+
+
+def _note_retaught(observed: dict[str, Any], connection: Any, *, learning_object_id: str, lesson_id: str, since: str,
+                   now: str) -> None:
+    """The re-teaching branch for the record: the other lessons' checks it found, at most as many as a record keeps,
+    and how many there were (the decision itself reads only that one exists)."""
+
+    from learnloop import provenance
+
+    window = (learning_object_id, lesson_id, since, now)
+    checks = [str(found[0]) for found in connection.execute(
+        "SELECT id FROM lesson_checks WHERE learning_object_id = ? AND lesson_id != ? AND created_at > ? "
+        f"AND created_at <= ? ORDER BY created_at, id LIMIT {int(provenance.MAX_ALTERNATIVES)}", window)]
+    found = connection.execute(
+        "SELECT COUNT(*) FROM lesson_checks WHERE learning_object_id = ? AND lesson_id != ? AND created_at > ? "
+        "AND created_at <= ?", window).fetchone()
+    observed["branches"].append({"name": "retaught", "holds": True, "rows": [(check, None, None) for check in checks],
+                                 "count": int(found[0]) if found else len(checks), "total": None, "verdicts": ()})
 
 
 def answer_exposure(repository: Any, item_id: str, *, at: str,

@@ -99,19 +99,24 @@ def write_decision_without_waiting(repository: Any, record: provenance.DecisionR
 #: What retention leaves in a pruned record's two payload columns (migration 254's trigger allows exactly these).
 PRUNED_ALTERNATIVES = "[]"
 PRUNED_FACTS = '{"payload_pruned":true}'
+#: Records whose payload retention keeps: their facts are compact ids, hashes and codes, and they are the only stored
+#: account of what ended a check on your own (``attempts.check_end_records``), which a report reads per month for as
+#: long as the vault exists. Clearing them would turn an attributed end into an unknown one.
+PAYLOAD_KEPT_KINDS = ("check_end",)
 
 
 def prune_decision_payloads(connection: Any, *, before: str) -> int:
     """Clear ``alternatives_json`` and ``facts_json`` on records created before ``before``
     (``router.payload_retention_days``, as ``db.stores.router.prune_router_payloads`` does for the router's
     payloads); the row, its identity and its pointers stay. The number of rows cleared; 0 below migration 254, whose
-    trigger is what permits the update (253's refuses every one)."""
+    trigger is what permits the update (253's refuses every one). Records of :data:`PAYLOAD_KEPT_KINDS` keep theirs."""
 
+    kept = ", ".join("?" for _ in PAYLOAD_KEPT_KINDS)
     try:
         return connection.execute(
             f"UPDATE {provenance.TABLE} SET alternatives_json = ?, facts_json = ? WHERE created_at < ? "
-            "AND NOT (alternatives_json = ? AND facts_json = ?)",
-            (PRUNED_ALTERNATIVES, PRUNED_FACTS, before, PRUNED_ALTERNATIVES, PRUNED_FACTS),
+            f"AND NOT (alternatives_json = ? AND facts_json = ?) AND kind NOT IN ({kept})",
+            (PRUNED_ALTERNATIVES, PRUNED_FACTS, before, PRUNED_ALTERNATIVES, PRUNED_FACTS, *PAYLOAD_KEPT_KINDS),
         ).rowcount
     except sqlite3.OperationalError as exc:
         if "no such table" in str(exc):

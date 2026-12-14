@@ -187,10 +187,45 @@ class Exposure:
     check_prompts: tuple[str, ...]
     check_solutions: tuple[str, ...]
     unrecoverable: tuple[str, ...] = ()
+    #: Where the inputs came from (:data:`FROM_JOURNAL`, :data:`FROM_CLOSE`, :data:`FROM_CLOSE_RECEIPT`), and the
+    #: texts among ``texts`` that are not the lesson's own words (cited passages, served probes' questions, an item's
+    #: question read back from the vault): both only feed the inputs' fingerprint (:func:`inputs_fingerprint`).
+    source: str = ""
+    material: tuple[str, ...] = ()
+
+
+#: The screen's inputs read from the lesson's journal as it stands (a screen at serve).
+FROM_JOURNAL = "journal"
+#: Read from the journal by the lesson's close, recap included, and kept on its receipt.
+FROM_CLOSE = "close"
+#: Read back from the close's receipt (a question written after the close): frozen texts, current vault items.
+FROM_CLOSE_RECEIPT = "close_receipt"
+#: The fingerprint's own version: a change to what it covers is a new version, never comparable with an older one.
+INPUTS_FINGERPRINT_VERSION = "screen_inputs_v1"
+
+
+def inputs_fingerprint(payload: Mapping[str, Any], exposure: Exposure) -> dict[str, str]:
+    """A versioned fingerprint of what a screen compared besides the lesson's own words: the candidate question (its
+    sealed payload), the lineage of the items the lesson showed, its own checks' questions and solutions, the passage
+    and probe material, and the items it could not read back, each as a content hash, with their digest and where
+    the inputs came from. Hashes of ids and content only, never text. Two screens of a check with the same digest
+    compared the same inputs, so a pass then a refusal between them was decided by the lesson's text alone."""
+
+    import hashlib
+    import json
+
+    def digest(value: Any) -> str:
+        return hashlib.sha256(json.dumps(value, sort_keys=True, default=str).encode("utf-8")).hexdigest()[:32]
+
+    parts = {"candidate": digest(dict(payload)), "lineage": digest(sorted(exposure.lineage)),
+             "comparator": digest([list(exposure.check_prompts), list(exposure.check_solutions)]),
+             "material": digest(list(exposure.material)), "unrecoverable": digest(list(exposure.unrecoverable))}
+    return {"version": INPUTS_FINGERPRINT_VERSION, "source": exposure.source or "unknown", **parts,
+            "digest": digest(parts)}
 
 
 def exposure_of(vault: Any, texts: Iterable[str], minted_items: Iterable[str], shown_items: Iterable[str], *,
-                unrecoverable: Iterable[str] = ()) -> Exposure:
+                unrecoverable: Iterable[str] = (), source: str = "", material: Iterable[str] = ()) -> Exposure:
     from learnloop.delayed_checks import lineage
 
     shown = [vault.practice_items[i] for i in sorted(set(shown_items) | set(minted_items)) if i in vault.practice_items]
@@ -199,7 +234,8 @@ def exposure_of(vault: Any, texts: Iterable[str], minted_items: Iterable[str], s
                     lineage=frozenset(set().union(*(lineage(item) for item in shown)) if shown else set()),
                     check_prompts=tuple(str(item.prompt or "") for item in minted),
                     check_solutions=tuple(_answer_text(item.expected_answer) for item in minted),
-                    unrecoverable=tuple(sorted(str(item_id) for item_id in unrecoverable)))
+                    unrecoverable=tuple(sorted(str(item_id) for item_id in unrecoverable)),
+                    source=source, material=tuple(text for text in material if text))
 
 
 def _answer_text(value: Any) -> str:
@@ -326,6 +362,13 @@ def _screen_and_commit(vault: Any, repository: Any, check: DelayedCheck, *, expo
         return MISSING
     item = PracticeItem.model_validate(content["payload"])
     gate, receipt = screen(item, exposure)
+    # On every screen, passing or not, so a refusal can be compared with the check's latest pass. A fingerprint that
+    # cannot be made leaves the receipt as it was: the screen's verdict never waits on it.
+    from learnloop.attempts import check_end_records as CE
+
+    inputs = CE.quietly(lambda: inputs_fingerprint(content["payload"], exposure))
+    if inputs is not None:
+        receipt = {**receipt, "inputs": inputs}
     if gate == UNRECOVERABLE_GATE:
         # Nothing could be compared, so nothing is decided and nothing is recorded: the check stays unserved and is
         # screened again (an unreadable item may be back by then). No screen row either: the rows are one per lesson
@@ -345,8 +388,7 @@ def _screen_and_commit(vault: Any, repository: Any, check: DelayedCheck, *, expo
                       learning_object_id=check.learning_object_id, event=EXPOSED, source=GENERATED, item_id=item.id,
                       commitment_id=check.commitment_id, due=check.due, reason=gate,
                       detail={"screen": receipt, "at": "serve"}, clock=clock):
-                _record_screen_end(vault, repository, check, gate, receipt, event=EXPOSED, turn_read=at_turn,
-                                   clock=clock)
+                _record_screen_end(vault, repository, check, gate, receipt, event=EXPOSED, turn_read=at_turn)
             return EXPOSED
         if READY in check.events:
             return READY  # screened again: its record above is what the serving build reads
@@ -354,7 +396,7 @@ def _screen_and_commit(vault: Any, repository: Any, check: DelayedCheck, *, expo
         if _write(repository, vault, lesson_id=check.lesson_id, node_id=check.node_id,
                   learning_object_id=check.learning_object_id, event=MISSING, source=GENERATED, item_id=item.id,
                   reason=gate, detail={"screen": receipt}, clock=clock):
-            _record_screen_end(vault, repository, check, gate, receipt, event=MISSING, turn_read=None, clock=clock)
+            _record_screen_end(vault, repository, check, gate, receipt, event=MISSING, turn_read=None)
         return MISSING
     with repository.atomic():
         commitment = C.create_commitment(
@@ -373,32 +415,38 @@ def _screen_and_commit(vault: Any, repository: Any, check: DelayedCheck, *, expo
 
 
 def _record_screen_end(vault: Any, repository: Any, check: DelayedCheck, gate: str, receipt: Mapping[str, Any], *,
-                       event: str, turn_read: int | None, clock: Clock | None) -> None:
-    """The record of a screen's refusal (``attempts.check_end_records``), in the end's transaction: the gate, the turn
-    the screen read (at serve, the turn its screens row keeps; at the close, the lesson's latest turn as the screen ran,
-    before the close's own last turns) and, at serve, the turn of its latest passing screen, so a refusal after a pass
-    at an earlier turn can be told from a first screen. Never raises."""
+                       event: str, turn_read: int | None) -> None:
+    """The record of a screen's refusal (``attempts.check_end_records``), in the end's transaction, at the end event's
+    instant: the gate, the turn the screen read (at serve, the turn its screens row keeps; at the close, the lesson's
+    latest turn as the screen ran, before the close's own last turns), the check's latest passing screen (its turn
+    and its inputs' fingerprint, one row) and how the two fingerprints compare. Never raises: argument building
+    included, all of it runs quietly."""
 
     from learnloop.attempts import check_end_records as CE
-    from learnloop.clock import utc_now_iso
     from learnloop.scheduling.lesson_delayed import write_end
 
-    common: dict[str, Any] = {
-        "writer": CE.SCREEN_AT_SERVE if turn_read is not None else CE.SCREEN_AT_CLOSE, "gate": gate,
-        "item_id": check.item_id, "lesson_id": check.lesson_id, "node_id": check.node_id,
-        "learning_object_id": check.learning_object_id, "receipt": receipt, "at": utc_now_iso(clock),
-        "algorithm_version": vault.config.algorithms.algorithm_version}
+    def common() -> dict[str, Any]:
+        return {"writer": CE.SCREEN_AT_SERVE if turn_read is not None else CE.SCREEN_AT_CLOSE, "gate": gate,
+                "item_id": check.item_id, "lesson_id": check.lesson_id, "node_id": check.node_id,
+                "learning_object_id": check.learning_object_id, "receipt": receipt,
+                "algorithm_version": vault.config.algorithms.algorithm_version}
 
     def build() -> Any:
+        import json
+
         with repository.connection() as connection:
-            passing = store.latest_passing_screen(connection, check.lesson_id, check.node_id) \
-                if turn_read is not None else None
+            passing = connection.execute(
+                "SELECT turn_seq, screen_json FROM lesson_delayed_screens WHERE lesson_id = ? AND node_id = ? "
+                "AND purpose = 'retention' AND verdict = ? ORDER BY turn_seq DESC LIMIT 1",
+                (check.lesson_id, check.node_id, store.SCREEN_PASSED)).fetchone()
             read = turn_read if turn_read is not None else int(connection.execute(
                 "SELECT COALESCE(MAX(seq), 0) FROM lesson_turns WHERE lesson_id = ?", (check.lesson_id,)).fetchone()[0])
-        return CE.screen_end(**common, turn_read=read, last_passing_turn=passing)
+        passing_inputs = (json.loads(passing[1] or "{}").get("inputs") or {}) if passing is not None else {}
+        return CE.screen_end(**common(), turn_read=read, last_passing_turn=passing[0] if passing is not None else None,
+                             last_passing_inputs=passing_inputs)
 
-    write_end(repository, CE.quietly(build, lambda error: CE.screen_end(**common, turn_read=turn_read, error=error)),
-              check, event)
+    write_end(repository, check, event, build, lambda error: CE.screen_end(**common(), turn_read=turn_read,
+                                                                           error=error))
 
 
 # =============================================================================
@@ -489,9 +537,11 @@ def closed_exposure(vault: Any, receipt: Any) -> Exposure:
     # solution and lineage join the comparison, and its question joins the texts (an older row recorded none).
     frozen = [str(item_id) for item_id in inputs.get("unrecoverable") or ()]
     back = [vault.practice_items[item_id] for item_id in frozen if item_id in vault.practice_items]
-    texts = [*(inputs.get("texts") or ()), *(str(item.prompt) for item in back if item.prompt)]
+    returned = [str(item.prompt) for item in back if item.prompt]
+    texts = [*(inputs.get("texts") or ()), *returned]
     return exposure_of(vault, texts, inputs.get("minted") or (), inputs.get("shown") or (),
-                       unrecoverable=[item_id for item_id in frozen if item_id not in vault.practice_items])
+                       unrecoverable=[item_id for item_id in frozen if item_id not in vault.practice_items],
+                       source=FROM_CLOSE_RECEIPT, material=returned)
 
 
 def closed_entry(repository: Any, lesson_id: str, node_id: str) -> tuple[Any, dict[str, Any] | None]:
@@ -505,9 +555,10 @@ def closed_entry(repository: Any, lesson_id: str, node_id: str) -> tuple[Any, di
 
 __all__ = [
     "ADMISSION_VERSION", "ADMITTED", "ANSWERED", "BEING_WRITTEN", "CHECK_ATTEMPT_TYPES", "CHECK_MODE", "COMMITTED",
-    "DECISION", "DRAW_VERSION", "DelayedCheck", "EXPOSED", "Exposure", "GENERATED", "MISSING", "PURPOSE", "READY",
+    "DECISION", "DRAW_VERSION", "DelayedCheck", "EXPOSED", "Exposure", "FROM_CLOSE", "FROM_CLOSE_RECEIPT",
+    "FROM_JOURNAL", "INPUTS_FINGERPRINT_VERSION", "GENERATED", "MISSING", "PURPOSE", "READY",
     "REVEAL_JUDGE", "SCREEN_VERSION", "SERVED", "STATES", "VAULT", "VAULT_SHARE", "at_close", "check_of", "checks",
     "closed_entry", "closed_exposure",
-    "commit_at_landing", "deferred_commitment", "exposure_of", "lesson_receipt", "on", "parse_key", "partial_commitment", "past",
+    "commit_at_landing", "deferred_commitment", "exposure_of", "inputs_fingerprint", "lesson_receipt", "on", "parse_key", "partial_commitment", "past",
     "receipt_entry", "refuse", "screen", "screen_and_commit", "screen_at_serve", "source_draw", "state", "write_event",
 ]

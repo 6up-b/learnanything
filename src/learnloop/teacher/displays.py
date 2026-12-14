@@ -176,12 +176,24 @@ def screen_exposure(vault: Any, repository: Any, lesson_id: str) -> tuple[Any, i
         turns = store.turns(connection, lesson_id)
     items = minted(turns)
     loaded = vault
-    shown = D.shown_vault_items(loaded, displayed_texts(lesson, turns))
+    words = displayed_texts(lesson, turns)
+    shown = D.shown_vault_items(loaded, words)
     screen = screen_inputs(loaded, lesson, turns, book(turns).passages, list(items.values()), None, shown)
     turn = max((int(entry["seq"]) for entry in turns), default=0)
     return DG.exposure_of(loaded, screen["texts"], screen["minted"], screen["shown"],
-                          unrecoverable=screen.get("unrecoverable") or ()), turn
+                          unrecoverable=screen.get("unrecoverable") or (), source=DG.FROM_JOURNAL,
+                          material=screen_material(words, screen["texts"], None)), turn
 
 
-__all__ = ["book", "displayed_texts", "minted", "screen_exposure", "screen_inputs", "served_probe_items", "stored_turn",
+def screen_material(words: Sequence[str], texts: Sequence[str], recap: str | None) -> list[str]:
+    """The texts of a screen's inputs that are not the lesson's own words: :func:`screen_inputs` puts everything the
+    lesson displayed first (``words``, from :func:`displayed_texts`), then the passages it cited and the probes'
+    questions, then the recap, which is the lesson's own."""
+
+    rest = list(texts[len(words):])
+    return rest[:-1] if recap and rest and rest[-1] == recap else rest
+
+
+__all__ = ["book", "displayed_texts", "minted", "screen_exposure", "screen_inputs", "screen_material",
+           "served_probe_items", "stored_turn",
            "taught", "turn_texts"]

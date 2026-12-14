@@ -406,7 +406,14 @@ def production_reveal_ids(repository: Repository, **kwargs: Any) -> tuple[str, .
     """Every row :func:`production_admissibility` finds breaking independence, oldest first (it names the first): a
     record of exposure provenance names all of them. The same arguments, the same read."""
 
-    return tuple(str(row.get("id")) for row in _production_reveals(repository, **kwargs) if row.get("id"))
+    return tuple(str(row.get("id")) for row in production_reveal_rows(repository, **kwargs) if row.get("id"))
+
+
+def production_reveal_rows(repository: Repository, **kwargs: Any) -> list[Any]:
+    """:func:`production_reveal_ids`' rows themselves, for a record that names each row's kind without reading it
+    again. The same arguments, the same read."""
+
+    return _production_reveals(repository, **kwargs)
 
 
 def _production_reveals(

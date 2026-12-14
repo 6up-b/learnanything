@@ -19,7 +19,7 @@ from datetime import timedelta
 from typing import Any
 
 from learnloop.attempts import check_end_records as CE
-from learnloop.attempts.delayed_check_exposure import exposure_reading, topic_exposure
+from learnloop.attempts.delayed_check_exposure import topic_exposure
 from learnloop.clock import Clock, parse_utc, utc_now_iso
 from learnloop.db.stores import lessons as store
 
@@ -216,54 +216,49 @@ def waits_for_serve_screen(check: DelayedCheck) -> bool:
     return admitted is not None and open_lessons_on(str(admitted.get("algorithm_version") or ""))
 
 
-def exposure_end(repository: Any, check: DelayedCheck, *, now: str, why: str, writer: str,
+def exposure_end(check: DelayedCheck, *, observed: Mapping[str, Any] | None, why: str, writer: str,
                  algorithm_version: str | None) -> Any:
-    """The record of what ended ``check`` (``attempts.check_end_records``), for the writer that found it exposed: the
-    exposure rule read once more at the same instant, every branch with what it counted. The decision is the
-    writer's (:func:`exposure_since`); this only describes it, so a reading that fails gives a record carrying the
-    error and never stops the end. Read before the end's transaction where the writer can, so the reading never
-    lengthens a write lock."""
+    """The record of what ended ``check`` (``attempts.check_end_records``), built from what the deciding read saw
+    (``observed``, filled by :func:`exposure_since`): no second reading, so nothing that arrived after the decision
+    is attributed to it and the end's lock is held no longer for it. Pure; :func:`write_end` writes it quietly."""
 
-    since = check.committed_at or check.ready_at
-    common: dict[str, Any] = {
-        "writer": writer, "rule": why, "item_id": check.item_id, "lesson_id": check.lesson_id,
-        "node_id": check.node_id, "learning_object_id": check.learning_object_id, "now": now, "since": since,
-        "algorithm_version": algorithm_version}
-
-    def build() -> Any:
-        reading = exposure_reading(repository, item_id=str(check.item_id), learning_object_id=check.learning_object_id,
-                                   lesson_id=check.lesson_id, since=str(since), now=now)
-        counted = [row for name in CE.BRANCHES if name != "retaught" for row in getattr(reading, name).ids]
-        with repository.connection() as connection:
-            kinds = CE.row_kinds(connection, counted)
-        return CE.exposure_end(**common, reading=reading, kinds=kinds)
-
-    return CE.quietly(build, lambda error: CE.exposure_end(**common, error=error))
+    return CE.exposure_end(writer=writer, rule=why, item_id=check.item_id, lesson_id=check.lesson_id,
+                           node_id=check.node_id, learning_object_id=check.learning_object_id, observed=observed,
+                           algorithm_version=algorithm_version)
 
 
-def write_end(repository: Any, record: Any, check: DelayedCheck, event: str) -> None:
-    """``record`` pointed at the check's ``event`` row and written in the caller's transaction (the end's own). Never
-    raises."""
+def write_end(repository: Any, check: DelayedCheck, event: str, build: Any, fallback: Any = None) -> None:
+    """The record ``build()`` returns (``fallback(error)`` when it raises), pointed at the check's ``event`` row and
+    given that row's instant when it names none, written in the caller's transaction (the end's own). The whole of it
+    runs quietly: nothing here, argument building included, can raise into the end."""
 
     def pointed() -> Any:
+        record = CE.quietly(build, fallback)
+        if record is None:
+            return None
         with repository.connection() as connection:
-            found = CE.event_id(connection, lesson_id=check.lesson_id, node_id=check.node_id, purpose=check.purpose,
-                                event=event)
-        return replace(record, detail_id=found)
+            found = CE.event_row(connection, lesson_id=check.lesson_id, node_id=check.node_id, purpose=check.purpose,
+                                 event=event)
+        if found is None:
+            return record
+        facts = dict(record.facts)
+        facts.setdefault("at", found[1])
+        return replace(record, detail_id=found[0], facts=facts)
 
-    if record is not None:
-        CE.write(repository, CE.quietly(pointed, lambda _error: record))
+    CE.record_quietly(repository, pointed, lambda _error: CE.quietly(build, fallback))
 
 
-def exposure_since(repository: Any, check: DelayedCheck, *, now: str) -> str | None:
+def exposure_since(repository: Any, check: DelayedCheck, *, now: str,
+                   observed: dict[str, Any] | None = None) -> str | None:
     """Why a check can no longer be taken cold at ``now``, or None: the one rule
-    (``attempts.delayed_check_exposure.topic_exposure``), from the check's commitment."""
+    (``attempts.delayed_check_exposure.topic_exposure``), from the check's commitment. ``observed``: filled with what
+    the decision read, for the record of an end."""
 
     since = check.committed_at or check.ready_at
     if since is None or not check.item_id:
         return None
     return topic_exposure(repository, item_id=check.item_id, learning_object_id=check.learning_object_id,
-                          lesson_id=check.lesson_id, since=since, now=now)
+                          lesson_id=check.lesson_id, since=since, now=now, observed=observed)
 
 
 def current_state(repository: Any, check: DelayedCheck, *, now: str, entry: Mapping[str, Any] | None = None,
@@ -318,17 +313,18 @@ def record_exposures(repository: Any, *, algorithm_version: str, clock: Clock | 
             continue
         if answer_after(repository, check.item_id, check.ready_at) is not None:
             continue
-        why = exposure_since(repository, check, now=now)
+        observed: dict[str, Any] = {}
+        why = exposure_since(repository, check, now=now, observed=observed)
         if why is None:
             continue
-        end = exposure_end(repository, check, now=now, why=why, writer=CE.WORKER, algorithm_version=algorithm_version)
         with repository.atomic():
             identity.withdraw(repository, check.item_id, reason=f"lesson_delayed_{why}", clock=clock)
             if write_event(repository, algorithm_version=algorithm_version, lesson_id=check.lesson_id,
                            node_id=check.node_id, learning_object_id=check.learning_object_id, event=EXPOSED,
                            source=GENERATED, item_id=check.item_id, commitment_id=check.commitment_id, due=check.due,
                            reason=why, detail={"at": "worker"}, clock=clock):
-                write_end(repository, end, check, EXPOSED)
+                write_end(repository, check, EXPOSED, lambda check=check, observed=observed, why=why: exposure_end(
+                    check, observed=observed, why=why, writer=CE.WORKER, algorithm_version=algorithm_version))
         recorded += 1
     return recorded
 
@@ -369,18 +365,19 @@ def serve_refusal(repository: Any, item_id: str, *, clock: Clock | None = None) 
         return identity.GENERATED_PROBE_RESERVED
     if item_id in identity.closed_probe_ids(repository):
         return None
-    why = exposure_since(repository, check, now=now)
+    observed: dict[str, Any] = {}
+    why = exposure_since(repository, check, now=now, observed=observed)
     if why is not None:
         # The tag the check was made ready under (a door holds no vault); the writer fence checks the connection's.
         tag = str(check.events[READY]["algorithm_version"])
-        end = exposure_end(repository, check, now=now, why=why, writer=CE.DOOR, algorithm_version=tag)
         with repository.atomic():
             identity.withdraw(repository, item_id, reason=f"lesson_delayed_{why}", clock=clock)
             if write_event(repository, algorithm_version=tag, lesson_id=check.lesson_id,
                            node_id=check.node_id, learning_object_id=check.learning_object_id, event=EXPOSED,
                            source=GENERATED, item_id=item_id, commitment_id=check.commitment_id, due=check.due,
                            reason=why, clock=clock):
-                write_end(repository, end, check, EXPOSED)
+                write_end(repository, check, EXPOSED, lambda: exposure_end(
+                    check, observed=observed, why=why, writer=CE.DOOR, algorithm_version=tag))
         return identity.GENERATED_PROBE_CLOSED
     return None
 

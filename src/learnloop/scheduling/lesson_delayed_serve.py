@@ -152,16 +152,34 @@ def _moved_since_claim(repository: Any, check: Any) -> bool:
     return _latest_turn(repository, check.lesson_id) != claimed
 
 
-def _record_went_on(repository: Any, check: LD.DelayedCheck, *, now: str) -> None:
-    """The record of a claimed check never published because its lesson went on (``attempts.check_end_records``):
-    the turn its claim recorded and the lesson's latest turn. Never raises."""
+def _record_went_on(repository: Any, check: LD.DelayedCheck) -> None:
+    """The record of a claimed check never published because its lesson's journal moved (``attempts.check_end_
+    records``): the turn its claim recorded, the lesson's latest turn, and whether a turn the learner is shown came
+    after the claim (one indexed query: any turn may move the journal, and only a displayed one is a lesson reply).
+    Its instant is the event's. Never raises."""
 
-    record = CE.quietly(lambda: CE.publication_end(
-        item_id=check.item_id, lesson_id=check.lesson_id, node_id=check.node_id,
-        learning_object_id=check.learning_object_id, at=now, latest_turn=_latest_turn(repository, check.lesson_id),
-        claimed_turn=((check.events.get(LD.SERVED) or {}).get("detail") or {}).get("screened_at_turn"),
-        algorithm_version=str(check.events[LD.READY]["algorithm_version"])))
-    LD.write_end(repository, record, check, LD.EXPOSED)
+    from learnloop.db import lesson_replies as LR
+
+    def common() -> dict[str, Any]:
+        return {"item_id": check.item_id, "lesson_id": check.lesson_id, "node_id": check.node_id,
+                "learning_object_id": check.learning_object_id, "at": None,
+                "claimed_turn": ((check.events.get(LD.SERVED) or {}).get("detail") or {}).get("screened_at_turn"),
+                "algorithm_version": str(check.events[LD.READY]["algorithm_version"])}
+
+    def build() -> Any:
+        facts = common()
+        claimed = facts["claimed_turn"]
+        displays = sorted(LR.DISPLAY_ACTIONS - {LR.TEACHER_TURN})
+        with repository.connection() as connection:
+            displayed = connection.execute(
+                f"SELECT EXISTS (SELECT 1 FROM lesson_turns WHERE lesson_id = ? AND seq > ? AND (action IN "
+                f"({', '.join('?' for _ in displays)}) OR (action = ? AND validation = 'ok')))",
+                (check.lesson_id, int(claimed or 0), *displays, LR.TEACHER_TURN)).fetchone()[0]
+        return CE.publication_end(**facts, latest_turn=_latest_turn(repository, check.lesson_id),
+                                  displayed_after_claim=bool(displayed) if claimed is not None else None)
+
+    LD.write_end(repository, check, LD.EXPOSED, build, lambda error: CE.publication_end(
+        **common(), latest_turn=None, displayed_after_claim=None, error=error))
 
 
 def _screen_again(repository: Any, check: LD.DelayedCheck, *, clock: Clock | None) -> None:
@@ -215,19 +233,20 @@ def _publish(vault: Any, repository: Any, check: LD.DelayedCheck, *, now: str, s
                 identity.withdraw(repository, item_id, reason=f"lesson_delayed_{SHOWN_BEFORE_PUBLICATION}", clock=clock)
                 if _write_event(repository, current, LD.EXPOSED, reason=SHOWN_BEFORE_PUBLICATION,
                                 detail={"at": "serve"}, clock=clock):
-                    _record_went_on(repository, current, now=now)
+                    _record_went_on(repository, current)
                 return False
         elif at_serve and (screened is None or _latest_turn(repository, current.lesson_id) != screened):
             # Its lesson showed something after its latest passing screen: screened again before anything.
             _screen_again(repository, current, clock=clock)
             return False
         else:
-            why = LD.exposure_since(repository, current, now=now)
+            observed: dict[str, Any] = {}
+            why = LD.exposure_since(repository, current, now=now, observed=observed)
             if why is not None:
-                end = LD.exposure_end(repository, current, now=now, why=why, writer=CE.SERVING_BUILD,
-                                      algorithm_version=str(current.events[LD.READY]["algorithm_version"]))
                 if _write_event(repository, current, LD.EXPOSED, reason=why, detail={"at": "serve"}, clock=clock):
-                    LD.write_end(repository, end, current, LD.EXPOSED)
+                    LD.write_end(repository, current, LD.EXPOSED, lambda: LD.exposure_end(
+                        current, observed=observed, why=why, writer=CE.SERVING_BUILD,
+                        algorithm_version=str(current.events[LD.READY]["algorithm_version"])))
                 return False
         with repository.connection() as connection:
             content = sealed.sealed_content(connection, item_id)

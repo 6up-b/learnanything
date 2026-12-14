@@ -2,25 +2,36 @@
 
 A check on your own can end before the learner answers it: a lesson's generated delayed check is withdrawn by the
 delayed checks' worker, a serving door or the serving build because its topic was shown since its commitment (or its
-lesson went on after its last screen), or refused by its screen at serve or at its lesson's close; a certification
-probe is withdrawn in the queue's cold lane. Each writer stores the end itself as it always has (an ``exposed`` or
-``missing`` event, an expired task). The end's own row names a reason, and one reason (``answer_shown_since``) covers
-three branches of the exposure rule, so the row alone cannot say how much cold-check evidence each rule costs or why a
-given check vanished. These records add, at the moment it was decided, which writer ended it, by which rule, which
-branches held, which rows and other lessons' checks they counted and which reveal verdicts they applied. Those facts
-cannot be recovered later: routine rows lapse, verdicts arrive after the fact and the instant of the decision is not
-stored anywhere else.
+lesson's journal moved after its last screen), or refused by its screen at serve or at its lesson's close; a
+certification probe is withdrawn in the queue's cold lane. Each writer stores the end itself as it always has (an
+``exposed`` or ``missing`` event, an expired task). The end's own row names a reason, and one reason
+(``answer_shown_since``) covers three branches of the exposure rule, so the row alone cannot say how much cold-check
+evidence each rule costs or why a given check vanished. These records add which writer ended it, by which rule and
+with what evidence, taken from the deciding read itself: the branch that held and the rows it counted, the branches
+it read before that and found not holding, the verdicts applied, and the instant. Branches after the deciding one are
+not read, at the decision or after it, so the record never mixes in evidence that arrived later. Those facts cannot be
+recovered afterwards: routine rows lapse, verdicts arrive after the fact and the instant of the decision is stored
+nowhere else.
 
-The record keeps ids and codes only. It never says "decided by a lesson reply the learner had not opened": a reader
-asks that of the ids and the instant (``db.lesson_replies``), so a later definition of "opened" re-attributes old ends
-without rewriting them. ``causes`` is a derived summary (:func:`cause_classes`) of the rows' kinds for counting.
+The record keeps ids, hashes and codes only. It never says "decided by a lesson reply the learner had not opened": a
+reader asks that of the ids and the instant (``db.lesson_replies``), so a later definition of "opened" re-attributes
+old ends without rewriting them. ``causes`` is a derived summary (:func:`cause_classes`) of the rows' kinds.
 
-Recording only. Builders are pure and every write goes through :func:`write`, which never raises; a reading that
-fails gives a record carrying the error's type and place instead of its facts, and the end it describes stands either
-way. Nothing replays these records (``tests/test_provenance.py``).
+Recording only, with a stated limit. Every write goes through :func:`write` inside :func:`quietly`, argument building
+included, so an exception in the recording never reaches the end's code; a read the record needs that fails gives a
+record carrying the error's type and place instead of those facts. The insert runs in a savepoint of the end's own
+transaction, so an ordinary statement failure (a constraint, a trigger's abort, a value the table refuses) rolls back
+the record alone and never changes the end. A failure that aborts the whole transaction (the disk full, an I/O error)
+is not isolated by a savepoint, and the end goes with it, as it would with any other statement of that transaction. A
+failed write leaves no record at all, so the records alone cannot prove that every end was recorded: a report counts
+the ends without one from the ends' own rows.
+
+Bounded: the record reuses the rows the decision already read; any id it still reads is read at most up to the cap a
+record keeps (``provenance.MAX_ALTERNATIVES``) with a count beside it. Nothing replays these records
+(``tests/test_provenance.py``).
 
 It imports only the provenance leaf, so the serving doors, the teacher, the cold lane and the plan can all import it
-without joining an import cycle; the readings it summarises are taken by its callers and handed in.
+without joining an import cycle; the evidence it summarises is taken by its callers and handed in.
 """
 
 from __future__ import annotations
@@ -50,7 +61,7 @@ SCREEN_AT_CLOSE = "screen_at_close"
 CERTIFICATION_WITHDRAWAL = "certification_withdrawal"
 WRITERS = (WORKER, DOOR, SERVING_BUILD, SCREEN_AT_SERVE, SCREEN_AT_CLOSE, CERTIFICATION_WITHDRAWAL)
 
-# -- the exposure rule's branches, in its order (``attempts.delayed_check_exposure.ExposureReading``) ----------------
+# -- the exposure rule's branches, in its order (``attempts.delayed_check_exposure.topic_exposure``) -----------------
 BRANCHES = ("own_item", "topic", "after_close", "retaught")
 
 # -- cause classes: only the kinds of row and rule the writers above can meet ----------------------------------------
@@ -77,6 +88,8 @@ LINEAGE = "lineage"
 OWN_CHECK = "own_check"
 #: The item was answered after its cold check was set.
 PRACTISED = "practised"
+#: The lesson's journal moved after the screen a claim recorded, with no displayed turn after it established.
+JOURNAL_ADVANCED = "journal_advanced"
 #: A row whose kind none of the above names (a writer added after this module): counted, never guessed.
 UNCLASSIFIED = "unclassified"
 
@@ -94,6 +107,11 @@ LESSON_WENT_ON = "lesson_went_on_before_publication"
 #: The cold lane's withdrawal for an answer since the check was set (``serve_eligibility``); pinned equal by a test.
 PRACTISED_SINCE_SCHEDULED = "cold_check_practised_since_scheduled"
 RETAUGHT_SINCE = "retaught_since"
+#: The cold lane's withdrawal for an answer shown with no lapse (``serve_eligibility``); pinned equal by a test.
+COLD_CHECK_ANSWER_SHOWN = "cold_check_answer_shown"
+#: How a screen's non-transcript inputs compare with those of the check's latest passing screen.
+INPUTS_SAME, INPUTS_DIFFERENT, INPUTS_UNKNOWN = "same", "different", "unknown"
+
 
 def row_class(source_kind: Any, basis: Any) -> str:
     """The cause class of one counted row, from its ``source_kind`` and ``basis`` alone (pure)."""
@@ -117,7 +135,7 @@ def cause_classes(rule: Any, rows: Iterable[tuple[Any, Any]] = (), *, retaught: 
         out.add(RE_TEACHING)
     if rule == PRACTISED_SINCE_SCHEDULED:
         out.add(PRACTISED)
-    if rule in (LESSON_WENT_ON, ANSWER_SHOWN):
+    if rule == ANSWER_SHOWN:
         out.add(LESSON_REPLY)
     if rule == SAME_AS_LESSON_CHECK:
         out.add(OWN_CHECK)
@@ -136,43 +154,41 @@ def cause_classes(rule: Any, rows: Iterable[tuple[Any, Any]] = (), *, retaught: 
     return tuple(sorted(out))
 
 
-# -- reads the builders need (by id, from the caller's connection) ---------------------------------------------------
-
-
-def _chunks(values: Sequence[str], size: int = 500) -> Iterable[list[str]]:
-    for start in range(0, len(values), size):
-        yield list(values[start:start + size])
+# -- reads the builders need (from the caller's connection, bounded by the cap a record keeps) ------------------------
 
 
 def row_kinds(connection: Any, row_ids: Iterable[Any]) -> dict[str, tuple[Any, Any]]:
-    """``id -> (source_kind, basis)`` for reveal rows and reveal verdicts (a verdict stands in for its display, so it
-    takes that display's kind), read by id. A table the vault does not have yet reads as no rows."""
+    """``id -> (source_kind, basis)`` for at most :data:`provenance.MAX_ALTERNATIVES` reveal rows or verdicts (a verdict
+    stands in for its display, so it takes that display's kind), read by id. A table the vault does not have yet reads
+    as no rows."""
 
     import sqlite3
 
-    wanted = sorted({str(value) for value in row_ids if value})
+    wanted = sorted({str(value) for value in row_ids if value})[:provenance.MAX_ALTERNATIVES]
     out: dict[str, tuple[Any, Any]] = {}
     for table, kind in (("reveal_events", "source_kind"), ("reveal_verdicts", "display_kind")):
         missing = [value for value in wanted if value not in out]
-        for chunk in _chunks(missing):
-            try:
-                rows = connection.execute(
-                    f"SELECT id, {kind}, basis FROM {table} WHERE id IN ({', '.join('?' for _ in chunk)})", chunk)
-            except sqlite3.OperationalError as exc:
-                if "no such table" in str(exc):
-                    break
-                raise
-            out.update({str(row[0]): (row[1], row[2]) for row in rows})
+        if not missing:
+            break
+        try:
+            rows = connection.execute(
+                f"SELECT id, {kind}, basis FROM {table} WHERE id IN ({', '.join('?' for _ in missing)})", missing)
+        except sqlite3.OperationalError as exc:
+            if "no such table" in str(exc):
+                continue
+            raise
+        out.update({str(row[0]): (row[1], row[2]) for row in rows})
     return out
 
 
-def event_id(connection: Any, *, lesson_id: str, node_id: str, purpose: str, event: str) -> str | None:
-    """The id of a check's event of that kind (at most one per kind and check), for the record's ``detail_id``."""
+def event_row(connection: Any, *, lesson_id: str, node_id: str, purpose: str, event: str) -> tuple[str, str] | None:
+    """``(id, created_at)`` of a check's event of that kind (at most one per kind and check): the record points at
+    it and, where it names no instant of its own, takes the event's."""
 
     row = connection.execute(
-        "SELECT id FROM lesson_delayed_checks WHERE lesson_id = ? AND node_id = ? AND purpose = ? AND event = ?",
-        (lesson_id, node_id, purpose, event)).fetchone()
-    return str(row[0]) if row is not None else None
+        "SELECT id, created_at FROM lesson_delayed_checks WHERE lesson_id = ? AND node_id = ? AND purpose = ? "
+        "AND event = ?", (lesson_id, node_id, purpose, event)).fetchone()
+    return (str(row[0]), str(row[1])) if row is not None else None
 
 
 # -- builders (pure) -------------------------------------------------------------------------------------------------
@@ -199,8 +215,13 @@ def capped(values: Iterable[Any], *, limit: int = provenance.MAX_ALTERNATIVES) -
     return refs[:limit], max(0, len(refs) - limit)
 
 
-def _ids_fact(facts: dict[str, Any], name: str, values: Iterable[Any]) -> None:
+def _ids_fact(facts: dict[str, Any], name: str, values: Iterable[Any], *, count: int | None = None) -> None:
+    """``values`` under ``name``, capped, and ``<name>_overflow`` when more were found (``count``: how many there
+    were in all, when the caller read only the first ones)."""
+
     kept, overflow = capped(values)
+    if count is not None:
+        overflow = max(overflow, count - len(kept))
     if kept:
         facts[name] = kept
     if overflow:
@@ -222,72 +243,97 @@ def _where(value: Any) -> str | None:
     return "".join(ch if (ch.isalnum() or ch in "_.:/@+#=-") else "_" for ch in value)[:160]
 
 
+def _versions(algorithm_version: Any) -> dict[str, Any]:
+    return _compact({"algorithm_version": _code(algorithm_version)})
+
+
 def exposure_end(*, writer: str, rule: Any, item_id: Any, lesson_id: Any, node_id: Any, learning_object_id: Any,
-                 reading: Any = None, kinds: Mapping[str, tuple[Any, Any]] | None = None, now: Any = None,
-                 since: Any = None, algorithm_version: Any = None, error: BaseException | None = None
-                 ) -> DecisionRecord:
+                 observed: Mapping[str, Any] | None, algorithm_version: Any = None) -> DecisionRecord:
     """A generated delayed check withdrawn because its topic was shown since its commitment (or re-taught), by the
-    worker, a door or the serving build: the rule the end stored (``rule``) and the exposure rule read once at the
-    same instant (``reading``, an ``ExposureReading``): every branch that holds, the ids each branch counted (capped,
-    with the overflow counted), the topic's total, the verdicts applied, ``at``/``since``/``lesson_end``, whether the
-    reading's first holding branch agrees with the stored reason, and the cause classes of the holding branches'
-    rows (``kinds``: :func:`row_kinds`). ``error``: the reading failed; the record says so and names no rows."""
+    worker, a door or the serving build, from what its deciding read saw (``observed``,
+    ``topic_exposure``'s): the branch that decided (``deciding_branch``) and the ids it counted, the branches read
+    before it that did not hold (``not_holding``), each read branch's ids capped with its overflow, the topic's total
+    when it was read, the verdicts applied, ``at``/``since``/``lesson_end`` and the after-close read's own instant,
+    and the cause classes of the deciding branch's rows. Without that evidence the record says so
+    (``evidence: missing``) and names no rows."""
 
     facts = _check_facts(lesson_id=lesson_id, node_id=node_id, learning_object_id=learning_object_id)
-    record = DecisionRecord(
-        kind=KIND, status="withdrawn", subject_kind="item", subject_id=provenance.ref(item_id), decided_by=writer,
-        rule=_code(rule) or "unspecified", detail_table="lesson_delayed_checks",
-        versions=_compact({"algorithm_version": _code(algorithm_version)}))
-    if reading is None or error is not None:
-        facts.update(_compact({"at": _code(now), "since": _code(since)}))
-        record = replace(record, facts=facts)
-        return _failed(record, error) if error is not None else record
-    kinds = dict(kinds or {})
-    holding = [name for name in BRANCHES if getattr(reading, name).holds]
-    facts.update(_compact({"at": _code(reading.at), "since": _code(reading.since),
-                           "lesson_end": _code(reading.lesson_end), "holding": holding,
-                           "agrees": reading.reason == rule,
-                           "topic_total": _number(round(float(reading.topic.total), 6))
-                           if reading.topic.total is not None else None}))
-    for name in BRANCHES:
-        _ids_fact(facts, name, getattr(reading, name).ids)
-    _ids_fact(facts, "verdicts", reading.verdict_ids)
-    rows = [kinds[str(row_id)] if str(row_id) in kinds else (None, None)
-            for name in holding if name != "retaught" for row_id in getattr(reading, name).ids]
-    facts["causes"] = list(cause_classes(rule, rows, retaught="retaught" in holding))
+    record = DecisionRecord(kind=KIND, status="withdrawn", subject_kind="item", subject_id=provenance.ref(item_id),
+                            decided_by=writer, rule=_code(rule) or "unspecified", detail_table="lesson_delayed_checks",
+                            versions=_versions(algorithm_version))
+    observed = dict(observed or {})
+    branches = [dict(branch) for branch in observed.get("branches") or ()]
+    deciding = branches[-1] if branches and branches[-1].get("holds") else None
+    facts.update(_compact({"at": _code(observed.get("at")), "since": _code(observed.get("since")),
+                           "lesson_end": _code(observed.get("lesson_end")),
+                           "after_close_read_at": _code(observed.get("after_close_read_at"))}))
+    if deciding is None:
+        facts["evidence"] = "missing"
+        facts["causes"] = [UNCLASSIFIED]
+        return replace(record, facts=facts)
+    facts["deciding_branch"] = deciding["name"]
+    facts["not_holding"] = [branch["name"] for branch in branches[:-1]]
+    for branch in branches:
+        _ids_fact(facts, str(branch["name"]), (row[0] for row in branch.get("rows") or ()), count=branch.get("count"))
+        if branch["name"] == "topic" and branch.get("total") is not None:
+            facts["topic_total"] = _number(round(float(branch["total"]), 6))
+    _ids_fact(facts, "verdicts", dict.fromkeys(value for branch in branches for value in branch.get("verdicts") or ()))
+    rows = [(row[1], row[2]) for row in deciding.get("rows") or ()] if deciding["name"] != "retaught" else []
+    facts["causes"] = list(cause_classes(rule, rows, retaught=deciding["name"] == "retaught"))
+    facts = _compact(facts) | {"not_holding": facts["not_holding"]}
     return replace(record, facts=facts)
 
 
 def publication_end(*, item_id: Any, lesson_id: Any, node_id: Any, learning_object_id: Any, claimed_turn: Any,
-                    latest_turn: Any, at: Any, algorithm_version: Any = None) -> DecisionRecord:
-    """A claimed check the serving build never published because its lesson went on after the screen the claim
-    recorded: the turn claimed and the lesson's latest turn then."""
+                    latest_turn: Any, displayed_after_claim: bool | None, at: Any,
+                    algorithm_version: Any = None, error: BaseException | None = None) -> DecisionRecord:
+    """A claimed check the serving build never published because its lesson's journal moved after the screen the
+    claim recorded: the turn claimed, the latest turn then, and whether a displayed turn followed the claim
+    (``lesson_reply`` when one did; ``journal_advanced`` when only bookkeeping did, or when it could not be read)."""
 
     facts = _check_facts(lesson_id=lesson_id, node_id=node_id, learning_object_id=learning_object_id)
     facts.update(_compact({"at": _code(at), "claimed_turn": _number(claimed_turn),
                            "latest_turn": _number(latest_turn)}))
-    facts["causes"] = list(cause_classes(LESSON_WENT_ON))
-    return DecisionRecord(
+    if displayed_after_claim is not None:
+        facts["displayed_after_claim"] = bool(displayed_after_claim)
+    facts["causes"] = [LESSON_REPLY if displayed_after_claim else JOURNAL_ADVANCED]
+    record = DecisionRecord(
         kind=KIND, status="withdrawn", subject_kind="item", subject_id=provenance.ref(item_id),
         decided_by=SERVING_BUILD, rule=LESSON_WENT_ON, facts=facts, detail_table="lesson_delayed_checks",
-        versions=_compact({"algorithm_version": _code(algorithm_version)}))
+        versions=_versions(algorithm_version))
+    return _failed(record, error) if error is not None else record
+
+
+def inputs_comparison(current: Mapping[str, Any] | None, passing: Mapping[str, Any] | None) -> str:
+    """How a refusing screen's input fingerprint compares with its latest passing screen's: the same digest of the
+    same version means only the lesson's text differed between them; anything else (no passing screen, one from
+    before fingerprints, another version or source, a different digest) cannot separate the lesson from the inputs."""
+
+    current, passing = dict(current or {}), dict(passing or {})
+    if not current.get("digest") or not passing.get("digest") or current.get("version") != passing.get("version"):
+        return INPUTS_UNKNOWN
+    return INPUTS_SAME if current["digest"] == passing["digest"] else INPUTS_DIFFERENT
 
 
 def screen_end(*, writer: str, gate: Any, item_id: Any, lesson_id: Any, node_id: Any, learning_object_id: Any,
-               receipt: Mapping[str, Any] | None, turn_read: Any, last_passing_turn: Any = None, at: Any = None,
-               algorithm_version: Any = None, error: BaseException | None = None) -> DecisionRecord:
+               receipt: Mapping[str, Any] | None, turn_read: Any, last_passing_turn: Any = None,
+               last_passing_inputs: Mapping[str, Any] | None = None, algorithm_version: Any = None,
+               error: BaseException | None = None) -> DecisionRecord:
     """A generated check refused by its screen (at serve: ``exposed``; at the close: ``missing``): the gate, the
-    lesson turn the screen read and, at serve, the turn of its latest passing screen before it. Only codes and
-    numbers from the screen's receipt (its version and the measures beside their threshold), never its objects.
-    ``error``: the turns could not be read; the record names the gate and says so."""
+    lesson turn the screen read, at serve the turn of its latest passing screen before it, the fingerprint of the
+    non-transcript inputs it compared (the receipt's ``inputs``: candidate, lineage, comparator, passage and probe
+    material, and where they came from) and how it compares with the latest passing screen's, and the receipt's
+    numbers and codes, never its objects. ``error``: a read the record needs failed; the record names the gate and
+    says so. Its instant is the end event's (the writer fills ``at``)."""
 
     receipt = dict(receipt or {})
     comparator = dict(receipt.get("comparator") or {})
     reveal = dict(receipt.get("reveal") or {})
     independence = dict(receipt.get("independence") or {})
+    inputs = dict(receipt.get("inputs") or {})
     facts = _check_facts(lesson_id=lesson_id, node_id=node_id, learning_object_id=learning_object_id)
     facts.update(_compact({
-        "at": _code(at), "turn_read": _number(turn_read), "last_passing_turn": _number(last_passing_turn),
+        "turn_read": _number(turn_read), "last_passing_turn": _number(last_passing_turn),
         "screen_version": _code(receipt.get("version")), "question_overlap": _number(receipt.get("question_overlap")),
         "threshold": _number(receipt.get("threshold")), "lineage_n": len(receipt.get("lineage") or ()) or None,
         "check_overlap": _number(comparator.get("question_overlap")),
@@ -295,12 +341,15 @@ def screen_end(*, writer: str, gate: Any, item_id: Any, lesson_id: Any, node_id:
         "reveal_overlap": _number(reveal.get("overlap")), "reveal_leaks": reveal.get("leaks") or None,
         "key_measurable": independence.get("key_measurable"),
         "shared_objects_n": len(independence.get("shared_objects") or ()) or None,
+        "inputs": _compact({key: _code(value) for key, value in inputs.items()}),
+        "last_passing_inputs": _compact({key: _code(value) for key, value in (last_passing_inputs or {}).items()}),
     }))
+    facts["inputs_comparison"] = inputs_comparison(inputs, last_passing_inputs)
     facts["causes"] = list(cause_classes(gate, screen=receipt))
     record = DecisionRecord(
         kind=KIND, status="withdrawn", subject_kind="item", subject_id=provenance.ref(item_id), decided_by=writer,
         rule=_code(gate) or "unspecified", facts=facts, detail_table="lesson_delayed_checks",
-        versions=_compact({"algorithm_version": _code(algorithm_version)}))
+        versions=_versions(algorithm_version))
     return _failed(record, error) if error is not None else record
 
 
@@ -310,30 +359,32 @@ def _get(decision: Any, name: str) -> Any:
     return getattr(decision, name, None)
 
 
-def eligibility_facts(decision: Any, *, ids_kept: int) -> dict[str, Any]:
+def eligibility_facts(decision: Any, *, ids_kept: int, count_overflow: bool = False) -> dict[str, Any]:
     """The facts of a planned cold check the serve could not take cold (``serve_eligibility.EligibilityDecision`` or
-    its ``record()``), as the daily plan's record keeps them: verdict, request, holds, total, rows and tasks."""
-
-    def refs(values: Any) -> list[str]:
-        out = [provenance.ref(value) for value in (values or ()) if value is not None]
-        return [value for value in out[:ids_kept] if value is not None]
+    its ``record()``), as the daily plan's record keeps them: verdict, request, holds, total, rows and tasks.
+    ``count_overflow``: also say how many ids each capped list left out (the plan's record never did)."""
 
     retimes = _get(decision, "retimes") or ()
     withdrawals = _get(decision, "withdrawals") or ()
     retimes = dict(retimes.items() if isinstance(retimes, Mapping) else retimes)
     withdrawals = dict(withdrawals.items() if isinstance(withdrawals, Mapping) else withdrawals)
-    return _compact({
+    out = _compact({
         "verdict": _code(_get(decision, "verdict")),
         "request": _code(_get(decision, "request")),
         "until": _code(_get(decision, "until")),
         "window_until": _code(_get(decision, "window_until")),
         "reveal_total": _number(_get(decision, "reveal_total")),
         "primed": bool(_get(decision, "primed") or False),
-        "reveal_events": refs(_get(decision, "reveal_event_ids")),
-        "tasks": refs(_get(decision, "task_ids")),
-        "retimed": refs(retimes),
         "task_withdrawals": sorted({code for code in (_code(value) for value in withdrawals.values()) if code}),
     })
+    for name, values in (("reveal_events", _get(decision, "reveal_event_ids")), ("tasks", _get(decision, "task_ids")),
+                         ("retimed", retimes)):
+        kept, overflow = capped([value for value in (values or ()) if value is not None], limit=ids_kept)
+        if kept:
+            out[name] = kept
+        if count_overflow and overflow:
+            out[f"{name}_overflow"] = overflow
+    return out
 
 
 def serve_eligibility(decision: Any, *, block_id: Any, displaced: bool, ids_kept: int) -> DecisionRecord:
@@ -358,17 +409,25 @@ def certification_withdrawal(decision: Mapping[str, Any] | None, *, task_id: Any
                              reason: Any, reveal_event_ids: Sequence[Any],
                              kinds: Mapping[str, tuple[Any, Any]] | None = None,
                              error: BaseException | None = None) -> DecisionRecord:
-    """A certification probe the cold lane withdrew (its task expires): the eligibility decision it acted on, in the
-    serve-eligibility record's shape, with its ``at``, every row id it named (the overflow counted) and the causes."""
+    """A certification probe the cold lane withdrew (its task expires), from this task's own reason and evidence.
+    The eligibility decision it acted on is kept as context, in the serve-eligibility record's shape with overflow
+    counts (``decision``: the whole decision, which can concern other tasks on the item). Only a withdrawal for an
+    answer shown counts the decision's rows as its evidence (``reveal_events``, its causes): that decision withdraws
+    every open cold task on the item for the same standing exposure, so its rows are each task's. A withdrawal for
+    practice since the check was set has no rows of its own; whatever rows the decision names belong to the tasks it
+    held, and are kept as ``context_reveal_events``."""
 
     decision = dict(decision or {})
-    facts = eligibility_facts(decision, ids_kept=provenance.MAX_ALTERNATIVES)
-    facts.pop("reveal_events", None)
-    _ids_fact(facts, "reveal_events", reveal_event_ids)
+    facts = {f"decision_{key}": value
+             for key, value in eligibility_facts(decision, ids_kept=provenance.MAX_ALTERNATIVES,
+                                                 count_overflow=True).items()}
+    own = reason == COLD_CHECK_ANSWER_SHOWN
+    _ids_fact(facts, "reveal_events" if own else "context_reveal_events", reveal_event_ids)
     facts.update(_compact({"at": _code(decision.get("at")), "task": provenance.ref(task_id),
                            "task_kind": _code(task_kind)}))
     kinds = dict(kinds or {})
-    rows = [kinds.get(str(row_id), (None, None)) for row_id in reveal_event_ids]
+    rows = [kinds.get(str(row_id), (None, None)) for row_id in reveal_event_ids[:provenance.MAX_ALTERNATIVES]] \
+        if own else []
     facts["causes"] = list(cause_classes(reason, rows))
     record = DecisionRecord(
         kind=KIND, status="withdrawn", subject_kind="item",
@@ -382,15 +441,15 @@ def certification_withdrawal(decision: Mapping[str, Any] | None, *, task_id: Any
 
 
 def write(repository: Any, record: DecisionRecord | None) -> str | None:
-    """Write ``record`` through ``repository`` (in the caller's transaction when one is open); its id, or None. Never
-    raises: a record never changes the end it describes."""
+    """Write ``record`` through ``repository``, in a savepoint of the caller's transaction when one is open; its id,
+    or None. Never raises (the module docstring says what a savepoint does and does not isolate)."""
 
     if record is None:
         return None
     return provenance.write_through(repository, record)
 
 
-def quietly(build: Any, fallback: Any = None) -> DecisionRecord | None:
+def quietly(build: Any, fallback: Any = None) -> Any:
     """``build()``, or ``fallback(error)`` when it raises (a record carrying the error), or None. Never raises."""
 
     try:
@@ -404,11 +463,19 @@ def quietly(build: Any, fallback: Any = None) -> DecisionRecord | None:
             return None
 
 
+def record_quietly(repository: Any, build: Any, fallback: Any = None) -> str | None:
+    """The whole optional recording of an end: ``build()`` (or ``fallback(error)``) and its write, one call that
+    never raises, so not even building the arguments can fail the end."""
+
+    return quietly(lambda: write(repository, quietly(build, fallback)))
+
+
 __all__ = [
-    "BRANCHES", "CERTIFICATION_WITHDRAWAL", "DOOR", "FEEDBACK_DISPLAY", "HELP", "KIND", "LESSON_REPLY", "LINEAGE",
+    "BRANCHES", "CERTIFICATION_WITHDRAWAL", "COLD_CHECK_ANSWER_SHOWN", "DOOR", "FEEDBACK_DISPLAY", "HELP",
+    "INPUTS_DIFFERENT", "INPUTS_SAME", "INPUTS_UNKNOWN", "JOURNAL_ADVANCED", "KIND", "LESSON_REPLY", "LINEAGE",
     "OWN_CHECK", "PRACTISED", "READER_PASSAGE", "REPAIR", "RE_TEACHING", "SCREEN_AT_CLOSE", "SCREEN_AT_SERVE",
-    "SCREEN_LIMIT", "SERVING_BUILD", "TUTOR_ANSWER", "UNCLASSIFIED", "WORKER", "WRITERS", "capped",
-    "cause_classes", "certification_withdrawal", "eligibility_facts", "event_id", "exposure_end",
-    "publication_end", "quietly", "row_class", "row_kinds", "screen_end",
-    "serve_eligibility", "write",
+    "SCREEN_LIMIT", "SERVING_BUILD", "TUTOR_ANSWER", "UNCLASSIFIED", "WORKER", "WRITERS", "capped", "cause_classes",
+    "certification_withdrawal", "eligibility_facts", "event_row", "exposure_end", "inputs_comparison",
+    "publication_end", "quietly", "record_quietly", "row_class", "row_kinds", "screen_end", "serve_eligibility",
+    "write",
 ]
