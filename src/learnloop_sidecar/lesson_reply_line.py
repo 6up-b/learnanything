@@ -72,21 +72,44 @@ def _inputs(vault: Any, repository: Any, practice_item_id: str, *, session_id: s
         draft=serving_draft(repository, session_id))
 
 
+def covered_now(vault: Any, repository: Any, practice_item_id: str, *, session_id: str | None,
+                at: str | None = None) -> bool | None:
+    """Whether unopened lesson replies alone make an answer on the item practice now: True or False when that was
+    established, None when it cannot be said (an inline check is open, so the goal lens may hold the reply's lesson,
+    and nothing about the reply may be said either way). A read that fails raises: "could not tell" is not "no". The
+    screen-kind exclusions are the caller's (:func:`excluded`)."""
+
+    if practice_item_id not in vault.practice_items or not _lesson_rows_since_last_attempt(repository, practice_item_id):
+        return False
+    if a_check_is_open(repository):
+        return None
+    inputs = _inputs(vault, repository, practice_item_id, session_id=session_id, at=at or utc_now_iso())
+    return bool(lesson_priming.sufficient_alone(repository, inputs, strict=True))
+
+
 def covered_by_new_replies(vault: Any, repository: Any, practice_item_id: str, *, session_id: str | None,
                            at: str | None = None) -> bool:
-    """Whether unopened lesson replies alone make an answer on the item practice now, with no check open that could
-    hold their lesson. The screen-kind exclusions are the caller's (:func:`excluded`). Any failure says no: the line is
-    optional and must never cost the serve that carries it."""
+    """:func:`covered_now` for the serve, where anything short of an established yes says no: the line is optional
+    and must never cost the serve that carries it, and the serve's own sentences then stand as the decision gave them."""
 
     try:
-        if practice_item_id not in vault.practice_items or not _lesson_rows_since_last_attempt(
-                repository, practice_item_id) or a_check_is_open(repository):
-            return False
-        inputs = _inputs(vault, repository, practice_item_id, session_id=session_id, at=at or utc_now_iso())
-        return bool(lesson_priming.sufficient_alone(repository, inputs))
+        return covered_now(vault, repository, practice_item_id, session_id=session_id, at=at) is True
     except Exception:  # noqa: BLE001 - see above
         LOG.warning("lesson reply line not read for %s", practice_item_id, exc_info=True)
         return False
+
+
+def randomized_check(vault: Any, repository: Any, practice_item_id: str, *, presentation_id: str | None) -> bool:
+    """Whether the item is the day's randomized check. It is administered as an ordinary-looking question with no label
+    (a device offers it no help), so no line may cue it. Read from today's plan, whoever asks and whatever session they
+    name or leave out, plus ``presentation_id``, the presentation a named session's checkpoint answers (a check left
+    half answered from an earlier day is still that check): protection never rests on the caller supplying a
+    session."""
+
+    from learnloop.daily_plan.engine import PlanEnv, open_randomized_check
+
+    return bool(open_randomized_check(PlanEnv(vault=vault, repository=repository), practice_item_id,
+                                      presentation_id=presentation_id))
 
 
 def excluded(item: Any, *, assessment_hold: Any, intent_check: Mapping[str, Any] | None, cold_followup: bool,
@@ -153,4 +176,5 @@ def worded(line: bool, *, intent_check: Mapping[str, Any] | None, eligibility: M
     return intent_check, eligibility
 
 
-__all__ = ["LESSON_REPLY_WITHDRAWN_MESSAGE", "a_check_is_open", "covered_by_new_replies", "diagnostic_presentation", "excluded", "worded"]
+__all__ = ["LESSON_REPLY_WITHDRAWN_MESSAGE", "a_check_is_open", "covered_by_new_replies", "covered_now", "diagnostic_presentation",
+           "excluded", "randomized_check", "worded"]

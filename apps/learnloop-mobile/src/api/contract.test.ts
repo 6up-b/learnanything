@@ -82,6 +82,8 @@ const EXAMPLES: Record<Exclude<Wrapper, (typeof NOT_RPC)[number]>, ReadonlyArray
   planSomethingElseOptions: [() => phone.planSomethingElseOptions("s1")],
   // Lessons you can find: the phone's Today names an open lesson (read only).
   lessonOpenLessons: [() => phone.lessonOpenLessons()],
+  // The question screen's re-read of its "a new lesson reply covers this" answer (read only).
+  lessonReplyLine: [() => phone.lessonReplyLine("i1", "s1")],
   planSomethingElse: [
     () => phone.planSomethingElse({ sessionId: "s1", kind: "question", ref: "cand_1", surface: "phone_feedback", attemptId: "a1", noteMd: "A harder one.", preferenceId: "pref_1" }),
     () => phone.planSomethingElse({ sessionId: "s1", kind: "lesson", ref: "lesson_offer:lo_1", surface: "phone_today", preferenceId: "pref_2" })
@@ -191,6 +193,7 @@ const READS: Record<string, readonly string[]> = {
   plan_something_else_options: ["enabled"],
   plan_something_else: ["enabled"],
   "lesson.open_lessons": ["lessons"],
+  "practice.lesson_reply_line": ["lessonReplyLine", "practiceBanner", "withdrawnMessage", "readFailed"],
   record_hypothesis_exposure: ["recorded"],
   record_hypothesis_mark: ["recorded", "marks"],
   "practice.record_hint_reveal": ["recorded"],

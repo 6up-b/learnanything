@@ -178,6 +178,8 @@ describe("a lesson left open on the desktop", () => {
     expect((await screen.findByTestId("open-lesson")).textContent).toContain("Dot product");
     let answer!: (value: { lessons: { title: string | null; held: boolean }[] }) => void;
     const spy = vi.spyOn(phone, "lessonOpenLessons").mockReturnValueOnce(new Promise((done) => { answer = done; }));
+    // Away, then back: a return is the move from away to shown.
+    window.dispatchEvent(new Event("blur"));
     window.dispatchEvent(new Event("focus"));
     await waitFor(() => expect(spy).toHaveBeenCalled());
     expect(screen.getByTestId("open-lesson").textContent).toBe("A lesson is open · continue it on your desktop.");

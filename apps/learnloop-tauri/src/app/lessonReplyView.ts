@@ -5,8 +5,9 @@
 // the banner for its answer; the re-read (`practice.lesson_reply_line`) gives back the answer and the banner worded
 // for it now, so the two change together: a reply that is no longer new takes the cause back to today's words, and a
 // reply that became new rewords it. While the answer is unknown (from a return until a read succeeds, or after one
-// fails) nothing affirmative is said: no quiet line, and a banner that names the reply keeps only its consequence.
-// Pure: no reads, no state.
+// fails) nothing affirmative is said: no quiet line, and a banner that names the reply keeps only its consequence. A
+// read that finds the item no longer a Check once (answered or ended elsewhere) keeps only the consequence too, whatever
+// cause the banner gave: its promise of a later check may no longer hold. Pure: no reads, no state.
 import { PRACTICE_CONSEQUENCE_ONLY } from "../copy/lessonReplies";
 
 /** A successful re-read: the answer and the Check once banner worded for it (null when the item is not a Check once
@@ -44,10 +45,17 @@ export function lessonReplyView(input: {
   const practiceMade = servedCheck !== null && Boolean(servedCheck.banner) && !servedCheck.cold && !servedCheck.beingAnsweredIn;
   let banner: string | null = null;
   if (practiceMade) {
-    const latest = reading?.practiceBanner ?? servedCheck.banner ?? null;
-    // The server words the banner by the answer it read with it.
-    const namesReply = reading?.practiceBanner != null ? reading.line : servedLine;
-    banner = namesReply && (unknown || !knownLine) ? PRACTICE_CONSEQUENCE_ONLY : latest;
+    if (reading && reading.practiceBanner == null) {
+      // Read since the serve: not a Check once made practice any more.
+      banner = PRACTICE_CONSEQUENCE_ONLY;
+    } else {
+      const latest = reading?.practiceBanner ?? servedCheck.banner ?? null;
+      // The server words the banner by the answer it read with it.
+      const namesReply = reading ? reading.line : servedLine;
+      banner = namesReply && (unknown || !knownLine) ? PRACTICE_CONSEQUENCE_ONLY : latest;
+    }
   }
-  return { line: mayShow && !unknown && knownLine && !bannerOnScreen, banner };
+  // A banner reduced to its consequence names no reply, so it does not stand in for the line.
+  const bannerSaysIt = bannerOnScreen && banner !== PRACTICE_CONSEQUENCE_ONLY;
+  return { line: mayShow && !unknown && knownLine && !bannerSaysIt, banner };
 }

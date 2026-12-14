@@ -92,6 +92,7 @@ None found by exact static reference scan.
 ## Tests that define behavior
 
 - `tests/instruct_handoff_ih0_helpers.py`
+- `tests/test_lesson_reply_phone_host.py`
 - `tests/test_mobile_handoff.py`
 - `tests/test_mobile_host_auth.py`
 - `tests/test_mobile_host_coexistence.py`

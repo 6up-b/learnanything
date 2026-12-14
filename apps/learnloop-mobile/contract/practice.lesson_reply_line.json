@@ -1,0 +1,21 @@
+{
+  "method": "practice.lesson_reply_line",
+  "requests": [
+    {
+      "wrapper": "lessonReplyLine",
+      "envelope": {
+        "method": "practice.lesson_reply_line",
+        "params": {
+          "practiceItemId": "i1",
+          "sessionId": "s1"
+        }
+      }
+    }
+  ],
+  "reads": [
+    "lessonReplyLine",
+    "practiceBanner",
+    "withdrawnMessage",
+    "readFailed"
+  ]
+}

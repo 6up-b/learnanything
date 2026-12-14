@@ -141,6 +141,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_held_row_keeps_its_neutral_title_with_the_new_fields`
 - [tests/test_lesson_replies.py](../../../../../../tests/test_lesson_replies.py) — direct import
   - `test_a_held_lesson_never_reports_a_new_reply_to_the_desktop_or_the_phone`
+- [tests/test_lesson_reply_phone_host.py](../../../../../../tests/test_lesson_reply_phone_host.py) — direct import
 - [tests/test_mobile_allowlist.py](../../../../../../tests/test_mobile_allowlist.py) — direct import
   - `test_the_pinned_rd6a_rpcs_are_all_of_them`
 - [tests/test_reader_rd6a_goal_lens.py](../../../../../../tests/test_reader_rd6a_goal_lens.py) — direct import

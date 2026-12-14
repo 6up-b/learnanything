@@ -504,11 +504,15 @@ def _lesson_reply_line_from_dto(vault, repository, item, detail: dict[str, Any],
 
     from learnloop_sidecar import lesson_reply_line as LRL
 
-    return not LRL.excluded(item, assessment_hold=detail.get("assessmentHold"), intent_check=detail.get("intentCheck"),
-                            cold_followup=detail.get("activeFollowupKind") is not None,
-                            no_help=bool(detail.get("noHelp")),
-                            diagnostic=LRL.diagnostic_presentation(vault, repository, item, session_id=session_id),
-                            ) and LRL.covered_by_new_replies(vault, repository, item.id, session_id=session_id)
+    # The randomized check is read last, only for an item the replies cover: most serves never pay for it. It is read
+    # whatever the caller (the serve's ``noHelp`` is set for devices only, and a desktop's randomized check is no more
+    # to be cued than a phone's).
+    return (not LRL.excluded(item, assessment_hold=detail.get("assessmentHold"), intent_check=detail.get("intentCheck"),
+                             cold_followup=detail.get("activeFollowupKind") is not None,
+                             no_help=bool(detail.get("noHelp")),
+                             diagnostic=LRL.diagnostic_presentation(vault, repository, item, session_id=session_id),
+                             ) and LRL.covered_by_new_replies(vault, repository, item.id, session_id=session_id)
+            and not _randomized_check(vault, repository, item.id, session_id))
 
 
 class LessonReplyLineInput(ParamsModel):
@@ -523,7 +527,13 @@ def practice_lesson_reply_line(ctx: SidecarContext, params: LessonReplyLineInput
     serve's sentences that can name the reply worded for that answer now, so the screen changes them together:
     ``practiceBanner`` (when the item is a Check once made practice now; null otherwise) and ``withdrawnMessage`` (what
     a cold follow-up withdrawn because its answer was shown says; the screen uses it only where its serve said so).
-    Each says only what the decisions already say; the re-read decides nothing about the follow-up itself."""
+    Each says only what the decisions already say; the re-read decides nothing about the follow-up itself.
+
+    An answer is given only where one was established. Otherwise the reply is ``readFailed`` with no sentence: a read
+    failed, an inline check is open (its lesson may be held, so nothing about the reply may be said either way), or
+    this is not a screen the line belongs on now (an exam or later check, teach-back, the day's randomized check, a
+    check on your own, a short check). The screen then keeps saying only what is true whatever the answer, rather than
+    taking "no" as news that the learner has seen the answer."""
 
     from learnloop.clock import SystemClock
     from learnloop.content.sources.exam_material import held_item
@@ -534,25 +544,28 @@ def practice_lesson_reply_line(ctx: SidecarContext, params: LessonReplyLineInput
     item = vault.practice_items.get(params.practice_item_id)
     if item is None:
         raise SidecarError("not_found", f"Practice item {params.practice_item_id} not found.")
+    no_answer = versioned({"lessonReplyLine": False, "practiceBanner": None, "withdrawnMessage": None,
+                           "readFailed": True})
     try:
         # The same facts the serve's DTO carries, read from the same sources (``practice_item_detail``, the intent
-        # views, the randomized check).
+        # views); the randomized check from today's plan, whatever session the caller names or leaves out.
         now = SystemClock().now()
         check = served_check(vault, repository, item.id, now=now) or cold_followup_view(vault, repository, item.id,
                                                                                         now=now)
-        line = not LRL.excluded(
+        if LRL.excluded(
             item, assessment_hold=held_item(repository, item.id), intent_check=check,
             cold_followup=any(repository.active_followup_task_for_item(item.id, kind=kind) is not None
                               for kind in ("cold_retry", "certification_cold_probe")),
-            no_help=_randomized_check(ctx, vault, repository, item.id, params.session_id),
+            no_help=_randomized_check(vault, repository, item.id, params.session_id),
             diagnostic=LRL.diagnostic_presentation(vault, repository, item, session_id=params.session_id),
-        ) and LRL.covered_by_new_replies(vault, repository, item.id, session_id=params.session_id)
-    except Exception:  # noqa: BLE001 - an optional label: no line rather than an error on the practice screen
-        # Said as ``readFailed``, not as an answer: the screen then keeps saying nothing about a new reply until a
-        # read succeeds, rather than taking "no line" as news that the reply is no longer new.
+        ):
+            return no_answer
+        line = LRL.covered_now(vault, repository, item.id, session_id=params.session_id)
+    except Exception:  # noqa: BLE001 - an optional label: no answer rather than an error on the practice screen
         log_event("lesson_reply_line_failed", practice_item_id=item.id)
-        return versioned({"lessonReplyLine": False, "practiceBanner": None, "withdrawnMessage": None,
-                          "readFailed": True})
+        return no_answer
+    if line is None:
+        return no_answer
     from learnloop import serve_eligibility
     from learnloop.intent.checks import LESSON_REPLY_PRACTICE_BANNER, PRACTICE_BANNER
 
@@ -567,18 +580,17 @@ def practice_lesson_reply_line(ctx: SidecarContext, params: LessonReplyLineInput
                       "readFailed": False})
 
 
-def _randomized_check(ctx: SidecarContext, vault, repository, practice_item_id: str, session_id: str | None) -> bool:
-    """The serve's ``noHelp`` read again: on a device, the day's randomized check is answered with no help."""
+def _randomized_check(vault, repository, practice_item_id: str, session_id: str | None) -> bool:
+    """Whether the item is the day's randomized check, for the line: today's plan whoever asks, plus the presentation a
+    named session's checkpoint answers. An absent, empty or unrelated session only drops that second read; it never
+    turns the protection off. (The serve's own ``noHelp``, which offers no help on a device, is decided apart.)"""
 
-    if session_id is None or ctx.request_origin is None:
-        return False
-    from learnloop.daily_plan.engine import PlanEnv, open_randomized_check
+    from learnloop_sidecar import lesson_reply_line as LRL
     from learnloop_sidecar.handlers.sessions import checkpoint_plan_presentation
 
-    restored = checkpoint_plan_presentation(repository.fetch_session_checkpoint(session_id),
-                                            practice_item_id=practice_item_id)
-    return open_randomized_check(PlanEnv(vault=vault, repository=repository), practice_item_id,
-                                 presentation_id=restored)
+    restored = (checkpoint_plan_presentation(repository.fetch_session_checkpoint(session_id),
+                                             practice_item_id=practice_item_id) if session_id else None)
+    return LRL.randomized_check(vault, repository, practice_item_id, presentation_id=restored)
 
 
 def _schedule_approach_map(ctx: SidecarContext, vault, repository, practice_item_id: str) -> None:

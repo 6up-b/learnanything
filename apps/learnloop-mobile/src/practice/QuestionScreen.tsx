@@ -24,6 +24,9 @@ import { Sheet } from "../shell/Sheet";
 import { WAITING_COPY } from "@desktop/copy/waiting";
 import { heldNoticeLine } from "@desktop/copy/heldNotice";
 import { Waiting, CAN_LEAVE } from "../components/Waiting";
+import { LESSON_REPLY_PRACTICE_LINE } from "@desktop/copy/lessonReplies";
+import { phoneLessonReplyView, readingOf, type PhoneLessonReplyReading, type ServedEligibility } from "./lessonReplyLine";
+import { useLessonReplyOnReturn } from "./useLessonReplyOnReturn";
 
 /** Plain LaTeX entry with a small bar of common commands; a real math keyboard is later. */
 const SYMBOLS = ["$", "^{}", "_{}", "\\frac{}{}", "\\sqrt{}", "\\sum", "\\int", "\\infty", "\\pi", "\\theta", "\\lambda", "\\le", "\\ge", "\\ne", "\\to"];
@@ -211,6 +214,35 @@ export function QuestionScreen({
   // A probe the phone answers keeps its draft as any question does; one waiting for the desktop writes nothing.
   const waitsForDesktop = probeActive && probe === null;
   latest.current = { answer, stuck, frozen, ready: item !== null && !waitsForDesktop };
+
+  // "A new lesson reply covers this": a lesson on the desktop answered after the learner last had it on screen there,
+  // and that reply alone makes this answer count as practice (the serve's `lessonReplyLine`, true only when nothing
+  // before Submit can reverse it). Ordinary practice only: never a short check, an item an assessment holds,
+  // teach-back, a check on your own, or the day's randomized check (answered with no help); the host says the same,
+  // and the screen checks anyway. One quiet line, naming no lesson and with no button: the phone opens no lesson, and
+  // the way to read it is on the desktop. Read again with the server's two sentences that can name the reply whenever
+  // the phone comes back to the foreground (lessonReplyLine.ts).
+  const servedEligibility = (item as unknown as { eligibility?: ServedEligibility | null } | null)?.eligibility ?? null;
+  const lessonReplyMayShow = item !== null && !probeActive && item.assessmentHold == null
+    && item.practiceMode !== "teach_back" && !item.activeFollowupKind && !item.intentCheck?.cold
+    && !target.noHelp && !(item as PhoneItemDetail).noHelp;
+  const [lessonReplyReading, setLessonReplyReading] = useState<PhoneLessonReplyReading | null>(null);
+  // A new serve's answer replaces an earlier re-read.
+  useEffect(() => setLessonReplyReading(null), [item]);
+  const readLessonReply = useCallback(
+    () => phone.lessonReplyLine(practiceItemId, sessionId).then(readingOf),
+    [practiceItemId, sessionId]
+  );
+  const { unknown: lessonReplyUnknown } = useLessonReplyOnReturn(
+    lessonReplyMayShow ? readLessonReply : null, setLessonReplyReading, item);
+  const lessonReply = phoneLessonReplyView({
+    mayShow: lessonReplyMayShow,
+    servedLine: item?.lessonReplyLine === true,
+    servedCheck: lessonReplyMayShow ? item?.intentCheck ?? null : null,
+    servedEligibility,
+    reading: lessonReplyReading,
+    unknown: lessonReplyUnknown
+  });
 
   const busy = submitting || skipping;
   useEffect(() => {
@@ -586,8 +618,9 @@ export function QuestionScreen({
     );
   }
   if (!item) return <div className="screen"><Waiting testId="question-wait" line={WAITING_COPY.openingQuestion} /></div>;
-  // A serve's honest label when its cold check could not be taken (`queue.eligibility_dto`).
-  const eligibilityMessage = (item as unknown as { eligibility?: { message?: string | null } }).eligibility?.message;
+  // A serve's honest label when its cold check could not be taken (`queue.eligibility_dto`), its cause worded for the
+  // latest answer about a new lesson reply.
+  const eligibilityMessage = lessonReply.eligibilityMessage;
   if (waitsForDesktop) {
     // The serve is committed and the check waits on the desktop; no skip is recorded. Only while the
     // phone answers no probe (the host's phone_probes off, or the vault below the tag that opens them to it).
@@ -614,7 +647,7 @@ export function QuestionScreen({
   const cold = Boolean(target.noHelp) || Boolean((item as PhoneItemDetail).noHelp) || probe !== null || held !== null;
   const helpOffered = !cold && !item.intentCheck && !item.activeFollowupKind && ownHints.length > 0;
   const revealed = helpOffered ? ownHints.slice(0, Math.min(assist.hintsUsed, ownHints.length)) : [];
-  const checkBanner = held ? null : (probe?.intentCheck ?? item.intentCheck)?.banner;
+  const checkBanner = held ? null : lessonReply.banner ?? (probe?.intentCheck ?? item.intentCheck)?.banner;
   // The symbol bar and Submit sit together in the thumb zone, kept above the
   // keyboard by the shell's visual-viewport inset; the secondary actions wrap beneath.
   return (
@@ -629,6 +662,7 @@ export function QuestionScreen({
       {held ? <p className="banner" role="note" data-testid="held-notice">{held}</p> : null}
       {checkBanner ? <p className="banner">{checkBanner}</p> : null}
       {eligibilityMessage ? <p className="dim">{eligibilityMessage}</p> : null}
+      {lessonReply.line ? <p className="dim" role="note" data-testid="lesson-reply-line">{LESSON_REPLY_PRACTICE_LINE}</p> : null}
       {/* An error hunt's work already in its prompt is shown once (the desktop's rule). */}
       {presentedBlocks(item.presentation.blocks).map((block, index) => (
         <div key={`${block.kind}:${index}`}>

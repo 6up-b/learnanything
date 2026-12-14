@@ -190,6 +190,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_lesson_on_a_topic_a_begun_check_covers_names_nothing_on_the_phone_or_the_lessons_off_list`
 - [tests/test_lesson_replies.py](../../../../../../tests/test_lesson_replies.py) — direct import
   - `test_a_held_lesson_never_reports_a_new_reply_to_the_desktop_or_the_phone`
+- [tests/test_lesson_reply_phone_host.py](../../../../../../tests/test_lesson_reply_phone_host.py) — direct import
 - [tests/test_reader_rd10_fix_protection.py](../../../../../../tests/test_reader_rd10_fix_protection.py) — direct import
   - `test_every_text_bearing_chapter_field_is_masked`
   - `test_every_text_bearing_follow_along_field_is_masked`
