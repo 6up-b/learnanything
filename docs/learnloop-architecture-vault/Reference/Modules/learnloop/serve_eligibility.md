@@ -321,7 +321,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/not_right_now_helpers.py](../../../../../tests/not_right_now_helpers.py) — direct import
 - [tests/reveal_verdict_fakes.py](../../../../../tests/reveal_verdict_fakes.py) — direct import
 - [tests/test_check_end_records.py](../../../../../tests/test_check_end_records.py) — direct import
-  - `test_a_certification_withdrawal_writes_the_decision_it_acted_on`
+  - `test_a_certification_withdrawal_for_an_answer_shown_records_its_rows_as_its_causes`
+  - `test_each_row_kind_that_occurs_has_its_class`
+  - `test_mixed_certification_tasks_keep_another_tasks_rows_as_context_only`
   - `test_the_plans_serve_eligibility_record_is_unchanged_by_the_move`
   - `test_the_rule_codes_the_classes_read_are_the_writers_own`
 - [tests/test_check_view_veil.py](../../../../../tests/test_check_view_veil.py) — direct import

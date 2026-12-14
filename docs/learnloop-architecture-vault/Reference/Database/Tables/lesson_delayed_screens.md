@@ -94,6 +94,7 @@ None found by exact static reference scan.
 ### Direct SQL readers
 
 - `src/learnloop/db/stores/lessons.py`
+- `src/learnloop/teacher/delayed_generated.py`
 
 ### Direct SQL writers
 
@@ -109,7 +110,7 @@ None found by exact static reference scan.
 ## Tests that define behavior
 
 - `tests/lesson_partial_receipts_migration_helpers.py`
-- `tests/test_check_end_records.py`
+- `tests/test_check_end_screen_records.py`
 - `tests/test_lesson_partial_receipts_migration.py`
 - `tests/test_lesson_steps_ls6a_drain.py`
 - `tests/test_teacher_te8a_serve_screen.py`

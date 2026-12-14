@@ -106,6 +106,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 
 - [[Reference/Modules/learnloop/attempts/delayed_check_exposure|learnloop.attempts.delayed_check_exposure]] — imports `module`; statically calls `lesson_of`, `opening`
 - [[Reference/Modules/learnloop/attempts/lesson_priming|learnloop.attempts.lesson_priming]] — imports `module`; statically calls `lesson_of`, `opening`
+- [[Reference/Modules/learnloop/scheduling/lesson_delayed_serve|learnloop.scheduling.lesson_delayed_serve]] — imports `module`
 - [[Reference/Modules/learnloop/teacher/contracts|learnloop.teacher.contracts]] — imports `module`; statically calls `lesson_capabilities`
 - [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] — imports `module`; statically calls `is_display`, `new_reply`
 
@@ -128,12 +129,14 @@ Use this module in context through:
 - [[Inspect Persistent State]]
 - [[Doctor Migrations and Recovery]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/attempts/delayed_check_exposure|learnloop.attempts.delayed_check_exposure]], [[Reference/Modules/learnloop/attempts/lesson_priming|learnloop.attempts.lesson_priming]], [[Reference/Modules/learnloop/teacher/contracts|learnloop.teacher.contracts]], [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]].
+Static participation evidence comes from [[Reference/Modules/learnloop/attempts/delayed_check_exposure|learnloop.attempts.delayed_check_exposure]], [[Reference/Modules/learnloop/attempts/lesson_priming|learnloop.attempts.lesson_priming]], [[Reference/Modules/learnloop/scheduling/lesson_delayed_serve|learnloop.scheduling.lesson_delayed_serve]], [[Reference/Modules/learnloop/teacher/contracts|learnloop.teacher.contracts]], [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]].
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
 ## Tests that define behavior
 
+- [tests/test_check_end_records.py](../../../../../../tests/test_check_end_records.py) — direct import
+  - `test_a_failed_read_for_the_record_records_the_error_and_the_end_stands`
 - [tests/test_lesson_replies.py](../../../../../../tests/test_lesson_replies.py) — direct import
   - `test_a_failing_new_reply_read_leaves_todays_cards`
   - `test_a_lesson_without_episodes_is_not_judged`

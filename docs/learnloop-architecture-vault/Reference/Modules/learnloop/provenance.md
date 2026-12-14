@@ -101,6 +101,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 - [[Reference/Modules/learnloop/ai/execution|learnloop.ai.execution]] — imports `current_trace`; statically calls `current_trace`
 - [[Reference/Modules/learnloop/attempts/check_end_records|learnloop.attempts.check_end_records]] — imports `DecisionRecord`, `module`; statically calls `DecisionRecord`, `is_code`, `ref`, `where`, `write_through`
+- [[Reference/Modules/learnloop/attempts/delayed_check_exposure|learnloop.attempts.delayed_check_exposure]] — imports `module`
 - [[Reference/Modules/learnloop/attempts/grade_records|learnloop.attempts.grade_records]] — imports `module`; statically calls `DecisionRecord`, `current_cause`, `current_trace`, `is_code`
 - [[Reference/Modules/learnloop/cli/app|learnloop.cli.app]] — imports `module`; statically calls `get`, `trace_scope`
 - [[Reference/Modules/learnloop/content/authoring/jobs|learnloop.content.authoring.jobs]] — imports `module`; statically calls `DecisionRecord`, `current_trace`, `is_code`
@@ -156,13 +157,14 @@ Use this module in context through:
 - [[Initialize a Vault]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/ai/execution|learnloop.ai.execution]], [[Reference/Modules/learnloop/attempts/check_end_records|learnloop.attempts.check_end_records]], [[Reference/Modules/learnloop/attempts/grade_records|learnloop.attempts.grade_records]], [[Reference/Modules/learnloop/cli/app|learnloop.cli.app]], [[Reference/Modules/learnloop/content/authoring/jobs|learnloop.content.authoring.jobs]] and 33 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/ai/execution|learnloop.ai.execution]], [[Reference/Modules/learnloop/attempts/check_end_records|learnloop.attempts.check_end_records]], [[Reference/Modules/learnloop/attempts/delayed_check_exposure|learnloop.attempts.delayed_check_exposure]], [[Reference/Modules/learnloop/attempts/grade_records|learnloop.attempts.grade_records]], [[Reference/Modules/learnloop/cli/app|learnloop.cli.app]] and 34 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
 ## Tests that define behavior
 
 - [tests/ad23_contract_helpers.py](../../../../../tests/ad23_contract_helpers.py) — direct import
+- [tests/check_end_records_helpers.py](../../../../../tests/check_end_records_helpers.py) — direct import
 - [tests/hint_telemetry_helpers.py](../../../../../tests/hint_telemetry_helpers.py) — direct import
 - [tests/lesson_steps_ls6b_helpers.py](../../../../../tests/lesson_steps_ls6b_helpers.py) — direct import
 - [tests/packet_route_helpers.py](../../../../../tests/packet_route_helpers.py) — direct import
@@ -194,10 +196,15 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_grades_trace_carries_through_the_diagnosis_to_the_follow_up`
   - `test_the_sidecar_records_a_rejected_probe_value`
 - [tests/test_check_end_records.py](../../../../../tests/test_check_end_records.py) — direct import
-  - `test_a_screen_at_serve_records_the_turn_it_read_and_its_last_passing_turn`
+  - `test_capped_certification_lists_count_what_they_leave_out`
   - `test_long_id_lists_are_capped_with_their_overflow_counted`
   - `test_records_hold_ids_and_codes_only`
+  - `test_retaught_checks_are_read_up_to_the_cap_with_their_count`
+  - `test_retention_keeps_the_end_records_facts_and_prunes_the_others`
   - `test_the_plans_serve_eligibility_record_is_unchanged_by_the_move`
+  - `test_the_stage_records_read_only_sql_counts_ends_and_unknowns_as_written`
+- [tests/test_check_end_screen_records.py](../../../../../tests/test_check_end_screen_records.py) — direct import
+  - `test_a_screen_at_serve_records_its_turns_and_the_same_inputs_as_its_last_pass`
 - [tests/test_ep2_packet_manifests.py](../../../../../tests/test_ep2_packet_manifests.py) — direct import
   - `test_retention_prunes_only_bytes_and_the_manifest_core_stays`
 - [tests/test_figure_decision_records.py](../../../../../tests/test_figure_decision_records.py) — direct import

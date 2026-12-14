@@ -169,6 +169,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_physical_envelope_includes_instructions_outside_input`
 - [tests/test_card_lineage.py](../../../../../../tests/test_card_lineage.py) — direct import
 - [tests/test_check_delivery.py](../../../../../../tests/test_check_delivery.py) — direct import
+- [tests/test_check_end_records.py](../../../../../../tests/test_check_end_records.py) — direct import
+  - `test_rebuild_replay_shadow_migration_and_upgrade_end_no_check_and_write_no_record`
 - [tests/test_commitments.py](../../../../../../tests/test_commitments.py) — direct import
 - [tests/test_connection_reuse.py](../../../../../../tests/test_connection_reuse.py) — direct import
   - `test_a_copied_fresh_schema_matches_a_built_one_and_stamps_this_builds_clock`

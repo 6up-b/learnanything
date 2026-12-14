@@ -118,6 +118,7 @@ None found by exact static reference scan.
 ## Tests that define behavior
 
 - `tests/ad23_contract_helpers.py`
+- `tests/check_end_records_helpers.py`
 - `tests/decision_records_migration_helpers.py`
 - `tests/epp_snapshot_helpers.py`
 - `tests/figure_build_golden_helpers.py`
@@ -136,7 +137,6 @@ None found by exact static reference scan.
 - `tests/test_figure_request_records.py`
 - `tests/test_figure_rich_attempt_records.py`
 - `tests/test_figure_rich_job.py`
-- `tests/test_figure_switch_predicates.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

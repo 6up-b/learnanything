@@ -105,7 +105,7 @@ For system intent, use [[Architecture Overview]].
 | [[Reference/Modules/learnloop/numeric|learnloop.numeric]] | [[Reference/Modules/learnloop/numeric#^module-purpose|purpose]] | `ACTIVE` | 20 | 2 |
 | [[Reference/Modules/learnloop/outcome_contract|learnloop.outcome_contract]] | [[Reference/Modules/learnloop/outcome_contract#^module-purpose|purpose]] | `ACTIVE` | 36 | 16 |
 | [[Reference/Modules/learnloop/plan_refs|learnloop.plan_refs]] | [[Reference/Modules/learnloop/plan_refs#^module-purpose|purpose]] | `ACTIVE` | 21 | 4 |
-| [[Reference/Modules/learnloop/provenance|learnloop.provenance]] | [[Reference/Modules/learnloop/provenance#^module-purpose|purpose]] | `ACTIVE` | 38 | 29 |
+| [[Reference/Modules/learnloop/provenance|learnloop.provenance]] | [[Reference/Modules/learnloop/provenance#^module-purpose|purpose]] | `ACTIVE` | 39 | 31 |
 | [[Reference/Modules/learnloop/reader_learner_state|learnloop.reader_learner_state]] | [[Reference/Modules/learnloop/reader_learner_state#^module-purpose|purpose]] | `ACTIVE` | 1 | 3 |
 | [[Reference/Modules/learnloop/reading_sources|learnloop.reading_sources]] | [[Reference/Modules/learnloop/reading_sources#^module-purpose|purpose]] | `ACTIVE` | 5 | 0 |
 | [[Reference/Modules/learnloop/recurrence|learnloop.recurrence]] | [[Reference/Modules/learnloop/recurrence#^module-purpose|purpose]] | `ACTIVE` | 10 | 6 |
@@ -206,7 +206,7 @@ For system intent, use [[Architecture Overview]].
 - [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] — 98 static module edges
 - [[Reference/Modules/learnloop/daily_plan/_package|learnloop.daily_plan]] — 87 static module edges
 - [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 82 static module edges
-- [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] — 73 static module edges
+- [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] — 74 static module edges
 - [[Reference/Modules/learnloop_sidecar/handlers/_package|learnloop_sidecar.handlers]] — 64 static module edges
 - [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] — 47 static module edges
 - [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] — 45 static module edges
@@ -293,7 +293,7 @@ flowchart LR
     center -->|12| n_learnloop_db_stores
     n_learnloop_daily_plan -->|87| center
     center -->|1| n_learnloop_daily_plan
-    n_learnloop_attempts -->|73| center
+    n_learnloop_attempts -->|74| center
     center -->|2| n_learnloop_attempts
     n_learnloop_sidecar_handlers -->|64| center
     n_learnloop_source_retrieval -->|47| center

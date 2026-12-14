@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/teacher/displays.py](../../../../../../src/learnloop/teacher/displays.py) |
-| Source lines | 187 |
+| Source lines | 199 |
 | Owning package | [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -63,6 +63,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `book(turns: Sequence[Mapping[str, Any]]) -> SourceBook` ([source](../../../../../../src/learnloop/teacher/displays.py), line 145) — The lesson's source book: the passages its opening delivered and those its reads added since.
 - `minted(turns: Sequence[Mapping[str, Any]]) -> dict[str, str]` ([source](../../../../../../src/learnloop/teacher/displays.py), line 156) — The lesson's own check items, by check.
 - `screen_exposure(vault: Any, repository: Any, lesson_id: str) -> tuple[Any, int]` ([source](../../../../../../src/learnloop/teacher/displays.py), line 163) — Everything the lesson has displayed by now as the delayed check's screen reads it (``delayed_generated.Exposure``), and the lesson's latest turn: what a check committed by a partial receipt is screened against when it is served (in the caller's write transaction, so no turn is a…
+- `screen_material(words: Sequence[str], texts: Sequence[str], recap: str | None) -> list[str]` ([source](../../../../../../src/learnloop/teacher/displays.py), line 188) — The texts of a screen's inputs that are not the lesson's own words: :func:`screen_inputs` puts everything the lesson displayed first (``words``, from :func:`displayed_texts`), then the passages it cited and the probes' questions, then the recap, which is the lesson's own.
 
 ### Explicit exports
 
@@ -73,6 +74,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `minted`
 - `screen_exposure`
 - `screen_inputs`
+- `screen_material`
 - `served_probe_items`
 - `stored_turn`
 - `taught`
@@ -123,6 +125,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/test_check_end_screen_records.py](../../../../../../tests/test_check_end_screen_records.py) — direct import
+  - `test_a_journals_material_is_its_passages_and_probe_questions_not_its_words_or_recap`
 - [tests/test_teacher_te8a_serve_screen.py](../../../../../../tests/test_teacher_te8a_serve_screen.py) — direct import
   - `test_a_served_probes_recorded_question_never_stands_in_for_its_solution_and_lineage`
 

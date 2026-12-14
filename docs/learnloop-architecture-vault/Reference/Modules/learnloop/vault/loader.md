@@ -890,6 +890,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_check_door_scope.py](../../../../../../tests/test_check_door_scope.py) — direct import
   - `test_a_release_caused_by_a_sibling_under_the_same_learning_object_survives_the_holds_lapse`
   - `test_a_released_administration_stays_released_after_its_hold_lapses`
+- [tests/test_check_end_records.py](../../../../../../tests/test_check_end_records.py) — direct import
+  - `test_rebuild_replay_shadow_migration_and_upgrade_end_no_check_and_write_no_record`
 - [tests/test_check_inputs.py](../../../../../../tests/test_check_inputs.py) — direct import
 - [tests/test_check_view_veil.py](../../../../../../tests/test_check_view_veil.py) — direct import
   - `test_what_an_opening_writes_is_todays_measure_of_the_stored_text_and_a_rebuild_changes_nothing`

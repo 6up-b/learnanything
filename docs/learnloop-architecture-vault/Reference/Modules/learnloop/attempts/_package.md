@@ -98,7 +98,7 @@ For system intent, use [[Learning System]].
 | [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]] | [[Reference/Modules/learnloop/attempts/attempts#^module-purpose|purpose]] | `ACTIVE` | 38 | 309 |
 | [[Reference/Modules/learnloop/attempts/blind_grading|learnloop.attempts.blind_grading]] | [[Reference/Modules/learnloop/attempts/blind_grading#^module-purpose|purpose]] | `ACTIVE` | 12 | 28 |
 | [[Reference/Modules/learnloop/attempts/calibration_streams|learnloop.attempts.calibration_streams]] | [[Reference/Modules/learnloop/attempts/calibration_streams#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
-| [[Reference/Modules/learnloop/attempts/check_end_records|learnloop.attempts.check_end_records]] | [[Reference/Modules/learnloop/attempts/check_end_records#^module-purpose|purpose]] | `ACTIVE` | 5 | 2 |
+| [[Reference/Modules/learnloop/attempts/check_end_records|learnloop.attempts.check_end_records]] | [[Reference/Modules/learnloop/attempts/check_end_records#^module-purpose|purpose]] | `ACTIVE` | 5 | 4 |
 | [[Reference/Modules/learnloop/attempts/clarification|learnloop.attempts.clarification]] | [[Reference/Modules/learnloop/attempts/clarification#^module-purpose|purpose]] | `ACTIVE` | 6 | 3 |
 | [[Reference/Modules/learnloop/attempts/cold_outcomes|learnloop.attempts.cold_outcomes]] | [[Reference/Modules/learnloop/attempts/cold_outcomes#^module-purpose|purpose]] | `ACTIVE` | 4 | 3 |
 | [[Reference/Modules/learnloop/attempts/coldness_receipt|learnloop.attempts.coldness_receipt]] | [[Reference/Modules/learnloop/attempts/coldness_receipt#^module-purpose|purpose]] | `ACTIVE` | 5 | 11 |
@@ -144,7 +144,7 @@ For system intent, use [[Learning System]].
 
 ### This package imports
 
-- [[Reference/Modules/learnloop/_package|learnloop]] — 73 static module edges
+- [[Reference/Modules/learnloop/_package|learnloop]] — 74 static module edges
 - [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 30 static module edges
 - [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 29 static module edges
 - [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] — 28 static module edges
@@ -219,7 +219,7 @@ flowchart LR
     n_learnloop_cli["learnloop.cli"]
     n_learnloop_substrate["learnloop.substrate"]
     n_learnloop -->|2| center
-    center -->|73| n_learnloop
+    center -->|74| n_learnloop
     n_learnloop_diagnosis -->|28| center
     center -->|22| n_learnloop_diagnosis
     n_learnloop_sidecar_handlers -->|40| center

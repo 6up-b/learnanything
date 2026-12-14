@@ -174,6 +174,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_f2_and_f3_history_released_by_the_old_switch_is_withheld_after_the_upgrade`
   - `test_live_history_naming_authored_topics_is_frozen_incomplete_once_and_withheld_at_the_tag`
   - `test_the_head_fixture_upgraded_to_the_tag_rebuilds_deterministically_and_writes_no_raw_rows`
+- [tests/test_check_end_records.py](../../../../../../tests/test_check_end_records.py) — direct import
+  - `test_rebuild_replay_shadow_migration_and_upgrade_end_no_check_and_write_no_record`
 - [tests/test_evidence_reading_successor.py](../../../../../../tests/test_evidence_reading_successor.py) — direct import
   - `test_the_upgrade_moves_every_case_once_and_a_second_rebuild_moves_nothing`
 - [tests/test_facet_belief_successor.py](../../../../../../tests/test_facet_belief_successor.py) — direct import

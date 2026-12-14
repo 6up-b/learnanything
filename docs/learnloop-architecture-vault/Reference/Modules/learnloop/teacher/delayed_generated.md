@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/teacher/delayed_generated.py](../../../../../../src/learnloop/teacher/delayed_generated.py) |
-| Source lines | 513 |
+| Source lines | 564 |
 | Owning package | [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -58,19 +58,20 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `commit_at_landing(vault: Any, repository: Any, *, lesson_id: str, node_id: str, learning_object_id: str, draw: Mapping[str, Any], clock: Clock | None=None) -> None` ([source](../../../../../../src/learnloop/teacher/delayed_generated.py), line 115) — The node's retention commitment as it lands: the draw recorded, and a generated question's job queued at once (the author needs only the LO, so nothing waits for the close).
 - `at_close(vault: Any, repository: Any, *, lesson_id: str, entries: Sequence[dict[str, Any]], exposure: 'Exposure | None', clock: Clock | None=None) -> list[str]` ([source](../../../../../../src/learnloop/teacher/delayed_generated.py), line 132) — The close's part (in its transaction): each retention entry of the receipt (``teacher.delayed.commit_checks``) gets its commitment and events.
 - `class Exposure` ([source](../../../../../../src/learnloop/teacher/delayed_generated.py), line 180) — Everything the lesson displayed (its words, cited passages and recap), the lineage of the vault items it showed, and its own checks' questions and solutions.
-- `exposure_of(vault: Any, texts: Iterable[str], minted_items: Iterable[str], shown_items: Iterable[str], *, unrecoverable: Iterable[str]=()) -> Exposure` ([source](../../../../../../src/learnloop/teacher/delayed_generated.py), line 192)
-- `literal_objects(text: str) -> frozenset[str]` ([source](../../../../../../src/learnloop/teacher/delayed_generated.py), line 220) — The bracketed numeric objects a text names, without spaces.
-- `screen(item: Any, exposure: Exposure) -> tuple[str | None, dict[str, Any]]` ([source](../../../../../../src/learnloop/teacher/delayed_generated.py), line 226) — The three gates, in order, then the stand-in's limits; ``(None, receipt)`` when the question passes, else the first refusing gate.
-- `screen_and_commit(vault: Any, repository: Any, check: DelayedCheck, *, exposure: Exposure, due: str, dated_by: Any=None, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/teacher/delayed_generated.py), line 281) — Screen the admitted question, read from its seal (this screen is one of the sealed store's three readers); on a pass its Check once commitment and ``ready``, else the check is ``missing`` with the gate and the question stays sealed for good (only a ``ready`` check is ever served…
-- `screen_at_serve(vault: Any, repository: Any, check: DelayedCheck, *, exposure: Exposure, turn: int, due: str, dated_by: Any=None, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/teacher/delayed_generated.py), line 297) — A check a partial receipt committed, screened when it is served (module docstring), in the caller's write transaction: ``exposure`` is everything its lesson displayed up to its latest turn ``turn``.
-- `parse_key(dedupe_key: str) -> tuple[str, str, str] | None` ([source](../../../../../../src/learnloop/teacher/delayed_generated.py), line 409) — ``(lesson id, node id, purpose)`` from a ``lesson_delayed`` job's key.
-- `refuse(vault: Any, repository: Any, job: Mapping[str, Any], reason: str, *, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/teacher/delayed_generated.py), line 427) — The job ended with no question (its runs exhausted, or a typed refusal): the check is ``missing``.
-- `lesson_receipt(repository: Any, lesson_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/delayed_generated.py), line 443)
-- `receipt_entry(repository: Any, lesson_id: str, node_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/delayed_generated.py), line 448) — The closed lesson's receipt entry for the node's retention check (its date), or None (still open).
-- `deferred_commitment(repository: Any, lesson_id: str, node_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/delayed_generated.py), line 454) — The closed lesson's retention entry (its date) for a generated check whose question was written and that no screen has decided, else None.
-- `partial_commitment(repository: Any, lesson_id: str, node_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/delayed_generated.py), line 474) — The node's retention entry (its date) when a partial receipt committed its check, else None: such a check is screened when it is served, never when its question is written or its lesson closes.
-- `closed_exposure(vault: Any, receipt: Any) -> Exposure` ([source](../../../../../../src/learnloop/teacher/delayed_generated.py), line 484) — The closed lesson's screen inputs, as its close kept them on the receipt (never re-read from its journal).
-- `closed_entry(repository: Any, lesson_id: str, node_id: str) -> tuple[Any, dict[str, Any] | None]` ([source](../../../../../../src/learnloop/teacher/delayed_generated.py), line 497) — The closed lesson's receipt and the node's retention entry, or (None, None) while the lesson is open.
+- `inputs_fingerprint(payload: Mapping[str, Any], exposure: Exposure) -> dict[str, str]` ([source](../../../../../../src/learnloop/teacher/delayed_generated.py), line 207) — A versioned fingerprint of what a screen compared besides the lesson's own words: the candidate question (its sealed payload), the lineage of the items the lesson showed, its own checks' questions and solutions, the passage and probe material, and the items it could not read bac…
+- `exposure_of(vault: Any, texts: Iterable[str], minted_items: Iterable[str], shown_items: Iterable[str], *, unrecoverable: Iterable[str]=(), source: str='', material: Iterable[str]=()) -> Exposure` ([source](../../../../../../src/learnloop/teacher/delayed_generated.py), line 227)
+- `literal_objects(text: str) -> frozenset[str]` ([source](../../../../../../src/learnloop/teacher/delayed_generated.py), line 256) — The bracketed numeric objects a text names, without spaces.
+- `screen(item: Any, exposure: Exposure) -> tuple[str | None, dict[str, Any]]` ([source](../../../../../../src/learnloop/teacher/delayed_generated.py), line 262) — The three gates, in order, then the stand-in's limits; ``(None, receipt)`` when the question passes, else the first refusing gate.
+- `screen_and_commit(vault: Any, repository: Any, check: DelayedCheck, *, exposure: Exposure, due: str, dated_by: Any=None, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/teacher/delayed_generated.py), line 317) — Screen the admitted question, read from its seal (this screen is one of the sealed store's three readers); on a pass its Check once commitment and ``ready``, else the check is ``missing`` with the gate and the question stays sealed for good (only a ``ready`` check is ever served…
+- `screen_at_serve(vault: Any, repository: Any, check: DelayedCheck, *, exposure: Exposure, turn: int, due: str, dated_by: Any=None, clock: Clock | None=None) -> str` ([source](../../../../../../src/learnloop/teacher/delayed_generated.py), line 333) — A check a partial receipt committed, screened when it is served (module docstring), in the caller's write transaction: ``exposure`` is everything its lesson displayed up to its latest turn ``turn``.
+- `parse_key(dedupe_key: str) -> tuple[str, str, str] | None` ([source](../../../../../../src/learnloop/teacher/delayed_generated.py), line 457) — ``(lesson id, node id, purpose)`` from a ``lesson_delayed`` job's key.
+- `refuse(vault: Any, repository: Any, job: Mapping[str, Any], reason: str, *, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/teacher/delayed_generated.py), line 475) — The job ended with no question (its runs exhausted, or a typed refusal): the check is ``missing``.
+- `lesson_receipt(repository: Any, lesson_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/delayed_generated.py), line 491)
+- `receipt_entry(repository: Any, lesson_id: str, node_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/delayed_generated.py), line 496) — The closed lesson's receipt entry for the node's retention check (its date), or None (still open).
+- `deferred_commitment(repository: Any, lesson_id: str, node_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/delayed_generated.py), line 502) — The closed lesson's retention entry (its date) for a generated check whose question was written and that no screen has decided, else None.
+- `partial_commitment(repository: Any, lesson_id: str, node_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/delayed_generated.py), line 522) — The node's retention entry (its date) when a partial receipt committed its check, else None: such a check is screened when it is served, never when its question is written or its lesson closes.
+- `closed_exposure(vault: Any, receipt: Any) -> Exposure` ([source](../../../../../../src/learnloop/teacher/delayed_generated.py), line 532) — The closed lesson's screen inputs, as its close kept them on the receipt (never re-read from its journal).
+- `closed_entry(repository: Any, lesson_id: str, node_id: str) -> tuple[Any, dict[str, Any] | None]` ([source](../../../../../../src/learnloop/teacher/delayed_generated.py), line 547) — The closed lesson's receipt and the node's retention entry, or (None, None) while the lesson is open.
 
 ### Module constants
 
@@ -80,10 +81,14 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `DECISION` ([src/learnloop/teacher/delayed_generated.py](../../../../../../src/learnloop/teacher/delayed_generated.py), line 92)
 - `CHECK_MODE` ([src/learnloop/teacher/delayed_generated.py](../../../../../../src/learnloop/teacher/delayed_generated.py), line 96)
 - `CHECK_ATTEMPT_TYPES` ([src/learnloop/teacher/delayed_generated.py](../../../../../../src/learnloop/teacher/delayed_generated.py), line 97)
-- `UNRECOVERABLE_GATE` ([src/learnloop/teacher/delayed_generated.py](../../../../../../src/learnloop/teacher/delayed_generated.py), line 212)
-- `UNCERTAIN` ([src/learnloop/teacher/delayed_generated.py](../../../../../../src/learnloop/teacher/delayed_generated.py), line 214)
-- `UNCERTAIN_GATE` ([src/learnloop/teacher/delayed_generated.py](../../../../../../src/learnloop/teacher/delayed_generated.py), line 215)
-- `_LITERAL_OBJECT` ([src/learnloop/teacher/delayed_generated.py](../../../../../../src/learnloop/teacher/delayed_generated.py), line 217)
+- `FROM_JOURNAL` ([src/learnloop/teacher/delayed_generated.py](../../../../../../src/learnloop/teacher/delayed_generated.py), line 198)
+- `FROM_CLOSE` ([src/learnloop/teacher/delayed_generated.py](../../../../../../src/learnloop/teacher/delayed_generated.py), line 200)
+- `FROM_CLOSE_RECEIPT` ([src/learnloop/teacher/delayed_generated.py](../../../../../../src/learnloop/teacher/delayed_generated.py), line 202)
+- `INPUTS_FINGERPRINT_VERSION` ([src/learnloop/teacher/delayed_generated.py](../../../../../../src/learnloop/teacher/delayed_generated.py), line 204)
+- `UNRECOVERABLE_GATE` ([src/learnloop/teacher/delayed_generated.py](../../../../../../src/learnloop/teacher/delayed_generated.py), line 248)
+- `UNCERTAIN` ([src/learnloop/teacher/delayed_generated.py](../../../../../../src/learnloop/teacher/delayed_generated.py), line 250)
+- `UNCERTAIN_GATE` ([src/learnloop/teacher/delayed_generated.py](../../../../../../src/learnloop/teacher/delayed_generated.py), line 251)
+- `_LITERAL_OBJECT` ([src/learnloop/teacher/delayed_generated.py](../../../../../../src/learnloop/teacher/delayed_generated.py), line 253)
 
 ### Explicit exports
 
@@ -101,6 +106,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `DelayedCheck`
 - `EXPOSED`
 - `Exposure`
+- `FROM_CLOSE`
+- `FROM_CLOSE_RECEIPT`
+- `FROM_JOURNAL`
+- `INPUTS_FINGERPRINT_VERSION`
 - `GENERATED`
 - `MISSING`
 - `PURPOSE`
@@ -119,6 +128,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `commit_at_landing`
 - `deferred_commitment`
 - `exposure_of`
+- `inputs_fingerprint`
 - `lesson_receipt`
 - `on`
 - `parse_key`
@@ -136,10 +146,10 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 ## Internal implementation anchors
 
 - `_write(repository: Any, vault: Any, **event: Any) -> bool` ([source](../../../../../../src/learnloop/teacher/delayed_generated.py), line 106)
-- `_answer_text(value: Any) -> str` ([source](../../../../../../src/learnloop/teacher/delayed_generated.py), line 205)
-- `_screen_and_commit(vault: Any, repository: Any, check: DelayedCheck, *, exposure: Exposure, due: str, dated_by: Any, clock: Clock | None, at_turn: int | None=None) -> str` ([source](../../../../../../src/learnloop/teacher/delayed_generated.py), line 312)
-- `_record_screen_end(vault: Any, repository: Any, check: DelayedCheck, gate: str, receipt: Mapping[str, Any], *, event: str, turn_read: int | None, clock: Clock | None) -> None` ([source](../../../../../../src/learnloop/teacher/delayed_generated.py), line 375) — The record of a screen's refusal (``attempts.check_end_records``), in the end's transaction: the gate, the turn the screen read (at serve, the turn its screens row keeps; at the close, the lesson's latest turn as the screen ran, before the close's own last turns) and, at serve,…
-- `_receipt_entry(repository: Any, lesson_id: str, node_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/delayed_generated.py), line 418)
+- `_answer_text(value: Any) -> str` ([source](../../../../../../src/learnloop/teacher/delayed_generated.py), line 241)
+- `_screen_and_commit(vault: Any, repository: Any, check: DelayedCheck, *, exposure: Exposure, due: str, dated_by: Any, clock: Clock | None, at_turn: int | None=None) -> str` ([source](../../../../../../src/learnloop/teacher/delayed_generated.py), line 348)
+- `_record_screen_end(vault: Any, repository: Any, check: DelayedCheck, gate: str, receipt: Mapping[str, Any], *, event: str, turn_read: int | None) -> None` ([source](../../../../../../src/learnloop/teacher/delayed_generated.py), line 417) — The record of a screen's refusal (``attempts.check_end_records``), in the end's transaction, at the end event's instant: the gate, the turn the screen read (at serve, the turn its screens row keeps; at the close, the lesson's latest turn as the screen ran, before the close's own…
+- `_receipt_entry(repository: Any, lesson_id: str, node_id: str) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/delayed_generated.py), line 466)
 
 ## Who imports or calls it
 
@@ -161,7 +171,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/clock|learnloop.clock]] — imports `Clock`, `utc_now_iso`; calls `utc_now_iso`
 - [[Reference/Modules/learnloop/curriculum/commitments|learnloop.curriculum.commitments]] — imports `module`; calls `create_commitment`
 - [[Reference/Modules/learnloop/db/stores/lesson_delayed_sealed|learnloop.db.stores.lesson_delayed_sealed]] — imports `module`; calls `sealed_content`
-- [[Reference/Modules/learnloop/db/stores/lessons|learnloop.db.stores.lessons]] — imports `module`; calls `insert_delayed_screen`, `latest_passing_screen`, `lesson`, `partial_receipts`, `receipt`
+- [[Reference/Modules/learnloop/db/stores/lessons|learnloop.db.stores.lessons]] — imports `module`; calls `insert_delayed_screen`, `lesson`, `partial_receipts`, `receipt`
 - [[Reference/Modules/learnloop/delayed_checks|learnloop.delayed_checks]] — imports `lineage`; calls `lineage`
 - [[Reference/Modules/learnloop/followup_serve/queue|learnloop.followup_serve.queue]] — imports `module`; calls `delayed_job`, `enqueue_lesson_delayed`
 - [[Reference/Modules/learnloop/scheduling/lesson_delayed|learnloop.scheduling.lesson_delayed]] — imports `ADMITTED`, `ANSWERED`, `BEING_WRITTEN`, `COMMITTED`, `DelayedCheck`, `EXPOSED`, `GENERATED`, `MISSING`, `PURPOSE`, `READY`, `SERVED`, `STATES`, `VAULT`, `check_of`, `checks`, `past`, `state`, `write_end`, `write_event`; calls `check_of`, `state`, `write_end`, `write_event`
@@ -173,7 +183,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ### Platform and third-party dependencies
 
-- Standard library: `__future__`, `collections`, `dataclasses`, `json`, `re`, `typing`
+- Standard library: `__future__`, `collections`, `dataclasses`, `hashlib`, `json`, `re`, `typing`
 - Third party: none imported directly
 
 ## Larger workflow participation
@@ -190,9 +200,12 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 ## Tests that define behavior
 
 - [tests/test_check_end_records.py](../../../../../../tests/test_check_end_records.py) — direct import
-  - `test_a_passage_placed_after_the_displayed_texts_can_make_a_later_journal_pass`
-  - `test_an_unmeasurable_key_is_refused_on_an_empty_journal`
   - `test_the_rule_codes_the_classes_read_are_the_writers_own`
+- [tests/test_check_end_screen_records.py](../../../../../../tests/test_check_end_screen_records.py) — direct import
+  - `test_a_passage_placed_after_the_displayed_texts_can_make_a_later_journal_pass`
+  - `test_a_refusal_after_a_pass_on_other_inputs_cannot_tell_the_lesson_from_them`
+  - `test_an_unmeasurable_key_is_refused_on_an_empty_journal`
+  - `test_the_fingerprint_moves_with_every_non_transcript_input_and_never_with_the_lessons_words`
   - `test_the_screens_refusal_is_monotone_when_every_input_only_grows_and_its_texts_only_append`
 - [tests/test_modelling_findings_reveal_screen.py](../../../../../../tests/test_modelling_findings_reveal_screen.py) — direct import
   - `test_16_a_long_one_word_key_the_lesson_never_showed_passes_the_screen`

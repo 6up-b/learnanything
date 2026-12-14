@@ -48,7 +48,7 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/db/stores/provenance.py](../../../../../../../src/learnloop/db/stores/provenance.py) |
-| Source lines | 321 |
+| Source lines | 326 |
 | Owning package | [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] |
 | Architecture layer | `infrastructure` |
 | Refactor status | `ACTIVE` |
@@ -58,15 +58,15 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - `write_decision(repository: Any, record: provenance.DecisionRecord) -> str | None` ([source](../../../../../../../src/learnloop/db/stores/provenance.py), line 33) — Write ``record`` through ``repository``; its id, or ``None`` when it was not written.
 - `job_attempt_decisions(repository, job_id, *, record=None, publish=True)` ([source](../../../../../../../src/learnloop/db/stores/provenance.py), line 43) — Keep a pending author verdict on its job until its decision row commits.
 - `write_decision_without_waiting(repository: Any, record: provenance.DecisionRecord) -> str | None` ([source](../../../../../../../src/learnloop/db/stores/provenance.py), line 69) — Write ``record`` in a short transaction on a connection of its own that never waits for a lock; its id, or ``None``.
-- `prune_decision_payloads(connection: Any, *, before: str) -> int` ([source](../../../../../../../src/learnloop/db/stores/provenance.py), line 104) — Clear ``alternatives_json`` and ``facts_json`` on records created before ``before`` (``router.payload_retention_days``, as ``db.stores.router.prune_router_payloads`` does for the router's payloads); the row, its identity and its pointers stay.
-- `prune_old_decision_payloads(repository: Any, *, retention_days: int, now: datetime | None=None) -> int` ([source](../../../../../../../src/learnloop/db/stores/provenance.py), line 126) — The maintenance pass: clear the payloads of records older than ``retention_days``, in one short transaction.
-- `trace_model_calls(connection: Any, trace_ids: Iterable[str]) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/provenance.py), line 143) — Model calls made under any of ``trace_ids``, oldest first (empty below migration 253).
-- `time_precision_ms(*values: Any) -> int | None` ([source](../../../../../../../src/learnloop/db/stores/provenance.py), line 182) — The coarsest precision, in ms, among ISO times (``1000`` for whole seconds, ``1`` for ms or finer): the precision of a difference between them, e.g.
-- `discarded_calls(records: Iterable[provenance.DecisionRecord], calls: Iterable[Mapping[str, Any]]) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/provenance.py), line 196) — The calls each decision discarded: started before it under its own or its prefetch's trace, for its boundary key when it names one, and finished after it (``late_ms``) or not at all (``late_ms`` None).
-- `unclaimed_calls(connection: Any, records: Iterable[provenance.DecisionRecord], calls: Iterable[Mapping[str, Any]]) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/provenance.py), line 233) — Router calls whose boundary key no decision names: neither a shown record nor any logged router decision.
-- `job_enqueued_record(*, queue: str, job_id: str, job_kind: str, rule: str | None=None, facts: Mapping[str, Any] | None=None) -> provenance.DecisionRecord` ([source](../../../../../../../src/learnloop/db/stores/provenance.py), line 265) — The record of one queued job (pure).
-- `record_job_enqueued(connection: Any, *, queue: str, job_id: str | None, job_kind: str, rule: str | None=None, facts: Mapping[str, Any] | None=None) -> str | None` ([source](../../../../../../../src/learnloop/db/stores/provenance.py), line 280) — Write a queued job's record on the enqueuing connection, in its transaction; its id, or None.
-- `continue_job_trace(repository: Any, job_id: str) -> str | None` ([source](../../../../../../../src/learnloop/db/stores/provenance.py), line 298) — Continue the trace that queued ``job_id`` for the rest of the worker's scope; the trace now current.
+- `prune_decision_payloads(connection: Any, *, before: str) -> int` ([source](../../../../../../../src/learnloop/db/stores/provenance.py), line 108) — Clear ``alternatives_json`` and ``facts_json`` on records created before ``before`` (``router.payload_retention_days``, as ``db.stores.router.prune_router_payloads`` does for the router's payloads); the row, its identity and its pointers stay.
+- `prune_old_decision_payloads(repository: Any, *, retention_days: int, now: datetime | None=None) -> int` ([source](../../../../../../../src/learnloop/db/stores/provenance.py), line 131) — The maintenance pass: clear the payloads of records older than ``retention_days``, in one short transaction.
+- `trace_model_calls(connection: Any, trace_ids: Iterable[str]) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/provenance.py), line 148) — Model calls made under any of ``trace_ids``, oldest first (empty below migration 253).
+- `time_precision_ms(*values: Any) -> int | None` ([source](../../../../../../../src/learnloop/db/stores/provenance.py), line 187) — The coarsest precision, in ms, among ISO times (``1000`` for whole seconds, ``1`` for ms or finer): the precision of a difference between them, e.g.
+- `discarded_calls(records: Iterable[provenance.DecisionRecord], calls: Iterable[Mapping[str, Any]]) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/provenance.py), line 201) — The calls each decision discarded: started before it under its own or its prefetch's trace, for its boundary key when it names one, and finished after it (``late_ms``) or not at all (``late_ms`` None).
+- `unclaimed_calls(connection: Any, records: Iterable[provenance.DecisionRecord], calls: Iterable[Mapping[str, Any]]) -> list[dict[str, Any]]` ([source](../../../../../../../src/learnloop/db/stores/provenance.py), line 238) — Router calls whose boundary key no decision names: neither a shown record nor any logged router decision.
+- `job_enqueued_record(*, queue: str, job_id: str, job_kind: str, rule: str | None=None, facts: Mapping[str, Any] | None=None) -> provenance.DecisionRecord` ([source](../../../../../../../src/learnloop/db/stores/provenance.py), line 270) — The record of one queued job (pure).
+- `record_job_enqueued(connection: Any, *, queue: str, job_id: str | None, job_kind: str, rule: str | None=None, facts: Mapping[str, Any] | None=None) -> str | None` ([source](../../../../../../../src/learnloop/db/stores/provenance.py), line 285) — Write a queued job's record on the enqueuing connection, in its transaction; its id, or None.
+- `continue_job_trace(repository: Any, job_id: str) -> str | None` ([source](../../../../../../../src/learnloop/db/stores/provenance.py), line 303) — Continue the trace that queued ``job_id`` for the rest of the worker's scope; the trace now current.
 
 ### Module constants
 
@@ -74,14 +74,15 @@ The authoritative system-level explanation remains in [[State and Persistence]],
 - `TRACE_CALL_COLUMNS` ([src/learnloop/db/stores/provenance.py](../../../../../../../src/learnloop/db/stores/provenance.py), line 27)
 - `PRUNED_ALTERNATIVES` ([src/learnloop/db/stores/provenance.py](../../../../../../../src/learnloop/db/stores/provenance.py), line 100)
 - `PRUNED_FACTS` ([src/learnloop/db/stores/provenance.py](../../../../../../../src/learnloop/db/stores/provenance.py), line 101)
-- `LATE_ANSWER_KINDS` ([src/learnloop/db/stores/provenance.py](../../../../../../../src/learnloop/db/stores/provenance.py), line 166)
-- `_FRACTION` ([src/learnloop/db/stores/provenance.py](../../../../../../../src/learnloop/db/stores/provenance.py), line 179)
-- `ROUTER_OWNER` ([src/learnloop/db/stores/provenance.py](../../../../../../../src/learnloop/db/stores/provenance.py), line 230)
-- `JOB_ENQUEUED` ([src/learnloop/db/stores/provenance.py](../../../../../../../src/learnloop/db/stores/provenance.py), line 262)
+- `PAYLOAD_KEPT_KINDS` ([src/learnloop/db/stores/provenance.py](../../../../../../../src/learnloop/db/stores/provenance.py), line 105)
+- `LATE_ANSWER_KINDS` ([src/learnloop/db/stores/provenance.py](../../../../../../../src/learnloop/db/stores/provenance.py), line 171)
+- `_FRACTION` ([src/learnloop/db/stores/provenance.py](../../../../../../../src/learnloop/db/stores/provenance.py), line 184)
+- `ROUTER_OWNER` ([src/learnloop/db/stores/provenance.py](../../../../../../../src/learnloop/db/stores/provenance.py), line 235)
+- `JOB_ENQUEUED` ([src/learnloop/db/stores/provenance.py](../../../../../../../src/learnloop/db/stores/provenance.py), line 267)
 
 ## Internal implementation anchors
 
-- `_moment(value: Any) -> datetime | None` ([source](../../../../../../../src/learnloop/db/stores/provenance.py), line 169)
+- `_moment(value: Any) -> datetime | None` ([source](../../../../../../../src/learnloop/db/stores/provenance.py), line 174)
 
 ## Who imports or calls it
 
@@ -147,6 +148,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_job_with_no_enqueue_record_keeps_a_trace_of_its_own`
   - `test_no_grader_context_can_read_decision_records`
   - `test_the_grades_trace_carries_through_the_diagnosis_to_the_follow_up`
+- [tests/test_check_end_records.py](../../../../../../../tests/test_check_end_records.py) — direct import
+  - `test_retention_keeps_the_end_records_facts_and_prunes_the_others`
+  - `test_the_rule_codes_the_classes_read_are_the_writers_own`
 - [tests/test_decision_records_retention.py](../../../../../../../tests/test_decision_records_retention.py) — direct import
   - `test_an_identity_column_is_still_refused_even_beside_a_placeholder`
   - `test_anything_but_the_placeholders_a_young_row_and_a_delete_are_still_refused`

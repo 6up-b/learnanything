@@ -189,7 +189,9 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_assessment_hold_readers.py](../../../../../../tests/test_assessment_hold_readers.py) — direct import
   - `test_a_pending_import_check_on_an_item_held_for_good_ends_not_verified`
 - [tests/test_check_end_records.py](../../../../../../tests/test_check_end_records.py) — direct import
+  - `test_a_cause_arriving_after_the_decision_is_not_attributed_to_it`
   - `test_a_door_records_the_cause_it_never_stored_before`
+  - `test_a_refused_record_leaves_every_ledger_writers_end_committed`
 - [tests/test_followup_authoring_retry.py](../../../../../../tests/test_followup_authoring_retry.py) — direct import
   - `test_measured_empty_answer_then_good_is_served_with_both_receipts_and_reason`
 - [tests/test_followup_codex_review.py](../../../../../../tests/test_followup_codex_review.py) — direct import

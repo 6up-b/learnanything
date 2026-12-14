@@ -145,6 +145,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_rebuild_and_replay_call_no_model_and_never_read_approach_maps`
 - [tests/test_batch3_landing.py](../../../../../../tests/test_batch3_landing.py) — direct import
 - [tests/test_calibration_import_rebuild.py](../../../../../../tests/test_calibration_import_rebuild.py) — direct import
+- [tests/test_check_end_records.py](../../../../../../tests/test_check_end_records.py) — direct import
+  - `test_rebuild_replay_shadow_migration_and_upgrade_end_no_check_and_write_no_record`
 - [tests/test_codex_transport_retired.py](../../../../../../tests/test_codex_transport_retired.py) — direct import
   - `test_an_attempt_graded_by_codex_replays_identically`
 - [tests/test_cold_retry_reschedule.py](../../../../../../tests/test_cold_retry_reschedule.py) — direct import

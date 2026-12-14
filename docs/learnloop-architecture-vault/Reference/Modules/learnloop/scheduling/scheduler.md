@@ -297,8 +297,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_reservation_uses_the_callers_pinned_date`
   - `test_the_reserved_question_is_administered_by_its_check_on_its_day`
 - [tests/test_check_end_records.py](../../../../../../tests/test_check_end_records.py) — direct import
-  - `test_a_certification_withdrawal_writes_the_decision_it_acted_on`
-  - `test_the_stage_records_read_only_sql_counts_ends_by_writer_branch_and_cause`
+  - `test_a_certification_withdrawal_for_an_answer_shown_records_its_rows_as_its_causes`
+  - `test_a_refused_certification_record_leaves_the_task_expired`
+  - `test_mixed_certification_tasks_keep_another_tasks_rows_as_context_only`
+  - `test_the_stage_records_read_only_sql_counts_ends_and_unknowns_as_written`
 - [tests/test_cli_generate_practice.py](../../../../../../tests/test_cli_generate_practice.py) — direct import
   - `test_accepting_diagnostic_proposal_queues_today_followup`
 - [tests/test_cold_start_revision.py](../../../../../../tests/test_cold_start_revision.py) — direct import
