@@ -94,10 +94,22 @@ answer in a whole second strictly between the start's and the end's is `answered
 second or the end's is **unknown** (`same_second`), fractional stamps included, since which came first cannot be told
 (the lifecycle counts an answer from its check's start on, `created_at >= ready_at`). Without a readable start, no
 answer at all before the end still settles it and any answer leaves it unknown. Each is at most three lookups
-(`FIRST_ATTEMPT_SQL`: whole stamps against whole-second bounds, an index range on `(practice_item_id, created_at,
+(`answer_lookup_sql`: whole stamps against whole-second bounds, an index range on `(practice_item_id, created_at,
 id)`; the seconds are compared in Python). A cold retry withdrawn at `submit` (in an attempt's step) and a generated
 check exposed at an answer are `at_answer`: counted with the attempts. A withdrawal for practice since the check was
 set is `answered_first` by its own reason.
+
+**"Answered" is by when the answer happened, not when it became known.** The lookup reads `created_at`, not the
+router objective's availability predicate (`attempt_time_sql` / `known_at`, `COALESCE(received_at, created_at)`), and
+is named with its reason on `tests/test_ro1_availability_reads.py`'s `OCCURRENCE_TIME_READS`. Why: "answered first" asks
+whether the learner had already answered the check's item while it stood, and the check's own rules read an answer by
+occurrence (a generated check is answered by an attempt at or after its `ready`, `created_at >= ready_at`; the cold
+lane withdraws a check practised since it was set by the last attempt's `created_at`). An answer sat before the end and
+imported after it (an exam's, `received_at` later) had already practised the item, so the end cost no cold check, and
+it counts as answered first once it arrives: the count can move when such a back-dated row is imported
+(`test_an_answer_that_happened_while_the_check_stood_counts_however_late_it_was_imported`). The availability time is
+for decisions taken at an instant, which this report is not; it would also need the vault's switch, and
+`COALESCE(received_at, created_at)` cannot be an index range on `(practice_item_id, created_at, id)`.
 
 **"By such a reply"** (the headline): the cause that decided was lesson replies not opened as of the decision's
 instant, and it decided alone (the record's `decided_alone` is true; for the cold lane, by construction). Every other
