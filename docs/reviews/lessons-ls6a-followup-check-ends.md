@@ -4,9 +4,9 @@ Branch `lessons/ls6a-followup-check-ends`, stacked on the unopened-lesson-reply 
 ([stage 1](lessons-ls6a-followup-stage1.md), [stage 2](lessons-ls6a-followup-stage2.md)). Design:
 [lessons-ls6a-followup-design.md](lessons-ls6a-followup-design.md) §1.1, §4, §6.2, §6.5 and §11 Q6. Owner decision of
 Dec 13, Q6 option (c): from now on, record what ended each check on your own before any attempt, so a later reader can
-say which rule ended it, which rows it counted and whether lesson replies the learner had not opened alone decided it.
-**Recording only**: no decision, admission, disposition, serve or withdrawal changed, and a failure of the recording
-never fails or alters the end it describes.
+say which rule ended it, which rows it counted and whether lesson replies the learner had not opened decided it.
+**Recording only**: no decision, admission, disposition, serve or withdrawal changed. Revision 2, after an adversarial
+review (its eight findings and what changed for each are in the last section).
 
 ## Why
 
@@ -32,27 +32,43 @@ new JSON on the events, no migration). The builders and the one write path are i
 | `decided_by` | the writer: `worker`, `door`, `serving_build`, `screen_at_serve`, `screen_at_close`, `certification_withdrawal` |
 | `rule` | the rule code the end stored (the event's reason, the screen's gate, the withdrawal's reason) |
 | `detail_table`, `detail_id` | `lesson_delayed_checks` and the end's own `exposed`/`missing` event id; for a certification probe `followup_tasks` and the task id |
-| `facts` | ids, numbers and codes only (below) |
+| `facts` | ids, hashes, numbers and codes only (below); `at` is the decision's instant |
 | `versions` | `algorithm_version` where the writer holds it |
-| `error_type`, `error_where` | set when the reading failed (the end stood; the record names no rows) |
+| `error_type`, `error_where` | set when a read the record needs failed (the end stood; the record names no rows) |
 
 **Where the module lives, and why there.** A first-level root module is forbidden by the structure ratchet
 (`first_level_root_modules` is at its golden). Every writer may import `learnloop.attempts` under the import-linter
 contracts: `scheduling` (the worker, the doors, the serving build) and `teacher` (the screens) already import it,
-`diagnosis.remediation` (the cold lane) already imports `attempts.coldness_receipt`, and `daily_plan` may too. `db` was
-the other candidate, but the builders are domain records, not storage. The module imports only `learnloop.provenance`,
-so it joins no import cycle (`largest_import_component` and `modules_in_an_import_cycle` are at their goldens and did
-not move). The readings it summarises are taken by its callers (which already import the exposure rule) and handed in.
+`diagnosis.remediation` (the cold lane) already imports `attempts.coldness_receipt`, and `daily_plan` may too. The
+module imports only `learnloop.provenance`, so it joins no import cycle (`largest_import_component` and
+`modules_in_an_import_cycle` are at their goldens and did not move).
 
-**The replay closure.** The module is a declared record writer in `tests/test_provenance.py` (`_RECORD_WRITERS`, with
-its proof: only live ends write it; a rebuild ends no check), and the runtime test counts its writes during a live
-rebuild: zero. `tests/test_check_end_records.py::test_a_rebuild_writes_no_end_record_and_keeps_them` checks the same on
-a vault with an end.
+**The replay closure.** The module is a declared record writer in `tests/test_provenance.py` (`_RECORD_WRITERS`), and
+that file's runtime test counts its writes during a live rebuild: zero. That declaration is an exception list, not a
+reachability proof, so `test_rebuild_replay_shadow_migration_and_upgrade_end_no_check_and_write_no_record` runs a
+rebuild, a shadow rebuild, the migrations and an upgrade call over an **eligible, unended** check (its answer shown on
+its own item): no write is attempted, no record exists and the check is not ended. (The upgrade call is to the vault's
+own tag, a completed activation; an upgrade across a link runs the same projection rebuild.)
 
 **Ids.** Records and traces draw from provenance's own stream (`ids.UlidStream`), never `ids.new_ulid`, whose next value
-is the router's decision id and draw seed: `test_writing_a_record_draws_no_id_from_the_decisions_stream`. The end's event
-id is read back (one indexed lookup in the same transaction), not minted ahead, so no extra id is drawn anywhere.
-`tests/test_pinned_draws.py` passes unchanged.
+is the router's decision id and draw seed (`test_writing_a_record_draws_no_id_from_the_decisions_stream`). The end's
+event id is read back, not minted. `tests/test_pinned_draws.py` passes unchanged.
+
+## Recording never fails the end: what that guarantee is
+
+The whole optional recording, argument building included, runs inside one quiet wrapper
+(`check_end_records.record_quietly`; for the ledger's ends `scheduling.lesson_delayed.write_end`): an exception in it
+never reaches the end's code. No writer reads the clock for the record: the exposure writers use the decision's own
+instant, the screens and the lesson-went-on record take their end event's `created_at`. The insert runs in a savepoint
+of the end's own transaction, so **an ordinary statement failure (a constraint, a trigger's abort, a value the table
+refuses) rolls back the record alone and never changes the end**: `test_a_refused_record_leaves_every_ledger_writers_
+end_committed`, `test_a_refused_certification_record_leaves_the_task_expired`, `test_a_refused_screen_record_leaves_
+the_screens_end_committed` and `test_a_refused_close_screen_record_leaves_the_check_missing` make the database itself
+refuse every `check_end` insert (a trigger raising `ABORT`, not a patched builder) and find each end committed. **Not
+guaranteed:** a failure that aborts the whole transaction (the disk full, an I/O error) is not isolated by a savepoint;
+the end goes with it, as with any other statement of that transaction. A failed write leaves no record at all, so the
+records alone cannot prove every end was recorded; the last query below counts the ends without one from the ends'
+own rows. No pending-record retry was built.
 
 ## What each writer stores
 
@@ -61,176 +77,268 @@ All facts of a lesson's check carry `lesson`, `node`, `learning_object`; `causes
 
 | Writer | Where (code) | Rule codes | Facts |
 |---|---|---|---|
-| `worker` | `scheduling.lesson_delayed.record_exposures` | `answer_shown_since`, `retaught_since` | `at`, `since`, `lesson_end`; `holding` (every branch that holds, in the rule's order: `own_item`, `topic`, `after_close`, `retaught`); per branch the counted ids (`own_item`, `topic`, `after_close`: reveal rows and verdict stand-ins; `retaught`: other lessons' check ids), each capped at `provenance.MAX_ALTERNATIVES` with `<branch>_overflow`; `topic_total`; `verdicts` (verdict ids applied, capped likewise); `agrees` (the reading's first holding branch is the stored reason); `causes` |
+| `worker` | `scheduling.lesson_delayed.record_exposures` | `answer_shown_since`, `retaught_since` | from the deciding read itself: `deciding_branch` (`own_item`, `topic`, `after_close` or `retaught`), `not_holding` (the branches read before it, in the rule's order, that did not hold), each read branch's ids (`own_item`, `topic`, `after_close`: reveal rows and verdict stand-ins; `retaught`: other lessons' check ids) capped at `provenance.MAX_ALTERNATIVES` with `<branch>_overflow`, `topic_total` when the topic was read, `verdicts` (capped, overflow counted), `at`, `since`, `lesson_end`, `after_close_read_at` (the instant the after-close read used), `causes` |
 | `door` | `scheduling.lesson_delayed.serve_refusal` (its event still stores no detail; the record is where the cause lives) | as the worker | as the worker |
 | `serving_build` | `scheduling.lesson_delayed_serve._publish`, exposure branch | as the worker | as the worker |
-| `serving_build` | `_publish`, a claimed check whose lesson went on (`lesson_went_on_before_publication`) | `lesson_went_on_before_publication` | `at`, `claimed_turn` (the claim's `screened_at_turn`), `latest_turn`, `causes = [lesson_reply]` |
-| `screen_at_serve` | `teacher.delayed_generated._screen_and_commit` with `at_turn` (`exposed`) | the gate: `restates_lesson`, `same_as_lesson_check`, `answer_shown`, `screen_uncertain` | `at`, `turn_read`, `last_passing_turn` (from `lesson_delayed_screens`), the receipt's numbers and codes only (`screen_version`, `question_overlap`, `threshold`, `lineage_n`, `check_overlap`, `solution_gives_answer`, `reveal_overlap`, `reveal_leaks`, `key_measurable`, `shared_objects_n`; never the lineage keys or shared objects themselves), `causes` |
-| `screen_at_close` | the same, without `at_turn` (`missing`): the close's screen and a question written after the close | as above | as above, `turn_read` = the lesson's latest turn as the screen ran (the close screens before its own last turns are written); no `last_passing_turn` |
-| `certification_withdrawal` | `diagnosis.remediation.withdraw_cold_measurement`, the branch that is not a repair cold retry | `cold_check_answer_shown`, `cold_check_practised_since_scheduled` | the serve-eligibility record's facts (`verdict`, `request`, `until`, `window_until`, `reveal_total`, `primed`, `tasks`, `retimed`, `task_withdrawals`) plus `at` (the decision's), `reveal_events` (every id, capped with overflow), `task`, `task_kind`, `causes` |
+| `serving_build` | `_publish`, a claimed check whose lesson's journal moved (`lesson_went_on_before_publication`) | `lesson_went_on_before_publication` | `claimed_turn`, `latest_turn`, `displayed_after_claim` (whether a turn the learner is shown came after the claim), `causes`: `lesson_reply` when one did, `journal_advanced` otherwise or when that read failed |
+| `screen_at_serve` | `teacher.delayed_generated._screen_and_commit` with `at_turn` (`exposed`) | the gate: `restates_lesson`, `same_as_lesson_check`, `answer_shown`, `screen_uncertain` | `turn_read`, `last_passing_turn` and `last_passing_inputs` (the check's latest passing screen, one row), `inputs` (this screen's input fingerprint), `inputs_comparison`, the receipt's numbers and codes (`screen_version`, `question_overlap`, `threshold`, `lineage_n`, `check_overlap`, `solution_gives_answer`, `reveal_overlap`, `reveal_leaks`, `key_measurable`, `shared_objects_n`; never the lineage keys or shared objects themselves), `causes` |
+| `screen_at_close` | the same, without `at_turn` (`missing`): the close's screen and a question written after the close | as above | as above; `turn_read` = the lesson's latest turn as the screen ran (the close screens before its own last turns are written) |
+| `certification_withdrawal` | `diagnosis.remediation.withdraw_cold_measurement`, the branch that is not a repair cold retry | `cold_check_answer_shown`, `cold_check_practised_since_scheduled` | `reveal_events` and `causes` from this task's own reason and evidence; the whole eligibility decision as context (`decision_*`: verdict, request, until, window_until, reveal_total, primed, tasks, retimed, task_withdrawals, reveal_events, each capped list with its `_overflow`); `at` (the decision's), `task`, `task_kind`; `context_reveal_events` when the rows belong to other tasks |
 
-**How the exposure writers take the reading.** The decision is unchanged: it still comes from `exposure_since` →
-`topic_exposure`. Where it finds the check exposed, the writer reads the rule once more at the same instant with Stage
-1's `exposure_reading` (`lesson_delayed.exposure_end`), reads the counted rows' kinds by id, and builds the record; the
-worker and a door do this before the end's transaction (the reading never lengthens a write lock), the serving build
-inside its existing transaction. The record is written in the end's transaction, only when the end's event was
-written by this writer (a racing writer that finds the event already there writes no second record). A reading that
-raises gives a record with `error_type`/`error_where` and the end stands
-(`test_a_failed_reading_still_ends_the_check_and_records_the_error`); a record that cannot be built or written is
-dropped and the end stands (`test_a_record_that_cannot_be_written_never_changes_the_end`).
+**The exposure writers record the decision's own evidence.** `topic_exposure` takes an optional `observed` dict and
+fills it with what that very call read: each branch it evaluated, whether it held and the rows it counted (with their
+kinds, already in memory). The rule, its predicates and its answer are the same with or without it
+(`test_the_decision_with_its_evidence_is_the_decision_without_it_on_every_fixture`); the one difference is that, asked
+for evidence, the after-close read takes the live clock once and passes it to the same reader
+(`production_reveal_rows`, the rows of `production_admissibility`'s own read: admissible exactly when it finds none),
+so the record names that instant. Branches after the deciding one are not read, at the decision or after it: there is
+no second reading, so a cause that arrives between the decision and the record is never attributed
+(`test_a_cause_arriving_after_the_decision_is_not_attributed_to_it`), and nothing the decision did not see is mixed in.
+`agrees` is gone: there is no later reading for it to compare. The record is written in the end's transaction, only by
+the writer whose event was inserted.
 
-**The certification record's shape.** The plan's `serve_eligibility` builder moved to the record module
-(`check_end_records.serve_eligibility`, with `eligibility_facts`); `daily_plan.plan_records.serve_eligibility` delegates
-with the plan's own cap (`IDS_KEPT`), so the plan's records are byte-for-byte as before
-(`test_the_plans_serve_eligibility_record_is_unchanged_by_the_move`). The cold lane may not import the plan
+**Bounded.** The record reuses the rows the decision already materialised; its causes are classified from their kinds
+in memory. What it still reads is bounded by the cap a record keeps: re-teaching's check ids (`LIMIT` the cap, plus a
+`COUNT`; the decision itself reads only that one exists), a certification withdrawal's row kinds (at most the cap, by
+id), the lesson-went-on display question (one `EXISTS`), a screen's latest passing screen (one row) and the end's event
+row (one row by key). Nothing reads more under the serving build's `BEGIN IMMEDIATE` or the drain's lesson lock than
+this.
+
+**The certification record.** Its causes come from this task's own reason: a withdrawal for an answer shown takes the
+decision's rows as its evidence (that decision withdraws every open cold task on the item for the same standing
+exposure, so its rows are each task's), a withdrawal for practice since the check was set has none (the rows the
+decision names then belong to the tasks it held, and are kept as `context_reveal_events`):
+`test_mixed_certification_tasks_keep_another_tasks_rows_as_context_only`. The plan's `serve_eligibility` builder moved
+to the record module (`check_end_records.serve_eligibility`, with `eligibility_facts`); `daily_plan.plan_records.
+serve_eligibility` delegates with the plan's own cap and no overflow keys, so the plan's records are byte-for-byte as
+before (`test_the_plans_serve_eligibility_record_is_unchanged_by_the_move`). The cold lane may not import the plan
 (`evidence-never-reaches-the-daily-plan`), which is why the builder moved.
 
 **Cause classes.** A pure function of the counted rows' `source_kind`/`basis` and the rule (`cause_classes`), only for
-kinds that occur in the code: `lesson_reply` (basis `lesson:<id>`; and a screen's or a publication's lesson text),
-`tutor_answer` (a tutor answer outside a lesson, or a verdict standing in for one), `reader_passage` (`source_review`
-outside a lesson: cited spans, compared sources, an inline check's opened veil), `feedback_display` (`answer_display`:
-the plain feedback, a self-grade disclosure, the TUI's worked answer), `repair` (`repair_display`), `help` (bases
-`hint:`, `workbench_hint:`, `figure:`, `compare_methods:`), `re_teaching` (another lesson's check), `screen_limit`
-(`screen_uncertain`), `lineage` and `lesson_reply` for `restates_lesson` (by the receipt's lineage and word overlap),
-`own_check` (`same_as_lesson_check`), `practised` (`cold_check_practised_since_scheduled`), and `unclassified` for a row
-kind a later writer adds. `guided_redo` is in the reveal ledger's CHECK but nothing writes it, and expiry is not among
-these writers, so neither has a class. The record stores the ids, not a "decided by unopened replies" verdict: a report
-re-attributes from the ids, the rows' amounts and the openings at `at` (`db.lesson_replies`), whatever "opened" comes
-to mean.
+kinds that occur in the code: `lesson_reply` (basis `lesson:<id>`; a screen's lesson text), `tutor_answer` (a tutor
+answer outside a lesson, or a verdict standing in for one), `reader_passage` (`source_review` outside a lesson),
+`feedback_display` (`answer_display`), `repair` (`repair_display`), `help` (bases `hint:`, `workbench_hint:`, `figure:`,
+`compare_methods:`), `re_teaching`, `screen_limit` (`screen_uncertain`), `lineage` and `lesson_reply` for
+`restates_lesson` (by the receipt's lineage and word overlap), `own_check` (`same_as_lesson_check`), `practised`,
+`journal_advanced` (the journal moved after a claim with no displayed turn established), and `unclassified`. The record
+stores the ids, not a "decided by unopened replies" verdict: a report re-attributes from the ids, the rows' amounts and
+the openings at `at` (`db.lesson_replies`). Removing unopened rows from the deciding branch can show they decided that
+branch; whether a later branch (never read) would have held without them stays unknown.
 
-## The first failing turn of a screen: not built (left for a follow-up)
+## The screens: an input fingerprint instead of a first failing turn
 
-The brief asked, for a screen's refusal, for the earliest lesson turn whose journal prefix the same screen refuses,
-computed after the end commits, outside the lesson step's lock. I built the screen's end record (above: `turn_read`,
-`last_passing_turn`, the measures) and left the prefix search, as the brief allowed when it proves contorted:
+The screen's refusal is **not** monotone in the journal prefix, so no first failing turn is searched for (a bisection
+would be unsound; the review confirmed the counterexample). Checked measure by measure: monotone when every input only
+grows and the texts only append (pinned by 600 seeded cases), but the screen's texts are everything displayed, then the
+cited passages (`displays.taught`), then the served probes' questions, so a later turn's text lands between earlier
+text and an earlier passage and word pairs across that join disappear
+(`test_a_passage_placed_after_the_displayed_texts_can_make_a_later_journal_pass`). An unmeasurable key is refused on an
+empty journal (`test_an_unmeasurable_key_is_refused_on_an_empty_journal`).
 
-- **Where it would run.** A screen at serve runs in three places: the check's job (`followup_run.lesson_delayed`, under
-  the lesson lock shared), a lesson step's admission drain (`teacher.delayed_drain`, called from
-  `teacher.service._repay_at_admission` under the step's exclusive lock, whose token the drain never sees), and at the
-  close (`delayed_generated.at_close`, inside the close's transaction, on the receipt's frozen inputs rather than the
-  journal). Running "after the end commits, never under the step's lock, with the same vault view" needs a hook after
-  each of those, the drain's after the step lock's release two calls up; and the close's screen reads receipt inputs
-  that a journal prefix does not reproduce (its recap, its frozen shown and minted items).
-- **The screen is not monotone in the journal prefix.** Checked measure by measure (`teacher.delayed_generated.screen`
-  and its inputs, `teacher.displays.screen_inputs`):
-  - monotone when every input only grows and the texts only append: the joined text's word pairs
-    (`teacher.delayed.question_overlap`: the share of the question's pairs the text contains), lineage, the lesson's
-    check prompts and solutions, `tutor_qa.answer_leak_overlap` (a normalised substring, else the share of the key's
-    tokens; both only grow on an appended text), `span_answer_overlap`'s short-answer run, `span_leaks_expected` per
-    text and on the joined text, and the shared bracketed objects;
-  - `span_answer_measurable` depends on the key alone, so an unmeasurable key is refused on an empty journal: its first
-    failing turn would be 0 (`test_an_unmeasurable_key_is_refused_on_an_empty_journal`);
-  - **not monotone**: the screen's texts are everything displayed, then the cited passages (`displays.taught`), then the
-    served probes' questions, so a later turn's text lands between earlier text and an earlier passage, and the word
-    pairs, key substrings and objects that ran across that join are gone. A prefix can refuse and a longer one pass
-    (`test_a_passage_placed_after_the_displayed_texts_can_make_a_later_journal_pass`). A later read can also replace a
-    passage's text for the same alias (`SourceBook.passages.update`).
-  - Pinned: `test_the_screens_refusal_is_monotone_when_every_input_only_grows_and_its_texts_only_append` (600 seeded
-    cases, more than 100 refusals).
-  So a bisection would have to record `unknown` whenever a probe passes after an earlier one failed, and could miss a
-  non-monotone stretch it never probes; a linear scan costs one screen (and one rebuild of the screen inputs over every
-  vault item) per turn.
-- **What the record already tells apart.** `last_passing_turn < turn_read` says the check passed at an earlier turn of
-  the same lesson and failed at a later one; it does not say whether the lesson's text or the vault view (lineage, the
-  lesson's check items read from current files) changed between them. A fingerprint of the screen's non-transcript
-  inputs on the receipt (§6.5) would.
+Instead, **every screen, passing or not, keeps a versioned fingerprint of the inputs it compared besides the lesson's
+own words** on its receipt, under `inputs` (`delayed_generated.inputs_fingerprint`, version `screen_inputs_v1`): a
+content hash each of the candidate (its sealed payload), the lineage of the items the lesson showed, the lesson's own
+checks' questions and solutions (the comparator), the passage and probe material (cited passages, served probes'
+questions, an item's question read back from the vault: `displays.screen_material`), and the items it could not read
+back, with their digest and `source` (`journal` at serve, `close` at the close, `close_receipt` for a question written
+after the close). Hashes only, never text. The receipt is already stored on every screen at serve
+(`lesson_delayed_screens.screen_json`), on a pass at the close (the `ready` event's detail) and on every refusal (the
+`exposed`/`missing` event's detail), so no migration was needed. A refusal's record compares its fingerprint with its
+latest passing screen's (`inputs_comparison`): `same` (same version and digest) means only the lesson's text differed,
+so the lesson made the difference; `different` or `unknown` (no passing screen, one from before fingerprints, another
+version) means the comparison cannot separate the lesson from the other inputs, never "the vault caused it".
 
 ## What stays unknown
 
-- **History before this lands**: no end before it has a record; the report shows those as cannot be attributed.
+- **History before this lands**: no end before it has a record, and screens before it have no fingerprint
+  (`inputs_comparison: unknown` against such a pass).
 - **Two rare ends, out of scope**: exam reservations released for exposure; cold retries deferred past their expiry.
-- **Ends that are not exposures**: a generated question lost (`question_lost`), its job refused (`missing` with the
-  refusal), not written by its date, or its content gone (`content_gone`) write no `check_end` record. A repair cold
-  retry's withdrawal is not recorded again: its outcome row already keeps `detail.stage`, `detail.reason`,
-  `detail.reveal_event_ids` and the eligibility decision.
-- **Overflowed lists**: beyond `MAX_ALTERNATIVES` (50) ids per branch only the count is kept (`<branch>_overflow`).
-- **Lessons not judged**: whether a lesson reply was opened needs that lesson's screen intervals (a lesson without the
-  `episodes` capability is not judged); the record keeps the ids either way.
-- **A race**: the reading is taken at the same instant as the decision but after it; a row committed between them with
-  a stamp at or before that instant could make the two differ, which the record shows as `agrees: false`.
-- **The first failing turn** (above), and which non-transcript screen input changed between two screens.
+- **Ends that are not exposures**: a generated question lost (`question_lost`), its job refused, not written by its
+  date, or its content gone (`content_gone`) write no `check_end` record. A repair cold retry's withdrawal is not
+  recorded again: its outcome row already keeps the reason, the reveal ids and the eligibility decision.
+- **Branches after the deciding one**: not read; whether unopened replies *alone* ended a check is known only as far
+  as the deciding branch goes.
+- **Overflowed lists**: beyond `MAX_ALTERNATIVES` (50) ids per list only the count is kept.
+- **Failed writes**: no record; counted from the ends' rows for the generated checks (last query). A certification
+  probe's expiry without a record cannot be told from an ordinary expiry.
+- **Transaction-aborting failures**: not isolated (above).
+- **Lessons not judged**: whether a lesson reply was opened needs that lesson's screen intervals.
+
+## Retention
+
+Maintenance clears old records' payloads (`router.payload_retention_days`, default 365). `check_end` records are now
+exempt (`db.stores.provenance.PAYLOAD_KEPT_KINDS`): their facts are compact ids, hashes and codes and they are the only
+account of what ended a check (`test_retention_keeps_the_end_records_facts_and_prunes_the_others`). A record pruned
+before this exemption, if any, reads `{"payload_pruned": true}`; the queries count it as `unknown:pruned`.
 
 ## Read-only SQL
 
-Against a copy or a read-only connection (`sqlite3 'file:state.sqlite?mode=ro' -cmd '.mode column'`). The month is the
-decision's own instant (`facts.at`), else the record's write time.
+Against a copy or a read-only connection (`sqlite3 'file:state.sqlite?mode=ro'`). The month is the decision's own `at`;
+a record without one (pruned) is month `unknown`. Every query keeps the evidence class beside its count, so nothing is
+dropped or read as agreement: `complete`, `ids_overflowed` (the causes are complete, some ids are only counted),
+`unknown:pruned`, `unknown:errored` (a read the record needed failed), `unknown:missing` (no deciding evidence). The
+`ends` view is the same in each query. `test_the_stage_records_read_only_sql_counts_ends_and_unknowns_as_written` runs
+all six as written here.
 
-Ends per month, by writer and rule:
-
-```sql
-SELECT substr(COALESCE(json_extract(facts_json, '$.at'), created_at), 1, 7) AS month,
-       decided_by AS writer, rule, COUNT(*) AS ends
-FROM decision_records
-WHERE kind = 'check_end'
-GROUP BY month, writer, rule
-ORDER BY month, writer, rule;
-```
-
-Ends per month, by writer and holding branch (an end with two holding branches counts once under each):
+Ends per month, by writer, rule and evidence:
 
 ```sql
-SELECT substr(COALESCE(json_extract(d.facts_json, '$.at'), d.created_at), 1, 7) AS month,
-       d.decided_by AS writer, b.value AS branch, COUNT(DISTINCT d.id) AS ends
-FROM decision_records AS d, json_each(d.facts_json, '$.holding') AS b
-WHERE d.kind = 'check_end'
-GROUP BY month, writer, branch
-ORDER BY month, writer, branch;
+WITH ends AS (
+  SELECT id, decided_by AS writer, rule, facts_json,
+         COALESCE(substr(json_extract(facts_json, '$.at'), 1, 7), 'unknown') AS month,
+         CASE
+           WHEN json_extract(facts_json, '$.payload_pruned') THEN 'unknown:pruned'
+           WHEN error_type IS NOT NULL THEN 'unknown:errored'
+           WHEN json_extract(facts_json, '$.evidence') = 'missing' THEN 'unknown:missing'
+           WHEN EXISTS (SELECT 1 FROM json_each(facts_json) WHERE key IN ('own_item_overflow', 'topic_overflow',
+                        'after_close_overflow', 'retaught_overflow', 'verdicts_overflow', 'reveal_events_overflow'))
+             THEN 'ids_overflowed'
+           ELSE 'complete'
+         END AS evidence
+  FROM decision_records WHERE kind = 'check_end')
+SELECT month, writer, rule, evidence, COUNT(*) AS ends
+FROM ends GROUP BY month, writer, rule, evidence ORDER BY month, writer, rule, evidence;
 ```
 
-Ends per month, by writer and cause class (an end with two classes counts once under each):
+Exposure ends per month, by writer and the branch that decided:
 
 ```sql
-SELECT substr(COALESCE(json_extract(d.facts_json, '$.at'), d.created_at), 1, 7) AS month,
-       d.decided_by AS writer, c.value AS cause, COUNT(DISTINCT d.id) AS ends
-FROM decision_records AS d, json_each(d.facts_json, '$.causes') AS c
-WHERE d.kind = 'check_end'
-GROUP BY month, writer, cause
-ORDER BY month, writer, cause;
+WITH ends AS (
+  SELECT id, decided_by AS writer, rule, facts_json,
+         COALESCE(substr(json_extract(facts_json, '$.at'), 1, 7), 'unknown') AS month,
+         CASE
+           WHEN json_extract(facts_json, '$.payload_pruned') THEN 'unknown:pruned'
+           WHEN error_type IS NOT NULL THEN 'unknown:errored'
+           WHEN json_extract(facts_json, '$.evidence') = 'missing' THEN 'unknown:missing'
+           WHEN EXISTS (SELECT 1 FROM json_each(facts_json) WHERE key IN ('own_item_overflow', 'topic_overflow',
+                        'after_close_overflow', 'retaught_overflow', 'verdicts_overflow', 'reveal_events_overflow'))
+             THEN 'ids_overflowed'
+           ELSE 'complete'
+         END AS evidence
+  FROM decision_records WHERE kind = 'check_end')
+SELECT month, writer, COALESCE(json_extract(facts_json, '$.deciding_branch'), 'unknown') AS branch, evidence,
+       COUNT(*) AS ends
+FROM ends
+WHERE writer IN ('worker', 'door', 'serving_build') AND rule IN ('answer_shown_since', 'retaught_since')
+GROUP BY month, writer, branch, evidence ORDER BY month, writer, branch, evidence;
 ```
 
-Ends per month whose only cause class is a lesson reply (the candidates a report then checks against the openings):
+Ends per month, by writer and cause class (an end with two classes counts once under each; an end with no classes
+counts once as `unknown`):
 
 ```sql
-SELECT substr(COALESCE(json_extract(facts_json, '$.at'), created_at), 1, 7) AS month,
-       decided_by AS writer, COUNT(*) AS ends
-FROM decision_records
-WHERE kind = 'check_end' AND json_extract(facts_json, '$.causes') = json('["lesson_reply"]')
-GROUP BY month, writer
-ORDER BY month, writer;
+WITH ends AS (
+  SELECT id, decided_by AS writer, rule, facts_json,
+         COALESCE(substr(json_extract(facts_json, '$.at'), 1, 7), 'unknown') AS month,
+         CASE
+           WHEN json_extract(facts_json, '$.payload_pruned') THEN 'unknown:pruned'
+           WHEN error_type IS NOT NULL THEN 'unknown:errored'
+           WHEN json_extract(facts_json, '$.evidence') = 'missing' THEN 'unknown:missing'
+           WHEN EXISTS (SELECT 1 FROM json_each(facts_json) WHERE key IN ('own_item_overflow', 'topic_overflow',
+                        'after_close_overflow', 'retaught_overflow', 'verdicts_overflow', 'reveal_events_overflow'))
+             THEN 'ids_overflowed'
+           ELSE 'complete'
+         END AS evidence
+  FROM decision_records WHERE kind = 'check_end')
+SELECT month, writer, COALESCE(c.value, 'unknown') AS cause, evidence, COUNT(DISTINCT ends.id) AS ends
+FROM ends LEFT JOIN json_each(ends.facts_json, '$.causes') AS c ON 1
+GROUP BY month, writer, cause, evidence ORDER BY month, writer, cause, evidence;
 ```
 
-Records whose reading failed, or disagreed with the stored reason:
+Ends per month whose only cause class is a lesson reply (the candidates a report checks against the openings), beside
+every end whose causes are unknown:
 
 ```sql
-SELECT substr(created_at, 1, 7) AS month, decided_by AS writer,
-       SUM(error_type IS NOT NULL) AS failed,
-       SUM(COALESCE(json_extract(facts_json, '$.agrees'), 1) = 0) AS disagreed
-FROM decision_records
-WHERE kind = 'check_end'
-GROUP BY month, writer
-ORDER BY month, writer;
+WITH ends AS (
+  SELECT id, decided_by AS writer, rule, facts_json,
+         COALESCE(substr(json_extract(facts_json, '$.at'), 1, 7), 'unknown') AS month,
+         CASE
+           WHEN json_extract(facts_json, '$.payload_pruned') THEN 'unknown:pruned'
+           WHEN error_type IS NOT NULL THEN 'unknown:errored'
+           WHEN json_extract(facts_json, '$.evidence') = 'missing' THEN 'unknown:missing'
+           WHEN EXISTS (SELECT 1 FROM json_each(facts_json) WHERE key IN ('own_item_overflow', 'topic_overflow',
+                        'after_close_overflow', 'retaught_overflow', 'verdicts_overflow', 'reveal_events_overflow'))
+             THEN 'ids_overflowed'
+           ELSE 'complete'
+         END AS evidence
+  FROM decision_records WHERE kind = 'check_end')
+SELECT month, writer, evidence, COUNT(*) AS ends
+FROM ends
+WHERE json_extract(facts_json, '$.causes') = json('["lesson_reply"]') OR evidence LIKE 'unknown:%'
+GROUP BY month, writer, evidence ORDER BY month, writer, evidence;
 ```
 
-`test_the_stage_records_read_only_sql_counts_ends_by_writer_branch_and_cause` runs these five queries as written here
-against ends by the worker and the cold lane. `learnloop why item:<id>` lists a check's records by subject with no
-further work (`test_why_item_shows_the_records_by_subject`).
+Screen refusals per month, by writer and how their inputs compare with the latest pass:
+
+```sql
+WITH ends AS (
+  SELECT id, decided_by AS writer, rule, facts_json,
+         COALESCE(substr(json_extract(facts_json, '$.at'), 1, 7), 'unknown') AS month,
+         CASE
+           WHEN json_extract(facts_json, '$.payload_pruned') THEN 'unknown:pruned'
+           WHEN error_type IS NOT NULL THEN 'unknown:errored'
+           WHEN json_extract(facts_json, '$.evidence') = 'missing' THEN 'unknown:missing'
+           WHEN EXISTS (SELECT 1 FROM json_each(facts_json) WHERE key IN ('own_item_overflow', 'topic_overflow',
+                        'after_close_overflow', 'retaught_overflow', 'verdicts_overflow', 'reveal_events_overflow'))
+             THEN 'ids_overflowed'
+           ELSE 'complete'
+         END AS evidence
+  FROM decision_records WHERE kind = 'check_end')
+SELECT month, writer, COALESCE(json_extract(facts_json, '$.inputs_comparison'), 'unknown') AS inputs, evidence,
+       COUNT(*) AS ends
+FROM ends WHERE writer IN ('screen_at_serve', 'screen_at_close')
+GROUP BY month, writer, inputs, evidence ORDER BY month, writer, inputs, evidence;
+```
+
+A generated check's ends per month (the end event's own month) and how many have no record (a failed write, or an end
+before this landed):
+
+```sql
+SELECT substr(e.created_at, 1, 7) AS month, e.event, COUNT(*) AS ends, SUM(d.id IS NULL) AS without_record
+FROM lesson_delayed_checks AS e
+LEFT JOIN decision_records AS d
+  ON d.kind = 'check_end' AND d.detail_table = 'lesson_delayed_checks' AND d.detail_id = e.id
+WHERE (e.event = 'exposed' AND COALESCE(json_extract(e.detail_json, '$.at'), '') != 'answer')
+   OR (e.event = 'missing'
+       AND e.reason IN ('restates_lesson', 'same_as_lesson_check', 'answer_shown', 'screen_uncertain'))
+GROUP BY month, e.event ORDER BY month, e.event;
+```
+
+`learnloop why item:<id>` lists a check's records by subject with no further work
+(`test_why_item_shows_the_records_by_subject`).
 
 ## Tests
 
-`tests/test_check_end_records.py` (new), and beside existing tests: `tests/test_provenance.py` (the writer declared, its
-rebuild count), `tests/test_lesson_steps_ls6b_census.py` (three new census sites classified: the withdrawal record and
-the row-kind read `NOT_DECISION`, the moved serve-eligibility facts `LIVE` as the plan's builder was; the row-kind read
-as a reader of named columns; the plan builder's old site removed, since it now delegates), and
-`tests/lesson_replies_helpers.py` (Stage 1's seven reading fixtures moved there from `test_lesson_reply_priming.py`, so
-both files use them without a test-to-test import). No pin, golden, snapshot or ratchet was written.
+`tests/test_check_end_records.py` and `tests/test_check_end_screen_records.py` (new), with
+`tests/check_end_records_helpers.py`; beside existing tests: `tests/test_provenance.py` (the writer declared, its
+rebuild count), `tests/test_lesson_steps_ls6b_census.py` (the new census sites classified), and
+`tests/lesson_replies_helpers.py` (Stage 1's seven reading fixtures moved there from `test_lesson_reply_priming.py`).
+No pin, golden, snapshot or ratchet was written.
 
-Runs (`systemd-run` scope of 4 GB, `-n 2`, `-m "not arc_close"`): `tests/test_check_end_records.py` 23 passed. The
-selection by subject (every test file naming the delayed checks' ledger, the screens, the drain, the cold lane's
-withdrawal, the serve-eligibility record, the decision records or `why`, plus the pinned draws, the probe router, the
-replay and rebuild-equivalence tests and the layout guard: 126 files in 7 chunks): 2,865 passed, 11 skipped,
-4 xfailed, no failure. Alone: `test_architecture.py` 18 passed (after the cold lane's import of the record module moved
-to its top: a new function-local cross-domain edge is frozen), `test_identity_pins.py` 376 passed,
-`test_lesson_steps_ls2_census.py` 9 passed. The LS6a measurement, edges, census, drain, debts and exam-finish tests and
-the LS6b capture, inertness and order tests pass unchanged. `ruff check` and `lint-imports --no-cache` (56 kept) clean.
-`scripts/affected_tests.py` over the changed files selects 1,058 test files (the cold lane and the scheduler are
-imported nearly everywhere); the ones outside the subject selection were not run.
+## What the review changed (one fix round)
+
+1. **Recording could fail the end** (the screen read the clock outside the quiet wrapper; a savepoint does not isolate
+   a transaction-aborting failure). Confirmed. The whole recording, argument building included, is inside one quiet
+   wrapper at every writer; no writer reads the clock for the record (the decision's instant or the end event's
+   `created_at`); the contract is narrowed to ordinary statement failures, in the module docstring and above; tests
+   make the database refuse the insert for every writer.
+2. **Attribution came from a later reread, and `agrees` hid a changed branch.** Confirmed. The deciding read hands back
+   its own evidence (`topic_exposure(observed=...)`), the after-close read names the instant it used, nothing is read
+   again, and `agrees` is gone (a later reading no longer exists to compare).
+3. **Screens could not tell the lesson from a changed vault.** Confirmed, and the non-monotone counterexample too. No
+   first failing turn; a fingerprint of the non-transcript inputs on every screen's receipt (no migration) and a
+   `same`/`different`/`unknown` comparison on the refusal's record.
+4. **Retention removed the evidence and the queries read absence as agreement.** Confirmed. `check_end` payloads are
+   exempt from pruning; every query carries the evidence class, months come from the decision's `at`, and a query
+   counts ends without a record; no pending-record retry (completeness is not provable from the records alone).
+5. **A certification record could take another task's rows as its cause; `tasks`/`retimed` truncated silently.**
+   Confirmed (`scheduler.apply_eligibility_writes` passes the decision's rows to every withdrawal). Causes come from
+   the task's own reason; the decision is context (`decision_*`) with overflow counts.
+6. **"Lesson went on" was always a lesson reply.** Confirmed (`_moved_since_claim` compares the latest turn of any
+   action). `journal_advanced` unless a displayed turn after the claim is established.
+7. **Recording work was unbounded.** Confirmed. The record reuses the decision's rows; what it still reads is capped
+   (above).
+8. **Tests that would pass with the feature broken.** Confirmed. Added: a real failing insert for every writer, the
+   paths that rebuild or replay over an eligible unended check, the same-reason race, mixed certification tasks,
+   bookkeeping-only advancement (and a rejected teacher turn), retention, the screens' fingerprint comparison both
+   ways, and the queries' unknowns.

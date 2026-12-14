@@ -2,9 +2,10 @@
 
 The delayed checks' worker, a serving door and the serving build each end a lesson's generated delayed check when its
 topic was shown since its commitment; the end's own row stores one reason for three branches of the rule. The record
-beside it keeps which branches held, the rows and checks each counted, the verdicts applied and the instant, so a later
-reader can say which rule ended it and whether lesson replies the learner had not opened alone decided it. A
-certification probe withdrawn in the cold lane keeps the decision it acted on. Recording never changes the end.
+beside it keeps what the deciding read saw (the branch that held, the rows it counted, the branches before it that did
+not hold, the verdicts and the instant), so a later reader can say which rule ended it and whether lesson replies the
+learner had not opened decided it. A certification probe withdrawn in the cold lane keeps its own reason and evidence.
+Recording never changes the end: a record the database refuses leaves the end committed.
 """
 
 from __future__ import annotations
@@ -16,14 +17,10 @@ from learnloop.attempts import check_end_records as CE
 from learnloop.attempts import delayed_check_exposure as DC
 from learnloop.db.stores import lessons as store
 from learnloop.scheduling import lesson_delayed as LD
+from tests.check_end_records_helpers import records, refuse_records
 from tests.lesson_replies_helpers import (
     ITEM, LO, SIBLING, TAG, at, basic, iso, lesson, reading_fixtures, ready_check, reveal, turn,
 )
-
-
-def _records(repository, *, kind: str = CE.KIND) -> list[provenance.DecisionRecord]:
-    with repository.connection() as connection:
-        return [record for record in provenance.read_kind(connection, kind)]
 
 
 def _retaught(repository, *, seconds: float, check_id: str = "lc_other") -> str:
@@ -46,38 +43,66 @@ def _check(repository) -> LD.DelayedCheck:
     return LD.checks(repository, item_id=ITEM)[("les_c", "n1", "retention")]
 
 
-def _exposed_id(repository) -> str:
+def _event_id(repository, event: str = LD.EXPOSED) -> str:
     with repository.connection() as connection:
-        return CE.event_id(connection, lesson_id="les_c", node_id="n1", purpose="retention", event=LD.EXPOSED)
+        found = CE.event_row(connection, lesson_id="les_c", node_id="n1", purpose="retention", event=event)
+    assert found is not None
+    return found[0]
 
 
-# -- the three exposure writers ----------------------------------------------------------------------------------------
+def _claimed(env, *, claimed_turn: int) -> None:
+    with env.repository.atomic():
+        store.insert_delayed_event(env.repository.connection(), {
+            "lesson_id": "les_c", "node_id": "n1", "purpose": "retention", "learning_object_id": LO,
+            "event": LD.SERVED, "source": "generated", "item_id": ITEM, "commitment_id": "c1",
+            "generation_job_id": None, "due": iso(0), "reason": None,
+            "detail": {"screened_at_turn": claimed_turn}, "algorithm_version": TAG, "created_at": iso(2)})
 
 
-def test_the_worker_records_every_holding_branch_with_the_rows_each_counted(tmp_path):
+def _publish(env, *, at_serve: bool):
+    from learnloop.scheduling.lesson_delayed_serve import publish_check
+
+    vault = env.vault
+    if at_serve:
+        vault.practice_items.pop(ITEM, None)
+    return publish_check(vault, env.repository, _check(env.repository), now=iso(100), clock=at(100),
+                         at_serve=at_serve)
+
+
+# -- the three exposure writers: the deciding read's own evidence -----------------------------------------------------
+
+
+def test_the_worker_records_the_branch_that_decided_with_the_rows_it_counted(tmp_path):
     env = _ready(tmp_path)
     own = reveal(env.repository, 10, item=ITEM, amount=0.5)
-    lesson_row = reveal(env.repository, 11, item=SIBLING, amount=0.3, lesson_id="les_other_display")
-    check_id = _retaught(env.repository, seconds=12)
+    reveal(env.repository, 11, item=SIBLING, amount=0.3, lesson_id="les_other_display")
+    _retaught(env.repository, seconds=12)
     assert LD.record_exposures(env.repository, algorithm_version=TAG, clock=at(100)) == 1
-    [record] = _records(env.repository)
+    [record] = records(env.repository)
     assert (record.status, record.decided_by, record.rule) == ("withdrawn", CE.WORKER, DC.ANSWER_SHOWN_SINCE)
     assert (record.subject_kind, record.subject_id) == ("item", ITEM)
-    assert (record.detail_table, record.detail_id) == ("lesson_delayed_checks", _exposed_id(env.repository))
+    assert (record.detail_table, record.detail_id) == ("lesson_delayed_checks", _event_id(env.repository))
     facts = record.facts
-    # Every branch that holds, not only the first; each with what it counted.
-    assert facts["holding"] == ["own_item", "topic", "retaught"]
-    assert facts["own_item"] == [own] and set(facts["topic"]) == {own, lesson_row}
-    assert facts["retaught"] == [check_id] and "after_close" not in facts
-    assert facts["topic_total"] == pytest.approx(0.8)
+    # The rule stopped at the check's own item: that branch and its rows, and nothing it never read.
+    assert facts["deciding_branch"] == "own_item" and facts["not_holding"] == []
+    assert facts["own_item"] == [own] and not {"topic", "after_close", "retaught"} & set(facts)
     assert (facts["at"], facts["since"], facts["lesson_end"]) == (iso(100), iso(0), iso(100))
-    assert facts["agrees"] is True and (facts["lesson"], facts["node"], facts["learning_object"]) == (
-        "les_c", "n1", LO)
-    assert facts["causes"] == [CE.LESSON_REPLY, CE.RE_TEACHING, CE.TUTOR_ANSWER]
+    assert (facts["lesson"], facts["node"], facts["learning_object"]) == ("les_c", "n1", LO)
+    assert facts["causes"] == [CE.TUTOR_ANSWER] and "agrees" not in facts
     assert record.versions == {"algorithm_version": TAG}
-    # The end itself is as it always was.
     exposed = _check(env.repository).events[LD.EXPOSED]
     assert exposed["reason"] == DC.ANSWER_SHOWN_SINCE and exposed["detail"] == {"at": "worker"}
+
+
+def test_a_topic_decision_names_the_branch_read_before_it_and_its_total(tmp_path):
+    env = _ready(tmp_path)
+    rows = [reveal(env.repository, 10, item=SIBLING, amount=0.2, lesson_id="les_x"),
+            reveal(env.repository, 11, item=SIBLING, amount=0.2)]
+    assert LD.record_exposures(env.repository, algorithm_version=TAG, clock=at(100)) == 1
+    [record] = records(env.repository)
+    assert record.facts["deciding_branch"] == "topic" and record.facts["not_holding"] == ["own_item"]
+    assert record.facts["topic"] == rows and record.facts["topic_total"] == pytest.approx(0.4)
+    assert record.facts["causes"] == [CE.LESSON_REPLY, CE.TUTOR_ANSWER]
 
 
 def test_a_door_records_the_cause_it_never_stored_before(tmp_path):
@@ -86,129 +111,236 @@ def test_a_door_records_the_cause_it_never_stored_before(tmp_path):
     env = _ready(tmp_path)
     check_id = _retaught(env.repository, seconds=10)
     assert LD.serve_refusal(env.repository, ITEM, clock=at(100)) == identity.GENERATED_PROBE_CLOSED
-    [record] = _records(env.repository)
+    [record] = records(env.repository)
     assert (record.decided_by, record.rule) == (CE.DOOR, DC.RETAUGHT_SINCE)
-    assert record.facts["holding"] == ["retaught"] and record.facts["retaught"] == [check_id]
-    assert record.facts["causes"] == [CE.RE_TEACHING] and record.detail_id == _exposed_id(env.repository)
+    assert record.facts["deciding_branch"] == "retaught" and record.facts["not_holding"] == ["own_item", "topic"]
+    assert record.facts["retaught"] == [check_id] and record.facts["causes"] == [CE.RE_TEACHING]
+    assert record.detail_id == _event_id(env.repository)
     # The event keeps no detail, as before: the record is where the cause lives.
     assert _check(env.repository).events[LD.EXPOSED]["detail"] == {}
-    # A second door finds it closed and records nothing more.
     assert LD.serve_refusal(env.repository, ITEM, clock=at(200)) == identity.GENERATED_PROBE_CLOSED
-    assert len(_records(env.repository)) == 1
+    assert len(records(env.repository)) == 1
 
 
-def test_the_serving_build_records_its_exposure(tmp_path):
-    from learnloop.scheduling.lesson_delayed_serve import publish_check
-
+def test_the_serving_build_records_its_after_close_decision_at_the_instant_that_read_used(tmp_path):
     env = _ready(tmp_path, closed_at=iso(5))
     shown = reveal(env.repository, 10, item=SIBLING, amount=0.1, source_kind="answer_display",
                    basis="feedback_full_answer:desktop:d1")
-    assert publish_check(env.vault, env.repository, _check(env.repository), now=iso(100), clock=at(100),
-                         at_serve=False) is False
-    [record] = _records(env.repository)
+    assert _publish(env, at_serve=False) is False
+    [record] = records(env.repository)
     assert (record.decided_by, record.rule) == (CE.SERVING_BUILD, DC.ANSWER_SHOWN_SINCE)
-    assert record.facts["holding"] == ["after_close"] and record.facts["after_close"] == [shown]
+    assert record.facts["deciding_branch"] == "after_close" and record.facts["after_close"] == [shown]
+    assert record.facts["not_holding"] == ["own_item", "topic"] and record.facts["after_close_read_at"]
     assert record.facts["lesson_end"] == iso(5) and record.facts["causes"] == [CE.FEEDBACK_DISPLAY]
     assert _check(env.repository).events[LD.EXPOSED]["detail"] == {"at": "serve"}
 
 
-def test_a_claimed_check_whose_lesson_went_on_records_the_turns(tmp_path):
-    from learnloop.scheduling.lesson_delayed_serve import SHOWN_BEFORE_PUBLICATION, publish_check
-
-    env = _ready(tmp_path)
-    turn(env.repository, "les_c", "teacher_turn", 1)
-    with env.repository.atomic():
-        store.insert_delayed_event(env.repository.connection(), {
-            "lesson_id": "les_c", "node_id": "n1", "purpose": "retention", "learning_object_id": LO,
-            "event": LD.SERVED, "source": "generated", "item_id": ITEM, "commitment_id": "c1",
-            "generation_job_id": None, "due": iso(0), "reason": None, "detail": {"screened_at_turn": 1},
-            "algorithm_version": TAG, "created_at": iso(2)})
-    turn(env.repository, "les_c", "teacher_turn", 3)
-    vault = env.vault
-    vault.practice_items.pop(ITEM, None)
-    assert publish_check(vault, env.repository, _check(env.repository), now=iso(100), clock=at(100),
-                         at_serve=True) is False
-    [record] = _records(env.repository)
-    assert (record.decided_by, record.rule) == (CE.SERVING_BUILD, SHOWN_BEFORE_PUBLICATION)
-    assert (record.facts["claimed_turn"], record.facts["latest_turn"]) == (1, 2)
-    assert record.facts["causes"] == [CE.LESSON_REPLY] and record.detail_id == _exposed_id(env.repository)
-
-
-def test_each_writers_record_agrees_with_topic_exposure_on_every_fixture(tmp_path):
+def test_the_decision_with_its_evidence_is_the_decision_without_it_on_every_fixture(tmp_path):
     for env, expected, holding in reading_fixtures(tmp_path):
+        common = {"item_id": ITEM, "learning_object_id": LO, "lesson_id": "les_c", "since": iso(0), "now": iso(100)}
+        observed: dict = {}
+        assert DC.topic_exposure(env.repository, **common, observed=observed) == \
+            DC.topic_exposure(env.repository, **common) == expected, env.paths.root
         recorded = LD.record_exposures(env.repository, algorithm_version=TAG, clock=at(100))
-        records = _records(env.repository)
         if expected is None:
-            assert recorded == 0 and records == [], env.paths.root
+            assert recorded == 0 and records(env.repository) == [], env.paths.root
             continue
-        [record] = records
-        assert record.rule == expected and record.facts["agrees"] is True, env.paths.root
-        assert tuple(record.facts["holding"]) == holding, (env.paths.root, record.facts)
+        [record] = records(env.repository)
+        # The deciding branch is the first branch of the rule that holds.
+        assert record.rule == expected and record.facts["deciding_branch"] == holding[0], env.paths.root
 
 
-def test_a_failed_reading_still_ends_the_check_and_records_the_error(tmp_path, monkeypatch):
+def test_a_cause_arriving_after_the_decision_is_not_attributed_to_it(tmp_path, monkeypatch):
+    """The same reason, a second cause: a hint shown on the item after the worker decided but before its end is
+    written, stamped within the window. The record names only what the decision counted."""
+
+    from learnloop.followup_serve import identity
+
     env = _ready(tmp_path)
-    reveal(env.repository, 10, item=ITEM, amount=1.0)
+    own = reveal(env.repository, 10, item=ITEM, amount=1.0, lesson_id="les_c")
+    real = identity.withdraw
 
-    def broken(*_args, **_kwargs):
-        raise RuntimeError("the reading failed")
+    def late(repository, *args, **kwargs):
+        reveal(repository, 50, item=ITEM, amount=1.0, basis="hint:nudge:L2")
+        return real(repository, *args, **kwargs)
 
-    monkeypatch.setattr(LD, "exposure_reading", broken)
+    monkeypatch.setattr(identity, "withdraw", late)
     assert LD.record_exposures(env.repository, algorithm_version=TAG, clock=at(100)) == 1
-    assert _check(env.repository).events[LD.EXPOSED]["reason"] == DC.ANSWER_SHOWN_SINCE
-    [record] = _records(env.repository)
-    assert record.error_type == "RuntimeError" and record.error_where
-    assert record.rule == DC.ANSWER_SHOWN_SINCE and "holding" not in record.facts
-    assert (record.facts["at"], record.facts["since"]) == (iso(100), iso(0))
-
-
-def test_a_record_that_cannot_be_written_never_changes_the_end(tmp_path, monkeypatch):
-    env = _ready(tmp_path)
-    reveal(env.repository, 10, item=ITEM, amount=1.0)
-
-    def refused(*_args, **_kwargs):
-        raise RuntimeError("no record")
-
-    monkeypatch.setattr(CE, "exposure_end", refused)
-    assert LD.record_exposures(env.repository, algorithm_version=TAG, clock=at(100)) == 1
-    assert LD.EXPOSED in _check(env.repository).events and _records(env.repository) == []
+    [record] = records(env.repository)
+    assert record.facts["own_item"] == [own] and record.facts["causes"] == [CE.LESSON_REPLY]
 
 
 def test_long_id_lists_are_capped_with_their_overflow_counted(tmp_path):
     env = _ready(tmp_path)
     rows = [reveal(env.repository, 10, item=SIBLING, amount=0.01) for _ in range(provenance.MAX_ALTERNATIVES + 3)]
     assert LD.record_exposures(env.repository, algorithm_version=TAG, clock=at(100)) == 1
-    [record] = _records(env.repository)
+    [record] = records(env.repository)
     assert record.facts["topic"] == rows[:provenance.MAX_ALTERNATIVES] and record.facts["topic_overflow"] == 3
+
+
+def test_retaught_checks_are_read_up_to_the_cap_with_their_count(tmp_path):
+    env = _ready(tmp_path)
+    first = _retaught(env.repository, seconds=10, check_id="lc_000")
+    with env.repository.atomic():
+        for n in range(1, provenance.MAX_ALTERNATIVES + 2):
+            store.insert_check(env.repository.connection(), {
+                "id": f"lc_{n:03d}", "lesson_id": "les_other", "node_id": f"n{n}", "check_ref": f"c{n}",
+                "learning_object_id": LO, "minted_item_id": f"pi_m{n}", "status": "withdrawn",
+                "created_at": iso(10 + n)})
+    assert LD.record_exposures(env.repository, algorithm_version=TAG, clock=at(100)) == 1
+    [record] = records(env.repository)
+    assert record.facts["retaught"][0] == first and len(record.facts["retaught"]) == provenance.MAX_ALTERNATIVES
+    assert record.facts["retaught_overflow"] == 2
+
+
+# -- lesson went on after the claim -----------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(("action", "validation", "cause", "displayed"), [
+    ("teacher_turn", "ok", CE.LESSON_REPLY, True),
+    ("usage", "ok", CE.JOURNAL_ADVANCED, False),
+    ("teacher_turn", "invalid", CE.JOURNAL_ADVANCED, False),
+])
+def test_a_claimed_check_whose_journal_moved_names_a_reply_only_when_one_was_displayed(tmp_path, action, validation,
+                                                                                      cause, displayed):
+    from learnloop.scheduling.lesson_delayed_serve import SHOWN_BEFORE_PUBLICATION
+
+    env = _ready(tmp_path)
+    turn(env.repository, "les_c", "teacher_turn", 1)
+    _claimed(env, claimed_turn=1)
+    turn(env.repository, "les_c", action, 3, validation=validation)
+    assert _publish(env, at_serve=True) is False
+    [record] = records(env.repository)
+    assert (record.decided_by, record.rule) == (CE.SERVING_BUILD, SHOWN_BEFORE_PUBLICATION)
+    assert (record.facts["claimed_turn"], record.facts["latest_turn"]) == (1, 2)
+    assert record.facts["displayed_after_claim"] is displayed and record.facts["causes"] == [cause]
+    assert record.detail_id == _event_id(env.repository)
+    assert record.facts["at"] == _check(env.repository).events[LD.EXPOSED]["created_at"]
+
+
+# -- recording never fails or alters the end -------------------------------------------------------------------------
+
+
+def test_a_refused_record_leaves_every_ledger_writers_end_committed(tmp_path):
+    from learnloop.followup_serve import identity
+
+    worker = _ready(tmp_path / "worker")
+    reveal(worker.repository, 10, item=ITEM, amount=1.0)
+    refuse_records(worker.repository)
+    assert LD.record_exposures(worker.repository, algorithm_version=TAG, clock=at(100)) == 1
+
+    door = _ready(tmp_path / "door")
+    reveal(door.repository, 10, item=ITEM, amount=1.0)
+    refuse_records(door.repository)
+    assert LD.serve_refusal(door.repository, ITEM, clock=at(100)) == identity.GENERATED_PROBE_CLOSED
+
+    build = _ready(tmp_path / "build")
+    reveal(build.repository, 10, item=ITEM, amount=1.0)
+    refuse_records(build.repository)
+    assert _publish(build, at_serve=False) is False
+
+    went_on = _ready(tmp_path / "went_on")
+    turn(went_on.repository, "les_c", "teacher_turn", 1)
+    _claimed(went_on, claimed_turn=1)
+    turn(went_on.repository, "les_c", "teacher_turn", 3)
+    refuse_records(went_on.repository)
+    assert _publish(went_on, at_serve=True) is False
+
+    # The record is written after the end's event in the same transaction: the event standing shows the
+    # transaction survived the refused insert.
+    for env in (worker, door, build, went_on):
+        assert LD.EXPOSED in _check(env.repository).events, env.paths.root
+        assert records(env.repository) == [], env.paths.root
+
+
+def test_a_failed_read_for_the_record_records_the_error_and_the_end_stands(tmp_path, monkeypatch):
+    env = _ready(tmp_path)
+    turn(env.repository, "les_c", "teacher_turn", 1)
+    _claimed(env, claimed_turn=1)
+    turn(env.repository, "les_c", "teacher_turn", 3)
+    from learnloop.db import lesson_replies
+
+    monkeypatch.setattr(lesson_replies, "DISPLAY_ACTIONS", None)  # the record's display read raises
+    assert _publish(env, at_serve=True) is False
+    assert LD.EXPOSED in _check(env.repository).events
+    [record] = records(env.repository)
+    assert record.error_type == "TypeError" and record.error_where
+    assert record.facts["causes"] == [CE.JOURNAL_ADVANCED] and "displayed_after_claim" not in record.facts
 
 
 # -- the certification probe ---------------------------------------------------------------------------------------
 
 
-def test_a_certification_withdrawal_writes_the_decision_it_acted_on(tmp_path):
+def _certification_task(env, *, item: str = ITEM, case_ref: str = "cert_1") -> str:
+    return str(env.repository.create_followup_task(
+        kind="certification_cold_probe", case_kind="certification", case_ref=case_ref, learning_object_id=LO,
+        not_before=iso(-60), selected_item_id=item, expires_at=iso(86400 * 9), clock=at(-120))["id"])
+
+
+def test_a_certification_withdrawal_for_an_answer_shown_records_its_rows_as_its_causes(tmp_path):
     from learnloop.scheduling.scheduler import cold_check_serve_decision
     from learnloop.serve_eligibility import COLD_CHECK_ANSWER_SHOWN, SERVE_AS_ORDINARY
 
     env = basic(tmp_path)
-    task = env.repository.create_followup_task(
-        kind="certification_cold_probe", case_kind="certification", case_ref="cert_1", learning_object_id=LO,
-        not_before=iso(-60), selected_item_id=ITEM, expires_at=iso(86400 * 9), clock=at(-120))
+    task = _certification_task(env)
     shown = reveal(env.repository, 10, item=ITEM, amount=1.0, basis="tutor_qa:practice")
     decision = cold_check_serve_decision(env.vault, env.repository, ITEM, clock=at(100))
     assert decision.verdict == SERVE_AS_ORDINARY and decision.reason == COLD_CHECK_ANSWER_SHOWN
-    assert env.repository.followup_task(str(task["id"]))["status"] == "expired"
-    [record] = _records(env.repository)
+    assert env.repository.followup_task(task)["status"] == "expired"
+    [record] = records(env.repository)
     assert (record.decided_by, record.rule, record.status) == (
         CE.CERTIFICATION_WITHDRAWAL, COLD_CHECK_ANSWER_SHOWN, "withdrawn")
     assert (record.subject_kind, record.subject_id) == ("item", ITEM)
-    assert (record.detail_table, record.detail_id) == ("followup_tasks", str(task["id"]))
+    assert (record.detail_table, record.detail_id) == ("followup_tasks", task)
     facts = record.facts
-    assert facts["at"] == decision.at and facts["reveal_events"] == [shown] and facts["primed"] is True
-    assert facts["verdict"] == SERVE_AS_ORDINARY and facts["task_kind"] == "certification_cold_probe"
-    assert facts["causes"] == [CE.TUTOR_ANSWER]
-    # The serve-eligibility record's shape: its keys, beside the end's own.
-    plan_keys = set(CE.eligibility_facts(decision, ids_kept=10)) - {"block"}
-    assert plan_keys <= set(facts)
+    assert facts["at"] == decision.at and facts["reveal_events"] == [shown] and facts["causes"] == [CE.TUTOR_ANSWER]
+    assert facts["task_kind"] == "certification_cold_probe" and facts["decision_verdict"] == SERVE_AS_ORDINARY
+    assert facts["decision_tasks"] == [task] and facts["decision_primed"] is True
+
+
+def test_mixed_certification_tasks_keep_another_tasks_rows_as_context_only(tmp_path):
+    """Task A is withdrawn as practised since it was set; task B on the same item is held by a recent display, whose
+    rows the combined decision names. A's record takes its cause from its own reason; B's rows are context."""
+
+    from learnloop.scheduling.scheduler import apply_eligibility_writes
+    from learnloop.serve_eligibility import (
+        COLD_CHECK_PRACTISED_SINCE_SCHEDULED, COLD_CHECK_ROUTINE_DISPLAY, DEFER_UNTIL, EligibilityDecision,
+    )
+
+    env = basic(tmp_path)
+    first, second = _certification_task(env, case_ref="cert_a"), _certification_task(env, case_ref="cert_b")
+    hold = reveal(env.repository, 10, item=ITEM, amount=1.0, source_kind="answer_display",
+                  basis="feedback_full_answer:desktop:d1")
+    decision = EligibilityDecision(
+        request="cold_check", verdict=DEFER_UNTIL, reason=COLD_CHECK_ROUTINE_DISPLAY, practice_item_id=ITEM,
+        at=iso(100), until=iso(90000), reveal_event_ids=(hold,), task_ids=(second,),
+        withdrawals=((first, COLD_CHECK_PRACTISED_SINCE_SCHEDULED),))
+    apply_eligibility_writes(env.vault, env.repository, decision, clock=at(100))
+    assert env.repository.followup_task(first)["status"] == "expired"
+    assert env.repository.followup_task(second)["status"] == "pending"
+    [record] = records(env.repository)
+    assert (record.detail_id, record.rule) == (first, COLD_CHECK_PRACTISED_SINCE_SCHEDULED)
+    assert record.facts["causes"] == [CE.PRACTISED] and "reveal_events" not in record.facts
+    assert record.facts["context_reveal_events"] == [hold] and record.facts["decision_tasks"] == [second]
+
+
+def test_capped_certification_lists_count_what_they_leave_out():
+    decision = {"task_ids": [f"t{n}" for n in range(provenance.MAX_ALTERNATIVES + 2)],
+                "retimes": {f"r{n}": iso(5) for n in range(provenance.MAX_ALTERNATIVES + 1)}, "at": iso(0)}
+    record = CE.certification_withdrawal(decision, task_id="t0", task_kind="certification_cold_probe", item_id=ITEM,
+                                         reason="cold_check_practised_since_scheduled", reveal_event_ids=())
+    assert record.facts["decision_tasks_overflow"] == 2 and record.facts["decision_retimed_overflow"] == 1
+
+
+def test_a_refused_certification_record_leaves_the_task_expired(tmp_path):
+    from learnloop.scheduling.scheduler import cold_check_serve_decision
+
+    env = basic(tmp_path)
+    task = _certification_task(env)
+    reveal(env.repository, 10, item=ITEM, amount=1.0, basis="tutor_qa:practice")
+    refuse_records(env.repository)
+    cold_check_serve_decision(env.vault, env.repository, ITEM, clock=at(100))
+    assert env.repository.followup_task(task)["status"] == "expired" and records(env.repository) == []
 
 
 def test_the_plans_serve_eligibility_record_is_unchanged_by_the_move():
@@ -228,7 +360,33 @@ def test_the_plans_serve_eligibility_record_is_unchanged_by_the_move():
         "task_withdrawals": ["cold_check_answer_shown"]}
 
 
-# -- reading the records -------------------------------------------------------------------------------------------
+# -- retention, reading and replay -----------------------------------------------------------------------------------
+
+
+def test_retention_keeps_the_end_records_facts_and_prunes_the_others(tmp_path):
+    from dataclasses import replace
+
+    from learnloop.db.stores.provenance import prune_decision_payloads
+
+    env = _ready(tmp_path)
+    reveal(env.repository, 10, item=ITEM, amount=1.0)
+    observed: dict = {}
+    check = _check(env.repository)
+    why = LD.exposure_since(env.repository, check, now=iso(100), observed=observed)
+    old = "2020-01-01T00:00:00+00:00"
+    end = replace(LD.exposure_end(check, observed=observed, why=why, writer=CE.WORKER, algorithm_version=TAG),
+                  created_at=old)
+    with env.repository.atomic():
+        connection = env.repository.connection()
+        provenance.write(connection, end)
+        provenance.write(connection, provenance.DecisionRecord(kind="plan_block", status="chosen", facts={"n": 1},
+                                                               created_at=old))
+    with env.repository.atomic():
+        assert prune_decision_payloads(env.repository.connection(), before="2021-01-01T00:00:00") == 1
+    [record] = records(env.repository)
+    assert record.facts["deciding_branch"] == "own_item" and record.facts["own_item"]
+    [plan] = records(env.repository, kind="plan_block")
+    assert plan.facts == {"payload_pruned": True}
 
 
 def test_why_item_shows_the_records_by_subject(tmp_path):
@@ -240,26 +398,40 @@ def test_why_item_shows_the_records_by_subject(tmp_path):
     explanation = reader.answer(env.repository, f"item:{ITEM}")
     assert explanation is not None and explanation["source"] == "decision_records"
     [shown] = [record for record in explanation["records"] if record["kind"] == CE.KIND]
-    assert shown["decided_by"] == CE.WORKER and shown["facts"]["holding"] == ["own_item", "topic"]
+    assert shown["decided_by"] == CE.WORKER and shown["facts"]["deciding_branch"] == "own_item"
 
 
 def test_records_hold_ids_and_codes_only(tmp_path):
     env = _ready(tmp_path)
     reveal(env.repository, 10, item=ITEM, amount=1.0)
     LD.record_exposures(env.repository, algorithm_version=TAG, clock=at(100))
-    [record] = _records(env.repository)
+    [record] = records(env.repository)
     assert provenance.check_no_prose(record) == []
 
 
-def test_a_rebuild_writes_no_end_record_and_keeps_them(tmp_path):
+def test_rebuild_replay_shadow_migration_and_upgrade_end_no_check_and_write_no_record(tmp_path, monkeypatch):
+    """An eligible, unended check (its answer shown on its own item, no end recorded): none of the paths that rebuild
+    or replay a vault ends it or writes a record."""
+
+    from learnloop.db.migrate import apply_migrations
+    from learnloop.ops.upgrades import upgrade
     from learnloop.substrate.rebuild_orchestrator import rebuild_all_derived_state
+    from learnloop.substrate.shadow_rebuild import shadow_rebuild
+    from learnloop.vault.loader import load_vault
 
     env = _ready(tmp_path)
     reveal(env.repository, 10, item=ITEM, amount=1.0)
-    LD.record_exposures(env.repository, algorithm_version=TAG, clock=at(100))
-    before = [record.as_dict() for record in _records(env.repository)]
+    assert LD.exposure_since(env.repository, _check(env.repository), now=iso(100)) == DC.ANSWER_SHOWN_SINCE
+    calls: list[str] = []
+    real = CE.write
+    monkeypatch.setattr(CE, "write", lambda *args, **kwargs: calls.append("write") or real(*args, **kwargs))
     rebuild_all_derived_state(env.vault, env.repository)
-    assert [record.as_dict() for record in _records(env.repository)] == before and len(before) == 1
+    shadow_rebuild(load_vault(env.paths.root))
+    apply_migrations(env.paths.sqlite_path)
+    result = upgrade(env.paths.root, to=env.vault.config.algorithms.algorithm_version)
+    assert result.problems == [] or not result.upgraded
+    assert calls == [] and records(env.repository) == []
+    assert LD.EXPOSED not in _check(env.repository).events
 
 
 def test_writing_a_record_draws_no_id_from_the_decisions_stream(tmp_path, monkeypatch):
@@ -270,8 +442,10 @@ def test_writing_a_record_draws_no_id_from_the_decisions_stream(tmp_path, monkey
 
     env = _ready(tmp_path)
     reveal(env.repository, 10, item=ITEM, amount=1.0)
-    end = LD.exposure_end(env.repository, _check(env.repository), now=iso(100), why=DC.ANSWER_SHOWN_SINCE,
-                          writer=CE.WORKER, algorithm_version=TAG)
+    observed: dict = {}
+    check = _check(env.repository)
+    why = LD.exposure_since(env.repository, check, now=iso(100), observed=observed)
+    end = LD.exposure_end(check, observed=observed, why=why, writer=CE.WORKER, algorithm_version=TAG)
     drawn: list[str] = []
     real = ids.new_ulid
     monkeypatch.setattr(ids, "new_ulid", lambda: drawn.append("x") or real())
@@ -279,45 +453,16 @@ def test_writing_a_record_draws_no_id_from_the_decisions_stream(tmp_path, monkey
     assert drawn == []
 
 
-def test_the_stage_records_read_only_sql_counts_ends_by_writer_branch_and_cause(tmp_path):
-    """The queries the stage record gives, run as written against ends by the worker, a door and the cold lane."""
-
-    import re
-    from pathlib import Path
-
-    from learnloop.scheduling.scheduler import cold_check_serve_decision
-
-    env = _ready(tmp_path)
-    reveal(env.repository, 10, item=ITEM, amount=1.0)
-    LD.record_exposures(env.repository, algorithm_version=TAG, clock=at(100))
-    env.repository.create_followup_task(
-        kind="certification_cold_probe", case_kind="certification", case_ref="cert_1", learning_object_id=LO,
-        not_before=iso(-60), selected_item_id=SIBLING, expires_at=iso(86400 * 9), clock=at(-120))
-    reveal(env.repository, 110, item=SIBLING, amount=1.0, lesson_id="les_c")
-    cold_check_serve_decision(env.vault, env.repository, SIBLING, clock=at(200))
-    record = Path(__file__).resolve().parents[1] / "docs" / "reviews" / "lessons-ls6a-followup-check-ends.md"
-    queries = re.findall(r"```sql\n(.*?)```", record.read_text(encoding="utf-8"), flags=re.S)
-    assert len(queries) == 5
-    month = iso(0)[:7]
-    with env.repository.connection() as connection:
-        results = [[tuple(row) for row in connection.execute(query).fetchall()] for query in queries]
-    by_rule, by_branch, by_cause, lesson_only, failures = results
-    assert by_rule == [(month, CE.CERTIFICATION_WITHDRAWAL, "cold_check_answer_shown", 1),
-                       (month, CE.WORKER, DC.ANSWER_SHOWN_SINCE, 1)]
-    assert by_branch == [(month, CE.WORKER, "own_item", 1), (month, CE.WORKER, "topic", 1)]
-    assert by_cause == [(month, CE.CERTIFICATION_WITHDRAWAL, CE.LESSON_REPLY, 1), (month, CE.WORKER, CE.TUTOR_ANSWER, 1)]
-    assert lesson_only == [(month, CE.CERTIFICATION_WITHDRAWAL, 1)]
-    assert [(writer, failed, disagreed) for _month, writer, failed, disagreed in failures] == [
-        (CE.CERTIFICATION_WITHDRAWAL, 0, 0), (CE.WORKER, 0, 0)]
-
-
 # -- the cause classes ---------------------------------------------------------------------------------------------
 
 
 def test_each_row_kind_that_occurs_has_its_class():
+    from learnloop.serve_eligibility import VERDICT_STAND_IN_KIND
+
     assert CE.row_class("tutor_answer", "lesson:les_1") == CE.LESSON_REPLY
     assert CE.row_class("source_review", "lesson:les_1") == CE.LESSON_REPLY
     assert CE.row_class("tutor_answer", "tutor_qa:practice") == CE.TUTOR_ANSWER
+    assert CE.row_class(VERDICT_STAND_IN_KIND, "tutor_qa:practice") == CE.TUTOR_ANSWER
     assert CE.row_class("tutor_answer", "hint:nudge:L2") == CE.HELP
     assert CE.row_class("tutor_answer", "workbench_hint:nudge:L1") == CE.HELP
     assert CE.row_class("tutor_answer", "figure:fig_1") == CE.HELP
@@ -331,13 +476,15 @@ def test_each_row_kind_that_occurs_has_its_class():
 
 def test_the_rule_codes_the_classes_read_are_the_writers_own():
     from learnloop import serve_eligibility
+    from learnloop.db.stores.provenance import PAYLOAD_KEPT_KINDS
     from learnloop.scheduling.lesson_delayed_serve import SHOWN_BEFORE_PUBLICATION
     from learnloop.teacher import delayed_generated as DG
 
     assert CE.LESSON_WENT_ON == SHOWN_BEFORE_PUBLICATION
     assert CE.PRACTISED_SINCE_SCHEDULED == serve_eligibility.COLD_CHECK_PRACTISED_SINCE_SCHEDULED
+    assert CE.COLD_CHECK_ANSWER_SHOWN == serve_eligibility.COLD_CHECK_ANSWER_SHOWN
     assert CE.RETAUGHT_SINCE == DC.RETAUGHT_SINCE and CE.SCREEN_UNCERTAIN == DG.UNCERTAIN_GATE
-    assert CE.BRANCHES == ("own_item", "topic", "after_close", "retaught")
+    assert CE.KIND in PAYLOAD_KEPT_KINDS
 
 
 def test_the_screen_gates_and_withdrawal_reasons_have_their_classes():
@@ -349,157 +496,65 @@ def test_the_screen_gates_and_withdrawal_reasons_have_their_classes():
     assert CE.cause_classes("answer_shown") == (CE.LESSON_REPLY,)
     assert CE.cause_classes("screen_uncertain") == (CE.SCREEN_LIMIT,)
     assert CE.cause_classes("cold_check_practised_since_scheduled") == (CE.PRACTISED,)
+    assert CE.cause_classes(CE.LESSON_WENT_ON) == ()
     assert CE.cause_classes("answer_shown_since", [("repair_display", "repair_display")], retaught=True) == (
         CE.RE_TEACHING, CE.REPAIR)
 
 
-# -- the screens -----------------------------------------------------------------------------------------------------
+def test_the_stage_records_read_only_sql_counts_ends_and_unknowns_as_written(tmp_path):
+    """The six queries the stage record gives, run as written: complete, overflowed, errored and pruned evidence each
+    counted under its own class, months by the decision's instant, and an end without a record counted."""
 
+    import re
+    from pathlib import Path
 
-def _all_record_text(repository) -> str:
-    with repository.connection() as connection:
-        return "\n".join(" ".join(str(value) for value in row) for row in connection.execute(
-            "SELECT kind, rule, subject_id, facts_json, versions_json, alternatives_json FROM decision_records"))
+    from learnloop.scheduling.scheduler import cold_check_serve_decision
+    from tests.lesson_replies_helpers import exposed_event
 
+    env = _ready(tmp_path)
+    reveal(env.repository, 10, item=ITEM, amount=1.0)
+    LD.record_exposures(env.repository, algorithm_version=TAG, clock=at(100))
+    _certification_task(env, item=SIBLING)
+    reveal(env.repository, 110, item=SIBLING, amount=1.0, lesson_id="les_c")
+    cold_check_serve_decision(env.vault, env.repository, SIBLING, clock=at(200))
+    topic = {"name": "topic", "holds": True, "total": 0.53, "verdicts": (),
+             "rows": [(f"rvl_{n:03d}", "tutor_answer", "tutor_qa:practice") for n in range(53)]}
+    overflowed = CE.exposure_end(
+        writer=CE.WORKER, rule=DC.ANSWER_SHOWN_SINCE, item_id="pi_other", lesson_id="les_o", node_id="n1",
+        learning_object_id=LO, observed={"at": iso(400), "since": iso(0), "lesson_end": iso(400), "branches": [
+            {"name": "own_item", "holds": False, "rows": [], "total": None, "verdicts": ()}, topic]})
+    errored = CE.publication_end(item_id="pi_went", lesson_id="les_w", node_id="n1", learning_object_id=LO,
+                                 claimed_turn=1, latest_turn=None, displayed_after_claim=None, at=iso(300),
+                                 error=RuntimeError("no turns"))
+    pruned = provenance.DecisionRecord(kind=CE.KIND, status="withdrawn", subject_kind="item", subject_id="pi_p",
+                                       decided_by=CE.DOOR, rule=DC.ANSWER_SHOWN_SINCE, facts={"payload_pruned": True})
+    for record in (overflowed, errored, pruned):
+        assert CE.write(env.repository, record) is not None
+    lesson(env.repository, "les_d")
+    exposed_event(env.repository, "les_d", item="pi_unrecorded", seconds=150)
 
-def test_a_screen_at_serve_records_the_turn_it_read_and_its_last_passing_turn(tmp_path, monkeypatch):
-    from tests.teacher_fakes import landed_turn
-    from tests.teacher_te6_helpers import KEY, QUESTION
-    from tests.teacher_te8a_helpers import boundary, jobs_on_its_date, open_lesson, serve_on_its_date
-
-    lesson = open_lesson(tmp_path, monkeypatch, arm="generated")
-    lesson.act("reply", {"text": "Yes, go on."}, turns=[landed_turn("n1")])
-    boundary(lesson)
-    lesson.run_jobs()
-    serve_on_its_date(lesson)
-    jobs_on_its_date(lesson, hours=1)
-    [(passed,)] = lesson.rows("SELECT turn_seq FROM lesson_delayed_screens WHERE verdict = 'passed'")
-    shown = "Keep this in mind. Kestrel heron: the vector stretched by four."
-    lesson.act("reply", {"text": "Remind me?"}, turns=[{"message": shown}])
-    serve_on_its_date(lesson, hours=2)
-    jobs_on_its_date(lesson, hours=3)
-    check = lesson.check("n1")
-    exposed = check.events[LD.EXPOSED]
-    [(latest,)] = lesson.rows("SELECT MAX(seq) FROM lesson_turns WHERE lesson_id = ?", (lesson.lesson_id,))
-    [record] = _records(lesson.repository)
-    assert (record.decided_by, record.rule) == (CE.SCREEN_AT_SERVE, exposed["reason"])
-    assert (record.subject_id, record.detail_id) == (check.item_id, str(exposed["id"]))
-    assert record.facts["turn_read"] == latest and record.facts["last_passing_turn"] == passed < latest
-    assert record.facts["screen_version"] == exposed["detail"]["screen"]["version"]
-    assert record.facts["causes"] and provenance.check_no_prose(record) == []
-    # Ids and codes only: none of the sealed question, its key or the lesson's words.
-    text = _all_record_text(lesson.repository).lower()
-    assert not any(word in text for word in ("kestrel", "heron", "stretch", "matrix"))
-    assert QUESTION.lower() not in text and KEY.lower() not in text
-
-
-def test_a_screen_at_the_close_records_its_gate_and_the_lessons_last_turn(tmp_path, monkeypatch):
-    from tests.teacher_fakes import close_turn, landed_turn, plan_turn
-    from tests.teacher_te6_helpers import DelayedAuthor, DelayedLesson, force_arm
-
-    worked = ("Worked example: Find the eigenvalues of [[2,0],[0,5]] using the characteristic polynomial. "
-              "They are 2 and 5.")
-    class TitledAuthor(DelayedAuthor):
-        """Writes the question under the LO's title, as the live author grounds a question in its target."""
-
-        def run_followup_probe_authoring(self, context):
-            if self.answers and "prompt" in self.answers[0]:
-                self.answers[0] = {**self.answers[0],
-                                   "prompt": f"On {context.learning_object_title}: {self.answers[0]['prompt']}"}
-            return super().run_followup_probe_authoring(context)
-
-    force_arm(monkeypatch, "generated")
-    lesson = DelayedLesson(tmp_path, [plan_turn], author=TitledAuthor(
-        {"prompt": "[[2,0],[0,5]] scales two directions; by which two factors?",
-         "key": "two and five, the entries on the diagonal of this triangular matrix"}))
-    lesson.act("reply", {"text": "Yes, go on."}, turns=[landed_turn("n1")])
-    lesson.act("reply", {"text": "show me one"}, turns=[{"message": worked}])
-    lesson.run_jobs()
-    lesson.act("reply", {"text": "Thanks."}, turns=[close_turn("That is all for today.")])
-    check = lesson.check()
-    missing = check.events[LD.MISSING]
-    assert missing["reason"] == "screen_uncertain", {k: (v["reason"], v["detail"]) for k, v in check.events.items()}
-    [(latest,)] = lesson.rows("SELECT MAX(seq) FROM lesson_turns WHERE lesson_id = ?", (lesson.lesson_id,))
-    [record] = _records(lesson.repository)
-    assert (record.decided_by, record.rule) == (CE.SCREEN_AT_CLOSE, missing["reason"]) == (
-        CE.SCREEN_AT_CLOSE, "screen_uncertain")
-    # The close screens in its own transaction before its last turns are written: the journal as it stood then.
-    assert record.detail_id == str(missing["id"]) and 0 < record.facts["turn_read"] < latest
-    assert "last_passing_turn" not in record.facts and record.facts["causes"] == [CE.SCREEN_LIMIT]
-    assert record.facts["shared_objects_n"] == 1 and "[[2,0],[0,5]]" not in _all_record_text(lesson.repository)
-
-
-# -- whether the screen's refusal is monotone in the lesson's journal ---------------------------------------------------
-#
-# A first failing turn (the earliest journal prefix the same screen refuses) can be found by bisection only if the
-# refusal never turns back into a pass as the journal grows. These pin what holds and where it breaks.
-
-
-def _item(prompt: str, answer: str):
-    from types import SimpleNamespace
-
-    return SimpleNamespace(id="pi_screened", prompt=prompt, expected_answer=answer)
-
-
-def _exposure(texts=(), lineage=(), prompts=(), solutions=()):
-    from learnloop.teacher.delayed_generated import Exposure
-
-    return Exposure(texts=tuple(texts), lineage=frozenset(lineage), check_prompts=tuple(prompts),
-                    check_solutions=tuple(solutions))
-
-
-def test_the_screens_refusal_is_monotone_when_every_input_only_grows_and_its_texts_only_append():
-    """Every measure: the word pairs of the joined text, lineage, the lesson's check prompts and solutions, the answer
-    measures per text and on the joined text (``answer_leak_overlap``'s substring and token share, the short-answer
-    run), and the shared objects. Seeded random cases over a small vocabulary, so pairs, keys and objects collide."""
-
-    import random
-
-    from learnloop.teacher.delayed_generated import screen
-
-    vocabulary = ["one", "two", "three", "four", "five", "six", "seven", "eigen", "value", "scale", "by", "and", "0",
-                  "12", "[[1,0],[0,2]]", "(1, 0)", "no", ","]
-    rng = random.Random(20261213)
-
-    def words(low: int, high: int) -> str:
-        return " ".join(rng.choice(vocabulary) for _ in range(rng.randint(low, high)))
-
-    refusals = 0
-    for _ in range(600):
-        item = _item(words(3, 8), words(1, 5))
-        before = _exposure([words(0, 8) for _ in range(rng.randint(0, 3))],
-                           {f"family:f{rng.randint(0, 9)}" for _ in range(rng.randint(0, 1))},
-                           [words(2, 6) for _ in range(rng.randint(0, 1))],
-                           [words(1, 4) for _ in range(rng.randint(0, 1))])
-        after = _exposure([*before.texts, *(words(0, 8) for _ in range(rng.randint(0, 3)))],
-                          {*before.lineage, *(f"family:f{rng.randint(0, 9)}" for _ in range(rng.randint(0, 1)))},
-                          [*before.check_prompts, *(words(2, 6) for _ in range(rng.randint(0, 1)))],
-                          [*before.check_solutions, *(words(1, 4) for _ in range(rng.randint(0, 1)))])
-        gate_before = screen(item, before)[0]
-        if gate_before is not None:
-            refusals += 1
-            assert screen(item, after)[0] is not None, (item, before, after)
-    assert refusals > 100  # the cases reach refusals, not only passes
-
-
-def test_an_unmeasurable_key_is_refused_on_an_empty_journal():
-    """So its first failing turn is 0: the lesson's text did not matter."""
-
-    from learnloop.teacher.delayed_generated import UNCERTAIN_GATE, screen
-
-    assert screen(_item("Does a quarter turn keep any real eigenvector?", "No"), _exposure())[0] == UNCERTAIN_GATE
-
-
-def test_a_passage_placed_after_the_displayed_texts_can_make_a_later_journal_pass():
-    """Where it breaks: the screen's texts put the cited passages after everything the lesson displayed
-    (``teacher.displays.taught``), so a later turn's text lands between the two, and word pairs that ran across their
-    join in the earlier prefix are gone in the later one. A bisection over such a journal must record the first
-    failing turn as unknown when a later prefix passes after an earlier one failed."""
-
-    from learnloop.teacher.delayed_generated import screen
-
-    item = _item("one two three four five six", "the quick brown fox jumps")
-    earlier = _exposure(["one", "two three"])          # turn 1's words, then the passage it cited
-    later = _exposure(["one", "seven", "two three"])   # turn 2's words land before the passage
-    assert screen(item, earlier)[0] == "restates_lesson"
-    assert screen(item, later)[0] is None
+    stage = Path(__file__).resolve().parents[1] / "docs" / "reviews" / "lessons-ls6a-followup-check-ends.md"
+    queries = re.findall(r"```sql\n(.*?)```", stage.read_text(encoding="utf-8"), flags=re.S)
+    assert len(queries) == 6
+    with env.repository.connection() as connection:
+        by_rule, by_branch, by_cause, lesson_only, screens, unrecorded = [
+            [tuple(row) for row in connection.execute(query).fetchall()] for query in queries]
+    m = iso(0)[:7]
+    assert by_rule == [
+        (m, CE.CERTIFICATION_WITHDRAWAL, "cold_check_answer_shown", "complete", 1),
+        (m, CE.SERVING_BUILD, CE.LESSON_WENT_ON, "unknown:errored", 1),
+        (m, CE.WORKER, DC.ANSWER_SHOWN_SINCE, "complete", 1),
+        (m, CE.WORKER, DC.ANSWER_SHOWN_SINCE, "ids_overflowed", 1),
+        ("unknown", CE.DOOR, DC.ANSWER_SHOWN_SINCE, "unknown:pruned", 1)]
+    assert by_branch == [(m, CE.WORKER, "own_item", "complete", 1), (m, CE.WORKER, "topic", "ids_overflowed", 1),
+                         ("unknown", CE.DOOR, "unknown", "unknown:pruned", 1)]
+    assert by_cause == [
+        (m, CE.CERTIFICATION_WITHDRAWAL, CE.LESSON_REPLY, "complete", 1),
+        (m, CE.SERVING_BUILD, CE.JOURNAL_ADVANCED, "unknown:errored", 1),
+        (m, CE.WORKER, CE.TUTOR_ANSWER, "complete", 1),
+        (m, CE.WORKER, CE.TUTOR_ANSWER, "ids_overflowed", 1),
+        ("unknown", CE.DOOR, "unknown", "unknown:pruned", 1)]
+    assert lesson_only == [(m, CE.CERTIFICATION_WITHDRAWAL, "complete", 1),
+                           (m, CE.SERVING_BUILD, "unknown:errored", 1), ("unknown", CE.DOOR, "unknown:pruned", 1)]
+    assert screens == []
+    assert unrecorded == [(m, "exposed", 2, 1)]

@@ -93,6 +93,8 @@ READERS: dict[str, tuple[str, str]] = {
         LIVE, "the plan's serving inputs (the serve-eligibility record's facts, shared with the withdrawal record)"),
     "learnloop.attempts.check_end_records:row_kinds": (
         NOT_DECISION, "the kinds of the rows an end counted, for its record: no decision"),
+    "learnloop.attempts.delayed_check_exposure:_note_retaught": (
+        NOT_DECISION, "the re-teaching checks a check's end record names, after its decision: no decision"),
     "learnloop.attempts.delayed_check_exposure:answer_lesson_priming": (
         SUB, "whether unopened lesson replies decided a delayed check's answer exposure (its record only)"),
     "learnloop.attempts.delayed_check_exposure:exposure_reading": (SHARED, "the delayed-check exposure rule, read per branch"),
