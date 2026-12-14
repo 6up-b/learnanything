@@ -249,6 +249,11 @@ OCCURRENCE_TIME_READS: dict[tuple[str, str], str] = {
     ("learnloop/goals/goal_series.py", "_attempt_counts"):
         "report: the goal series replays the ledger as it happened at each checkpoint",
     ("learnloop/hints/report.py", "_other_assistance"): "report: the hints report",
+    ("learnloop/teacher/lesson_reply_report.py", "answer_lookup_sql"):
+        "report: whether a check on your own was answered while it stood, by when the answer happened, as the check's "
+        "own rules read it (a generated check answered at or after its ready, the cold lane's practice since it was "
+        "set); an answer sat before the end and imported later had already practised the item. Counts what happened, "
+        "never a decision-time read",
     ("learnloop/learner/lesson_weight.py", "recorded_trajectory"):
         "outcome: the lesson check's recorded mastery updates, in the order they were applied",
     ("learnloop/learner/lesson_weight.py", "qualifying_outcomes"):

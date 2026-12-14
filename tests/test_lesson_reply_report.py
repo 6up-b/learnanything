@@ -503,6 +503,22 @@ def test_an_answer_in_the_checks_start_second_or_its_ends_second_is_unknown_frac
     assert _month(before)[1]["checks"][R.BY_REPLY] == 1
 
 
+def test_an_answer_that_happened_while_the_check_stood_counts_however_late_it_was_imported(tmp_path):
+    """An exam's answer sat on the check's item before its end and imported after it (``received_at`` later): the
+    item was already practised, so the check was answered first, by when the answer happened."""
+
+    env = _ready(tmp_path)
+    reveal(env.repository, 10, item=ITEM, amount=0.05, lesson_id="les_c")
+    assert LD.record_exposures(env.repository, algorithm_version=TAG, clock=at(100)) == 1
+    assert _month(env)[1]["checks"][R.BY_REPLY] == 1
+    _bare_attempt(env.repository, "att_imported", 40)
+    with env.repository.connection() as connection:
+        connection.execute("UPDATE practice_attempts SET received_at = ? WHERE id = 'att_imported'", (iso(5000),))
+        connection.commit()
+    checks = _month(env)[1]["checks"]
+    assert checks[R.ANSWERED_FIRST] == 1 and checks[R.BY_REPLY] == 0
+
+
 def test_a_missing_decision_instant_is_unknown_never_another_stamp(tmp_path):
     from learnloop.diagnosis.remediation import withdraw_cold_measurement
 
@@ -694,7 +710,7 @@ def test_the_answer_lookup_is_an_index_range_on_the_item_and_its_stamps(tmp_path
     env = basic(tmp_path)
     with env.repository.connection() as connection:
         plan = " ".join(str(row[-1]) for row in connection.execute(
-            "EXPLAIN QUERY PLAN " + R.FIRST_ATTEMPT_SQL, (ITEM, iso(0)[:19], iso(1)[:19])))
+            "EXPLAIN QUERY PLAN " + R.answer_lookup_sql(), (ITEM, iso(0)[:19], iso(1)[:19])))
     assert "SEARCH practice_attempts USING COVERING INDEX idx_practice_attempts_item_created" in plan, plan
     assert "practice_item_id=? AND created_at>? AND created_at<?" in plan, plan
 

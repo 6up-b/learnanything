@@ -532,11 +532,20 @@ def _next_second(second: str) -> str:
     return (moment + timedelta(seconds=1)).strftime("%Y-%m-%dT%H:%M:%S")
 
 
-#: The first attempt on an item stamped in ``[from, before)``: compared as whole stamps so the item and stamp index
-#: (``practice_item_id, created_at, id``) answers it as a range; a bound is a whole second, which sorts before every
-#: stamp in that second however many fractional digits it carries.
-FIRST_ATTEMPT_SQL = ("SELECT created_at FROM practice_attempts WHERE practice_item_id = ? AND created_at >= ? "
-                     "AND created_at < ? ORDER BY created_at, id LIMIT 1")
+def answer_lookup_sql() -> str:
+    """The first attempt on an item that happened in ``[from, before)``.
+
+    By when the answer happened (``created_at``), not when it became known: "answered first" asks whether the learner
+    had already answered the check's item while it stood, which is how the check's own rules read an answer (a
+    generated check is answered by an attempt at or after its ``ready``; the cold lane withdraws a check practised
+    since it was set, both by ``created_at``). An answer sat before the end and imported after it (an exam's, with a
+    later ``received_at``) means the item was already practised, so the end cost no cold check; the count moves when
+    such a row arrives. Compared as whole stamps so the item and stamp index (``practice_item_id, created_at, id``)
+    answers it as a range; a bound is a whole second, which sorts before every stamp in that second however many
+    fractional digits it carries."""
+
+    return ("SELECT created_at FROM practice_attempts WHERE practice_item_id = ? AND created_at >= ? "
+            "AND created_at < ? ORDER BY created_at, id LIMIT 1")
 
 
 def answered_between(first: Any, start: Any, end: Any) -> str | None:
@@ -764,7 +773,7 @@ def _answered(connection: Any, end: End, cost: Counter) -> str | None:
 
     def first(since: str, before: str) -> str | None:
         cost["attempt_lookups"] += 1
-        row = connection.execute(FIRST_ATTEMPT_SQL, (end.item, since, before)).fetchone()
+        row = connection.execute(answer_lookup_sql(), (end.item, since, before)).fetchone()
         return None if row is None else str(row[0])
 
     return answered_between(first, end.start, end.end_at)
@@ -974,8 +983,8 @@ def report(repository: Any, *, cost: Counter | None = None) -> dict[str, Any]:
 
 
 __all__ = [
-    "ATTEMPT_CLASSES", "CHECK_CLASSES", "ENDS_CTE", "EVIDENCE_CLASSES", "End", "FIRST_ATTEMPT_SQL", "GENERATED_ENDS",
-    "LIMITS", "Openings", "Rows", "Span", "Turns", "help_taken", "UNKNOWN_REASONS", "answered_between", "attempt_class", "branch_without_unopened",
-    "classify", "cold_lane_class", "exposure_class", "live_door", "publication_class", "report", "screen_class",
-    "standing",
+    "ATTEMPT_CLASSES", "CHECK_CLASSES", "ENDS_CTE", "EVIDENCE_CLASSES", "End", "GENERATED_ENDS", "LIMITS", "Openings",
+    "Rows", "Span", "Turns", "UNKNOWN_REASONS", "answer_lookup_sql", "answered_between", "attempt_class",
+    "branch_without_unopened", "classify", "cold_lane_class", "exposure_class", "help_taken", "live_door",
+    "publication_class", "report", "screen_class", "standing",
 ]
