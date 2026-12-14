@@ -7,39 +7,44 @@ of that moment, recorded then or not at all.
 
 * **Attempts** (deduplicated by attempt): what the attempt's own transaction recorded on its debug payload when submit's
   rule, or its generated delayed check's exposure, primed it (``attempts.lesson_priming``): decided by unopened lesson
-  replies (with the lessons named), primed for other reasons, or unknown. A primed attempt with no such record is primed
-  by help or by the learner's choice when no rule could have primed it, and cannot be attributed (from before the
-  record began) when one did.
+  replies (with the lessons named), primed for other reasons, or unknown. Help the attempt stores (hints, a hinted
+  attempt, worked help) comes first: a priming the learner chose is never a lesson's, whatever the door recorded. A
+  primed attempt with neither cannot be attributed: a rule before the record began, or the learner's own choice,
+  which nothing stores.
 * **Checks on your own ended before any answer** (deduplicated by follow-up task, or by generated check: lesson, node,
   purpose): each end by what its writer stored. A repair cold retry withdrawn at serve keeps its reason and the rows the
   decision counted on its outcome; a lesson's generated check and a certification probe keep a ``check_end`` decision
   record (``attempts.check_end_records``) naming the rule's branch that decided, the rows it counted, whether another
   branch also held, how a screen's inputs compare with its last pass, or what followed a claim. Attribution asks of
   those ids and instants which rows were lesson replies not opened then (``db.lesson_replies``), and whether the end
-  still follows without them. An end with no record (before recording began, or a failed write) cannot be attributed
-  and is counted as such.
+  still follows without them, at the decision's instant; "before any answer" runs from the check's start to the end's
+  own write. An end with no record (before recording began, or a failed write) cannot be attributed and is counted as
+  such, and so is a missing decision instant: no other stamp stands in for it.
 
 "Ended by such a reply" means the cause that decided was lesson replies not opened, and nothing else decided it: the
 record says no other branch held, or, for the cold lane, before any answer nothing else can withdraw a check. Every
 other outcome is shown as its own class with its count, never folded into yes or no: decided by them while another
-branch also held (whether through the same replies or not), decided by them with whether it was alone unknown, and
-each reason the stored facts cannot answer.
+branch also held (only through unopened replies, the same ones or several jointly, or through something else),
+decided by them with whether it was alone unknown, and each reason the stored facts cannot answer.
 
 The two counters can include the same check (ended early, then answered and primed), so they are shown side by side
 and never summed.
 
-Cost: one ordered read each of the primed attempts, the end events, the end records, the withdrawn cold retries and
-the checks' starts; the named rows by id, a statement per record-sized chunk; each lesson's turns and foreground
-intervals once (the intervals folded so that "opened through" at any instant is a binary search); one indexed
-attempt lookup per ended check. Nothing grows with attempts times rows.
+Cost: one ordered read each of the primed attempts, the worked help, the end events, the end records, the withdrawn
+cold retries and the checks' starts; the named rows by id, a statement per record-sized chunk; each lesson's turns
+and foreground intervals once, folded so that "opened through" at any instant and what any range of turns holds are
+searches; at most three index range lookups of the item's answers per ended check. Nothing grows with ends times
+attempts or ends times turns.
 """
 
 from __future__ import annotations
 
+import bisect
 import json
 from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
+from datetime import timedelta
 from typing import Any
 
 from learnloop import serve_eligibility as SE
@@ -85,12 +90,19 @@ LIVE_ORIGIN = "human"
 NOT_LIVE_ATTEMPT_TYPES = ("exam_attempt", "exam_evidence", "self_report")
 NOT_LIVE_SURFACES = ("exam", "exam_seeding", "observation", "desktop_rung_variant")
 
-ATTEMPT_CLASSES = ("decided", "not_decided", "help_or_choice", "unknown", "before_record", "not_live")
+#: Submit's own "help taken" (``serve_eligibility``'s submit decision): hints counted, a hinted attempt, worked help.
+HINTED_ATTEMPT = "hinted_attempt"
+
+ATTEMPT_CLASSES = ("decided", "not_decided", "help", "unknown", "before_record", "not_live")
 
 # -- counter B: the classes of an ended check -------------------------------------------------------------------------
 BY_REPLY = "by_reply"
-#: Decided by unopened replies; another branch of the rule held too, but only through those same replies.
-BY_REPLY_OTHERS_SAME = "by_reply_others_same"
+#: Decided by unopened replies; every other branch that held stops holding without unopened replies too, and every
+#: branch's removed replies are the same ones (no other lesson's check among them): those replies account for it.
+BY_REPLY_SAME = "by_reply_same"
+#: As above, but the branches' removed replies differ, or another lesson's unopened check is among them: unopened
+#: replies jointly account for every branch that held, not one set of them.
+BY_REPLY_JOINTLY = "by_reply_jointly"
 #: Decided by unopened replies; another branch held without them, so it would have ended anyway.
 BY_REPLY_NOT_ALONE = "by_reply_not_alone"
 BY_REPLY_ALONE_UNKNOWN = "by_reply_alone_unknown"
@@ -107,7 +119,7 @@ NO_RECORD = "no_record"
 ANSWERED_FIRST = "answered_first"
 SAME_SECOND = "same_second"
 AT_ANSWER = "at_answer"
-CHECK_CLASSES = (BY_REPLY, BY_REPLY_OTHERS_SAME, BY_REPLY_NOT_ALONE, BY_REPLY_ALONE_UNKNOWN, NOT_BY_REPLY,
+CHECK_CLASSES = (BY_REPLY, BY_REPLY_SAME, BY_REPLY_JOINTLY, BY_REPLY_NOT_ALONE, BY_REPLY_ALONE_UNKNOWN, NOT_BY_REPLY,
                  JOURNAL_ADVANCED, SCREEN_SAME_UNOPENED, SCREEN_SAME_OPENED, SCREEN_SAME_UNKNOWN, SCREEN_DIFFERENT,
                  SCREEN_UNKNOWN, UNKNOWN, NO_RECORD, ANSWERED_FIRST, SAME_SECOND, AT_ANSWER)
 
@@ -201,29 +213,36 @@ def live_door(origin: Any, attempt_type: Any, surface: Any) -> bool:
     return origin == LIVE_ORIGIN and attempt_type not in NOT_LIVE_ATTEMPT_TYPES and surface not in NOT_LIVE_SURFACES
 
 
-def attempt_class(payload: Mapping[str, Any] | None, *, exposed_at_answer: bool) -> tuple[str, tuple[str, ...]]:
+def help_taken(hints_used: Any, attempt_type: Any, worked_help: bool) -> bool:
+    """Whether the learner took help on the attempt, as submit's own decision reads it: a priming the learner chose is
+    never a lesson's, whatever the door recorded beside it."""
+
+    return int(hints_used or 0) > 0 or attempt_type == HINTED_ATTEMPT or bool(worked_help)
+
+
+def attempt_class(payload: Mapping[str, Any] | None, *, helped: bool) -> tuple[str, tuple[str, ...]]:
     """One primed live attempt's class and, when decided, the lessons named (pure).
 
-    Recorded routes: both must say ``decided`` (an answer primed by both needs both); either ``not_decided`` primes it
-    without the unopened replies whatever the other says; otherwise ``unknown``. With no route recorded: a door total
-    (``auto_primed_reveal_total``) or a delayed exposure recorded by this answer means a rule primed it before the
-    record began (or, for the delayed route, the learner primed it first: the stored facts don't say which), so it
-    cannot be attributed; with neither, no rule primed it, so the learner's own priming or help did. A missing payload
-    cannot be attributed either."""
+    Help taken comes first: the hints, a hinted attempt or worked help the attempt stores. Then the recorded routes:
+    both must say ``decided`` (an answer primed by both needs both); either ``not_decided`` primes it without the
+    unopened replies whatever the other says; otherwise ``unknown``. With no route recorded and no help stored, nothing
+    says what primed it: a rule before the record began (a door, or a generated check already ended whose exposure
+    primed the answer and could record nothing more), or the learner's own choice, which is stored nowhere. So it
+    cannot be attributed, as is an attempt whose payload is missing or unreadable (``payload`` None)."""
 
+    if helped:
+        return "help", ()
     if payload is None:
         return "before_record", ()
     routes = [key for key in (LP.DOOR_KEY, LP.DELAYED_KEY) if key in payload]
-    if routes:
-        facts = [LP.PrimingFact.from_payload(payload.get(key)) for key in routes]
-        if any(fact is not None and fact.outcome == LP.NOT_DECIDED for fact in facts):
-            return "not_decided", ()
-        if any(fact is None or fact.outcome != LP.DECIDED for fact in facts):
-            return "unknown", ()
-        return "decided", tuple(sorted({lesson for fact in facts if fact is not None for lesson in fact.lessons}))
-    if isinstance(payload.get("auto_primed_reveal_total"), (int, float)) or exposed_at_answer:
+    if not routes:
         return "before_record", ()
-    return "help_or_choice", ()
+    facts = [LP.PrimingFact.from_payload(payload.get(key)) for key in routes]
+    if any(fact is not None and fact.outcome == LP.NOT_DECIDED for fact in facts):
+        return "not_decided", ()
+    if any(fact is None or fact.outcome != LP.DECIDED for fact in facts):
+        return "unknown", ()
+    return "decided", tuple(sorted({lesson for fact in facts if fact is not None for lesson in fact.lessons}))
 
 
 # =====================================================================================================================
@@ -305,19 +324,22 @@ def branch_without_unopened(name: str, ids: Sequence[str], overflow: int, rows: 
 
 def exposure_class(facts: Mapping[str, Any], rows: Rows, openings: Openings) -> str:
     """An end the worker, a door or the serving build recorded (pure): the deciding branch without the unopened rows,
-    then whether it decided alone (the record's ``decided_alone``; when false, each branch that also held asked the same
-    question, so a branch held only through the same replies is told from one that held without them)."""
+    then whether it decided alone, from the record's ``decided_alone``. When that is false, each branch that also held
+    is asked the same question: one that holds without unopened replies would have ended it anyway; when none does,
+    the replies removed from each are compared (the same ones, or several that jointly account for every branch). A
+    later branch whose read failed, or branches never read, could have ended it on their own: whether it was alone
+    is then unknown, never a confident class."""
 
     at = facts.get("at")
     deciding = facts.get("deciding_branch")
     if not at or deciding not in (*_REVEAL_BRANCHES, "retaught"):
         return f"{UNKNOWN}:{UNREADABLE}"
 
-    def ask(name: str) -> str:
+    def ask(name: str) -> tuple[str, frozenset[str]]:
         return branch_without_unopened(name, [str(v) for v in facts.get(name) or ()],
-                                       int(facts.get(f"{name}_overflow") or 0), rows, openings, at)[0]
+                                       int(facts.get(f"{name}_overflow") or 0), rows, openings, at)
 
-    decided = ask(str(deciding))
+    decided, removed = ask(str(deciding))
     if decided == HOLDS:
         return NOT_BY_REPLY
     if decided != GONE:
@@ -327,39 +349,110 @@ def exposure_class(facts: Mapping[str, Any], rows: Rows, openings: Openings) -> 
         return BY_REPLY
     if alone is not False:
         return BY_REPLY_ALONE_UNKNOWN
-    others = [ask(str(name)) for name in facts.get("also_held") or ()]
-    if any(other == HOLDS for other in others):
+    held = [str(name) for name in facts.get("also_held") or ()]
+    others = [ask(name) for name in held]
+    if any(status == HOLDS for status, _ids in others):
         return BY_REPLY_NOT_ALONE
-    if others and all(other == GONE for other in others):
-        return BY_REPLY_OTHERS_SAME
-    return BY_REPLY_ALONE_UNKNOWN
+    if facts.get("later_failed") or facts.get("later_branches") != "read":
+        return BY_REPLY_ALONE_UNKNOWN
+    if not others or any(status != GONE for status, _ids in others):
+        return BY_REPLY_ALONE_UNKNOWN
+    if "retaught" in (deciding, *held) or any(ids != removed for _status, ids in others):
+        return BY_REPLY_JOINTLY
+    return BY_REPLY_SAME
 
 
 @dataclass(frozen=True)
+class Span:
+    """What a range of a lesson's turns holds: how many displays and other turns, and the displays' earliest and latest
+    stamps (``None`` when a display's stamp cannot be read)."""
+
+    displays: int = 0
+    others: int = 0
+    earliest: str | None = None
+    latest: str | None = None
+    unreadable: int = 0
+
+
 class Turns:
-    """A lesson's turns, by seq: ``(seq, display, created_at)``."""
+    """A lesson's turns read once, sorted by seq, so that what any range of them holds is a search, not a scan.
 
-    rows: Sequence[tuple[int, bool, str]] = ()
+    Whether every display in a range was saved after the lesson was last opened needs only its earliest and latest
+    display: "not opened" holds for a stamp when it is after the opening and within the instant asked, both monotone in
+    the stamp, so the earliest settles the first and the latest the second. The earliest and latest over any range of
+    displays come from two sparse tables (each display's stamp at every power-of-two span), and the counts from prefix
+    sums."""
 
-    def between(self, after: Any, through: Any) -> list[tuple[int, bool, str]]:
+    def __init__(self, rows: Iterable[tuple[int, bool, str]] = (), cost: Counter | None = None) -> None:
+        ordered = sorted(rows, key=lambda row: row[0])
+        self._seqs = [row[0] for row in ordered]
+        self._others = [0]
+        for row in ordered:
+            self._others.append(self._others[-1] + (0 if row[1] else 1))
+        displays = [(row[0], LR.instant(row[2]), row[2]) for row in ordered if row[1]]
+        self._display_seqs = [row[0] for row in displays]
+        self._unreadable = [0]
+        for row in displays:
+            self._unreadable.append(self._unreadable[-1] + (1 if row[1] is None else 0))
+        readable = [(row[1], row[2]) if row[1] is not None else None for row in displays]
+        self._low, self._high = [readable], [readable]
+        width = 1
+        while width * 2 <= len(readable):
+            low, high = self._low[-1], self._high[-1]
+            self._low.append([self._pick(low[i], low[i + width], min) for i in range(len(low) - width)])
+            self._high.append([self._pick(high[i], high[i + width], max) for i in range(len(high) - width)])
+            if cost is not None:
+                cost["turn_tables"] += 2 * (len(low) - width)
+            width *= 2
+
+    @staticmethod
+    def _pick(a: Any, b: Any, choose: Any) -> Any:
+        if a is None or b is None:
+            return a if b is None else b
+        return choose(a, b, key=lambda entry: entry[0])
+
+    def span(self, after: Any, through: Any, cost: Counter | None = None) -> Span:
+        """The turns with ``after < seq <= through`` (an open side when not a number)."""
+
+        if cost is not None:
+            cost["turn_spans"] += 1
         low = int(after) if isinstance(after, (int, float)) else None
         high = int(through) if isinstance(through, (int, float)) else None
-        return [row for row in self.rows if (low is None or row[0] > low) and (high is None or row[0] <= high)]
+        first = 0 if low is None else bisect.bisect_right(self._seqs, low)
+        last = len(self._seqs) if high is None else bisect.bisect_right(self._seqs, high)
+        d_first = 0 if low is None else bisect.bisect_right(self._display_seqs, low)
+        d_last = len(self._display_seqs) if high is None else bisect.bisect_right(self._display_seqs, high)
+        if last <= first:
+            return Span()
+        displays = max(0, d_last - d_first)
+        out = Span(displays=displays, others=(self._others[last] - self._others[first]),
+                   unreadable=self._unreadable[d_last] - self._unreadable[d_first] if displays else 0)
+        if not displays:
+            return out
+        level = displays.bit_length() - 1
+        width = 1 << level
+        earliest = self._pick(self._low[level][d_first], self._low[level][d_last - width], min)
+        latest = self._pick(self._high[level][d_first], self._high[level][d_last - width], max)
+        return replace(out, earliest=None if earliest is None else earliest[1],
+                       latest=None if latest is None else latest[1])
 
 
-def _displays_unopened(turns: list[tuple[int, bool, str]], opening: LR.Opening, at: Any) -> str | None:
-    """``unopened`` when every display among ``turns`` was saved after the lesson was last opened as of ``at``,
-    ``opened`` when one was not, ``None`` when there is no display, ``not_judged`` when nothing can be said."""
+def _displays_unopened(span: Span, opening: LR.Opening, at: Any) -> str | None:
+    """``unopened`` when every display in ``span`` was saved after the lesson was last opened as of ``at``, ``opened``
+    when one was not (or its stamp cannot be read, which is never called unopened), ``None`` when there is no display,
+    ``not_judged`` when nothing can be said."""
 
-    displays = [row for row in turns if row[1]]
-    if not displays:
+    if not span.displays:
         return None
     if not opening.judged:
         return NOT_JUDGED
-    return "unopened" if all(opening.unopened(row[2], at) for row in displays) else "opened"
+    if span.unreadable or span.earliest is None or span.latest is None:
+        return "opened"
+    return "unopened" if opening.unopened(span.earliest, at) and opening.unopened(span.latest, at) else "opened"
 
 
-def publication_class(facts: Mapping[str, Any], turns: Turns, opening: LR.Opening, at: Any) -> str:
+def publication_class(facts: Mapping[str, Any], turns: Turns, opening: LR.Opening, at: Any,
+                      cost: Counter | None = None) -> str:
     """A claimed check never published because its lesson's journal moved (pure). Any turn moves it, so a reply decided
     it alone only when every turn after the claim was a display not opened; bookkeeping turns beside it would have
     ended it anyway."""
@@ -368,20 +461,21 @@ def publication_class(facts: Mapping[str, Any], turns: Turns, opening: LR.Openin
     if causes == [CE.JOURNAL_ADVANCED]:
         return JOURNAL_ADVANCED
     claimed, latest = facts.get("claimed_turn"), facts.get("latest_turn")
-    if causes != [CE.LESSON_REPLY] or claimed is None or latest is None:
+    if causes != [CE.LESSON_REPLY] or claimed is None or latest is None or not at:
         return f"{UNKNOWN}:{UNREADABLE}"
-    after = turns.between(claimed, latest)
-    seen = _displays_unopened(after, opening, at)
+    span = turns.span(claimed, latest, cost)
+    seen = _displays_unopened(span, opening, at)
     if seen is None:
         return f"{UNKNOWN}:{UNREADABLE}"
     if seen == NOT_JUDGED:
         return f"{UNKNOWN}:{NOT_JUDGED}"
     if seen == "opened":
         return NOT_BY_REPLY
-    return BY_REPLY if all(row[1] for row in after) else BY_REPLY_NOT_ALONE
+    return BY_REPLY if not span.others else BY_REPLY_NOT_ALONE
 
 
-def screen_class(facts: Mapping[str, Any], turns: Turns, opening: LR.Opening, at: Any) -> str:
+def screen_class(facts: Mapping[str, Any], turns: Turns, opening: LR.Opening, at: Any,
+                 cost: Counter | None = None) -> str:
     """A question its screen refused (pure). ``same`` inputs as the latest pass mean only the lesson's text differed;
     whether that text, since the last pass, was opened is then asked of its displays. Never "ended by such a reply":
     the screen's refusal is not monotone in the lesson's text, and nothing records whether the new text alone did it."""
@@ -391,7 +485,9 @@ def screen_class(facts: Mapping[str, Any], turns: Turns, opening: LR.Opening, at
         return SCREEN_DIFFERENT
     if comparison != CE.INPUTS_SAME:
         return SCREEN_UNKNOWN
-    seen = _displays_unopened(turns.between(facts.get("last_passing_turn"), facts.get("turn_read")), opening, at)
+    if not at:
+        return SCREEN_SAME_UNKNOWN
+    seen = _displays_unopened(turns.span(facts.get("last_passing_turn"), facts.get("turn_read"), cost), opening, at)
     return {"unopened": SCREEN_SAME_UNOPENED, "opened": SCREEN_SAME_OPENED}.get(str(seen), SCREEN_SAME_UNKNOWN)
 
 
@@ -430,14 +526,45 @@ def _second(stamp: Any) -> str | None:
     return None if moment is None else moment.strftime("%Y-%m-%dT%H:%M:%S")
 
 
-def before_any_attempt(first_attempt: str | None, end: Any) -> str | None:
-    """``None`` when no attempt came on the check's item between its start and its end; ``answered_first`` when one
-    did; ``same_second`` when the first came in the end's own second (which came first cannot be told). ``first_attempt``:
-    the second of the earliest attempt after the start, up to the end's second."""
+def _next_second(second: str) -> str:
+    moment = LR.instant(second + "Z")
+    assert moment is not None
+    return (moment + timedelta(seconds=1)).strftime("%Y-%m-%dT%H:%M:%S")
 
-    if first_attempt is None:
+
+#: The first attempt on an item stamped in ``[from, before)``: compared as whole stamps so the item and stamp index
+#: (``practice_item_id, created_at, id``) answers it as a range; a bound is a whole second, which sorts before every
+#: stamp in that second however many fractional digits it carries.
+FIRST_ATTEMPT_SQL = ("SELECT created_at FROM practice_attempts WHERE practice_item_id = ? AND created_at >= ? "
+                     "AND created_at < ? ORDER BY created_at, id LIMIT 1")
+
+
+def answered_between(first: Any, start: Any, end: Any) -> str | None:
+    """Whether the check's item was answered while the check stood, from its start to its end's own write (pure):
+    ``answered_first`` when an answer came in a whole second strictly between them; ``same_second`` (unknown) when
+    the only answers share the start's or the end's second, since which came first cannot be told (the lifecycle
+    counts an answer from its check's start on: ``created_at >= ready_at``); ``None`` when none came. Without a
+    readable start, no answer at all before the end still settles it, and any answer leaves it unknown; without a
+    readable end, nothing does. ``first(from_second, before_second)``: the first answer's stamp in that range, or
+    None."""
+
+    start_second, end_second = _second(start), _second(end)
+    if end_second is None:
+        return f"{UNKNOWN}:{UNREADABLE}"
+    if start_second is None:
+        if first("", end_second) is not None:
+            return f"{UNKNOWN}:{UNREADABLE}"
+        return SAME_SECOND if first(end_second, _next_second(end_second)) is not None else None
+    if end_second < start_second:
         return None
-    return SAME_SECOND if first_attempt == _second(end) else ANSWERED_FIRST
+    after_start, after_end = _next_second(start_second), _next_second(end_second)
+    if after_start < end_second and first(after_start, end_second) is not None:
+        return ANSWERED_FIRST
+    if first(start_second, after_start) is not None:
+        return SAME_SECOND
+    if end_second != start_second and first(end_second, after_end) is not None:
+        return SAME_SECOND
+    return None
 
 
 # =====================================================================================================================
@@ -452,7 +579,8 @@ class End:
     key: tuple[str, ...]
     month: str
     kind: str                      # generated | cold_retry | certification
-    at: Any                        # the end's instant (the decision's, where stored)
+    at: Any                        # the decision's instant, for attribution; None when not stored
+    end_at: Any = None             # the end's own write: the boundary of "before any answer"
     item: str | None = None
     start: str | None = None
     lesson: str | None = None
@@ -486,14 +614,38 @@ def _by_ids(connection: Any, sql: str, ids: Iterable[str], cost: Counter) -> lis
     return out
 
 
-def _attempts(connection: Any, exposed_at_answer: set[str], cost: Counter) -> dict[str, dict[str, Any]]:
-    months: dict[str, dict[str, Any]] = {}
+def _payload(text: Any) -> dict[str, Any] | None:
+    """An attempt's debug payload, or None when it is missing or cannot be read (nothing can be said of it)."""
+
+    if not text:
+        return None
+    try:
+        value = json.loads(text)
+    except (TypeError, ValueError):
+        return None
+    return value if isinstance(value, dict) else None
+
+
+def _worked_help(connection: Any, cost: Counter) -> set[str]:
+    from learnloop.hints.kinds import WORKED_LEVELS
+
+    levels = sorted(WORKED_LEVELS)
     rows = connection.execute(
-        "SELECT a.id, substr(a.created_at, 1, 7), a.evidence_origin, a.attempt_type, a.entry_surface, p.payload_json "
-        "FROM practice_attempts AS a LEFT JOIN attempt_debug_payloads AS p ON p.attempt_id = a.id "
+        f"SELECT DISTINCT attempt_id FROM help_assists WHERE attempt_id IS NOT NULL AND level IN "
+        f"({', '.join('?' for _ in levels)})", levels).fetchall()
+    cost["help_rows"] += len(rows)
+    return {str(row[0]) for row in rows}
+
+
+def _attempts(connection: Any, cost: Counter) -> dict[str, dict[str, Any]]:
+    months: dict[str, dict[str, Any]] = {}
+    worked = _worked_help(connection, cost)
+    rows = connection.execute(
+        "SELECT a.id, substr(a.created_at, 1, 7), a.evidence_origin, a.attempt_type, a.entry_surface, a.hints_used, "
+        "p.payload_json FROM practice_attempts AS a LEFT JOIN attempt_debug_payloads AS p ON p.attempt_id = a.id "
         "WHERE a.primed = 1 ORDER BY a.created_at, a.id").fetchall()
     seen: set[str] = set()
-    for attempt_id, month, origin, attempt_type, surface, payload_json in rows:
+    for attempt_id, month, origin, attempt_type, surface, hints_used, payload_json in rows:
         cost["attempts"] += 1
         if attempt_id in seen:
             continue
@@ -502,8 +654,8 @@ def _attempts(connection: Any, exposed_at_answer: set[str], cost: Counter) -> di
         if not live_door(origin, attempt_type, surface):
             entry["counts"]["not_live"] += 1
             continue
-        payload = None if payload_json is None else _loads(payload_json)
-        name, lessons = attempt_class(payload, exposed_at_answer=str(attempt_id) in exposed_at_answer)
+        name, lessons = attempt_class(_payload(payload_json),
+                                      helped=help_taken(hints_used, attempt_type, str(attempt_id) in worked))
         entry["counts"][name] += 1
         entry["lessons"] |= set(lessons)
     return months
@@ -539,8 +691,8 @@ def _ends(connection: Any, cost: Counter) -> tuple[list[End], Counter, list[Mapp
         key = (str(lesson), str(node), str(purpose))
         found = starts.get(key, {})
         record = records.get(str(event_id))
-        at = (record or {}).get("facts", {}).get("at") or created
-        ends.append(End(key=("check", *key), month=str(created)[:7], kind="generated", at=at,
+        ends.append(End(key=("check", *key), month=str(created)[:7], kind="generated",
+                        at=(record or {}).get("facts", {}).get("at"), end_at=created,
                         item=str(item) if item else None, start=found.get("ready") or found.get("committed"),
                         lesson=str(lesson), record=record, preset=None if record else NO_RECORD))
     answered: Counter = Counter()
@@ -573,7 +725,8 @@ def _cold_retries(connection: Any, cost: Counter) -> list[End]:
         elif detail.get("reason") != SE.COLD_CHECK_ANSWER_SHOWN:
             preset = f"{UNKNOWN}:{UNREADABLE}"
         ends.append(End(key=("task", str(task_id)), month=str(created)[:7], kind="cold_retry",
-                        at=decision.get("at") or created, item=decision.get("practice_item_id") or selected,
+                        at=decision.get("at"), end_at=created,
+                        item=decision.get("practice_item_id") or selected,
                         start=task_created, preset=preset,
                         ids=tuple(str(value) for value in detail.get("reveal_event_ids") or ())))
     return ends
@@ -581,35 +734,40 @@ def _cold_retries(connection: Any, cost: Counter) -> list[End]:
 
 def _certifications(connection: Any, records: list[Mapping[str, Any]], cost: Counter) -> list[End]:
     facts_of = [(record, record["facts"]) for record in records]
-    tasks = {str(row[0]): (row[1], row[2]) for row in _by_ids(
-        connection, "SELECT id, created_at, selected_item_id FROM followup_tasks WHERE id IN ({marks})",
+    # The probe's end is its task's expiry, written in the withdrawal's transaction (the record's own stamp is the
+    # wall clock at its write).
+    tasks = {str(row[0]): (row[1], row[2], row[3] if row[4] == "expired" else None) for row in _by_ids(
+        connection, "SELECT id, created_at, selected_item_id, updated_at, status FROM followup_tasks "
+        "WHERE id IN ({marks})",
         [str(facts["task"]) for _record, facts in facts_of if facts.get("task")], cost)}
     ends: list[End] = []
     for record, facts in facts_of:
         task = str(facts.get("task") or record["detail_id"] or record["id"])
-        created, item = tasks.get(task, (None, None))
-        at = facts.get("at") or record["created_at"]
+        created, item, expired = tasks.get(task, (None, None, None))
+        at = facts.get("at")
         preset = None
         if record["rule"] == SE.COLD_CHECK_PRACTISED_SINCE_SCHEDULED:
             preset = ANSWERED_FIRST
         elif record["rule"] != SE.COLD_CHECK_ANSWER_SHOWN:
             preset = f"{UNKNOWN}:{UNREADABLE}"
-        ends.append(End(key=("task", task), month=str(at)[:7], kind="certification", at=at, item=item,
+        ends.append(End(key=("task", task), month=str(at or expired or record["created_at"])[:7],
+                        kind="certification", at=at, end_at=expired, item=item,
                         start=created, record=record, preset=preset,
                         ids=tuple(str(value) for value in facts.get("reveal_events") or ()),
                         overflow=int(facts.get("reveal_events_overflow") or 0)))
     return ends
 
 
-def _first_attempt(connection: Any, end: End, cost: Counter) -> str | None:
-    start, until = _second(end.start), _second(end.at)
-    if not end.item or start is None or until is None:
-        return None
-    row = connection.execute(
-        "SELECT MIN(substr(created_at, 1, 19)) FROM practice_attempts WHERE practice_item_id = ? "
-        "AND substr(created_at, 1, 19) > ? AND substr(created_at, 1, 19) <= ?", (end.item, start, until)).fetchone()
-    cost["attempt_lookups"] += 1
-    return None if row is None or row[0] is None else str(row[0])
+def _answered(connection: Any, end: End, cost: Counter) -> str | None:
+    if not end.item:
+        return None  # a question never written or served has no answers
+
+    def first(since: str, before: str) -> str | None:
+        cost["attempt_lookups"] += 1
+        row = connection.execute(FIRST_ATTEMPT_SQL, (end.item, since, before)).fetchone()
+        return None if row is None else str(row[0])
+
+    return answered_between(first, end.start, end.end_at)
 
 
 def _named(end: End) -> tuple[set[str], set[str]]:
@@ -656,7 +814,7 @@ def _turns(connection: Any, lessons: set[str], cost: Counter) -> dict[str, Turns
                 (lesson,)):
             cost["turns"] += 1
             rows.append((int(seq), LR.is_display({"action": action, "validation": validation}), str(created)))
-        out[lesson] = Turns(tuple(rows))
+        out[lesson] = Turns(rows, cost)
     return out
 
 
@@ -665,13 +823,13 @@ def _lessons_named(rows: Rows) -> set[str]:
         lesson for lesson, _created in rows.checks.values()}
 
 
-def classify(end: End, *, first_attempt: str | None, rows: Rows, openings: Openings,
-             turns: Mapping[str, Turns]) -> str:
-    """An end's class (pure): what its own row decides; then "before any answer"; then its record."""
+def classify(end: End, *, answered: str | None, rows: Rows, openings: Openings,
+             turns: Mapping[str, Turns], cost: Counter | None = None) -> str:
+    """An end's class (pure): what its own row decides; then "before any answer" (``answered``, from
+    :func:`answered_between`); then its record, asked at the decision's instant."""
 
     if end.preset in (AT_ANSWER, ANSWERED_FIRST):
         return end.preset
-    answered = before_any_attempt(first_attempt, end.at)
     if answered is not None:
         return answered
     if end.preset is not None:
@@ -686,9 +844,9 @@ def classify(end: End, *, first_attempt: str | None, rows: Rows, openings: Openi
     lesson_turns = turns.get(end.lesson or "", Turns())
     opening = openings.at(end.lesson or "", end.at)
     if writer in _SCREEN_WRITERS:
-        return screen_class(facts, lesson_turns, opening, end.at)
+        return screen_class(facts, lesson_turns, opening, end.at, cost)
     if writer == CE.SERVING_BUILD and record.get("rule") == CE.LESSON_WENT_ON:
-        return publication_class(facts, lesson_turns, opening, end.at)
+        return publication_class(facts, lesson_turns, opening, end.at, cost)
     if writer in _EXPOSURE_WRITERS:
         return exposure_class(facts, rows, openings)
     return f"{UNKNOWN}:{UNREADABLE}"
@@ -717,8 +875,8 @@ def _check_months(connection: Any, cost: Counter) -> dict[str, dict[str, Any]]:
         entry = months.setdefault(end.month, {"counts": Counter(), "unknown": Counter(), "evidence": Counter()})
         if end.record is not None:
             entry["evidence"][str(end.record.get("evidence"))] += 1
-        first = None if end.preset in (AT_ANSWER, ANSWERED_FIRST) else _first_attempt(connection, end, cost)
-        name = classify(end, first_attempt=first, rows=rows, openings=openings, turns=turns)
+        while_standing = None if end.preset in (AT_ANSWER, ANSWERED_FIRST) else _answered(connection, end, cost)
+        name = classify(end, answered=while_standing, rows=rows, openings=openings, turns=turns, cost=cost)
         if name.startswith(UNKNOWN + ":"):
             entry["counts"][UNKNOWN] += 1
             entry["unknown"][name.split(":", 1)[1]] += 1
@@ -740,8 +898,11 @@ LIMITS = (
     "not show whether the reply was read or even loaded: a reply read in a finished lesson's review, on a device whose "
     "activity doesn't reach this library, or just before LearnLoop closed counts as not opened, and one left on screen "
     "unread counts as opened. A clock change during a session can misplace intervals. Lessons opened while the episode "
-    "log was off are not judged. Checks ended before their ends were recorded cannot be attributed. No acceptable rate "
-    "has been set."
+    "log was off are not judged. Checks ended before their ends were recorded cannot be attributed. Whether a reply "
+    "decided is asked again with today's rules: the stored ids fix which rows counted, not the rule that summed them, "
+    "so a later change to a rule can move an old count. Months are UTC months; an ended check is counted in the month "
+    "it was written, while the record's own queries group by the decision's instant, so the two can differ at a "
+    "month's turn. No acceptable rate has been set."
 )
 
 _UNKNOWN_WORDS = {NOT_JUDGED: "a lesson not judged", STAND_IN: "a verdict stood in for a row",
@@ -755,8 +916,9 @@ def _attempt_words(month: str, entry: Mapping[str, Any]) -> str:
     lessons = ", ".join(entry["lessons"]) or "none"
     return (f"lesson replies not opened, {month}: attempts: {c['decided']} counted as practice because of lesson "
             f"replies not opened before them (lessons: {lessons}), {c['not_decided']} primed for other reasons, "
-            f"{c['help_or_choice']} primed by help or by choice, {c['unknown']} unknown, {c['before_record']} from "
-            f"before this was recorded; {c['not_live']} primed outside your own practice (exams, imports, "
+            f"{c['help']} primed with help taken (hints or worked help), {c['unknown']} unknown, "
+            f"{c['before_record']} cannot be attributed (from before this was recorded, or primed by the learner's own "
+            f"choice, which nothing stores); {c['not_live']} primed outside your own practice (exams, imports, "
             "self-reports, a lesson's own checks, simulations) are not counted.")
 
 
@@ -764,8 +926,9 @@ def _check_words(entry: Mapping[str, Any]) -> str:
     c, unknown, evidence = entry["counts"], entry["unknown"], entry["evidence"]
     reasons = ", ".join(f"{_UNKNOWN_WORDS[reason]} {unknown[reason]}" for reason in UNKNOWN_REASONS if unknown[reason])
     return (f"Checks on your own ended before an answer: {c[BY_REPLY]} by such a reply alone, "
-            f"{c[BY_REPLY_OTHERS_SAME]} by such a reply that another of the rule's tests also caught (through the same "
-            f"replies), {c[BY_REPLY_NOT_ALONE]} by such a reply beside another cause that would have ended it, "
+            f"{c[BY_REPLY_SAME]} by such replies that also made another of the rule's tests hold (the same replies "
+            f"each time), {c[BY_REPLY_JOINTLY]} by such replies that between them made every test that held hold "
+            f"(not the same ones each time), {c[BY_REPLY_NOT_ALONE]} by such a reply beside another cause that would have ended it, "
             f"{c[BY_REPLY_ALONE_UNKNOWN]} by such a reply where whether it was alone is unknown, "
             f"{c[JOURNAL_ADVANCED]} by the lesson going on with nothing shown, {c[NOT_BY_REPLY]} by something else, "
             f"{c[UNKNOWN]} unknown" + (f" ({reasons})" if reasons else "") + "; "
@@ -774,8 +937,8 @@ def _check_words(entry: Mapping[str, Any]) -> str:
             f"{c[SCREEN_SAME_UNKNOWN]} where that can't be said, {c[SCREEN_DIFFERENT]} where other inputs had changed "
             f"too, {c[SCREEN_UNKNOWN]} that can't be compared with a pass; {c[NO_RECORD]} cannot be attributed (no "
             "record of what ended them: from before this was recorded, or the record failed); "
-            f"{c[ANSWERED_FIRST]} answered first and {c[SAME_SECOND]} answered in the same second as the end "
-            f"(unknown) are not counted; {c[AT_ANSWER]} ended at an answer are counted with the attempts; "
+            f"{c[ANSWERED_FIRST]} answered first and {c[SAME_SECOND]} answered in the same second as the check's "
+            f"start or end (unknown) are not counted; {c[AT_ANSWER]} ended at an answer are counted with the attempts; "
             "certification checks that expired without a record are not counted. Records: "
             f"{evidence['complete']} complete, {evidence['ids_overflowed']} with some rows only counted, "
             f"{evidence['unknown:pruned']} pruned, {evidence['unknown:errored']} with a failed read, "
@@ -789,12 +952,7 @@ def report(repository: Any, *, cost: Counter | None = None) -> dict[str, Any]:
 
     cost = Counter() if cost is None else cost
     with repository.connection() as connection:
-        exposed_at_answer = {str(row[0]) for row in connection.execute(
-            "SELECT json_extract(detail_json, '$.attempt_id') FROM lesson_delayed_checks "
-            "WHERE event = 'exposed' AND json_extract(detail_json, '$.at') = 'answer' "
-            "AND json_extract(detail_json, '$.attempt_id') IS NOT NULL")}
-        cost["events"] += len(exposed_at_answer)
-        attempts = _attempts(connection, exposed_at_answer, cost)
+        attempts = _attempts(connection, cost)
         checks = _check_months(connection, cost)
     empty_attempts = {"counts": Counter(), "lessons": set()}
     empty_checks = {"counts": Counter(), "unknown": Counter(), "evidence": Counter()}
@@ -816,8 +974,8 @@ def report(repository: Any, *, cost: Counter | None = None) -> dict[str, Any]:
 
 
 __all__ = [
-    "ATTEMPT_CLASSES", "CHECK_CLASSES", "ENDS_CTE", "EVIDENCE_CLASSES", "End", "GENERATED_ENDS", "LIMITS",
-    "Openings", "Rows", "Turns", "UNKNOWN_REASONS", "attempt_class", "before_any_attempt", "branch_without_unopened",
+    "ATTEMPT_CLASSES", "CHECK_CLASSES", "ENDS_CTE", "EVIDENCE_CLASSES", "End", "FIRST_ATTEMPT_SQL", "GENERATED_ENDS",
+    "LIMITS", "Openings", "Rows", "Span", "Turns", "help_taken", "UNKNOWN_REASONS", "answered_between", "attempt_class", "branch_without_unopened",
     "classify", "cold_lane_class", "exposure_class", "live_door", "publication_class", "report", "screen_class",
     "standing",
 ]

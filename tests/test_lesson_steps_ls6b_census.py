@@ -413,6 +413,8 @@ READERS: dict[str, tuple[str, str]] = {
         NOT_DECISION, "the report's counters of lesson replies not opened: counts, decides nothing"),
     "learnloop.teacher.lesson_reply_report:standing": (
         NOT_DECISION, "the report's counters of lesson replies not opened: counts, decides nothing"),
+    "learnloop.teacher.lesson_reply_report:_worked_help": (
+        NOT_DECISION, "the report's counters of lesson replies not opened: counts, decides nothing"),
     "learnloop.teacher.probes:record_answer": (OWN, "a lesson probe's independence and overlap row; its capture"),
     "learnloop.teacher.service:<module>": (LIVE, "lesson-side accounting, receipts, screens and briefs"),
     "learnloop.teacher.service:_delayed_screen": (LIVE, "lesson-side accounting, receipts, screens and briefs"),

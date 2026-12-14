@@ -36,13 +36,13 @@ from tests.lesson_replies_helpers import (
 
 GRADE = SelfGradeInput(criterion_points={"correctness": 4}, confidence=4)
 MONTH = iso(0)[:7]
-STAGE_RECORD = Path(__file__).resolve().parents[1] / "docs" / "reviews" / "lessons-ls6a-followup-check-ends.md"
+CHECK_END_QUERIES = Path(__file__).resolve().parents[1] / "docs" / "reviews" / "lessons-ls6a-followup-check-ends.md"
 
 
-def _answer(env, seconds, *, primed=False, submission=None, surface="desktop_practice", item=ITEM):
+def _answer(env, seconds, *, primed=False, submission=None, surface="desktop_practice", item=ITEM, hints=0):
     draft = AttemptDraft(practice_item_id=item, learner_answer_md="U, Sigma and V transpose.",
                          submission_id=submission or f"sub_{seconds}", primed=primed, entry_surface=surface,
-                         evidence_origin="human")
+                         evidence_origin="human", hints_used=hints)
     return complete_self_graded_attempt(env.vault, env.repository, draft, GRADE, clock=at(seconds)).attempt_id
 
 
@@ -51,14 +51,26 @@ def _month(env):
     return out, out["months"][MONTH]
 
 
-def _bare_attempt(repository, attempt_id, seconds, *, item=ITEM):
-    """An unprimed attempt row on ``item`` at ``seconds``, written straight to the table (nothing else runs)."""
+def _bare_attempt(repository, attempt_id, seconds, *, item=ITEM, stamp=None):
+    """An unprimed attempt row on ``item`` at ``seconds`` (or at ``stamp`` as written), straight to the table."""
 
     with repository.connection() as connection:
         connection.execute(
             "INSERT INTO practice_attempts(id, practice_item_id, learning_object_id, practice_mode, attempt_type, "
             "learner_answer_md, hints_used, created_at, session_id, primed) VALUES (?, ?, ?, 'short_answer', "
-            "'independent_attempt', 'my answer', 0, ?, 'sess_report', 0)", (attempt_id, item, LO, iso(seconds)))
+            "'independent_attempt', 'my answer', 0, ?, 'sess_report', 0)",
+            (attempt_id, item, LO, stamp or iso(seconds)))
+        connection.commit()
+
+
+def _strip_record(env, attempt_id, *, text=None):
+    """The attempt's payload as one written before the record began (or ``text`` verbatim)."""
+
+    payload = env.repository.attempt_debug_payload(attempt_id)
+    with env.repository.connection() as connection:
+        connection.execute("UPDATE attempt_debug_payloads SET payload_json = ? WHERE attempt_id = ?", (
+            text if text is not None else json.dumps({k: v for k, v in payload.items() if k not in LP.PAYLOAD_KEYS}),
+            attempt_id))
         connection.commit()
 
 
@@ -134,18 +146,17 @@ def test_recorded_not_decided_help_unknown_before_the_record_and_other_writers_a
     assert env.repository.attempt_debug_payload(not_decided)[LP.DOOR_KEY]["outcome"] == LP.NOT_DECIDED
     assert env.repository.attempt_debug_payload(unknown)[LP.DOOR_KEY]["outcome"] == LP.UNKNOWN
     # An attempt written before the record began: the door's total, and none of the record's keys.
-    payload = env.repository.attempt_debug_payload(before)
-    assert isinstance(payload["auto_primed_reveal_total"], float)
-    with env.repository.connection() as connection:
-        connection.execute("UPDATE attempt_debug_payloads SET payload_json = ? WHERE attempt_id = ?",
-                           (json.dumps({k: v for k, v in payload.items() if k not in LP.PAYLOAD_KEYS}), before))
-        connection.commit()
+    assert isinstance(env.repository.attempt_debug_payload(before)["auto_primed_reveal_total"], float)
+    _strip_record(env, before)
+    reveal(env.repository, 550, amount=0.5)
+    _answer(env, 600, hints=1)                                      # a hint taken: help, whatever the door recorded
     out, month = _month(env)
+    # The attempt the learner primed stores nothing that says so: it cannot be attributed, beside the one from before.
     assert {name: month["attempts"][name] for name in R.ATTEMPT_CLASSES} == {
-        "decided": 0, "not_decided": 1, "help_or_choice": 1, "unknown": 1, "before_record": 1, "not_live": 1}
+        "decided": 0, "not_decided": 1, "help": 1, "unknown": 1, "before_record": 2, "not_live": 1}
     words = out["lines"][0]
-    for phrase in ("0 counted as practice", "1 primed for other reasons", "1 primed by help or by choice",
-                   "1 unknown", "1 from before this was recorded", "1 primed outside your own practice"):
+    for phrase in ("0 counted as practice", "1 primed for other reasons", "1 primed with help taken", "1 unknown",
+                   "2 cannot be attributed", "1 primed outside your own practice"):
         assert phrase in words, phrase
 
 
@@ -266,7 +277,7 @@ def test_recorded_exposure_ends_are_classified_alone_not_alone_and_unknown_from_
     reveal(build.repository, 10, item=ITEM, amount=0.05, lesson_id="les_c")
     check = LD.checks(build.repository, item_id=ITEM)[("les_c", "n1", "retention")]
     assert publish_check(build.vault, build.repository, check, now=iso(100), clock=at(100), at_serve=False) is False
-    expected = [(alone, R.BY_REPLY), (opened, R.NOT_BY_REPLY), (same, R.BY_REPLY_OTHERS_SAME),
+    expected = [(alone, R.BY_REPLY), (opened, R.NOT_BY_REPLY), (same, R.BY_REPLY_SAME),
                 (beside, R.BY_REPLY_NOT_ALONE), (build, R.BY_REPLY_ALONE_UNKNOWN), (plain, R.UNKNOWN)]
     for env, name in expected:
         _out, month = _month(env)
@@ -377,7 +388,7 @@ def test_screen_refusals_are_classified_same_different_and_unknown_from_their_re
         assert month["checks"][name] == 1 and month["checks"][R.BY_REPLY] == 0, (name, month["checks"])
 
 
-def test_an_end_without_a_record_cannot_be_attributed_and_matches_the_stage_records_count(tmp_path):
+def test_an_end_without_a_record_cannot_be_attributed_and_matches_the_check_end_query(tmp_path):
     env = basic(tmp_path)
     lesson(env.repository, "les_d")
     exposed_event(env.repository, "les_d", item=SIBLING, seconds=150)
@@ -385,7 +396,7 @@ def test_an_end_without_a_record_cannot_be_attributed_and_matches_the_stage_reco
            detail={})
     _out, month = _month(env)
     assert month["checks"][R.NO_RECORD] == 2
-    queries = re.findall(r"```sql\n(.*?)```", STAGE_RECORD.read_text(encoding="utf-8"), flags=re.S)
+    queries = re.findall(r"```sql\n(.*?)```", CHECK_END_QUERIES.read_text(encoding="utf-8"), flags=re.S)
     with env.repository.connection() as connection:
         unrecorded = connection.execute(queries[-1]).fetchall()
     assert sum(row[3] for row in unrecorded) == month["checks"][R.NO_RECORD]
@@ -416,6 +427,138 @@ def test_recorded_evidence_classes_are_each_shown_and_unknown_ends_say_why(tmp_p
     assert {name: n for name, n in month["checks"]["records_by_evidence"].items() if n} == {
         "unknown:pruned": 1, "unknown:errored": 1, "unknown:missing": 1}
     assert "1 pruned, 1 with a failed read, 1 with no deciding evidence" in out["lines"][0]
+
+
+# -- what the stored facts can and cannot carry ------------------------------------------------------------------------
+
+
+def test_an_attempt_with_a_hint_is_help_even_when_the_door_recorded_a_lesson_reply_deciding_it(tmp_path):
+    env = basic(tmp_path)
+    lesson(env.repository, "les_a")
+    reveal(env.repository, 10, lesson_id="les_a", amount=0.4)
+    hinted = _answer(env, 100, hints=1)
+    # The door's rule still runs on a hinted draft (a hint below worked help does not prime) and records its fact.
+    assert env.repository.attempt_debug_payload(hinted)[LP.DOOR_KEY]["outcome"] == LP.DECIDED
+    _out, month = _month(env)
+    assert month["attempts"]["decided"] == 0 and month["attempts"]["help"] == 1
+
+
+def test_worked_help_stored_for_the_attempt_is_help(tmp_path):
+    env = basic(tmp_path)
+    attempt = _answer(env, 100, primed=True)
+    with env.repository.connection() as connection:
+        connection.execute(
+            "INSERT INTO help_assists(id, surface, assist_kind, practice_item_id, attempt_id, level, chooser, "
+            "shown, requested_at) VALUES ('ha_worked', 'practice', 'hint', ?, ?, 5, 'none', 1, ?)", (ITEM, attempt, iso(90)))
+        connection.commit()
+    assert _month(env)[1]["attempts"]["help"] == 1
+
+
+def test_no_route_on_an_answer_to_a_check_ended_earlier_or_an_unreadable_payload_cannot_be_attributed(tmp_path):
+    env = _ready(tmp_path)
+    reveal(env.repository, 10, item=SIBLING, amount=0.5)          # a sibling's answer ends the check by its topic
+    assert LD.record_exposures(env.repository, algorithm_version=TAG, clock=at(50)) == 1
+    answered = _answer(env, 100)
+    payload = env.repository.attempt_debug_payload(answered)
+    assert payload["primed"] is True and LP.DOOR_KEY not in payload
+    _strip_record(env, answered)                                   # as written before the record began
+    corrupt = _answer(env, 200, primed=True, item=SIBLING)
+    _strip_record(env, corrupt, text="{not json")
+    _out, month = _month(env)
+    assert month["attempts"]["before_record"] == 2 and month["attempts"]["help"] == 0
+
+
+def test_an_answer_between_the_decision_and_the_ends_write_was_answered_first(tmp_path):
+    env = _ready(tmp_path)
+    row = reveal(env.repository, 10, item=ITEM, amount=0.05, lesson_id="les_c")
+    observed = {"at": iso(50), "since": iso(0), "lesson_end": iso(50), "branches": [
+        {"name": "own_item", "holds": True, "rows": [(row, "tutor_answer", "lesson:les_c")], "total": None,
+         "verdicts": ()}], "later": [], "later_failed": []}
+    event_id = _event(env.repository, seconds=100)
+    record = CE.exposure_end(writer=CE.WORKER, rule=DC.ANSWER_SHOWN_SINCE, item_id=ITEM, lesson_id="les_c",
+                             node_id="n1", learning_object_id=LO, observed=observed)
+    assert CE.write(env.repository, replace(record, detail_id=event_id)) is not None
+    assert _month(env)[1]["checks"][R.BY_REPLY] == 1
+    _bare_attempt(env.repository, "att_between", 70)                # decided at 50, written at 100
+    _out, month = _month(env)
+    assert month["checks"][R.ANSWERED_FIRST] == 1 and month["checks"][R.BY_REPLY] == 0
+
+
+def test_an_answer_in_the_checks_start_second_or_its_ends_second_is_unknown_fraction_or_not(tmp_path):
+    stamps = {"start_whole": iso(0), "start_fraction": iso(0).replace("Z", ".750Z"),
+              "end_whole": iso(100), "end_fraction": iso(100).replace("Z", ".250Z"),
+              "inside_fraction": iso(40).replace("Z", ".5Z")}
+    for name, stamp in stamps.items():
+        env = _ready(tmp_path / name)
+        reveal(env.repository, 10, item=ITEM, amount=0.05, lesson_id="les_c")
+        assert LD.record_exposures(env.repository, algorithm_version=TAG, clock=at(100)) == 1
+        _bare_attempt(env.repository, f"att_{name}", 0, stamp=stamp)
+        checks = _month(env)[1]["checks"]
+        expected = R.ANSWERED_FIRST if name.startswith("inside") else R.SAME_SECOND
+        assert checks[expected] == 1 and checks[R.BY_REPLY] == 0, (name, checks)
+    before = _ready(tmp_path / "before_start")
+    reveal(before.repository, 10, item=ITEM, amount=0.05, lesson_id="les_c")
+    assert LD.record_exposures(before.repository, algorithm_version=TAG, clock=at(100)) == 1
+    _bare_attempt(before.repository, "att_before", 0, stamp=iso(-1).replace("Z", ".999Z"))
+    assert _month(before)[1]["checks"][R.BY_REPLY] == 1
+
+
+def test_a_missing_decision_instant_is_unknown_never_another_stamp(tmp_path):
+    from learnloop.diagnosis.remediation import withdraw_cold_measurement
+
+    retry = basic(tmp_path / "retry")
+    lesson(retry.repository, "les_a")
+    shown = reveal(retry.repository, 10, lesson_id="les_a", amount=1.0)
+    assert withdraw_cold_measurement(None, retry.repository, _cold_retry(retry), reason=SE.COLD_CHECK_ANSWER_SHOWN,
+                                     reveal_event_ids=[shown], decision=None, clock=at(100)) is not None
+    probe = basic(tmp_path / "probe")
+    lesson(probe.repository, "les_a")
+    task = str(probe.repository.create_followup_task(
+        kind="certification_cold_probe", case_kind="certification", case_ref="cert_1", learning_object_id=LO,
+        not_before=iso(-60), selected_item_id=ITEM, expires_at=iso(86400 * 9), clock=at(-120))["id"])
+    shown = reveal(probe.repository, 10, lesson_id="les_a", amount=1.0)
+    assert withdraw_cold_measurement(None, probe.repository, task, reason=SE.COLD_CHECK_ANSWER_SHOWN,
+                                     reveal_event_ids=[shown], decision=None, clock=at(100)) is not None
+    for env in (retry, probe):
+        checks = _month(env)[1]["checks"]
+        assert checks[R.UNKNOWN] == 1 and checks["unknown_by_reason"][R.UNREADABLE] == 1, checks
+        assert checks[R.BY_REPLY] == checks[R.NOT_BY_REPLY] == 0
+
+
+def _alone_false(env, *, later_failed=(), deciding_rows, topic_rows):
+    event_id = _event(env.repository, seconds=100)
+    observed = {"at": iso(100), "since": iso(0), "lesson_end": iso(100), "branches": [
+        {"name": "own_item", "holds": True, "rows": deciding_rows, "total": None, "verdicts": ()}],
+        "later": [{"name": "topic", "holds": True, "rows": topic_rows, "total": 0.5, "verdicts": ()}],
+        "later_failed": list(later_failed)}
+    record = CE.exposure_end(writer=CE.WORKER, rule=DC.ANSWER_SHOWN_SINCE, item_id=ITEM, lesson_id="les_c",
+                             node_id="n1", learning_object_id=LO, observed=observed)
+    assert record.facts["decided_alone"] is False
+    assert CE.write(env.repository, replace(record, detail_id=event_id)) is not None
+
+
+def test_a_later_branch_whose_read_failed_leaves_whether_it_was_alone_unknown(tmp_path):
+    env = _ready(tmp_path)
+    lesson(env.repository, "les_o")
+    row = reveal(env.repository, 10, item=ITEM, amount=0.5, lesson_id="les_o")
+    rows = [(row, "tutor_answer", "lesson:les_o")]
+    _alone_false(env, later_failed=["retaught"], deciding_rows=rows, topic_rows=rows)
+    checks = _month(env)[1]["checks"]
+    assert checks[R.BY_REPLY_ALONE_UNKNOWN] == 1 and checks[R.BY_REPLY_SAME] == checks[R.BY_REPLY_JOINTLY] == 0
+
+
+def test_different_unopened_replies_behind_each_branch_account_for_it_jointly_not_as_the_same_ones(tmp_path):
+    env = _ready(tmp_path)
+    lesson(env.repository, "les_o")
+    lesson(env.repository, "les_p")
+    own = reveal(env.repository, 10, item=ITEM, amount=0.05, lesson_id="les_o")
+    sibling = reveal(env.repository, 11, item=SIBLING, amount=0.4, lesson_id="les_p")
+    assert LD.record_exposures(env.repository, algorithm_version=TAG, clock=at(100)) == 1
+    [record] = _records(env)
+    assert record.facts["own_item"] == [own] and set(record.facts["topic"]) == {own, sibling}
+    assert record.facts["decided_alone"] is False
+    checks = _month(env)[1]["checks"]
+    assert checks[R.BY_REPLY_JOINTLY] == 1 and checks[R.BY_REPLY_SAME] == 0 and checks[R.BY_REPLY] == 0
 
 
 # -- the two lists, the words, the shared reads, the cost -------------------------------------------------------------
@@ -452,11 +595,11 @@ def test_the_words_state_the_proxys_limits_and_the_teacher_report_carries_them(t
     assert R.report(basic(tmp_path / "empty").repository) == {"months": {}, "lines": []}
 
 
-def test_the_stage_records_sql_opens_with_the_reports_shared_reads():
+def test_the_check_end_queries_open_with_the_reports_shared_reads():
     def flat(text):
         return " ".join(text.split())
 
-    queries = re.findall(r"```sql\n(.*?)```", STAGE_RECORD.read_text(encoding="utf-8"), flags=re.S)
+    queries = re.findall(r"```sql\n(.*?)```", CHECK_END_QUERIES.read_text(encoding="utf-8"), flags=re.S)
     assert len(queries) == 7
     for query in queries[:-1]:
         assert flat(query).startswith(flat(R.ENDS_CTE)), query
@@ -479,67 +622,97 @@ def test_opened_through_for_many_instants_is_the_definitions_answer():
 
 
 def _scaled(tmp_path, n):
-    """``n`` primed attempts and ``n`` ended checks over the same three lessons, two items and their rows."""
+    """``n`` answers on the check's item (all before its checks began), ``n`` exposure ends and ``n`` screen ends on
+    that item, and ``n`` turns in one lesson, each screen end's range one turn of them."""
 
-    env = _ready(tmp_path, closed_at=None)
-    lessons = ("les_c", "les_p", "les_q")
-    for lesson_id in lessons[1:]:
-        lesson(env.repository, lesson_id)
-    for lesson_id in lessons:
-        interval(env.repository, lesson_id, 0, 5)
-        interval(env.repository, lesson_id, 1, 3)
-    rows = [reveal(env.repository, 10 + i, item=ITEM, amount=0.05, lesson_id=lessons[i % 3]) for i in range(3)]
-    template = _answer(env, 50, item=SIBLING, primed=True)
+    env = _ready(tmp_path)
+    interval(env.repository, "les_c", 0, 5)
+    rows = [reveal(env.repository, 10 + i, item=ITEM, amount=0.05, lesson_id="les_c") for i in range(3)]
     with env.repository.connection() as connection:
-        columns = [row[1] for row in connection.execute("PRAGMA table_info(practice_attempts)")]
-        fresh = ("id", "created_at", "submission_id", "plan_presentation_id")
-        picks = ", ".join("?" if column in fresh else column for column in columns)
-        for i in range(1, n):
-            values = {"id": f"att_scaled_{i}", "created_at": iso(50 + i), "submission_id": f"sub_scaled_{i}",
-                      "plan_presentation_id": None}
-            connection.execute(f"INSERT INTO practice_attempts({', '.join(columns)}) SELECT {picks} "
-                               "FROM practice_attempts WHERE id = ?",
-                               [*(values[column] for column in columns if column in fresh), template])
-            connection.execute("INSERT INTO attempt_debug_payloads(attempt_id, payload_json, algorithm_version, "
-                               "created_at) SELECT ?, payload_json, algorithm_version, created_at FROM "
-                               "attempt_debug_payloads WHERE attempt_id = ?", (f"att_scaled_{i}", template))
+        for i in range(n):
+            connection.execute(
+                "INSERT INTO practice_attempts(id, practice_item_id, learning_object_id, practice_mode, attempt_type, "
+                "learner_answer_md, hints_used, created_at, session_id, primed) VALUES (?, ?, ?, 'short_answer', "
+                "'independent_attempt', 'my answer', 0, ?, 'sess_report', 0)",
+                (f"att_scaled_{i}", ITEM, LO, iso(-10 - i)))
         connection.commit()
+    with env.repository.atomic():
+        connection = env.repository.connection()
+        for i in range(n):
+            store.append_turn(connection, lesson_id="les_c", actor="teacher", action="teacher_turn", validation="ok",
+                              refs=None, payload=None, created_at=iso(20 + i / 10))
     observed = {"at": iso(100), "since": iso(0), "lesson_end": iso(100), "branches": [
-        {"name": "own_item", "holds": True, "rows": [(row, "tutor_answer", f"lesson:{lessons[i]}")
-                                                      for i, row in enumerate(rows)], "total": None, "verdicts": ()}],
-        "later": [], "later_failed": []}
+        {"name": "own_item", "holds": True, "rows": [(row, "tutor_answer", "lesson:les_c") for row in rows],
+         "total": None, "verdicts": ()}], "later": [], "later_failed": []}
+    fingerprint = {"version": "screen_inputs_v1", "digest": "sha256:aa", "source": "journal"}
     for i in range(n):
-        node = f"m{i}"
-        lesson_id = lessons[i % 3]
-        _event(env.repository, event="committed", reason=None, seconds=0, node=node, lesson_id=lesson_id,
-               detail={})
-        event_id = _event(env.repository, seconds=100, node=node, lesson_id=lesson_id)
-        record = CE.exposure_end(writer=CE.WORKER, rule=DC.ANSWER_SHOWN_SINCE, item_id=ITEM, lesson_id=lesson_id,
-                                 node_id=node, learning_object_id=LO, observed=observed)
-        assert CE.write(env.repository, replace(record, detail_id=event_id)) is not None
+        for node, record in ((f"m{i}", lambda node: CE.exposure_end(
+                writer=CE.WORKER, rule=DC.ANSWER_SHOWN_SINCE, item_id=ITEM, lesson_id="les_c", node_id=node,
+                learning_object_id=LO, observed=observed)),
+                             (f"s{i}", lambda node, i=i: CE.screen_end(
+                writer=CE.SCREEN_AT_SERVE, gate="answer_shown", item_id=ITEM, lesson_id="les_c", node_id=node,
+                learning_object_id=LO, receipt={"inputs": fingerprint}, turn_read=i + 1, last_passing_turn=i,
+                last_passing_inputs=fingerprint))):
+            _event(env.repository, event="committed", reason=None, seconds=0, node=node, detail={})
+            event_id = _event(env.repository, seconds=100, node=node,
+                              reason="answer_shown" if node.startswith("s") else DC.ANSWER_SHOWN_SINCE)
+            built = record(node)
+            built = replace(built, detail_id=event_id, facts={**built.facts, "at": iso(100)})
+            assert CE.write(env.repository, built) is not None
     return env
 
 
-def test_statements_and_folded_rows_grow_linearly_with_events(tmp_path):
+def test_the_reports_work_grows_with_ends_answers_and_turns_never_with_their_products(tmp_path):
     def measure(n):
         env = _scaled(tmp_path / str(n), n)
         statements: list[str] = []
+        steps = Counter()
 
         class Traced:
             def connection(self):
                 connection = sqlite3.connect(env.paths.sqlite_path)
                 connection.row_factory = sqlite3.Row
                 connection.set_trace_callback(statements.append)
+                # SQLite's own work, in virtual-machine steps: a lookup that scans the item's answers shows here.
+                connection.set_progress_handler(lambda: steps.update(["vm"]) and 0, 100)
                 return closing(connection)
 
         cost: Counter = Counter()
-        out = R.report(Traced(), cost=cost)
-        month = out["months"][MONTH]
-        assert month["attempts"]["help_or_choice"] == n and month["checks"][R.BY_REPLY] == n
-        return len(statements), sum(cost.values())
+        month = R.report(Traced(), cost=cost)["months"][MONTH]
+        assert month["checks"][R.BY_REPLY] == n and month["checks"][R.SCREEN_SAME_UNOPENED] == n
+        assert month["checks"][R.ANSWERED_FIRST] == 0
+        return {"statements": len(statements), "vm_steps": steps["vm"], "folded": sum(cost.values())}
 
-    small, large = measure(10), measure(200)
-    # Linear: what each further event costs at 200 is no more than what each cost on average at 10 (fixed reads
-    # included); a cost of events times rows would make the marginal cost grow with the fixture.
-    for at_small, at_large in zip(small, large, strict=True):
-        assert (at_large - at_small) / 190 <= at_small / 10, (small, large)
+    small, large = measure(50), measure(200)
+    # Four times the ends, answers and turns: linear work grows about fourfold (n log n a little more); work that
+    # grows with ends times answers or ends times turns grows sixteenfold.
+    for name in small:
+        assert large[name] < 8 * small[name], (name, small, large)
+
+
+def test_the_answer_lookup_is_an_index_range_on_the_item_and_its_stamps(tmp_path):
+    env = basic(tmp_path)
+    with env.repository.connection() as connection:
+        plan = " ".join(str(row[-1]) for row in connection.execute(
+            "EXPLAIN QUERY PLAN " + R.FIRST_ATTEMPT_SQL, (ITEM, iso(0)[:19], iso(1)[:19])))
+    assert "SEARCH practice_attempts USING COVERING INDEX idx_practice_attempts_item_created" in plan, plan
+    assert "practice_item_id=? AND created_at>? AND created_at<?" in plan, plan
+
+
+def test_a_turn_range_is_answered_from_its_extremes_exactly():
+    rng = random.Random(11)
+    opening_moments = [None, 5, 15, 25]
+    for _case in range(300):
+        rows = [(seq, rng.random() < 0.7, iso(rng.uniform(0, 30))) for seq in rng.sample(range(1, 60), 20)]
+        turns = R.Turns(rows)
+        after, through = sorted(rng.sample(range(0, 61), 2))
+        inside = [row for row in rows if after < row[0] <= through]
+        span = turns.span(after, through)
+        assert (span.displays, span.others) == (sum(r[1] for r in inside), sum(not r[1] for r in inside))
+        for moment in opening_moments:
+            opening = LR.Opening(judged=True, opened_through=None if moment is None else LR.instant(ms(moment)))
+            asked = iso(rng.uniform(0, 40))
+            displays = [row for row in inside if row[1]]
+            expected = None if not displays else (
+                "unopened" if all(opening.unopened(row[2], asked) for row in displays) else "opened")
+            assert R._displays_unopened(span, opening, asked) == expected
