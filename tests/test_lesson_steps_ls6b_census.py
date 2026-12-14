@@ -405,6 +405,14 @@ READERS: dict[str, tuple[str, str]] = {
     "learnloop.teacher.delayed_generated:_write": (LIFECYCLE, "a generated check's screen event"),
     "learnloop.teacher.delayed_generated:exposure_of": (LIVE, "lesson-side accounting, receipts, screens and briefs"),
     "learnloop.teacher.displays:screen_inputs": (LIVE, "lesson-side accounting, receipts, screens and briefs"),
+    "learnloop.teacher.lesson_reply_report:_certifications": (
+        NOT_DECISION, "the report's counters of lesson replies not opened: counts, decides nothing"),
+    "learnloop.teacher.lesson_reply_report:_rows": (
+        NOT_DECISION, "the report's counters of lesson replies not opened: counts, decides nothing"),
+    "learnloop.teacher.lesson_reply_report:branch_without_unopened": (
+        NOT_DECISION, "the report's counters of lesson replies not opened: counts, decides nothing"),
+    "learnloop.teacher.lesson_reply_report:standing": (
+        NOT_DECISION, "the report's counters of lesson replies not opened: counts, decides nothing"),
     "learnloop.teacher.probes:record_answer": (OWN, "a lesson probe's independence and overlap row; its capture"),
     "learnloop.teacher.service:<module>": (LIVE, "lesson-side accounting, receipts, screens and briefs"),
     "learnloop.teacher.service:_delayed_screen": (LIVE, "lesson-side accounting, receipts, screens and briefs"),

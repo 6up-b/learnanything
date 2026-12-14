@@ -18,8 +18,9 @@ its posterior sd from the seeded prior through every update of the trace
 ``lesson_weight_trace`` holds, so an earlier doctrine's or model's posterior stays
 in view); the lessons (opened, closed by reason, active and elapsed minutes apart
 with the intervals missing, delayed checks); the episodes; the probe and placement
-forecasts scored, natural and randomized outcomes apart and labelled; and the
-coverage of the episode log's fields (:func:`lesson_report`).
+forecasts scored, natural and randomized outcomes apart and labelled; the
+coverage of the episode log's fields; what became of the cold submissions; and what lesson replies the learner had
+not opened made count as practice and which checks on your own they ended (:func:`lesson_report`).
 """
 
 from __future__ import annotations
@@ -315,13 +316,16 @@ def lesson_report(vault: Any, repository: Any, *, today: str | None = None) -> d
         forecasts, forecast_lines = _forecasts_part(vault, connection, day)
     episode_part, episode_lines = _episodes_part(episodes)
     coverage, coverage_lines = _coverage_part(episodes)
-    # What became of the cold submissions, per month, and the exposure from lesson replies the learner had not opened.
-    from learnloop.teacher import cold_report
+    # What became of the cold submissions, per month; beside them, what lesson replies the learner had not opened made
+    # count as practice and which checks on your own they ended (two counters, never summed).
+    from learnloop.teacher import cold_report, lesson_reply_report
 
     cold = cold_report.report(repository)
+    unopened = lesson_reply_report.report(repository)
     return {"lessons": lessons, "episodes": episode_part, "forecasts": forecasts, "coverage": coverage,
-            "cold_submissions": cold["months"],
-            "lines": [*lesson_lines, *episode_lines, *forecast_lines, *coverage_lines, *cold["lines"]]}
+            "cold_submissions": cold["months"], "lesson_replies_not_opened": unopened["months"],
+            "lines": [*lesson_lines, *episode_lines, *forecast_lines, *coverage_lines, *cold["lines"],
+                      *unopened["lines"]]}
 
 
 __all__ = ["COVERAGE_FIELDS", "lesson_report", "report"]

@@ -7,7 +7,7 @@ the refusals at application, the resends refused, and the unresolved; across dis
 provenance committed after admission; the decision changed by it), each naming the lessons whose rows (a reveal row of
 the lesson, or another lesson's check) they were. Apart: submissions refused before grading on a lesson's row (a row
 the refusal named). These count what happened; no acceptable rate is set. Attribution to replies the learner had not
-opened needs its own design and is not counted here.
+opened is counted beside these, from facts recorded when each decision was taken (``teacher.lesson_reply_report``).
 """
 
 from __future__ import annotations
