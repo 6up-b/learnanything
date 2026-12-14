@@ -130,6 +130,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/scheduling/slate_record|learnloop.scheduling.slate_record]] — imports `DecisionRecord`, `current_trace`, `is_code`; statically calls `DecisionRecord`, `current_trace`, `is_code`
 - [[Reference/Modules/learnloop/source_retrieval/deliverable_path|learnloop.source_retrieval.deliverable_path]] — imports `module`; statically calls `DecisionRecord`, `current_trace`, `is_code`, `where`
 - [[Reference/Modules/learnloop/teacher/compaction|learnloop.teacher.compaction]] — imports `module`; statically calls `DecisionRecord`, `ref`, `write`
+- [[Reference/Modules/learnloop/teacher/lesson_reply_report|learnloop.teacher.lesson_reply_report]] — imports `MAX_ALTERNATIVES`
 - [[Reference/Modules/learnloop/why/reader|learnloop.why.reader]] — imports `module`; statically calls `is_code`, `read`, `read_children`, `read_kind`, `read_naming`, `where`
 - [[Reference/Modules/learnloop/why/reconstructed|learnloop.why.reconstructed]] — imports `module`; statically calls `cap_alternatives`, `is_code`
 - [[Reference/Modules/learnloop_sidecar/background_jobs|learnloop_sidecar.background_jobs]] — imports `module`; statically calls `current_trace`, `trace_scope`
@@ -157,7 +158,7 @@ Use this module in context through:
 - [[Initialize a Vault]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/ai/execution|learnloop.ai.execution]], [[Reference/Modules/learnloop/attempts/check_end_records|learnloop.attempts.check_end_records]], [[Reference/Modules/learnloop/attempts/delayed_check_exposure|learnloop.attempts.delayed_check_exposure]], [[Reference/Modules/learnloop/attempts/grade_records|learnloop.attempts.grade_records]], [[Reference/Modules/learnloop/cli/app|learnloop.cli.app]] and 34 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/ai/execution|learnloop.ai.execution]], [[Reference/Modules/learnloop/attempts/check_end_records|learnloop.attempts.check_end_records]], [[Reference/Modules/learnloop/attempts/delayed_check_exposure|learnloop.attempts.delayed_check_exposure]], [[Reference/Modules/learnloop/attempts/grade_records|learnloop.attempts.grade_records]], [[Reference/Modules/learnloop/cli/app|learnloop.cli.app]] and 35 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -222,6 +223,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_ingest_decision_records.py](../../../../../tests/test_ingest_decision_records.py) — direct import
   - `test_a_build_waiting_for_a_look_says_why_each_item_waits`
   - `test_the_scope_record_names_withheld_built_and_reserved_chapters`
+- [tests/test_lesson_reply_report.py](../../../../../tests/test_lesson_reply_report.py) — direct import
+  - `test_recorded_evidence_classes_are_each_shown_and_unknown_ends_say_why`
 - [tests/test_objective_decision_record.py](../../../../../tests/test_objective_decision_record.py) — direct import
   - `test_the_cores_record_is_the_one_the_container_derived`
 - [tests/test_probe_records.py](../../../../../tests/test_probe_records.py) — direct import

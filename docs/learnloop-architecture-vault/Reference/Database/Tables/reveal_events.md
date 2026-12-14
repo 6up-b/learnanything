@@ -112,6 +112,7 @@ Database triggers:
 - `src/learnloop/router_objective/question_state.py`
 - `src/learnloop/serve_eligibility.py`
 - `src/learnloop/substrate/intervention_outcomes.py`
+- `src/learnloop/teacher/lesson_reply_report.py`
 - `src/learnloop/teacher/service.py`
 - `src/learnloop_sidecar/handlers/figures.py`
 - `src/learnloop_sidecar/lesson_reply_line.py`

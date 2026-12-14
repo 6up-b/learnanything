@@ -213,6 +213,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_refusal_on_a_reply_the_learner_had_opened_keeps_todays_words`
   - `test_another_lessons_unopened_check_on_the_topic_decides_a_retaught_exposure`
   - `test_rows_arriving_during_grading_never_change_what_the_door_recorded`
+- [tests/test_lesson_reply_report.py](../../../../../../../tests/test_lesson_reply_report.py) — direct import
+  - `test_re_teaching_by_another_lessons_unopened_check_is_attributed_from_its_check_ids`
 - [tests/test_lesson_steps_ls1.py](../../../../../../../tests/test_lesson_steps_ls1.py) — direct import
   - `test_ls1_3_a_close_by_another_process_during_the_recap_is_not_closed_twice`
   - `test_ls1_3_a_partial_receipt_committed_during_the_recap_is_not_committed_again`

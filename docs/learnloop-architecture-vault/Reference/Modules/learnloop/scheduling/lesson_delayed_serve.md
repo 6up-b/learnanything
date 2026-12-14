@@ -137,6 +137,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_check_end_records.py](../../../../../../tests/test_check_end_records.py) — direct import
   - `test_a_claimed_check_whose_journal_moved_names_a_reply_only_when_one_was_displayed`
   - `test_the_rule_codes_the_classes_read_are_the_writers_own`
+- [tests/test_lesson_reply_report.py](../../../../../../tests/test_lesson_reply_report.py) — direct import
+  - `test_recorded_exposure_ends_are_classified_alone_not_alone_and_unknown_from_their_records`
 - [tests/test_lesson_steps_ls6a_drain.py](../../../../../../tests/test_lesson_steps_ls6a_drain.py) — direct import
   - `test_a_failing_file_write_leaves_the_check_claimed_and_the_step_goes_on`
 - [tests/test_teacher_te6_publication.py](../../../../../../tests/test_teacher_te6_publication.py) — direct import

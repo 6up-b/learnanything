@@ -678,6 +678,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_resend_refused_at_its_door_keeps_the_doors_words`
   - `test_replay_carries_the_recorded_priming_facts_verbatim`
   - `test_the_delayed_record_reads_at_the_instant_the_decision_read`
+- [tests/test_lesson_reply_report.py](../../../../../../tests/test_lesson_reply_report.py) — direct import
 - [tests/test_lesson_steps_ls5.py](../../../../../../tests/test_lesson_steps_ls5.py) — direct import
   - `test_ls5_7_an_answer_is_graded_and_applied_against_the_item_as_it_was_when_grading_began`
 - [tests/test_lesson_steps_ls6a_census.py](../../../../../../tests/test_lesson_steps_ls6a_census.py) — direct import

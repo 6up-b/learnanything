@@ -47,19 +47,19 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/teacher/report.py](../../../../../../src/learnloop/teacher/report.py) |
-| Source lines | 327 |
+| Source lines | 331 |
 | Owning package | [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
 
 ## Public API
 
-- `report(vault: Any, repository: Any, *, today: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/report.py), line 44)
-- `lesson_report(vault: Any, repository: Any, *, today: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/report.py), line 302) — The episode log's report lines, read-only: lessons (opened, closed by reason, active and elapsed minutes apart with the intervals missing, delayed checks committed, due, answered and their results), episodes (by kind; probes generated, refused, retired and answered; detours by r…
+- `report(vault: Any, repository: Any, *, today: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/report.py), line 45)
+- `lesson_report(vault: Any, repository: Any, *, today: str | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/report.py), line 303) — The episode log's report lines, read-only: lessons (opened, closed by reason, active and elapsed minutes apart with the intervals missing, delayed checks committed, due, answered and their results), episodes (by kind; probes generated, refused, retired and answered; detours by r…
 
 ### Module constants
 
-- `COVERAGE_FIELDS` ([src/learnloop/teacher/report.py](../../../../../../src/learnloop/teacher/report.py), line 108)
+- `COVERAGE_FIELDS` ([src/learnloop/teacher/report.py](../../../../../../src/learnloop/teacher/report.py), line 109)
 
 ### Explicit exports
 
@@ -71,14 +71,14 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 
 ## Internal implementation anchors
 
-- `_posterior_sd(state: LW.WeightState, index: int) -> float` ([source](../../../../../../src/learnloop/teacher/report.py), line 36)
-- `_scores(pairs: list[tuple[float, float]]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/report.py), line 124)
-- `_score_words(scores: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/teacher/report.py), line 134)
-- `_has(connection: Any, name: str) -> bool` ([source](../../../../../../src/learnloop/teacher/report.py), line 141)
-- `_lessons_part(vault: Any, repository: Any, connection: Any, today: str) -> tuple[dict[str, Any], list[str]]` ([source](../../../../../../src/learnloop/teacher/report.py), line 146)
-- `_episodes_part(episodes: list[dict[str, Any]]) -> tuple[dict[str, Any], list[str]]` ([source](../../../../../../src/learnloop/teacher/report.py), line 203)
-- `_coverage_part(episodes: list[dict[str, Any]]) -> tuple[dict[str, Any], list[str]]` ([source](../../../../../../src/learnloop/teacher/report.py), line 237)
-- `_forecasts_part(vault: Any, connection: Any, today: str) -> tuple[dict[str, Any], list[str]]` ([source](../../../../../../src/learnloop/teacher/report.py), line 249) — ``lesson_probe_correct`` against the probes' grades; ``lesson_node_held`` against natural outcomes (the first qualifying cold outcome: self-selected) and, apart, against the router's randomized checks (each with its ``r``).
+- `_posterior_sd(state: LW.WeightState, index: int) -> float` ([source](../../../../../../src/learnloop/teacher/report.py), line 37)
+- `_scores(pairs: list[tuple[float, float]]) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/report.py), line 125)
+- `_score_words(scores: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/teacher/report.py), line 135)
+- `_has(connection: Any, name: str) -> bool` ([source](../../../../../../src/learnloop/teacher/report.py), line 142)
+- `_lessons_part(vault: Any, repository: Any, connection: Any, today: str) -> tuple[dict[str, Any], list[str]]` ([source](../../../../../../src/learnloop/teacher/report.py), line 147)
+- `_episodes_part(episodes: list[dict[str, Any]]) -> tuple[dict[str, Any], list[str]]` ([source](../../../../../../src/learnloop/teacher/report.py), line 204)
+- `_coverage_part(episodes: list[dict[str, Any]]) -> tuple[dict[str, Any], list[str]]` ([source](../../../../../../src/learnloop/teacher/report.py), line 238)
+- `_forecasts_part(vault: Any, connection: Any, today: str) -> tuple[dict[str, Any], list[str]]` ([source](../../../../../../src/learnloop/teacher/report.py), line 250) — ``lesson_probe_correct`` against the probes' grades; ``lesson_node_held`` against natural outcomes (the first qualifying cold outcome: self-selected) and, apart, against the router's randomized checks (each with its ``r``).
 
 ## Who imports or calls it
 
@@ -98,6 +98,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/scheduling/forecast_receipts|learnloop.scheduling.forecast_receipts]] — imports `LESSON_NODE_HELD`
 - [[Reference/Modules/learnloop/teacher/cold_report|learnloop.teacher.cold_report]] — imports `module`; calls `report`
 - [[Reference/Modules/learnloop/teacher/episodes|learnloop.teacher.episodes]] — imports `module`; calls `lesson_minutes`
+- [[Reference/Modules/learnloop/teacher/lesson_reply_report|learnloop.teacher.lesson_reply_report]] — imports `module`; calls `report`
 
 ### Platform and third-party dependencies
 
@@ -117,6 +118,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 
 ## Tests that define behavior
 
+- [tests/test_lesson_reply_report.py](../../../../../../tests/test_lesson_reply_report.py) — direct import
+  - `test_the_words_state_the_proxys_limits_and_the_teacher_report_carries_them`
 - [tests/test_lesson_steps_ls6a_measurement.py](../../../../../../tests/test_lesson_steps_ls6a_measurement.py) — direct import
   - `test_the_teacher_report_carries_the_counters`
 - [tests/test_teacher_te1_weight.py](../../../../../../tests/test_teacher_te1_weight.py) — direct import

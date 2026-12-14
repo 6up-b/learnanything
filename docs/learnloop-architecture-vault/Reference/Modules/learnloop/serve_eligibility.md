@@ -283,6 +283,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - [[Reference/Modules/learnloop/substrate/intervention_outcomes|learnloop.substrate.intervention_outcomes]] — imports `Knowledge`, `NO_VERDICTS`, `answer_shown`, `is_attributable`, `through`, `verdict_stream_row`; statically calls `answer_shown`, `is_attributable`, `through`, `verdict_stream_row`
 - [[Reference/Modules/learnloop/teacher/delayed|learnloop.teacher.delayed]] — imports `AUTO_PRIME_REVEAL_THRESHOLD`
 - [[Reference/Modules/learnloop/teacher/delayed_generated|learnloop.teacher.delayed_generated]] — imports `AUTO_PRIME_REVEAL_THRESHOLD`
+- [[Reference/Modules/learnloop/teacher/lesson_reply_report|learnloop.teacher.lesson_reply_report]] — imports `module`; statically calls `EligibilityInputs`, `answer_shown`, `submit_exposure`
 - [[Reference/Modules/learnloop/teacher/probes|learnloop.teacher.probes]] — imports `repository_knowledge`; statically calls `repository_knowledge`
 - [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] — imports `AUTO_PRIME_REVEAL_THRESHOLD`
 - [[Reference/Modules/learnloop_sidecar/deferral_view|learnloop_sidecar.deferral_view]] — imports `ServingDraft`, `cold_check_due_now`, `draft_on`; statically calls `cold_check_due_now`, `draft_on`
@@ -312,7 +313,7 @@ Use this module in context through:
 - [[Initialize a Vault]]
 - [[Start a Learning Cycle]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/serve_inputs|learnloop.adaptive_difficulty.serve_inputs]], [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]], [[Reference/Modules/learnloop/attempts/cold_outcomes|learnloop.attempts.cold_outcomes]], [[Reference/Modules/learnloop/attempts/coldness_receipt|learnloop.attempts.coldness_receipt]], [[Reference/Modules/learnloop/attempts/delayed_check_exposure|learnloop.attempts.delayed_check_exposure]] and 40 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/adaptive_difficulty/serve_inputs|learnloop.adaptive_difficulty.serve_inputs]], [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]], [[Reference/Modules/learnloop/attempts/cold_outcomes|learnloop.attempts.cold_outcomes]], [[Reference/Modules/learnloop/attempts/coldness_receipt|learnloop.attempts.coldness_receipt]], [[Reference/Modules/learnloop/attempts/delayed_check_exposure|learnloop.attempts.delayed_check_exposure]] and 41 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -354,6 +355,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_re_read_words_the_check_once_banner_for_its_answer_now_both_ways`
   - `test_the_readings_verdicts_include_the_after_close_branchs`
   - `test_the_shared_wording_goes_both_ways_and_leaves_other_sentences_alone`
+- [tests/test_lesson_reply_report.py](../../../../../tests/test_lesson_reply_report.py) — direct import
+  - `test_a_cold_retry_withdrawn_on_unopened_replies_before_any_attempt_is_counted_once_and_one_attempted_first_is_not`
 - [tests/test_not_right_now_refuses_a_deadline_check.py](../../../../../tests/test_not_right_now_refuses_a_deadline_check.py) — direct import
   - `test_a_check_not_yet_due_is_not_listed_as_held_back_by_its_drafts_own_key_display`
   - `test_a_frozen_self_grades_own_disclosure_is_judged_by_the_deferral_as_submit_judges_it`

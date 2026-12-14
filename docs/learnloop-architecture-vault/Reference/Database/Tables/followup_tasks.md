@@ -131,6 +131,7 @@ Indexes and uniqueness:
 - `src/learnloop/recognition/ledger.py`
 - `src/learnloop/scheduling/intent/followup_gate.py`
 - `src/learnloop/teacher/cold_report.py`
+- `src/learnloop/teacher/lesson_reply_report.py`
 - `src/learnloop_sidecar/handlers/sessions.py`
 
 ### Direct SQL writers

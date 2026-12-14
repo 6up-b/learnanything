@@ -110,6 +110,7 @@ None found by exact static reference scan.
 - `src/learnloop/db/stores/lessons.py`
 - `src/learnloop/evsi_calibration/forecast_report.py`
 - `src/learnloop/learner/lesson_weight.py`
+- `src/learnloop/teacher/lesson_reply_report.py`
 
 ### Direct SQL writers
 

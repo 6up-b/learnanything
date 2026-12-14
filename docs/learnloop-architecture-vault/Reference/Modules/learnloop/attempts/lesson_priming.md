@@ -140,6 +140,7 @@ The authoritative system-level explanation remains in [[Learning System]]; this 
 - [[Reference/Modules/learnloop/attempts/cold_outcomes|learnloop.attempts.cold_outcomes]] — imports `refusal_decided`; statically calls `refusal_decided`
 - [[Reference/Modules/learnloop/attempts/delayed_check_exposure|learnloop.attempts.delayed_check_exposure]] — imports `module`; statically calls `PrimingFact`, `evaluate_quietly`, `lessons_in`, `unopened_rows`, `with_delayed`
 - [[Reference/Modules/learnloop/attempts/reveal_decisions|learnloop.attempts.reveal_decisions]] — imports `module`; statically calls `payload_facts`, `replayed_facts`
+- [[Reference/Modules/learnloop/teacher/lesson_reply_report|learnloop.teacher.lesson_reply_report]] — imports `module`; statically calls `lessons_in`, `unopened_rows`
 - [[Reference/Modules/learnloop_sidecar/handlers/serializers|learnloop_sidecar.handlers.serializers]] — imports `recorded_lesson_reply_primed`; statically calls `recorded_lesson_reply_primed`
 - [[Reference/Modules/learnloop_sidecar/lesson_reply_line|learnloop_sidecar.lesson_reply_line]] — imports `module`; statically calls `sufficient_alone`
 
@@ -162,7 +163,7 @@ Use this module in context through:
 - [[Process Model Output]]
 - [[Inspect Persistent State]]
 
-Static participation evidence comes from [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]], [[Reference/Modules/learnloop/attempts/cold_outcomes|learnloop.attempts.cold_outcomes]], [[Reference/Modules/learnloop/attempts/delayed_check_exposure|learnloop.attempts.delayed_check_exposure]], [[Reference/Modules/learnloop/attempts/reveal_decisions|learnloop.attempts.reveal_decisions]], [[Reference/Modules/learnloop_sidecar/handlers/serializers|learnloop_sidecar.handlers.serializers]] and 1 more.
+Static participation evidence comes from [[Reference/Modules/learnloop/attempts/attempts|learnloop.attempts.attempts]], [[Reference/Modules/learnloop/attempts/cold_outcomes|learnloop.attempts.cold_outcomes]], [[Reference/Modules/learnloop/attempts/delayed_check_exposure|learnloop.attempts.delayed_check_exposure]], [[Reference/Modules/learnloop/attempts/reveal_decisions|learnloop.attempts.reveal_decisions]], [[Reference/Modules/learnloop/teacher/lesson_reply_report|learnloop.teacher.lesson_reply_report]] and 2 more.
 
 The workflow notes own end-to-end sequencing; this reference owns only the module-level source map, contracts, and change surface.
 
@@ -191,6 +192,10 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_counterfactual_keeps_a_separately_sufficient_verdict_and_routine_coverage`
   - `test_the_delayed_record_reads_at_the_instant_the_decision_read`
   - `test_the_door_records_the_counted_ids_and_the_application_keeps_them_when_the_door_primed`
+- [tests/test_lesson_reply_report.py](../../../../../../tests/test_lesson_reply_report.py) — direct import
+  - `test_a_check_and_its_later_primed_answer_appear_in_both_lists_and_the_words_say_not_to_add_them`
+  - `test_an_attempt_recorded_decided_is_counted_once_however_many_lessons_and_rows`
+  - `test_recorded_not_decided_help_unknown_before_the_record_and_other_writers_are_each_shown_with_their_count`
 
 ## Modification guidance
 

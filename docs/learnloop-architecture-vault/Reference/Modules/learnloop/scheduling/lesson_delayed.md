@@ -205,6 +205,12 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_refused_screen_record_leaves_the_screens_end_committed`
   - `test_a_screen_at_serve_records_its_turns_and_the_same_inputs_as_its_last_pass`
   - `test_a_screen_at_the_close_records_its_gate_and_its_inputs_from_the_close`
+- [tests/test_lesson_reply_report.py](../../../../../../tests/test_lesson_reply_report.py) — direct import
+  - `test_a_check_and_its_later_primed_answer_appear_in_both_lists_and_the_words_say_not_to_add_them`
+  - `test_an_attempt_in_the_same_second_as_the_end_makes_it_unknown`
+  - `test_re_teaching_by_another_lessons_unopened_check_is_attributed_from_its_check_ids`
+  - `test_recorded_exposure_ends_are_classified_alone_not_alone_and_unknown_from_their_records`
+  - `test_the_words_state_the_proxys_limits_and_the_teacher_report_carries_them`
 - [tests/test_lesson_steps_ls6a_drain.py](../../../../../../tests/test_lesson_steps_ls6a_drain.py) — direct import
   - `test_a_check_its_screen_rejects_is_recorded_exposed_and_the_step_goes_on`
   - `test_a_check_whose_lesson_moved_after_its_screen_is_screened_again_before_publication`

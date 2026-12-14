@@ -326,6 +326,7 @@ Database triggers:
 - `src/learnloop/teacher/brief.py`
 - `src/learnloop/teacher/cold_report.py`
 - `src/learnloop/teacher/diagnosed_sources.py`
+- `src/learnloop/teacher/lesson_reply_report.py`
 - `src/learnloop/teacher/report.py`
 - `src/learnloop/teacher/service.py`
 - `src/learnloop/why/outcomes_now.py`

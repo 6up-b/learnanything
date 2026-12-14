@@ -103,6 +103,7 @@ None found by exact static reference scan.
 - `src/learnloop/figures/records.py`
 - `src/learnloop/scheduling/router_forecasts.py`
 - `src/learnloop/teacher/compaction.py`
+- `src/learnloop/teacher/lesson_reply_report.py`
 
 ### Direct SQL writers
 

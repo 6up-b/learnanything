@@ -112,6 +112,7 @@ Database triggers:
 - `src/learnloop/field/signals.py`
 - `src/learnloop/serve_eligibility.py`
 - `src/learnloop/substrate/intervention_outcomes.py`
+- `src/learnloop/teacher/lesson_reply_report.py`
 
 ### Direct SQL writers
 
@@ -131,6 +132,7 @@ None found by exact static reference scan.
 - `tests/reveal_feedback_helpers.py`
 - `tests/reveal_verdicts_migration_helpers.py`
 - `tests/test_architecture.py`
+- `tests/test_lesson_reply_report.py`
 - `tests/test_lesson_steps_ls6b_census.py`
 - `tests/test_lesson_steps_ls6b_order.py`
 - `tests/test_reveal_feedback.py`

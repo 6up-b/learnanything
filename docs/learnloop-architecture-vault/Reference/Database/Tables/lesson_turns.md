@@ -96,6 +96,7 @@ None found by exact static reference scan.
 - `src/learnloop/teacher/delayed_drain.py`
 - `src/learnloop/teacher/delayed_generated.py`
 - `src/learnloop/teacher/diagnosed_sources.py`
+- `src/learnloop/teacher/lesson_reply_report.py`
 - `src/learnloop/teacher/open_lessons.py`
 - `src/learnloop/teacher/summaries.py`
 

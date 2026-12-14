@@ -110,6 +110,7 @@ Database triggers:
 - `src/learnloop/db/stores/attempts.py`
 - `src/learnloop/diagnosis/forecast_receipts.py`
 - `src/learnloop/evsi_calibration/forecast_report.py`
+- `src/learnloop/teacher/lesson_reply_report.py`
 - `src/learnloop_sidecar/handlers/sessions.py`
 
 ### Direct SQL writers

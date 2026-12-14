@@ -92,6 +92,7 @@ Indexes and uniqueness:
 - `src/learnloop/field/outcomes.py`
 - `src/learnloop/learner/lesson_weight.py`
 - `src/learnloop/ops/doctor.py`
+- `src/learnloop/teacher/lesson_reply_report.py`
 
 ### Direct SQL writers
 
@@ -134,6 +135,7 @@ Indexes and uniqueness:
 - `tests/test_facet_outcome_view.py`
 - `tests/test_lesson_outcome_assessed.py`
 - `tests/test_lesson_reply_priming.py`
+- `tests/test_lesson_reply_report.py`
 - `tests/test_lesson_weight_facts.py`
 - `tests/test_lesson_weight_facts_integration.py`
 - `tests/test_replay_keeps_diagnosis_ids.py`
@@ -145,7 +147,6 @@ Indexes and uniqueness:
 - `tests/test_causal_attribution_p2.py`
 - `tests/test_causal_factor_deferral.py`
 - `tests/test_causal_p2_acceptance.py`
-- `tests/test_causal_repair_mapping_p2.py`
 
 Always include `tests/test_migrations.py` and `tests/test_table_roles.py` when changing its schema or role. DERIVED-table changes also require `tests/test_rebuild_orchestrator.py` and `tests/test_shadow_rebuild.py`.
 

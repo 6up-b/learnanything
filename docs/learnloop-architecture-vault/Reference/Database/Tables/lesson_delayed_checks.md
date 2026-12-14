@@ -105,6 +105,7 @@ None found by exact static reference scan.
 - `src/learnloop/db/stores/lesson_delayed_sealed.py`
 - `src/learnloop/db/stores/lessons.py`
 - `src/learnloop/teacher/cold_report.py`
+- `src/learnloop/teacher/lesson_reply_report.py`
 
 ### Direct SQL writers
 
@@ -121,6 +122,7 @@ None found by exact static reference scan.
 
 - `tests/teacher_te6_migration_helpers.py`
 - `tests/test_check_end_records.py`
+- `tests/test_lesson_reply_report.py`
 - `tests/test_lesson_steps_ls6a_drain.py`
 - `tests/test_teacher_te6_delayed_evidence.py`
 - `tests/test_teacher_te6_delayed_generated.py`

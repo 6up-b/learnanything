@@ -164,6 +164,8 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_the_reading_leaves_out_the_rows_it_is_given_and_lists_every_holding_branch`
   - `test_the_readings_first_holding_branch_equals_topic_exposures_reason`
   - `test_the_readings_verdicts_include_the_after_close_branchs`
+- [tests/test_lesson_reply_report.py](../../../../../../tests/test_lesson_reply_report.py) — direct import
+  - `test_recorded_evidence_classes_are_each_shown_and_unknown_ends_say_why`
 - [tests/test_lesson_steps_ls6a_edges.py](../../../../../../tests/test_lesson_steps_ls6a_edges.py) — direct import
   - `test_a_terminal_exposure_keeps_its_event_and_the_rows_that_caused_it`
   - `test_another_lessons_check_on_the_learning_object_is_the_re_teaching_it_names`

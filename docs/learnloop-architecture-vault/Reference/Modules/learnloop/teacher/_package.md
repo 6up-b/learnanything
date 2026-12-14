@@ -28,6 +28,7 @@ source_paths:
   - "src/learnloop/teacher/intake.py"
   - "src/learnloop/teacher/inventory.py"
   - "src/learnloop/teacher/legacy_turns.py"
+  - "src/learnloop/teacher/lesson_reply_report.py"
   - "src/learnloop/teacher/notes.py"
   - "src/learnloop/teacher/open_lessons.py"
   - "src/learnloop/teacher/paid_work.py"
@@ -98,11 +99,12 @@ For system intent, use [[Architecture Overview]].
 | [[Reference/Modules/learnloop/teacher/intake|learnloop.teacher.intake]] | [[Reference/Modules/learnloop/teacher/intake#^module-purpose|purpose]] | `ACTIVE` | 2 | 6 |
 | [[Reference/Modules/learnloop/teacher/inventory|learnloop.teacher.inventory]] | [[Reference/Modules/learnloop/teacher/inventory#^module-purpose|purpose]] | `ACTIVE` | 7 | 1 |
 | [[Reference/Modules/learnloop/teacher/legacy_turns|learnloop.teacher.legacy_turns]] | [[Reference/Modules/learnloop/teacher/legacy_turns#^module-purpose|purpose]] | `ACTIVE` | 1 | 0 |
+| [[Reference/Modules/learnloop/teacher/lesson_reply_report|learnloop.teacher.lesson_reply_report]] | [[Reference/Modules/learnloop/teacher/lesson_reply_report#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
 | [[Reference/Modules/learnloop/teacher/notes|learnloop.teacher.notes]] | [[Reference/Modules/learnloop/teacher/notes#^module-purpose|purpose]] | `ACTIVE` | 2 | 1 |
 | [[Reference/Modules/learnloop/teacher/open_lessons|learnloop.teacher.open_lessons]] | [[Reference/Modules/learnloop/teacher/open_lessons#^module-purpose|purpose]] | `ACTIVE` | 3 | 8 |
 | [[Reference/Modules/learnloop/teacher/paid_work|learnloop.teacher.paid_work]] | [[Reference/Modules/learnloop/teacher/paid_work#^module-purpose|purpose]] | `ACTIVE` | 2 | 1 |
 | [[Reference/Modules/learnloop/teacher/probes|learnloop.teacher.probes]] | [[Reference/Modules/learnloop/teacher/probes#^module-purpose|purpose]] | `ACTIVE` | 6 | 15 |
-| [[Reference/Modules/learnloop/teacher/report|learnloop.teacher.report]] | [[Reference/Modules/learnloop/teacher/report#^module-purpose|purpose]] | `ACTIVE` | 1 | 4 |
+| [[Reference/Modules/learnloop/teacher/report|learnloop.teacher.report]] | [[Reference/Modules/learnloop/teacher/report#^module-purpose|purpose]] | `ACTIVE` | 1 | 5 |
 | [[Reference/Modules/learnloop/teacher/service|learnloop.teacher.service]] | [[Reference/Modules/learnloop/teacher/service#^module-purpose|purpose]] | `ACTIVE` | 4 | 88 |
 | [[Reference/Modules/learnloop/teacher/step_lock|learnloop.teacher.step_lock]] | [[Reference/Modules/learnloop/teacher/step_lock#^module-purpose|purpose]] | `ACTIVE` | 8 | 9 |
 | [[Reference/Modules/learnloop/teacher/summaries|learnloop.teacher.summaries]] | [[Reference/Modules/learnloop/teacher/summaries#^module-purpose|purpose]] | `ACTIVE` | 1 | 1 |
@@ -114,13 +116,13 @@ For system intent, use [[Architecture Overview]].
 
 ### This package imports
 
-- [[Reference/Modules/learnloop/_package|learnloop]] — 45 static module edges
+- [[Reference/Modules/learnloop/_package|learnloop]] — 47 static module edges
 - [[Reference/Modules/learnloop/db/stores/_package|learnloop.db.stores]] — 33 static module edges
-- [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] — 22 static module edges
+- [[Reference/Modules/learnloop/attempts/_package|learnloop.attempts]] — 24 static module edges
 - [[Reference/Modules/learnloop/ai/_package|learnloop.ai]] — 13 static module edges
 - [[Reference/Modules/learnloop/source_retrieval/_package|learnloop.source_retrieval]] — 13 static module edges
 - [[Reference/Modules/learnloop/vault/_package|learnloop.vault]] — 10 static module edges
-- [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 8 static module edges
+- [[Reference/Modules/learnloop/db/_package|learnloop.db]] — 9 static module edges
 - [[Reference/Modules/learnloop/scheduling/_package|learnloop.scheduling]] — 8 static module edges
 - [[Reference/Modules/learnloop/learner/_package|learnloop.learner]] — 6 static module edges
 - [[Reference/Modules/learnloop/tutor/_package|learnloop.tutor]] — 5 static module edges
@@ -128,11 +130,11 @@ For system intent, use [[Architecture Overview]].
 - [[Reference/Modules/learnloop/followup_serve/_package|learnloop.followup_serve]] — 4 static module edges
 - [[Reference/Modules/learnloop/content/authoring/_package|learnloop.content.authoring]] — 2 static module edges
 - [[Reference/Modules/learnloop/curriculum/_package|learnloop.curriculum]] — 2 static module edges
+- [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] — 2 static module edges
 - [[Reference/Modules/learnloop/ingest/_package|learnloop.ingest]] — 2 static module edges
 - [[Reference/Modules/learnloop/router_objective/_package|learnloop.router_objective]] — 2 static module edges
 - [[Reference/Modules/learnloop/adaptive_difficulty/_package|learnloop.adaptive_difficulty]] — 1 static module edge
 - [[Reference/Modules/learnloop/content/sources/_package|learnloop.content.sources]] — 1 static module edge
-- [[Reference/Modules/learnloop/diagnosis/_package|learnloop.diagnosis]] — 1 static module edge
 - [[Reference/Modules/learnloop/diagnosis/text_gaps/_package|learnloop.diagnosis.text_gaps]] — 1 static module edge
 - [[Reference/Modules/learnloop/evsi_calibration/_package|learnloop.evsi_calibration]] — 1 static module edge
 - [[Reference/Modules/learnloop/instructional/_package|learnloop.instructional]] — 1 static module edge
@@ -162,14 +164,14 @@ flowchart LR
     n_learnloop_db["learnloop.db"]
     n_learnloop_scheduling["learnloop.scheduling"]
     n_learnloop_sidecar_handlers["learnloop_sidecar.handlers"]
-    center -->|45| n_learnloop
+    center -->|47| n_learnloop
     center -->|33| n_learnloop_db_stores
-    center -->|22| n_learnloop_attempts
+    center -->|24| n_learnloop_attempts
     center -->|13| n_learnloop_ai
     center -->|13| n_learnloop_source_retrieval
     n_learnloop_followup_run -->|11| center
     center -->|10| n_learnloop_vault
-    center -->|8| n_learnloop_db
+    center -->|9| n_learnloop_db
     center -->|8| n_learnloop_scheduling
     n_learnloop_sidecar_handlers -->|8| center
 ```
