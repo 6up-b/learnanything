@@ -47,7 +47,7 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 | Fact | Value |
 |---|---|
 | Source | [src/learnloop/teacher/lesson_reply_report.py](../../../../../../src/learnloop/teacher/lesson_reply_report.py) |
-| Source lines | 981 |
+| Source lines | 990 |
 | Owning package | [[Reference/Modules/learnloop/teacher/_package|learnloop.teacher]] |
 | Architecture layer | `domain` |
 | Refactor status | `ACTIVE` |
@@ -74,10 +74,11 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `screen_class(facts: Mapping[str, Any], turns: Turns, opening: LR.Opening, at: Any, cost: Counter | None=None) -> str` ([source](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 477) — A question its screen refused (pure).
 - `standing(item: str, at: str, rows: Sequence[SE.RevealRow]) -> bool` ([source](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 494) — The cold lane's withdrawal for an answer shown: submit's exposure primes the item and no lapse of time clears it.
 - `cold_lane_class(item: str | None, at: Any, ids: Sequence[str], overflow: int, rows: Rows, openings: Openings) -> str` ([source](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 502) — A repair cold retry or a certification probe withdrawn because its answer was shown (pure): the decision's rows again, as submit's exposure reads them at the decision's instant, without the lesson rows not opened then.
-- `answered_between(first: Any, start: Any, end: Any) -> str | None` ([source](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 542) — Whether the check's item was answered while the check stood, from its start to its end's own write (pure): ``answered_first`` when an answer came in a whole second strictly between them; ``same_second`` (unknown) when the only answers share the start's or the end's second, since…
-- `class End` ([source](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 576) — One ended check, before attribution.
-- `classify(end: End, *, answered: str | None, rows: Rows, openings: Openings, turns: Mapping[str, Turns], cost: Counter | None=None) -> str` ([source](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 826) — An end's class (pure): what its own row decides; then "before any answer" (``answered``, from :func:`answered_between`); then its record, asked at the decision's instant.
-- `report(repository: Any, *, cost: Counter | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 949) — Both counters per month, and their lines.
+- `answer_lookup_sql() -> str` ([source](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 535) — The first attempt on an item that happened in ``[from, before)``.
+- `answered_between(first: Any, start: Any, end: Any) -> str | None` ([source](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 551) — Whether the check's item was answered while the check stood, from its start to its end's own write (pure): ``answered_first`` when an answer came in a whole second strictly between them; ``same_second`` (unknown) when the only answers share the start's or the end's second, since…
+- `class End` ([source](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 585) — One ended check, before attribution.
+- `classify(end: End, *, answered: str | None, rows: Rows, openings: Openings, turns: Mapping[str, Turns], cost: Counter | None=None) -> str` ([source](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 835) — An end's class (pure): what its own row decides; then "before any answer" (``answered``, from :func:`answered_between`); then its record, asked at the decision's instant.
+- `report(repository: Any, *, cost: Counter | None=None) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 958) — Both counters per month, and their lines.
 
 ### Module constants
 
@@ -116,9 +117,8 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_REVEAL_BRANCHES` ([src/learnloop/teacher/lesson_reply_report.py](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 135)
 - `_SCREEN_WRITERS` ([src/learnloop/teacher/lesson_reply_report.py](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 136)
 - `_EXPOSURE_WRITERS` ([src/learnloop/teacher/lesson_reply_report.py](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 137)
-- `FIRST_ATTEMPT_SQL` ([src/learnloop/teacher/lesson_reply_report.py](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 538)
-- `LIMITS` ([src/learnloop/teacher/lesson_reply_report.py](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 896)
-- `_UNKNOWN_WORDS` ([src/learnloop/teacher/lesson_reply_report.py](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 908)
+- `LIMITS` ([src/learnloop/teacher/lesson_reply_report.py](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 905)
+- `_UNKNOWN_WORDS` ([src/learnloop/teacher/lesson_reply_report.py](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 917)
 
 ### Explicit exports
 
@@ -129,21 +129,21 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `ENDS_CTE`
 - `EVIDENCE_CLASSES`
 - `End`
-- `FIRST_ATTEMPT_SQL`
 - `GENERATED_ENDS`
 - `LIMITS`
 - `Openings`
 - `Rows`
 - `Span`
 - `Turns`
-- `help_taken`
 - `UNKNOWN_REASONS`
+- `answer_lookup_sql`
 - `answered_between`
 - `attempt_class`
 - `branch_without_unopened`
 - `classify`
 - `cold_lane_class`
 - `exposure_class`
+- `help_taken`
 - `live_door`
 - `publication_class`
 - `report`
@@ -156,24 +156,24 @@ The authoritative system-level explanation remains in [[Architecture Overview]];
 - `_displays_unopened(span: Span, opening: LR.Opening, at: Any) -> str | None` ([source](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 440) — ``unopened`` when every display in ``span`` was saved after the lesson was last opened as of ``at``, ``opened`` when one was not (or its stamp cannot be read, which is never called unopened), ``None`` when there is no display, ``not_judged`` when nothing can be said.
 - `_second(stamp: Any) -> str | None` ([source](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 524)
 - `_next_second(second: str) -> str` ([source](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 529)
-- `_loads(text: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 593)
-- `_chunks(values: Iterable[str]) -> Iterable[list[str]]` ([source](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 601)
-- `_by_ids(connection: Any, sql: str, ids: Iterable[str], cost: Counter) -> list[Any]` ([source](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 608)
-- `_payload(text: Any) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 617) — An attempt's debug payload, or None when it is missing or cannot be read (nothing can be said of it).
-- `_worked_help(connection: Any, cost: Counter) -> set[str]` ([source](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 629)
-- `_attempts(connection: Any, cost: Counter) -> dict[str, dict[str, Any]]` ([source](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 640)
-- `_ends(connection: Any, cost: Counter) -> tuple[list[End], Counter, list[Mapping[str, Any]]]` ([source](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 664) — Every ended check as its writer stored it, the answers' own ends per month, and the certification records.
-- `_cold_retries(connection: Any, cost: Counter) -> list[End]` ([source](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 707)
-- `_certifications(connection: Any, records: list[Mapping[str, Any]], cost: Counter) -> list[End]` ([source](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 735)
-- `_answered(connection: Any, end: End, cost: Counter) -> str | None` ([source](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 761)
-- `_named(end: End) -> tuple[set[str], set[str]]` ([source](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 773) — The reveal ids and other lessons' check ids an end's attribution reads.
-- `_rows(connection: Any, reveal_ids: set[str], check_ids: set[str], cost: Counter) -> Rows` ([source](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 785)
-- `_openings(connection: Any, lessons: set[str], cost: Counter) -> Openings` ([source](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 797)
-- `_turns(connection: Any, lessons: set[str], cost: Counter) -> dict[str, Turns]` ([source](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 808)
-- `_lessons_named(rows: Rows) -> set[str]` ([source](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 821)
-- `_check_months(connection: Any, cost: Counter) -> dict[str, dict[str, Any]]` ([source](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 855)
-- `_attempt_words(month: str, entry: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 914)
-- `_check_words(entry: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 925)
+- `_loads(text: Any) -> dict[str, Any]` ([source](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 602)
+- `_chunks(values: Iterable[str]) -> Iterable[list[str]]` ([source](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 610)
+- `_by_ids(connection: Any, sql: str, ids: Iterable[str], cost: Counter) -> list[Any]` ([source](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 617)
+- `_payload(text: Any) -> dict[str, Any] | None` ([source](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 626) — An attempt's debug payload, or None when it is missing or cannot be read (nothing can be said of it).
+- `_worked_help(connection: Any, cost: Counter) -> set[str]` ([source](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 638)
+- `_attempts(connection: Any, cost: Counter) -> dict[str, dict[str, Any]]` ([source](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 649)
+- `_ends(connection: Any, cost: Counter) -> tuple[list[End], Counter, list[Mapping[str, Any]]]` ([source](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 673) — Every ended check as its writer stored it, the answers' own ends per month, and the certification records.
+- `_cold_retries(connection: Any, cost: Counter) -> list[End]` ([source](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 716)
+- `_certifications(connection: Any, records: list[Mapping[str, Any]], cost: Counter) -> list[End]` ([source](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 744)
+- `_answered(connection: Any, end: End, cost: Counter) -> str | None` ([source](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 770)
+- `_named(end: End) -> tuple[set[str], set[str]]` ([source](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 782) — The reveal ids and other lessons' check ids an end's attribution reads.
+- `_rows(connection: Any, reveal_ids: set[str], check_ids: set[str], cost: Counter) -> Rows` ([source](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 794)
+- `_openings(connection: Any, lessons: set[str], cost: Counter) -> Openings` ([source](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 806)
+- `_turns(connection: Any, lessons: set[str], cost: Counter) -> dict[str, Turns]` ([source](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 817)
+- `_lessons_named(rows: Rows) -> set[str]` ([source](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 830)
+- `_check_months(connection: Any, cost: Counter) -> dict[str, dict[str, Any]]` ([source](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 864)
+- `_attempt_words(month: str, entry: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 923)
+- `_check_words(entry: Mapping[str, Any]) -> str` ([source](../../../../../../src/learnloop/teacher/lesson_reply_report.py), line 934)
 
 ## Who imports or calls it
 
@@ -224,6 +224,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
   - `test_a_withdrawal_naming_a_verdict_stand_in_is_unknown`
   - `test_an_answer_between_the_decision_and_the_ends_write_was_answered_first`
   - `test_an_answer_in_the_checks_start_second_or_its_ends_second_is_unknown_fraction_or_not`
+  - `test_an_answer_that_happened_while_the_check_stood_counts_however_late_it_was_imported`
   - `test_an_attempt_in_the_same_second_as_the_end_makes_it_unknown`
   - `test_an_attempt_recorded_decided_is_counted_once_however_many_lessons_and_rows`
   - `test_an_end_without_a_record_cannot_be_attributed_and_matches_the_check_end_query`

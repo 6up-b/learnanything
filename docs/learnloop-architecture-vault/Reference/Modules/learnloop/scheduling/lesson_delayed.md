@@ -208,6 +208,7 @@ The workflow notes own end-to-end sequencing; this reference owns only the modul
 - [tests/test_lesson_reply_report.py](../../../../../../tests/test_lesson_reply_report.py) — direct import
   - `test_a_check_and_its_later_primed_answer_appear_in_both_lists_and_the_words_say_not_to_add_them`
   - `test_an_answer_in_the_checks_start_second_or_its_ends_second_is_unknown_fraction_or_not`
+  - `test_an_answer_that_happened_while_the_check_stood_counts_however_late_it_was_imported`
   - `test_an_attempt_in_the_same_second_as_the_end_makes_it_unknown`
   - `test_different_unopened_replies_behind_each_branch_account_for_it_jointly_not_as_the_same_ones`
   - `test_no_route_on_an_answer_to_a_check_ended_earlier_or_an_unreadable_payload_cannot_be_attributed`
